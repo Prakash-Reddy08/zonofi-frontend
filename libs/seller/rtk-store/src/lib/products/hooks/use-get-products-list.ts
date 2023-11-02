@@ -6,13 +6,13 @@ import {
   InputItem,
   ListInputItem,
   ListInputItemOptions,
+  SortDirection,
   StringInputItem,
   StringInputItemOptions,
 } from '../../filter';
 import { useAppSelector } from '../../root';
 import { FetchProductsParams, ProductVariants } from '../model';
 import { getSelectedPrincipalAccount } from '../../user-preference';
-import { SortDirection } from '@zonofi/zono-app';
 
 interface useGetProductsListProps {
   fetchProducts: (options: FetchProductsParams) => void;

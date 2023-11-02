@@ -9,7 +9,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import React from 'react';
-import _, { isEmpty } from 'lodash';
+import _ from 'lodash';
 import {
   CodeField,
   Cursor,
@@ -20,6 +20,7 @@ import {
   authenticate,
   dispatch,
   getCustomerInvite,
+  getEmailOtp,
   getOtp,
   getUser,
   updateSelectedPrincipal,
@@ -43,6 +44,8 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   const [otp, setOtp] = React.useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const storeOTP = useAppSelector(getOtp);
+  const storeOTPEmail = useAppSelector(getEmailOtp);
+
   const [error, setError] = React.useState({
     errorString: '',
     disabled: false,
@@ -89,8 +92,10 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   }, [otp]);
 
   React.useEffect(() => {
-    if (storeOTP) {
+    if (isMobile && storeOTP) {
       setOtp(storeOTP);
+    } else if (storeOTPEmail) {
+      setOtp(storeOTPEmail);
     }
   }, [storeOTP]);
 
@@ -484,6 +489,7 @@ const styles = StyleSheet.create({
     height: 50,
     flex: 1,
     borderColor: colors['lightTheme'].grey75Opacity,
+    paddingTop: 8,
   },
   digitStyle: {
     backgroundColor: 'transparent',
