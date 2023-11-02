@@ -158,6 +158,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
 
       addToCart({
         sellerWorkspaceId: selectedPrincipal.sellerId,
+        isDispatchPOFile: true,
         body: {
           customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
           sellerWorkspaceId: selectedPrincipal?.sellerId,
