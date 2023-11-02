@@ -71,7 +71,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         // MFA is enabled
 
         // Check if mobile is locked
-        if (response?.data?.mobile?.sendOtp === undefined) {
+        if (
+          response?.data?.channel?.isPhoneAvailable &&
+          response?.data?.mobile?.sendOtp === undefined
+        ) {
           setError(response?.data?.mobile?.message);
           setLocked(true);
           setTimeLeft({
@@ -81,7 +84,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           return;
         }
         // Check if email is locked
-        if (response?.data?.email?.sendOtp === undefined) {
+        if (
+          response?.data?.channel?.isEmailAvailable &&
+          response?.data?.email?.sendOtp === undefined
+        ) {
           setError(response?.data?.email?.message);
           setLocked(true);
           setTimeLeft({
@@ -200,8 +206,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} />
-          <Text style={styles.regular16}>Welcome to Pharmconnect 2.0!</Text>
+          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} />
+          <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3}</Text>
         </View>
         <View style={styles.center}>
           <Text style={styles.bold20}>{Strings.LETS_GET_STARTED}</Text>
@@ -267,11 +273,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(3),
-    paddingHorizontal: wp(5),
+    paddingVertical: hp(4),
+    paddingHorizontal: wp(4),
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
+    boxShadow: 'rgba(0, 0, 0, 0.04) 0px 0px 20px 20px',
+  },
+  svg: {
+    maxWidth: 180,
+    height: 'auto',
+    width: '14vw',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
   center: { alignItems: 'center', paddingVertical: hp(1.5) },
