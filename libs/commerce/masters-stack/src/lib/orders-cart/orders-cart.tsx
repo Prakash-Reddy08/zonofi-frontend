@@ -49,7 +49,7 @@ export const OrdersCart: React.FC = () => {
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
-  const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([]);
+  // const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([]);
 
   const getCustomerId = () => {
     let customerId = null;
@@ -62,36 +62,13 @@ export const OrdersCart: React.FC = () => {
     return customerId;
   };
 
-  useEffect(() => {
-    if (activePOOrder) {
-      const filteredCartData = activePOOrder?.filter((file) =>
-        !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status)
-          ? (file?.lines?.length || 0) > 0
-          : true
-      );
-      setFilteredCartData(filteredCartData);
-    }
+  const filteredCartData = React.useMemo(() => {
+    return activePOOrder?.filter((file) =>
+      !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status)
+        ? (file?.lines?.length || 0) > 0
+        : true
+    ) ?? [];
   }, [activePOOrder]);
-
-  // useEffect(() => {
-  //   if (activePOOrder) {
-  //     const updatedCartData = [...filteredCartData];
-
-  //     activePOOrder.forEach((activeItem) => {
-  //       const index = updatedCartData.findIndex(
-  //         (file) => file.id === activeItem.id
-  //       );
-
-  //       if (index > -1) {
-  //         updatedCartData[index] = activeItem;
-  //       } else {
-  //         updatedCartData.push(activeItem);
-  //       }
-  //     });
-
-  //     setFilteredCartData(updatedCartData);
-  //   }
-  // }, [activePOOrder]);
 
   const createFetchBody = (customerId: string) => ({
     customerId,
