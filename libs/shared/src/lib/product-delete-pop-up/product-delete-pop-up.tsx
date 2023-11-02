@@ -28,6 +28,8 @@ export const ProductDeletePopUp: React.FC<ProductDeletePopUpProps> = ({
               marginLeft: 10,
               borderWidth: 1,
               borderColor: 'transparent',
+              width: 30,
+              height: 30,
             },
             openOptions && {
               ...theme.filterButton.selected,
