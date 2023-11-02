@@ -133,6 +133,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       returnOrderLineId: undefined,
       comments: undefined,
       error: 'Type is duplicate',
+      edited: true,
     };
 
     const prevLastChildIndex =
@@ -200,12 +201,13 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
         switch (field) {
           case 'returnQty': {
             const newQnty = !_.isNaN(Number(txt)) ? Number(txt) : 0;
-            return { ...x, quantity: newQnty };
+            return { ...x, quantity: newQnty, edited: true };
           }
           case 'invoice':
             return {
               ...x,
               selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
+              edited: true,
             };
           case 'comment':
             return {
@@ -215,6 +217,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 : txt?.length !== 0
                 ? [{ comment: txt }]
                 : [],
+              edited: true,
             };
           default:
             return x;
@@ -251,6 +254,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 selectedInvoice: x.selectedBatch?.invoiceLines?.find(
                   (invoice) => invoice.invoiceId === selectedId
                 ),
+                edited: true,
               };
             case 'batch': {
               if (x.batches?.find((batch) => batch.id === selectedId)) {
@@ -264,6 +268,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     batch?.invoiceLines && !_.isEmpty(batch.invoiceLines)
                       ? batch?.invoiceLines[0]
                       : undefined,
+                  edited: true,
                 };
               }
               // child case
@@ -282,6 +287,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     batch?.invoiceLines && !_.isEmpty(batch.invoiceLines)
                       ? batch?.invoiceLines[0]
                       : undefined,
+                  edited: true,
                 };
               }
               if (searchResponseBatchItem?.id === selectedId) {
@@ -315,6 +321,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     },
                     selectedBatch: searchResponseBatchItem || x.selectedBatch,
                     selectedInvoice: undefined, // need to work
+                    edited: true,
                   };
                 }
               }
@@ -340,6 +347,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   statusLookupTable[categoryEnum]?.[
                     selectedId as ReturnTypeEnum
                   ] || x.status,
+                edited: true,
                 // error: isDuplicate ? 'Type is duplicate' : '',
               };
             }
@@ -351,6 +359,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               return {
                 ...x,
                 status: selectedId,
+                edited: true,
                 // error: isDuplicate ? 'Type is duplicate' : '',
               };
             default:
@@ -439,7 +448,9 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     );
     setData(
       data.map((x) => {
-        return x.id === id ? { ...x, deleted: true, quantity: 0 } : x;
+        return x.id === id
+          ? { ...x, deleted: true, quantity: 0, edited: true }
+          : x;
       })
     );
   };
