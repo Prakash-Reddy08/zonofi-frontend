@@ -218,7 +218,10 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           {`| ${skuCount} SKU’s`}
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity onPress={() => setOpenWarningModal(true)}>
+      <TouchableOpacity
+        onPress={() => setOpenWarningModal(true)}
+        style={{ width: 24, height: 24 }}
+      >
         <CustomSvg
           svg={SVGS.DeleteIcon}
           colors={{ fill: theme.text.primary }}
@@ -227,7 +230,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
       <TouchableOpacity disabled={_.isUndefined(onPress)} onPress={onPress}>
         <View
           style={[
-            { marginHorizontal: 16 },
+            { marginHorizontal: 16, width: 24, height: 24 },
             expanded && {
               transform: [{ rotate: '180deg' }],
             },
