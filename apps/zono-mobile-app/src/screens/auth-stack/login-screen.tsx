@@ -154,6 +154,9 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     >
       <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}>
         <SVGS.PharmarackVertical />
+        <Text style={{ fontSize: 20, color: 'red' }}>
+          THIS IS A UPDATED VERSION
+        </Text>
         <Text
           style={[
             globalStyles.poppinRegular12,
