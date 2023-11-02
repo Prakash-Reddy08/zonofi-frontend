@@ -1,6 +1,9 @@
 import {
+  ALL_ROUTES,
   Button,
   InputField,
+  SUPER_ADMIN_ROUTES,
+  SUPPORT_USER_ROUTES,
   Strings,
   colors,
   emailValidate,
@@ -9,7 +12,7 @@ import {
   valueRequired,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   CodeField,
@@ -21,8 +24,22 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
+import {
+  TeamInvite,
+  authenticate,
+  dispatch,
+  getIsAuthenticated,
+  getOtp,
+  updateOtp,
+  updateToken,
+  useAddMfaChannelMutation,
+  useAppSelector,
+  useLazyGetTeamInviteQuery,
+  useLazyGetWorkspaceQuery,
+  useVerifyOTPMutation,
+} from '@zonofi/seller-rtk-store';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;
@@ -30,22 +47,32 @@ const CELL_COUNT = 4;
 export const AddAuthChannelForm: React.FC<any> = () => {
   const [empty, setEmpty] = useState(true);
   const [isValid, setIsValid] = useState(false);
-  const [value, setValue] = useState('');
-  const [otpSent, setOtpSent] = useState(true);
+  const [newContact, setNewContact] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
 
+  const otpFromStore = useAppSelector(getOtp);
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+
+  const [addChannelAPI, addChannelAPIResponse] = useAddMfaChannelMutation();
+  const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
+  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [getTeamInvites] = useLazyGetTeamInviteQuery();
+
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
 
   const location = useLocation();
+  const navigateToFunc = useNavigate();
 
-  //   const isPhoneAvailable = location.state.isPhoneAvailable;
-  //   const isEmailAvailable = location.state.isEmailAvailable;
-
-  const isEmailAvailable = true;
+  const isMobile = location?.state?.isMobile;
+  const fromURL = location?.state?.fromURL;
+  const mfaStatus = location?.state?.mfaStatus;
+  const availableContact = location?.state?.availableContact;
+  const isEmailAvailable = location?.state?.isEmailAvailable;
 
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: otp,
@@ -58,14 +85,148 @@ export const AddAuthChannelForm: React.FC<any> = () => {
     return validCode;
   };
 
-  useEffect(() => {
-    const codearr = otp?.split('');
-    if (codearr.length === 4) {
-      setIsOTPInputEmpty(false);
+  const addChannel = () => {
+    // If logged-in through mobile, then verify new email
+    if (isMobile) {
+      addChannelAPI({
+        email: newContact,
+        mobile: `091${availableContact}`,
+      });
     } else {
-      setIsOTPInputEmpty(true);
+      addChannelAPI({
+        email: availableContact,
+        mobile: `091${newContact}`,
+      });
+    }
+  };
+
+  const verifyNewChannel = () => {
+    if (isMobile) {
+      verifyOtp({
+        otp: otp,
+        mfaStatus: mfaStatus,
+        authChannel: 'email',
+        email: newContact,
+      });
+    } else {
+      verifyOtp({
+        otp: otp,
+        mfaStatus: mfaStatus,
+        authChannel: 'mobile',
+        email: newContact,
+      });
+    }
+  };
+
+  const navigateToFirmDetails = () => {
+    navigateToFunc('/firmDetails');
+  };
+
+  const navigateToTeamInviteAccept = (inviteDetails: TeamInvite) => {
+    navigateToFunc('/team-member-accept-invite', {
+      state: { inviteDetails: inviteDetails },
+    });
+  };
+
+  const isBtnDisabled = useMemo(() => {
+    const mobileNumberRegex = /^[0-9]{10}$/;
+    return (
+      addChannelAPIResponse?.isLoading ||
+      locked ||
+      (isMobile ? !mobileNumberRegex.test(newContact) : !isValid)
+    );
+  }, [addChannelAPIResponse, locked, newContact, isValid]);
+
+  useEffect(() => {
+    if (mfaStatus === undefined) {
+      navigateToFunc('/login');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (fromURL) {
+        navigateToFunc(fromURL);
+      } else {
+        console.log('number: ', availableContact);
+        if (availableContact === '4242424242') {
+          console.log('run tour');
+          navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
+            state: { runTour: true },
+          });
+        } else {
+          navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+        }
+      }
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    setOtp(otpFromStore);
+  }, [otpFromStore]);
+
+  useEffect(() => {
+    if (otp) {
+      const codearr = otp?.split('');
+      if (codearr?.length === 4) {
+        setIsOTPInputEmpty(false);
+      } else {
+        setIsOTPInputEmpty(true);
+      }
     }
   }, [otp]);
+
+  useEffect(() => {
+    if (addChannelAPIResponse?.isSuccess) {
+      dispatch(updateToken(addChannelAPIResponse?.data?.tempToken));
+      dispatch(updateOtp(addChannelAPIResponse?.data?.otp?.toString()));
+      setOtpSent(true);
+    } else {
+      if ((addChannelAPIResponse?.error as any)?.data?.message) {
+        setError((addChannelAPIResponse?.error as any)?.data?.message);
+      }
+    }
+  }, [addChannelAPIResponse]);
+
+  useEffect(() => {
+    if (verifyOtpResponse?.isSuccess) {
+      if (verifyOtpResponse.data.role === 'support') {
+        dispatch(authenticate());
+        navigateToFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+      } else if (verifyOtpResponse.data.role === 'admin') {
+        dispatch(authenticate());
+        navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
+      } else {
+        fetchWorkspaces();
+      }
+    } else {
+      if ((verifyOtpResponse?.error as any)?.data?.message) {
+        setError((verifyOtpResponse?.error as any)?.data?.message);
+      }
+    }
+  }, [verifyOtpResponse]);
+
+  useEffect(() => {
+    if (workspaces.isSuccess && workspaces.data) {
+      if (!_.isEmpty(workspaces.data)) {
+        dispatch(authenticate());
+      } else {
+        getTeamInvites()
+          .unwrap()
+          .then((response: TeamInvite[]) => {
+            if (response && !_.isEmpty(response)) {
+              navigateToTeamInviteAccept &&
+                navigateToTeamInviteAccept(response?.[0]);
+            } else {
+              navigateToFirmDetails();
+            }
+          })
+          .catch((e: any) => {
+            navigateToFirmDetails();
+          });
+      }
+    }
+  }, [workspaces]);
 
   return (
     <View style={styles.root}>
@@ -123,11 +284,11 @@ export const AddAuthChannelForm: React.FC<any> = () => {
                 </Text>
                 <Text style={[styles.regular24, { paddingVertical: 10 }]}>
                   {isEmailAvailable
-                    ? `${Strings.MOBILE_PREFIX} ${value.slice(
+                    ? `${Strings.MOBILE_PREFIX} ${newContact.slice(
                         0,
                         5
-                      )} ${value.slice(5)}`
-                    : value}
+                      )} ${newContact.slice(5)}`
+                    : newContact}
                 </Text>
                 <Text style={styles.regular14Light}>
                   Enter the 4 digit code below
@@ -180,15 +341,14 @@ export const AddAuthChannelForm: React.FC<any> = () => {
             <View style={styles.center}>
               <InputField
                 label={'Mobile Number'}
-                initialValue={value}
+                initialValue={newContact}
                 validationRules={[valueRequired, mobileNumberValidate]}
-                prefix={!_.isEmpty(value) ? Strings.MOBILE_PREFIX : ''}
+                prefix={!_.isEmpty(newContact) ? Strings.MOBILE_PREFIX : ''}
                 onValidate={(isValid, text) => {
-                  setValue(text);
-                  //   setLocked(false);
-                  //   setError('');
+                  setNewContact(text);
+                  setLocked(false);
+                  setError('');
                   setIsValid(isValid);
-                  //   setDisableBtn(false);
                 }}
                 maxLength={10}
                 width={wp(20)}
@@ -198,19 +358,21 @@ export const AddAuthChannelForm: React.FC<any> = () => {
               <Text style={styles.regular12}>
                 {Strings.FOUR_DIGIT_CODE_SENT}
               </Text>
+              {!_.isEmpty(error) ? (
+                <Text style={styles.error}>{error}</Text>
+              ) : null}
             </View>
           ) : (
             <View style={styles.center}>
               <InputField
                 label={'Email Id'}
-                initialValue={value}
+                initialValue={newContact}
                 validationRules={[valueRequired, emailValidate]}
                 onValidate={(isValid, text) => {
-                  setValue(text);
-                  //   setLocked(false);
-                  //   setError('');
+                  setNewContact(text);
+                  setLocked(false);
+                  setError('');
                   setIsValid(isValid);
-                  //   setDisableBtn(false);
                 }}
                 width={wp(20)}
                 displayError={false}
@@ -219,6 +381,9 @@ export const AddAuthChannelForm: React.FC<any> = () => {
               <Text style={styles.regular12}>
                 {Strings.FOUR_DIGIT_CODE_SENT}
               </Text>
+              {!_.isEmpty(error) ? (
+                <Text style={styles.error}>{error}</Text>
+              ) : null}
             </View>
           )}
         </View>
@@ -241,23 +406,23 @@ export const AddAuthChannelForm: React.FC<any> = () => {
                   : colors.gray.primary,
             },
           ]}
-          onPress={() => {}}
+          onPress={verifyNewChannel}
         />
       ) : (
         <Button
-          disabled={empty && !isValid}
-          variant={!empty && isValid ? 'gradient' : 'plain'}
+          disabled={isBtnDisabled}
+          variant={isBtnDisabled ? 'plain' : 'gradient'}
           gradientColors={Object.values(colors.darkBlueLinearGradient)}
-          text={'Continue'}
+          text={addChannelAPIResponse.isLoading ? 'Sending OTP...' : 'Continue'}
           plainColor={colors.chineseWhite.primary}
           outerStyle={styles.buttonContainer}
           textStyle={[
             styles.buttonText,
             {
-              color: !empty ? colors.white.color : colors.gray.primary,
+              color: isBtnDisabled ? colors.gray.primary : colors.white.color,
             },
           ]}
-          onPress={() => {}}
+          onPress={addChannel}
         />
       )}
     </View>
