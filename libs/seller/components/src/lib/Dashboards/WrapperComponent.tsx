@@ -19,6 +19,11 @@ interface Props {
   onLayout?: (event: LayoutChangeEvent) => void;
   getDateSelectedId?: (dateSelectedId: string) => void;
   selectedDateId?: string;
+  showSort?: boolean;
+}
+enum SortTerm {
+  VALUE = 'VALUE',
+  QUANTITY = 'QUANTITY',
 }
 export const WrapperChartComponent: React.FC<Props> = ({
   headerText,
@@ -26,33 +31,98 @@ export const WrapperChartComponent: React.FC<Props> = ({
   onLayout,
   getDateSelectedId,
   selectedDateId,
+  showSort = true,
 }) => {
   const [popup, setPopup] = useState(false);
   const { theme } = useContext(ThemeContext);
+  const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
+
+  const getSortValue = (
+    text: SortTerm,
+    selected: boolean,
+    action: () => void
+  ) => (
+    <TouchableOpacity
+      onPress={() => {
+        setSort(text);
+        action();
+      }}
+      style={selected ? styles.selected : styles.select}
+    >
+      <Text
+        style={[
+          styles.text,
+          {
+            fontFamily: theme.fontConfig.semiBold.fontFamily,
+            color: selected ? '#4481B4' : '#808285',
+          },
+        ]}
+      >
+        {text}
+      </Text>
+    </TouchableOpacity>
+  );
 
   const Header = () => {
     return (
       <View style={[styles.header]}>
-        <Text style={{ ...theme.fontConfig.bold, fontSize: 14 }}>
-          {' '}
-          {headerText}
-        </Text>
+        <View style={styles.column}>
+          <View style={styles.row}>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontSize: 16,
+                marginRight: 8,
+                color: theme.text.primary,
+              }}
+            >
+              {' '}
+              {headerText}
+            </Text>
+            {showSort && (
+              <View style={styles.row}>
+                {getSortValue(
+                  SortTerm.VALUE,
+                  SortTerm.VALUE === sort,
+                  () => {}
+                )}
+                {getSortValue(
+                  SortTerm.QUANTITY,
+                  SortTerm.QUANTITY === sort,
+                  () => {}
+                )}
+              </View>
+            )}
+          </View>
+          {showSort && (
+            <Text
+              style={[
+                styles.text2,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {sort === SortTerm.VALUE
+                ? 'Value are in Lakh (Rupees)'
+                : 'Quantities are in Thousands'}
+            </Text>
+          )}
+        </View>
+
         <View style={[styles.headerRightSection]}>
           <TouchableOpacity>
             <Popup
               trigger={
                 <View
-                  style={{
-                    height: 35,
-                    width: '100%',
-                    minWidth: 110,
-                    borderColor: popup ? '#4481B4' : 'transparent',
-                    borderWidth: 1,
-                    borderStyle: 'solid',
-                    borderRadius: 4,
-                    flexDirection: 'row',
-                    justifyContent: 'center'
-                  }}
+                  style={[
+                    styles.popupContainer,
+                    {
+                      borderColor: popup ? '#4481B4' : 'transparent',
+                      backgroundColor: popup ? '#4481B41A' : 'transparent',
+                    },
+                  ]}
                 >
                   <View
                     style={{
@@ -86,7 +156,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
               onClose={() => setPopup(false)}
               open={popup}
               on={['click']}
-              position={[ 'bottom right', 'bottom center']}
+              position={['bottom right', 'bottom center']}
             >
               <DayFilterPickerModal
                 getDateSelectedId={(dateSelectedId: string) => {
@@ -94,7 +164,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
                 }}
                 selectedId={selectedDateId}
                 applyDateRangeFilter={() => {
-                  setPopup(false)
+                  setPopup(false);
                 }}
               />
             </Popup>
@@ -111,7 +181,6 @@ export const WrapperChartComponent: React.FC<Props> = ({
       </View>
     );
   };
-
 
   return (
     <View style={[styles.container]} onLayout={onLayout}>
@@ -130,6 +199,13 @@ const styles = StyleSheet.create({
     borderColor: '#DFE0E0',
     borderRadius: 8,
   },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  column: {
+    flexDirection: 'column',
+  },
   header: {
     justifyContent: 'space-between',
     flexDirection: 'row',
@@ -141,5 +217,46 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     gap: 10,
+  },
+  popupContainer: {
+    height: 35,
+    width: '100%',
+    minWidth: 110,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderRadius: 4,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  selected: {
+    backgroundColor: '#eaf2f9',
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    height: 'auto',
+    width: 'auto',
+    borderColor: '#4481B4',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderRadius: 16,
+    marginRight: 8,
+  },
+  select: {
+    borderColor: '#c1c0c3',
+    borderWidth: 1,
+    borderStyle: 'solid',
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    height: 'auto',
+    width: 'auto',
+    borderRadius: 16,
+    marginRight: 8,
+    backgroundColor: '#efefef',
+  },
+  text: {
+    fontSize: 14,
+  },
+  text2: {
+    fontSize: 12,
+    marginLeft: 4,
   },
 });

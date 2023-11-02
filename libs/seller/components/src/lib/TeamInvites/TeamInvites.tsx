@@ -73,6 +73,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     const filteredList = teamMembersResponse?.data?.filter(
       (x) => x?.inviteType !== 'teamowner'
     );
+    console.log('teamMemberId', teamOwner?.id, inviteId)
     if (teamOwner?.id === inviteId) {
       return teamMembersResponse?.data?.length > 0 ? [teamOwner, ...filteredList] : [];
     } else {

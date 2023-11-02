@@ -58,6 +58,8 @@ interface SmartFilterProps {
   highlight?: boolean;
   setHighlight?: (state: boolean) => void;
   baseColor?: string;
+  open?: boolean;
+  setOpen?: (state: boolean) => void;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -70,6 +72,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   highlight,
   setHighlight,
   baseColor,
+  open,
+  setOpen
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -698,8 +702,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         position={['bottom left', 'bottom right']}
         closeOnDocumentClick
         arrowStyle={{ color: theme.filter.header }}
-        onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
-        onClose={() => !_.isUndefined(setHighlight) && setHighlight(false)}
+        onOpen={() => {
+          !_.isUndefined(setOpen) && setOpen(true)
+          !_.isUndefined(setHighlight) && setHighlight(true)
+        }}
+        onClose={() => {
+          !_.isUndefined(setOpen) && setOpen(false)
+          !_.isUndefined(setHighlight) && setHighlight(false)
+        }}
+        open={open}
         contentStyle={{
           zIndex: 1500,
           boxShadow: '0px 2px 4px #00000014',

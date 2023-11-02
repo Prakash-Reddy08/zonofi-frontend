@@ -1,8 +1,15 @@
-import React, { useContext } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import {
+  ThemeContext,
+} from '@zonofi/shared';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
 
+import { SalesReportHeader } from './SalesReportHeader';
 const SalesReport = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -28,6 +35,7 @@ const SalesReport = () => {
           them available in live mode shortly.
         </Text>
       </View> */}
+      <SalesReportHeader />
       <View
         style={{
           width: '100%',
@@ -37,19 +45,6 @@ const SalesReport = () => {
           justifyContent: 'space-between',
         }}
       >
-        <View>
-          <Text
-            style={[
-              {
-                ...theme.fontConfig.bold,
-                fontSize: 24,
-                color: theme.text.primary,
-              },
-            ]}
-          >
-            Dashboard
-          </Text>
-        </View>
         <div
           style={{
             display: 'grid',
@@ -57,7 +52,6 @@ const SalesReport = () => {
             gridTemplateColumns: '1fr 1fr',
             justifyContent: 'space-between',
             overflowY: 'auto',
-            marginTop: 15,
           }}
         >
           <OTIFChart />
@@ -100,6 +94,7 @@ const styles = StyleSheet.create({
     paddingVertical: '1.5%',
   },
   buttonText: { fontFamily: 'Fira Sans', fontSize: 14, color: '#FFFFFF' },
+
 });
 
 export default SalesReport;

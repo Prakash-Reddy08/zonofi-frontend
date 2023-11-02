@@ -69,6 +69,7 @@ export const GaugeChart = () => {
       headerText="Order Fulfillment Rate"
       component={childComponent()}
       selectedDateId={selectedDateId}
+      showSort={false}
       getDateSelectedId={(dateId: string) => {
         setSelectedDateId(dateId);
       }}

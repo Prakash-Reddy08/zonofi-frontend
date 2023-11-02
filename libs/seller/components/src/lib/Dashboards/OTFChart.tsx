@@ -38,7 +38,7 @@ export const OTIFChart = () => {
 
   return (
     <WrapperChartComponent
-      headerText="OTIF - Absolute Order"
+      headerText="Absolute Order"
       component={<SimpleBarChart data={data} xKey="name" yKey="pv" />}
       selectedDateId={selectedDateId}
       getDateSelectedId={(dateId: string) => {
