@@ -1,4 +1,4 @@
-name: Pharma Dev Deployment
+name: Build and Publish
 
 on:
   workflow_dispatch:
@@ -22,21 +22,47 @@ on:
         default: self-hosted
 
 jobs:
-  main:
-    name: Nx Cloud - Main Job
-    uses: nrwl/ci/.github/workflows/nx-cloud-main.yml@v0.8
-    with:
-      number-of-agents: 3
-      init-commands: |
-        yarn nx-cloud start-ci-run --stop-agents-after="build" --agent-count=3
-      parallel-commands: |
-        yarn nx-cloud record -- yarn nx workspace-lint
-        yarn nx-cloud record -- yarn nx format:check
-      parallel-commands-on-agents: |
-        yarn nx affected --target=build --parallel=3
+  build-and-publish:
+    runs-on: ${{inputs.runner}}
+    environment: pharmconnect-qa
 
-  agents:
-    name: Nx Cloud - Agents
-    uses: nrwl/ci/.github/workflows/nx-cloud-agents.yml@v0.8
-    with:
-      number-of-agents: 3
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
+          aws-region: ap-south-1
+
+      - name: Map environment to correct value
+        id: map_environment
+        run: |
+          if [ "${{ github.event.inputs.environment }}" == "pharmconnect-dev" ]; then
+            echo "::set-output name=mapped::pharma.dev"
+          elif [ "${{ github.event.inputs.environment }}" == "pharmconnect-qa" ]; then
+            echo "::set-output name=mapped::pharma.qa"
+          elif [ "${{ github.event.inputs.environment }}" == "pharmconnect-uat" ]; then
+            echo "::set-output name=mapped::pharma.uat"
+          else
+            echo "::set-output name=mapped::pharma.qa"
+          fi
+
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16.14.2'
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Cache dependencies
+        uses: actions/cache@v2
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
