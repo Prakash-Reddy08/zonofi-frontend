@@ -688,7 +688,7 @@ export const ordersApi = Api.injectEndpoints({
       OrderSchemeSummaryRequest
     >({
       query: (args) => ({
-        url: `/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?inviteId=${args.inviteId}`,
+        url: `/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?customerId=${args.customerId}`,
         method: 'POST',
         body: args.body,
       }),

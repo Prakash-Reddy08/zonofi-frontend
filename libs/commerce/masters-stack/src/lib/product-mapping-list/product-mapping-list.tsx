@@ -307,7 +307,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   };
 
   const onMappingSuccess = (
-    mappedData: MappingResponseRecord,
+    manualMappingResponse: MappingResponseRecord,
     selectedProduct: ProductVariants,
     activeMappingRowData: MappingData
   ) => {
@@ -315,6 +315,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       if (x.id === activeMappingRowData?.id) {
         let quantity = Math.max(
           x.unitQuantity || 0,
+          manualMappingResponse.unitQuantity || 0,
           selectedProduct?.minOrderQty || 0
         );
 
@@ -325,7 +326,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         return {
           ...x,
           isMapped: true,
-          productVariantId: mappedData.productVariantId,
+          productVariantId: manualMappingResponse.productVariantId,
           pts: (selectedProduct?.price ?? 0) / 100,
           principalErpSku: selectedProduct?.sku ?? '',
           principalProductName: selectedProduct?.name ?? '',
@@ -333,7 +334,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           currentStock: selectedProduct?.stock ?? 'NA',
           unitQuantity: quantity,
           packSize: selectedProduct?.packSize.toString() ?? '',
-          packing: mappedData?.packing ?? '0',
+          packing: manualMappingResponse?.packing ?? '0',
         };
       } else {
         return x;

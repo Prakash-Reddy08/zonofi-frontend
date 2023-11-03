@@ -88,7 +88,6 @@
       "options": {
         "buildTarget": "support-web-app:build",
         "host": "https://d2ct2suxggqa8s.cloudfront.net",
-
         "port": 443
       },
       "configurations": {
