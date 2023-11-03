@@ -88,7 +88,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         let msg = (
           <Text>
             {errData?.variables?.message}. A ticket has been created.{' '}
-            <b>Please do not upload the same file for the next 48hrs.</b>
+            <b>Please do not upload the same file for the next 15 minutes.</b>
           </Text>
         );
         setErrorMessage(msg);

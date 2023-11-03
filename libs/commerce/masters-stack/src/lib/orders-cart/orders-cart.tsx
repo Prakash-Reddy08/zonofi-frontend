@@ -64,7 +64,7 @@ export const OrdersCart: React.FC = () => {
 
   const filteredCartData = React.useMemo(() => {
     return activePOOrder?.filter((file) =>
-      !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(file.status)
+      !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED', 'MAPPING'].includes(file.status)
         ? (file?.lines?.length || 0) > 0
         : true
     ) ?? [];
