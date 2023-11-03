@@ -3,7 +3,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import { CreateUserResponse, RootState } from '../../lib';
 import { userApi } from './api';
-import { SendOTPResponse, UserTokens, User } from './model';
+import { SendOTPResponse, UserTokens, User, OTPResponse } from './model';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -15,6 +15,7 @@ export interface UserAuthState {
   refreshToken?: string;
   otp: string;
   emailOtp: string;
+  resendOtp: string;
   feedsScreenLastVisitedTime: number;
   lastMessageTimeToken: number;
   fcmToken: string;
@@ -37,6 +38,7 @@ export const initialUserAuthState: UserAuthState = {
   isAuthenticated: false,
   otp: '',
   emailOtp: '',
+  resendOtp: '',
   feedsScreenLastVisitedTime: 0,
   lastMessageTimeToken: 0,
   fcmToken: '',
@@ -52,7 +54,11 @@ export const userSlice = createSlice({
     },
     onAuthSuccess(state, action: PayloadAction<User>) {
       state.userData = action.payload;
-      state.token = action.payload.token;
+      if (action.payload.temptoken) {
+        state.token = action.payload.temptoken;
+      } else {
+        state.token = action.payload.token;
+      }
       state.refreshToken = action.payload.refreshToken;
       state.isInvite = false;
     },
@@ -76,6 +82,9 @@ export const userSlice = createSlice({
         state.otp = action?.payload?.mobile?.otp?.toString();
         state.emailOtp = action?.payload?.email?.otp?.toString();
       }
+    },
+    onResendOTPSuccess(state, action: PayloadAction<OTPResponse>) {
+      state.resendOtp = action?.payload?.otp?.toString();
     },
     onUserSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.mobile?.otp?.toString();
@@ -106,6 +115,12 @@ export const userSlice = createSlice({
       userApi.endpoints.sendOTP.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onSendOTPSuccess(state, action);
+      }
+    );
+    builder.addMatcher(
+      userApi.endpoints.resendOTP.matchFulfilled,
+      (state, action) => {
+        userSlice.caseReducers.onResendOTPSuccess(state, action);
       }
     );
     builder.addMatcher(
@@ -186,6 +201,11 @@ export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 export const getEmailOtp = createSelector(
   getUserAuthState,
   (state) => state.emailOtp
+);
+
+export const getResendOtp = createSelector(
+  getUserAuthState,
+  (state) => state.resendOtp
 );
 
 export const getIsAuthenticated = createSelector(

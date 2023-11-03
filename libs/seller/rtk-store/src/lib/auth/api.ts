@@ -9,6 +9,7 @@ import {
   loginOnBehalfRequest,
   UserTokens,
   UserSendOtpRequest,
+  OTPResponse,
 } from './model';
 
 export const userApi = Api.injectEndpoints({
@@ -18,6 +19,15 @@ export const userApi = Api.injectEndpoints({
         return {
           url: 'sendotp',
           body: SendOTPRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    resendOTP: build.mutation<OTPResponse, SendOTPRequest>({
+      query: (ResendOTPRequest) => {
+        return {
+          url: 'resend-otp',
+          body: ResendOTPRequest,
           method: 'POST',
         };
       },
@@ -108,4 +118,5 @@ export const {
   useRegenerateTokenMutation,
   useUserSendOtpMutation,
   useLogoutMutation,
+  useResendOTPMutation,
 } = userApi;

@@ -198,9 +198,12 @@
   "NO_ORDER_FOUND": "Sorry! \n We could not find any order",
   "NO_PO_ORDER_FOUND": "Sorry! \n We could not find any PO order",
   "REAL_TIME_INFO": "Get real time Information on orders",
+  "MFA_ENABLED": "Your MFA is enabled. We will sent you 2 codes, one on phone and other on email.",
+  "CHANNEL_VERIFIED": "Your X is verified",
   "CONNECTION_ERROR_OTP_FAILED": "Check your connection, and try generating OTP.",
   "VERIFY_MOBILE_SEAMLESS_LOGIN": "For a seamless login experience and to stay updated, kindly verify your mobile number.",
   "LOG_IN": "Log In",
+  "CONTINUE": "Continue",
   "ACCESS_PHARMA_CONNECT": "To access your PharmaConnect 2.0 account",
   "MOBILE_NUM": "Mobile Number",
   "MOBILE_NUM_EMAILID": "Mobile Number / Email Id",
@@ -292,5 +295,6 @@
   "SEARCH_AND_ADD_TO_CART": "Search products from the above search bar and add items to the cart",
   "YOU_DONT_HAVE_ORDERS": "You don't have any X Orders",
   "LOCK_SCREEN_MESSAGE": "You have exceeded the maximum limit for verification.\n Please try again after",
-  "MINUTES": "minutes."
+  "MINUTES": "minutes.",
+  "MFA_CANNOT_LOGIN": "You cannot login. MFA is enabled but both communication channels are not present"
 }

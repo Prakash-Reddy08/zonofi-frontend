@@ -133,3 +133,20 @@ export interface CartScreenModalGroupRefObject {
   showOrderDetailsCheckOutModal: () => void;
   showSearchModal: () => void;
 }
+
+export interface AuthErrorState {
+  errorMessage: string;
+  disabled?: boolean;
+  locked?: {
+    timeLeft: number;
+    uom: string;
+  };
+  resendCode?: boolean;
+}
+
+export interface AuthState {
+  channel: 'mobile' | 'email';
+  firstVerified: boolean;
+  inputValue: string;
+  otp: string;
+}

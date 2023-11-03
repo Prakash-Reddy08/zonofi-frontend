@@ -36,6 +36,10 @@ export interface User {
   inviteUserType?: string;
   customerCFADivisions?: ICfaDivision[];
   inviteDetails?: any;
+  temptoken?: string;
+  isOtpValid?: boolean;
+  authChannel?: string;
+  mfaAuthChannel?: string;
 }
 export interface ICfaDivision {
   id: string;
@@ -63,6 +67,7 @@ export interface VerifyOTPRequest {
   authChannel?: 'email' | 'mobile';
   email?: string;
   otp: string;
+  mfaStatus: boolean;
 }
 
 export interface SendOTPResponse {
