@@ -1,33 +1,41 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DualOtpForm } from '@zonofi/seller-auth-stack';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TeamInvite } from '@zonofi/seller-rtk-store';
 
 export const DualOtpScreen: React.FC = () => {
-  const navigate = useNavigate();
+  const navigateToFunction = useNavigate();
   const location = useLocation();
+  const [animationClass, setAnimationClass] = useState('fade-in-right');
+
+  const navigateWithAnimation = (url, state = {}) => {
+    setAnimationClass('fade-out-left');
+    setTimeout(() => {
+      navigateToFunction(url, state);
+    }, 500);
+  };
 
   const navigateToFirmDetails = () => {
-    navigate('/firmDetails');
+    navigateWithAnimation('/firmDetails');
   };
 
   const navigateToLogin = (isMobile?: boolean) => {
-    navigate('/login', { state: { isMobile: isMobile } });
+    navigateWithAnimation('/login', { state: { isMobile: isMobile } });
   };
 
   const navigateToAddMobile = (email: string) => {
-    navigate('/addMobile', { state: { email: email } });
+    navigateWithAnimation('/addMobile', { state: { email: email } });
   };
 
   const navigateToTeamInviteAccept = (inviteDetails: TeamInvite) => {
-    navigate('/team-member-accept-invite', {
+    navigateWithAnimation('/team-member-accept-invite', {
       state: { inviteDetails: inviteDetails },
     });
   };
 
   const navigateToGetStarted = () => {
-    navigate('/get-started');
+    navigateWithAnimation('/get-started');
   };
 
   useEffect(() => {
@@ -55,17 +63,16 @@ export const DualOtpScreen: React.FC = () => {
 
   return (
     <PatternedBackdrop showFooter={true}>
-      <DualOtpForm
-        value={location?.state?.value}
-        isMobile={location?.state?.isMobile}
-        fromURL={location?.state?.from}
-        mfaStatus={location?.state?.mfaStatus}
-        navigate={navigateToFirmDetails}
-        navigateToLogin={navigateToLogin}
-        navigateToAddMobile={navigateToAddMobile}
-        navigateToTeamInviteAccept={navigateToTeamInviteAccept}
-        navigateToGetStarted={navigateToGetStarted}
-      />
+      <div className={animationClass}>
+        <DualOtpForm
+          navigateFunction={navigateWithAnimation}
+          navigateToFirmDetails={navigateToFirmDetails}
+          navigateToLogin={navigateToLogin}
+          navigateToAddMobile={navigateToAddMobile}
+          navigateToTeamInviteAccept={navigateToTeamInviteAccept}
+          navigateToGetStarted={navigateToGetStarted}
+        />
+      </div>
     </PatternedBackdrop>
   );
 };

@@ -1,6 +1,6 @@
 import { LoginForm, OnboardingForm } from '@zonofi/seller-auth-stack';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   dispatch,
   getEmailOtp,
@@ -24,6 +24,7 @@ export const LoginScreen: React.FC = () => {
   const mobileOtpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
 
+  const [animationClass, setAnimationClass] = useState('fade-in-right');
   useEffect(() => {
     if (
       !isAuthenticated &&
@@ -40,26 +41,29 @@ export const LoginScreen: React.FC = () => {
     isPhoneAvailable?: boolean,
     isEmailAvailable?: boolean
   ) => {
-    if (mfaStatus) {
-      navigate(isPhoneAvailable && isEmailAvailable ? '/mfa-otp' : '/otp', {
-        state: {
-          value: value,
-          isMobile: isMobile,
-          from: location?.state?.refUrl,
-          mfaStatus: mfaStatus,
-          isPhoneAvailable: isPhoneAvailable,
-          isEmailAvailable: isEmailAvailable,
-        },
-      });
-    } else {
-      navigate('/otp', {
-        state: {
-          value: value,
-          isMobile: isMobile,
-          from: location?.state?.refUrl,
-        },
-      });
-    }
+    setAnimationClass('fade-out-left');
+    setTimeout(() => {
+      if (mfaStatus) {
+        navigate(isPhoneAvailable && isEmailAvailable ? '/mfa-otp' : '/otp', {
+          state: {
+            value: value,
+            isMobile: isMobile,
+            from: location?.state?.refUrl,
+            mfaStatus: mfaStatus,
+            isPhoneAvailable: isPhoneAvailable,
+            isEmailAvailable: isEmailAvailable,
+          },
+        });
+      } else {
+        navigate('/otp', {
+          state: {
+            value: value,
+            isMobile: isMobile,
+            from: location?.state?.refUrl,
+          },
+        });
+      }
+    }, 400);
   };
 
   if (isAuthenticated) {
@@ -80,7 +84,9 @@ export const LoginScreen: React.FC = () => {
           mobileLogin={location?.state?.isMobile}
         />
       ) : (
-        <LoginForm navigateToOtpScreen={navigateToOtpScreen} />
+        <div className={animationClass}>
+          <LoginForm navigateToOtpScreen={navigateToOtpScreen} />
+        </div>
       )}
     </PatternedBackdrop>
   );

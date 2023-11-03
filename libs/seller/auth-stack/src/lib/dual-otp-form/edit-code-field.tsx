@@ -60,11 +60,11 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
     return (
       Strings.MOBILE_PREFIX +
       ' ' +
-      mobileNumber.slice(0, 3) +
+      mobileNumber?.slice(0, 3) +
       '*'.repeat(2) +
       ' ' +
       '*'.repeat(4) +
-      mobileNumber.slice(-1)
+      mobileNumber?.slice(-1)
     );
   };
   const formatEmail = (email: string) => {
@@ -80,116 +80,118 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
     return email;
   };
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <View>
-        <Text style={[styles.regular14]}>
-          {`Sent to: `}
-          <Text style={[styles.regular14SemiBold]}>
-            {isMobile ? formatNumber(contact) : formatEmail(contact)}
+    <>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <View>
+          <Text style={[styles.regular14]}>
+            {`Sent to: `}
+            <Text style={[styles.regular14SemiBold]}>
+              {isMobile ? formatNumber(contact) : formatEmail(contact)}
+            </Text>
           </Text>
-        </Text>
-        <CodeField
-          {...codeFieldProps}
-          ref={ref}
-          value={otp}
-          onChangeText={(code: string) => {
-            setOtp(numberRegexCheck(code));
-          }}
-          cellCount={CELL_COUNT}
-          rootStyle={styles.codeFieldRoot}
-          keyboardType="number-pad"
-          textContentType="oneTimeCode"
-          renderCell={({ index, symbol, isFocused }) => (
-            <Text
-              key={index}
-              style={[
-                styles.cell,
-                isFocused && styles.focusCell,
-                !_.isEmpty(null) && {
-                  borderColor: colors.venetianRed.color,
-                },
-                { marginLeft: index === 0 ? 0 : 10 },
-              ]}
-              onLayout={getCellOnLayoutHandler(index)}
-            >
-              {symbol || (isFocused ? <Cursor /> : null)}
-            </Text>
-          )}
-        />
-        <View style={[styles.center]}>
-          {locked ? (
-            <OtpLockMessage
-              error={error}
-              timeLeft={timeLeft.time}
-              uom={timeLeft.uom}
-              setError={setError}
-              setLocked={setLocked}
-            />
-          ) : !_.isEmpty(error) ? (
-            <Text style={styles.error}>{error}</Text>
-          ) : null}
-        </View>
-        <View style={[styles.rowCenter, { justifyContent: 'space-between' }]}>
-          <View style={styles.rowCenter}>
-            <Text style={styles.expireText}>
-              {`${Strings.RESEND_OTP_IN} `}
-              <CountDown
-                key={key}
-                until={locked ? 0 : TIMEOUT}
-                digitStyle={styles.digitBackgroundStyle}
-                digitTxtStyle={styles.digitTextStyle}
-                onFinish={() => {
-                  if (!locked) {
-                    setResendCodeEnabled(true);
-                  }
-                  setOtp('');
-                }}
-                separatorStyle={styles.seperatorStyle}
-                timeToShow={['M', 'S']}
-                showSeparator
-                timeLabels={{ m: '', s: '' }}
-              />
-            </Text>
-          </View>
-          <TouchableOpacity
-            onPress={() => {
-              setResendCodeEnabled(false);
-              resendOTPInput();
-              setError(loginAttemptsLeftmessage ?? '');
+          <CodeField
+            {...codeFieldProps}
+            ref={ref}
+            value={otp}
+            onChangeText={(code: string) => {
+              setOtp(numberRegexCheck(code));
             }}
-            style={styles.resendCodeAlignment}
-            disabled={!resendCodeEnabled}
-          >
-            <Text
-              style={[
-                styles.resendCodeText,
-                {
-                  color: resendCodeEnabled
-                    ? colors.apple.color
-                    : colors.gray.primary,
-                },
-              ]}
+            cellCount={CELL_COUNT}
+            rootStyle={styles.codeFieldRoot}
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            renderCell={({ index, symbol, isFocused }) => (
+              <Text
+                key={index}
+                style={[
+                  styles.cell,
+                  isFocused && styles.focusCell,
+                  !_.isEmpty(null) && {
+                    borderColor: colors.venetianRed.color,
+                  },
+                  { marginLeft: index === 0 ? 0 : 10 },
+                ]}
+                onLayout={getCellOnLayoutHandler(index)}
+              >
+                {symbol || (isFocused ? <Cursor /> : null)}
+              </Text>
+            )}
+          />
+          <View style={[styles.rowCenter, { justifyContent: 'space-between' }]}>
+            <View style={styles.rowCenter}>
+              <Text style={styles.expireText}>
+                {`${Strings.RESEND_OTP_IN} `}
+                <CountDown
+                  key={key}
+                  until={locked ? 0 : TIMEOUT}
+                  digitStyle={styles.digitBackgroundStyle}
+                  digitTxtStyle={styles.digitTextStyle}
+                  onFinish={() => {
+                    if (!locked) {
+                      setResendCodeEnabled(true);
+                    }
+                    setOtp('');
+                  }}
+                  separatorStyle={styles.seperatorStyle}
+                  timeToShow={['M', 'S']}
+                  showSeparator
+                  timeLabels={{ m: '', s: '' }}
+                />
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => {
+                setResendCodeEnabled(false);
+                resendOTPInput();
+                setError(loginAttemptsLeftmessage ?? '');
+              }}
+              style={styles.resendCodeAlignment}
+              disabled={!resendCodeEnabled}
             >
-              {Strings.RESEND_OTP}
-            </Text>
-            <Icon
-              name="reload"
-              color={
-                resendCodeEnabled ? colors.apple.color : colors.gray.primary
-              }
-              size={18}
-              type="material-community"
-            />
-          </TouchableOpacity>
+              <Text
+                style={[
+                  styles.resendCodeText,
+                  {
+                    color: resendCodeEnabled
+                      ? colors.apple.color
+                      : colors.gray.primary,
+                  },
+                ]}
+              >
+                {Strings.RESEND_OTP}
+              </Text>
+              <Icon
+                name="reload"
+                color={
+                  resendCodeEnabled ? colors.apple.color : colors.gray.primary
+                }
+                size={18}
+                type="material-community"
+              />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
-    </View>
+      <View style={[styles.center]}>
+        {locked ? (
+          <OtpLockMessage
+            error={error}
+            timeLeft={timeLeft.time}
+            uom={timeLeft.uom}
+            setError={setError}
+            setLocked={setLocked}
+          />
+        ) : !_.isEmpty(error) ? (
+          <Text style={styles.error}>{error}</Text>
+        ) : null}
+      </View>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   codeFieldRoot: {
-    marginTop: hp(2),
+    marginVertical: hp(1.5),
   },
   cell: {
     borderWidth: 1,
