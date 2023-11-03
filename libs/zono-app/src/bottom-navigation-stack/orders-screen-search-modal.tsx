@@ -1,26 +1,19 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  OrderData,
   RecentSearchTypes,
   dispatch,
-  getSearchKey,
-  getSelectedPrincipalAccount,
   getTabsCurrentIndex,
   store,
   updateSearchKey,
-  useAppSelector,
-  useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
-
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
-import { AnimatedSearchBar, BlurBackground, SearchView } from '../common';
+import { AnimatedSearchBar, BlurBackground } from '../common';
 import { colors, globalStyles } from '../styles';
-import { SortDirection, Strings } from '../constants';
-import { OrdersView } from './orders-view';
-import { TrackPOView } from './track-po-view';
-import { LatestOrderCard } from './latest-order-card';
-import moment from 'moment';
+import { Strings } from '../constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { OrdersSearchView } from './orders-search-view';
+import { TrackPOSearchView } from './track-po-search-view';
 
 interface OrdersScreenSearchModalProps {
   navigateToOrderDetails: (id: number) => void;
@@ -30,53 +23,14 @@ interface OrdersScreenSearchModalProps {
 export const OrdersScreenSearchModal = forwardRef(
   (props: OrdersScreenSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const { navigateToOrderDetails, navigateToPoDetails } = props;
-    const snapPoints = React.useMemo(() => ['97%'], []);
+    const snapPoints = React.useMemo(() => ['100%'], []);
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
     const currentIndex = getTabsCurrentIndex(store.getState());
-    const searchTerm = useAppSelector(getSearchKey);
-    const [fetchOrders, ordersResponse] = useListOrdersMutation();
-    const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-    const sortField = {
-      field: 'orderDate',
-      direction: SortDirection.DESCENDING,
-    };
-    const dateSelectionRange = {
-      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-      endDate: new Date(moment().format('YYYY-MM-DD')),
-    };
 
-    React.useEffect(() => {
-      if (searchTerm.length > 2) {
-        fetchOrders({
-          params: {
-            customerWorkspaceId: selectedPrincipal.workspaceId,
-            workspaceId: selectedPrincipal.principalWorkspaceId,
-          },
-          body: {
-            workspaceId: selectedPrincipal.principalWorkspaceId,
-            customerId: selectedPrincipal.inviteId,
-            pageNo: 1,
-            pageSize: 20,
-            skip: 1,
-            sortBy: sortField.field,
-            sortDirection: sortField.direction,
-            includeSummary: true,
-            includeInvoice: true,
-            includeProductInfo: true,
-            includeCFA: true,
-            includeDivision: true,
-            includeStatus: true,
-            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            ),
-            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-              'YYYY-MM-DD'
-            ),
-            searchKeyword: searchTerm,
-          },
-          dispatchFilters: false,
-        });
-      }
-    }, []);
+    const closeModal = () => {
+      ref?.current?.close();
+    };
 
     return (
       <BottomSheetModal
@@ -86,6 +40,8 @@ export const OrdersScreenSearchModal = forwardRef(
         enablePanDownToClose={false}
         backdropComponent={() => <BlurBackground />}
         handleComponent={null}
+        topInset={statusBarHeight}
+        activeOffsetY={[-300, 300]}
       >
         <View
           style={[
@@ -97,7 +53,7 @@ export const OrdersScreenSearchModal = forwardRef(
           <AnimatedSearchBar
             onPress={() => {
               dispatch(updateSearchKey(''));
-              ref?.current?.close();
+              closeModal();
             }}
             recentSearchType={RecentSearchTypes.ORDERS}
             placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
@@ -105,28 +61,17 @@ export const OrdersScreenSearchModal = forwardRef(
         </View>
 
         {currentIndex === 0 ? (
-          <SearchView<OrderData>
-            recentSearchType={RecentSearchTypes.ORDERS}
-            searchedResponseItems={ordersResponse?.data?.order}
-            isLoading={ordersResponse?.isLoading}
-            searchListElement={(item: OrderData) => (
-              <LatestOrderCard
-                orderItem={item}
-                onPress={(id: number) => {
-                  navigateToOrderDetails(id);
-                  ref.current.close();
-                }}
-                isLatest={false}
-                showDownloadButton={false}
-              />
-            )}
+          <OrdersSearchView
+            navigateToOrderDetails={(id) => {
+              closeModal();
+              navigateToOrderDetails(id);
+            }}
           />
         ) : (
-          <TrackPOView
-            searchView={true}
-            navigate={(id: string) => {
+          <TrackPOSearchView
+            navigateToPODetails={(id) => {
+              closeModal();
               navigateToPoDetails(id);
-              ref.current.close();
             }}
           />
         )}

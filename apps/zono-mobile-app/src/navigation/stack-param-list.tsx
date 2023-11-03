@@ -15,10 +15,14 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 export type AuthStackParamList = {
   LoginScreen: {
     errorState?: {
-      errorString: string;
+      errorMessage: string;
     };
   };
-  OtpScreen: { inputValue: string; isMobile: boolean };
+  OtpScreen: {
+    inputValue: string;
+    isMobile: boolean;
+    mfaStatus: boolean;
+  };
   CustomerMobileOnboardingScreen: { email: string };
 };
 

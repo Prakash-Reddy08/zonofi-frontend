@@ -3,11 +3,9 @@ import {
   ListInputItemOptions,
   OrderInvoice,
   PoFile,
-  RecentSearchTypes,
   SortDirection,
   dispatch,
   getAppliedFilters,
-  getSearchKey,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
   updateSortField,
@@ -21,20 +19,16 @@ import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
 import { TrackPOCard } from './track-po-card';
-import { EmptyStateView, SearchView, Toast } from '../common';
+import { EmptyStateView, Toast } from '../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
 
 interface TrackPOViewProps {
-  searchView?: boolean;
   navigate: (id: string) => void;
 }
 
-export const TrackPOView: React.FC<TrackPOViewProps> = ({
-  searchView,
-  navigate,
-}) => {
+export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -51,7 +45,6 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
-  const searchTerm = useAppSelector(getSearchKey);
   const sortField = appliedFilters?.sortField;
   const initialSortField = useMemo(
     () => ({
@@ -85,12 +78,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
   );
 
   useEffect(() => {
-    if (
-      !config.loading &&
-      !config.paginatedLoading &&
-      poResponse?.data &&
-      searchTerm === ''
-    ) {
+    if (!config.loading && !config.paginatedLoading && poResponse?.data) {
       if (pageNo === 1) {
         setPoData(poResponse?.data?.files);
       } else {
@@ -122,7 +110,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
     if (pageNo !== 1) {
       resetPageNo();
     }
-  }, [appliedFilters, sortField]);
+  }, [appliedFilters]);
 
   const onPoDownload = (item: PoFile) => {
     setSelectedOrder({
@@ -152,7 +140,6 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
             sortDirection: sortField.direction,
             sortBy: sortField.field,
             includeSummary: true,
-            searchKey: searchTerm,
             startDate: moment(dateSelectionRange?.startDate?.toString()).format(
               'YYYY-MM-DD'
             ),
@@ -168,32 +155,8 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({
           dispatchFilters: filter.length === 0,
         });
       }
-    }, [
-      appliedFilters,
-      selectedPrincipal,
-      pageNo,
-      searchTerm,
-      sortField,
-      currentIndex,
-    ])
+    }, [appliedFilters, selectedPrincipal, pageNo, currentIndex])
   );
-
-  if (searchView) {
-    return (
-      <SearchView<PoFile>
-        recentSearchType={RecentSearchTypes.ORDERS}
-        searchedResponseItems={poResponse?.data?.files}
-        isLoading={poResponse?.isLoading}
-        searchListElement={(item: PoFile) => (
-          <TrackPOCard
-            onPress={navigate}
-            item={item}
-            onDownloadPress={() => onPoDownload(item)}
-          />
-        )}
-      />
-    );
-  }
 
   return pageNo === 1 && poResponse?.isLoading ? (
     <ActivityIndicator

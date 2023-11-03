@@ -3,6 +3,7 @@ import { AuthStackNavProps } from '../../navigation';
 import {
   AnimatedTextInput,
   AnimatedTextInputRef,
+  AuthErrorState,
   InputKeyboardType,
   OtpLockMessage,
   SVGS,
@@ -21,29 +22,21 @@ import { ActivityIndicator } from 'react-native-paper';
 import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
-interface ErrorState {
-  errorString: string;
-  disabled?: boolean;
-  locked?: {
-    timeLeft: number;
-    uom: string;
-  };
-}
-
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
 
 const errorInitialState = {
-  errorString: '',
+  errorMessage: '',
   disabled: false,
   locked: { timeLeft: 0, uom: 'minutes' },
 };
+
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
   route,
 }) => {
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
-  const [error, setError] = React.useState<ErrorState>(errorInitialState);
+  const [error, setError] = React.useState<AuthErrorState>(errorInitialState);
   const [isValid, setIsValid] = React.useState(false);
   const [post, response] = useSendOTPMutation();
   const inputRef = React.useRef<AnimatedTextInputRef>();
@@ -55,6 +48,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
         inputValue: inputRef.current.getTextValue(),
         isMobile: inputIsMobileNumber,
+        mfaStatus: response?.data?.mfaStatus,
       });
     } else if (otpResponse?.message) {
       if (otpResponse?.attemptsLeft === 0 && otpResponse?.timeLeft) {
@@ -63,13 +57,13 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
             timeLeft: otpResponse?.timeLeft,
             uom: otpResponse?.uom,
           },
-          errorString: otpResponse?.message,
+          errorMessage: otpResponse?.message,
           disabled: true,
         });
       } else {
         setError({
           locked: { timeLeft: 0, uom: 'minutes' },
-          errorString: otpResponse?.message,
+          errorMessage: otpResponse?.message,
           disabled: true,
         });
       }
@@ -82,26 +76,39 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         if (
           inputIsMobileNumber &&
           !_.isUndefined(response?.data?.mobile) &&
-          Object.keys(response?.data?.mobile)
+          !_.isEmpty(response?.data?.mobile)
         ) {
           onSendOtpSuccess(response?.data?.mobile);
         } else if (
-          !_.isUndefined(response?.data?.mobile) &&
-          Object.keys(response?.data?.mobile)
+          !_.isUndefined(response?.data?.email) &&
+          !_.isEmpty(response?.data?.email)
         ) {
           onSendOtpSuccess(response?.data?.email);
         }
       } else {
-        setError({
-          errorString: 'MFA is enabled. You cannot login',
-          disabled: true,
-        });
+        if (
+          _.isUndefined(response?.data?.mobile) ||
+          _.isEmpty(response?.data?.mobile) ||
+          _.isUndefined(response?.data?.email) ||
+          _.isEmpty(response?.data?.email)
+        ) {
+          setError({
+            errorMessage: Strings.MFA_CANNOT_LOGIN,
+            disabled: true,
+          });
+        } else {
+          if (inputIsMobileNumber) {
+            onSendOtpSuccess(response?.data?.mobile);
+          } else {
+            onSendOtpSuccess(response?.data?.email);
+          }
+        }
       }
     } else if (response.isError && response.error) {
       setError({
         ...error,
         //@ts-ignore
-        errorString: response.error?.data?.message,
+        errorMessage: response.error?.data?.message,
         disabled: true,
       });
     }
@@ -111,13 +118,13 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     if (!internetState.isConnected) {
       setError({
         ...error,
-        errorString: Strings.CONNECTION_ERROR_OTP_FAILED,
+        errorMessage: Strings.CONNECTION_ERROR_OTP_FAILED,
         disabled: true,
       });
     } else {
       setError({
         ...error,
-        errorString: '',
+        errorMessage: '',
         disabled: false,
       });
     }
@@ -220,6 +227,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
           containerStyle={[globalStyles.width100]}
           setInputText={setInputText}
           keyboardType={InputKeyboardType.EMAIL}
+          disabled={error?.disabled}
         />
         <Text
           style={[
@@ -272,16 +280,15 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       </TouchableOpacity>
 
       <View>
-        {error.errorString &&
+        {error.errorMessage &&
           (error.locked?.timeLeft ? (
             <OtpLockMessage
-              timeLeft={error.locked.timeLeft}
-              uom={response.data?.uom}
-              error={error.errorString}
+              timeLeft={error.locked?.timeLeft}
+              uom={error.locked?.uom}
               onFinish={() => {
                 setError({
                   ...error,
-                  errorString: '',
+                  errorMessage: '',
                   disabled: false,
                 });
               }}
@@ -294,7 +301,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
                   { color: colors['lightTheme'].darkRed },
                 ]}
               >
-                {error.errorString}
+                {error.errorMessage}
               </Text>
               <TouchableOpacity
                 onPress={() => {

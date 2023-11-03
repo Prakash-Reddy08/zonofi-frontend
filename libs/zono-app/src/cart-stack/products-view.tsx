@@ -1,18 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
-import { EmptyStateView, SearchView } from '../common';
+import { EmptyStateView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   ProductVariants,
-  RecentSearchTypes,
-  clearAppliedFilter,
-  dispatch,
-  getSearchKey,
   getSelectedPrincipalAccount,
   store,
-  useAppSelector,
   useGetProductsList,
   useGetProductsListMutation,
   useLazyFilterCollectionListQuery,
@@ -25,13 +20,9 @@ import { useFocusEffect } from '@react-navigation/native';
 
 interface ProductsViewProps {
   navigation: any;
-  searchView?: boolean;
 }
 
-export const ProductsView: React.FC<ProductsViewProps> = ({
-  navigation,
-  searchView = false,
-}) => {
+export const ProductsView: React.FC<ProductsViewProps> = ({ navigation }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -47,7 +38,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [collectionList] = useLazyFilterCollectionListQuery();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
-  const searchKey = useAppSelector(getSearchKey);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
@@ -87,7 +77,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   }, [refreshing]);
 
   const handleEndReached = () => {
-    if (!_.isEmpty(fetchProductsResponse?.data?.products) && searchKey === '') {
+    if (!_.isEmpty(fetchProductsResponse?.data?.products)) {
       nextPage();
     }
   };
@@ -98,7 +88,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       !config.paginatedLoading &&
       fetchProductsResponse?.data
     ) {
-      if (searchKey !== '' || pageNo === 1) {
+      if (pageNo === 1) {
         setProductsList(productsData);
       } else {
         setProductsList((prevData) => [...prevData, ...productsData]);
@@ -113,34 +103,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
       () => {}
     );
   }, [fetchProductsResponse]);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
-  );
-
-  if (searchView) {
-    return (
-      <SearchView<ProductVariants>
-        recentSearchType={RecentSearchTypes.PRODUCTS}
-        searchedResponseItems={productsList}
-        isLoading={config?.loading}
-        searchListElement={(item) => (
-          <ProductsInfoCard
-            onPress={(id) => {
-              navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
-                id: id,
-              });
-            }}
-            item={item}
-          />
-        )}
-      />
-    );
-  }
 
   const renderItem = React.useCallback(
     ({ item }) => (

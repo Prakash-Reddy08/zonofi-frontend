@@ -179,7 +179,7 @@ export interface FetchProductsParams {
     customerId: string;
   };
   body: {
-    searchKey: string | undefined;
+    searchKey?: string;
     includeFacets: boolean;
     includeDivisions: boolean;
     includeCfas: boolean;

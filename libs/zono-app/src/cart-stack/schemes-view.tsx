@@ -10,11 +10,8 @@ import {
   Scheme,
   clearAppliedFilter,
   dispatch,
-  getSearchKey,
   getSelectedPrincipalAccount,
-  getTabsCurrentIndex,
   store,
-  useAppSelector,
   useGetAllSchemesMutation,
   useGetSchemesList,
   useLazyListCartQuery,
@@ -46,8 +43,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   const [fetchCart] = useLazyListCartQuery();
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
 
-  const searchKey = useAppSelector(getSearchKey);
-  const currentIndex = useAppSelector(getTabsCurrentIndex);
   const selectedPrincipalAccount = getSelectedPrincipalAccount(
     store.getState()
   );
@@ -59,7 +54,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     fetchSchemesResponse,
     pageNo: pageNo,
     resetPageNo: resetPageNo,
-    isFetch: currentIndex === 1,
   });
 
   const getCartList = () => {
@@ -85,10 +79,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   }, [refreshing]);
 
   const handleEndReached = () => {
-    if (
-      !_.isEmpty(fetchSchemesResponse?.data?.promotions) &&
-      searchKey === ''
-    ) {
+    if (!_.isEmpty(fetchSchemesResponse?.data?.promotions)) {
       nextPage();
     }
   };

@@ -1,22 +1,25 @@
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { Strings } from '../constants';
-import { FlatList } from 'react-native';
 import {
   RecentSearchTypes,
+  dispatch,
   getRecentSearches,
   getSearchKey,
+  updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SearchEmptyView } from './search-empty-view';
-import SearchListItem from './search-list-item';
 import React, { PropsWithChildren } from 'react';
+import { FlashList } from '@shopify/flash-list';
+import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
 
 interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
   searchedResponseItems: T[];
-  searchListElement?: (item: T) => JSX.Element;
+  searchListElement?: (item: T, index: number) => JSX.Element;
   isLoading?: boolean;
 }
 export const SearchView = <T,>({
@@ -27,14 +30,11 @@ export const SearchView = <T,>({
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
-  const flatListData = React.useMemo(() => {
-    return searchedKey !== '' &&
-      searchedResponseItems &&
-      searchedResponseItems?.length !== 0
-      ? searchedResponseItems
-      : recentSearches[recentSearchType];
-  }, [searchedKey, recentSearches, searchedResponseItems]);
 
+  const renderItem = React.useCallback(
+    ({ item, index }) => searchListElement(item, index),
+    []
+  );
   return (
     <Animated.View
       entering={SlideInDown.duration(300)}
@@ -62,26 +62,63 @@ export const SearchView = <T,>({
             {Strings.RECENT_SEARCH}
           </Text>
         )}
-        {isLoading ? (
+        {searchedKey === '' ? (
+          <FlashList
+            data={recentSearches[recentSearchType]}
+            estimatedItemSize={60}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ index, item }) => <RecentSearchItem item={item} />}
+          />
+        ) : isLoading ? (
           <ActivityIndicator
             color={colors?.lightTheme?.grey75Opacity}
             size={'large'}
             style={{ ...globalStyles?.height32 }}
           />
-        ) : searchedKey !== '' && searchedResponseItems?.length === 0 ? (
-          <SearchEmptyView />
         ) : (
-          <FlatList
-            data={flatListData}
+          <FlashList
+            data={searchedResponseItems}
+            estimatedItemSize={200}
             showsVerticalScrollIndicator={false}
-            renderItem={SearchListItem({
-              searchedKey,
-              searchListElement,
-              searchedResponseItems,
-            })}
+            renderItem={renderItem}
+            ItemSeparatorComponent={() => (
+              <Divider style={[globalStyles.divider]} />
+            )}
+            ListEmptyComponent={<SearchEmptyView />}
           />
         )}
       </View>
     </Animated.View>
+  );
+};
+
+interface RecentSearchProps {
+  item: string;
+}
+
+const RecentSearchItem: React.FC<RecentSearchProps> = ({ item }) => {
+  return (
+    <TouchableOpacity
+      onPress={() => {
+        dispatch(updateSearchKey(item));
+      }}
+      style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}
+    >
+      <Icon
+        name="back-in-time"
+        type="entypo"
+        color={colors['lightTheme'].grey}
+        size={16}
+      />
+      <Text
+        style={[
+          globalStyles.poppinMedium16,
+          globalStyles.mL8,
+          { color: colors['lightTheme'].grey },
+        ]}
+      >
+        {item}
+      </Text>
+    </TouchableOpacity>
   );
 };

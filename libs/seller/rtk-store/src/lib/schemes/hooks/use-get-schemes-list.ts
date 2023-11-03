@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FetchSchemesParams, FetchSchemesSearchParams, Scheme } from '../model';
 import { useAppSelector } from '../../root';
 import {
@@ -6,9 +6,7 @@ import {
   StringInputItem,
   StringInputItemOptions,
   getAppliedFilters,
-  getSearchKey,
 } from '../../filter';
-import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
 import { getSelectedPrincipalAccount } from '../../user-preference';
 
@@ -19,18 +17,16 @@ interface useGetSchemesListProps {
   fetchSchemesResponse: any;
   pageNo: number;
   resetPageNo: () => void;
-  isFetch?: boolean;
+  searchKey?: string;
 }
 export const useGetSchemesList = ({
   fetchSchemes,
   fetchSchemesResponse,
   pageNo,
   resetPageNo,
-  isFetch = true,
+  searchKey = '',
 }: useGetSchemesListProps) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedSortField = appliedFilters?.sortField;
 
@@ -92,7 +88,7 @@ export const useGetSchemesList = ({
       : [];
   };
 
-  const setSchemeFilters = () => {
+  const applySchemeFilters = () => {
     const { listInputItem, calendarInputItem, stringInputItem } =
       appliedFilters || {};
     const selectedDateFilters = calendarInputItem
@@ -140,7 +136,7 @@ export const useGetSchemesList = ({
     }
   };
 
-  const getSearchedSchemes = () => {
+  const getSearchedSchemes = (searchKey: string) => {
     fetchSchemes({
       principalWorkspaceId: selectedPrincipal.principalWorkspaceId || '',
       params: {
@@ -157,17 +153,13 @@ export const useGetSchemesList = ({
     }
   }, [appliedFilters]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (isFetch) {
-        if (searchKey === '') {
-          setSchemeFilters();
-        } else {
-          getSearchedSchemes();
-        }
-      }
-    }, [pageNo, searchKey, appliedFilters, isFetch])
-  );
+  useEffect(() => {
+    if (searchKey === '') {
+      applySchemeFilters();
+    } else {
+      getSearchedSchemes(searchKey);
+    }
+  }, [pageNo, selectedSortField, searchKey, appliedFilters]);
 
   useEffect(() => {
     if (fetchSchemesResponse?.data && fetchSchemesResponse?.data?.promotions) {

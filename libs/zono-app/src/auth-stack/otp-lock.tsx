@@ -1,11 +1,10 @@
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { useEffect, useMemo, useState } from 'react';
 
 /* eslint-disable-next-line */
 export interface OtpLockMessageProps {
-  error: string;
   onFinish: () => void;
   timeLeft?: number;
   uom?: string;
@@ -52,34 +51,14 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   }, [reqTime]);
 
   return (
-    <View style={{ flexDirection: 'row' }}>
-      <Text
-        style={[
-          globalStyles.poppinRegular12,
-          globalStyles.textAlignCenter,
-          { color: colors['lightTheme'].normalRed },
-        ]}
-      >
-        {Strings.LOCK_SCREEN_MESSAGE}{' '}
-        <Text
-          style={[
-            globalStyles.poppinRegular12,
-            globalStyles.textAlignCenter,
-            { color: colors['lightTheme'].normalRed },
-          ]}
-        >
-          {formatTime}{' '}
-        </Text>
-        <Text
-          style={[
-            globalStyles.poppinRegular12,
-            globalStyles.textAlignCenter,
-            { color: colors['lightTheme'].normalRed },
-          ]}
-        >
-          {Strings.MINUTES}
-        </Text>
-      </Text>
-    </View>
+    <Text
+      style={[
+        globalStyles.poppinRegular12,
+        globalStyles.textAlignCenter,
+        { color: colors['lightTheme'].normalRed },
+      ]}
+    >
+      {Strings.LOCK_SCREEN_MESSAGE} {formatTime} {Strings.MINUTES}
+    </Text>
   );
 };
