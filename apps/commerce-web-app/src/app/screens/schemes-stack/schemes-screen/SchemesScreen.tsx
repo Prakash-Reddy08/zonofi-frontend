@@ -435,7 +435,7 @@ export const SchemesScreen: React.FC = () => {
             zIndex: -1,
           }}
         >
-          {response?.isLoading ? (
+          {response?.isUninitialized || response?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <View
                 style={{

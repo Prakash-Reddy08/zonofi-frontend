@@ -169,13 +169,8 @@ export const ordersSlice = createSlice({
             CFAId: order.fullFillmentLocationId,
             modeOfOrder: order?.importSource || 'manual',
             schemeType: '',
-            discountedUnitPrice:
-              line?.adjustments?.length > 0
-                ? line.adjustments?.reduce(
-                    (count, adjustment) => count + adjustment.lineDiscount,
-                    0
-                  ) / line.quantity
-                : line.unitPrice * 100,
+            discountedUnitPrice: 
+              (Number(line.proratedLinePrice) * 100) / line.quantity,
           }));
 
           if (matchingFileIndex > -1) {
@@ -207,7 +202,8 @@ export const ordersSlice = createSlice({
                   Number(orderLineB?.orderLineId)
               );
             }
-            activeOrder.files[matchingFileIndex].skuCount = updatedLines.length;
+            activeOrder.files[matchingFileIndex].skuCount =
+              activeOrder.files[matchingFileIndex].lines?.length ?? 0;
           } else {
             const newFile: PoFile = {
               id: order.pofileId,
