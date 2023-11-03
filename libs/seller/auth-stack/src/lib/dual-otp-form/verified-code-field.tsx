@@ -24,6 +24,29 @@ export const VerifiedCodeField: React.FC<VerifiedCodeFieldProps> = ({
   isMobile,
 }) => {
   const value = '****';
+  const formatNumber = (mobileNumber: string) => {
+    return (
+      Strings.MOBILE_PREFIX +
+      ' ' +
+      mobileNumber?.slice(0, 3) +
+      '*'.repeat(2) +
+      ' ' +
+      '*'.repeat(4) +
+      mobileNumber?.slice(-1)
+    );
+  };
+  const formatEmail = (email: string) => {
+    let username = email?.split('@')[0];
+    if (username?.length > 3) {
+      return (
+        username.slice(0, 1) +
+        '*'.repeat(username?.length - 3) +
+        username.slice(-2) +
+        email.slice(email.indexOf('@'))
+      );
+    }
+    return email;
+  };
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
       <View>
@@ -31,7 +54,7 @@ export const VerifiedCodeField: React.FC<VerifiedCodeFieldProps> = ({
           <Text style={[styles.regular14]}>
             {isMobile ? 'Phone: ' : 'Email: '}
             <Text style={[styles.regular14SemiBold]}>
-              {isMobile ? Strings.MOBILE_PREFIX + ' ' + contact : contact}
+              {isMobile ? formatNumber(contact) : formatEmail(contact)}
             </Text>
           </Text>
           <Text
