@@ -97,10 +97,15 @@ export const SupportUserDetailsDrawer: React.FC<
         />
       ),
       tabView: (
-        <SupportUserAssignedCustomers
-          teamInvitesList={teamInvitesList}
-          columnConfig={columnConfig}
-        />
+        <ScrollView
+          style={{ height: '84vh' }}
+          contentContainerStyle={{ justifyContent: 'space-between' }}
+        >
+          <SupportUserAssignedCustomers
+            teamInvitesList={teamInvitesList}
+            columnConfig={columnConfig}
+          />
+        </ScrollView>
       ),
     },
   ];

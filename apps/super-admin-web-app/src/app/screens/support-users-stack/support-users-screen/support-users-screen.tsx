@@ -365,7 +365,7 @@ export const SupportUserScreen: React.FC = () => {
 
   const teamsList = isSearchEnter
     ? filteredTeamMember
-    : // : supportList?.data;
+    : //  supportList?.data;
       teamMembersResponse?.data;
 
   const columnConfig = useAppSelector(getConfigByTableKey('supportUser'));

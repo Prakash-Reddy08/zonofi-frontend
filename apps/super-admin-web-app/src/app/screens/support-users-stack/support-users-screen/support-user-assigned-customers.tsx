@@ -605,7 +605,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
           <div
             style={{
               borderRadius: '50%',
-              width: 26,
+              width: 27,
               height: 27,
               backgroundColor: '#D5DBE8',
               display: 'flex',
@@ -620,6 +620,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               size={19}
               style={{
                 color: '#9295A5',
+                marginTop: 2,
               }}
             />
           </div>

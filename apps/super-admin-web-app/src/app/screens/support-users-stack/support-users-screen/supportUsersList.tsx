@@ -455,7 +455,7 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
               profileUrl={item?.profilePic}
               size={32}
             />
-            <View style={[styles.flexColumn, { marginLeft: 4 }]}>
+            <View style={[styles.flexColumn, { marginLeft: 8 }]}>
               <View style={styles.flexRow}>
                 <TouchableOpacity
                   onPress={() => {
@@ -474,7 +474,12 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
                       },
                     ]}
                   >
-                    {titleTruncate(item?.firstName, 16) ?? 'NA'}
+                    {titleTruncate(
+                      `${item?.firstName ? item?.firstName : ''} ${
+                        item?.lastName ? item?.lastName : ''
+                      }`,
+                      16
+                    ) ?? 'NA'}
                   </Text>
                 </TouchableOpacity>
                 <CustomPopUp
