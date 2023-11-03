@@ -132,11 +132,7 @@ const Customers: React.FC = () => {
 
   React.useEffect(() => {
     buildData();
-  }, [
-    pageNo,
-    pageSize,
-    Object.keys(appliedFilters)?.length && appliedFilters
-  ]);
+  }, [pageNo, pageSize, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   React.useEffect(() => {
     setPageNo(1);
@@ -300,6 +296,7 @@ const Customers: React.FC = () => {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
+      ...(eventType === 'keyEnter' && cfaView ? { includeOrderCount: 1 } : {}),
       searchKey: searchText,
     };
     if (eventType === 'searchTerm') {
