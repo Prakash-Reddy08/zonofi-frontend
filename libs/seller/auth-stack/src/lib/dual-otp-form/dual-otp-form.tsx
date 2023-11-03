@@ -40,17 +40,14 @@ import {
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 interface DualOtpForm {
-  value: string;
-  isMobile?: boolean;
-  fromURL: string;
-  mfaStatus: boolean;
-  navigate: () => void;
+  navigateFunction: (url: string, state?: {}) => void;
+  navigateToFirmDetails: () => void;
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
@@ -58,11 +55,8 @@ interface DualOtpForm {
 }
 
 export const DualOtpForm: React.FC<DualOtpForm> = ({
-  value,
-  isMobile = true,
-  fromURL,
-  mfaStatus,
-  navigate,
+  navigateFunction,
+  navigateToFirmDetails,
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
@@ -78,6 +72,13 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
   const [buttonText, setButtonText] = useState('Continue');
+  const [animationClass, setAnimationClass] = useState('fade-in-bottom');
+  const location = useLocation();
+
+  const value = location?.state?.value;
+  const isMobile = location?.state?.isMobile || true;
+  const fromURL = location?.state?.from;
+  const mfaStatus = location?.state?.mfaStatus;
 
   const [verifyFirstContact, verifyFirstContactResponse] =
     useVerifyOTPMutation();
@@ -93,8 +94,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const customerMobile = invite?.isMobile ?? true;
   const mobileOtpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
-
-  const navigateToFunc = useNavigate();
 
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -262,10 +261,12 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       } else {
         if (verifySecondContactResponse.data.role === 'support') {
           dispatch(authenticate());
-          navigateToFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+
+          navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifySecondContactResponse.data.role === 'admin') {
           dispatch(authenticate());
-          navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
+
+          navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
         }
@@ -292,11 +293,11 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 navigateToTeamInviteAccept(response?.[0]);
             } else {
               // navigateToGetStarted && navigateToGetStarted();
-              navigate();
+              navigateToFirmDetails();
             }
           })
           .catch((e) => {
-            navigate();
+            navigateToFirmDetails();
           });
       }
     }
@@ -305,16 +306,17 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   useEffect(() => {
     if (isAuthenticated) {
       if (fromURL) {
-        navigateToFunc(fromURL);
+        navigateFunction(fromURL);
       } else {
         console.log('number: ', value);
         if (value === '4242424242') {
           console.log('run tour');
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
+
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
             state: { runTour: true },
           });
         } else {
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path);
         }
       }
     }
@@ -356,7 +358,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
 
   useEffect(() => {
     if (value === undefined) {
-      navigateToFunc('/login');
+      navigateFunction('/login');
     }
   }, []);
 
@@ -397,44 +399,48 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         <View style={styles.codeFieldArea}>
           {firstContactVerified ? (
             <>
-              <VerifiedCodeField
-                codeFieldProps={props}
-                CELL_COUNT={CELL_COUNT}
-                contact={value}
-                getCellOnLayoutHandler={getCellOnLayoutHandler}
-                isMobile={isMobile}
-              />
-              <EditCodeField
-                key={567}
-                codeFieldProps={props}
-                isMobile={
-                  verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
-                }
-                ref={ref}
-                otp={otp}
-                setOtp={setOtp}
-                CELL_COUNT={CELL_COUNT}
-                numberRegexCheck={numberRegexCheck}
-                getCellOnLayoutHandler={getCellOnLayoutHandler}
-                contact={
-                  verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
-                    ? verifyFirstContactResponse?.data?.mobile?.slice(3)
-                    : verifyFirstContactResponse?.data?.email || ''
-                }
-                error={error}
-                locked={locked}
-                timeLeft={timeLeft}
-                setError={setError}
-                setLocked={setLocked}
-                TIMEOUT={TIMEOUT}
-                setResendCodeEnabled={setResendCodeEnabled}
-                resendOTPInput={resendOTPInput}
-                loginAttemptsLeftmessage={
-                  verifySecondContactResponse?.data?.loginAttemptsLeftmessage ||
-                  ''
-                }
-                resendCodeEnabled={resendCodeEnabled}
-              />
+              <div className={animationClass}>
+                <VerifiedCodeField
+                  codeFieldProps={props}
+                  CELL_COUNT={CELL_COUNT}
+                  contact={value}
+                  getCellOnLayoutHandler={getCellOnLayoutHandler}
+                  isMobile={isMobile}
+                />
+                <EditCodeField
+                  key={567}
+                  codeFieldProps={props}
+                  isMobile={
+                    verifyFirstContactResponse?.data?.mfaAuthChannel ===
+                    'mobile'
+                  }
+                  ref={ref}
+                  otp={otp}
+                  setOtp={setOtp}
+                  CELL_COUNT={CELL_COUNT}
+                  numberRegexCheck={numberRegexCheck}
+                  getCellOnLayoutHandler={getCellOnLayoutHandler}
+                  contact={
+                    verifyFirstContactResponse?.data?.mfaAuthChannel ===
+                    'mobile'
+                      ? verifyFirstContactResponse?.data?.mobile?.slice(3)
+                      : verifyFirstContactResponse?.data?.email || ''
+                  }
+                  error={error}
+                  locked={locked}
+                  timeLeft={timeLeft}
+                  setError={setError}
+                  setLocked={setLocked}
+                  TIMEOUT={TIMEOUT}
+                  setResendCodeEnabled={setResendCodeEnabled}
+                  resendOTPInput={resendOTPInput}
+                  loginAttemptsLeftmessage={
+                    verifySecondContactResponse?.data
+                      ?.loginAttemptsLeftmessage || ''
+                  }
+                  resendCodeEnabled={resendCodeEnabled}
+                />
+              </div>
             </>
           ) : (
             <>
