@@ -95,9 +95,5 @@
     }
   },
   "tags": [],
-  "implicitDependencies": [
-    "commerce-web-app",
-    "communication-web-app",
-    "support-web-app"
-  ]
+  "implicitDependencies": ["commerce-web-app"]
 }
