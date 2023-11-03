@@ -3,6 +3,7 @@ import { OrderStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AppliedFilters,
   HeaderWithSub,
   IconButtonGroup,
   InvoiceDownloadModal,
@@ -128,6 +129,11 @@ export const TrackPODetailsScreen: React.FC<
 
   return (
     <View style={[globalStyles.flex1]}>
+      <AppliedFilters
+        openFilters={() => {
+          showFilterModal();
+        }}
+      />
       <ScrollView
         scrollEnabled={!searchMode}
         style={[

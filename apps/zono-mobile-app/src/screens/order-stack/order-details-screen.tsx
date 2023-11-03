@@ -230,7 +230,11 @@ export const OrderDetailsScreen: React.FC<
 
   return (
     <React.Fragment>
-      <AppliedFilters />
+      <AppliedFilters
+        openFilters={() => {
+          showFilterModal();
+        }}
+      />
       <ScrollView
         style={[
           globalStyles.flex1,

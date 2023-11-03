@@ -14,6 +14,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  AppliedFilters,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
@@ -105,6 +106,17 @@ export const ProductsScreen: React.FC<
       </View>
     );
   };
+
+  const appliedFilterComponent = () => {
+    return (
+      <AppliedFilters
+        openFilters={() => {
+          handlePresentModalPress();
+        }}
+      />
+    );
+  };
+
   const renderScene = SceneMap({
     first: FirstRoute,
     second: SecondRoute,
@@ -148,6 +160,7 @@ export const ProductsScreen: React.FC<
           tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor: colors['lightTheme'].textTertiary,
           belowTabBarComponent: BelowTabBarComponent,
+          appliedFilterComponent: appliedFilterComponent,
           showBack: true,
         }}
       />

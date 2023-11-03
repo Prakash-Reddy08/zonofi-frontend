@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
+  AppliedFilters,
   InitialSortValues,
   ListInputItemOptions,
   OrdersScreenHeader,
@@ -109,6 +110,17 @@ export const OrdersScreen: React.FC<
     { key: 'second', title: Strings.TRACK_PO },
   ];
 
+  const appliedFilterComponent = () => {
+    return (
+      <AppliedFilters
+        openFilters={() => {
+          handlePresentModalPress();
+        }}
+        initialSortValue={InitialSortValues.initialOrderSort}
+      />
+    );
+  };
+
   return (
     <React.Fragment>
       <TabView
@@ -122,8 +134,8 @@ export const OrdersScreen: React.FC<
           tabContainerStyle: [globalStyles.mV12],
           tabViewTextColor: colors['lightTheme'].grey,
           belowTabBarComponent: belowTabBarComponent,
+          appliedFilterComponent: appliedFilterComponent,
           showBack: true,
-          initialSortValue: InitialSortValues.initialOrderSort,
         }}
         bottomInsets={route?.params?.bottomInsets}
       />

@@ -1,22 +1,15 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef, useEffect } from 'react';
-import { AnimatedSearchBar, BlurBackground, SearchView } from '../common';
+import React, { Ref, forwardRef } from 'react';
+import { AnimatedSearchBar, BlurBackground } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
-  PartyAccountBook,
   RecentSearchTypes,
   dispatch,
-  getSearchKey,
-  getSelectedPrincipalAccount,
-  store,
   updateSearchKey,
-  useAppSelector,
-  useGetCustomerLedgerMutation,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import { LedgerInfoCard } from './ledger-info-card';
-import moment from 'moment';
+import { LedgerSearchView } from './ledger-search-view';
 
 interface LedgerSearchModalProps {
   dateRange: {
@@ -31,24 +24,6 @@ export const LedgerSearchModal = forwardRef(
     const activeOffsetY = [-250, 250];
 
     const { dateRange } = props;
-
-    const [fetch, response] = useGetCustomerLedgerMutation();
-    const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-    const searchKey = useAppSelector(getSearchKey);
-
-    useEffect(() => {
-      if (searchKey?.length > 2) {
-        fetch({
-          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-          inviteId: selectedPrincipal?.inviteId,
-          startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-          endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-          pageNo: 1,
-          pageSize: 20,
-          searchKey: searchKey,
-        });
-      }
-    }, [dateRange, searchKey]);
 
     return (
       <BottomSheetModal
@@ -76,14 +51,7 @@ export const LedgerSearchModal = forwardRef(
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
           />
         </View>
-        <SearchView<PartyAccountBook>
-          recentSearchType={RecentSearchTypes.LEDGER}
-          searchedResponseItems={response?.data?.partyAccountBook}
-          isLoading={response?.isLoading}
-          searchListElement={(item: PartyAccountBook) => (
-            <LedgerInfoCard item={item} />
-          )}
-        />
+        <LedgerSearchView dateRange={dateRange} />
       </BottomSheetModal>
     );
   }

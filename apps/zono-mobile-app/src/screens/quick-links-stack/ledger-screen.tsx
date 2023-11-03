@@ -1,6 +1,7 @@
 import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
+  AppliedFilters,
   LedgerHeader,
   LedgerScreenModalGroup,
   LedgerScreenModalGroupRefObject,
@@ -52,6 +53,11 @@ export const LedgerScreen: React.FC<
         { backgroundColor: colors['lightTheme'].tertiary },
       ]}
     >
+      <AppliedFilters
+        openFilters={() => {
+          showFilter();
+        }}
+      />
       <LedgerHeader
         goBack={() => navigation.goBack()}
         showDownloadModal={showDownloadModal}

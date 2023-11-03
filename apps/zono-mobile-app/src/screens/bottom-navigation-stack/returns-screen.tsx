@@ -263,7 +263,12 @@ export const ReturnsScreen: React.FC<
           />
         </View>
       </View>
-      <AppliedFilters initialSortValue={InitialSortValues.initialReturnSort} />
+      <AppliedFilters
+        initialSortValue={InitialSortValues.initialReturnSort}
+        openFilters={() => {
+          handlePresentModalPress();
+        }}
+      />
 
       {pageNo === 1 && config.loading ? (
         <ActivityIndicator

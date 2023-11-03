@@ -23,11 +23,16 @@ import { ListInputItem, StringInputItem } from '../types';
 interface FilterChipProps {
   filterText: string;
   onClear: () => void;
+  onPress?: () => void;
 }
 
-const FilterChip: React.FC<FilterChipProps> = ({ filterText, onClear }) => {
+const FilterChip: React.FC<FilterChipProps> = ({
+  filterText,
+  onClear,
+  onPress,
+}) => {
   return (
-    <View
+    <TouchableOpacity
       style={[
         globalStyles.flexRowAlCenterJcCenter,
         globalStyles.mH4,
@@ -39,6 +44,7 @@ const FilterChip: React.FC<FilterChipProps> = ({ filterText, onClear }) => {
           borderRadius: 50,
         },
       ]}
+      onPress={onPress}
     >
       <Text
         style={[
@@ -64,16 +70,18 @@ const FilterChip: React.FC<FilterChipProps> = ({ filterText, onClear }) => {
           color={colors['lightTheme'].steelBlue}
         />
       </TouchableOpacity>
-    </View>
+    </TouchableOpacity>
   );
 };
 
 interface AppliedFiltersProps {
   initialSortValue?: SortField;
+  openFilters?: () => void;
 }
 
 export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
   initialSortValue = InitialSortValues.defaultInitialSort,
+  openFilters,
 }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   return (
@@ -96,6 +104,7 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
         />
         <ListFilterChip
           listFilter={appliedFilters?.listInputItem as ListInputItem}
+          openFilters={openFilters}
         />
       </ScrollView>
     </View>
@@ -159,8 +168,11 @@ const StringFilterChip = (props: { stringFilter: StringInputItem }) => {
   return null;
 };
 
-const ListFilterChip = (props: { listFilter: ListInputItem }) => {
-  const { listFilter } = props;
+const ListFilterChip = (props: {
+  listFilter: ListInputItem;
+  openFilters?: () => void;
+}) => {
+  const { listFilter, openFilters } = props;
 
   if (listFilter) {
     const listFilterValues = Object.entries(listFilter).filter(([_, v]) =>
@@ -172,6 +184,7 @@ const ListFilterChip = (props: { listFilter: ListInputItem }) => {
         <FilterChip
           key={i}
           filterText={key}
+          onPress={openFilters}
           onClear={() => {
             const newValue = value.map((item) => ({
               ...item,

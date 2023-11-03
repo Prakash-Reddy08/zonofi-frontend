@@ -2,6 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 import { ReturnStackNavProps } from '../../navigation';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import {
+  AppliedFilters,
   IconButtonGroup,
   InitialSortValues,
   InvoiceDownloadModal,
@@ -157,107 +158,114 @@ export const ReturnDetailsScreen: React.FC<
   ]);
 
   return (
-    <ScrollView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].brightGray },
-      ]}
-    >
-      <ReturnDetailsSummary summary={response?.data} />
-      <IconButtonGroup
-        firstItemDisabled={true}
-        onSecondItemPress={showInvoiceDownloadModal}
-        secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
+    <View style={[globalStyles.flex1]}>
+      <AppliedFilters
+        openFilters={() => {
+          showFilterModal();
+        }}
       />
-      <View
+      <ScrollView
         style={[
-          globalStyles.borderRd8,
-          globalStyles.mH12,
-          globalStyles.pV16,
-          globalStyles.mV12,
-          { backgroundColor: colors['lightTheme'].secondary },
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].brightGray },
         ]}
       >
+        <ReturnDetailsSummary summary={response?.data} />
+        <IconButtonGroup
+          firstItemDisabled={true}
+          onSecondItemPress={showInvoiceDownloadModal}
+          secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
+        />
         <View
           style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pB8,
-            globalStyles.pH12,
+            globalStyles.borderRd8,
+            globalStyles.mH12,
+            globalStyles.pV16,
+            globalStyles.mV12,
+            { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
-          <Text
+          <View
             style={[
-              globalStyles.poppinBold16,
-              { color: colors['lightTheme'].textPrimary },
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pB8,
+              globalStyles.pH12,
             ]}
           >
-            {Strings.RETURN_BATCHES}
-          </Text>
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <TouchableOpacity
-              style={[globalStyles.mR12]}
-              onPress={showSearchModal}
+            <Text
+              style={[
+                globalStyles.poppinBold16,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
             >
-              <Icon
-                type="evilicon"
-                name="search"
-                size={28}
-                color={colors['lightTheme'].grey}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={showFilterModal}>
-              <Icon
-                name="sliders"
-                type="font-awesome"
-                size={25}
-                color={colors['lightTheme'].grey}
-              />
-            </TouchableOpacity>
+              {Strings.RETURN_BATCHES}
+            </Text>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <TouchableOpacity
+                style={[globalStyles.mR12]}
+                onPress={showSearchModal}
+              >
+                <Icon
+                  type="evilicon"
+                  name="search"
+                  size={28}
+                  color={colors['lightTheme'].grey}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={showFilterModal}>
+                <Icon
+                  name="sliders"
+                  type="font-awesome"
+                  size={25}
+                  color={colors['lightTheme'].grey}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+          <Divider style={[globalStyles.divider, globalStyles.mT10]} />
+          <View style={[globalStyles.pH12]}>
+            {(isFilterApplied ? filteredData : response?.data?.lines)?.map(
+              (item) => (
+                <ReturnBatchItem item={item} />
+              )
+            )}
           </View>
         </View>
-        <Divider style={[globalStyles.divider, globalStyles.mT10]} />
-        <View style={[globalStyles.pH12]}>
-          {(isFilterApplied ? filteredData : response?.data?.lines)?.map(
-            (item) => (
-              <ReturnBatchItem item={item} />
-            )
-          )}
-        </View>
-      </View>
-      <InvoiceDownloadModal
-        ref={downloadInvoiceModalRef}
-        invoices={[]}
-        orderNo={response?.data?.refOrderNumber}
-        summaryFileName={response?.data?.refOrderNumber}
-        selectedId={response?.data?.id?.toString()}
-        variant="return"
-      />
-      <SearchModal
-        ref={searchModalRef}
-        onSearchClose={() => {
-          hideSearchModal();
-          dispatch(updateSearchKey(''));
-        }}
-        searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
-        searchList={searchedData?.map((item) => (
-          <ReturnBatchItem item={item} />
-        ))}
-      />
-      <RNSmartFilter
-        ref={filterModalRef}
-        listInputItemOptions={[
-          ListInputItemOptions.returnLineStatus,
-          ListInputItemOptions.batchCategory,
-          ListInputItemOptions.returnType,
-        ]}
-        sortFilters={[
-          SortFilters.expiryDateFilter,
-          SortFilters.returnQuantityFilter,
-          SortFilters.ptsReturnDetailsFilter,
-        ]}
-        initialSortField={InitialSortValues.initialReturnDetailsSort}
-      />
-      <Toast />
-    </ScrollView>
+        <InvoiceDownloadModal
+          ref={downloadInvoiceModalRef}
+          invoices={[]}
+          orderNo={response?.data?.refOrderNumber}
+          summaryFileName={response?.data?.refOrderNumber}
+          selectedId={response?.data?.id?.toString()}
+          variant="return"
+        />
+        <SearchModal
+          ref={searchModalRef}
+          onSearchClose={() => {
+            hideSearchModal();
+            dispatch(updateSearchKey(''));
+          }}
+          searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
+          searchList={searchedData?.map((item) => (
+            <ReturnBatchItem item={item} />
+          ))}
+        />
+        <RNSmartFilter
+          ref={filterModalRef}
+          listInputItemOptions={[
+            ListInputItemOptions.returnLineStatus,
+            ListInputItemOptions.batchCategory,
+            ListInputItemOptions.returnType,
+          ]}
+          sortFilters={[
+            SortFilters.expiryDateFilter,
+            SortFilters.returnQuantityFilter,
+            SortFilters.ptsReturnDetailsFilter,
+          ]}
+          initialSortField={InitialSortValues.initialReturnDetailsSort}
+        />
+        <Toast />
+      </ScrollView>
+    </View>
   );
 };
