@@ -64,10 +64,6 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     setIsSearchEnter(true);
   };
 
-
-
-
-
   const getSortedList = () => {
     const teamOwner = teamMembersResponse?.data?.find((x) => x?.inviteType === 'teamowner');
     const filteredList = teamMembersResponse?.data?.filter(

@@ -703,11 +703,13 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         closeOnDocumentClick
         arrowStyle={{ color: theme.filter.header }}
         onOpen={() => {
-          !_.isUndefined(setOpen) && setOpen(true)
+          setOpen && setOpen(true)
           !_.isUndefined(setHighlight) && setHighlight(true)
         }}
         onClose={() => {
-          !_.isUndefined(setOpen) && setOpen(false)
+          setTimeout(() => {
+            setOpen && setOpen(false)
+          },100)
           !_.isUndefined(setHighlight) && setHighlight(false)
         }}
         open={open}

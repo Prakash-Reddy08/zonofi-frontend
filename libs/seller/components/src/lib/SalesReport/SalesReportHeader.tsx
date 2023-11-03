@@ -14,7 +14,6 @@ export const SalesReportHeader: React.FC<SalesReportHeaderProps> = () => {
   const [open, setOpen] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  console.log('open', open)
   return (
     <View style={styles.container}>
       <Text
@@ -37,7 +36,9 @@ export const SalesReportHeader: React.FC<SalesReportHeaderProps> = () => {
               borderColor: open ? '#4481B4' : '#DFE0E0',
             },
           ]}
-          onPress={() => !open && setOpen(!open) }
+          onPress={() => {
+            setOpen(!open);
+          }}
         >
           <View style={styles.row}>
             <SmartFilter
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginHorizontal: 15,
-    marginTop: 15
+    marginTop: 15,
   },
   row: {
     flexDirection: 'row',
