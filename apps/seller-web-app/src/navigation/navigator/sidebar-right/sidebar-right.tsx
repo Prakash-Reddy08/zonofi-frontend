@@ -55,7 +55,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     if (_.isUndefined(selectedSidebarKey) || selectedSidebarKey === 'home') {
       Animated.timing(slideAnim, {
         toValue: -70, // Slide to the left by 70 units
-        duration: 200,
+        duration: 210,
         useNativeDriver: true,
       }).start();
     } else {
@@ -69,17 +69,17 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           useNativeDriver: true,
         }).start();
       } else {
-        Animated.timing(slideAnim, {
-          toValue: 0, // center
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
+          Animated.timing(slideAnim, {
+            toValue: 0, // center
+            duration: state?.prevRoute?.includes('products') ?  0 : 200,
+            useNativeDriver: true,
+          }).start();
       }
     }
   };
   useEffect(() => {
     animations();
-  }, [selectedSidebarKey]);
+  }, [selectedSidebarKey, state?.prevRoute]);
 
   const getFilteredSideBarKey = (settings: SidebarRightItem[]) => {
     return settings?.filter((item) => {
@@ -249,9 +249,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           {
             transform: [
               {
-                translateX: state?.prevRoute?.includes('products')
-                  ? 0
-                  : slideAnim,
+                translateX: slideAnim,
               },
             ],
             backgroundColor: theme.sideBar.background2,
@@ -261,7 +259,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
             paddingBottom: 10,
             zIndex: -23,
             marginLeft:
-              state?.prevRoute?.includes('home') &&
+              state?.prevRoute?.includes('home')  &&
               location?.pathname?.includes('products')
                 ? -70
                 : 0,

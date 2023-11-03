@@ -293,11 +293,6 @@ export const DistributorHome: React.FC = () => {
                   principal={linkedWorkspaces.find(
                     (x) => x.id === selectedLinkedWorkSpace.id
                   )}
-                  customerSummary={customerSummaryResponse?.data?.find(
-                    (x) =>
-                      x?.workspaceId ===
-                      selectedLinkedWorkSpace?.principalWorkspaceId
-                  )}
                 />
                 <View
                   style={[
@@ -338,12 +333,7 @@ export const DistributorHome: React.FC = () => {
               </Text>
               <div className={'principalCardContainer'}>
                 {linkedWorkspaces?.map((item) => (
-                  <PrincipalCard
-                    principal={item}
-                    customerSummary={customerSummaryResponse?.data?.find(
-                      (x) => x?.workspaceId === item?.principalWorkspaceId
-                    )}
-                  />
+                  <PrincipalCard principal={item} />
                 ))}
               </div>
             </View>

@@ -172,6 +172,7 @@ export const CompanyHome: React.FC = () => {
           flex: 1,
           paddingHorizontal: 15,
           paddingVertical: 8,
+          width: '105%',
         }}
       >
         <TopHeader scrollPosition={scrollPosition} />
