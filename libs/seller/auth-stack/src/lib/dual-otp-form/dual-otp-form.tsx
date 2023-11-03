@@ -496,6 +496,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(4),
     backgroundColor: colors.white.color,
     borderRadius: 22,
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   container: {
     width: 400,

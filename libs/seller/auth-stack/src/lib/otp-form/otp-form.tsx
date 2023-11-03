@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
-    boxShadow: 'rgba(0, 0, 0, 0.04) 0px 0px 20px 20px',
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   svg: {
     maxWidth: 180,
