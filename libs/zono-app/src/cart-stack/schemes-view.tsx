@@ -40,9 +40,8 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
 
   const [schemesList, setSchemesList] = useState<Scheme[]>([]);
 
-  const searchKey = useAppSelector(getSearchKey);
+  // const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const currentIndex = useAppSelector(getTabsCurrentIndex);
 
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
@@ -51,7 +50,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     fetchSchemesResponse,
     pageNo: pageNo,
     resetPageNo: resetPageNo,
-    isFetch: currentIndex === 1,
   });
 
   useEffect(() => {
@@ -61,10 +59,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
   }, [refreshing]);
 
   const handleEndReached = () => {
-    if (
-      !_.isEmpty(fetchSchemesResponse?.data?.promotions) &&
-      searchKey === ''
-    ) {
+    if (!_.isEmpty(fetchSchemesResponse?.data?.promotions)) {
       nextPage();
     }
   };
@@ -75,11 +70,7 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       !config.paginatedLoading &&
       fetchSchemesResponse?.data
     ) {
-      if (
-        searchKey !== '' ||
-        pageNo === 1 ||
-        Object.keys(appliedFilters)?.length !== 0
-      ) {
+      if (pageNo === 1 || Object.keys(appliedFilters)?.length !== 0) {
         setSchemesList(schemesData);
       } else {
         setSchemesList((prevData) => [...prevData, ...schemesData]);

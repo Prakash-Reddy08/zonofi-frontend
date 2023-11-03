@@ -6,23 +6,29 @@ import {
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
 import { AnimatedSearchBar, BlurBackground } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
-import { SchemesView } from './schemes-view';
-import { ProductsView } from './products-view';
+import { ProductsScreenSearchView } from './products-screen-search-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SchemesScreenSearchView } from './schemes-screen-search-view';
 interface ProductsScreenSearchFilterModalProps {
   navigation: any;
 }
 
 export const ProductsScreenSearchFilterModal = forwardRef(
   (props: ProductsScreenSearchFilterModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['97%'], []);
+    const snapPoints = React.useMemo(() => ['100%'], []);
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
     const { navigation } = props;
     const currentIndex = useAppSelector(getTabsCurrentIndex);
+    const onClose = () => {
+      ref?.current?.close();
+    };
+
     return (
       <BottomSheetModal
         ref={ref}
@@ -31,6 +37,8 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         enablePanDownToClose={false}
         backdropComponent={() => <BlurBackground />}
         handleComponent={null}
+        topInset={statusBarHeight}
+        activeOffsetY={[-300, 300]}
       >
         <View
           style={[
@@ -54,14 +62,14 @@ export const ProductsScreenSearchFilterModal = forwardRef(
         </View>
 
         {currentIndex === 1 ? (
-          <SchemesView
+          <SchemesScreenSearchView
             navigation={navigation}
-            searchView={true}
+            closeSearch={onClose}
           />
         ) : (
-          <ProductsView
+          <ProductsScreenSearchView
             navigation={navigation}
-            searchView={true}
+            closeSearch={onClose}
           />
         )}
       </BottomSheetModal>

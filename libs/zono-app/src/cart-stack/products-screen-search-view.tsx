@@ -1,0 +1,54 @@
+import React from 'react';
+import { SearchView } from '../common';
+import {
+  ProductVariants,
+  RecentSearchTypes,
+  getSearchKey,
+  useAppSelector,
+  useGetProductsList,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
+import { ProductsInfoCard } from '../quick-links-stack';
+import { ZONOAPPROUTES } from '../constants';
+
+interface ProductsScreenSearchViewProps {
+  navigation?: any;
+  closeSearch: () => void;
+  fromCart?: boolean;
+}
+export const ProductsScreenSearchView: React.FC<
+  ProductsScreenSearchViewProps
+> = ({ navigation, closeSearch, fromCart = false }) => {
+  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+  const searchKey = useAppSelector(getSearchKey);
+
+  const { productsData } = useGetProductsList({
+    fetchProducts,
+    fetchProductsResponse,
+    pageNo: 1,
+    resetPageNo: () => {},
+    searchKey: searchKey,
+  });
+
+  return (
+    <SearchView<ProductVariants>
+      recentSearchType={
+        fromCart ? RecentSearchTypes.CART : RecentSearchTypes.PRODUCTS
+      }
+      searchedResponseItems={productsData}
+      isLoading={fetchProductsResponse?.isLoading}
+      searchListElement={(item) => (
+        <ProductsInfoCard
+          onPress={(id) => {
+            closeSearch();
+            if (!fromCart)
+              navigation?.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
+                id: id,
+              });
+          }}
+          item={item}
+        />
+      )}
+    />
+  );
+};

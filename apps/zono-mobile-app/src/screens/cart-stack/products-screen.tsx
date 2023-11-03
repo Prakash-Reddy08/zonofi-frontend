@@ -60,45 +60,54 @@ export const ProductsScreen: React.FC<CartStackNavProps<'ProductsScreen'>> = ({
 
   const BelowTabBarComponent = () => {
     const currentIndex = useAppSelector(getTabsCurrentIndex);
+
     return (
-      <View style={[globalStyles.flexRowAlCenter, globalStyles.pV12]}>
-        <TouchableOpacity
+      <View>
+        <View
           style={[
-            globalStyles.flex1,
             globalStyles.flexRowAlCenter,
             globalStyles.pV12,
-            globalStyles.mL12,
-            globalStyles.borderRd8,
-            { backgroundColor: colors['lightTheme'].secondary },
+            { borderBottomRightRadius: 12, borderBottomLeftRadius: 12 },
           ]}
-          onPress={() => {
-            productsScreenSearchFilterBottomSheetModalRef?.current?.present();
-          }}
         >
-          <Icon
-            type="evilicon"
-            name="search"
-            size={25}
-            style={[globalStyles.mH12]}
-          />
-          <Text
+          <TouchableOpacity
             style={[
-              globalStyles.poppinMedium14,
-              { color: colors['lightTheme'].grey },
+              globalStyles.flex1,
+              globalStyles.flexRowAlCenter,
+              globalStyles.pV12,
+              globalStyles.mL12,
+              globalStyles.borderRd8,
+              { backgroundColor: colors['lightTheme'].secondary },
             ]}
+            onPress={() => {
+              productsScreenSearchFilterBottomSheetModalRef?.current?.present();
+            }}
           >
-            {currentIndex === 1 ? Strings.SCHEMES : Strings.PRODUCTS}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={handlePresentModalPress}>
-          <Icon
-            name="sliders"
-            type="font-awesome"
-            size={25}
-            color={colors['lightTheme'].secondary}
-            style={[globalStyles.mH12]}
-          />
-        </TouchableOpacity>
+            <Icon
+              type="evilicon"
+              name="search"
+              size={25}
+              style={[globalStyles.mH12]}
+            />
+            <Text
+              style={[
+                globalStyles.poppinMedium14,
+                { color: colors['lightTheme'].grey },
+              ]}
+            >
+              {currentIndex === 1 ? Strings.SCHEMES : Strings.PRODUCTS}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handlePresentModalPress}>
+            <Icon
+              name="sliders"
+              type="font-awesome"
+              size={25}
+              color={colors['lightTheme'].secondary}
+              style={[globalStyles.mH12]}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
     );
   };
