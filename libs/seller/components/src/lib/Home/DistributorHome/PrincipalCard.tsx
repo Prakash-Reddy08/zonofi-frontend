@@ -31,7 +31,6 @@ import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
 interface Props {
   principal: Principal;
-  customerSummary: CustomerSummaryResponse;
 }
 interface MiniCard {
   name: string;
@@ -124,7 +123,6 @@ const MiniCard: React.FC<MiniCard> = ({
 
 export const PrincipalCard: React.FC<Props> = ({
   principal,
-  customerSummary,
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
@@ -158,7 +156,7 @@ export const PrincipalCard: React.FC<Props> = ({
 
     fetchOrderSchemeSummary({
       workspaceId: principal?.principalWorkspaceId ?? '',
-      inviteId: principal?.inviteId,
+      customerId: principal?.inviteId,
       body: {
         sellerWorkspaceId: principal.principalWorkspaceId,
         customerWorkspaceId: principal.clientWorkspaceId,
@@ -438,7 +436,7 @@ export const PrincipalCard: React.FC<Props> = ({
                 { color: colors.gray.opacity80 },
               ]}
             >
-              {customerSummary?.distributerCode ?? ''}
+              {ledgerDetailsResponse?.data?.customers?.[0]?.customerCode ?? ''}
             </Text>
           </View>
         </View>

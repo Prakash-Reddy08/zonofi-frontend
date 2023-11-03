@@ -168,6 +168,7 @@ export interface CreateReturnData {
   parentIndex?: number;
   childIds?: (number | string)[];
   error?: string;
+  edited: boolean;
 }
 
 export interface Comment {

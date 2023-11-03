@@ -1012,7 +1012,7 @@ export interface PoFile {
   orderState?: string;
   createdBy?: string;
   isMapped?: boolean;
-  freshdeskTicketId?: number | null;
+  freshdeskTicketId?: number | string | null;
   // orderLines?: POLineData[];
 }
 
@@ -1485,6 +1485,6 @@ export interface OrderSchemeSummaryRepsonse {
 
 export interface OrderSchemeSummaryRequest {
   workspaceId: string;
-  inviteId: string;
+  customerId: string;
   body: { customerWorkspaceId: string; sellerWorkspaceId: string };
 }

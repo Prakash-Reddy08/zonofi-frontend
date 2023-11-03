@@ -283,28 +283,25 @@ export const LedgerScreen: React.FC = () => {
   }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
 
   const cards = [
-    firstCardConfig,
     {
       heading: 'Opening Balance',
       value: ledgerSummaryData?.openingBalance ?? 0,
       color: theme.text.primary,
     },
     {
-      heading: 'Debited',
+      heading: 'Credited',
       value:
-        (isCfaOrPrincipalView
-          ? ledgerSummaryData?.debitAmount
-          : ledgerSummaryData?.creditAmount) ?? 0,
+        ledgerSummaryData?.creditAmount
+         ?? 0,
       color: colors.mariGold.color,
     },
     {
-      heading: 'Credited',
+      heading: 'Debited',
       value:
-        (isCfaOrPrincipalView
-          ? ledgerSummaryData?.creditAmount
-          : ledgerSummaryData?.debitAmount) ?? 0,
+        ledgerSummaryData?.debitAmount ?? 0,
       color: colors.middleGreen.color,
     },
+    firstCardConfig,
   ];
 
   const renderSearchCard = (item: PartyAccountBook, searchKey: string) => {
@@ -451,11 +448,11 @@ export const LedgerScreen: React.FC = () => {
   const getModifiedConfig = (ledgerColumnConfig) => {
     const newLedgerConfig = cloneDeep(ledgerColumnConfig);
     newLedgerConfig.credited.headerExtra.details = isCfaOrPrincipalView
-      ? 'Credited amount: Invoice & Debit Note Transaction'
-      : 'Credited amount: Payment & Credit Note Transaction';
+      ? 'Credited amount: Payment & Credit Note Transaction'
+      : 'Credited amount: Invoice & Debit Note Transaction' ;
     newLedgerConfig.debited.headerExtra.details = isCfaOrPrincipalView
-      ? 'Debited amount: Payment & Credit Note Transaction'
-      : 'Debited amount: Invoice & Debit Note Transaction';
+      ?  'Debited amount: Invoice & Debit Note Transaction'
+      : 'Debited amount: Payment & Credit Note Transaction';
     return newLedgerConfig;
   };
 

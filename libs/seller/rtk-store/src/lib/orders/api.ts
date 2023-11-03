@@ -402,7 +402,11 @@ export const ordersApi = Api.injectEndpoints({
     }),
     UpdateActiveOrderItem: builder.mutation<
       AddItemToActiveOrderResponse,
-      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string }
+      {
+        body: AddItemToActiveOrderRequest;
+        sellerWorkspaceId: string;
+        isDispatchPOFile?: boolean;
+      }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
@@ -413,12 +417,28 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response?.data) {
-            dispatch(
-              updatePOFileLine({
-                response: response.data,
-                variantId: request.body.lines.map((x) => x.productVariantId),
-              })
-            );
+            if (request?.isDispatchPOFile) {
+              dispatch(
+                ordersApi.endpoints.listCart.initiate(
+                  {
+                    workspaceId: request.sellerWorkspaceId ?? '',
+                    body: {
+                      customerId: request?.body.customerId ?? '',
+                      includeActiveOrders: true,
+                      includeSummary: true,
+                    },
+                  },
+                  { forceRefetch: true }
+                )
+              );
+            } else {
+              dispatch(
+                updatePOFileLine({
+                  response: response.data,
+                  variantId: request.body.lines.map((x) => x.productVariantId),
+                })
+              );
+            }
             dispatch(
               ordersApi.endpoints.cartSummary.initiate({
                 sellerWorkspaceId: request.sellerWorkspaceId,
@@ -636,6 +656,20 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
+    downloadPOFileDetails: builder.query<
+      string,
+      { poFileId: string; workspaceId: string }
+    >({
+      query(args) {
+        const {workspaceId, ...otherParams} = args
+        return {
+          url: `commerce-v2/po-file/signed-url/${args.workspaceId}`,
+          method: 'GET',
+          params: otherParams,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
     downloadOrderDetails: builder.query<
       string,
       { orderId: string; workspaceId: string; customerId: string }
@@ -688,7 +722,7 @@ export const ordersApi = Api.injectEndpoints({
       OrderSchemeSummaryRequest
     >({
       query: (args) => ({
-        url: `/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?inviteId=${args.inviteId}`,
+        url: `/commerce-v2/orders/order-scheme-summary/${args.workspaceId}?customerId=${args.customerId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -727,4 +761,5 @@ export const {
   useDeleteFromActiveOrderMutation,
   useCartSummaryMutation,
   useOrderSchemeSummaryMutation,
+  useLazyDownloadPOFileDetailsQuery,
 } = ordersApi;

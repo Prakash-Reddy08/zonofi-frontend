@@ -188,10 +188,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 if (status) {
                   x.status = status;
                 } else {
-                  x.status =
-                    category === 'expired'
-                      ? ReturnOrderLineStatusEnum.Accepted
-                      : ReturnOrderLineStatusEnum.Rejected;
+                  x.status = ReturnOrderLineStatusEnum.Rejected;
                 }
               }
             }
@@ -328,6 +325,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               invoiceLines && !_.isEmpty(invoiceLines)
                 ? invoiceLines[0]
                 : undefined,
+            edited: true,
           };
 
           if (searchKeys?.includes(batchCode.toLowerCase())) {
@@ -391,8 +389,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               Object.values(ReturnOrderLineStatusEnum) as string[]
             ).includes(x.status)
               ? x.status
-              : x.selectedBatch.category === 'E'
-              ? ReturnOrderLineStatusEnum.Accepted
               : ReturnOrderLineStatusEnum.Rejected,
           };
         });
@@ -643,7 +639,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       lrDateError ||
       (isCFA && _.isEmpty(LRDetails.goodsReceivedDate)) ||
       goodsReceivedDateError;
-      
+
     return (
       <View
         style={{
