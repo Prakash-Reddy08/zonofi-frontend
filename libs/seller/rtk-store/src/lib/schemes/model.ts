@@ -34,6 +34,7 @@ export interface SchemesRequest {
   status?: string;
   schemeCode?: string;
   searchKey?: string;
+  includeCFA?: boolean;
   dispatchFilters?: boolean;
   body?: {
     cfaFilter?: string[];
