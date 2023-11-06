@@ -132,103 +132,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   const loggedInUserType = useGetLoggedInUserType();
 
-  const batchSearch = async (pvIds: number[]) => {
-    setSearchLoading(true);
-    const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
-    const allValues = new Set();
-
-    let temp: CreateReturnData[] = returnLines;
-    if (pvIds.length) {
-      const response = await search({
-        ...payload,
-        productVariantIds: Array.from(new Set(pvIds)),
-      }).unwrap();
-
-      temp = response.reduce<CreateReturnData[]>((acc, item) => {
-        const {
-          productVariantId,
-          batchCode,
-          invoiceLines,
-          category,
-          returnType,
-          status,
-        } = item;
-
-        let tempAcc = acc.map((x) => {
-          if (x.productVariant.id === productVariantId) {
-            if (x.deleted) {
-              x.deleted = false;
-            }
-            const existingBatches = new Set(x.batches?.map((x) => x.id));
-            if (!existingBatches.has(item.id)) {
-              if (!x.batches) {
-                x.batches = [];
-              }
-              x.batches?.push(item);
-            }
-            if (
-              batchCode === x.selectedBatch.batchCode ||
-              searchKeys?.includes(batchCode.toLowerCase())
-            ) {
-              x.selectedBatch = item;
-              if (
-                !x.selectedInvoice &&
-                invoiceLines &&
-                !_.isEmpty(invoiceLines)
-              )
-                x.selectedInvoice = invoiceLines[0];
-              if (!x.returnType) {
-                if (returnType) {
-                  x.returnType = returnType;
-                } else {
-                  x.returnType = AllReturnTypes.NotSold;
-                }
-              }
-              if (!x.status) {
-                if (status) {
-                  x.status = status;
-                } else {
-                  x.status = ReturnOrderLineStatusEnum.Rejected;
-                }
-              }
-            }
-          }
-          return x;
-        });
-
-        return tempAcc;
-      }, returnLines);
-
-      setReturnLines(temp);
-    }
-
-    if (selectedCategory === 'batch') {
-      temp.forEach((item) => {
-        item.batches?.forEach((batch) => {
-          const batchCode = batch?.batchCode?.toLowerCase();
-          if (batchCode) {
-            allValues.add(batchCode);
-          }
-        });
-      });
-    } else if (selectedCategory === 'product') {
-      temp.forEach((item) => {
-        const sku = item?.productVariant?.sku?.toLowerCase();
-        if (sku) {
-          allValues.add(sku);
-        }
-      });
-    }
-
-    const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
-
-    setShowSearchCard(!_.isEmpty(remainingKeys));
-    setRemainingSearchKeys(remainingKeys || []);
-
-    dispatch(updateSearchKeyList([]));
-    setSearchLoading(false);
-  };
-
   const createReturnLine = async (newPvIds: number[]) => {
     setSearchLoading(true);
 
@@ -394,8 +297,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         });
         setReturnLines(temp);
       }
-      const pvIds = returnLines.map(({ productVariant }) => productVariant.id);
-      batchSearch(pvIds);
     }
   }, [isEdit]);
 
@@ -427,7 +328,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
         pvIds = response.map(({ productVariantId }) => productVariantId);
       } else if (selectedCategory === 'product') {
-        let invalidSkus: string[] = [];
+        const invalidSkus: string[] = [];
         const productPromises = searchKeyList.map(async (searchKey) => {
           const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -847,12 +748,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           new Set(
             returnLines
               ?.filter((x) => !x.deleted)
-              ?.map((product) => product.selectedBatch.batchCode)
+              ?.map((product) => product.selectedBatch?.batchCode)
           ).size !== 0
             ? new Set(
                 returnLines
                   ?.filter((x) => !x.deleted)
-                  ?.map((product) => product.selectedBatch.batchCode)
+                  ?.map((product) => product.selectedBatch?.batchCode)
               ).size.toString()
             : '-'
         }
