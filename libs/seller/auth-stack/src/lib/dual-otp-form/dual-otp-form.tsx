@@ -41,6 +41,7 @@ import {
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;
@@ -308,7 +309,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         navigateFunction(fromURL);
       } else {
         console.log('number: ', value);
-        if (value === '4242424242') {
+        if (TourEnabledLogins.includes(value)) {
           console.log('run tour');
 
           navigateFunction(ALL_ROUTES.HOME_PAGE.path, {

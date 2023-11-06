@@ -40,6 +40,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -280,7 +281,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         navigateFunction(fromURL);
       } else {
         console.log('number: ', value);
-        if (value === '4242424242') {
+        if (TourEnabledLogins.includes(value)) {
           console.log('run tour');
           navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
             state: { runTour: true },
