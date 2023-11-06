@@ -56,6 +56,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
   loginAttemptsLeftmessage,
   resendCodeEnabled,
 }) => {
+  const animationClass = 'fade-in-bottom';
   const formatNumber = (mobileNumber: string) => {
     return (
       Strings.MOBILE_PREFIX +
@@ -81,7 +82,15 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
   };
   return (
     <>
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <div
+        className={animationClass}
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          display: 'flex',
+        }}
+      >
         <View>
           <Text style={[styles.regular14]}>
             {`Sent to: `}
@@ -171,7 +180,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </div>
       <View style={[styles.center]}>
         {locked ? (
           <OtpLockMessage
@@ -191,7 +200,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
 
 const styles = StyleSheet.create({
   codeFieldRoot: {
-    marginVertical: hp(1.5),
+    marginVertical: hp(1),
   },
   cell: {
     borderWidth: 1,
@@ -207,7 +216,7 @@ const styles = StyleSheet.create({
   },
   center: {
     alignItems: 'center',
-    paddingVertical: hp(2),
+    paddingVertical: hp(1),
   },
   rowCenter: {
     flexDirection: 'row',

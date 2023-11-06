@@ -48,7 +48,7 @@ export const VerifiedCodeField: React.FC<VerifiedCodeFieldProps> = ({
     return email;
   };
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+    <View style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}>
       <View>
         <View style={styles.flexRow}>
           <Text style={[styles.regular14]}>
