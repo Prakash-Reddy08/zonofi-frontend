@@ -12,9 +12,8 @@
         "buildConfiguration": "Debug"
       }
     },
-    "internalrelease": {
-      "channel": "internalrelease",
-      "distribution": "internal",
+    "preview": {
+      "channel": "preview",
       "android": {
         "gradleCommand": ":app:assembleRelease"
       },
@@ -22,9 +21,7 @@
         "buildConfiguration": "Release"
       }
     },
-    "preview": {
-      "distribution": "internal"
-    },
+    
     "production": {}
   },
   "submit": {

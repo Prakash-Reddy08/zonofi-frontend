@@ -6,7 +6,9 @@
     "open:ios": "open ./ios/*.xcworkspace",
     "eas-android": "EAS_LOCAL_BUILD_SKIP_CLEANUP=1 EAS_LOCAL_BUILD_WORKINGDIR=/Users/symplrr/Desktop/tmp/zono-mobile-app-android eas build --platform android --profile internalrelease",
     "eas-build-pre-install": "cd ../../ && node tools/eas-build-pre-install.mjs . apps/zono-mobile-app && cp yarn.lock apps/zono-mobile-app",
-    "eas-build-post-install": "cd ../../ && node tools/eas-build-post-install.mjs . apps/zono-mobile-app"
+    "eas-build-post-install": "cd ../../ && node tools/eas-build-post-install.mjs . apps/zono-mobile-app && patch-package",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@testing-library/jest-native": "*",
@@ -92,6 +94,11 @@
     "expo-updates": "*",
     "react-native-keyboard-aware-scroll-view": "*",
     "expo": "*",
-    "@babel/core": "*"
+    "@babel/core": "*",
+    "expo-splash-screen": "*",
+    "expo-status-bar": "*"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.20.0"
   }
 }

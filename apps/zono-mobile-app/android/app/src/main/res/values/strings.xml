@@ -1,4 +1,4 @@
 <resources>
-  <string name="app_name">ZonoMobileApp</string>
-  <string name="expo_runtime_version">1.0.0</string>
+  <string name="app_name">PharmConnect</string>
+  <string name="expo_runtime_version">exposdk:49.0.15(1)</string>
 </resources>

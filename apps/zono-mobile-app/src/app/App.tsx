@@ -14,6 +14,7 @@ import { SplashScreen } from './SplashScreen';
 import { colors } from '@zonofi/zono-app';
 import * as Updates from 'expo-updates';
 import { Alert } from 'react-native';
+import { Button } from 'react-native';
 
 const theme = {
   ...DefaultTheme,
@@ -24,13 +25,40 @@ const theme = {
 };
 
 const App = () => {
+  Alert.alert(Updates.channel, 'CHANNEL_NAME');
   const runTypeMessage = Updates.isEmbeddedLaunch
     ? 'This app is running from built-in code'
     : 'This app is running an update';
   Alert.alert(runTypeMessage);
 
+  async function onFetchUpdateAsync() {
+    try {
+      const update = await Updates.checkForUpdateAsync();
+      Alert.alert(
+        `${update.manifest.runtimeVersion} is update avialbale ${update.isAvailable}`
+      );
+      if (update.isAvailable) {
+        await Updates.fetchUpdateAsync();
+        await Updates.reloadAsync();
+      }
+    } catch (error) {
+      // You can also add an alert() to see the error message in case of an error when fetching updates.
+      Alert.alert(
+        `Error fetching latest Expo update: ${JSON.stringify(error)}`
+      );
+    }
+  }
+
+  const os = () => {
+    Updates.checkForUpdateAsync().then((val) => {
+      Alert.alert(`${val.isAvailable}`);
+    });
+    onFetchUpdateAsync();
+  };
+
   return (
     <Provider store={store}>
+      <Button title="TRIGGER" onPress={os} />
       {/* <PersistGate loading={null} persistor={persistor}> */}
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ThemeProvider theme={theme}>

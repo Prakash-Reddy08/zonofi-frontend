@@ -4,9 +4,8 @@
   "expo": {
     "name": "PharmConnect",
     "slug": "zono-mobile-app",
-    "runtimeVersion": {
-      "policy": "sdkVersion"
-    },
+    "version": "0.0.6",
+    "runtimeVersion": "1.2.0",
     "android": {
       "package": "com.zonomobileapp"
     },
@@ -19,7 +18,11 @@
       }
     },
     "updates": {
-      "url": "https://u.expo.dev/5c58d63c-2879-4f93-b8e2-29bee0604ef1"
+      "url": "https://u.expo.dev/5c58d63c-2879-4f93-b8e2-29bee0604ef1",
+      "enabled": true,
+      "requestHeaders": {
+        "expo-channel-name": "preview"
+      }
     }
   }
 }

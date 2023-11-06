@@ -141,6 +141,10 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     }
   }, [response, inputText]);
 
+  React.useEffect(() => {
+    alert('THIS IS AN UPDATE 0.7');
+  }, []);
+
   return (
     <KeyboardAwareScrollView
       style={[
@@ -155,12 +159,12 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}>
         <SVGS.PharmarackVertical />
         <Text style={{ fontSize: 20, color: 'red' }}>
-          THIS IS A UPDATED VERSION
+          THIS IS A UPDATED VERSION 0.7
         </Text>
         <Text
           style={[
             globalStyles.poppinRegular12,
-            { color: colors['lightTheme'].textPrimary },
+            { color: colors['lightTheme'].brandiesBlue },
           ]}
         >
           {Strings.REAL_TIME_INFO}
@@ -171,7 +175,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         <Text
           style={[
             globalStyles.poppinBold20,
-            { color: colors['lightTheme'].textPrimary },
+            { color: colors['lightTheme'].red },
           ]}
         >
           {Strings.LOG_IN}

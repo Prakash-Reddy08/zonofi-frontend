@@ -8,8 +8,13 @@
     <true/>
     <key>EXUpdatesLaunchWaitMs</key>
     <integer>0</integer>
+    <key>EXUpdatesRequestHeaders</key>
+    <dict>
+      <key>expo-channel-name</key>
+      <string>internalrelease</string>
+    </dict>
     <key>EXUpdatesRuntimeVersion</key>
-    <string>1.0.0</string>
+    <string>49.0.15</string>
     <key>EXUpdatesURL</key>
     <string>https://u.expo.dev/5c58d63c-2879-4f93-b8e2-29bee0604ef1</string>
   </dict>
