@@ -151,7 +151,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         <strong>{`${skuCount}`} SKU’s?.</strong>
       </Text>
     ),
-    []
+    [skuCount]
   );
 
   const onDeleteManualOrders = () => {
