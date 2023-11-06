@@ -21,6 +21,7 @@ export interface UserAuthState {
   error?: string;
   token?: string;
   refreshToken?: string;
+  pharmaAccessToken?: string;
   otp: string;
   emailOtp: string;
   resendOtp: string;
@@ -55,6 +56,7 @@ export const initialUserAuthState: UserAuthState = {
   feedsScreenLastVisitedTime: 0,
   lastMessageTimeToken: 0,
   fcmToken: '',
+  pharmaAccessToken: '',
   isInvite: false,
   userPermissions: [],
   userRoles: [],
@@ -82,6 +84,9 @@ export const userSlice = createSlice({
     },
     updateRefreshToken(state, action: PayloadAction<string>) {
       state.refreshToken = action.payload;
+    },
+    updatePharmaAccessToken(state, action: PayloadAction<string>) {
+      state.pharmaAccessToken = action.payload
     },
     onAuthSuccess(state, action: PayloadAction<User>) {
       console.log('auth success is happening on login on behalf', action);
@@ -246,6 +251,7 @@ export const {
   storeFCMToken,
   updateToken,
   updateRefreshToken,
+  updatePharmaAccessToken,
   addToken,
   updateUser,
   updateIsInvite,
@@ -282,6 +288,11 @@ export const getLastMessageTimeToken = createSelector(
 export const getFCMToken = createSelector(
   getUserAuthState,
   (state) => state.fcmToken
+);
+
+export const getPharmaAccessToken = createSelector(
+  getUserAuthState,
+  (state) => state.pharmaAccessToken
 );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);

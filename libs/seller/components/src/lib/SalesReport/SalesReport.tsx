@@ -7,12 +7,15 @@ import {
 import {
   ThemeContext,
 } from '@zonofi/shared';
+import { useAppSelector, getPharmaAccessToken } from '@zonofi/seller-rtk-store';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
 
 import { SalesReportHeader } from './SalesReportHeader';
 const SalesReport = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const accessToken = useAppSelector(getPharmaAccessToken)
+
 
   return (
     <ScrollView>
