@@ -108,7 +108,7 @@ export const canAddChild = (
   item: CreateReturnData,
   data: CreateReturnData[]
 ) => {
-  if (item.isChild || item.quantity <= 1 || !item.productVariant.id) {
+  if (item.isChild || item.quantity <= 1 || !item.productVariant?.id) {
     return false;
   }
   if (!item.childIds) {
