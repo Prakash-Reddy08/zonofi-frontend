@@ -580,7 +580,7 @@ export const ProductsScreen: React.FC = () => {
           }}
         >
           {selectedTab === 0 ? (
-            productsResponse?.isLoading ? (
+            productsResponse?.isUninitialized || productsResponse?.isLoading ? (
               <View style={{ height: '100vh' }}>
                 <View
                   style={{

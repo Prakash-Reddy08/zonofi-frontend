@@ -170,7 +170,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const onUpdate = (status: string) => {
     console.log('onUpdate', returnLines, 'when updating');
     const lines = returnLines
-      ?.filter((x) => x.edited === true)
+      ?.filter((x) => (status === 'APPROVED' ? x : x.edited === true))
       ?.map((item) => {
         let temp: UpdateReturnLine = {
           quantity: item?.quantity || 0,
@@ -204,7 +204,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
 
     let allEditedLines = [...newLines, ...oldLines];
 
-    if (status === 'APPROVED' || allEditedLines.length > 0) {
+    if (status === 'APPROVED' || status === 'IN_REVIEW') {
       updateReturn({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         customerId: customerId || selectedCustomer?.id,
@@ -212,7 +212,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         returnOrderId: returnId,
         headDivisionId: headDivisionId,
         importSource: importSource,
-        lines: allEditedLines,
+        lines:
+          status === 'APPROVED'
+            ? lines
+            : allEditedLines.length > 0
+            ? allEditedLines
+            : [],
         lrNumber: lrNumber,
         lrDate: lrDate,
         noOfBoxes: noOfBoxes,

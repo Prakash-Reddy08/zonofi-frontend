@@ -435,16 +435,17 @@ export const ordersApi = Api.injectEndpoints({
               dispatch(
                 updatePOFileLine({
                   response: response.data,
+                  request: request.body,
                   variantId: request.body.lines.map((x) => x.productVariantId),
                 })
               );
+              dispatch(
+                ordersApi.endpoints.cartSummary.initiate({
+                  sellerWorkspaceId: request.sellerWorkspaceId,
+                  customerId: request.body.customerId,
+                })
+              );
             }
-            dispatch(
-              ordersApi.endpoints.cartSummary.initiate({
-                sellerWorkspaceId: request.sellerWorkspaceId,
-                customerId: request.body.customerId,
-              })
-            );
           }
         });
       },
@@ -561,6 +562,7 @@ export const ordersApi = Api.injectEndpoints({
         params: args.params,
         body: args.body,
       }),
+      invalidatesTags: ['ActiveOrder']
     }),
     manualProductMapping: builder.mutation<
       ManualProductMappingResponse,

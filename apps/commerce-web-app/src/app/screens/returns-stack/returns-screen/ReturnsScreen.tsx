@@ -135,7 +135,7 @@ export const ReturnsScreen: React.FC = () => {
   );
 
   const loggedInUserType = useGetLoggedInUserType();
-  const tabs = cfaView ? ['All', 'Pending for Approval'] : ['All', 'Drafts'];
+  const tabs = cfaView ? ['All', 'Waiting for Approval'] : ['All', 'Drafts'];
 
   //State Variables Functions
   const onSelectPage = (pageSize: number) => {
@@ -362,6 +362,7 @@ export const ReturnsScreen: React.FC = () => {
         fetch({
           workSpaceId: selectedPrincipal.sellerId,
           body: body,
+          hideReturnStatus: selectedTab === 1,
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
       }

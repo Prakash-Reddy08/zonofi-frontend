@@ -40,6 +40,7 @@ import {
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
+import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;
@@ -133,7 +134,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
     return (
       addChannelAPIResponse?.isLoading ||
       locked ||
-      (isMobile ? !mobileNumberRegex.test(newContact) : !isValid)
+      (isMobile ? !isValid : !mobileNumberRegex.test(newContact))
     );
   }, [addChannelAPIResponse, locked, newContact, isValid]);
 
@@ -149,7 +150,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
         navigateToFunc(fromURL);
       } else {
         console.log('number: ', availableContact);
-        if (availableContact === '4242424242') {
+        if (TourEnabledLogins.includes(availableContact)) {
           console.log('run tour');
           navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
             state: { runTour: true },
@@ -435,6 +436,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(4),
     backgroundColor: colors.white.color,
     borderRadius: 22,
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   container: {
     width: 400,
