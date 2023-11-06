@@ -43,65 +43,74 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   const [inputText, setInputText] = React.useState('');
   const internetState: NetInfoState = useNetInfo();
 
+  const setLockMessage = (time: number, uom: string, message: string) => {
+    setError({
+      locked: {
+        timeLeft: time,
+        uom: uom,
+      },
+      errorMessage: message,
+      disabled: true,
+    });
+  };
+
   const onSendOtpSuccess = (otpResponse: OTPResponse) => {
     if (otpResponse?.sendOtp) {
+      const inputValue = inputRef.current.getTextValue();
+      const isMobile = inputIsMobileNumber;
+      const mfaStatus = response?.data?.mfaStatus;
+
       navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
-        inputValue: inputRef.current.getTextValue(),
-        isMobile: inputIsMobileNumber,
-        mfaStatus: response?.data?.mfaStatus,
+        inputValue,
+        isMobile,
+        mfaStatus,
       });
     } else if (otpResponse?.message) {
-      if (otpResponse?.attemptsLeft === 0 && otpResponse?.timeLeft) {
-        setError({
-          locked: {
-            timeLeft: otpResponse?.timeLeft,
-            uom: otpResponse?.uom,
-          },
-          errorMessage: otpResponse?.message,
-          disabled: true,
-        });
+      const { attemptsLeft, timeLeft, uom, message } = otpResponse;
+
+      if (attemptsLeft === 0 && timeLeft) {
+        setLockMessage(timeLeft, uom, message);
       } else {
-        setError({
-          locked: { timeLeft: 0, uom: 'minutes' },
-          errorMessage: otpResponse?.message,
-          disabled: true,
-        });
+        setLockMessage(0, 'minutes', message);
       }
     }
   };
 
   React.useEffect(() => {
+    console.log(response, 'response');
     if (response.isSuccess && response.data) {
-      if (!response?.data?.mfaStatus) {
+      const { data } = response;
+      const { mfaStatus, mobile, email } = data;
+
+      if (!mfaStatus) {
         if (
           inputIsMobileNumber &&
-          !_.isUndefined(response?.data?.mobile) &&
-          !_.isEmpty(response?.data?.mobile)
+          !_.isUndefined(mobile) &&
+          !_.isEmpty(mobile)
         ) {
-          onSendOtpSuccess(response?.data?.mobile);
+          onSendOtpSuccess(mobile);
+        } else if (!_.isUndefined(email) && !_.isEmpty(email)) {
+          onSendOtpSuccess(email);
         } else if (
-          !_.isUndefined(response?.data?.email) &&
-          !_.isEmpty(response?.data?.email)
-        ) {
-          onSendOtpSuccess(response?.data?.email);
-        }
-      } else {
-        if (
-          _.isUndefined(response?.data?.mobile) ||
-          _.isEmpty(response?.data?.mobile) ||
-          _.isUndefined(response?.data?.email) ||
-          _.isEmpty(response?.data?.email)
+          _.isUndefined(mobile) ||
+          _.isEmpty(mobile) ||
+          _.isUndefined(email) ||
+          _.isEmpty(email)
         ) {
           setError({
             errorMessage: Strings.MFA_CANNOT_LOGIN,
             disabled: true,
           });
+        }
+      } else {
+        const sendOtpMobile = mobile?.sendOtp;
+        const sendOtpEmail = email?.sendOtp;
+
+        if (sendOtpMobile && sendOtpEmail) {
+          onSendOtpSuccess(inputIsMobileNumber ? mobile : email);
         } else {
-          if (inputIsMobileNumber) {
-            onSendOtpSuccess(response?.data?.mobile);
-          } else {
-            onSendOtpSuccess(response?.data?.email);
-          }
+          const res = inputIsMobileNumber ? mobile : email;
+          setLockMessage(res?.timeLeft, res?.uom, res?.message);
         }
       }
     } else if (response.isError && response.error) {

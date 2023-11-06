@@ -97,7 +97,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         errorMessage: '',
         disabled: false,
       });
-    } else if (!error.locked && codearr?.length >= 1) {
+    } else if (!error.locked && codearr?.length < 4) {
       setError({
         ...error,
         errorMessage: Strings.OTP_VALIDATION,
