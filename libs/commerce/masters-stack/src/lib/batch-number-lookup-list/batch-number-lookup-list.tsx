@@ -15,6 +15,7 @@ import {
   UploadReturnFileResponse,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSelectedCategory,
   getSelectedCustomerDetails,
   getSelectedHeadDivision,
   useAppSelector,
@@ -63,6 +64,8 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
+  const selectedReturnCategory = useAppSelector(getSelectedCategory);
+
   const [allMappedProductsBatches, setAllMappedProductsBatches] = useState<
     BatchSearchResponse[]
   >([]);
@@ -86,6 +89,11 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     [selectedHeadDivison]
   );
 
+  const returnCategory = useMemo(
+    () => selectedReturnCategory?.id,
+    [selectedReturnCategory]
+  );
+
   const getAllBatchNumbers = async (pvIds: number[]) => {
     let response: BatchSearchResponse[] = [];
     if (pvIds.length !== 0) {
@@ -98,6 +106,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         doPartialSearch: false,
         productVariantIds: pvIds,
         headDivisionId: headerDivision,
+        category: returnCategory,
       }).unwrap();
       //@ts-ignore
       if (Array.isArray(response) && !response?.error) {
@@ -108,7 +117,9 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
 
   useEffect(() => {
     if (mappedResponse) {
-      const mappedItems = mappedResponse?.filter((x) => x.productVariantId !== 0);
+      const mappedItems = mappedResponse?.filter(
+        (x) => x.productVariantId !== 0
+      );
       const pvIds: number[] = [];
       mappedItems?.forEach((item) => {
         pvIds.push(item?.productVariantId);
@@ -215,25 +226,26 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             allMappedProductsBatches={allMappedProductsBatches}
             customerId={customerId}
             headDivisionId={selectedHeadDivison?.id}
+            category={selectedReturnCategory?.id}
           />
         ),
         productTitle: isMapped
           ? [
-            item?.productVariant?.name,
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                color: colors.steelBlue.color,
-                // textDecorationLine: 'underline',
-                fontSize: 12,
-              }}
-            // onPress={() => {
-            //   onOpenDrawer(Number(item?.productVariant?.id));
-            // }}
-            >
-              {item?.productVariant?.sku}
-            </Text>,
-          ]
+              item?.productVariant?.name,
+              <Text
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: colors.steelBlue.color,
+                  // textDecorationLine: 'underline',
+                  fontSize: 12,
+                }}
+                // onPress={() => {
+                //   onOpenDrawer(Number(item?.productVariant?.id));
+                // }}
+              >
+                {item?.productVariant?.sku}
+              </Text>,
+            ]
           : ['-'],
         pts: isMapped ? getFormattedAmount(Number(item?.unitPrice)) : '-',
         expiryDate: isMapped
@@ -241,7 +253,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
           : '-',
         category: isMapped ? (
           item?.category?.toLowerCase() === 'expired' ||
-            item?.category?.toLowerCase() === 'e' ? (
+          item?.category?.toLowerCase() === 'e' ? (
             <Text style={{ color: colors.persianRed.color }}>{'Expired'}</Text>
           ) : (
             ' Not Expired'
@@ -312,9 +324,9 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         }}
         search={{
           searchData: [],
-          handleKeyEnter: () => { },
+          handleKeyEnter: () => {},
           showSearchCard: false,
-          onCancelSearch: () => { },
+          onCancelSearch: () => {},
         }}
         extraJSXElements={[
           unMappedCount > 0 ? (

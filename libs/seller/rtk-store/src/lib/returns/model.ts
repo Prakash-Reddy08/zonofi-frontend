@@ -90,6 +90,7 @@ export interface BatchSearchRequest {
   customerId: string;
   doPartialSearch: boolean;
   headDivisionId: string;
+  category: string;
 }
 
 export interface BatchSearchResponse {
@@ -138,6 +139,7 @@ export interface CreateReturnRequest {
   vehicleDetails?: string;
   lrNumber?: string;
   lrDate?: string;
+  category?: string;
 }
 
 export interface CreateReturnData {
@@ -315,6 +317,7 @@ export interface FetchReturnOrderDetailsResponse {
   lrNumber?: string;
   lrDate?: string;
   customerRefInvoiceNumber?: string;
+  category?: string;
 }
 
 export interface ReturnInvoiceLineSummary {
@@ -350,6 +353,7 @@ export interface UpdateReturnRequest {
   lrDate?: string;
   headDivisionId?: string;
   importSource?: string;
+  category?: string;
 }
 
 export interface UpdateReturnLine {

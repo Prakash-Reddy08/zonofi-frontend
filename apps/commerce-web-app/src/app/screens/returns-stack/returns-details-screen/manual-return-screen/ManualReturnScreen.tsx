@@ -22,6 +22,7 @@ import {
   ListInputItemOptions,
   getSelectedHeadDivision,
   showToast,
+  getSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -96,6 +97,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const selectedReturnCategory = useAppSelector(getSelectedCategory);
   const [showSearchCard, setShowSearchCard] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
@@ -128,6 +130,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     customerId: customerId,
     doPartialSearch: false,
     headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
+    category: selectedReturnCategory.id,
   };
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -149,12 +152,11 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           productVariantId,
           batchCode,
           invoiceLines,
-          category,
           returnType,
           status,
         } = item;
 
-        let tempAcc = acc.map((x) => {
+        const tempAcc = acc.map((x) => {
           if (x.productVariant.id === productVariantId) {
             if (x.deleted) {
               x.deleted = false;
@@ -427,7 +429,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
         pvIds = response.map(({ productVariantId }) => productVariantId);
       } else if (selectedCategory === 'product') {
-        let invalidSkus: string[] = [];
+        const invalidSkus: string[] = [];
         const productPromises = searchKeyList.map(async (searchKey) => {
           const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -810,6 +812,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionId={
           returnDetails?.headDivisionId || selectedHeadDivison?.id
         }
+        category={returnDetails?.category || selectedReturnCategory?.id}
         importSource={returnDetails?.importSource || 'manual'}
         returnLines={returnLines}
         refNumber={returnDetails?.refOrderNumber}
@@ -929,6 +932,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 returnDetails?.headDivisionId || selectedHeadDivison?.id
               }
               loggedInUserType={loggedInUserType}
+              category={returnDetails?.category || selectedReturnCategory?.id}
             />
           )}
         </View>

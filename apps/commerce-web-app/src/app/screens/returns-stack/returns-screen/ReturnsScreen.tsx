@@ -11,11 +11,9 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  getFormattedAmount,
   CFA_COMMERCE_ROUTES_VARIABLES,
   getSelectedFilterIds,
   getSelectedFilterValues,
-  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
@@ -41,6 +39,7 @@ import {
   updateSelectedHeadDivision,
   getConfigByTableKey,
   ReturnOrder,
+  updateSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -611,12 +610,13 @@ export const ReturnsScreen: React.FC = () => {
       </LinearGradientCard>
       <CfaSelectionModal
         open={openSelectionModal}
-        onClose={() => [
-          setOpenSelectionModal(false),
-          dispatch(updateCreateReturnFromHome(false)),
-          dispatch(updateSelectedCfa({ id: '', name: '' })),
-          dispatch(updateSelectedHeadDivision({ id: '', name: '' })),
-        ]}
+        onClose={() => {
+          setOpenSelectionModal(false);
+          dispatch(updateCreateReturnFromHome(false));
+          dispatch(updateSelectedCfa({ id: '', name: '' }));
+          dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+          dispatch(updateSelectedCategory({ id: '', name: '' }));
+        }}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {
             navigateFunctions.navigateToCreateManualReturn();

@@ -49,6 +49,7 @@ export interface ReturnDraftListProps {
   customerId: string;
   isEdit?: boolean;
   loggedInUserType?: loggedInUserType;
+  category?: string;
 }
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
@@ -59,6 +60,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   customerId,
   headDivisionId,
   loggedInUserType,
+  category,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -303,6 +305,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     customerId: customerId,
                     doPartialSearch: false,
                     headDivisionId: headDivisionId,
+                    category: category,
                   })
                     .unwrap()
                     .then((res) => {
@@ -370,7 +373,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       })
     );
     if (field === 'type' || field === 'status') {
-      let editingBatchItem = temp.filter((x) => x.id === id)[0];
+      const editingBatchItem = temp.filter((x) => x.id === id)[0];
       // let sameBatches = temp.filter(
       //   (x) =>
       //     x.selectedBatch.id === editingBatchItem.selectedBatch.id &&
@@ -508,6 +511,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               itemRowId={item.id}
               customerId={customerId}
               headDivisionId={headDivisionId}
+              category={category}
             />
           ) : (
             item?.selectedBatch.batchCode

@@ -2,14 +2,16 @@ import {
   useAppSelector,
   getSelectedCfa,
   getSelectedHeadDivision,
+  getSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import CfaDropDown from '../cfa-drop-down/cfa-drop-down';
 import HeadDivisionDropDown from '../head-division-drop-down/head-division-drop-down';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import CategoryDropDown from '../category-drop-down/category-drop-down';
 
 /* eslint-disable-next-line */
 export interface CfaSelectionModalProps {
@@ -28,14 +30,27 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
 
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedHeadDivision = useAppSelector(getSelectedHeadDivision);
+  const selectedCategory = useAppSelector(getSelectedCategory);
 
   const isCfa = useGetLoggedInUserType() === 'cfa';
 
-  const header = isCfa ? 'Header Division Selection' : 'CFA and Header Division Selection';
+  const header = isCfa
+    ? 'Header Division Selection'
+    : 'CFA and Header Division Selection';
 
-  const subheader =
-    'Select CFA & Header Division to place the Return order';
+  const subheader = 'Select CFA & Header Division to place the Return order';
 
+  const disabled = useMemo(() => {
+    let temp = false;
+    if (!isCfa) {
+      temp = _.isEmpty(selectedCfa?.id) || temp;
+    }
+    return (
+      temp ||
+      _.isEmpty(selectedHeadDivision?.id) ||
+      _.isEmpty(selectedCategory?.id)
+    );
+  }, [isCfa, selectedCategory, selectedCfa, selectedHeadDivision]);
 
   return (
     <Modal
@@ -87,19 +102,12 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
           <View style={{ marginVertical: 20 }}>
             <HeadDivisionDropDown />
           </View>
+          <View style={{ marginVertical: 20 }}>
+            <CategoryDropDown />
+          </View>
           <Button
-            disabled={
-              isCfa ?
-                _.isEmpty(selectedHeadDivision.id)
-                :
-                (_.isEmpty(selectedCfa.id) || _.isEmpty(selectedHeadDivision.id))
-            }
-            variant={
-              (isCfa || !_.isEmpty(selectedCfa.id)) &&
-                !_.isEmpty(selectedHeadDivision.id)
-                ? 'gradient'
-                : 'plain'
-            }
+            disabled={disabled}
+            variant={!disabled ? 'gradient' : 'plain'}
             plainColor={theme.disabledButton.background}
             gradientColors={Object.values(theme.gradientFilter)}
             text={'Continue'}
@@ -108,7 +116,7 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
               fontSize: 16,
               color:
                 (isCfa || !_.isEmpty(selectedCfa.id)) &&
-                  !_.isEmpty(selectedHeadDivision.id)
+                !_.isEmpty(selectedHeadDivision.id)
                   ? colors.white.color
                   : theme.disabledButton.text,
             }}

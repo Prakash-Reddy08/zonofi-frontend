@@ -62,6 +62,7 @@ export interface BatchNumberLookupProps {
   ) => void;
   itemRowId?: string | number;
   allMappedProductsBatches?: BatchSearchResponse[];
+  category?: string;
 }
 
 export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
@@ -79,6 +80,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   allMappedProductsBatches,
   customerId,
   headDivisionId,
+  category = '',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -112,6 +114,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     customerId: customerId,
     doPartialSearch: true,
     headDivisionId: headDivisionId,
+    category: category,
   };
 
   useEffect(() => {
