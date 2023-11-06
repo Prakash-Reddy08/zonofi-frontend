@@ -153,7 +153,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          V 1.0.1 (QA)
+          V 1.0.2 (QA)
         </Text>
       </View>
     </SafeAreaView>
