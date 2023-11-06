@@ -100,7 +100,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   });
   const [isEmailEdit, setIsEmailEdit] = useState(false);
   const [isMobileEdit, setIsMobileEdit] = useState(false);
-  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const userId = useAppSelector(getUserData)?.id;
 
   // const userTypeOptions = ['CFA', 'Sales', 'Member'];
   const userTypeOptions = ['CFA', 'Member'];
@@ -474,7 +474,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleInActiveSize={18}
             />
             {isUserAllowedToUpdateTeamMember &&
-              teamMember?.id !== inviteId &&
+              teamMember?.userId !== userId &&
               teamMember.inviteType !== 'teamowner' &&
               (isMobileEdit ? (
                 getEditStyles(updateMobileNumber)
@@ -548,7 +548,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
               titleInActiveSize={18}
             />
             {isUserAllowedToUpdateTeamMember &&
-              teamMember?.id !== inviteId &&
+              teamMember?.userId !== userId &&
               teamMember.inviteType !== 'teamowner' &&
               (isEmailEdit ? (
                 getEditStyles(updateEmailId)
@@ -721,7 +721,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         </View>
       </View>
       {isUserAllowedToUpdateTeamMember &&
-        teamMember?.id !== inviteId &&
+        teamMember?.userId !== userId &&
         teamMember.inviteType !== 'teamowner' && (
           <View style={styles.button}>
             <Button
@@ -829,3 +829,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 });
+

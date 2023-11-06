@@ -6,6 +6,7 @@ import {
   Division_,
   useAssignTeamMemberToDivisionMutation,
   getUserData,
+  TeamMember,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
 import SelectDropDown from '../Settings/selectDropDown';
@@ -15,18 +16,14 @@ import { ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 interface DivisionsProps {
-  divisions: Division_[];
-  teamMemberId: string;
-  inviteType: string;
+  teamMember: TeamMember;
   closeDrawer: () => void;
   setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
   setToast: (val: boolean) => void;
 }
 
 export const Divisions: React.FC<DivisionsProps> = ({
-  divisions,
-  teamMemberId,
-  inviteType,
+  teamMember,
   closeDrawer,
   setToastMessage,
   setToast,
@@ -47,11 +44,11 @@ export const Divisions: React.FC<DivisionsProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const userId = useAppSelector(getUserData)?.id;
 
   const saveChanges = () => {
     assignTeamMember({
-      teamMemberId,
+      teamMemberId: teamMember.id,
       divisionIds: selectedDivisions,
       workspaceId,
     });
@@ -77,14 +74,14 @@ export const Divisions: React.FC<DivisionsProps> = ({
   }, [assignTeamMemberResponse]);
 
   React.useEffect(() => {
-    setDivisions(divisions);
+    setDivisions(teamMember.divisions);
     fetchDivisions({ workspaceId: workspaceId });
-    setSelectedDivisions(divisions?.map((x) => x.id));
+    setSelectedDivisions(teamMember.divisions?.map((x) => x.id));
   }, []);
 
   React.useEffect(() => {
     if (divisionsResponse?.data?.divisions) {
-      const divisionNames = divisions?.map((x) => x.name);
+      const divisionNames = teamMember.divisions?.map((x) => x.name);
       const divisionsList = divisionsResponse?.data?.divisions
         ?.map((y) => y.name)
         .filter((y) => !divisionNames.includes(y));
@@ -119,8 +116,8 @@ export const Divisions: React.FC<DivisionsProps> = ({
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
         {isUserAllowedToUpdateTeamMember &&
-          inviteId !== teamMemberId &&
-          inviteType !== 'teamowner' && (
+         userId !== teamMember.userId &&
+         teamMember.inviteType !== 'teamowner' && (
             <Text
               style={{
                 fontSize: 16,
@@ -202,8 +199,8 @@ export const Divisions: React.FC<DivisionsProps> = ({
         </View>
       </View>
       {isUserAllowedToUpdateTeamMember &&
-        inviteId !== teamMemberId &&
-        inviteType !== 'teamowner' && (
+        userId !== teamMember.userId &&
+        teamMember.inviteType !== 'teamowner' && (
           <View style={styles.button}>
             <Button
               variant={'gradient'}
