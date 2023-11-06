@@ -304,6 +304,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           lines: lines,
         },
         sellerWorkspaceId: selectedPrincipal?.sellerId,
+        isDispatchPOFile: true,
       });
     } else {
       dispatch(updateCartTab(OrderImportSourceEnum.UPLOAD));
