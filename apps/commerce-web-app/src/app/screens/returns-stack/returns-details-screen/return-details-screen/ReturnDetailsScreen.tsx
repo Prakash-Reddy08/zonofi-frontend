@@ -130,7 +130,7 @@ export const ReturnDetailScreen: React.FC = () => {
           batchCode: x?.batchNumber,
           expiryDate: x?.expiryDate,
           category: x?.category === 'E' ? 'expired' : 'notExpired',
-          listPrice: x?.unitPrice,
+          listPrice: Number(x?.unitPrice),
         },
         returnOrderCreditNote: {
           ...x?.returnOrderCreditNote,
@@ -142,7 +142,7 @@ export const ReturnDetailScreen: React.FC = () => {
         returnType: x?.returnType,
         status: x?.status,
         comments: x?.remarks,
-        edited: false
+        edited: false,
       };
       if (x?.invoiceNumber && !_.isEmpty(x?.invoiceNumber)) {
         obj = {

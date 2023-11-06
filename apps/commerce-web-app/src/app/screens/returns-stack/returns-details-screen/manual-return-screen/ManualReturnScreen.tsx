@@ -146,8 +146,17 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         ...payload,
         productVariantIds: Array.from(new Set(pvIds)),
       }).unwrap();
-
-      temp = response.reduce<CreateReturnData[]>((acc, item) => {
+      if (!_.isEmpty(response?.errorMsg)) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: response?.errorMsg?.join(),
+            responseStatus: 'WARNING',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      }
+      temp = response?.response.reduce<CreateReturnData[]>((acc, item) => {
         const {
           productVariantId,
           batchCode,
@@ -202,26 +211,25 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       }, returnLines);
 
       setReturnLines(temp);
-    }
 
-    if (selectedCategory === 'batch') {
-      temp.forEach((item) => {
-        item.batches?.forEach((batch) => {
-          const batchCode = batch?.batchCode?.toLowerCase();
-          if (batchCode) {
-            allValues.add(batchCode);
+      if (selectedCategory === 'batch') {
+        temp.forEach((item) => {
+          item.batches?.forEach((batch) => {
+            const batchCode = batch?.batchCode?.toLowerCase();
+            if (batchCode) {
+              allValues.add(batchCode);
+            }
+          });
+        });
+      } else if (selectedCategory === 'product') {
+        temp.forEach((item) => {
+          const sku = item?.productVariant?.sku?.toLowerCase();
+          if (sku) {
+            allValues.add(sku);
           }
         });
-      });
-    } else if (selectedCategory === 'product') {
-      temp.forEach((item) => {
-        const sku = item?.productVariant?.sku?.toLowerCase();
-        if (sku) {
-          allValues.add(sku);
-        }
-      });
+      }
     }
-
     const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
 
     setShowSearchCard(!_.isEmpty(remainingKeys));
@@ -245,28 +253,24 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         productVariantIds: newPvIds,
       }).unwrap();
 
-      //@ts-ignore
-      if (!Array.isArray(response) && response?.error) {
+      if (!_.isEmpty(response?.errorMsg)) {
         setShowSearchCard(!_.isEmpty(searchKeys));
         setRemainingSearchKeys(searchKeys || []);
         dispatch(updateSearchKeyList([]));
         dispatch(
           showToast({
             canDisplay: true,
-            //@ts-ignore
-            message: response?.error,
+            message: response?.errorMsg?.join(),
             responseStatus: 'WARNING',
             type: ErrorVariants.WARNING,
           })
         );
-        setSearchLoading(false);
-        return;
       }
 
       const newLines: CreateReturnData[] = [];
       let count = 0;
 
-      response.forEach((item) => {
+      response?.response.forEach((item) => {
         const {
           productVariantId,
           batchCode,
@@ -411,23 +415,23 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           ...payload,
           batchCodes: searchKeyList,
         }).unwrap();
-        //@ts-ignore
-        if (!Array.isArray(response) && response?.error) {
+        if (!_.isEmpty(response?.errorMsg)) {
           setShowSearchCard(!_.isEmpty(searchKeys));
           setRemainingSearchKeys(searchKeys || []);
           dispatch(updateSearchKeyList([]));
           dispatch(
             showToast({
               canDisplay: true,
-              //@ts-ignore
-              message: response?.error,
+              message: response?.errorMsg?.join(),
               responseStatus: 'WARNING',
               type: ErrorVariants.WARNING,
             })
           );
           return;
         }
-        pvIds = response.map(({ productVariantId }) => productVariantId);
+        pvIds = response?.response?.map(
+          ({ productVariantId }) => productVariantId
+        );
       } else if (selectedCategory === 'product') {
         const invalidSkus: string[] = [];
         const productPromises = searchKeyList.map(async (searchKey) => {

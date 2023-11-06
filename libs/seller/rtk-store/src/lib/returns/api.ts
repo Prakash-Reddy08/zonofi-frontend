@@ -157,9 +157,12 @@ export const returnsApi = Api.injectEndpoints({
             }
           })
           .catch((error) => console.log(error));
-      }
+      },
     }),
-    batchSearch: builder.mutation<BatchSearchResponse[], BatchSearchRequest>({
+    batchSearch: builder.mutation<
+      { response: BatchSearchResponse[]; errorMsg: string[] },
+      BatchSearchRequest
+    >({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {

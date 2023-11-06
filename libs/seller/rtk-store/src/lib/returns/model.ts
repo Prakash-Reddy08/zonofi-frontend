@@ -98,9 +98,10 @@ export interface BatchSearchResponse {
   batchCode: string;
   expiryDate: string;
   manufactureDate?: string;
-  packsizes?: number;
+  packsize?: number;
   divisionId?: string;
-  listPrice?: string;
+  headDivisionId?: string;
+  listPrice?: number;
   category: string;
   productVariantId?: number;
   productVariant?: ProductVariant;

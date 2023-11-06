@@ -60,7 +60,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   customerId,
   headDivisionId,
   loggedInUserType,
-  category,
+  category = '',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -309,7 +309,18 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   })
                     .unwrap()
                     .then((res) => {
-                      return res;
+                      if (!_.isEmpty(res.errorMsg)) {
+                        dispatch(
+                          showToast({
+                            canDisplay: true,
+                            message: res.errorMsg?.join(),
+                            responseStatus: 'WARNING',
+                            type: ErrorVariants.WARNING,
+                          })
+                        );
+                        return [];
+                      }
+                      return res.response;
                     });
 
                   return {

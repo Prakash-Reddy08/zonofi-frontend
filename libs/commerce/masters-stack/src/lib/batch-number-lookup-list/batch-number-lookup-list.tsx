@@ -5,6 +5,7 @@ import {
   ThemeContext,
   AllInclusiveTable,
   getFormattedAmount,
+  ErrorVariants,
 } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -13,11 +14,13 @@ import {
   BatchSearchResponse,
   ReturnOrderLine,
   UploadReturnFileResponse,
+  dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCategory,
   getSelectedCustomerDetails,
   getSelectedHeadDivision,
+  showToast,
   useAppSelector,
   useBatchSearchMutation,
 } from '@zonofi/seller-rtk-store';
@@ -95,9 +98,8 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   );
 
   const getAllBatchNumbers = async (pvIds: number[]) => {
-    let response: BatchSearchResponse[] = [];
     if (pvIds.length !== 0) {
-      response = await searchBatchAPI({
+      const response = await searchBatchAPI({
         sellerWorkspace: selectedPrincipal?.sellerId,
         batchCodes: [],
         includeProduct: true,
@@ -108,9 +110,18 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         headDivisionId: headerDivision,
         category: returnCategory,
       }).unwrap();
-      //@ts-ignore
-      if (Array.isArray(response) && !response?.error) {
-        setAllMappedProductsBatches(response);
+
+      if (Array.isArray(response?.response) && _.isEmpty(response?.errorMsg)) {
+        setAllMappedProductsBatches(response?.response);
+      } else {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: response.errorMsg?.join(),
+            responseStatus: 'WARNING',
+            type: ErrorVariants.WARNING,
+          })
+        );
       }
     }
   };

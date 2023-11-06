@@ -163,7 +163,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
       id: selectedBatchId,
       mainText: selectedBatchNumber,
     });
-    let selectedBatch = responseSearch?.data?.find(
+    let selectedBatch = responseSearch?.data?.response?.find(
       (x) => x.batchCode === selectedBatchNumber
     );
     if (!selectedBatch) {
@@ -207,8 +207,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
 
   useEffect(() => {
     if (searchKey !== '') {
-      let temp: BatchFlatList[];
-      temp = initialBatchList.filter((x) =>
+      const temp = initialBatchList.filter((x) =>
         x.mainText.toLowerCase().includes(searchKey.toLowerCase())
       );
       if (temp.length === 0) {
@@ -238,9 +237,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   }, [updateReturnResponse]);
 
   useEffect(() => {
-    //@ts-ignore
-    if (!responseSearch?.data?.error && searchKey !== '') {
-      let temp = responseSearch?.data?.map((batchObj) => {
+    if (!_.isEmpty(responseSearch?.data?.errorMsg) && searchKey !== '') {
+      const temp = responseSearch?.data?.response?.map((batchObj) => {
         return {
           id: batchObj?.id,
           mainText: batchObj?.batchCode,
