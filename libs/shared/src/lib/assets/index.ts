@@ -25,6 +25,7 @@ import sidebarReturnsIcon from './svgs/sidebar-returns-icon.svg';
 import sidebarConfigSettingsIcon from './svgs/sidebar-config-settings.svg';
 import sidebarHomeActiveIcon from './svgs/sidebar-home-active-icon.svg';
 import Sms from './svgs/sms.svg';
+import brandLogo from './svgs/brand-logos/pharmconnect.png';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -51,4 +52,5 @@ export const SHARED_SVGS = {
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon: supportUsersSideBarIcon,
   reportsSideBarIcon: reportsSideBarIcon,
+  brandLogo: brandLogo,
 };
