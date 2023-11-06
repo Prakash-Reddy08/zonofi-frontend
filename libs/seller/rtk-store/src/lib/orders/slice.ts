@@ -14,6 +14,7 @@ import {
   PoFile,
   POLineData,
   cartSummary,
+  AddItemToActiveOrderRequest,
 } from './model';
 import _ from 'lodash';
 
@@ -124,6 +125,7 @@ export const ordersSlice = createSlice({
       state,
       action: PayloadAction<{
         response: AddItemToActiveOrderResponse;
+        request: AddItemToActiveOrderRequest;
         variantId: number[];
       }>
     ) {
@@ -167,9 +169,9 @@ export const ordersSlice = createSlice({
             promotionId: line?.adjustments?.[0]?.promotionId ?? 0,
             refOrderNumber: '',
             CFAId: order.fullFillmentLocationId,
-            modeOfOrder: order?.importSource || 'manual',
+            modeOfOrder: order?.importSource || action?.payload.request?.source || 'manual',
             schemeType: '',
-            discountedUnitPrice: 
+            discountedUnitPrice:
               (Number(line.proratedLinePrice) * 100) / line.quantity,
           }));
 

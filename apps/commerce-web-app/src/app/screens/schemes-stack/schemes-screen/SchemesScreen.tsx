@@ -144,6 +144,7 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
+        includeCFA: true,
         startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
         endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
         dispatchFilters:
