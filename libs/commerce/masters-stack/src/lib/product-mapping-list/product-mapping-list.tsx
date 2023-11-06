@@ -294,16 +294,23 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         });
       }
     });
-    addToCartAPI({
-      body: {
-        customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+    if (lines?.length > 0) {
+      addToCartAPI({
+        body: {
+          customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+          sellerWorkspaceId: selectedPrincipal?.sellerId,
+          source: 'upload',
+          poFileId: data[0]?.poFileId,
+          lines: lines,
+        },
         sellerWorkspaceId: selectedPrincipal?.sellerId,
-        source: 'upload',
-        poFileId: data[0]?.poFileId,
-        lines: lines,
-      },
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
-    });
+      });
+    } else {
+      dispatch(updateCartTab(OrderImportSourceEnum.UPLOAD));
+      dispatch(openCartModal());
+      dispatch(updateHeaderVisible(true));
+      goBack();
+    }
   };
 
   const onMappingSuccess = (

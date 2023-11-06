@@ -32,9 +32,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     'team_member_write',
   ]);
 
-
-  const inviteId = useAppSelector(getUserData)?.inviteId;
-
+  const userId = useAppSelector(getUserData)?.id;
 
   const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });
@@ -65,23 +63,29 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
   };
 
   const getSortedList = () => {
-    const teamOwner = teamMembersResponse?.data?.find((x) => x?.inviteType === 'teamowner');
+    const teamOwner = teamMembersResponse?.data?.find(
+      (x) => x?.inviteType === 'teamowner'
+    );
     const filteredList = teamMembersResponse?.data?.filter(
       (x) => x?.inviteType !== 'teamowner'
     );
-    console.log('teamMemberId', teamOwner?.id, inviteId)
-    if (teamOwner?.id === inviteId) {
-      return teamMembersResponse?.data?.length > 0 ? [teamOwner, ...filteredList] : [];
+
+    if (teamOwner?.userId === userId) {
+      return teamMembersResponse?.data?.length > 0
+        ? [teamOwner, ...filteredList]
+        : [];
     } else {
-      const user = teamMembersResponse?.data?.find((x) => x?.id === inviteId);
-      const remainingList = teamMembersResponse?.data?.filter((x) => x.id !== inviteId);
-      return teamMembersResponse?.data?.length > 0 ? [teamOwner, user, ...remainingList] : [];
+      const user = teamMembersResponse?.data?.find((x) => x?.userId === userId);
+      const remainingList = teamMembersResponse?.data?.filter(
+        (x) => x.userId !== userId
+      );
+      return teamMembersResponse?.data?.length > 0
+        ? [teamOwner, user, ...remainingList]
+        : [];
     }
   };
 
-  const teamsList = isSearchEnter
-  ? filteredTeamMember
-  : getSortedList();
+  const teamsList = isSearchEnter ? filteredTeamMember : getSortedList();
 
   return (
     <LinearGradient
@@ -109,7 +113,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
           position: 'relative',
           zIndex: 0,
           marginTop: 10,
-          width : '98.6%',
+          width: '98.6%',
           height: '99%',
         }}
       >

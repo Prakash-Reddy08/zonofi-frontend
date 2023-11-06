@@ -43,7 +43,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
-  navigate: () => void;
+  navigateFunction: (url: string, state?: {}) => void;
+  navigateToFirmDetails: () => void;
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
@@ -54,7 +55,8 @@ const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
-  navigate,
+  navigateFunction,
+  navigateToFirmDetails,
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
@@ -89,7 +91,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const navigateToFunc = useNavigate();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -135,7 +136,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       } else {
         if (mfaStatus) {
           // MFA is enabled, second channel not added, go to add channel
-          navigateToFunc('/add-mfa-channel', {
+          navigateFunction('/add-mfa-channel', {
             state: {
               isMobile: isMobile,
               availableContact: value,
@@ -149,10 +150,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateToAddMobile && navigateToAddMobile(value);
         } else if (verifyUserResponse.data.role === 'support') {
           dispatch(authenticate());
-          navigateToFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+          navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifyUserResponse.data.role === 'admin') {
           dispatch(authenticate());
-          navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
+          navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
         }
@@ -263,11 +264,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
                 navigateToTeamInviteAccept(response?.[0]);
             } else {
               // navigateToGetStarted && navigateToGetStarted();
-              navigate();
+              navigateToFirmDetails();
             }
           })
           .catch((e) => {
-            navigate();
+            navigateToFirmDetails();
           });
       }
     }
@@ -276,16 +277,16 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   useEffect(() => {
     if (isAuthenticated) {
       if (fromURL) {
-        navigateToFunc(fromURL);
+        navigateFunction(fromURL);
       } else {
         console.log('number: ', value);
         if (value === '4242424242') {
           console.log('run tour');
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
             state: { runTour: true },
           });
         } else {
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path);
         }
       }
     }
@@ -319,11 +320,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         });
   };
 
-  // useEffect(() => {
-  //   if (value === undefined) {
-  //     navigateToFunc('/login');
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (value === undefined) {
+      navigateFunction('/login');
+    }
+  }, []);
 
   useEffect(() => {
     if ((isMobile && !customerMobile) || isFocused) {
@@ -528,7 +529,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
-    boxShadow: 'rgba(0, 0, 0, 0.04) 0px 0px 20px 20px',
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   svg: {
     maxWidth: 180,
