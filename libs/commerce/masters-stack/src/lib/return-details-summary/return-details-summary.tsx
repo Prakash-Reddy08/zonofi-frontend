@@ -51,6 +51,7 @@ export interface ReturnDetailsSummaryProps {
   setShowLRModal?: (value: boolean) => void;
   lrDetails?: LRDetails;
   debitNote?: string;
+  downloadFile?: () => void;
 }
 
 export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
@@ -68,6 +69,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   documentDate,
   setShowLRModal,
   lrDetails,
+  downloadFile
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -458,6 +460,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             category="Return"
             fileDateTime={createdAt}
             showInfo={!_.isEmpty(createdAt)}
+            downloadFile={downloadFile}
           />
         </View>
       ) : (
