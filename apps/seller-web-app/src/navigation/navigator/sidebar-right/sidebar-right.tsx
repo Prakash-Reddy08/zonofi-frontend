@@ -69,11 +69,15 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           useNativeDriver: true,
         }).start();
       } else {
-          Animated.timing(slideAnim, {
-            toValue: 0, // center
-            duration: state?.prevRoute?.includes('products') ?  0 : 200,
-            useNativeDriver: true,
-          }).start();
+        Animated.timing(slideAnim, {
+          toValue: 0, // center
+          duration:
+            state?.prevRoute?.includes('principal') ||
+            state?.prevRoute?.includes('products')
+              ? 0
+              : 200,
+          useNativeDriver: true,
+        }).start();
       }
     }
   };
@@ -104,10 +108,12 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     const sideBarList = filteredObj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {
-        navigate(prop.path);
+        navigate(prop.path, { state: { prevRoute: location.pathname } });
       }
       if (prop.pathMethod) {
-        navigate(prop.pathMethod(selectedPrincipalName));
+        navigate(prop.pathMethod(selectedPrincipalName), {
+          state: { prevRoute: location.pathname },
+        });
       }
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
@@ -239,7 +245,6 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       );
     });
   };
-  console.log('state', state?.prevRoute, location?.pathname);
 
   return (
     <>
@@ -257,9 +262,9 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
             maxWidth: 70,
             paddingTop: 10,
             paddingBottom: 10,
-            zIndex: -23,
+            zIndex: -1,
             marginLeft:
-              state?.prevRoute?.includes('home')  &&
+              state?.prevRoute?.includes('home') &&
               location?.pathname?.includes('products')
                 ? -70
                 : 0,
@@ -267,7 +272,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         ]}
       >
         <ScrollView
-          style={{height: '75%'}}
+          style={{ height: '75%' }}
           showsVerticalScrollIndicator={false}
         >
           {renderAppSideBar()}
@@ -281,6 +286,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
               ? 70
               : 0,
           height: '100%',
+          zIndex: -2,
         }}
       />
     </>

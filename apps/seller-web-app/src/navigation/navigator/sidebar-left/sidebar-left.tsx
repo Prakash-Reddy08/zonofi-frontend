@@ -23,8 +23,22 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { colors, imageTitle, ThemeContext } from '@zonofi/shared';
 import { truncate } from 'fs/promises';
-import React, { MutableRefObject, useContext, useState } from 'react';
-import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
+import React, {
+  MutableRefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useLayoutEffect,
+} from 'react';
+import {
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  Text,
+  Animated,
+} from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
@@ -52,6 +66,7 @@ const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
   const user = useAppSelector(getUserData);
+
   return (
     <>
       {workspaces?.map((workspace, key) => {
@@ -105,15 +120,26 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     getSelectedPrincipalAccount
   ).spaceName;
   const selectedSideBarKey = useGetSelectedSidebarKey();
+  const paddingVertical = useRef(new Animated.Value(8)).current; // Initial paddingVertical is 8
+
+  useLayoutEffect(() => {
+    Animated.timing(paddingVertical, {
+      toValue: 20,
+      duration: 80,
+      useNativeDriver: false,
+    }).start();
+  }, [location?.pathname]);
 
   const renderAppSideBar = () => {
     const sideBarList = sideBarLeft(loggedInUser, tourRefs);
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable && prop?.dynamicPath) {
-        navigate(prop.dynamicPath(selectedPrincipalName), {state: { prevRoute: location.pathname}});
+        navigate(prop.dynamicPath(selectedPrincipalName), {
+          state: { prevRoute: location.pathname },
+        });
       } else if (!prop.disable) {
-        navigate(prop.path, {state: { prevRoute: location.pathname}});
+        navigate(prop.path, { state: { prevRoute: location.pathname } });
       }
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
@@ -169,7 +195,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
             flex: 1,
           }}
         >
-          <View
+          <Animated.View
             style={[
               {
                 width: 48,
@@ -184,7 +210,8 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                 //     : 'transparent',
                 justifyContent: 'center',
                 alignItems: 'center',
-                paddingVertical: isHighlighted && displayText !== '' ? 20 : 8,
+                paddingVertical:
+                  isHighlighted && displayText !== '' ? paddingVertical : 8,
               },
               { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
             ]}
@@ -268,7 +295,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                 </div>
               )}
             </View>
-          </View>
+          </Animated.View>
         </View>
       );
     };
@@ -379,7 +406,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {
-        navigate(prop.path, {state: { prevRoute: location.pathname}});
+        navigate(prop.path, { state: { prevRoute: location.pathname } });
       }
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
