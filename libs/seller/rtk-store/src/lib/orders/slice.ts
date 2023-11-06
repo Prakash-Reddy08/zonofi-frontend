@@ -169,22 +169,40 @@ export const ordersSlice = createSlice({
             promotionId: line?.adjustments?.[0]?.promotionId ?? 0,
             refOrderNumber: '',
             CFAId: order.fullFillmentLocationId,
-            modeOfOrder: order?.importSource || action?.payload.request?.source || 'manual',
+            modeOfOrder:
+              order?.importSource ||
+              action?.payload.request?.source ||
+              'manual',
             schemeType: '',
             discountedUnitPrice:
               (Number(line.proratedLinePrice) * 100) / line.quantity,
           }));
 
           if (matchingFileIndex > -1) {
+            activeOrder.files[matchingFileIndex].lines?.forEach((oldLine) => {
+              if (oldLine.orderId) {
+                if (String(oldLine?.orderId) !== String(order?.id)) {
+                  updatedLines.push(oldLine);
+                } else {
+                  const matchedLineIndex = updatedLines.findIndex(
+                    (line) =>
+                      Number(line.orderLineId) === Number(oldLine.orderLineId)
+                  );
+                  if (matchedLineIndex > -1) {
+                    const newUpdatedLine = oldLine;
+                    newUpdatedLine.quantity =
+                      updatedLines[matchedLineIndex].quantity;
+                    updatedLines[matchedLineIndex] = newUpdatedLine;
+                  }
+                }
+              }
+            });
+
             if (order.importSource !== 'manual') {
               const linesWithoutOrderLineId =
                 activeOrder.files[matchingFileIndex].lines?.filter(
                   (line) =>
-                    !updatedLines.some(
-                      (updatedLine) =>
-                        updatedLine.product?.productVariantId ===
-                        line.product?.productVariantId
-                    )
+                    !line.orderLineId
                 ) ?? [];
               activeOrder.files[matchingFileIndex].lines = [
                 ...updatedLines,
@@ -192,12 +210,6 @@ export const ordersSlice = createSlice({
               ];
             } else {
               // Manual order case:
-              activeOrder.files[matchingFileIndex].lines?.forEach((oldLine) => {
-                if (String(oldLine?.orderId) !== String(order?.id)) {
-                  updatedLines.push(oldLine);
-                }
-              });
-
               activeOrder.files[matchingFileIndex].lines = updatedLines.sort(
                 (orderLineA, orderLineB) =>
                   Number(orderLineA?.orderLineId) -

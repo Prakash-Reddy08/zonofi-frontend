@@ -159,11 +159,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const sendPostRequest = useCallback(
-    (quantity: number) => {
+    (quantity: number, isDispatchPOFile = false) => {
       setLoader(true);
       !isLoading &&
         post({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
+          isDispatchPOFile,
           body: {
             customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -442,7 +443,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       ) : (
         <TouchableOpacity
           onPress={async () => {
-            sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty);
+            sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty, fromCart);
           }}
           disabled={isDisabled ? isDisabled : false}
           style={[
