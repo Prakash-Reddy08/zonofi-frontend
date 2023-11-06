@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useContext } from 'react';
+import React, { Suspense, lazy } from 'react';
 import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
@@ -7,7 +7,7 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SideBarLeft } from '../sidebar-left/sidebar-left';
 import { SidebarRight } from '../sidebar-right/sidebar-right';
 import { Image, StyleSheet, View } from 'react-native';
-import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
+import { SHARED_SVGS, colors } from '@zonofi/shared';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -18,7 +18,6 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   leftSidebarTourRefs,
   rightSidebarTourRefs,
 }) => {
-  const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
 
   // const LazySideBarLeft = lazy(() =>
@@ -46,8 +45,7 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
               uri: SHARED_SVGS.brandLogo,
             }}
             style={{
-              minHeight: '100%',
-              minWidth: '100%',
+              height: 50,
             }}
           />
         </View>
@@ -64,7 +62,8 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
 
 const styles = StyleSheet.create({
   brandLogoContainer: {
-    height: 50,
+    height: 80,
+    justifyContent: 'center',
     backgroundColor: colors.white.color,
     borderTopLeftRadius: 4,
     borderTopRightRadius: 4,
