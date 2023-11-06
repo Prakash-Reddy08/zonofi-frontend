@@ -212,7 +212,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       }
     }
 
-    setData([...dataMap.values()]);
+    setData(Array.from(dataMap.values()));
   };
 
   const handleSelect = async (
