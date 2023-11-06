@@ -230,12 +230,25 @@ export const SchemesScreen: React.FC = () => {
   );
 
   const handleSearch = async (eventType: string) => {
+    const { calendarInputItem } = appliedFilters || {};
+    const selectedDateFilters = calendarInputItem
+      ? Object.values(calendarInputItem).reduce(
+          (acc, curr) => acc.concat(curr),
+          []
+        )
+      : [];
     const params = {
       principalWorkspaceId: sellerWorkspaceId,
       params: {
         pageNo: 1,
         pageSize: pageDetails,
         searchKey: searchTerm,
+        startDate: selectedDateFilters?.[0]
+          ? moment(dateSelectionRange?.startDate).format('YYYY-MM-DD')
+          : '',
+        endDate: selectedDateFilters?.[0]
+          ? moment(dateSelectionRange?.endDate).format('YYYY-MM-DD')
+          : '',
       },
     };
 
