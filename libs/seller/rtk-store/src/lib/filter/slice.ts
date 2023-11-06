@@ -7,6 +7,7 @@ import {
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { filtersApi } from './api';
+import _ from 'lodash';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 
@@ -91,6 +92,15 @@ export const filtersSlice = createSlice({
         listInputItem: {
           ...state.filters.listInputItem,
           [action.payload.key]: action.payload.value,
+        },
+      };
+    },
+    deleteListInputItem(state, action: PayloadAction<{ key: string }>) {
+      const newState = _.omit(state.filters.listInputItem, action.payload.key);
+      state.filters = {
+        ...state.filters,
+        listInputItem: {
+          ...newState,
         },
       };
     },
@@ -408,6 +418,7 @@ export const filtersSlice = createSlice({
 export const {
   updateListInputItem,
   addListInputItems,
+  deleteListInputItem,
   updateCalendarInputItem,
   updateListSearchInputItem,
   updateAppliedFilters,
