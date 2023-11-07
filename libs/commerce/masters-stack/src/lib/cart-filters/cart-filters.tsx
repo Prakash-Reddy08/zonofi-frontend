@@ -78,6 +78,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
                 flex: 1,
               },
             ]}
+            autoComplete="off"
           />
         </View>
         {!_.isEmpty(text) && (
