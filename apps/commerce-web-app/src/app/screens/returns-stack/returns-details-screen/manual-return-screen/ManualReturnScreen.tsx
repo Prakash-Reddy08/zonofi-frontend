@@ -577,6 +577,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 returnDetails?.headDivisionId || selectedHeadDivison?.id
               }
               loggedInUserType={loggedInUserType}
+              status={returnDetails?.status || 'DRAFT'}
             />
           )}
         </View>
