@@ -227,7 +227,8 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
       return {
         batchNumber: (
           <BatchNumberLookup
-            initialBatchList={itemBatchList}
+            // initialBatchList={itemBatchList}
+            productVariantId={item?.productVariantId}
             uploadReturnFileLine={item}
             initialValue={{ id: item?.batchId, mainText: item?.batchNumber }}
             onMappingSuccess={setMappedResponse}
@@ -247,12 +248,8 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
                 style={{
                   ...theme.fontConfig.regular,
                   color: colors.steelBlue.color,
-                  // textDecorationLine: 'underline',
                   fontSize: 12,
                 }}
-                // onPress={() => {
-                //   onOpenDrawer(Number(item?.productVariant?.id));
-                // }}
               >
                 {item?.productVariant?.sku}
               </Text>,

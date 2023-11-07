@@ -4,10 +4,7 @@ import {
   CreateReturnData,
   ErrorVariants,
   dispatch,
-  getPrincipalWorkspaceDetails,
   showToast,
-  useAppSelector,
-  useBatchSearchMutation,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuid } from 'uuid';
 import {
@@ -34,11 +31,9 @@ import moment from 'moment';
 import React, { useContext, useState } from 'react';
 import { Text, TouchableOpacity, Image, View } from 'react-native';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
-import { Divider } from 'react-native-paper';
 import ReturnCommentPopUp from '../return-comment-pop-up/return-comment-pop-up';
 import BatchNumberLookup from '../batch-number-lookup/batch-number-lookup';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
-import HeaddivisionsTags from '../headdivisions-tags/headdivisions-tags';
 
 /* eslint-disable-next-line */
 export interface ReturnDraftListProps {
@@ -50,6 +45,7 @@ export interface ReturnDraftListProps {
   isEdit?: boolean;
   loggedInUserType?: loggedInUserType;
   category?: string;
+  status?: string;
 }
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
@@ -61,17 +57,15 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   headDivisionId,
   loggedInUserType,
   category = '',
+  status,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const [openDrawer, setOpenDrawer] = useState(false);
   const [productId, setProductId] = useState(0);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [deleteLineId, setDeleteLineId] = useState<string | number>('');
-
-  const [searchBatchAPI] = useBatchSearchMutation();
 
   const getStatusIconStyle = (type: string) => {
     if (
@@ -198,37 +192,32 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const handleChange = (txt: string, id: number | string, field: string) => {
-    const temp = data.map((x) => {
-      if (x.id === id) {
-        switch (field) {
-          case 'returnQty': {
-            const newQnty = !_.isNaN(Number(txt)) ? Number(txt) : 0;
-            return { ...x, quantity: newQnty, edited: true };
-          }
-          case 'invoice':
-            return {
-              ...x,
-              selectedInvoice: { ...x.selectedInvoice, invoiceNumber: txt },
-              edited: true,
-            };
-          case 'comment':
-            return {
-              ...x,
-              comments: x.comments?.length
-                ? [{ ...x.comments[0], comment: txt }]
-                : txt?.length !== 0
-                ? [{ comment: txt }]
-                : [],
-              edited: true,
-            };
-          default:
-            return x;
-        }
-      }
-      return x;
-    });
+    const dataMap = new Map(data.map((item) => [item.id, item]));
+    const x = dataMap.get(id);
 
-    setData(temp);
+    if (x) {
+      switch (field) {
+        case 'returnQty': {
+          const newQty = !isNaN(Number(txt)) ? Number(txt) : 0;
+          x.quantity = newQty;
+          x.edited = true;
+          break;
+        }
+        case 'invoice':
+          x.selectedInvoice = { invoiceNumber: txt };
+          x.edited = true;
+          break;
+        case 'comment':
+          x.comments = [{ ...(x.comments?.[0] || {}), comment: txt }];
+          // x.comments = txt?.length
+          //   ? [{ ...(x.comments?.[0] || {}), comment: txt }]
+          //   : [];
+          x.edited = true;
+          break;
+      }
+    }
+
+    setData(Array.from(dataMap.values()));
   };
 
   const handleSelect = async (
@@ -237,184 +226,80 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     field: string,
     searchResponseBatchItem?: BatchSearchResponse
   ) => {
-    let temp = await Promise.all(
-      data.map(async (x) => {
-        const parentData =
-          !_.isUndefined(x.parentIndex) && !_.isNull(x.parentIndex)
-            ? data?.[x?.parentIndex]
-            : undefined;
-        const isChildCase =
-          !_.isUndefined(x.parentIndex) &&
-          !_.isNull(x.parentIndex) &&
-          parentData?.id === id;
-        // let isDuplicate = true;
-        if (x.id === id || (isChildCase && field === 'batch')) {
-          switch (field) {
-            case 'invoice':
-              return {
-                ...x,
-                selectedInvoice: x.selectedBatch?.invoiceLines?.find(
-                  (invoice) => invoice.invoiceId === selectedId
-                ),
-                edited: true,
-              };
-            case 'batch': {
-              if (x.batches?.find((batch) => batch.id === selectedId)) {
-                const batch = x.batches?.find(
-                  (batch) => batch.id === selectedId
-                );
-                return {
-                  ...x,
-                  selectedBatch: batch || x.selectedBatch,
-                  selectedInvoice:
-                    batch?.invoiceLines && !_.isEmpty(batch.invoiceLines)
-                      ? batch?.invoiceLines[0]
-                      : undefined,
-                  edited: true,
-                };
-              }
-              // child case
-              if (
-                parentData?.batches?.find(
-                  (batch: any) => batch.id === selectedId
-                )
-              ) {
-                const batch = parentData?.batches?.find(
-                  (batch: any) => batch.id === selectedId
-                );
-                return {
-                  ...x,
-                  selectedBatch: batch || x.selectedBatch,
-                  selectedInvoice:
-                    batch?.invoiceLines && !_.isEmpty(batch.invoiceLines)
-                      ? batch?.invoiceLines[0]
-                      : undefined,
-                  edited: true,
-                };
-              }
-              if (searchResponseBatchItem?.id === selectedId) {
-                if (searchResponseBatchItem?.productVariant && customerId) {
-                  const productBatches = await searchBatchAPI({
-                    sellerWorkspace: selectedPrincipal?.sellerId,
-                    batchCodes: [],
-                    productVariantIds: [
-                      searchResponseBatchItem?.productVariant?.id,
-                    ],
-                    includeProduct: true,
-                    includeInvoice: true,
-                    customerId: customerId,
-                    doPartialSearch: false,
-                    headDivisionId: headDivisionId,
-                    category: category,
-                  })
-                    .unwrap()
-                    .then((res) => {
-                      if (!_.isEmpty(res.errorMsg)) {
-                        dispatch(
-                          showToast({
-                            canDisplay: true,
-                            message: res.errorMsg?.join(),
-                            responseStatus: 'WARNING',
-                            type: ErrorVariants.WARNING,
-                          })
-                        );
-                        return [];
-                      }
-                      return res.response;
-                    });
+    const combinationsMap = new Map<string, boolean>();
+    const dataMap = new Map(data.map((item) => [item.id, item]));
+    const x = dataMap.get(id);
 
-                  return {
-                    ...x,
-                    batches: productBatches,
-                    productVariant: {
-                      id: searchResponseBatchItem?.productVariant?.id ?? 0,
-                      sku: searchResponseBatchItem?.productVariant?.sku ?? '',
-                      listPrice: x?.productVariant?.listPrice || '',
-                      name:
-                        searchResponseBatchItem?.productVariant?.skuName || '',
-                    },
-                    selectedBatch: searchResponseBatchItem || x.selectedBatch,
-                    selectedInvoice: undefined, // need to work
-                    edited: true,
-                  };
-                }
-              }
-              return x;
-            }
-            case 'type': {
-              const categoryEnum = findEnumKeyIgnoreCase(
-                CategoryEnum,
-                x.selectedBatch.category
-              );
-              // isDuplicate = checkDuplicate({
-              //   ...x,
-              //   returnType: selectedId,
-              //   status:
-              //     statusLookupTable[categoryEnum]?.[
-              //       selectedId as ReturnTypeEnum
-              //     ] || x.status,
-              // });
-              return {
-                ...x,
-                returnType: selectedId,
-                status:
-                  statusLookupTable[categoryEnum]?.[
-                    selectedId as ReturnTypeEnum
-                  ] || x.status,
-                edited: true,
-                // error: isDuplicate ? 'Type is duplicate' : '',
-              };
-            }
-            case 'status':
-              // isDuplicate = checkDuplicate({
-              //   ...x,
-              //   status: selectedId,
-              // });
-              return {
-                ...x,
-                status: selectedId,
-                edited: true,
-                // error: isDuplicate ? 'Type is duplicate' : '',
-              };
-            default:
-              return x;
-          }
+    if (x) {
+      switch (field) {
+        case 'invoice': {
+          const invoice = x.selectedBatch?.invoiceLines?.find(
+            (invoice) => invoice.invoiceId === selectedId
+          );
+          x.selectedInvoice = invoice;
+          break;
         }
-        return x;
-      })
-    );
-    if (field === 'type' || field === 'status') {
-      const editingBatchItem = temp.filter((x) => x.id === id)[0];
-      // let sameBatches = temp.filter(
-      //   (x) =>
-      //     x.selectedBatch.id === editingBatchItem.selectedBatch.id &&
-      //     x.productVariant.id === editingBatchItem.productVariant.id
-      // );
-      const combinations: string[] = [];
-      temp.forEach((obj) => {
-        if (
-          obj.selectedBatch.id === editingBatchItem.selectedBatch.id &&
-          obj.productVariant.id === editingBatchItem.productVariant.id
-        ) {
-          if (
-            combinations.find(
-              (x) =>
-                x ===
-                `${editingBatchItem.selectedBatch.id}-${editingBatchItem.productVariant.id}-${obj.returnType}-${obj.status}`
-            )
-          ) {
-            obj.error = 'Type is duplicate';
+        case 'batch': {
+          const batch =
+            x.batches?.find((b) => b.id === selectedId) ||
+            (x.parentIndex &&
+              data[x.parentIndex]?.batches?.find((b) => b.id === selectedId));
+
+          if (batch) {
+            x.selectedBatch = batch;
+            x.selectedInvoice =
+              batch.invoiceLines && batch.invoiceLines.length
+                ? batch.invoiceLines[0]
+                : undefined;
+            x.edited = true;
+          } else if (searchResponseBatchItem?.id === selectedId) {
+            x.selectedBatch = searchResponseBatchItem;
+            x.selectedInvoice = undefined;
+            x.productVariant = {
+              id: searchResponseBatchItem?.productVariant?.id ?? 0,
+              sku: searchResponseBatchItem?.productVariant?.sku ?? '',
+              listPrice: x?.productVariant?.listPrice || '',
+              name: searchResponseBatchItem?.productVariant?.skuName || '',
+            };
+            x.edited = true;
+          }
+          break;
+        }
+        case 'type':
+          x.returnType = selectedId;
+          x.status =
+            statusLookupTable[
+              findEnumKeyIgnoreCase(CategoryEnum, x.selectedBatch.category)
+            ]?.[selectedId as ReturnTypeEnum] || x.status;
+          x.edited = true;
+          break;
+        case 'status':
+          x.status = selectedId;
+          x.edited = true;
+          break;
+        default:
+          break;
+      }
+      if (field === 'type' || field === 'status') {
+        const editingBatchItem = data.find((x) => x.id === id);
+
+        if (editingBatchItem) {
+          const isSameBatchAndVariant =
+            x.selectedBatch.id === editingBatchItem.selectedBatch.id &&
+            x.productVariant.id === editingBatchItem.productVariant.id;
+
+          const combinationKey = `${x.selectedBatch.id}-${x.productVariant.id}-${x.returnType}-${x.status}`;
+
+          if (isSameBatchAndVariant && combinationsMap.has(combinationKey)) {
+            x.error = 'Type is duplicate';
           } else {
-            obj.error = '';
-            combinations.push(
-              `${editingBatchItem.selectedBatch.id}-${editingBatchItem.productVariant.id}-${obj.returnType}-${obj.status}`
-            );
+            x.error = '';
+            combinationsMap.set(combinationKey, true);
           }
         }
-      });
-      temp = [...temp];
+      }
     }
-    setData(temp);
+    setData(Array.from(dataMap.values()));
   };
 
   function findEnumKeyIgnoreCase<T extends object>(
@@ -482,41 +367,20 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     handleSelect(itemRowId, selectedBatchId, 'batch', selectedBatch);
   };
 
-  const checkDuplicate = (item?: CreateReturnData) => {
-    const filtered = data?.filter(
-      (x) =>
-        x.id !== item?.id && x.selectedBatch?.id === item?.selectedBatch?.id
-    );
-    const check = filtered.some(
-      (x) => item?.status === x.status && item?.returnType === x.returnType
-    );
-    return check;
-  };
-
   const getRowDataMap = (data: CreateReturnData[]) => {
     return data
-      .filter((x) => !x.deleted)
       .map((item, index) => {
-        const batchList = item?.batches?.map((x) => {
-          return { id: x.id, mainText: x.batchCode };
-        }) || [
-          {
-            id: item?.selectedBatch?.id,
-            mainText: item?.selectedBatch?.batchCode,
-          },
-        ];
-        const invoiceList = item.selectedBatch?.invoiceLines?.map((x) => {
-          return { id: x.invoiceId, mainText: x.invoiceNumber };
-        });
+        if (item.deleted) return null;
+
         return {
-          id: item?.id,
+          id: item.id,
           batchNumber: isEdit ? (
             <BatchNumberLookup
-              initialBatchList={batchList}
+              productVariantId={item.productVariant?.id}
               updateReturnLine={updateReturnLine}
               initialValue={{
-                id: item?.selectedBatch?.id,
-                mainText: item?.selectedBatch?.batchCode,
+                id: item.selectedBatch?.id,
+                mainText: item.selectedBatch?.batchCode,
               }}
               isMappingPage={false}
               itemRowId={item.id}
@@ -525,61 +389,61 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               category={category}
             />
           ) : (
-            item?.selectedBatch.batchCode
+            item.selectedBatch?.batchCode || '-'
           ),
           title: [
-            item?.productVariant?.name,
+            item.productVariant?.name,
             <Text
               style={{
                 ...theme.fontConfig.regular,
                 color: colors.steelBlue.color,
-                // textDecorationLine: 'underline',
                 fontSize: 12,
               }}
-              // onPress={() => {
-              //   setProductId(item?.productVariant?.id);
-              //   setOpenDrawer(true);
-              // }}
             >
-              {item?.productVariant?.sku}
+              {item.productVariant?.sku}
             </Text>,
           ],
           expiryDate:
-            item?.productVariant?.id && item?.selectedBatch?.expiryDate
-              ? moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')
+            item.productVariant?.id && item.selectedBatch?.expiryDate
+              ? moment(item.selectedBatch.expiryDate).format('DD/MM/YYYY')
               : '-',
           pts:
-            item?.productVariant?.id && item?.selectedBatch?.id !== ''
+            item.productVariant?.id && item.selectedBatch?.id !== ''
               ? getFormattedAmount(
-                  item?.selectedInvoice?.listPrice ||
-                    Number(item?.selectedBatch?.listPrice)
+                  item.selectedInvoice?.listPrice ||
+                    Number(item.selectedBatch.listPrice)
                 )
               : '-',
           invoiceNumber:
-            item?.productVariant?.id && item?.selectedBatch?.id !== ''
+            item.productVariant?.id && item.selectedBatch?.id !== ''
               ? isEdit
                 ? _.isEmpty(item.selectedBatch?.invoiceLines)
                   ? {
-                      default: item?.selectedInvoice?.invoiceNumber || '',
+                      default: item.selectedInvoice?.invoiceNumber || '',
                       handleChange: (text: string, id: number) =>
                         handleChange(text, id, 'invoice'),
                       placeHolder: 'Enter invoice no.',
                     }
                   : {
-                      list: invoiceList,
+                      list: item?.selectedBatch?.invoiceLines?.map(
+                        ({ invoiceId, invoiceNumber }) => ({
+                          id: invoiceId,
+                          mainText: invoiceNumber,
+                        })
+                      ),
                       selectedValue: {
-                        id: item?.selectedInvoice?.invoiceId,
-                        mainText: item?.selectedInvoice?.invoiceNumber,
+                        id: item.selectedInvoice?.invoiceId,
+                        mainText: item.selectedInvoice?.invoiceNumber,
                       },
                       onSelect: (id: number, selectedId: string) =>
                         handleSelect(id, selectedId, 'invoice'),
                     }
-                : item?.selectedInvoice?.invoiceNumber || '-'
+                : item.selectedInvoice?.invoiceNumber || '-'
               : '-',
           category:
-            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
-              item?.selectedBatch?.category === 'expired' ? (
-                <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            item.productVariant?.id && item.selectedBatch?.id !== '' ? (
+              item.selectedBatch?.category === 'expired' ? (
+                <Text style={{ color: theme.status.danger }}>Expired</Text>
               ) : (
                 'Not Expired'
               )
@@ -588,35 +452,35 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             ),
           quantity: isEdit
             ? {
-                default: item?.productVariant?.id ? item?.quantity : '-',
+                default: item.productVariant?.id ? item.quantity : '-',
                 handleChange: (text: string, id: number) =>
                   handleChange(text, id, 'returnQty'),
                 type: 'number',
-                disable: !item?.productVariant?.id,
+                disable: !item.productVariant?.id,
               }
-            : item?.productVariant?.id
-            ? item?.quantity
+            : item.productVariant?.id
+            ? item.quantity
             : '-',
           categoryExpiry: [
-            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
-              item?.selectedBatch?.category === 'expired' ? (
-                <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
+            item.productVariant?.id && item.selectedBatch?.id !== '' ? (
+              item.selectedBatch?.category === 'expired' ? (
+                <Text style={{ color: theme.status.danger }}>Expired</Text>
               ) : (
                 'Not Expired'
               )
             ) : (
               '-'
             ),
-            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
+            item.productVariant?.id && item.selectedBatch?.id !== '' ? (
               <Text style={{ fontSize: 12 }}>
-                {moment(item?.selectedBatch?.expiryDate).format('DD/MM/YYYY')}
+                {moment(item.selectedBatch.expiryDate).format('DD/MM/YYYY')}
               </Text>
             ) : (
               '-'
             ),
           ],
           status:
-            item?.productVariant?.id && item?.selectedBatch?.id !== '' ? (
+            item.productVariant?.id && item.selectedBatch?.id !== '' ? (
               isEdit ? (
                 {
                   list: statusList,
@@ -677,7 +541,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 : getReturnType(item?.returnType || '')
               : '-',
           actions: (
-            <TouchableOpacity
+            <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -685,6 +549,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               }}
             >
               <ReturnCommentPopUp
+                disabled={status === 'DRAFT'}
                 onSubmit={(txt) => handleChange(txt, item?.id, 'comment')}
                 comment={
                   !_.isUndefined(item?.comments)
@@ -692,6 +557,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     : ''
                 }
               />
+
               {item.isChild && (
                 <TouchableOpacity onPress={() => onDeleteChild(item)}>
                   <Image
@@ -714,7 +580,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   />
                 </TouchableOpacity>
               ) : null}
-            </TouchableOpacity>
+            </View>
           ),
           delete: (
             <TouchableOpacity onPress={() => deletePress(item.id)}>
@@ -730,14 +596,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           footer:
             item.comments?.length && item.comments[0].comment?.trim().length ? (
               <View>
-                {/* <Divider
-                  style={{
-                    height: 1,
-                    backgroundColor: colors.gray.opacity10,
-                    marginVertical: 2,
-                    marginBottom: 4,
-                  }}
-                /> */}
                 <Text
                   style={{
                     ...theme.fontConfig.regular,
@@ -755,7 +613,8 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               </View>
             ) : null,
         };
-      });
+      })
+      .filter(Boolean);
   };
 
   return (

@@ -191,10 +191,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           productVariantId: item?.productVariant.id,
           batchId: item.selectedBatch.id,
           invoiceNumber: item?.selectedInvoice?.invoiceNumber,
+          comments: item?.comments
         };
-        if (item.comments?.length) {
-          temp = { ...temp, comments: item.comments };
-        }
         if (item.returnOrderLineId) {
           temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
         }

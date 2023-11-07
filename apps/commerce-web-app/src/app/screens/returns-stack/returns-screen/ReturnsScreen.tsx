@@ -361,6 +361,7 @@ export const ReturnsScreen: React.FC = () => {
         fetch({
           workSpaceId: selectedPrincipal.sellerId,
           body: body,
+          hideReturnStatus: selectedTab === 1,
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
       }

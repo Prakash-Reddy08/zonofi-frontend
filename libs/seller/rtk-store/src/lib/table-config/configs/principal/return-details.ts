@@ -23,7 +23,7 @@ export const principalReturnDetailsConfig: Record<
   categoryExpiry: { name: 'Category & Expiry', field: 'multiLine' },
   type: { name: 'Type', sortField: '' },
   quantity: {
-    name: 'Qty',
+    name: 'Return Qty',
     alignment: 'flex-end',
     sortField: 'qty',
   },

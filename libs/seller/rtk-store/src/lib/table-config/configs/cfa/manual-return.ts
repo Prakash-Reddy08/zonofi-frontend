@@ -28,7 +28,7 @@ export const cfaManualReturnConfig: Record<
   },
   categoryExpiry: { name: 'Category & Expiry', field: 'multiLine' },
   quantity: {
-    name: 'Qty',
+    name: 'Return Qty',
     alignment: 'flex-end',
     field: 'textinput',
   },

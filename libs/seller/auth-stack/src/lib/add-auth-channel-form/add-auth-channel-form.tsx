@@ -40,6 +40,7 @@ import {
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
+import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;
@@ -149,7 +150,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
         navigateToFunc(fromURL);
       } else {
         console.log('number: ', availableContact);
-        if (availableContact === '4242424242') {
+        if (TourEnabledLogins.includes(availableContact)) {
           console.log('run tour');
           navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
             state: { runTour: true },
