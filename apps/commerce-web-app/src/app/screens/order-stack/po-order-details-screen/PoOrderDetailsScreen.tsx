@@ -234,12 +234,12 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   }, [downloadResponse]);
 
-  useEffect(()=> {
+  useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
-      Linking.openURL(downloadPoFileResponse?.data)
+      Linking.openURL(downloadPoFileResponse?.data);
       // downloadFile(downloadPoFileResponse?.data, ``)
     }
-  },[downloadPoFileResponse])
+  }, [downloadPoFileResponse]);
 
   const isDownLoading = useMemo(
     () => downloadResponse.isLoading || downloadResponse.isFetching,
@@ -327,7 +327,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
                     ListInputItemOptions.invoice,
                     ListInputItemOptions.scheme,
                     ListInputItemOptions.divisions,
-                    ListInputItemOptions.orderStatus,
                   ],
                   stringInputItemOptions: [],
                 }}
