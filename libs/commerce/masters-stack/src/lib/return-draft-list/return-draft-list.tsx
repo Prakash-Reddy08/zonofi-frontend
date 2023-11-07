@@ -538,23 +538,23 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 : getReturnType(item?.returnType || '')
               : '-',
           actions: (
-            <TouchableOpacity
+            <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
               }}
             >
-              {status === 'DRAFT' ? null : (
-                <ReturnCommentPopUp
-                  onSubmit={(txt) => handleChange(txt, item?.id, 'comment')}
-                  comment={
-                    !_.isUndefined(item?.comments)
-                      ? item?.comments[0]?.comment
-                      : ''
-                  }
-                />
-              )}
+              <ReturnCommentPopUp
+                disabled={status === 'DRAFT'}
+                onSubmit={(txt) => handleChange(txt, item?.id, 'comment')}
+                comment={
+                  !_.isUndefined(item?.comments)
+                    ? item?.comments[0]?.comment
+                    : ''
+                }
+              />
+
               {item.isChild && (
                 <TouchableOpacity onPress={() => onDeleteChild(item)}>
                   <Image
@@ -577,7 +577,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   />
                 </TouchableOpacity>
               ) : null}
-            </TouchableOpacity>
+            </View>
           ),
           delete: (
             <TouchableOpacity onPress={() => deletePress(item.id)}>

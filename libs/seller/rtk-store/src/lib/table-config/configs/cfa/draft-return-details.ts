@@ -20,7 +20,7 @@ export const cfaDraftReturnConfig: Record<
   },
   categoryExpiry: { name: 'Category & Expiry', field: 'multiLine' },
   quantity: {
-    name: 'Qty',
+    name: 'Return Qty',
     alignment: 'flex-end',
     sortField: 'qty',
   },
