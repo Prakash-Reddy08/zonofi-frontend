@@ -45,15 +45,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import dayjs from 'dayjs';
-import MuiModal from '@mui/material/Modal';
-import { DateValidationError } from '@mui/x-date-pickers/models';
-import moment from 'moment';
-import Icon from 'react-native-easy-icon';
 
 interface ManualReturnScreenProps {
   isEdit: boolean;
@@ -88,7 +79,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const createColumnConfig = UseTableConfigSelector('ManualReturn');
   const submitColumnConfig = UseTableConfigSelector('DraftReturn');
 
-  const isCFA = useGetLoggedInUserType() === 'cfa';
   const searchKeyList = useAppSelector(getSearchKeyList);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [search] = useBatchSearchMutation();
@@ -101,14 +91,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
-  const [showLRModal, setShowLRModal] = useState(false);
-  const [LRDetails, setLRDetails] = useState({
-    lrNumber: returnDetails?.lrNumber,
-    lrDate: returnDetails?.lrDate,
-    noOfBoxes: returnDetails?.noOfBoxes,
-    vehicleDetails: returnDetails?.vehicleDetails,
-    goodsReceivedDate: returnDetails?.goodsReceivedDate,
-  });
+
   const [openHeadDivisionModal, setOpenHeadDivisionModal] = useState(false);
 
   const customerId = useMemo(
@@ -403,244 +386,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     );
   };
 
-  const saveLRDetails = () => {
-    updateDetails({
-      lrNumber: LRDetails.lrNumber,
-      lrDate: LRDetails?.lrDate
-        ? dayjs(LRDetails?.lrDate).format('YYYY-MM-DD')
-        : '',
-      noOfBoxes: Number(LRDetails.noOfBoxes),
-      vehicleDetails: LRDetails.vehicleDetails,
-      goodsReceivedDate: LRDetails?.goodsReceivedDate
-        ? dayjs(LRDetails?.goodsReceivedDate).format('YYYY-MM-DD')
-        : '',
-    });
-    setLRError(false);
-    setShowLRModal(false);
-  };
-
-  const renderInput = (
-    heading: string,
-    value: string | number,
-    type: string,
-    date?: boolean,
-    setError?: any,
-    errorMessage?: any
-  ) => {
-    return (
-      <View
-        style={[
-          {
-            marginRight: 10,
-          },
-          type === 'noOfBoxes'
-            ? {
-                width: '48%',
-              }
-            : { flex: 1 },
-        ]}
-      >
-        {date ? (
-          <View style={{ paddingTop: 8 }}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                disableFuture
-                label={heading}
-                value={value ? dayjs(value) : null}
-                maxDate={dayjs(new Date())}
-                onError={(newError) => setError(newError)}
-                slotProps={{
-                  textField: {
-                    helperText: errorMessage,
-                  },
-                }}
-                onChange={(newValue) => {
-                  setLRDetails((prevState) => {
-                    return {
-                      ...prevState,
-                      [type]: newValue,
-                    };
-                  });
-                }}
-                format="DD/MM/YYYY"
-                sx={{
-                  width: '100%',
-                  '& .MuiInputLabel-root.Mui-focused': { color: '#979797' }, //styles the label
-                  '& .MuiOutlinedInput-root': {
-                    '&:hover > fieldset': { borderColor: '#29346280' },
-                    borderRadius: '10px',
-                    borderWidth: '1px',
-                    fontSize: 15,
-                  },
-                }}
-              />
-            </LocalizationProvider>
-          </View>
-        ) : (
-          <InputField
-            label={heading}
-            initialValue={value?.toString()}
-            borderRadius={10}
-            textStyle={{
-              fontSize: 15,
-            }}
-            name={type}
-            onChangeText={(text, name) => {
-              if (
-                type === 'vehicleDetails' &&
-                LRDetails.vehicleDetails?.length > 120
-              ) {
-                return;
-              }
-              setLRDetails((prevState) => {
-                return {
-                  ...prevState,
-                  [name]: text,
-                };
-              });
-            }}
-            multiline={type === 'vehicleDetails'}
-            numberOfLines={type === 'vehicleDetails' && 3}
-          />
-        )}
-      </View>
-    );
-  };
-
-  const LRDetailsCard = () => {
-    const [lrDateError, setLRDateError] = useState<DateValidationError>();
-    const [goodsReceivedDateError, setGoodsReceivedDateError] =
-      useState<DateValidationError>();
-
-    const setErrorMesssage = (error: DateValidationError) => {
-      switch (error) {
-        case 'disableFuture': {
-          return `Please select a date before ${moment()
-            .add(1, 'days')
-            .format('DD/MM/YYYY')}`;
-        }
-        case 'invalidDate': {
-          return 'Your date is not valid';
-        }
-        default: {
-          return '';
-        }
-      }
-    };
-
-    const lrErrorerrorMessage = setErrorMesssage(lrDateError);
-    const goodsReceivedDateErrorMessage = setErrorMesssage(
-      goodsReceivedDateError
-    );
-
-    const disableButton =
-      _.isEmpty(LRDetails.lrNumber) ||
-      (LRDetails.noOfBoxes === 0 ? false : !LRDetails.noOfBoxes) ||
-      _.isEmpty(LRDetails.lrDate) ||
-      lrDateError ||
-      (isCFA && _.isEmpty(LRDetails.goodsReceivedDate)) ||
-      goodsReceivedDateError;
-
-    return (
-      <View
-        style={{
-          backgroundColor: colors.zonoWhite.color,
-          borderRadius: 10,
-          paddingTop: 10,
-          paddingHorizontal: 40,
-          paddingBottom: 40,
-        }}
-      >
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-          <Icon
-            onPress={() => setShowLRModal(false)}
-            type="antdesign"
-            name="closecircleo"
-            size={25}
-            style={{ color: '#9295A5' }}
-          />
-        </View>
-        <View style={styles.message}>
-          <Text style={[styles.messageTitle, { ...theme.fontConfig.bold }]}>
-            Add LR & Vehicle Details
-          </Text>
-          {lrError ? (
-            <Text
-              style={[
-                styles.messageDesc,
-                { ...theme.fontConfig.regular, color: colors.persianRed.color },
-              ]}
-            >
-              Please fill the mandatory fields
-            </Text>
-          ) : (
-            <Text style={[styles.messageDesc, { ...theme.fontConfig.regular }]}>
-              Help us with lorry receipt and vehicle details.
-            </Text>
-          )}
-        </View>
-        <View style={styles.details}>
-          <View style={styles.detailsRow1}>
-            {renderInput('LR Number*', LRDetails?.lrNumber, 'lrNumber')}
-            {renderInput(
-              'LR Date*',
-              LRDetails?.lrDate,
-              'lrDate',
-              true,
-              setLRDateError,
-              lrErrorerrorMessage
-            )}
-          </View>
-          <View style={styles.detailsRow2}>
-            {renderInput('No. of Boxes*', LRDetails?.noOfBoxes, 'noOfBoxes')}
-            {isCFA &&
-              renderInput(
-                'Goods Received Date*',
-                LRDetails?.goodsReceivedDate,
-                'goodsReceivedDate',
-                true,
-                setGoodsReceivedDateError,
-                goodsReceivedDateErrorMessage
-              )}
-          </View>
-          <View style={styles.detailsRow3}>
-            {renderInput(
-              'Vehicle Details',
-              LRDetails?.vehicleDetails,
-              'vehicleDetails'
-            )}
-          </View>
-        </View>
-
-        <Button
-          variant={disableButton ? 'plain' : 'gradient'}
-          text={'Save'}
-          onPress={saveLRDetails}
-          disabled={Boolean(disableButton)}
-          plainColor={theme.disabledButton.background}
-          gradientColors={Object.values(theme.gradientButton)}
-          textStyle={[
-            styles.buttonText,
-            {
-              ...theme.fontConfig.bold,
-              color: disableButton
-                ? theme.disabledButton.text
-                : colors.white.color,
-              textAlign: 'center',
-            },
-          ]}
-          outerStyle={{}}
-        />
-      </View>
-    );
-  };
-
-  useEffect(() => {
-    if (lrError) {
-      setShowLRModal(true);
-    }
-  }, [lrError]);
-
   const headDivisionCard = () => {
     return (
       <View>
@@ -764,13 +509,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionName={
           returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
         }
-        setShowLRModal={setShowLRModal}
         lrDetails={{
           lrNumber: returnDetails?.lrNumber,
           lrDate: returnDetails?.lrDate,
           noOfBoxes: returnDetails?.noOfBoxes,
           vehicleDetails: returnDetails?.vehicleDetails,
         }}
+        lrError={lrError}
+        setLRError={setLRError}
+        updateDetails={updateDetails}
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>
@@ -830,6 +577,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 returnDetails?.headDivisionId || selectedHeadDivison?.id
               }
               loggedInUserType={loggedInUserType}
+              status={returnDetails?.status || 'DRAFT'}
             />
           )}
         </View>
@@ -849,21 +597,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           color: '#9295A5',
         }}
       />
-      <MuiModal
-        sx={{
-          width: 548,
-          height: 495,
-          top: '20%',
-          left: '35%',
-        }}
-        open={showLRModal}
-        onClose={() => {
-          setLRError(false);
-          setShowLRModal(false);
-        }}
-      >
-        {LRDetailsCard()}
-      </MuiModal>
     </View>
   );
 };
@@ -892,41 +625,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  message: {
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  messageTitle: {
-    fontSize: 22,
-    marginBottom: 10,
-  },
-  messageDesc: {
-    fontSize: 15,
-  },
-  details: {
-    marginVertical: '2rem',
-    alignItems: 'flex-start',
-  },
-  detailsRow1: {
-    flexDirection: 'row',
-    width: '100%',
-    marginBottom: 10,
-    justifyContent: 'space-between',
-  },
-  detailsRow2: {
-    flexDirection: 'row',
-    width: '100%',
-    marginBottom: 10,
-  },
-  detailsRow3: {
-    flexDirection: 'row',
-    width: '100%',
-    minHeight: 40,
-    marginBottom: 16,
-    justifyContent: 'space-between',
-  },
-  buttonText: {
-    fontSize: 16,
   },
 });

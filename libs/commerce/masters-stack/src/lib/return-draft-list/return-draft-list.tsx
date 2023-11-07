@@ -44,6 +44,7 @@ export interface ReturnDraftListProps {
   customerId: string;
   isEdit?: boolean;
   loggedInUserType?: loggedInUserType;
+  status?: string;
 }
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
@@ -54,6 +55,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   customerId,
   headDivisionId,
   loggedInUserType,
+  status,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -204,9 +206,10 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           x.edited = true;
           break;
         case 'comment':
-          x.comments = txt?.length
-            ? [{ ...(x.comments?.[0] || {}), comment: txt }]
-            : [];
+          x.comments = [{ ...(x.comments?.[0] || {}), comment: txt }];
+          // x.comments = txt?.length
+          //   ? [{ ...(x.comments?.[0] || {}), comment: txt }]
+          //   : [];
           x.edited = true;
           break;
       }
@@ -363,7 +366,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const getRowDataMap = (data: CreateReturnData[]) => {
-    console.log(data, 'getRowDataMap');
     return data
       .map((item, index) => {
         if (item.deleted) return null;
@@ -543,14 +545,16 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 justifyContent: 'flex-end',
               }}
             >
-              <ReturnCommentPopUp
-                onSubmit={(txt) => handleChange(txt, item?.id, 'comment')}
-                comment={
-                  !_.isUndefined(item?.comments)
-                    ? item?.comments[0]?.comment
-                    : ''
-                }
-              />
+              {status === 'DRAFT' ? null : (
+                <ReturnCommentPopUp
+                  onSubmit={(txt) => handleChange(txt, item?.id, 'comment')}
+                  comment={
+                    !_.isUndefined(item?.comments)
+                      ? item?.comments[0]?.comment
+                      : ''
+                  }
+                />
+              )}
               {item.isChild && (
                 <TouchableOpacity onPress={() => onDeleteChild(item)}>
                   <Image

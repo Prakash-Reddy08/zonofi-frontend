@@ -55,6 +55,7 @@ interface OtherReturnDetailsScreenProps {
   updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
+  lrError?: boolean;
   setLRError?: (value: boolean) => void;
 }
 
@@ -74,6 +75,7 @@ export const OtherReturnDetailsScreen: React.FC<
   updateDetails,
   updateLines,
   goBack,
+  lrError,
   setLRError,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -239,6 +241,9 @@ export const OtherReturnDetailsScreen: React.FC<
           vehicleDetails: returnDetails?.vehicleDetails,
           goodsReceivedDate: returnDetails?.goodsReceivedDate,
         }}
+        lrError={lrError}
+        setLRError={setLRError}
+        updateDetails={updateDetails}
       />
       <LinearGradientCard
         cardStyle={{
