@@ -104,7 +104,7 @@ export const SmartFilterAccordion: React.FC<AccordionProps> = ({ list }) => {
                         }}
                       >
                         {item.icon}
-                        {item.title}
+                        {item.title === 'status ' ? 'Status' : item.title}
                       </View>
                     }
                     titleStyle={[
