@@ -195,7 +195,7 @@ export const ordersApi = Api.injectEndpoints({
                 response?.data?.summary?.divisions,
                 'id',
                 'name'
-              );
+              )?.filter((i: any) => i?.id && i?.value);
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,
@@ -661,7 +661,7 @@ export const ordersApi = Api.injectEndpoints({
       { poFileId: string; workspaceId: string }
     >({
       query(args) {
-        const {workspaceId, ...otherParams} = args
+        const { workspaceId, ...otherParams } = args;
         return {
           url: `commerce-v2/po-file/signed-url/${args.workspaceId}`,
           method: 'GET',
