@@ -20,6 +20,7 @@ import {
   getSelectedCustomerDetails,
   getSelectedHeadDivision,
   updateHeaderVisible,
+  updateSelectedCategory,
   updateSelectedCfa,
   updateSelectedCustomerDetails,
   useAppSelector,
@@ -125,6 +126,8 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
           name: '',
         })
       );
+      dispatch(updateSelectedCategory({id: '', name: ''}))
+
       navigate(
         CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(selectedPrincipalName)
       );

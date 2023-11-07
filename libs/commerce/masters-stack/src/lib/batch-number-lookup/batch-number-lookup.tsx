@@ -60,6 +60,7 @@ export interface BatchNumberLookupProps {
     selectedBatch: any
   ) => void;
   itemRowId?: string | number;
+  category?: string;
   allMappedProductsBatches?: BatchSearchResponse[];
 }
 
@@ -78,6 +79,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   allMappedProductsBatches,
   customerId,
   headDivisionId,
+  category,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -155,12 +157,22 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         })
           .unwrap()
           .then((res) => {
-            setInitialBatches(res);
+            setInitialBatches(
+              !_.isUndefined(category)
+                ? res?.filter((x) => x.category === category)
+                : res
+            );
             const initialBatchList = res?.map((x) => ({
               id: x.id,
               mainText: x.batchCode,
             }));
-            setBatchList(initialBatchList);
+            setBatchList(
+              !_.isUndefined(category)
+                ? res
+                    ?.filter((x) => x.category === category)
+                    .map((y) => ({ id: y.id, mainText: y.batchCode }))
+                : initialBatchList
+            );
           });
       }
     }
@@ -265,17 +277,25 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   useEffect(() => {
     //@ts-ignore
     if (!responseSearch?.data?.error && searchKey !== '') {
-      const temp = responseSearch?.data?.map((batchObj) => {
-        return {
-          id: batchObj?.id,
-          mainText: batchObj?.batchCode,
-        };
-      });
-      if (temp) {
-        setBatchList(temp);
+      const temp = responseSearch?.data?.map(
+        (batchObj: BatchSearchResponse) => {
+          return {
+            id: batchObj?.id,
+            mainText: batchObj?.batchCode,
+          };
+        }
+      );
+      const list = !_.isUndefined(category)
+        ? responseSearch?.data
+            ?.filter((batchObj) => batchObj?.category === category)
+            .map((x) => ({ id: x?.id, mainText: x?.batchCode }))
+        : temp;
+      if (list) {
+        setBatchList(list);
       }
     }
   }, [responseSearch]);
+  console.log('list47', batchList, category);
 
   const renderItem = (item: BatchFlatList) => {
     const textStyle = {

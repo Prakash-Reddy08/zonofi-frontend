@@ -22,6 +22,7 @@ import {
   ListInputItemOptions,
   getSelectedHeadDivision,
   showToast,
+  getSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -91,17 +92,22 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const isCFA = useGetLoggedInUserType() === 'cfa';
   const searchKeyList = useAppSelector(getSearchKeyList);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [search] = useBatchSearchMutation();
-  const [fetchProducts] = useGetProductsListMutation();
+  const [search, searchResponse] = useBatchSearchMutation();
+  const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const category_ = useAppSelector(getSelectedCategory);
   const [showSearchCard, setShowSearchCard] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
   const [showLRModal, setShowLRModal] = useState(false);
+  const [isSelected, setIsSelected] = useState({
+    selected: false,
+    category: '',
+  });
   const [LRDetails, setLRDetails] = useState({
     lrNumber: returnDetails?.lrNumber,
     lrDate: returnDetails?.lrDate,
@@ -176,7 +182,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           returnType,
           status,
         } = item;
-
         if (
           newLines.some((line) => line.productVariant.id === productVariantId)
         ) {
@@ -254,10 +259,24 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           newLines.push(newReturnLine);
         }
       });
-      setReturnLines([...newLines, ...returnLines]);
+      const filteredSelectedLines = newLines?.filter(
+        (item) => item?.selectedBatch?.category === category_.id
+      );
+      if (filteredSelectedLines?.length !== newLines?.length) {
+        setIsSelected({
+          selected: true,
+          category: category_.id === 'notExpired' ? 'Expired' : 'Not Expired',
+        });
+        setShowSearchCard(true);
+      }
+      const filteredLines = filteredSelectedLines?.map((item) => ({
+        ...item,
+        batches: item?.batches?.filter((x) => x.category === category_.id),
+      }));
+      setReturnLines([...filteredLines, ...returnLines]);
 
       if (selectedCategory === 'batch') {
-        newLines.forEach((item) => {
+        filteredLines.forEach((item) => {
           item.batches?.forEach((batch) => {
             const batchCode = batch?.batchCode?.toLowerCase();
             if (batchCode) {
@@ -266,7 +285,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           });
         });
       } else if (selectedCategory === 'product') {
-        newLines.forEach((item) => {
+        filteredLines.forEach((item) => {
           allValues.add(item.productVariant?.sku);
         });
       }
@@ -304,7 +323,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     if (isEdit && !_.isEmpty(searchKeyList)) {
       let pvIds: number[] = [];
-
+      setIsSelected({
+        selected: false,
+        category: '',
+      });
       if (selectedCategory === 'batch') {
         const response = await search({
           ...payload,
@@ -373,22 +395,55 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           styles.searchCard,
         ]}
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {searchResponse?.isLoading || productsResponse?.isLoading ? (
           <Text
             style={{
               ...theme.fontConfig.regular,
               fontSize: 12,
-              color: theme.status.danger,
+              color: theme.text.primary,
             }}
           >
-            {`These ${
-              selectedCategory === 'batch' ? 'batches' : 'products'
-            } are not found:`}
+            Loading...
           </Text>
-          {remainingSearchKeys?.map((item: string) => (
-            <Tag style={theme.searchKeyTags} label={item} />
-          ))}
-        </View>
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 12,
+                color: isSelected?.selected
+                  ? theme.text.primary
+                  : theme.status.danger,
+              }}
+            >
+              {isSelected?.selected && 'Category: '}
+              {isSelected?.selected ? (
+                <Text
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: 12,
+                    color: theme.status.danger,
+                  }}
+                >
+                  {isSelected.category}
+                </Text>
+              ) : (
+                `${
+                  selectedCategory === 'batch'
+                    ? remainingSearchKeys?.length > 1
+                      ? 'These batches are '
+                      : 'batch is '
+                    : remainingSearchKeys?.length > 1
+                    ? 'These products are '
+                    : 'product is'
+                }not found`
+              )}
+            </Text>
+            {remainingSearchKeys?.map((item: string) => (
+              <Tag style={theme.searchKeyTags} label={item} />
+            ))}
+          </View>
+        )}
         <Text
           style={{
             ...theme.fontConfig.bold,
@@ -764,6 +819,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionName={
           returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
         }
+        category={returnDetails?.category || category_?.name || '-'}
         setShowLRModal={setShowLRModal}
         lrDetails={{
           lrNumber: returnDetails?.lrNumber,

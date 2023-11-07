@@ -47,6 +47,7 @@ export interface ReturnDetailsSummaryProps {
   cfaName?: string;
   customerName?: string;
   headDivisionName: string;
+  category: string;
   documentDate?: string;
   setShowLRModal?: (value: boolean) => void;
   lrDetails?: LRDetails;
@@ -68,6 +69,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   documentDate,
   setShowLRModal,
   lrDetails,
+  category,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -464,6 +466,11 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         <Text>-</Text>
       ),
     },
+    {
+      id: 'category',
+      header: 'Category',
+      value: category
+    }
   ];
 
   return (

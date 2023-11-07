@@ -292,6 +292,7 @@ export interface FetchReturnOrderDetailsResponse {
   grossTotal: number;
   cfaId: string;
   cfaName: string;
+  category: string;
   refOrderNumber: string;
   createdAt: string; // Assuming createdAt and updatedAt are always strings in ISO 8601 format.
   updatedAt: string;
