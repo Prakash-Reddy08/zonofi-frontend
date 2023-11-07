@@ -18,11 +18,13 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 export interface ReturnCommentPopUpProps {
   onSubmit: (text: string) => void;
   comment: string;
+  disabled: boolean;
 }
 
 export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
   onSubmit,
   comment = '',
+  disabled,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -66,10 +68,10 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
 
   return (
     <>
-      <TouchableOpacity onPress={togglePopup} ref={ref}>
+      <TouchableOpacity onPress={togglePopup} disabled={disabled} ref={ref}>
         <Image
           source={{ uri: SVGS.Comment, height: 16, width: 16 }}
-          style={{ marginHorizontal: 3 }}
+          style={{ marginHorizontal: 3, opacity: disabled ? 0.4 : 1 }}
         />
       </TouchableOpacity>
       <Modal
