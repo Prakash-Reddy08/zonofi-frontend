@@ -9,9 +9,9 @@ import {
 import {
   Button,
   CheckListItem,
-  SelectDropDown,
   colors,
   fontConfig,
+  textInputValidate,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState, useEffect } from 'react';
@@ -245,7 +245,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   returnKeyType="search"
                   style={styles.searchInput}
                   onChangeText={(text) => {
-                    setSearchKey(text);
+                    if (textInputValidate(text).success) {
+                      setSearchKey(text);
+                    }
                   }}
                 />
                 <Icon

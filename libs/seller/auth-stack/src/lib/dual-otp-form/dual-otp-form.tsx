@@ -88,7 +88,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
 
-  const resendOtpValue = useAppSelector(getResendOtp);
+  const resendOtpValue: string = useAppSelector(getResendOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile;
