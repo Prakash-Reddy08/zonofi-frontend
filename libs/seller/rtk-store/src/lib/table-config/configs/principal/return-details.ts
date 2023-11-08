@@ -20,7 +20,7 @@ export const principalReturnDetailsConfig: Record<
   invoiceNumber: {
     name: 'Invoice Number',
   },
-  categoryExpiry: { name: 'Category & Expiry', field: 'multiLine' },
+  categoryExpiry: { name: 'Category & Expiry Date', field: 'multiLine' },
   type: { name: 'Type', sortField: '' },
   quantity: {
     name: 'Return Qty',
@@ -46,6 +46,6 @@ export const principalReturnDetailsConfig: Record<
   status: { name: 'Status' },
   cfaRemarks: {
     name: 'CFA Remarks',
-    field: 'component'
+    field: 'toolTip'
   },
 };

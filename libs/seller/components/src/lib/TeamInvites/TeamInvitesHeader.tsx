@@ -1,4 +1,4 @@
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, textInputValidate } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
@@ -67,7 +67,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  
+
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
     fullName: '',
     mobileNumber: '',
@@ -111,7 +111,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
 
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
-  
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
@@ -455,7 +454,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             //     (each, index, array) => array.indexOf(each) === index
             //   )
             // );
-            setSelectedItems([item.id])  // comment for multi selection
+            setSelectedItems([item.id]); // comment for multi selection
             const list = [...itemList, { id: item?.id, [key]: v }];
             setSearchInput('');
             setDropDown(true, list);
@@ -880,7 +879,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   return (
     <View style={styles.container}>
-      <View style={[styles.flexColumn, {margin: 10, marginTop: 20}]}>
+      <View style={[styles.flexColumn, { margin: 10, marginTop: 20 }]}>
         <Text
           style={[
             styles.text,
@@ -920,7 +919,11 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
             }}
             value={searchInput}
             onKeyPress={(e) => e.nativeEvent.key === 'Enter' && handleKeyDown()}
-            onChangeText={(text) => setSearchInput(text)}
+            onChangeText={(text) => {
+              if (textInputValidate(text).success) {
+                setSearchInput(text);
+              }
+            }}
             ref={inputRef}
             placeholder={'Search by name and mobile number'}
             placeholderTextColor={
