@@ -202,3 +202,18 @@ export const pincodeValidate: ValidationRule = (
     return { success: true };
   }
 };
+
+export const textInputValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter valid input text'
+): ValidationResult => {
+  const reg = /^[\w .,/&-]*$/;
+  if (value) {
+    if (value.includes('<') || value.includes('>')) {
+      return { success: false, error };
+    } else if (reg.test(value) === false) {
+      return { success: false, error };
+    }
+  }
+  return { success: true };
+};
