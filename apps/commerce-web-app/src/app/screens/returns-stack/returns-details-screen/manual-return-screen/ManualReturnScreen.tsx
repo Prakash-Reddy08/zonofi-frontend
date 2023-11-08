@@ -93,11 +93,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
-  const [openHeadDivisionModal, setOpenHeadDivisionModal] = useState(false);
   const [isSelected, setIsSelected] = useState({
     selected: false,
     category: '',
   });
+
+  const [openHeadDivisionModal, setOpenHeadDivisionModal] = useState(false);
 
   const customerId = useMemo(
     () =>
