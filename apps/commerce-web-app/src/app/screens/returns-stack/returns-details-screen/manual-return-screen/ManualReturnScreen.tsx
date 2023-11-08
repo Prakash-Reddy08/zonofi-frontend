@@ -136,7 +136,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       }).unwrap();
 
       //@ts-ignore
-      if (!Array.isArray(response) && response?.error) {
+      if (!Array.isArray(response) && (response?.error || response?.errorMsg)) {
         setShowSearchCard(!_.isEmpty(searchKeys));
         setRemainingSearchKeys(searchKeys || []);
         dispatch(updateSearchKeyList([]));
@@ -144,7 +144,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           showToast({
             canDisplay: true,
             //@ts-ignore
-            message: response?.error,
+            message: response?.error || response?.errorMsg,
             responseStatus: 'WARNING',
             type: ErrorVariants.WARNING,
           })
@@ -316,7 +316,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           batchCodes: searchKeyList,
         }).unwrap();
         //@ts-ignore
-        if (!Array.isArray(response) && response?.error) {
+        if (!Array.isArray(response) && (response?.error || response?.errorMessage)) {
           setShowSearchCard(!_.isEmpty(searchKeys));
           setRemainingSearchKeys(searchKeys || []);
           dispatch(updateSearchKeyList([]));
@@ -324,7 +324,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
             showToast({
               canDisplay: true,
               //@ts-ignore
-              message: response?.error,
+              message: response?.error || response?.errorMessage,
               responseStatus: 'WARNING',
               type: ErrorVariants.WARNING,
             })
