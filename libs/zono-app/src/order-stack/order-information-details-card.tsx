@@ -22,6 +22,7 @@ export const OrderInformationDetailsCard: React.FC<
     CFA: Strings.CFA,
     Sales: Strings.SALES,
   };
+
   return (
     <View
       style={[
