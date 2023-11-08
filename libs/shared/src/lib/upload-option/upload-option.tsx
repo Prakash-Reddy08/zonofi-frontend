@@ -36,7 +36,7 @@ export interface UploadOptionProps {
   docType?: string;
   edit?: boolean;
   onDelete?: () => void;
-  customDownload?: boolean
+  customDownload?: boolean;
 }
 
 const ALLOWED_MIME_TYPES = [
@@ -105,7 +105,10 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           if (fileSize.size > 5 && fileSize.unit === 'mb') {
             setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
             setSuccess(false);
-          } else if (!ALLOWED_MIME_TYPES.includes(file.file.type)) {
+          } else if (
+            !ALLOWED_MIME_TYPES.includes(file.file.type) ||
+            file.name.split('.').length !== 2
+          ) {
             setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
             setSuccess(false);
           } else {
@@ -172,7 +175,11 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
         </Text>
       </View>
       <Text style={styles.italicText}>
-        {_.isUndefined(success) ? customDownload ? Strings.UPLOAD_PDF_FORMAT :  Strings.UPLOAD_FORMAT_LIMIT : status}
+        {_.isUndefined(success)
+          ? customDownload
+            ? Strings.UPLOAD_PDF_FORMAT
+            : Strings.UPLOAD_FORMAT_LIMIT
+          : status}
       </Text>
     </TouchableOpacity>
   );

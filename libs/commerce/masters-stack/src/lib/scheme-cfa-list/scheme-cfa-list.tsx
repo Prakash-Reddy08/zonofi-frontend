@@ -1,19 +1,15 @@
 /* eslint-disable-next-line */
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { SchemeCfa } from '@zonofi/seller-rtk-store';
 import {
-  Cfa,
-  CustomerData,
-  SchemeCfa,
-  getConfigByTableKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { UseTableConfigSelector, useReactTableCell } from '@zonofi/seller-utilities';
+  UseTableConfigSelector,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   colors,
-  fontConfig,
   LoadingSpinner,
-  ReactTable,
+  textInputValidate,
   ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -21,10 +17,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
 
 export interface SchemeCfaListProps {
   data: SchemeCfa[];
@@ -55,7 +47,7 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
     }
   }, [value]);
 
-  const columnConfig =  UseTableConfigSelector('SchemesCfa');
+  const columnConfig = UseTableConfigSelector('SchemesCfa');
 
   const columnsSet = useReactTableCell(
     columnConfig,
@@ -128,16 +120,18 @@ export const SchemeCfaList: React.FC<SchemeCfaListProps> = ({
               }}
               underlineColor={colors.transparent.color}
               value={value}
-              onChangeText={(txt) => {
-                setValue(txt);
+              onChangeText={(text) => {
+                if (textInputValidate(text).success) {
+                  setValue(text);
+                }
               }}
             />
           </View>
           <View style={{ width: '94%', marginLeft: 15, marginTop: 10 }}>
-          <AllInclusiveTable
-            columns={columnsSet}
-            data={getRowCellDataMap(cfaDetails)}
-          />
+            <AllInclusiveTable
+              columns={columnsSet}
+              data={getRowCellDataMap(cfaDetails)}
+            />
           </View>
         </>
         //   ) : (
