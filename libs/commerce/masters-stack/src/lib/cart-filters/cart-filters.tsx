@@ -1,4 +1,4 @@
-import { colors, ThemeContext } from '@zonofi/shared';
+import { colors, textInputValidate, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import {
@@ -65,8 +65,10 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
           <TextInput
             ref={filterRef}
             value={text}
-            onChangeText={(txt) => {
-              setText(txt);
+            onChangeText={(text) => {
+              if (textInputValidate(text).success) {
+                setText(text);
+              }
             }}
             placeholder={'Search by Product SKU, Product title'}
             placeholderTextColor={'rgba(0,0,0,0.5)'}

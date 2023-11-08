@@ -16,10 +16,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
 import { isWeb } from '@zonofi/seller-utilities';
 import {
-  DropDownOptions,
   ThemeContext,
   colors,
   fontConfig,
+  textInputValidate,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -76,7 +76,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   iconStyles,
   multiOption,
   isEditTM,
-  multiSelectStyle
+  multiSelectStyle,
 }) => {
   const theme2 = useTheme() as any;
   const { colors, fonts } = theme2;
@@ -87,7 +87,7 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
 
   const [options, setOptions] = useState<string[]>(optionList);
-  
+
   const handleFocus = () => {
     if (!isFieldActive) {
       setIsFieldActive(true);
@@ -170,21 +170,27 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
               </Animated.Text>
               {multiSelect && !_.isEmpty(options) ? (
                 <View
-                  style={[{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    width: 173,
-                  }, multiSelectStyle]}
+                  style={[
+                    {
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      width: 173,
+                    },
+                    multiSelectStyle,
+                  ]}
                 >
                   <ScrollView
                     showsHorizontalScrollIndicator={true}
                     keyboardShouldPersistTaps="always"
-                    contentContainerStyle={[{
-                      height: 28,
-                      width:  180,
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                    }, multiSelectStyle]}
+                    contentContainerStyle={[
+                      {
+                        height: 28,
+                        width: 180,
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                      },
+                      multiSelectStyle,
+                    ]}
                     scrollEnabled={true}
                   >
                     {options.map((item) =>
@@ -204,9 +210,10 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                     textStyles,
                   ]}
                   onChangeText={(text) => {
-                    searchText(text);
+                    if (textInputValidate(text).success) {
+                      searchText(text);
+                    }
                   }}
-                  // underlineColorAndroid="transparent"
                   onFocus={handleFocus}
                   onBlur={handleBlur}
                   editable={isSearchDropdown ? true : false}
@@ -263,17 +270,19 @@ const SelectDropDown: React.FC<selectDropDownProps> = ({
                   style={[styles.dropDownListStyle]}
                   onPress={() => {
                     if (multiSelect) {
-                      const isIncludes = options?.includes(label)
+                      const isIncludes = options?.includes(label);
                       if (isIncludes) {
-                        setOptions(options.filter((x => x!== label)))
-                        changeSelectedOptions(options?.filter((x) => x !== label));
+                        setOptions(options.filter((x) => x !== label));
+                        changeSelectedOptions(
+                          options?.filter((x) => x !== label)
+                        );
                       } else {
-                       changeSelectedOptions(
-                            [...options, label].filter(
-                              (each, index, array) =>
-                                array.indexOf(each) === index
-                            )
+                        changeSelectedOptions(
+                          [...options, label].filter(
+                            (each, index, array) =>
+                              array.indexOf(each) === index
                           )
+                        );
                       }
                     } else {
                       changeSelected(label);
@@ -389,4 +398,3 @@ const styles = EStyleSheet.create({
 });
 
 export default SelectDropDown;
-

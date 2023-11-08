@@ -20,6 +20,7 @@ import {
   AvatarName,
   CheckboxText,
   NavigateLink,
+  textInputValidate,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
@@ -460,10 +461,17 @@ export const useReactTableCell = (
                 textAlign: alignment === 'flex-end' ? 'right' : 'left',
               }}
               nativeID="generic-table-cell-text"
-              onBlur={(e) =>
-                value.handleChange &&
-                value.handleChange(e.nativeEvent.text, data?.row.original?.id)
-              }
+              onBlur={(e) => {
+                if (
+                  textInputValidate(e.nativeEvent.text) &&
+                  value.handleChange
+                ) {
+                  value.handleChange(
+                    e.nativeEvent.text,
+                    data?.row.original?.id
+                  );
+                }
+              }}
             />
           </View>
         );
