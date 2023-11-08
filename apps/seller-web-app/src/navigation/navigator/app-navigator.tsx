@@ -17,6 +17,7 @@ import {
   getSelectedPrincipalAccount,
   getToken,
   getUserData,
+  getUserPermissions,
   getUserRoles,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
@@ -200,6 +201,32 @@ const AppNavigator: React.FC = () => {
       />
     );
   }
+  const userPermissions = useAppSelector(getUserPermissions);
+
+  const permissionWrapper = (
+    permissions: Array<string>,
+    Children: React.FC,
+    isSellerPath?: boolean
+  ) => {
+    console.log('I AM HERE =================================>');
+    const hasPermission =
+      userPermissions &&
+      permissions.some((item) => userPermissions.includes(item));
+
+    if (!_.isEmpty(permissions) && !hasPermission) {
+      return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
+    }
+
+    if (isSellerPath) {
+      if (loggedInUserType === 'distributor') {
+        return (
+          <Navigate to={'/admin/home'} replace state={{ from: location }} />
+        );
+      }
+    }
+
+    return <Children />;
+  };
 
   return (
     <>
@@ -230,7 +257,7 @@ const AppNavigator: React.FC = () => {
               <Route
                 key={route.value}
                 path={route.value}
-                element={<route.element />}
+                element={permissionWrapper(route.permissions, route.element)}
               />
             ))
           ) : (
@@ -242,7 +269,13 @@ const AppNavigator: React.FC = () => {
               key={route.value}
               path={route.value}
               element={
-                <BaseLayout header={true} component={<route.element />} />
+                <BaseLayout
+                  header={true}
+                  component={permissionWrapper(
+                    route.permissions,
+                    route.element
+                  )}
+                />
               }
             />
           ))}
@@ -250,7 +283,15 @@ const AppNavigator: React.FC = () => {
             <Route
               key={route.value}
               path={route.value}
-              element={<BaseLayout component={<route.element />} />}
+              element={
+                <BaseLayout
+                  component={permissionWrapper(
+                    route.permissions,
+                    route.element,
+                    route.isSellerPath
+                  )}
+                />
+              }
             />
           ))}
           {zonoMoneyRoutes.map((route) => (
@@ -258,7 +299,13 @@ const AppNavigator: React.FC = () => {
               key={route.value[0]}
               path={getZonoMoneyRoute(route.value[0], route.value[1])}
               element={
-                <BaseLayout header={true} component={<route.element />} />
+                <BaseLayout
+                  header={true}
+                  component={permissionWrapper(
+                    route.permissions,
+                    route.element
+                  )}
+                />
               }
             />
           ))}
@@ -267,7 +314,13 @@ const AppNavigator: React.FC = () => {
           <Route
             path={ALL_ROUTES.CLAIMS_LIST.path}
             element={
-              <BaseLayout header={true} component={<ClaimsAppWebView />} />
+              <BaseLayout
+                header={true}
+                component={permissionWrapper(
+                  ALL_ROUTES.CLAIMS_LIST.permissions,
+                  ClaimsAppWebView
+                )}
+              />
             }
           />
 
@@ -278,14 +331,23 @@ const AppNavigator: React.FC = () => {
             element={
               <BaseLayout
                 header={true}
-                component={<ChequeBookPartyListLayout />}
+                component={permissionWrapper(
+                  ALL_ROUTES.CHEQUE_BOOK.permissions,
+                  ChequeBookPartyListLayout
+                )}
               />
             }
           />
           <Route
             path={ALL_ROUTES.ORDER_LIST.path}
             element={
-              <BaseLayout header={true} component={<OrdersAppWebView />} />
+              <BaseLayout
+                header={true}
+                component={permissionWrapper(
+                  ALL_ROUTES.ORDER_LIST.permissions,
+                  OrdersAppWebView
+                )}
+              />
             }
           />
         </Routes>

@@ -8,57 +8,69 @@ import {
   ImportLayout,
   SentTeamInviteListLayout,
   SettingsLayout,
-  AppsSubscriptionLayout
+  AppsSubscriptionLayout,
 } from '../../../screens';
 
 const settingsRoutes = [
   {
     value: ALL_ROUTES.FIRM_DETAILS.path,
     element: SettingsLayout,
+    permissions: ALL_ROUTES.FIRM_DETAILS.permissions,
   },
   {
     value: ALL_ROUTES.CONFIGURATIONS.path,
     element: AppsSubscriptionLayout,
+    permissions: ALL_ROUTES.CONFIGURATIONS.permissions,
   },
   {
     value: ALL_ROUTES.CREDENTIALS.path,
     element: SettingsLayout,
+    permissions: ALL_ROUTES.CREDENTIALS.permissions,
   },
   {
     value: ALL_ROUTES.PAYMENTS.path,
     element: SettingsLayout,
+    permissions: ALL_ROUTES.PAYMENTS.permissions,
   },
   {
     value: ALL_ROUTES.NOTIFICATIONS.path,
     element: SettingsLayout,
+    permissions: ALL_ROUTES.NOTIFICATIONS.permissions,
   },
   {
     value: ALL_ROUTES.TEAM_INVITES_LIST.path,
     element: SentTeamInviteListLayout,
+    permissions: ALL_ROUTES.TEAM_INVITES_LIST.permissions,
   },
   {
     value: ALL_ROUTES.IMPORTS.path,
     element: ImportLayout,
+    permissions: ALL_ROUTES.IMPORTS.permissions,
   },
   {
     value: ALL_ROUTES.HIERARCHY_CREATE.path,
     element: CreateHierarchyLayout,
+    permissions: ALL_ROUTES.HIERARCHY_CREATE.permissions,
   },
   {
     value: ALL_ROUTES.HIERARCHY_LIST.path,
     element: HierarchyListLayout,
+    permissions: ALL_ROUTES.HIERARCHY_LIST.permissions,
   },
   {
     value: ALL_ROUTES.HIERARCHY_GROUP.path,
     element: HierarchyGroupLayout,
+    permissions: ALL_ROUTES.HIERARCHY_GROUP.permissions,
   },
   {
     value: ALL_ROUTES.HIERARCHY_GROUP_CREATE.path,
     element: CreateGroupsLayout,
+    permissions: ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions,
   },
   {
     value: ALL_ROUTES.HIERARCHY_SEGMENTATION.path,
     element: HierarchySegmentationLayout,
+    permissions: ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions,
   },
 ];
 
