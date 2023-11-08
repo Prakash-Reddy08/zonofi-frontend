@@ -36,7 +36,6 @@ import {
   ErrorVariants,
   Modal,
   Button,
-  InputField,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -119,8 +118,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
 
   const createReturnLine = async (newPvIds: number[]) => {
-    setSearchLoading(true);
-
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     const allValues = new Set();
 
@@ -252,15 +249,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           allValues.add(item.productVariant?.sku);
         });
       }
-
-      const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
-
-      setShowSearchCard(!_.isEmpty(remainingKeys));
-      setRemainingSearchKeys(remainingKeys || []);
-
-      dispatch(updateSearchKeyList([]));
-      setSearchLoading(false);
     }
+    const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
+
+    setShowSearchCard(!_.isEmpty(remainingKeys));
+    setRemainingSearchKeys(remainingKeys || []);
+
+    dispatch(updateSearchKeyList([]));
+    setSearchLoading(false);
   };
 
   useEffect(() => {
@@ -288,29 +284,33 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       let pvIds: number[] = [];
 
       if (selectedCategory === 'batch') {
-        const response = await search({
+        setSearchLoading(true);
+        const res = await search({
           ...payload,
           batchCodes: searchKeyList,
-        }).unwrap();
-        if (!_.isEmpty(response?.errorMsg)) {
+        });
+        // @ts-ignore
+        const response = res?.data;
+        // @ts-ignore
+        if (!res?.error || !_.isEmpty(response?.errorMsg)) {
           setShowSearchCard(!_.isEmpty(searchKeys));
           setRemainingSearchKeys(searchKeys || []);
           dispatch(updateSearchKeyList([]));
           dispatch(
             showToast({
               canDisplay: true,
-              message: response?.errorMsg?.join(),
+              message: response?.errorMsg?.join() || 'Batch search failed',
               responseStatus: 'WARNING',
               type: ErrorVariants.WARNING,
             })
           );
-          return;
         }
         pvIds = response?.response?.map(
           ({ productVariantId }) => productVariantId
         );
       } else if (selectedCategory === 'product') {
         const invalidSkus: string[] = [];
+        setSearchLoading(true);
         const productPromises = searchKeyList.map(async (searchKey) => {
           const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -325,8 +325,11 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         });
         pvIds = await Promise.all(productPromises);
       }
-
-      createReturnLine(pvIds);
+      if (pvIds) {
+        createReturnLine(pvIds);
+      } else {
+        setSearchLoading(false);
+      }
     } else {
       let temp: CreateReturnData[] = [];
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
