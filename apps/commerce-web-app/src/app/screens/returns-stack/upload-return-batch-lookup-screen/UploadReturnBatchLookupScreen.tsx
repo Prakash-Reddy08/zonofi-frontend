@@ -20,6 +20,8 @@ import {
   getSelectedCustomerDetails,
   getSelectedHeadDivision,
   updateHeaderVisible,
+  updateSelectedCategory,
+  getSelectedCategory,
   updateSelectedCfa,
   updateSelectedCustomerDetails,
   useAppSelector,
@@ -52,6 +54,9 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const [ticketId, setTicketId] = useState('');
   const navigate = useNavigate();
+  const selectedCategory = useAppSelector(getSelectedCategory)
+
+  const category = selectedCategory?.id === 'expired' ? 'E' :  selectedCategory?.id === 'notExpired' ? 'NE' : ''
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -75,6 +80,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       parserType: 'C2D_RETURNS',
       cfaId: isCfa ? '' : selectedCfa?.id,
       headDivisionId: selectedHeadDivison?.id,
+      category
     };
     uploadAPI({
       principalWorkspaceId: selectedPrincipal.sellerId,
@@ -125,6 +131,8 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
           name: '',
         })
       );
+      dispatch(updateSelectedCategory({id: '', name: ''}))
+
       navigate(
         CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(selectedPrincipalName)
       );
