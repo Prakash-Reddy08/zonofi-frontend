@@ -12,7 +12,7 @@ export const getOrderStatus = (status: string) => {
     case OrderStatusEnum.SUBMITTED_BY_CFA:
       return Strings.SUBMITTED_BY_CFA;
     case OrderStatusEnum.APPROVED:
-      return Strings.APPROVED;
+      return Strings.ACKNOWLEDGED_BY_CFA;
     case OrderStatusEnum.APPROVED_BY_CFA:
       return Strings.ACKNOWLEDGED_BY_CFA;
     case OrderStatusEnum.ORDER_SUBMITTED:
