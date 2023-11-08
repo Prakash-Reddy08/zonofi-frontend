@@ -22,6 +22,18 @@ export const OrderInformationDetailsCard: React.FC<
     CFA: Strings.CFA,
     Sales: Strings.SALES,
   };
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      default:
+        return status;
+    }
+  };
+
   return (
     <View
       style={[
@@ -179,7 +191,7 @@ export const OrderInformationDetailsCard: React.FC<
           tax: Number(summary?.taxAmount),
         }}
         source={summary?.poFile?.importSource}
-        status={summary?.status}
+        status={getStatus(summary?.status)}
       />
     </View>
   );
