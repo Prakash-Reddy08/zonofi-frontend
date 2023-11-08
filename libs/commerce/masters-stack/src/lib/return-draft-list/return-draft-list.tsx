@@ -44,6 +44,7 @@ export interface ReturnDraftListProps {
   customerId: string;
   isEdit?: boolean;
   loggedInUserType?: loggedInUserType;
+  status?: string;
 }
 
 export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
@@ -54,6 +55,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   customerId,
   headDivisionId,
   loggedInUserType,
+  status,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -204,9 +206,10 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
           x.edited = true;
           break;
         case 'comment':
-          x.comments = txt?.length
-            ? [{ ...(x.comments?.[0] || {}), comment: txt }]
-            : [];
+          x.comments = [{ ...(x.comments?.[0] || {}), comment: txt }];
+          // x.comments = txt?.length
+          //   ? [{ ...(x.comments?.[0] || {}), comment: txt }]
+          //   : [];
           x.edited = true;
           break;
       }
@@ -536,7 +539,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 : getReturnType(item?.returnType || '')
               : '-',
           actions: (
-            <TouchableOpacity
+            <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -544,6 +547,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               }}
             >
               <ReturnCommentPopUp
+                disabled={status === 'DRAFT'}
                 onSubmit={(txt) => handleChange(txt, item?.id, 'comment')}
                 comment={
                   !_.isUndefined(item?.comments)
@@ -551,6 +555,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                     : ''
                 }
               />
+
               {item.isChild && (
                 <TouchableOpacity onPress={() => onDeleteChild(item)}>
                   <Image
@@ -573,7 +578,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                   />
                 </TouchableOpacity>
               ) : null}
-            </TouchableOpacity>
+            </View>
           ),
           delete: (
             <TouchableOpacity onPress={() => deletePress(item.id)}>
