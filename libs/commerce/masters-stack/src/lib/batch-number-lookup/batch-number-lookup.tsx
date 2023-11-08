@@ -24,6 +24,7 @@ import {
   DropDownOptions,
   LoadingSpinner,
   ThemeContext,
+  textInputValidate,
 } from '@zonofi/shared';
 import { isWeb } from '@zonofi/seller-utilities';
 import {
@@ -463,7 +464,11 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
                 <TextInput
                   placeholder="Search"
                   value={searchKey}
-                  onChangeText={(text) => setSearchKey(text)}
+                  onChangeText={(text) => {
+                    if (textInputValidate(text).success) {
+                      setSearchKey(text);
+                    }
+                  }}
                   placeholderTextColor={theme.input.placeHolder}
                   style={{
                     width: '90%',
