@@ -331,13 +331,21 @@ export const useReactTableCell = (
         );
       case 'toolTip':
         return (
-          <Tooltip
-            title={value.title}
-            bgColor={value.bgColor}
-            image={value.image}
-            textColor={value.color}
-            text={value.text}
-          />
+          <Text nativeID="generic-table-cell-text">
+            <Tooltip
+              title={value.title}
+              bgColor={value.bgColor}
+              image={value.image}
+              textColor={value.color}
+              text={value.text}
+              width={value.width}
+              justifyContent={value.justifyContent}
+              showImage={value.showImage}
+              textFontFamily={theme.fontConfig.regular.fontFamily}
+              textFontSize={value.textFontSize}
+              textFontWeight={theme.fontConfig.regular.fontWeight}
+            />
+          </Text>
         );
       case 'textWithImage':
         return (
