@@ -98,10 +98,9 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
               isCfa
                 ? _.isEmpty(selectedHeadDivision.id) ||
                   _.isEmpty(selectedCategory.id)
-                : (_.isEmpty(selectedCfa.id) ||
-                   _.isEmpty(selectedHeadDivision.id) ||
-                    _.isEmpty(selectedCategory.id)
-                 )
+                : _.isEmpty(selectedCfa.id) ||
+                  _.isEmpty(selectedHeadDivision.id) ||
+                  _.isEmpty(selectedCategory.id)
             }
             variant={
               (isCfa || !_.isEmpty(selectedCfa.id)) &&

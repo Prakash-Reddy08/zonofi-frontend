@@ -372,6 +372,7 @@ export interface UploadReturnFileRequest {
   parserType: string;
   cfaId: string;
   headDivisionId?: string;
+  category?: string;
 }
 
 export interface UploadReturnFileResponse {
