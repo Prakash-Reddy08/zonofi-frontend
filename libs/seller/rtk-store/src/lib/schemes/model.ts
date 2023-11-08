@@ -28,12 +28,13 @@ export interface SchemesRequest {
   sortBy?: string;
   sortDirection?: string;
   promotionType?: string;
-  startDate?: string;
-  endDate?: string;
+  startDate?: string | Date;
+  endDate?: string | Date;
   skuCode?: string;
   status?: string;
   schemeCode?: string;
   searchKey?: string;
+  includeCFA?: boolean;
   dispatchFilters?: boolean;
   body?: {
     cfaFilter?: string[];
@@ -115,7 +116,7 @@ export interface Scheme {
   packSize: number;
   ptr: number;
   mrp: number;
-  productInCart:number;
+  productInCart: number;
 }
 
 export interface Schemes {

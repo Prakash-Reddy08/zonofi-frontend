@@ -94,9 +94,7 @@ export const TeamMemberDetailsDrawer: React.FC<
       ),
       tabView: (
         <Divisions
-          divisions={teamMember?.divisions}
-          teamMemberId={teamMember?.id}
-          inviteType={teamMember?.inviteType}
+          teamMember={teamMember}
           setToastMessage={setToastMessage}
           setToast={setToast}
           closeDrawer={() => {
@@ -197,3 +195,4 @@ export const TeamMemberDetailsDrawer: React.FC<
 };
 
 export default TeamMemberDetailsDrawer;
+

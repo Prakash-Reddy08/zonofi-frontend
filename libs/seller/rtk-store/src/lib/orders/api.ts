@@ -195,7 +195,7 @@ export const ordersApi = Api.injectEndpoints({
                 response?.data?.summary?.divisions,
                 'id',
                 'name'
-              );
+              )?.filter((i: any) => i?.id && i?.value);
               dispatch(
                 addListInputItems({
                   inputItems: divisionInputItems,
@@ -435,6 +435,7 @@ export const ordersApi = Api.injectEndpoints({
               dispatch(
                 updatePOFileLine({
                   response: response.data,
+                  request: request.body,
                   variantId: request.body.lines.map((x) => x.productVariantId),
                 })
               );
@@ -561,6 +562,7 @@ export const ordersApi = Api.injectEndpoints({
         params: args.params,
         body: args.body,
       }),
+      invalidatesTags: ['ActiveOrder']
     }),
     manualProductMapping: builder.mutation<
       ManualProductMappingResponse,
@@ -661,7 +663,7 @@ export const ordersApi = Api.injectEndpoints({
       { poFileId: string; workspaceId: string }
     >({
       query(args) {
-        const {workspaceId, ...otherParams} = args
+        const { workspaceId, ...otherParams } = args;
         return {
           url: `commerce-v2/po-file/signed-url/${args.workspaceId}`,
           method: 'GET',

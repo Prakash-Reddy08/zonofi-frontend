@@ -24,6 +24,7 @@ import {
   DropDownOptions,
   LoadingSpinner,
   ThemeContext,
+  textInputValidate,
 } from '@zonofi/shared';
 import { isWeb } from '@zonofi/seller-utilities';
 import {
@@ -31,7 +32,6 @@ import {
   BatchSearchResponse,
   ReturnOrderLine,
   getPrincipalWorkspaceDetails,
-  getSelectedCustomerDetails,
   useAppSelector,
   useBatchSearchMutation,
   useCreateReturnMutation,
@@ -44,7 +44,7 @@ export interface BatchFlatList {
 }
 
 export interface BatchNumberLookupProps {
-  initialBatchList: BatchFlatList[];
+  productVariantId?: number;
   isMappingPage: boolean;
   customerId: string;
   headDivisionId: string;
@@ -65,7 +65,7 @@ export interface BatchNumberLookupProps {
 }
 
 export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
-  initialBatchList,
+  productVariantId,
   onMappingSuccess,
   uploadReturnFileLine,
   disableSearch = false,
@@ -86,7 +86,10 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
 
   const modalRef = useRef(null);
 
-  const [batchList, setBatchList] = useState<BatchFlatList[]>(initialBatchList);
+  const [batchList, setBatchList] = useState<BatchFlatList[]>([]);
+  const [initialBatches, setInitialBatches] = useState<BatchSearchResponse[]>(
+    []
+  );
   const [focus, setFocus] = useState(false);
   const [dropdown, setDropdown] = useState({ top: 0, left: 0, width: 0 });
   const [searchKey, setSearchKey] = useState('');
@@ -144,6 +147,23 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
           }
         }
       );
+
+      if (productVariantId) {
+        search({
+          ...payload,
+          doPartialSearch: false,
+          productVariantIds: [productVariantId],
+        })
+          .unwrap()
+          .then((res) => {
+            setInitialBatches(res);
+            const initialBatchList = res?.map((x) => ({
+              id: x.id,
+              mainText: x.batchCode,
+            }));
+            setBatchList(initialBatchList);
+          });
+      }
     }
     setFocus(true);
   };
@@ -160,9 +180,15 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
       id: selectedBatchId,
       mainText: selectedBatchNumber,
     });
-    let selectedBatch = responseSearch?.data?.find(
+    let selectedBatch: BatchSearchResponse | undefined;
+    selectedBatch = initialBatches?.find(
       (x) => x.batchCode === selectedBatchNumber
     );
+    if (!selectedBatch) {
+      selectedBatch = responseSearch?.data?.find(
+        (x) => x.batchCode === selectedBatchNumber
+      );
+    }
     if (!selectedBatch) {
       selectedBatch = allMappedProductsBatches?.find(
         (x) => x.batchCode === selectedBatchNumber
@@ -203,9 +229,12 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   };
 
   useEffect(() => {
+    const initialBatchList = initialBatches.map((x) => ({
+      id: x.id,
+      mainText: x.batchCode,
+    }));
     if (searchKey !== '') {
-      let temp: BatchFlatList[];
-      temp = initialBatchList.filter((x) =>
+      const temp = initialBatchList.filter((x) =>
         x.mainText.toLowerCase().includes(searchKey.toLowerCase())
       );
       if (temp.length === 0) {
@@ -237,7 +266,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   useEffect(() => {
     //@ts-ignore
     if (!responseSearch?.data?.error && searchKey !== '') {
-      let temp = responseSearch?.data?.map((batchObj) => {
+      const temp = responseSearch?.data?.map((batchObj) => {
         return {
           id: batchObj?.id,
           mainText: batchObj?.batchCode,
@@ -415,7 +444,11 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
                 <TextInput
                   placeholder="Search"
                   value={searchKey}
-                  onChangeText={(text) => setSearchKey(text)}
+                  onChangeText={(text) => {
+                    if (textInputValidate(text).success) {
+                      setSearchKey(text);
+                    }
+                  }}
                   placeholderTextColor={theme.input.placeHolder}
                   style={{
                     width: '90%',
