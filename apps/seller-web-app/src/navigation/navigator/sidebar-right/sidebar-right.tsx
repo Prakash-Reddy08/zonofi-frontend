@@ -14,7 +14,13 @@ import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
-import { ALL_ROUTES, colors, CustomSvg, ThemeContext } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  colors,
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Image, StyleSheet, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -106,7 +112,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           isHighlighted = true;
         }
       }
-       if (displayText === 'Customer Hierarchy') {
+      if (displayText === 'Customer Hierarchy') {
         const isIncludes = [
           ALL_ROUTES.HIERARCHY_CREATE.path,
           ALL_ROUTES.HIERARCHY_GROUP.path,
@@ -116,7 +122,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         if (isIncludes) {
           isHighlighted = true;
         }
-       }
+      }
       if (path && currentPath.includes(path)) {
         isHighlighted = true;
       }
@@ -199,7 +205,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
             style={{ marginHorizontal: 0, marginTop: 0 }}
             onPress={() => handleSideBarEntityClick(prop)}
             children={renderSideBarButton(prop, isPrincipalsSelected)}
-          // permissions={prop.permissions}
+            // permissions={prop.permissions}
           ></ProtectedTouchableOpacity>
         </>
       );
@@ -212,35 +218,37 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         styles.sideBar,
         {
           backgroundColor: theme.sideBar.background2,
-          minWidth: 70,
-          maxWidth: 70,
-          paddingTop: 10,
-          paddingBottom: 10,
         },
       ]}
     >
-      <ScrollView
-        style={{ height: '75%' }}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={{}} showsVerticalScrollIndicator={false}>
         {renderAppSideBar()}
       </ScrollView>
+
+      <Image
+        source={{
+          uri: SHARED_SVGS.brandLogoWhite,
+        }}
+        style={{
+          height: 22,
+          width: 55,
+        }}
+      />
     </View>
   );
 };
 
-
 const styles = StyleSheet.create({
   sideBar: {
     justifyContent: 'space-between',
-    paddingTop: 0,
     alignItems: 'center',
-    // borderTopRightRadius: 4,
     borderBottomRightRadius: 4,
-    // marginVertical: 8,
-    // marginBottom: 8,
     marginLeft: 0,
     flex: 0.07,
+    minWidth: 70,
+    maxWidth: 70,
+    paddingTop: 10,
+    paddingBottom: 15,
   },
   sideBarBottom: {
     justifyContent: 'flex-end',
