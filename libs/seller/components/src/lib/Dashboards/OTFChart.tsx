@@ -18,7 +18,7 @@ const data = [
   { name: 'Cart', pv: 1500 },
   { name: 'Submitted', pv: 1000 },
   { name: 'Invoiced', pv: 500 },
-  { name: 'Shipped', pv: 250 },
+  // { name: 'Shipped', pv: 250 },
 ];
 
 export const OTIFChart = () => {
