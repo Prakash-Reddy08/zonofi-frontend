@@ -17,11 +17,11 @@ const settingsRoutes = [
     element: SettingsLayout,
     permissions: ALL_ROUTES.FIRM_DETAILS.permissions,
   },
-  {
-    value: ALL_ROUTES.CONFIGURATIONS.path,
-    element: AppsSubscriptionLayout,
-    permissions: ALL_ROUTES.CONFIGURATIONS.permissions,
-  },
+  // {
+  //   value: ALL_ROUTES.CONFIGURATIONS.path,
+  //   element: AppsSubscriptionLayout,
+  //   permissions: ALL_ROUTES.CONFIGURATIONS.permissions,
+  // },
   {
     value: ALL_ROUTES.CREDENTIALS.path,
     element: SettingsLayout,
@@ -51,26 +51,31 @@ const settingsRoutes = [
     value: ALL_ROUTES.HIERARCHY_CREATE.path,
     element: CreateHierarchyLayout,
     permissions: ALL_ROUTES.HIERARCHY_CREATE.permissions,
+    isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
   },
   {
     value: ALL_ROUTES.HIERARCHY_LIST.path,
     element: HierarchyListLayout,
     permissions: ALL_ROUTES.HIERARCHY_LIST.permissions,
+    isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
   },
   {
     value: ALL_ROUTES.HIERARCHY_GROUP.path,
     element: HierarchyGroupLayout,
     permissions: ALL_ROUTES.HIERARCHY_GROUP.permissions,
+    isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
   },
   {
     value: ALL_ROUTES.HIERARCHY_GROUP_CREATE.path,
     element: CreateGroupsLayout,
     permissions: ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions,
+    isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
   },
   {
     value: ALL_ROUTES.HIERARCHY_SEGMENTATION.path,
     element: HierarchySegmentationLayout,
     permissions: ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions,
+    isSellerPath: ALL_ROUTES.HIERARCHY_CREATE.isSellerPath,
   },
 ];
 

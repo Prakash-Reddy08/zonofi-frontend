@@ -122,22 +122,27 @@ export const ALL_ROUTES: any = {
   HIERARCHY_CREATE: {
     path: '/admin/hierarchy/create',
     permissions: ['customer_hierarchy_write'],
+    isSellerPath: true,
   },
   HIERARCHY_LIST: {
     path: '/admin/hierarchy/list',
     permissions: ['customer_hierarchy_read'],
+    isSellerPath: true,
   },
   HIERARCHY_GROUP: {
     path: '/admin/hierarchy/group',
     permissions: ['customer_hierarchy_read'],
+    isSellerPath: true,
   },
   HIERARCHY_GROUP_CREATE: {
     path: '/admin/hierarchy/creategroups',
     permissions: ['customer_hierarchy_write'],
+    isSellerPath: true,
   },
   HIERARCHY_SEGMENTATION: {
     path: '/admin/hierarchy/segmentation',
     permissions: ['hierarchy_dimensions_write'],
+    isSellerPath: true,
   },
   SETTINGS: { path: '/admin/settings', permissions: ['settings_read'] },
   IMPORTS: { path: '/admin/imports', permissions: ['settings_write'] },

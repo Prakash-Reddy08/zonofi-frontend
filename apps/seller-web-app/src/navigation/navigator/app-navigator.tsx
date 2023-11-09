@@ -8,7 +8,11 @@ import {
   Outlet,
   useNavigate,
 } from 'react-router-dom';
-import { SupportWebApp, SuperAdminWebApp } from '../../screens';
+import {
+  SupportWebApp,
+  SuperAdminWebApp,
+  AppsSubscriptionLayout,
+} from '../../screens';
 
 import {
   dispatch,
@@ -56,6 +60,7 @@ const AppNavigator: React.FC = () => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const userPermissions = useAppSelector(getUserPermissions);
 
   const CommerceWebApp = lazy(() =>
     import('../../screens').then(({ CommerceWebApp }) => ({
@@ -201,7 +206,6 @@ const AppNavigator: React.FC = () => {
       />
     );
   }
-  const userPermissions = useAppSelector(getUserPermissions);
 
   const permissionWrapper = (
     permissions: Array<string>,
@@ -273,7 +277,8 @@ const AppNavigator: React.FC = () => {
                   header={true}
                   component={permissionWrapper(
                     route.permissions,
-                    route.element
+                    route.element,
+                    route.isSellerPath
                   )}
                 />
               }
@@ -294,6 +299,20 @@ const AppNavigator: React.FC = () => {
               }
             />
           ))}
+          {/* {loggedInUserType === 'principal' && (
+            <Route
+              key={ALL_ROUTES.CONFIGURATIONS}
+              path={ALL_ROUTES.CONFIGURATIONS}
+              element={
+                <BaseLayout
+                  component={permissionWrapper(
+                    [...ALL_ROUTES.CONFIGURATIONS.permissions],
+                    AppsSubscriptionLayout
+                  )}
+                />
+              }
+            />
+          )} */}
           {zonoMoneyRoutes.map((route) => (
             <Route
               key={route.value[0]}
