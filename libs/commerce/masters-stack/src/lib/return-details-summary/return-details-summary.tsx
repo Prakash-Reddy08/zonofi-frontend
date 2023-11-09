@@ -57,6 +57,7 @@ export interface ReturnDetailsSummaryProps {
   cfaName?: string;
   customerName?: string;
   headDivisionName: string;
+  category: string;
   documentDate?: string;
   lrDetails?: LRDetails;
   debitNote?: string;
@@ -79,6 +80,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   headDivisionName,
   documentDate,
   lrDetails,
+  category,
   lrError,
   setLRError,
 }) => {
@@ -485,6 +487,11 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         <Text>-</Text>
       ),
     },
+    {
+      id: 'category',
+      header: 'Category',
+      value: category
+    }
   ];
 
   const renderInput = (
@@ -630,20 +637,22 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         style={{
           backgroundColor: colors.zonoWhite.color,
           borderRadius: 10,
-          paddingTop: 10,
+          paddingVertical: 30,
           paddingHorizontal: 40,
-          paddingBottom: 40,
         }}
       >
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-          <Icon
-            onPress={() => setShowLRModal(false)}
-            type="antdesign"
-            name="closecircleo"
-            size={25}
-            style={{ color: '#9295A5' }}
-          />
-        </View>
+        <Icon
+          onPress={() => setShowLRModal(false)}
+          type="antdesign"
+          name="closecircleo"
+          size={25}
+          style={{
+            color: '#9295A5',
+            position: 'absolute',
+            right: 13,
+            top: 13,
+          }}
+        />
         <View style={styles.message}>
           <Text style={[styles.messageTitle, { ...theme.fontConfig.bold }]}>
             Add LR & Vehicle Details

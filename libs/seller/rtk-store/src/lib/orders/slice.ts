@@ -347,7 +347,7 @@ export const getActivePOOrderLines = createSelector(
 
 export const getActiveManualPOOrderLines = createSelector(
   getActivePOOrderLines,
-  (lines) => lines.filter((line) => line.modeOfOrder === 'manual')
+  (lines) => lines?.filter((line) => line?.modeOfOrder === 'manual')
 );
 
 export const getCartSummary = createSelector(

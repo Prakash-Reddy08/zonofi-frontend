@@ -307,8 +307,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          width: '99%',
-          height: '98%',
           borderRadius: 4,
           marginBottom: 10,
         }}

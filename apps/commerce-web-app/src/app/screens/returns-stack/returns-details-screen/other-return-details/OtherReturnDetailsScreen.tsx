@@ -24,6 +24,7 @@ import {
   CreateReturnData,
   ReturnOrderLine,
   getSelectedCustomerDetails,
+  getSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -88,6 +89,7 @@ export const OtherReturnDetailsScreen: React.FC<
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [filterEmpty, setFilterEmpty] = useState(false);
+  const category = useAppSelector(getSelectedCategory)
   // const [dateSelectionRange, setDateSelectionRange] = useState({
   //   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
   //   endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -241,6 +243,9 @@ export const OtherReturnDetailsScreen: React.FC<
           vehicleDetails: returnDetails?.vehicleDetails,
           goodsReceivedDate: returnDetails?.goodsReceivedDate,
         }}
+        category={
+          returnDetails?.category || category?.name || '-'
+        }
         lrError={lrError}
         setLRError={setLRError}
         updateDetails={updateDetails}

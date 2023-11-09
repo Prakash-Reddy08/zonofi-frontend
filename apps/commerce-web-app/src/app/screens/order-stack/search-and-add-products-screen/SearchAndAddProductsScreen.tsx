@@ -458,7 +458,6 @@ export const SearchAndAddProductsScreen: React.FC = () => {
             filter={{
               stringInputItemOptions: [
                 StringInputItemOptions.skuCode,
-                StringInputItemOptions.composition,
               ],
               listInputItemOptions: [
                 ListInputItemOptions.activeStatus,
