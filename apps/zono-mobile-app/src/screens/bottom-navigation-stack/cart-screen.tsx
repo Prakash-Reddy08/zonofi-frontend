@@ -20,6 +20,7 @@ import {
   POLineData,
   getActivePoOrderFiles,
   store,
+  updateTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 

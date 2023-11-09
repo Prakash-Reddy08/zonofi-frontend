@@ -8,6 +8,7 @@ import {
   PoFile,
   dispatch,
   getSelectedPos,
+  store,
   updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -17,6 +18,7 @@ import { ImportSourceEnum } from '../types';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
@@ -30,15 +32,10 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   onDeletePress,
 }) => {
   const [currPage, setCurrPage] = React.useState(1);
-  const selectedPos = useAppSelector(getSelectedPos);
-  const setSelectedPos = (poId: string) => {
-    dispatch(updateSelectedPos(poId));
-  };
   const [data, setData] = React.useState<PoFile[]>([]);
   const itemsPerPage = 20;
 
   const handleEndReached = () => {
-    console.log('end reachedddd');
     // Calculate the maximum number of pages
     const maxPage = Math.ceil(cartData.length / itemsPerPage);
 
@@ -67,10 +64,8 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   const renderItem = React.useCallback(
     ({ item }) => (
       <UploadOrderItemMemo
-        onItemPress={setSelectedPos}
         onPressNavigation={onPressNavigation}
         item={item}
-        selectedPos={selectedPos}
         onDeletePress={onDeletePress}
       />
     ),
@@ -80,6 +75,7 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   return (
     <FlashList
       data={data}
+      keyExtractor={(item) => item.id}
       ItemSeparatorComponent={() => <View style={[globalStyles.mT12]} />}
       ListEmptyComponent={() => (
         <EmptyStateView
@@ -92,7 +88,7 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
         />
       )}
       ListHeaderComponent={() => <View style={[globalStyles.mT12]} />}
-      estimatedItemSize={100}
+      estimatedItemSize={120}
       renderItem={renderItem}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.2}
@@ -102,19 +98,27 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
 
 interface UploadOrderItemProps {
   item: PoFile;
-  selectedPos: string[];
-  onItemPress: (id: string) => void;
   onPressNavigation: (id: string) => void;
   onDeletePress: (id: string) => void;
 }
 
 const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
   item,
-  selectedPos,
-  onItemPress,
   onPressNavigation,
   onDeletePress,
 }) => {
+  const lastItemId = React.useRef(item.id);
+  const [selected, setSelected] = React.useState(false);
+  const selectedPos = getSelectedPos(store.getState());
+  const onItemPress = (poId: string) => {
+    dispatch(updateSelectedPos(poId));
+  };
+  if (item.id !== lastItemId.current) {
+    lastItemId.current = item.id;
+    const selectedPosSelected = selectedPos.includes(item.id);
+    setSelected(selectedPosSelected);
+  }
+
   return (
     <View
       style={[
@@ -134,8 +138,11 @@ const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
             (x) => x.status === PoFileTemplateStatus.ORDER_CREATED
           )
         }
-        isSelected={selectedPos.includes(item.id)}
-        onPress={() => onItemPress(item.id)}
+        isSelected={selected}
+        onPress={() => {
+          setSelected(!selected);
+          onItemPress(item.id);
+        }}
       />
 
       <PoDetailsPrimaryInfo item={item} />
