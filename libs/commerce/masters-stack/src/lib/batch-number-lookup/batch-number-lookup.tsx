@@ -155,6 +155,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
           ...payload,
           doPartialSearch: false,
           productVariantIds: [productVariantId],
+          sendErrMsg: false,
         })
           .unwrap()
           .then((res) => {

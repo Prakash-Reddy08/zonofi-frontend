@@ -91,6 +91,7 @@ export interface BatchSearchRequest {
   doPartialSearch: boolean;
   headDivisionId: string;
   category: string;
+  sendErrMsg?: boolean;
 }
 
 export interface BatchSearchResponse {

@@ -127,6 +127,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       const response = await search({
         ...payload,
         productVariantIds: newPvIds,
+        sendErrMsg: false,
       }).unwrap();
 
       if (!_.isEmpty(response?.errorMsg)) {

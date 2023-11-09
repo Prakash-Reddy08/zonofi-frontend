@@ -109,6 +109,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         productVariantIds: pvIds,
         headDivisionId: headerDivision,
         category: returnCategory,
+        sendErrMsg: false,
       }).unwrap();
 
       if (Array.isArray(response?.response) && _.isEmpty(response?.errorMsg)) {
