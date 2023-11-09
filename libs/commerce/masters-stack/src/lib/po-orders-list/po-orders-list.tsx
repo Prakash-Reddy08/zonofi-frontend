@@ -105,19 +105,22 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         orderedBy: item?.createdBy,
         discount: getFormattedAmount(Number(item.discount)),
         invoicedAmount: getFormattedAmount(Number(item.invoice?.totalAmount)),
-        invoicedQty: item.invoice.totalQty,
+        invoicedQty: item?.invoice?.totalQty,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         invoicedItems: item?.invoice?.totalItems,
         status: (
-          <OrderStatusTags orderStatus={getStatus(item.orderState ?? '')} inList={true} />
+          <OrderStatusTags
+            orderStatus={getStatus(item.orderState ?? '')}
+            inList={true}
+          />
         ),
         download: (
           <DownloadView
             poFileId={item?.id?.toString()}
             invoices={
-              item?.invoice?.invoices?.map(({ id, invoiceNumber }) => ({
-                id,
-                invoiceNumber,
+              item?.invoice?.invoices?.map((curInvoice) => ({
+                id: curInvoice.invoiceId,
+                invoiceNumber: curInvoice.invoiceNumber,
               })) ?? []
             }
           />

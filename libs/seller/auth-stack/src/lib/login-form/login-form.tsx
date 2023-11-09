@@ -13,7 +13,7 @@ import {
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -33,9 +33,7 @@ export interface LoginFormProps {
 }
 
 const MASK_PATTERN = '9999999999';
-
-console.log('support: ', SUPPORT_USER_ROUTES);
-
+const mobileNumberRegex = /^[0-9]{10}$/;
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
 }) => {
@@ -46,14 +44,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [error, setError] = useState('');
   const [post, response] = useSendOTPMutation();
   const [locked, setLocked] = useState(false);
-  const [disableBtn, setDisableBtn] = useState(false);
+  // const [disableBtn, setDisableBtn] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
 
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
       : post({ authChannel: 'email', email: value });
-    setDisableBtn(true);
+    // setDisableBtn(true);
   };
 
   useEffect(() => {
@@ -73,7 +71,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         // MFA is enabled
 
         // Check if mobile is locked
-        if (response?.data?.mobile?.sendOtp === undefined) {
+        if (
+          response?.data?.channel?.isPhoneAvailable &&
+          response?.data?.mobile?.sendOtp === undefined
+        ) {
           setError(response?.data?.mobile?.message);
           setLocked(true);
           setTimeLeft({
@@ -83,7 +84,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           return;
         }
         // Check if email is locked
-        if (response?.data?.email?.sendOtp === undefined) {
+        if (
+          response?.data?.channel?.isEmailAvailable &&
+          response?.data?.email?.sendOtp === undefined
+        ) {
           setError(response?.data?.email?.message);
           setLocked(true);
           setTimeLeft({
@@ -190,16 +194,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }
   }, [isOnline, response]);
 
-  const onSubmitEditing = () => {
-    onSubmit();
-  };
-  console.log('disableBtn', disableBtn);
+  const isBtnDisabled = useMemo(() => {
+    return (
+      response?.isLoading ||
+      locked ||
+      (isMobile ? !mobileNumberRegex.test(value) : !isValid)
+    );
+  }, [response, locked, value, isValid]);
+
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} />
-          <Text style={styles.regular16}>Welcome to Pharmconnect 2.0!</Text>
+          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} />
+          <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3}</Text>
         </View>
         <View style={styles.center}>
           <Text style={styles.bold20}>{Strings.LETS_GET_STARTED}</Text>
@@ -219,12 +227,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               setLocked(false);
               setError('');
               setIsValid(isValid);
-              setDisableBtn(false);
+              // setDisableBtn(false);
             }}
             maxLength={isMobile ? 10 : undefined}
             width={wp(20)}
             displayError={false}
-            onSubmitEditing={onSubmitEditing}
+            onSubmitEditing={isBtnDisabled ? () => {} : onSubmit}
           />
           <Text style={styles.regular12}>{Strings.FOUR_DIGIT_CODE_SENT}</Text>
         </View>
@@ -245,28 +253,16 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         )}
       </View>
       <Button
-        disabled={
-          !disableBtn && isMobile
-            ? !isMobile && value.length === 10
-            : !isValid || locked
-        }
-        variant={
-          !disableBtn &&
-          ((isValid && !locked) || (isMobile && value.length === 10))
-            ? 'gradient'
-            : 'plain'
-        }
+        disabled={isBtnDisabled}
+        variant={isBtnDisabled ? 'plain' : 'gradient'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
         plainColor={colors.chineseWhite.primary}
-        text={Strings.GENERATE_OTP}
+        text={response.isLoading ? 'Sending OTP...' : Strings.GENERATE_OTP}
         outerStyle={styles.buttonContainer}
         textStyle={[
           styles.buttonText,
           {
-            color:
-              (isValid && !locked) || (isMobile && value.length === 10)
-                ? colors.white.color
-                : colors.gray.primary,
+            color: isBtnDisabled ? colors.gray.primary : colors.white.color,
           },
         ]}
         onPress={onSubmit}
@@ -277,11 +273,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(3),
-    paddingHorizontal: wp(5),
+    paddingVertical: hp(4),
+    paddingHorizontal: wp(4),
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
+  },
+  svg: {
+    maxWidth: 180,
+    height: 'auto',
+    width: '14vw',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
   center: { alignItems: 'center', paddingVertical: hp(1.5) },

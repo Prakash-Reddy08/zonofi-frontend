@@ -216,11 +216,10 @@ const AppNavigator: React.FC = () => {
           ].includes(location.pathname)}
           component={<CommerceWebApp />}
         />
-      ) 
-      // : shouldCommunicationAppBeRendered ? (
+      ) : // : shouldCommunicationAppBeRendered ? (
       //   <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
       // )
-       : shouldSupportAppBeRendered ? (
+      shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
         <BaseLayout header={true} component={<SuperAdminWebApp />} />
@@ -296,22 +295,22 @@ const AppNavigator: React.FC = () => {
   );
 };
 
-const RequireAuth = () => {
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const location = useLocation();
+// const RequireAuth = () => {
+//   const isAuthenticated = useAppSelector(getIsAuthenticated);
+//   const location = useLocation();
 
-  if (!isAuthenticated) {
-    return (
-      <Navigate
-        to={'/login'}
-        replace
-        state={{ refUrl: location?.state?.from?.pathname }}
-      />
-    );
-  }
+//   if (!isAuthenticated) {
+//     return (
+//       <Navigate
+//         to={'/login'}
+//         replace
+//         state={{ refUrl: location?.state?.from?.pathname }}
+//       />
+//     );
+//   }
 
-  return <Outlet />;
-};
+//   return <Outlet />;
+// };
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =

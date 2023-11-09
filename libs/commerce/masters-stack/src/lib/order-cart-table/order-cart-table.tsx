@@ -16,9 +16,10 @@ import {
   PoFile,
   dispatch,
   getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   showToast,
   useAppSelector,
-  useUpdateActiveOrderItemMutation,
+  useDeleteFromActiveOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { DeleteWarningModal } from '@zonofi/commerce-masters-stack';
@@ -60,8 +61,10 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
   item,
 }) => {
   const [openWarningModal, setOpenWarningModal] = useState(false);
-  const [post, response] = useUpdateActiveOrderItemMutation();
+  const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+
   const [groupedData, setGroupedData] = useState<
     {
       id: string;
@@ -141,17 +144,6 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     };
   }, [orderData]);
 
-  const isProductDeleted = (response: any): boolean => {
-    if (response?.originalArgs) {
-      const deletedLines = !_.isEmpty(response?.originalArgs.body.lines)
-        ? response?.originalArgs.body.lines
-        : null;
-
-      return deletedLines && deletedLines[0]?.quantity === 0 ? true : false;
-    }
-    return false;
-  };
-
   const warningMessage = useMemo(
     () => (
       <Text>
@@ -159,64 +151,53 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         <strong>{`${skuCount}`} SKU’s?.</strong>
       </Text>
     ),
-    []
+    [skuCount]
   );
 
   const onDeleteManualOrders = () => {
-    post({
+    deleteLine({
       sellerWorkspaceId: selectedPrincipal?.sellerId,
-      body: {
-        customerId: selectedPrincipal?.inviteId || orderData[0]?.id,
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
-        source: product.importSource,
-        lines: orderData?.flatMap((x) => ({
-          productVariantId: x.productVariantId,
-          quantity: 0,
-        })),
-      },
+      customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+      lines: orderData?.map((x) => ({
+        orderId: x?.orderId,
+        orderLineId: x?.orderLineId,
+      })),
     });
   };
 
-  React.useEffect(() => {
-    if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      !_.isEmpty(response?.data?.errors)
-    ) {
+  useEffect(() => {
+    if (deleteResponse?.isSuccess && deleteResponse?.data) {
+      if (!_.isEmpty(deleteResponse?.data?.error)) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: `${deleteResponse?.data?.error[0]}`,
+            responseStatus: 'WARNING',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      } else {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Products removed from the cart successfully!',
+            responseStatus: 'SUCCESS',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      }
+    } else if (deleteResponse?.isError) {
       dispatch(
         showToast({
           canDisplay: true,
-          message: `${response?.data?.errors[0]?.msg}${response?.data?.errors[0]?.productVariantId}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    } else if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      _.isEmpty(response?.data?.errors) &&
-      isProductDeleted(response)
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Products removed from the cart successfully!',
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-      setOpenWarningModal(false);
-    } else if (response?.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(response?.error as any)?.data?.message}`,
+          message: `${(deleteResponse?.error as any)?.data?.message}`,
           responseStatus: 'WARNING',
           type: ErrorVariants.WARNING,
         })
       );
     }
-  }, [response]);
+    setOpenWarningModal(false);
+  }, [deleteResponse]);
 
   const CfaView = ({ row }: { row: Row }) => {
     return (

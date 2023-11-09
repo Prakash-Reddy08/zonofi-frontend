@@ -27,6 +27,7 @@ export const UploadReturnHeader: React.FC<UploadReturnHeaderProps> = ({
     fontSize: 18,
     color: theme.text.primary,
   };
+  
 
   const standardTextStyle = { ...textStyle, ...theme.fontConfig.medium };
 

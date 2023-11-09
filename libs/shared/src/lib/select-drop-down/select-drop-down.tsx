@@ -421,7 +421,12 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             style={[
               styles.list,
               {
-                backgroundColor: dropdownStyles.listBackgroundColor,
+                backgroundColor: theme.enableEdit
+                  ? theme.linearGradient.primary
+                  : theme.primary,
+                borderColor: theme.enableEdit
+                  ? theme.input.border
+                  : '#C9CCD680',
                 top: dropdown.top,
                 left: dropdown.left,
                 width: dropdown.width,
@@ -482,10 +487,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
     borderRadius: 6,
-    shadowColor: '#000000',
-    shadowRadius: 4,
-    shadowOffset: { height: 4, width: 0 },
+    shadowColor: 'grey',
+    shadowOffset: { height: 3, width: 0 },
     shadowOpacity: 0.5,
+    elevation: 3, // Android elevation
+    shadowRadius: 4,
     paddingHorizontal: wp(1),
   },
   overlay: {

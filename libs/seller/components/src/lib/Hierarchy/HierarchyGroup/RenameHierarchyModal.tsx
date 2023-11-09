@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { BlurView } from '../../BlurView';
-import { ThemeContext, fontConfig } from '@zonofi/shared';
+import { ThemeContext, fontConfig, textInputValidate } from '@zonofi/shared';
 
 interface RenameHierarchyModalProps {
   openDialog: boolean;
@@ -59,7 +59,11 @@ export const RenameHierarchyModal: React.FC<RenameHierarchyModalProps> = ({
             <TextInput
               placeholder="Enter Name"
               value={value}
-              onChangeText={(text) => setValue(text)}
+              onChangeText={(text) => {
+                if (textInputValidate(text).success) {
+                  setValue(text);
+                }
+              }}
               style={[
                 styles.inputStyle,
                 fontConfig.default.segoeRegular,
