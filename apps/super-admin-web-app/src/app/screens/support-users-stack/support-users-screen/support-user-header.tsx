@@ -42,6 +42,8 @@ import { DateValidationError } from '@mui/x-date-pickers/models';
 import moment from 'moment';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import Popup from 'reactjs-popup';
+import { Popper } from '@mui/material';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -68,7 +70,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [openModal, setOpenModal] = useState(true);
+  const [openModal, setOpenModal] = useState(false);
   const [saveActive, setSaveActive] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspace = useAppSelector(getWorkspace);
@@ -366,8 +368,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     );
   };
 
-  console.log('roles: ', roles);
-
   const renderCreateUser = () => {
     return (
       <View
@@ -514,6 +514,11 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                 //     helperText: errorMessage,
                 //   },
                 // }}
+                slots={{
+                  popper: (props) => (
+                    <Popper {...props} sx={{ ...props.sx, zIndex: 14000 }} />
+                  ),
+                }}
                 onChange={(newValue) => {
                   // setLRDetails((prevState) => {
                   //   return {
@@ -631,37 +636,71 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             </TouchableOpacity>
           )}
         </View>
-        {isUserAllowedToUpdateTeamMember && (
-          <CustomPopUp
-            icon={
-              <LinearGradient
-                colors={['#4481B4', '#22415A']}
-                start={{ y: 0.0, x: 0.0 }}
-                end={{ y: 0.0, x: 1.0 }}
-                style={[
-                  styles.linearGradient,
-                  styles.button2,
-                  { height: 36, width: 135 },
-                ]}
-              >
-                <Text
-                  style={{
-                    color: '#fff',
-                    letterSpacing: 0,
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                  }}
-                >
+        <View>
+          <TouchableOpacity
+            style={{ marginRight: 30 }}
+            onPress={() => setOpenModal(true)}
+          >
+            <LinearGradient
+              colors={['#4481B4', '#22415A']}
+              start={{ y: 0.0, x: 0.0 }}
+              end={{ y: 0.0, x: 1.0 }}
+              style={[styles.linearGradient, { height: 36, width: 135 }]}
+            >
+              <View style={[styles.button2]}>
+                <Text style={{ color: '#fff', letterSpacing: 0 }}>
                   + Create User
                 </Text>
-              </LinearGradient>
-            }
-            open={openModal}
-            onOpen={() => setOpenModal(true)}
-            onClose={() => setOpenModal(false)}
-            position={['bottom right', 'bottom left', 'top center']}
-            event={'click'}
-            content={isCreated ? inviteSuccessPopup() : renderCreateUser()}
-          />
+              </View>
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+        {isUserAllowedToUpdateTeamMember && (
+          <TouchableOpacity>
+            <MuiModal
+              sx={{
+                width: 548,
+                height: 490,
+                top: '16%',
+                left: '66%',
+                zIndex: 10000,
+              }}
+              open={openModal}
+              onClose={() => {
+                setOpenModal(false);
+              }}
+            >
+              {isCreated ? inviteSuccessPopup() : renderCreateUser()}
+            </MuiModal>
+            {/* <Popup
+              ref={popupRef}
+              trigger={
+                <View style={{ marginRight: 30 }}>
+                  <LinearGradient
+                    colors={['#4481B4', '#22415A']}
+                    start={{ y: 0.0, x: 0.0 }}
+                    end={{ y: 0.0, x: 1.0 }}
+                    style={[styles.linearGradient, { height: 36, width: 135 }]}
+                  >
+                    <View style={[styles.button2]}>
+                      <Text style={{ color: '#fff', letterSpacing: 0 }}>
+                        + Create User
+                      </Text>
+                    </View>
+                  </LinearGradient>
+                </View>
+              }
+              open={openModal}
+              onOpen={() => setOpenModal(true)}
+              onClose={() => setOpenModal(false)}
+              position={['bottom right', 'bottom left', 'top center']}
+              on={['click']}
+              closeOnDocumentClick={popupActive}
+              contentStyle={{ zIndex: 420000 }}
+            >
+              {isCreated ? inviteSuccessPopup() : renderCreateUser()}
+            </Popup> */}
+          </TouchableOpacity>
         )}
       </View>
       <Toast

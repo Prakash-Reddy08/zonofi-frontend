@@ -68,6 +68,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   name,
   multiline,
   numberOfLines,
+  containerStyle,
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));

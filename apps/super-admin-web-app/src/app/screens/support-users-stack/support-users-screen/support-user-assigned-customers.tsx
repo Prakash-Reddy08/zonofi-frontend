@@ -318,8 +318,12 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
       userId: teamMember?.id ? teamMember?.id : '',
       startDate: selectedTeamMember?.startDate
         ? selectedTeamMember?.startDate
-        : '2025-12-12',
-      endDate: expiryDate ? expiryDate : '',
+        : '',
+      endDate: expiryDate
+        ? expiryDate
+        : selectedTeamMember?.endDate
+        ? selectedTeamMember?.endDate
+        : '',
       cfaId: '',
       userType: selectedTeamMember?.userType
         ? selectedTeamMember?.userType
