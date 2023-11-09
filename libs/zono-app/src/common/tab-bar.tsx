@@ -33,6 +33,7 @@ interface TabBarProps {
   slider: SharedValue<number>;
   paddingHorizontal?: number;
   onTabSlidingIndex?: (index: number) => void;
+  currScreenName: string;
 }
 
 interface TabBarRefObject {
@@ -53,6 +54,7 @@ export const TabBar = forwardRef(
       containerStyle = [],
       slider,
       onTabSlidingIndex,
+      currScreenName,
     } = props;
     const sharedValue = useSharedValue(0);
 
@@ -102,7 +104,12 @@ export const TabBar = forwardRef(
     };
 
     React.useEffect(() => {
-      dispatch(updateTabsCurrentIndex(currentIndex));
+      dispatch(
+        updateTabsCurrentIndex({
+          currIndex: currentIndex,
+          screen: currScreenName,
+        })
+      );
     }, [currentIndex]);
 
     return (

@@ -38,7 +38,9 @@ export const CartScreenModalGroup = forwardRef(
     const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
     const cartSummary = getActivePoOrderSummary(store.getState());
     const [isDeleteModal, setIsDeleteModal] = React.useState(false);
-    const currentTab = useAppSelector(getTabsCurrentIndex);
+    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
 
     const [deleteLines, setDeleteLines] = React.useState<POLineData[]>([]);
     const [deletePoId, setDeletePoId] = React.useState<string>('');
@@ -210,7 +212,7 @@ export const CartScreenModalGroup = forwardRef(
           cancelButtonOnPress={hideCheckOutModal}
           primaryButtonOnPress={() => {
             if (isDeleteModal) {
-              if (currentTab === 0) onManualDelete();
+              if (currentTabIndex === 0) onManualDelete();
               else onPoFileDelete();
             } else onCheckout();
           }}

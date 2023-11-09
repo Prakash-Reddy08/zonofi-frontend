@@ -5,6 +5,7 @@ import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
 import { OrderImportSourceEnum } from '../helpers';
 import _ from 'lodash';
+import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
@@ -29,7 +30,11 @@ export const initialMiscellaneousState: Miscellaneous = {
   selectedCartTab: OrderImportSourceEnum.MANUAL,
   activeKeyboardHandler: null,
   bottomTabBarHeight: 0,
-  tabsCurrentIndex: 0,
+  tabsCurrentIndex: {
+    [ZONOAPPROUTES.CART_SCREEN]: 0,
+    [ZONOAPPROUTES.ORDERS_SCREEN]: 0,
+    [ZONOAPPROUTES.PRODUCTS_SCREEN]: 0,
+  },
   selectedPos: [],
 };
 
@@ -126,21 +131,27 @@ export const miscellaneousSlice = createSlice({
         state.bottomTabBarHeight = action.payload;
       }
     },
-    updateTabsCurrentIndex(state, action: PayloadAction<number>) {
-      if (state.tabsCurrentIndex !== action.payload) {
-        state.tabsCurrentIndex = action.payload;
+    updateTabsCurrentIndex(
+      state,
+      action: PayloadAction<{ screen: string; currIndex: number }>
+    ) {
+      const tabIndex = action.payload.currIndex;
+      if (state.tabsCurrentIndex[action.payload.screen] !== tabIndex) {
+        state.tabsCurrentIndex[action.payload.screen] =
+          action.payload.currIndex;
       }
     },
     updateSelectedPos(state, action: PayloadAction<string | string[]>) {
       if (_.isArray(action.payload)) {
         state.selectedPos = action.payload;
       } else {
-        if(state.selectedPos.includes(action.payload)){
-          state.selectedPos = state.selectedPos.filter((val) => val !== action.payload);
+        if (state.selectedPos.includes(action.payload)) {
+          state.selectedPos = state.selectedPos.filter(
+            (val) => val !== action.payload
+          );
         } else {
-          state.selectedPos = [...state.selectedPos, action.payload]
+          state.selectedPos = [...state.selectedPos, action.payload];
         }
-       
       }
     },
     clearSelectedPos(state) {

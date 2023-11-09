@@ -8,20 +8,22 @@ import {
 
 import { Ref, forwardRef } from 'react';
 import { RNSmartFilter } from '../smart-filter';
-import { SortFilters } from '../constants';
+import { SortFilters, ZONOAPPROUTES } from '../constants';
 
 interface ProductsScreenFilterModalProps {}
 
 export const ProductsScreenFilterModal = forwardRef(
   (props: ProductsScreenFilterModalProps, ref: Ref<BottomSheetModal>) => {
-    const currentIndex = useAppSelector(getTabsCurrentIndex);
+    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
 
     return (
       <RNSmartFilter
         ref={ref}
         stringInputItemOptions={[StringInputItemOptions.skuCode]}
         listInputItemOptions={
-          currentIndex === 1
+          currentTabIndex === 1
             ? [
                 ListInputItemOptions.divisions,
                 ListInputItemOptions.cfaInventory,
@@ -35,7 +37,7 @@ export const ProductsScreenFilterModal = forwardRef(
               ]
         }
         sortFilters={
-          currentIndex === 1
+          currentTabIndex === 1
             ? [
                 SortFilters.ptsSchemesFilter,
                 SortFilters.discountSchemesFilter,

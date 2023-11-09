@@ -60,7 +60,7 @@ export const ProductsScreen: React.FC<
   }, []);
 
   const BelowTabBarComponent = () => {
-    const currentIndex = useAppSelector(getTabsCurrentIndex);
+    const tabBarConfig = useAppSelector(getTabsCurrentIndex);
 
     return (
       <View>
@@ -96,7 +96,9 @@ export const ProductsScreen: React.FC<
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {currentIndex === 1 ? Strings.SCHEMES : Strings.PRODUCTS}
+              {tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] === 1
+                ? Strings.SCHEMES
+                : Strings.PRODUCTS}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={handlePresentModalPress}>
@@ -154,6 +156,7 @@ export const ProductsScreen: React.FC<
   return (
     <React.Fragment>
       <TabView
+        currScreenName={ZONOAPPROUTES.PRODUCTS_SCREEN}
         SceneList={sceneList}
         renderScene={renderScene}
         tabBarConfig={{

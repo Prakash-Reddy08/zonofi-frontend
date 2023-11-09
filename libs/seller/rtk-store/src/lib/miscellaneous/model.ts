@@ -1,5 +1,6 @@
 import { EventType, Notification } from '@notifee/react-native';
 import { OrderImportSourceEnum } from '../helpers';
+import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 export enum ChannelType {
   Channel = 'channel',
@@ -47,7 +48,9 @@ export interface Miscellaneous {
   selectedCartTab: OrderImportSourceEnum;
   activeKeyboardHandler: any;
   bottomTabBarHeight: number;
-  tabsCurrentIndex: number;
+  tabsCurrentIndex: {
+    [screen: string]: number;
+  };
   selectedPos: string[];
 }
 

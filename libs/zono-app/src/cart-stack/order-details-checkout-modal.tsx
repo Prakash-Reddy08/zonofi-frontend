@@ -18,6 +18,7 @@ import { StyleSheet } from 'react-native';
 import { colors } from '../styles';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
+import { ZONOAPPROUTES } from '../constants';
 
 interface OrderDetailsCheckoutModalProps {
   onPress?: () => void;
@@ -28,7 +29,9 @@ interface OrderDetailsCheckoutModalProps {
 export const OrderDetailsCheckoutModal = forwardRef(
   (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheet>) => {
     const { onPress, orderSummary, cartData } = props;
-    const selectedTab = useAppSelector(getTabsCurrentIndex);
+    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
 
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
@@ -45,7 +48,7 @@ export const OrderDetailsCheckoutModal = forwardRef(
     );
 
     React.useEffect(() => {
-      if (selectedTab !== 0) {
+      if (currentTabIndex !== 0) {
         dispatch(clearSelectedPos());
       } else {
         const manualPos = cartData
@@ -53,7 +56,7 @@ export const OrderDetailsCheckoutModal = forwardRef(
           ?.map((x) => x.id);
         dispatch(updateSelectedPos(manualPos));
       }
-    }, [selectedTab]);
+    }, [currentTabIndex]);
 
     return (
       <BottomSheet

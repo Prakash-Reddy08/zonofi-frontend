@@ -10,7 +10,7 @@ import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
 import { AnimatedSearchBar, BlurBackground } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { ProductsScreenSearchView } from './products-screen-search-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SchemesScreenSearchView } from './schemes-screen-search-view';
@@ -25,7 +25,9 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
     const { navigation } = props;
-    const currentIndex = useAppSelector(getTabsCurrentIndex);
+    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
 
     const onClose = () => {
       ref?.current?.close();
@@ -55,7 +57,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
               onClose();
             }}
             recentSearchType={
-              currentIndex === 1
+              currentTabIndex === 1
                 ? RecentSearchTypes.SCHEMES
                 : RecentSearchTypes.PRODUCTS
             }
@@ -63,7 +65,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
           />
         </View>
 
-        {currentIndex === 1 ? (
+        {currentTabIndex === 1 ? (
           <SchemesScreenSearchView
             navigation={navigation}
             closeSearch={onClose}

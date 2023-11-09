@@ -2,7 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import React, { Ref, forwardRef, useMemo } from 'react';
 import { ImportSourceEnum } from '../types';
 import { ActivityIndicator, Divider } from 'react-native-paper';
@@ -67,7 +67,9 @@ export const CheckoutModal = forwardRef(
       [ImportSourceEnum.EMAIL]: Strings.EMAIL_ORDER,
     };
 
-    const currentTabIndex = useAppSelector(getTabsCurrentIndex);
+    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
 
     const selectedPos = useAppSelector(getSelectedPos);
 

@@ -16,7 +16,7 @@ import { mix } from '@shopify/react-native-skia';
 import { getFormattedAmount } from '../helpers';
 import { LedgerEntry } from '../order-stack';
 import { Divider } from 'react-native-paper';
-import { ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 import {
@@ -182,7 +182,9 @@ interface CheckoutButtonProps {
 }
 
 const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
-  const selectedTab = useAppSelector(getTabsCurrentIndex);
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
   const selectedPos = useAppSelector(getSelectedPos);
   const cartData = useAppSelector(getActivePoOrderFiles);
 
@@ -192,8 +194,8 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
         ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
         ?.flatMap((x) => x.lines)
     );
-    return selectedTab === 0 ? isManualOrdersEmpty : _.isEmpty(selectedPos);
-  }, [cartData, selectedPos, selectedTab]);
+    return currentTabIndex === 0 ? isManualOrdersEmpty : _.isEmpty(selectedPos);
+  }, [cartData, selectedPos, currentTabIndex]);
 
   return (
     <TouchableOpacity

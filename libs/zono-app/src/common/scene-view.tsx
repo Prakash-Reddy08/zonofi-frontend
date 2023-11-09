@@ -7,15 +7,17 @@ type Props<T extends Route> = {
   children: () => React.ReactNode;
   style?: StyleProp<ViewStyle>;
   index: number;
+  screenName: string;
 };
 
 export function SceneView<T extends Route>({
   children,
   style,
   index,
+  screenName,
 }: Props<T>) {
   const currentIndex = useAppSelector(getTabsCurrentIndex);
-  const focused = currentIndex === index;
+  const focused = currentIndex[screenName] === index;
   return (
     <View style={[styles.route, StyleSheet.absoluteFill, style]}>
       {focused ? children() : null}

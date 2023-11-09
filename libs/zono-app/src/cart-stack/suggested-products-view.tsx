@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { ACTUAL_HEIGHT, Strings } from '../constants';
+import { ACTUAL_HEIGHT, Strings, ZONOAPPROUTES } from '../constants';
 import Animated, {
   Easing,
   useAnimatedRef,
@@ -55,7 +55,9 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
 }) => {
   const days = _.range(5, 150, 5);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const currentIndex = useAppSelector(getTabsCurrentIndex);
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
 
   //Api Calls
   const [fetchUser, userData] = useLazyGetUserQuery();
@@ -91,13 +93,13 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
   //useEffects
   useFocusEffect(
     useCallback(() => {
-      if (currentIndex === 2) {
+      if (currentTabIndex === 2) {
         fetchUser({
           sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
           includeCFA: true,
         });
       }
-    }, [currentIndex])
+    }, [currentTabIndex])
   );
 
   React.useEffect(() => {

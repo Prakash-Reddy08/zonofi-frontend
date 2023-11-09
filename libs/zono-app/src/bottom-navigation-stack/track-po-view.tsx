@@ -23,6 +23,7 @@ import { EmptyStateView, Toast } from '../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
+import { ZONOAPPROUTES } from '../constants';
 
 interface TrackPOViewProps {
   navigate: (id: string) => void;
@@ -41,8 +42,10 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
   const [fetchPo, poResponse] = useListPoOrdersMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const currentIndex = useAppSelector(getTabsCurrentIndex);
 
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const sortField = appliedFilters?.sortField;
@@ -123,7 +126,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
 
   useFocusEffect(
     useCallback(() => {
-      if (!_.isEmpty(sortField.field) && currentIndex === 1) {
+      if (!_.isEmpty(sortField.field) && currentTabIndex === 1) {
         const filter = [
           ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
           ...getSelectedFilterIds(
@@ -155,7 +158,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
           dispatchFilters: filter.length === 0,
         });
       }
-    }, [appliedFilters, selectedPrincipal, pageNo, currentIndex])
+    }, [appliedFilters, selectedPrincipal, pageNo, currentTabIndex])
   );
 
   return pageNo === 1 && poResponse?.isLoading ? (

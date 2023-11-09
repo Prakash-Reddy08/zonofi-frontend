@@ -19,8 +19,10 @@ import {
 import {
   POLineData,
   getActivePoOrderFiles,
+  getTabsCurrentIndex,
   store,
   updateTabsCurrentIndex,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -33,7 +35,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const cartData = getActivePoOrderFiles(store.getState());
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
-
   useFocusEffect(
     React.useCallback(() => {
       cartScreenModalGroupRef?.current?.showOrderDetailsCheckOutModal();
@@ -96,6 +97,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   return (
     <React.Fragment>
       <TabView
+        currScreenName={ZONOAPPROUTES.CART_SCREEN}
         SceneList={sceneList}
         renderScene={renderScene}
         tabBarConfig={{

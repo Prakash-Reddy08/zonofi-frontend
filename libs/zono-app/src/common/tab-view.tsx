@@ -39,6 +39,7 @@ interface TabViewProps {
   onTabSliderChange?: <T>(arg: T) => void;
   renderScene: (route: Route) => React.ReactNode;
   bottomInsets?: number;
+  currScreenName: string;
 }
 
 interface TabBarRefObject {
@@ -52,6 +53,7 @@ export const TabView: React.FC<TabViewProps> = ({
   onTabSliderChange,
   renderScene,
   bottomInsets = 0,
+  currScreenName,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(0);
   const navigation = useNavigation();
@@ -121,6 +123,7 @@ export const TabView: React.FC<TabViewProps> = ({
           )}
           <View style={[globalStyles.alignSelfCenter]}>
             <TabBar
+              currScreenName={currScreenName}
               ref={tabBarRef}
               onTabSliderChange={(arg) => {
                 onTabSliderChange?.(arg);
@@ -157,7 +160,7 @@ export const TabView: React.FC<TabViewProps> = ({
       >
         {SceneList.map((route, i) => {
           return (
-            <SceneView index={i} key={route.key}>
+            <SceneView screenName={currScreenName} index={i} key={route.key}>
               {() => renderScene(route)}
             </SceneView>
           );

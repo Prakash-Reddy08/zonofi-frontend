@@ -25,6 +25,8 @@ import {
   dispatch,
   updateSortField,
   updateSearchKey,
+  useAppSelector,
+  getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -44,7 +46,6 @@ export const OrdersScreen: React.FC<
   );
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
@@ -124,6 +125,7 @@ export const OrdersScreen: React.FC<
   return (
     <React.Fragment>
       <TabView
+        currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
         SceneList={sceneList}
         renderScene={renderScene}
         tabBarConfig={{

@@ -8,6 +8,7 @@ import {
   PoFile,
   dispatch,
   getSelectedPos,
+  store,
   updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -28,10 +29,10 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
   onPressNavigation,
   onDeletePress,
 }) => {
-  const selectedPos = useAppSelector(getSelectedPos);
-  const setSelectedPos = (poId: string) => {
-    dispatch(updateSelectedPos(poId));
-  };
+  // const selectedPos = useAppSelector(getSelectedPos);
+  // const setSelectedPos = (poId: string) => {
+  //   dispatch(updateSelectedPos(poId));
+  // };
   const [currPage, setCurrPage] = React.useState(1);
   const [data, setData] = React.useState<PoFile[]>([]);
   const itemsPerPage = 20;
@@ -64,10 +65,10 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
   const renderItem = React.useCallback(
     ({ item }) => (
       <EmailOrderItemMemo
-        onItemPress={setSelectedPos}
+        // onItemPress={setSelectedPos}
         onPressNavigation={onPressNavigation}
         item={item}
-        selectedPos={selectedPos}
+        // selectedPos={selectedPos}
         onDeletePress={onDeletePress}
       />
     ),
@@ -100,19 +101,30 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
 
 interface EmailOrderItemProps {
   item: PoFile;
-  selectedPos: string[];
-  onItemPress: (id: string) => void;
+  // selectedPos: string[];
+  // onItemPress: (id: string) => void;
   onPressNavigation: (id: string) => void;
   onDeletePress: (id: string) => void;
 }
 
 const EmailOrderItem: React.FC<EmailOrderItemProps> = ({
   item,
-  selectedPos,
-  onItemPress,
+  // selectedPos,
+  // onItemPress,
   onPressNavigation,
   onDeletePress,
 }) => {
+  const lastItemId = React.useRef(item.id);
+  const [selected, setSelected] = React.useState(false);
+  const selectedPos = getSelectedPos(store.getState());
+  const onItemPress = (poId: string) => {
+    dispatch(updateSelectedPos(poId));
+  };
+  if (item.id !== lastItemId.current) {
+    lastItemId.current = item.id;
+    const selectedPosSelected = selectedPos.includes(item.id);
+    setSelected(selectedPosSelected);
+  }
   return (
     <View
       style={[
@@ -131,8 +143,11 @@ const EmailOrderItem: React.FC<EmailOrderItemProps> = ({
             (x) => x.status === PoFileTemplateStatus.ORDER_CREATED
           )
         }
-        isSelected={selectedPos.includes(item.id)}
-        onPress={() => onItemPress(item.id)}
+        isSelected={selected}
+        onPress={() => {
+          setSelected(!selected);
+          onItemPress(item.id);
+        }}
       />
 
       <PoDetailsPrimaryInfo item={item} />
