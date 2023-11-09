@@ -53,7 +53,8 @@ export const TextInputComponent: React.FC<TextInputProps> = ({
         textAlign: alignment === 'flex-end' ? 'right' : 'left',
       }}
       onBlur={(e) => {
-        handleChange && handleChange(text, data?.row.original?.id);
+        handleChange &&
+          handleChange(e.nativeEvent.text, data?.row.original?.id);
         setIsEdit(false);
       }}
     />
