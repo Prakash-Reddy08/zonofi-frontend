@@ -12,6 +12,11 @@ import {
   SupportWebApp,
   SuperAdminWebApp,
   AppsSubscriptionLayout,
+  CreateHierarchyLayout,
+  HierarchyListLayout,
+  HierarchyGroupLayout,
+  CreateGroupsLayout,
+  HierarchySegmentationLayout,
 } from '../../screens';
 
 import {
@@ -277,8 +282,8 @@ const AppNavigator: React.FC = () => {
                   header={true}
                   component={permissionWrapper(
                     route.permissions,
-                    route.element,
-                    route.isSellerPath
+                    route.element
+                    // route.isSellerPath
                   )}
                 />
               }
@@ -299,20 +304,74 @@ const AppNavigator: React.FC = () => {
               }
             />
           ))}
-          {/* {loggedInUserType === 'principal' && (
-            <Route
-              key={ALL_ROUTES.CONFIGURATIONS}
-              path={ALL_ROUTES.CONFIGURATIONS}
-              element={
-                <BaseLayout
-                  component={permissionWrapper(
-                    [...ALL_ROUTES.CONFIGURATIONS.permissions],
-                    AppsSubscriptionLayout
-                  )}
-                />
-              }
-            />
-          )} */}
+          {loggedInUserType === 'principal' && (
+            <>
+              <Route
+                key={ALL_ROUTES.HIERARCHY_CREATE.path}
+                path={ALL_ROUTES.HIERARCHY_CREATE.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_CREATE.permissions],
+                      CreateHierarchyLayout
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.HIERARCHY_LIST.path}
+                path={ALL_ROUTES.HIERARCHY_LIST.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_LIST.permissions],
+                      HierarchyListLayout
+                    )}
+                  />
+                }
+              />
+
+              <Route
+                key={ALL_ROUTES.HIERARCHY_GROUP.path}
+                path={ALL_ROUTES.HIERARCHY_GROUP.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_GROUP.permissions],
+                      HierarchyGroupLayout
+                    )}
+                  />
+                }
+              />
+
+              <Route
+                key={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
+                path={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions],
+                      CreateGroupsLayout
+                    )}
+                  />
+                }
+              />
+
+              <Route
+                key={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
+                path={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
+                      HierarchySegmentationLayout
+                    )}
+                  />
+                }
+              />
+            </>
+          )}
+
           {zonoMoneyRoutes.map((route) => (
             <Route
               key={route.value[0]}
