@@ -103,7 +103,9 @@ export const SupportUserDetailsDrawer: React.FC<
         >
           <SupportUserAssignedCustomers
             teamInvitesList={teamInvitesList}
+            teamMember={teamMember}
             columnConfig={columnConfig}
+            onClose={onClose}
           />
         </ScrollView>
       ),

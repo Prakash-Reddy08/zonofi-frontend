@@ -525,7 +525,9 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
         ),
         email: item?.email ?? '-',
         assignedCustomers: {
-          title: item?.assignedCustomers ? item?.assignedCustomers : '-',
+          title: item?.workspaceRoles?.length
+            ? item?.workspaceRoles?.length
+            : '-',
           isHyperLink: true,
         },
         actions: (
