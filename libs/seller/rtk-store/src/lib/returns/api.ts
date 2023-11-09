@@ -15,7 +15,11 @@ import {
   UploadReturnFileResponse,
   DownloadReturnOrderBody,
 } from './model';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+  deleteListInputItem,
+} from '../filter';
 import {
   AllReturnTypes,
   CategoryEnum,
@@ -29,6 +33,7 @@ export const returnsApi = Api.injectEndpoints({
       {
         body: GetReturnsRequest;
         workSpaceId: string;
+        hideReturnStatus: boolean;
         dispatchFilters?: boolean;
       }
     >({
@@ -67,12 +72,21 @@ export const returnsApi = Api.injectEndpoints({
                   };
                 }
               );
-              dispatch(
-                addListInputItems({
-                  inputItems: allStatusInputItems,
-                  key: ListInputItemOptions.returnStatus,
-                })
-              );
+
+              if (request.hideReturnStatus) {
+                dispatch(
+                  deleteListInputItem({
+                    key: ListInputItemOptions.returnStatus,
+                  })
+                );
+              } else {
+                dispatch(
+                  addListInputItems({
+                    inputItems: allStatusInputItems,
+                    key: ListInputItemOptions.returnStatus,
+                  })
+                );
+              }
 
               const cfaIdsInputItems = response?.data?.cfaIds
                 ?.filter((cfa) => cfa.cfaName)

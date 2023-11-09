@@ -12,12 +12,17 @@ interface ReturnsState {
     id: string;
     name: string;
   };
+  selectedCategory: {
+    id: string;
+    name: string;
+  };
   createReturnFromHome: boolean;
 }
 
 const initialReturnState: ReturnsState = {
   selectedCfa: { id: '', name: '' },
   selectedHeadDivision: { id: '', name: '' },
+  selectedCategory: { id: '', name: '' },
   createReturnFromHome: false,
 };
 
@@ -37,6 +42,12 @@ export const returnsSlice = createSlice({
     ) {
       state.selectedHeadDivision = action.payload;
     },
+    updateSelectedCategory(
+      state,
+      action: PayloadAction<{ id: string; name: string }>
+    ) {
+      state.selectedCategory = action.payload;
+    },
     updateCreateReturnFromHome(state, action: PayloadAction<boolean>) {
       state.createReturnFromHome = action.payload;
     },
@@ -48,6 +59,7 @@ export const returnsReducer = returnsSlice.reducer;
 export const {
   updateSelectedCfa,
   updateSelectedHeadDivision,
+  updateSelectedCategory,
   updateCreateReturnFromHome,
 } = returnsSlice.actions;
 
@@ -62,6 +74,11 @@ export const getSelectedCfa = createSelector(
 export const getSelectedHeadDivision = createSelector(
   getReturnsSliceState,
   (state) => state.selectedHeadDivision
+);
+
+export const getSelectedCategory = createSelector(
+  getReturnsSliceState,
+  (state) => state.selectedCategory
 );
 
 export const getCreateReturnFromHome = createSelector(

@@ -2,6 +2,7 @@ import {
   CheckListItem,
   colors,
   fontConfig,
+  textInputValidate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import React, { useState } from 'react';
@@ -11,7 +12,6 @@ import {
   StyleSheet,
   Text,
   TextStyle,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -77,7 +77,11 @@ export const DropDownInput: React.FC<DropDownInputProps> = ({
             },
           }}
           value={value}
-          onChangeText={(text) => setValue(text)}
+          onChangeText={(text) => {
+            if (textInputValidate(text).success) {
+              setValue(text);
+            }
+          }}
           style={{ width: wp(70) }}
         />
         <Icon

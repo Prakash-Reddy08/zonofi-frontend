@@ -17,6 +17,7 @@ import {
   hash,
   LoadingSpinner,
   ReactTable,
+  textInputValidate,
   ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
@@ -24,7 +25,6 @@ import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
-import { useLocation, useNavigate } from 'react-router-dom';
 /* eslint-disable-next-line */
 export interface CfaCustomerListProps {
   data: CfaCustomerData[];
@@ -324,8 +324,10 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
               }}
               underlineColor={colors.transparent.color}
               value={value}
-              onChangeText={(txt) => {
-                setValue(txt);
+              onChangeText={(text) => {
+                if (textInputValidate(text).success) {
+                  setValue(text);
+                }
               }}
               placeholder={'Search by customer or Id'}
             />

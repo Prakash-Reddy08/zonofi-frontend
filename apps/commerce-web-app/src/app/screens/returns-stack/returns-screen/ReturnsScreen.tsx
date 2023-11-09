@@ -41,6 +41,7 @@ import {
   updateSelectedHeadDivision,
   getConfigByTableKey,
   ReturnOrder,
+  updateSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -362,6 +363,7 @@ export const ReturnsScreen: React.FC = () => {
         fetch({
           workSpaceId: selectedPrincipal.sellerId,
           body: body,
+          hideReturnStatus: selectedTab === 1,
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
       }
@@ -471,6 +473,7 @@ export const ReturnsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(updateSelectedCfa({ id: '', name: '' }));
     dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+    dispatch(updateSelectedCategory({id: '', name: ''}))
   }, []);
 
   return (
@@ -616,6 +619,7 @@ export const ReturnsScreen: React.FC = () => {
           dispatch(updateCreateReturnFromHome(false)),
           dispatch(updateSelectedCfa({ id: '', name: '' })),
           dispatch(updateSelectedHeadDivision({ id: '', name: '' })),
+          dispatch(updateSelectedCategory({id: '', name: ''})),
         ]}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {
