@@ -442,28 +442,15 @@ export const useReactTableCell = (
               borderWidth: 1,
             }}
           >
-            <TextInput
+            <TextInputComponent
+              disable={value?.disable}
               defaultValue={value?.default}
-              placeholder={value.placeHolder}
+              placeholder={value?.placeHolder}
               placeholderTextColor={theme.input.placeHolder}
-              style={{
-                width: '100%',
-                color: theme.text.primary,
-                ...theme.fontConfig.regular,
-                textAlign: alignment === 'flex-end' ? 'right' : 'left',
-              }}
-              nativeID="generic-table-cell-text"
-              onBlur={(e) => {
-                if (
-                  textInputValidate(e.nativeEvent.text) &&
-                  value.handleChange
-                ) {
-                  value.handleChange(
-                    e.nativeEvent.text,
-                    data?.row.original?.id
-                  );
-                }
-              }}
+              handleChange={value?.handleChange}
+              data={data}
+              type={value?.type}
+              alignment={alignment}
             />
           </View>
         );
