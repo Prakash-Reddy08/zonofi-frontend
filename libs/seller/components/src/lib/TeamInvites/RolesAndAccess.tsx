@@ -13,7 +13,7 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, textInputValidate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../Assets';
 
@@ -166,7 +166,13 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
             color: theme.text.primary,
             ...theme.fontConfig.semiBold,
           }}
-          onChangeText={(text) => setSearchInput(text)}
+          onChangeText={(text) => {
+            if (textInputValidate(text).success) {
+              setSearchInput(text);
+            } else {
+              inputRef?.current?.setNativeProps({ text: searchInput });
+            }
+          }}
           ref={inputRef}
           placeholder={'Search by role name'}
           placeholderTextColor={

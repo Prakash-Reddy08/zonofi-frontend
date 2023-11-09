@@ -3,7 +3,12 @@ import { Text, View, TextInput, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, fontConfig, colors } from '@zonofi/shared';
+import {
+  ThemeContext,
+  fontConfig,
+  colors,
+  textInputValidate,
+} from '@zonofi/shared';
 
 const HierarchyTextInput = (props) => {
   const { text, onEnter, setText, data, level, isModify, onModifyText } = props;
@@ -26,8 +31,10 @@ const HierarchyTextInput = (props) => {
         maxLength={60}
         value={title}
         onChangeText={(name) => {
-          setText(name);
-          setTitle(name);
+          if (textInputValidate(name).success) {
+            setText(name);
+            setTitle(name);
+          }
         }}
         placeholderTextColor={theme.input.placeHolder}
         onSubmitEditing={() => {
