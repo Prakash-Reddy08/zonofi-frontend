@@ -471,6 +471,7 @@ export const ReturnsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(updateSelectedCfa({ id: '', name: '' }));
     dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+    dispatch(updateSelectedCategory({ id: '', name: '' }));
   }, []);
 
   return (

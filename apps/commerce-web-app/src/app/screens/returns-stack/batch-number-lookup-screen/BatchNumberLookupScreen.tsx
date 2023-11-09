@@ -15,6 +15,7 @@ import {
   UploadReturnFileResponse,
   getConfigByTableKey,
   getPrincipalWorkspaceDetails,
+  getSelectedCategory,
   getSelectedCfa,
   getSelectedHeadDivision,
   useAppSelector,
@@ -25,6 +26,7 @@ import {
 } from '@zonofi/commerce-masters-stack';
 import { useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 
 export interface BatchNumberLookupScreenProps {
   mappingProducts: boolean;
@@ -54,6 +56,7 @@ export const BatchNumberLookupScreen: React.FC<
   const [selectedId, setSelectedId] = useState(0);
   const cfaView = useGetLoggedInUserType() === 'cfa';
   const distributorView = useGetLoggedInUserType() === 'distributor';
+  const selectedCategory = useAppSelector(getSelectedCategory)
 
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedHeaderDivision = useAppSelector(getSelectedHeadDivision);
@@ -165,8 +168,19 @@ export const BatchNumberLookupScreen: React.FC<
                           {selectedHeaderDivision?.name}
                         </Text>
                       }
-                      .
+                      , {!_.isEmpty(selectedCategory?.id) ? 'Category: ' : ''}
+                      {
+                      <Text
+                      style={{
+                        ...theme.fontConfig.medium,
+                        color: theme.text.primary,
+                      }}
+                    >
+                      {selectedCategory?.name}
                     </Text>
+                    }.
+                    </Text>
+                   
                   ) : null}
                   {unMappedCount > 0 ? (
                     <View

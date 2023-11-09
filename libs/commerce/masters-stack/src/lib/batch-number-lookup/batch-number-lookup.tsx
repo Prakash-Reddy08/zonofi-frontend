@@ -24,6 +24,7 @@ import {
   DropDownOptions,
   LoadingSpinner,
   ThemeContext,
+  textInputValidate,
 } from '@zonofi/shared';
 import { isWeb } from '@zonofi/seller-utilities';
 import {
@@ -60,6 +61,7 @@ export interface BatchNumberLookupProps {
     selectedBatch: any
   ) => void;
   itemRowId?: string | number;
+  category?: string;
   allMappedProductsBatches?: BatchSearchResponse[];
   category?: string;
 }
@@ -164,7 +166,13 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
               id: x.id,
               mainText: x.batchCode,
             }));
-            setBatchList(initialBatchList);
+            setBatchList(
+              !_.isUndefined(category)
+                ? res
+                    ?.filter((x) => x.category === category)
+                    .map((y) => ({ id: y.id, mainText: y.batchCode }))
+                : initialBatchList
+            );
           });
       }
     }
@@ -279,6 +287,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
       }
     }
   }, [responseSearch]);
+  console.log('list47', batchList, category);
 
   const renderItem = (item: BatchFlatList) => {
     const textStyle = {
@@ -446,7 +455,11 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
                 <TextInput
                   placeholder="Search"
                   value={searchKey}
-                  onChangeText={(text) => setSearchKey(text)}
+                  onChangeText={(text) => {
+                    if (textInputValidate(text).success) {
+                      setSearchKey(text);
+                    }
+                  }}
                   placeholderTextColor={theme.input.placeHolder}
                   style={{
                     width: '90%',

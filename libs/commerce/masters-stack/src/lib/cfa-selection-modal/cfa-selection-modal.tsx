@@ -95,11 +95,11 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
             )}
           </View>
           {!isCfa && (
-            <View style={{ marginVertical: 20 }}>
+            <View style={{ marginVertical: 5 }}>
               <CfaDropDown />
             </View>
           )}
-          <View style={{ marginVertical: 20 }}>
+          <View style={{ marginVertical: 5 }}>
             <HeadDivisionDropDown />
           </View>
           <View style={{ marginVertical: 20 }}>
@@ -122,6 +122,14 @@ export const CfaSelectionModal: React.FC<CfaSelectionModalProps> = ({
             }}
             outerStyle={{ marginHorizontal: '10%' }}
             onPress={onSubmit}
+            style={{
+              marginTop: 20,
+              height: 56,
+              alignItems: 'center',
+              flexDirection: 'row',
+              justifyContent: 'center',
+              borderRadius: 6,
+            }}
           />
         </View>
       }

@@ -238,6 +238,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             isMappingPage={true}
             allMappedProductsBatches={allMappedProductsBatches}
             customerId={customerId}
+            // category={item?.category}
             headDivisionId={selectedHeadDivison?.id}
             category={selectedReturnCategory?.id}
           />

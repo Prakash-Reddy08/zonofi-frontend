@@ -62,12 +62,12 @@ export const getSelectedHeadDivision = createSelector(
   (state) => state.selectedHeadDivision
 );
 
-export const getCreateReturnFromHome = createSelector(
-  getReturnsSliceState,
-  (state) => state.createReturnFromHome
-);
-
 export const getSelectedCategory = createSelector(
   getReturnsSliceState,
   (state) => state.selectedCategory
+);
+
+export const getCreateReturnFromHome = createSelector(
+  getReturnsSliceState,
+  (state) => state.createReturnFromHome
 );
