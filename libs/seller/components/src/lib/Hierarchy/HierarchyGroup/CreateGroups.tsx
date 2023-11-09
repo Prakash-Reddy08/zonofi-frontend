@@ -32,6 +32,7 @@ import {
   LinearGradientCard,
   fontConfig,
   ALL_ROUTES_VARIABLES,
+  textInputValidate,
 } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -151,7 +152,7 @@ const CreateGroups = (props) => {
           marginTop: 10,
         }}
       >
-       {/* <Text
+        {/* <Text
           style={[
             {
               fontSize: 16,
@@ -194,7 +195,11 @@ const CreateGroups = (props) => {
                       },
                     ]}
                     value={group?.name ?? ''}
-                    onChangeText={(text) => onChangeText(text, index + 1)}
+                    onChangeText={(text) => {
+                      if (textInputValidate(text).success) {
+                        onChangeText(text, index + 1);
+                      }
+                    }}
                   />
                   {group?.name && (
                     <TouchableOpacity

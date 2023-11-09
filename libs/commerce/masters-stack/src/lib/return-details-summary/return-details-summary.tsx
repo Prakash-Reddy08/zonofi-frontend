@@ -57,6 +57,7 @@ export interface ReturnDetailsSummaryProps {
   cfaName?: string;
   customerName?: string;
   headDivisionName: string;
+  category: string;
   documentDate?: string;
   lrDetails?: LRDetails;
   debitNote?: string;
@@ -79,6 +80,7 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
   headDivisionName,
   documentDate,
   lrDetails,
+  category,
   lrError,
   setLRError,
 }) => {
@@ -485,6 +487,11 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
         <Text>-</Text>
       ),
     },
+    {
+      id: 'category',
+      header: 'Category',
+      value: category
+    }
   ];
 
   const renderInput = (
