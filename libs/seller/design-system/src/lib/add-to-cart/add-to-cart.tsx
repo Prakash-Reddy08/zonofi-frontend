@@ -85,7 +85,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     const filteredProduct = orderLines?.find((line) => {
       const isMatching =
         line?.productVariantId === selectedOrderId ||
-        line.product?.sku === selectedOrderId ||
+        line?.product?.sku === selectedOrderId ||
         line?.product?.productVariantId === selectedOrderId;
 
       if (fromCart) {

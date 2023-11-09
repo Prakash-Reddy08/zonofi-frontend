@@ -7,7 +7,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, textInputValidate } from '@zonofi/shared';
 
 interface SearchBarProps {
   placeholder: string;
@@ -48,9 +48,10 @@ export const SmartFilterSearchBar: React.FC<SearchBarProps> = ({
             fontFamily: theme.fontConfig.regular.fontFamily,
           },
         ]}
-        onChange={(e) => {
-          //@ts-ignore
-          setSearchTerm(e.target.value);
+        onChangeText={(text) => {
+          if (textInputValidate(text).success) {
+            setSearchTerm(text);
+          }
         }}
       />
       <Icon

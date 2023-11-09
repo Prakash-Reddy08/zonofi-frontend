@@ -48,7 +48,6 @@ const ShareModal = ({
   const [fetchCustomerDetails, customerDetailsRes] =
     useLazyGetCustomerByIdQuery();
 
-  console.log('text', subjectText)  
   useEffect(() => {
     const getLink = async () => {
       await fetchInviteLink({
@@ -233,7 +232,7 @@ const ShareModal = ({
                     <>
                       <div
                         id="editedSubject"
-                        dangerouslySetInnerHTML={{ __html: subjectText }}
+                        // dangerouslySetInnerHTML={{ __html: subjectText }}
                         style={{
                           color: theme.text.primary,
                           font: theme.fontConfig.regular.fontFamily,
@@ -242,7 +241,7 @@ const ShareModal = ({
                       />
                       <div
                         id="editedText"
-                        dangerouslySetInnerHTML={{ __html: bodyText }}
+                        // dangerouslySetInnerHTML={{ __html: bodyText }}
                         style={{
                           color: theme.text.primary,
                           font: theme.fontConfig.regular.fontFamily,
@@ -315,8 +314,8 @@ const ShareModal = ({
               {renderShareButton()}
             </View>
           )}
-          </View>
         </View>
+      </View>
     </Modal>
   );
 };

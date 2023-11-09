@@ -105,8 +105,8 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           : Strings.NET_ORDER_VALUE_EQUALS.slice(4),
       value: getFormattedAmount(
         (summary?.totalOrderValue ?? 0) +
-        (summary?.totalTax ?? 0) -
-        (summary?.totalDiscount ?? 0)
+          (summary?.totalTax ?? 0) -
+          (summary?.totalDiscount ?? 0)
       ),
       bold: true,
       color: colors.mariGold.primary,
@@ -177,78 +177,84 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
 
     return !_.isUndefined(marked) ? (
       marked === 'right' ? (
-        <DetailsItem
-          key={key}
-          heading={header}
-          padding={true}
-          list={
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text
-                style={[
-                  { color: color, marginRight: 4 },
-                  !_.isUndefined(bold) && bold
-                    ? theme.fontConfig.bold
-                    : theme.fontConfig.regular,
-                ]}
-                nativeID="cart-summary-value-text"
-              >
-                {value}
-              </Text>
-              <CustomPopUp
-                icon={
-                  <CustomSvg
-                    svg={SVGS.Info}
-                    colors={{ fill: colors.steelBlue.color }}
-                  />
-                }
-                event="click"
-                arrow={true}
-                content={
-                  <View
-                    style={[
-                      { backgroundColor: theme.primary },
-                      { padding: 16, width: 300 },
-                    ]}
-                  >
-                    <Text
+        <View>
+          <DetailsItem
+            key={key}
+            heading={header}
+            padding={true}
+            list={
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text
+                  style={[
+                    { color: color, marginRight: 4 },
+                    !_.isUndefined(bold) && bold
+                      ? theme.fontConfig.bold
+                      : theme.fontConfig.regular,
+                  ]}
+                  nativeID="cart-summary-value-text"
+                >
+                  {value}
+                </Text>
+                <CustomPopUp
+                  icon={
+                    <CustomSvg
+                      svg={SVGS.Info}
+                      colors={{ fill: colors.steelBlue.color }}
+                    />
+                  }
+                  event="click"
+                  arrow={true}
+                  content={
+                    <View
                       style={[
-                        { ...theme.fontConfig.bold, color: theme.filter.text },
-                        { letterSpacing: 1, fontSize: 10 },
+                        { backgroundColor: theme.primary },
+                        { padding: 16, width: 300 },
                       ]}
                     >
-                      FULL CART SUMMARY
-                    </Text>
-                    {infoData('totalOrderValue')}
-                    {infoData('schemeSavings')}
-                    {infoData('taxAdded')}
-                    <Divider
-                      style={{
-                        backgroundColor: colors.chineseWhite.primary,
-                        height: 1,
-                        marginVertical: 4,
-                      }}
-                    />
-                    {infoData('netOrderValue', true)}
-                  </View>
-                }
-              />
-            </View>
-          }
-        />
-      ) : (
-        <View key={key} style={{ flexDirection: 'row' }}>
-          <View
-            style={{
-              backgroundColor: colors.grey.color,
-              width: 1,
-              marginVertical: 16,
-            }}
+                      <Text
+                        style={[
+                          {
+                            ...theme.fontConfig.bold,
+                            color: theme.filter.text,
+                          },
+                          { letterSpacing: 1, fontSize: 10 },
+                        ]}
+                      >
+                        FULL CART SUMMARY
+                      </Text>
+                      {infoData('totalOrderValue')}
+                      {infoData('schemeSavings')}
+                      {infoData('taxAdded')}
+                      <Divider
+                        style={{
+                          backgroundColor: colors.chineseWhite.primary,
+                          height: 1,
+                          marginVertical: 4,
+                        }}
+                      />
+                      {infoData('netOrderValue', true)}
+                    </View>
+                  }
+                />
+              </View>
+            }
           />
+        </View>
+      ) : (
+        <View
+          key={key}
+          style={{
+            flexDirection: 'row',
+            borderLeftWidth: 1,
+            borderLeftColor: colors.grey.color,
+            // flex: 1,
+          }}
+        >
           {detailsItem()}
         </View>
       )
     ) : (
-      detailsItem()
+      <View>{detailsItem()}</View>
     );
   };
 
@@ -267,6 +273,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           borderRadius: 8,
           paddingVertical: 8,
           paddingHorizontal: 16,
+          marginVertical: 16,
         },
         {
           flexDirection: 'row',
@@ -280,18 +287,19 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
         },
       ]}
     >
+      {/* <View style={{ flexDirection: 'row', flex: 1 }}> */}
       {summaryData.map((item, index) =>
         isRecommended ||
-          cartType === 'unified' ||
-          (cartType === 'mini' && miniCartData.includes(item.id))
+        cartType === 'unified' ||
+        (cartType === 'mini' && miniCartData.includes(item.id))
           ? displayData(
-            index,
-            item.header,
-            item.value,
-            item.color,
-            item.bold,
-            item.marked
-          )
+              index,
+              item.header,
+              item.value,
+              item.color,
+              item.bold,
+              item.marked
+            )
           : null
       )}
       {cartType === 'unified' && (
@@ -307,6 +315,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
           selectedProducts={selectedProducts ?? []}
         />
       )}
+      {/* </View> */}
     </View>
   );
 };
