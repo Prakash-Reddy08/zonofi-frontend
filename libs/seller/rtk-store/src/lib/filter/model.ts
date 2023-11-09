@@ -138,7 +138,7 @@ export interface ProductsDivisions {
 export enum UserType {
   CFA = 'CFA',
   SALES = 'Sales',
-  MEMBER = 'Member'
+  MEMBER = 'Member',
 }
 
 export interface MemberRole {
@@ -196,6 +196,10 @@ enum InviteStatus {
 }
 
 export interface TeamMember {
+  endDate?: string;
+  startDate?: string;
+  workspaceRoles?: any;
+  workspace?: any;
   firstName: string;
   lastName: string;
   userType: UserType;

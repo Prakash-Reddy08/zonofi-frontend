@@ -31,6 +31,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   getWorkspace,
+  useAddSupportUserMutation,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -119,6 +120,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [isCreated, setIsCreated] = useState(false);
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
+  const [createUser, userCreatedResponse] = useAddSupportUserMutation();
 
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
 
@@ -241,13 +243,28 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   const onCreate = () => {
-    return;
+    const body = {
+      firstName: 'SUPPORT USER 09/09',
+      mobile: '0913456544563',
+      role: 'support',
+      email: 'abcd112@gmail.com',
+      startDate: '2023-08-20 07:34:07.943363',
+      endDate: '2024-10-2 07:34:07.943363',
+      userType: 'admin',
+      workspaceRoles: [
+        {
+          workspaceId: 'dfeeb69f-a5c7-4b4a-b34d-435ace903021',
+          roles: ['adm'],
+        },
+      ],
+    };
+    createUser(body);
   };
 
   React.useEffect(() => {
     if (
-      updateTeamMemberResponse?.data?.status === 'created' ||
-      updateTeamMemberResponse?.isSuccess
+      userCreatedResponse?.data?.status === 'created' ||
+      userCreatedResponse?.isSuccess
     ) {
       setSelectedDivisions([]);
       setSelectedCFAS([]);
@@ -259,23 +276,23 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         title: ToastType.SUCCESS,
         message: 'Created memeber successfully',
       });
-    } else if (updateTeamMemberResponse?.error) {
+    } else if (userCreatedResponse?.error) {
       setPopupActive(true);
       setToastMessage({
         title: ToastType.ERROR,
         //@ts-ignore
-        message: updateTeamMemberResponse?.error?.data?.message,
+        message: userCreatedResponse?.error?.data?.message,
       });
       //@ts-ignore
-      if (updateTeamMemberResponse?.error?.data?.message?.includes('phone')) {
+      if (userCreatedResponse?.error?.data?.message?.includes('phone')) {
         setPhoneError('phone number already exist');
       } else if (
         //@ts-ignore
-        updateTeamMemberResponse?.error?.data?.message?.includes('email')
+        userCreatedResponse?.error?.data?.message?.includes('email')
       )
         setEmailError('email ID already exist');
     }
-  }, [updateTeamMemberResponse]);
+  }, [userCreatedResponse]);
 
   const renderContent = (header: string, text: string, isIcon: boolean) => {
     return (
@@ -355,15 +372,15 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         )}
         {renderContent(
           'Mobile Number (Login Id)',
-          teamDetails.mobileNumber,
+          userCreatedResponse?.data?.mobile,
           true
         )}
         {renderContent(
           'Email Address (Login Id)',
-          teamDetails.emailAdress,
+          userCreatedResponse?.data?.email,
           true
         )}
-        {renderContent('Role', teamDetails?.roles, false)}
+        {renderContent('Role', userCreatedResponse?.data?.role, false)}
       </View>
     );
   };
@@ -668,6 +685,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               open={openModal}
               onClose={() => {
                 setOpenModal(false);
+                setIsCreated(false);
               }}
             >
               {isCreated ? inviteSuccessPopup() : renderCreateUser()}
