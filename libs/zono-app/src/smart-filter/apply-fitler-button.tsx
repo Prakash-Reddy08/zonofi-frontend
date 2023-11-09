@@ -46,13 +46,13 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
     [isFiltersActive, sortField]
   );
 
-  React.useEffect(() => {
-    if (!_.isEmpty(appliedFilters)) {
-      if (isDisableAppliedFilters) {
-        dispatch(clearAppliedFilter());
-      }
-    }
-  }, [filterState, sortField]);
+  // React.useEffect(() => {
+  //   if (!_.isEmpty(appliedFilters)) {
+  //     if (isDisableAppliedFilters) {
+  //       dispatch(clearAppliedFilter());
+  //     }
+  //   }
+  // }, [filterState, sortField]);
 
   return (
     <View

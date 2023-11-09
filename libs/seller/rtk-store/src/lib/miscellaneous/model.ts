@@ -1,6 +1,5 @@
 import { EventType, Notification } from '@notifee/react-native';
 import { OrderImportSourceEnum } from '../helpers';
-import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 export enum ChannelType {
   Channel = 'channel',
