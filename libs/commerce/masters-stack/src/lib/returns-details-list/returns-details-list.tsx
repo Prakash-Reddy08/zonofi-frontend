@@ -52,7 +52,6 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
   const [productId, setProductId] = useState(0);
 
   const getLineStatus = (status: string) => {
-    console.log('status47', status);
     let text = isCfa ? '-' : '',
       color = theme.text.primary,
       image = null;
@@ -157,15 +156,40 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         ) : (
           '-'
         ),
-        cfaRemarks: item?.productVariant.id ? (
-          item?.comments?.length ? (
-            <Text numberOfLines={2}>{item?.comments[0]?.comment}</Text>
-          ) : (
-            <Text>-</Text>
-          )
-        ) : (
-          <Text>-</Text>
-        ),
+        cfaRemarks:
+          item?.comments?.length === 0
+            ? {
+                title: '-',
+                text: '-',
+                color: 'inherit',
+                image: '',
+                bgColor: 'inherit',
+              }
+            : {
+                title: item?.comments
+                  ? item?.comments?.length !== 0
+                    ? item?.comments[0]?.comment
+                    : ''
+                  : '',
+                text: item?.comments
+                  ? item?.comments?.length !== 0
+                    ? item?.comments[0]?.comment.substring(0, 20) + '...'
+                    : ''
+                  : '',
+                color: 'inherit',
+                image: '',
+                bgColor: 'inherit',
+                width: '100%',
+                justifyContent: 'flex-start',
+                showImage: false,
+                textFontSize: 'inherit',
+              },
+
+        // item?.comments?.length ? (
+        //   <Text numberOfLines={2}>{item?.comments[0]?.comment}</Text>
+        // ) : (
+        //   <Text>-</Text>
+        // ),
         categoryExpiry: [
           item?.productVariant.id ? (
             item?.selectedBatch?.category === 'expired' ? (

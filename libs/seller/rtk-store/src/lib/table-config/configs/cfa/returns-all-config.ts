@@ -23,7 +23,7 @@ export const cfaReturnsConfig: Record<CfaReturnsAllColumnKey, ColumnConfig> = {
     alignment: 'flex-end',
   },
   customerName: {
-    name: 'DT Name',
+    name: 'Customer Name',
     field: 'avatarNameStatus',
   },
   headDivisionName: {

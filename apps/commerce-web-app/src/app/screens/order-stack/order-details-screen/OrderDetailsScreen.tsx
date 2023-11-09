@@ -313,7 +313,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [downloadOrderDetails, downloadOrderDetailsResponse] =
     useLazyDownloadOrderDetailsQuery();
-
   useEffect(() => {
     if (downloadOrderDetailsResponse?.status === 'fulfilled') {
       const blob = new Blob([downloadOrderDetailsResponse?.data], {
@@ -328,6 +327,8 @@ export const OrderDetailsScreen: React.FC = () => {
       URL.revokeObjectURL(url);
     }
   }, [downloadOrderDetailsResponse]);
+
+
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -513,7 +514,6 @@ export const OrderDetailsScreen: React.FC = () => {
       <OrderDetailsSummary
         summary={OrderDetailsSummaryRes?.data}
         isCfaView={cfaView}
-        onDownload={onDownloadOrder}
       />
       <LinearGradientCard
         cardStyle={{

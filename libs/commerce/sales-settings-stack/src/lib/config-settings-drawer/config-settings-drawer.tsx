@@ -1,9 +1,6 @@
 import {
   DrawerHeader,
   SelectDropDown,
-  DatePicker,
-  DayPickerModal,
-  DateFilterOption,
   SelectDynamicDropDown,
 } from '@zonofi/commerce-design-system';
 import {
@@ -234,7 +231,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         if (name === x) {
           const id = settingsValues?.find(
             (z) =>
-              z.mainText ==
+              z.mainText ===
               convertCamelCaseToRegularCase(
                 //@ts-ignore
                 configDetailsRes?.data?.config[x].toString()

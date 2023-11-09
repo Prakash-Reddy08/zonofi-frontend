@@ -40,6 +40,8 @@ import {
   updateSelectedCfa,
   updateSelectedHeadDivision,
   getConfigByTableKey,
+  ReturnOrder,
+  updateSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -47,7 +49,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { cloneDeep } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetIsUserPermitted,
@@ -134,7 +136,7 @@ export const ReturnsScreen: React.FC = () => {
   );
 
   const loggedInUserType = useGetLoggedInUserType();
-  const tabs = cfaView ? ['All', 'Pending for Approval'] : ['All', 'Drafts'];
+  const tabs = cfaView ? ['All', 'Waiting for Approval'] : ['All', 'Drafts'];
 
   //State Variables Functions
   const onSelectPage = (pageSize: number) => {
@@ -266,6 +268,12 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
+  const sortByDocumentDate = (returnOrders: ReturnOrder[]) => {
+    return cloneDeep(returnOrders).sort(
+      (a, b) => Date.parse(b.documentDate) - Date.parse(a.documentDate)
+    );
+  };
+
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       if (eventType === 'searchTerm') {
@@ -355,6 +363,7 @@ export const ReturnsScreen: React.FC = () => {
         fetch({
           workSpaceId: selectedPrincipal.sellerId,
           body: body,
+          hideReturnStatus: selectedTab === 1,
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
       }
@@ -464,6 +473,7 @@ export const ReturnsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(updateSelectedCfa({ id: '', name: '' }));
     dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+    dispatch(updateSelectedCategory({id: '', name: ''}))
   }, []);
 
   return (
@@ -578,7 +588,7 @@ export const ReturnsScreen: React.FC = () => {
             </View>
           ) : !_.isEmpty(allReturns?.returnOrders) ? (
             <ReturnsAllList
-              data={allReturns?.returnOrders}
+              data={sortByDocumentDate(allReturns?.returnOrders)}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
@@ -609,6 +619,7 @@ export const ReturnsScreen: React.FC = () => {
           dispatch(updateCreateReturnFromHome(false)),
           dispatch(updateSelectedCfa({ id: '', name: '' })),
           dispatch(updateSelectedHeadDivision({ id: '', name: '' })),
+          dispatch(updateSelectedCategory({id: '', name: ''})),
         ]}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {

@@ -43,7 +43,7 @@ export const CFA: React.FC<CFAProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const userId = useAppSelector(getUserData)?.id;
 
   const saveChanges = () => {
     updateTeamMember({
@@ -114,7 +114,7 @@ export const CFA: React.FC<CFAProps> = ({
     <View style={styles.container}>
       <View style={{ width: '100%' }}>
         {isUserAllowedToUpdateTeamMember &&
-          inviteId !== teamMember.id &&
+          userId !== teamMember.userId &&
           teamMember.inviteType !== 'teamowner' && (
             <Text
               style={{
@@ -209,7 +209,7 @@ export const CFA: React.FC<CFAProps> = ({
         </View>
       </View>
       {isUserAllowedToUpdateTeamMember &&
-        inviteId !== teamMember.id &&
+        userId !== teamMember.userId &&
         teamMember.inviteType !== 'teamowner' && (
           <View style={styles.button}>
             <Button
@@ -276,3 +276,4 @@ const styles = StyleSheet.create({
     zIndex: 420000000,
   },
 });
+

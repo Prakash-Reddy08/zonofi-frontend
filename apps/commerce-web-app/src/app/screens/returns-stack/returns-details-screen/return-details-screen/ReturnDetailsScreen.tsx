@@ -142,6 +142,7 @@ export const ReturnDetailScreen: React.FC = () => {
         returnType: x?.returnType,
         status: x?.status,
         comments: x?.remarks,
+        edited: false
       };
       if (x?.invoiceNumber && !_.isEmpty(x?.invoiceNumber)) {
         obj = {

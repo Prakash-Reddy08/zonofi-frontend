@@ -14,6 +14,7 @@ import {
   PoFile,
   POLineData,
   cartSummary,
+  AddItemToActiveOrderRequest,
 } from './model';
 import _ from 'lodash';
 
@@ -124,6 +125,7 @@ export const ordersSlice = createSlice({
       state,
       action: PayloadAction<{
         response: AddItemToActiveOrderResponse;
+        request: AddItemToActiveOrderRequest;
         variantId: number[];
       }>
     ) {
@@ -154,7 +156,7 @@ export const ordersSlice = createSlice({
             discountedLinePriceWithTax: (
               line.discountedLinePriceWithTax * 100
             ).toString(),
-            unitPrice: line.unitPrice,
+            unitPrice: line.unitPrice * 100,
             quantity: line.quantity,
             productVariantId: line.productVariantId,
             divisionId: line.divisionId,
@@ -167,27 +169,40 @@ export const ordersSlice = createSlice({
             promotionId: line?.adjustments?.[0]?.promotionId ?? 0,
             refOrderNumber: '',
             CFAId: order.fullFillmentLocationId,
-            modeOfOrder: order?.importSource || 'manual',
+            modeOfOrder:
+              order?.importSource ||
+              action?.payload.request?.source ||
+              'manual',
             schemeType: '',
             discountedUnitPrice:
-              line?.adjustments?.length > 0
-                ? line.adjustments?.reduce(
-                    (count, adjustment) => count + adjustment.lineDiscount,
-                    0
-                  ) / line.quantity
-                : line.unitPrice,
+              (Number(line.proratedLinePrice) * 100) / line.quantity,
           }));
 
           if (matchingFileIndex > -1) {
+            activeOrder.files[matchingFileIndex].lines?.forEach((oldLine) => {
+              if (oldLine.orderId) {
+                if (String(oldLine?.orderId) !== String(order?.id)) {
+                  updatedLines.push(oldLine);
+                } else {
+                  const matchedLineIndex = updatedLines.findIndex(
+                    (line) =>
+                      Number(line.orderLineId) === Number(oldLine.orderLineId)
+                  );
+                  if (matchedLineIndex > -1) {
+                    const newUpdatedLine = oldLine;
+                    newUpdatedLine.quantity =
+                      updatedLines[matchedLineIndex].quantity;
+                    updatedLines[matchedLineIndex] = newUpdatedLine;
+                  }
+                }
+              }
+            });
+
             if (order.importSource !== 'manual') {
               const linesWithoutOrderLineId =
                 activeOrder.files[matchingFileIndex].lines?.filter(
                   (line) =>
-                    !updatedLines.some(
-                      (updatedLine) =>
-                        updatedLine.product?.productVariantId ===
-                        line.product?.productVariantId
-                    )
+                    !line.orderLineId
                 ) ?? [];
               activeOrder.files[matchingFileIndex].lines = [
                 ...updatedLines,
@@ -195,18 +210,14 @@ export const ordersSlice = createSlice({
               ];
             } else {
               // Manual order case:
-              activeOrder.files[matchingFileIndex].lines?.forEach((oldLine) => {
-                if (oldLine?.orderId !== order?.id) {
-                  updatedLines.push(oldLine);
-                }
-              });
-
               activeOrder.files[matchingFileIndex].lines = updatedLines.sort(
                 (orderLineA, orderLineB) =>
-                  orderLineA?.orderLineId - orderLineB?.orderLineId
+                  Number(orderLineA?.orderLineId) -
+                  Number(orderLineB?.orderLineId)
               );
             }
-            activeOrder.files[matchingFileIndex].skuCount = updatedLines.length;
+            activeOrder.files[matchingFileIndex].skuCount =
+              activeOrder.files[matchingFileIndex].lines?.length ?? 0;
           } else {
             const newFile: PoFile = {
               id: order.pofileId,
@@ -336,7 +347,7 @@ export const getActivePOOrderLines = createSelector(
 
 export const getActiveManualPOOrderLines = createSelector(
   getActivePOOrderLines,
-  (lines) => lines.filter((line) => line.modeOfOrder === 'manual')
+  (lines) => lines?.filter((line) => line?.modeOfOrder === 'manual')
 );
 
 export const getCartSummary = createSelector(

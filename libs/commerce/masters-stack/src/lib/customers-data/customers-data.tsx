@@ -417,6 +417,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           navigate: () => {
             // eslint-disable-next-line @typescript-eslint/no-unused-expressions
             Number(item?.orderCount?.AddingItems) > 0 && [
+              dispatch(updateSearchKey('')),
               dispatch(
                 updateSelectedCustomerDetails({
                   id: item.id,

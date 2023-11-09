@@ -12,10 +12,9 @@ export const customerReturnDetailsConfig: Record<
     name: 'Product Title & SKU Code',
     field: 'multiLine',
   },
-  returnCoNo: {name: 'Return Co No.', status: ['CREDIT_NOTE_GENERATED', 'ACKNOWLEDGED_BY_COMPANY']},
-  expiryDate: {
-    name: 'Expiry Date',
-    sortField: 'expiryDate',
+  returnCoNo: {
+    name: 'Return Co No.',
+    status: ['CREDIT_NOTE_GENERATED', 'ACKNOWLEDGED_BY_COMPANY'],
   },
   invoiceNumber: {
     name: 'Invoice Number',
@@ -33,6 +32,10 @@ export const customerReturnDetailsConfig: Record<
   category: {
     name: 'Category',
   },
+  expiryDate: {
+    name: 'Expiry Date',
+    sortField: 'expiryDate',
+  },
   quantity: {
     name: 'Return Qty',
     alignment: 'flex-end',
@@ -40,24 +43,24 @@ export const customerReturnDetailsConfig: Record<
   creditNoteNumber: {
     name: 'Credit Note Number',
     field: 'creditNoteNumber',
-    status: ['CREDIT_NOTE_GENERATED']
+    status: ['CREDIT_NOTE_GENERATED'],
   },
   creditNoteDate: {
     name: 'Credit Note Date',
     field: 'creditNoteDate',
-    status: ['CREDIT_NOTE_GENERATED']
+    status: ['CREDIT_NOTE_GENERATED'],
   },
   creditNoteAmount: {
     name: 'Credit Note Amount',
     field: 'creditNoteAmount',
     alignment: 'flex-end',
-    status: ['CREDIT_NOTE_GENERATED']
+    status: ['CREDIT_NOTE_GENERATED'],
   },
   type: {
     name: 'Type',
   },
   cfaRemarks: {
     name: 'CFA Remarks',
-    field: 'component'
+    field: 'toolTip',
   },
 };

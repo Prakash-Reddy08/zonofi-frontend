@@ -6,7 +6,7 @@ import { InputKeyboardType } from '../types';
 import _ from 'lodash';
 import { useInput } from '../hooks';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
-import { ValidationRule } from '../helpers';
+import { ValidationRule, textInputValidate } from '../helpers';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 
@@ -68,7 +68,6 @@ export const InputField: React.FC<InputFieldProps> = ({
   name,
   multiline,
   numberOfLines,
-  containerStyle,
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -134,7 +133,7 @@ export const InputField: React.FC<InputFieldProps> = ({
             maskType,
             setText,
             undefined,
-            validationRules,
+            [...validationRules, textInputValidate],
             [],
             setErrors,
             validate

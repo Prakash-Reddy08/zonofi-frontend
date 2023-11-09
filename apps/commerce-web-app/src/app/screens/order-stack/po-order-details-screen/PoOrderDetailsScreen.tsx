@@ -9,6 +9,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  downloadFile,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -28,6 +29,7 @@ import {
   updateSearchKey,
   PoFile,
   updateSearchActive,
+  useLazyDownloadPOFileDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -46,7 +48,7 @@ import {
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -56,6 +58,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const [downloadPoFileDetails, downloadPoFileResponse] =
+    useLazyDownloadPOFileDetailsQuery();
 
   const [selectedProductId, setSelectedProductId] = useState('');
   const [isOpen, setIsOpen] = React.useState(false);
@@ -230,6 +234,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   }, [downloadResponse]);
 
+  useEffect(() => {
+    if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
+      Linking.openURL(downloadPoFileResponse?.data);
+      // downloadFile(downloadPoFileResponse?.data, ``)
+    }
+  }, [downloadPoFileResponse]);
+
   const isDownLoading = useMemo(
     () => downloadResponse.isLoading || downloadResponse.isFetching,
     [downloadResponse]
@@ -281,12 +292,21 @@ export const PoOrderDetailsScreen: React.FC = () => {
         onDownload={onDownload}
         showReOrderIcon={false}
       />
-      <PoOrderDetailsSummary summary={response?.data} onDownload={onDownload} />
+      <PoOrderDetailsSummary
+        summary={response?.data}
+        onDownload={
+          response?.data?.importSource === 'upload'
+            ? () =>
+                downloadPoFileDetails({
+                  workspaceId,
+                  poFileId: response?.data?.pofileId,
+                })
+            : undefined
+        }
+      />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          width: '99%',
-          height: '98%',
           borderRadius: 4,
           marginBottom: 10,
         }}
@@ -305,7 +325,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
                     ListInputItemOptions.invoice,
                     ListInputItemOptions.scheme,
                     ListInputItemOptions.divisions,
-                    ListInputItemOptions.orderStatus,
                   ],
                   stringInputItemOptions: [],
                 }}
