@@ -9,23 +9,53 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
-import { ThemeContext } from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
 import { SelectDateRange } from './DistributorReturnsChart';
-
-
-const data = [
-  { name: 'Cart', pv: 1500 },
-  { name: 'Submitted', pv: 1000 },
-  { name: 'Invoiced', pv: 500 },
-  // { name: 'Shipped', pv: 250 },
-];
+import { useGenerateOtifReportMutation } from '@zonofi/seller-rtk-store';
 
 export const OTIFChart = () => {
+  const [data, setData] = useState([
+    { name: 'Cart', pv: 0 },
+    { name: 'Submitted', pv: 0 },
+    { name: 'Invoiced', pv: 0 },
+    { name: 'Shipped', pv: 0 },
+  ]);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
   );
-  const [dateSelectionRange, setDateSelectionRange] = useState<SelectDateRange>();
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState<SelectDateRange>();
+  const [generateOtifReport, generateOtifReportResponse] =
+    useGenerateOtifReportMutation();
+
+  useEffect(() => {
+    if (
+      generateOtifReportResponse?.isSuccess &&
+      generateOtifReportResponse?.data
+    ) {
+      const otif_absolute_orders_details =
+        generateOtifReportResponse?.data?.data?.otif_absolute_orders_details;
+      if (otif_absolute_orders_details?.length) {
+        const orderDetails = otif_absolute_orders_details[0];
+        const newData = [
+          { name: 'Cart', pv: orderDetails?.cart_value },
+          { name: 'Submitted', pv: orderDetails?.order_value },
+          { name: 'Invoiced', pv: orderDetails?.invoice_value },
+          { name: 'Shipped', pv: orderDetails?.value_shipped_within_tat },
+        ];
+        setData([...newData]);
+      }
+    }
+  }, [generateOtifReportResponse]);
+
+  useEffect(() => {
+    generateOtifReport({
+      company_name: 'sunpharmaqa',
+      from_order_date: '2023-10-01',
+      to_order_date: '2023-11-08',
+    });
+  }, []);
 
   useEffect(() => {
     const dateRange = ReportsDateSelectionOptionsArray?.find(
@@ -34,14 +64,24 @@ export const OTIFChart = () => {
     setDateSelectionRange(dateRange);
   }, [selectedDateId]);
 
+  console.log('selectedDateId: ', selectedDateId);
+  console.log('dateSelectionRange: ', dateSelectionRange);
+
   return (
     <WrapperChartComponent
       headerText="Absolute Order"
-      component={<SimpleBarChart data={data} xKey="name" yKey="pv" />}
+      component={
+        generateOtifReportResponse?.isLoading ? (
+          <LoadingSpinner size={'small'} />
+        ) : (
+          <SimpleBarChart data={data} xKey="name" yKey="pv" />
+        )
+      }
       selectedDateId={selectedDateId}
       getDateSelectedId={(dateId: string) => {
         setSelectedDateId(dateId);
       }}
+      showSort={true}
     />
   );
 };

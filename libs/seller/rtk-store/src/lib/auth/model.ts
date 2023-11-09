@@ -338,10 +338,3 @@ export interface MappedWorskpaceForSupportResponse {
   statusCode: number;
   responseStatus: string;
 }
-
-export interface PharmaAccessTokenResponse {
-  status: boolean;
-  message: string;
-  access_token: string;
-  token_type: string;
-}

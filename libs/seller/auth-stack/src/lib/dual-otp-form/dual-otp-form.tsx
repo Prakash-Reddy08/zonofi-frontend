@@ -39,7 +39,7 @@ import {
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
-  useGetPharmaAccessTokenMutation,
+  useReportsLoginMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -75,7 +75,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [buttonText, setButtonText] = useState('Continue');
   const [animationClass, setAnimationClass] = useState('fade-in-bottom');
   const location = useLocation();
-  const [getAccessToken] = useGetPharmaAccessTokenMutation();
+  const [reportsLogin, reportsLoginResponse] = useReportsLoginMutation();
 
   const value = location?.state?.value;
   const isMobile = location?.state?.isMobile || true;
@@ -131,13 +131,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       }
     }
   };
-  
-  useEffect(() => {
-    getAccessToken({
-      username: 'pr_dna_pc_integration',
-      password: '~PC-dev-U$3R_001',
-    });
-  }, []);
 
   const onSubmit = () => {
     if (!firstContactVerified) {
@@ -278,6 +271,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
+          reportsLogin();
         }
       }
     } else if (

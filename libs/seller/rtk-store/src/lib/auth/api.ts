@@ -21,7 +21,6 @@ import {
   ResendOTPResponse,
   AddMFAChannelRequest,
   AddMFAChannelResponse,
-  PharmaAccessTokenResponse,
 } from './model';
 import {
   updateOtpValue,
@@ -208,29 +207,6 @@ export const userApi = Api.injectEndpoints({
         });
       },
     }),
-    getPharmaAccessToken: build.mutation<
-      PharmaAccessTokenResponse,
-      {
-        username: string;
-        password: string;
-      }
-    >({
-      query: (args) => {
-        return {
-          url: 'http://mum-dev-pc-load-balancer-1018024815.ap-south-1.elb.amazonaws.com/api/auth/login',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: new URLSearchParams(args).toString(),
-          method: 'POST',
-        };
-      },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          dispatch(updatePharmaAccessToken(response.data.access_token));
-        });
-      },
-    }),
     updateUser: build.mutation<any, any>({
       query(arg) {
         return {
@@ -319,5 +295,4 @@ export const {
   useGetUserPermissionsMutation,
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
-  useGetPharmaAccessTokenMutation,
 } = userApi;
