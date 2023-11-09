@@ -61,7 +61,6 @@ export interface BatchNumberLookupProps {
     selectedBatch: any
   ) => void;
   itemRowId?: string | number;
-  category?: string;
   allMappedProductsBatches?: BatchSearchResponse[];
   category?: string;
 }
@@ -166,13 +165,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
               id: x.id,
               mainText: x.batchCode,
             }));
-            setBatchList(
-              !_.isUndefined(category)
-                ? res
-                    ?.filter((x) => x.category === category)
-                    .map((y) => ({ id: y.id, mainText: y.batchCode }))
-                : initialBatchList
-            );
+            setBatchList(initialBatchList);
           });
       }
     }
