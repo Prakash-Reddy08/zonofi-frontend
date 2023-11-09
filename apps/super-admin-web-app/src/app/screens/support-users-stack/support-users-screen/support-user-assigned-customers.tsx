@@ -50,6 +50,9 @@ import {
   UserType,
   getUserData,
   getConfigByTableKey,
+  getRolesList,
+  useUpdateCustomerMutation,
+  useLazyGetUserSupportListQuery,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SupportUserDetailsDrawer } from './support-user-details-drawer';
@@ -61,10 +64,13 @@ import MuiModal from '@mui/material/Modal';
 import WarningModal from 'libs/seller/components/src/lib/Settings/warningModal';
 import { SVGS } from '@zonofi/seller-components';
 import { Popper } from '@mui/material';
+import moment from 'moment';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
+  teamMember: any;
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  onClose: () => void;
 }
 
 enum InviteStatus {
@@ -193,10 +199,13 @@ const getTag = (
 interface ToastObj {
   title: ToastType;
   message: string;
+  teamMember: any;
 }
 export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
+  teamMember,
   columnConfig,
+  onClose,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -216,6 +225,10 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const [showRole, setShowRole] = useState(false);
   const [timeZone, setTimeZone] = useState('');
   const [showCfa, setShowCfa] = useState(false);
+  const workspaceRolesData = useAppSelector(getRolesList).roles;
+  const [fetchsupportList, userSupportListResponse] =
+    useLazyGetUserSupportListQuery();
+
   const [cfa, setCfa] = useState<DropDownOptions>({ mainText: '', id: '' });
   const [role, setRole] = useState<DropDownOptions>({ mainText: '', id: '' });
   const [customerName, setCustomerName] = useState<DropDownOptions>({
@@ -225,21 +238,29 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const [isEdit, setIsEdit] = useState(false);
   const [isDisable, setIsDisable] = useState(true);
   const [updateTeam, updateTeamResponse] = useUpdateTeamMemberInviteMutation();
+  const [updateCustomerData, updateCustomerResponse] =
+    useUpdateCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [setError, errorMessage] = useState(null);
-  const [expiryDate, setExpiryDate] = useState('');
+  const [expiryDate, setExpiryDate] = useState(null);
   const [showExpiryDate, setShowExpiryDate] = useState(false);
+  const [cfaListOpen, setCfaListOpen] = useState(false);
+  const [selectedCfas, setSelectedCfas] = useState([]);
 
   const cfaList = [
     { mainText: '7412-CFA AIL BENGALURU', id: '1' },
     { mainText: '7412-CFA AIL VIJAYAWADA', id: '2' },
   ];
 
-  const rolesList = [
-    { mainText: 'CFA', id: '1' },
-    { mainText: 'Principal', id: '2' },
-  ];
+  const rolesList = workspaceRolesData?.map((i) => ({
+    ...i,
+    mainText: i?.title,
+  }));
+  //  [
+  //   { mainText: 'CFA', id: '1' },
+  //   { mainText: 'Principal', id: '2' },
+  // ];
 
   const customerNameList = [
     { mainText: 'Sun Pharma', id: '1' },
@@ -293,27 +314,55 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   };
 
   const saveChanges = () => {
-    // if (saveActive) {
-    //   updateTeamMember({
-    //     workspaceId,
-    //     userType: teamDetails?.type,
-    //     roleIds: roles,
-    //     inviteId: teamMember?.id,
-    //     teamMemberDetails: {
-    //       employeeName: teamDetails?.fullName,
-    //     },
-    //   });
-    //   if (teamDetails?.emailAdress !== teamMember?.email) {
-    //     updateEmailId();
-    //   }
-    //   if (
-    //     teamDetails?.mobileNumber !==
-    //     teamMember?.mobile.slice(3, teamMember?.mobile?.length)
-    //   ) {
-    //     updateMobileNumber();
-    //   }
+    const body = {
+      userId: teamMember?.id ? teamMember?.id : '',
+      startDate: selectedTeamMember?.startDate
+        ? selectedTeamMember?.startDate
+        : '2025-12-12',
+      endDate: expiryDate ? expiryDate : '',
+      cfaId: '',
+      userType: selectedTeamMember?.userType
+        ? selectedTeamMember?.userType
+        : '',
+      workspaceRoles: [
+        {
+          workspaceId: selectedTeamMember?.workspace?.id
+            ? selectedTeamMember?.workspace?.id
+            : '',
+          roles: [role?.mainText],
+        },
+      ],
+    };
+    // updateTeamMember({
+    //   workspaceId,
+    //   userType: teamDetails?.type,
+    //   roleIds: roles,
+    //   inviteId: teamMember?.id,
+    //   teamMemberDetails: {
+    //     employeeName: teamDetails?.fullName,
+    //   },
+    // });
+    // if (teamDetails?.emailAdress !== teamMember?.email) {
+    //   updateEmailId();
     // }
+    // if (
+    //   teamDetails?.mobileNumber !==
+    //   teamMember?.mobile.slice(3, teamMember?.mobile?.length)
+    // ) {
+    //   updateMobileNumber();
+    // }
+    updateCustomerData(body);
   };
+
+  // React.useEffect(() => {
+  //   if (updateTeamResponse?.isSuccess) {
+  //     setIsEdit(false);
+  //     setOpenOptionsId('');
+  //     setModal(false);
+  //     onClose();
+  //     fetchsupportList('');
+  //   }
+  // }, [updateCustomerResponse]);
 
   const renderStatus = (inviteStatus: InviteStatus) => {
     switch (inviteStatus) {
@@ -368,7 +417,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               height: 32,
               width: 32,
             },
-            openOptionsId === item?.id && {
+            openOptionsId === item?.workspace?.id && {
               ...theme.filterButton.selected,
               borderWidth: 1,
             },
@@ -380,7 +429,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               name={'dots-three-vertical'}
               size={16}
               color={
-                openOptionsId === item?.id
+                openOptionsId === item?.workspace?.id
                   ? theme.filterButton.selected.borderColor
                   : theme.filter.text
               }
@@ -389,8 +438,8 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         </View>
       }
       event="click"
-      open={openOptionsId === item?.id}
-      onOpen={() => setOpenOptionsId(item?.id)}
+      open={openOptionsId === item?.workspace?.id}
+      onOpen={() => setOpenOptionsId(item?.workspace?.id)}
       onClose={() => setOpenOptionsId('')}
       arrow={false}
       color={theme.primary}
@@ -423,6 +472,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               setSelectedMember(item);
               setOpenOptionsId('');
               setModal(true);
+              setIsEdit(true);
             }}
           >
             <Text
@@ -487,8 +537,8 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
     />
   );
 
-  const getRowCellDataMap = (teamInvitesList: TeamMember[]) => {
-    return teamInvitesList.map((item: TeamMember) => {
+  const getRowCellDataMap = (teamInvitesList: TeamMember) => {
+    return teamInvitesList?.workspaceRoles?.map((item: any) => {
       return {
         customers: (
           <View
@@ -498,9 +548,9 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             ]}
           >
             <Avatar
-              title={item?.firstName}
+              title={item?.workspace?.spaceName}
               cfa={true}
-              profileUrl={item?.profilePic}
+              profileUrl={item?.workspace?.profilePic}
               size={32}
             />
             <View style={[styles.flexColumn, { marginLeft: 8 }]}>
@@ -522,7 +572,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                     ]}
                   >
                     {titleTruncate(
-                      'Meher Distributors Pvt. Ltd.',
+                      item?.workspace?.spaceName,
                       window.innerWidth < 1500 ? 24 : 30
                     ) ?? 'NA'}
                   </Text>
@@ -560,8 +610,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                       },
                     ]}
                   >
-                    {/* {titleTruncate(item?.name, 16) ?? 'NA'} */}
-                    Admin
+                    {titleTruncate(item?.workspaceRole?.title, 16) ?? 'NA'}
                   </Text>
                 </View>
                 <View style={styles.flexRow}>
@@ -577,13 +626,12 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                       },
                     ]}
                   >
-                    {'12/09/2023'}
+                    {moment(item?.endDate).format('DD/MM/YYYY')}
                   </Text>
                 </View>
               </View>
               <View style={{ paddingLeft: 25 }}>
-                {inviteId !== item?.id &&
-                  renderCustomPopup(item, item?.userType === 'CFA')}
+                {renderCustomPopup(item, item?.userType === 'CFA')}
               </View>
             </View>
           </View>
@@ -657,9 +705,12 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                   fontSize: 12,
                 },
               ]}
+              selectedValue={{
+                mainText: selectedTeamMember?.workspace?.spaceName,
+                id: '1',
+              }}
               containerStyles={[styles.selectContainerStyle]}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
-              selectedValue={customerName}
               changeSelected={(v) =>
                 onChangeText(v, setCustomerName, customerNameList)
               }
@@ -681,7 +732,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               changeSelected={(v) => onChangeText(v, setRole, rolesList)}
               onOpen={() => {}}
             />
-            <SelectDynamicDropDown
+            {/* <SelectDynamicDropDown
               data={cfaList}
               title="Select CFA Location"
               labelStyles={[
@@ -689,21 +740,76 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                   fontWeight: '800',
                   fontFamily: theme.fontConfig.bold.fontFamily,
                   fontSize: 12,
+                  color: role?.mainText?.toLowerCase() === 'cfa' && '#29346280',
                 },
               ]}
+              multiSelect={true}
+              disabled={role?.mainText?.toLowerCase() === 'cfa'}
               containerStyles={[styles.selectContainerStyle]}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
               selectedValue={cfa}
               changeSelected={(v) => onChangeText(v, setCfa, cfaList)}
               onOpen={() => {}}
-            />
+            /> */}
+            {/* <SelectDropDown
+              data={[
+                'sjknxdfghj',
+                'fdsfgbcfgh',
+                'edfghgh',
+                'rdrfxcvjh',
+                'jhfgnhvb',
+              ]}
+              title="Select Cfa Location"
+              containerStyles={[
+                styles.selectContainerStyle,
+                { marginTop: 20, marginRight: 18 },
+              ]}
+              labelStyles={[
+                {
+                  fontWeight: '800',
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontSize: 12,
+                  color:
+                    !['cfa', '', undefined, null].includes(
+                      role?.mainText?.toLowerCase()
+                    ) && '#29346280',
+                },
+              ]}
+              isEditTM
+              disabled={
+                !['cfa', '', undefined, null].includes(
+                  role?.mainText?.toLowerCase()
+                )
+              }
+              multiSelectStyle={{ width: 380 }}
+              dropDownContainerStyles={[styles.dropDownContainerStyles]}
+              showDropdown={cfaListOpen}
+              setShowDropdown={setCfaListOpen}
+              optionList={selectedCfas}
+              multiSelect={true}
+              iconStyles={{ marginLeft: -10 }}
+              multiOption
+              changeSelectedOptions={(v) => {
+                const list = [
+                  'sjknxdfghj',
+                  'fdsfgbcfgh',
+                  'edfghgh',
+                  'rdrfxcvjh',
+                  'jhfgnhvb',
+                ]?.filter((x) => v.includes(x));
+                setSelectedCfas(list);
+                // setRoles(list);
+                // setTeamDetails({ ...teamDetails, roles: v });
+              }}
+              onOpen={() => null}
+            /> */}
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
-                disableFuture
+                // disableFuture
                 // open={showExpiryDate}
                 label={'Expiry Date*'}
                 value={expiryDate ? dayjs(expiryDate) : null}
-                maxDate={dayjs(new Date())}
+                // maxDate={dayjs(new Date())}
                 onError={(newError) => setError(newError)}
                 className=""
                 slots={{
@@ -717,6 +823,8 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                   },
                 }}
                 onChange={(newValue) => {
+                  // console.log(newValue, 'newValue');
+                  setExpiryDate(newValue);
                   // onChangeText(newValue, setCfa);
                 }}
                 format="DD/MM/YYYY"
@@ -748,13 +856,13 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
                 variant={'gradient'}
                 text={'Save Changes'}
                 onPress={() => {
-                  !isEdit ? setIsEdit(true) : saveChanges();
+                  saveChanges();
                 }}
-                disabled={isEdit ? isDisable : false}
+                // disabled={isEdit ? isDisable : false}
                 gradientColors={
                   isEdit
-                    ? getGradientColors()
-                    : Object.values(theme.gradientButton)
+                    ? Object.values(theme.gradientButton)
+                    : getGradientColors()
                 }
                 textStyle={[
                   styles.buttonText,
@@ -869,7 +977,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
     <View style={{ flex: 1, padding: 15, paddingTop: 0 }}>
       <AllInclusiveTable
         columns={columns}
-        data={getRowCellDataMap(teamInvitesList ?? []) ?? []}
+        data={getRowCellDataMap(teamMember ?? [])}
         isFixed={true}
       />
       <MuiModal

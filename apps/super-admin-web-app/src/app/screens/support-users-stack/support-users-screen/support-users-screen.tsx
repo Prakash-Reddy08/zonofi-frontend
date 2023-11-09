@@ -23,6 +23,7 @@ import {
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
   useLazyGetUserSupportListQuery,
+  useLazyGetWorkspaceRolesListQuery,
 } from '@zonofi/seller-rtk-store';
 import { xml } from 'd3';
 import { SupportUserHeader } from './support-user-header';
@@ -40,7 +41,15 @@ export const SupportUserScreen: React.FC = () => {
   const [fetchTeamMembers] = useLazyFilterTeamMembersListQuery();
   const [fetchsupportList, userSupportListResponse] =
     useLazyGetUserSupportListQuery();
+
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [fetchWrokspaceRoles, workspaceRolesResponse] =
+    useLazyGetWorkspaceRolesListQuery();
+
+  useEffect(() => {
+    fetchWrokspaceRoles({ includePermissions: true });
+  }, []);
 
   const teamMembersResponse = {
     data: [
@@ -342,9 +351,9 @@ export const SupportUserScreen: React.FC = () => {
     isLoading: false,
   };
 
-  const fetchTeams = () => {
-    fetchTeamMembers({ workspaceId });
-  };
+  // const fetchTeams = () => {
+  //   fetchTeamMembers({ workspaceId });
+  // };
 
   useEffect(() => {
     fetchsupportList('');
@@ -363,10 +372,8 @@ export const SupportUserScreen: React.FC = () => {
 
   const inviteId = useAppSelector(getUserData)?.inviteId;
 
-  const teamsList = isSearchEnter
-    ? filteredTeamMember
-    : //  supportList?.data;
-      teamMembersResponse?.data;
+  const teamsList = isSearchEnter ? filteredTeamMember : supportList?.data;
+  [];
 
   const columnConfig = useAppSelector(getConfigByTableKey('supportUser'));
 
