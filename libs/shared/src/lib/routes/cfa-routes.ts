@@ -32,7 +32,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   UPLOAD_RETURN_SELECT_CUSTOMER: '/admin/returns/create-return/select-customer',
   CUSTOMERS_LIST: '/admin/customers',
   DIVISIONS_LIST: '/admin/divisions',
-  CFA_LIST: { path: '/admin/cfa', permissions: ['cfa_read'] },
+  CFA_LIST: '/admin/cfa',
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
