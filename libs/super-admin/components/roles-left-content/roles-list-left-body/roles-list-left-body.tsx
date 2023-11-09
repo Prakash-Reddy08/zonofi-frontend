@@ -249,7 +249,7 @@ const RolesListLeftBody = (props: Props) => {
         {console.log(workspaceRolesData, selectedRoleData, 'this is a test')}
         {workspaceRolesData.map((item, index) => itemRender(item, index))}
       </span>
-      {!showAddNewRoleInput && !isCreateRoleState && renderAddButton()}
+      {/* {!showAddNewRoleInput && !isCreateRoleState && renderAddButton()} */}
       {showAddNewRoleInput && renderAddInput('create')}
     </div>
   );
