@@ -36,8 +36,7 @@ const sidebarKeyDisplayTextMap = {
 
 const sidebarKeyDisplayTextMapForSuperAdmin = {
   [SUPER_ADMIN_ROUTES.ROLES_LIST]: 'Roles & Access',
-  [USERS_LIST.USERS]: 'Platform Support Users'
-
+  [USERS_LIST.USERS]: 'Platform Support Users',
 };
 
 const renderHeaderTitle = (
@@ -56,7 +55,11 @@ const renderHeaderTitle = (
     displayText = workspace;
   }
   if (loggedInUserType === 'super-admin') {
-    console.log(sidebarKeyDisplayTextMapForSuperAdmin, location.pathname, 'super admin header')
+    console.log(
+      sidebarKeyDisplayTextMapForSuperAdmin,
+      location.pathname,
+      'super admin header'
+    );
     displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
   }
 
@@ -75,7 +78,6 @@ const renderHeaderTitle = (
 };
 
 export const AppHeader = ({ selectedSidebarKey }) => {
-
   const location = useLocation();
 
   const currentTheme = useContext(ThemeContext);
