@@ -15,7 +15,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-utilities';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, textInputValidate } from '@zonofi/shared';
 import _ from 'lodash';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -153,8 +153,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   };
 
   const _onChangeText = (updatedValue: string) => {
-    console.log('i767i687', updatedValue);
-    if (onChangeText) {
+    if (textInputValidate(updatedValue).success && onChangeText) {
       onChangeText(updatedValue);
     }
   };
