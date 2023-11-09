@@ -46,12 +46,11 @@ export const reportsApi = Api.injectEndpoints({
       query(arg) {
         const url = `${base_url}api/on-time-in-full/absolute-orders`;
         const accessToken = getPharmaAccessToken(store.getState());
-        console.log('reports access token: ', accessToken);
         return {
           url: url,
           method: 'POST',
           headers: {
-            authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJwcl9kbmFfcGNfaW50ZWdyYXRpb24iLCJleHAiOjE2OTk2MTAwMzksImlhdCI6MTY5OTUyMzYzOSwiZWlkIjoiYW5pcnVkaGRAcGhhcm1hcmFjay5jb20iLCJhaWQiOiJQSEFSTUNPTk5FQ1QifQ.qPwYKI9t9HPJ3hBgMNoy6DROvZO87a52s1r03M2s-nU`,
+            authorization: `Bearer ${accessToken}`,
           },
           body: arg,
         };

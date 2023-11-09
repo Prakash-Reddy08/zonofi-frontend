@@ -20,6 +20,7 @@ interface Props {
   getDateSelectedId?: (dateSelectedId: string) => void;
   selectedDateId?: string;
   showSort?: boolean;
+  updateSort?: (value: SortTerm) => void;
 }
 enum SortTerm {
   VALUE = 'VALUE',
@@ -32,6 +33,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
   getDateSelectedId,
   selectedDateId,
   showSort = true,
+  updateSort
 }) => {
   const [popup, setPopup] = useState(false);
   const { theme } = useContext(ThemeContext);
@@ -45,6 +47,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
     <TouchableOpacity
       onPress={() => {
         setSort(text);
+        updateSort(text)
         action();
       }}
       style={selected ? styles.selected : styles.select}
