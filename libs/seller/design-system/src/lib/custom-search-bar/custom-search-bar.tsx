@@ -93,7 +93,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     onCancelSearch && onCancelSearch();
   };
 
-  const inputRef = useRef(null) as any;
+  const inputRef = useRef<TextInput>(null);
   useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef?.current?.focus();
@@ -161,6 +161,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     if (textInputValidate(txt).success) {
       functionDebounce(txt);
       setCurrentActiveIndex(-1);
+    } else {
+      inputRef?.current?.setNativeProps({ text: searchText });
     }
   };
 

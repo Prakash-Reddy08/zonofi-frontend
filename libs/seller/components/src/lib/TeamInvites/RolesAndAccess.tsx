@@ -169,6 +169,8 @@ export const RolesAndAccess: React.FC<RolesAndAccessProps> = ({ roleIds }) => {
           onChangeText={(text) => {
             if (textInputValidate(text).success) {
               setSearchInput(text);
+            } else {
+              inputRef?.current?.setNativeProps({ text: searchInput });
             }
           }}
           ref={inputRef}
