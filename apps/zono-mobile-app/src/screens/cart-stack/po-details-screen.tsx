@@ -50,7 +50,7 @@ export const PoDetailsScreen: React.FC<
   useEffect(() => {
     fetch({
       workspaceId: selectedPrincipal?.principalWorkspaceId,
-      body: { pofileId: poFileId },
+      body: { pofileId: poFileId, includeInCartItemsOnly: true },
     });
   }, [poFileId]);
 

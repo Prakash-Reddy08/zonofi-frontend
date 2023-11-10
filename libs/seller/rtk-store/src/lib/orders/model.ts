@@ -965,6 +965,7 @@ export interface PoFile {
   orderState?: string;
   createdBy?: string;
   freshdeskTicketId?: number | null;
+  mappedLineCount?: number;
 }
 
 export interface InvoiceData {
@@ -1308,6 +1309,7 @@ export interface TrackPODetailsRequest {
     includeInvoice?: boolean;
     includePromotion?: boolean;
     includeTax?: boolean;
+    includeInCartItemsOnly?: boolean;
     filter?: {
       divisionIds?: string[];
       status?: string[];
