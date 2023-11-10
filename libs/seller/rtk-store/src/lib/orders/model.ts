@@ -1394,6 +1394,7 @@ export interface TrackPODetailsRequest {
     includeInvoice?: boolean;
     includePromotion?: boolean;
     includeTax?: boolean;
+    includeInCartItemsOnly?: boolean;
     filter?: {
       divisionIds?: string[];
       status?: string[];

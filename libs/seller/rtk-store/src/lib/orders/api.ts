@@ -379,6 +379,7 @@ export const ordersApi = Api.injectEndpoints({
                   workspaceId: request.workspaceId ?? '',
                   body: {
                     pofileId: request.poFileId ?? '',
+                    includeInCartItemsOnly: true
                   },
                 })
               )
@@ -436,12 +437,13 @@ export const ordersApi = Api.injectEndpoints({
         queryFulfilled.then((response) => {
           if (response?.data) {
             //  for orders other than manual
-            if (request.body.source !== 'manual') {
+            if (request.body.source && request.body.source !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
                   workspaceId: request.sellerWorkspaceId ?? '',
                   body: {
                     pofileId: request.body.poFileId ?? '',
+                    includeInCartItemsOnly: true,
                   },
                 })
               )
@@ -506,12 +508,13 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response.data) {
-            if (request.importSource !== 'manual') {
+            if (request.importSource && request.importSource !== 'manual') {
               dispatch(
                 ordersApi.endpoints.getTrackPODetails.initiate({
                   workspaceId: request.sellerWorkspaceId ?? '',
                   body: {
                     pofileId: request.poFileId ?? '',
+                    includeInCartItemsOnly: true
                   },
                 })
               )

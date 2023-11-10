@@ -228,12 +228,15 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
         workspaceId: selectedPrincipal.sellerId,
         body: {
           pofileId: poFileId,
+          includeInCartItemsOnly: true,
         },
       });
     }
   }, [id, poFileId]);
 
-  return poFile?.importSource !== 'manual' && data.length <= 0 && responePOFileDetails.isLoading ? (
+  return poFile?.importSource !== 'manual' &&
+    data.length <= 0 &&
+    responePOFileDetails.isLoading ? (
     <ActivityIndicator size={'large'} color={colors.lightGrey.color} />
   ) : (
     <CustomAccordianList
