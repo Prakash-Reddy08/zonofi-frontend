@@ -570,6 +570,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           lrDate: returnDetails?.lrDate,
           noOfBoxes: returnDetails?.noOfBoxes,
           vehicleDetails: returnDetails?.vehicleDetails,
+          goodsReceivedDate: returnDetails?.goodsReceivedDate,
         }}
         lrError={lrError}
         setLRError={setLRError}
