@@ -52,6 +52,26 @@
     "axios": "*",
     "@react-native-clipboard/clipboard": "*",
     "react-native-blob-util": "*",
-    "react-native-share": "*"
+    "react-native-share": "*",
+    "metro-config": "*",
+    "@react-native/metro-config": "*",
+    "react-native-easy-icon": "*",
+    "react-native-extended-stylesheet": "*",
+    "react-bootstrap": "*",
+    "@tanstack/react-table": "*",
+    "reactjs-popup": "*",
+    "html-react-parser": "*",
+    "react-date-range": "*",
+    "react-native-fast-image": "*",
+    "@react-navigation/elements": "*",
+    "csvtojson": "*",
+    "file-saver": "*",
+    "uuid": "*",
+    "react-image-file-resizer": "*",
+    "buffer": "*",
+    "react-table": "*",
+    "@shopify/react-native-skia": "*",
+    "@emotion/react": "*",
+    "@mui/material": "*"
   }
 }

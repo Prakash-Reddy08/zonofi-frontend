@@ -8,30 +8,35 @@
       "executor": "@nx/react-native:start",
       "options": {
         "port": 8081
-      }
+      },
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
     },
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "nx start seller-native-app"
-      }
+        "command": "nx start zono-mobile-app"
+      },
+      "dependsOn": []
     },
     "run-ios": {
       "executor": "@nx/react-native:run-ios",
-      "options": {}
+      "options": {},
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
     },
     "bundle-ios": {
       "executor": "@nx/react-native:bundle",
-      "outputs": ["{projectRoot}/build"],
+      "outputs": ["{options.bundleOutput}"],
       "options": {
         "entryFile": "src/main.tsx",
         "platform": "ios",
-        "bundleOutput": "dist/apps/seller-native-app/ios/main.jsbundle"
-      }
+        "bundleOutput": "dist/apps/zono-mobile-app/ios/main.jsbundle"
+      },
+      "dependsOn": ["ensure-symlink"]
     },
     "run-android": {
       "executor": "@nx/react-native:run-android",
-      "options": {}
+      "options": {},
+      "dependsOn": ["ensure-symlink", "sync-deps"]
     },
     "build-android": {
       "executor": "@nx/react-native:build-android",
@@ -39,15 +44,29 @@
         "{projectRoot}/android/app/build/outputs/bundle",
         "{projectRoot}/android/app/build/outputs/apk"
       ],
-      "options": {}
+      "options": {},
+      "dependsOn": ["ensure-symlink", "sync-deps"]
+    },
+    "build-ios": {
+      "executor": "@nx/react-native:build-ios",
+      "outputs": ["{projectRoot}/ios/build/Build"],
+      "options": {},
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
+    },
+    "pod-install": {
+      "executor": "@nx/react-native:pod-install",
+      "options": {},
+      "dependsOn": ["ensure-symlink", "sync-deps"]
     },
     "bundle-android": {
       "executor": "@nx/react-native:bundle",
+      "outputs": ["{options.bundleOutput}"],
       "options": {
         "entryFile": "src/main.tsx",
         "platform": "android",
-        "bundleOutput": "dist/apps/seller-native-app/android/main.jsbundle"
-      }
+        "bundleOutput": "dist/apps/zono-mobile-app/android/main.jsbundle"
+      },
+      "dependsOn": ["ensure-symlink"]
     },
     "sync-deps": {
       "executor": "@nx/react-native:sync-deps",
@@ -61,15 +80,21 @@
       "executor": "@nx/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["apps/seller-native-app/**/*.{ts,tsx,js,jsx}"]
+        "lintFilePatterns": ["apps/zono-mobile-app/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "apps/seller-native-app/jest.config.ts",
+        "jestConfig": "apps/zono-mobile-app/jest.config.ts",
         "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
       }
     }
   },

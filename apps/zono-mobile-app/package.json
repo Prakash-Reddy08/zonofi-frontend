@@ -86,6 +86,7 @@
     "react-native-pager-view": "*",
     "react-native-flipper-performance-plugin": "*",
     "@shopify/flash-list": "*",
-    "react-native-keyboard-aware-scroll-view": "*"
+    "react-native-keyboard-aware-scroll-view": "*",
+    "@react-native/metro-config": "*"
   }
 }
