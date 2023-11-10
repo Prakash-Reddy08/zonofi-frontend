@@ -272,7 +272,7 @@ export const ordersSlice = createSlice({
         // @ts-ignore
         newPOFile.lines =
           action.payload.response.lines?.map((x) => ({
-            id: x?.poFileLinesId ?? '',
+            id: x?.poFileLineId ?? '',
             divisionName: x?.divisionName ?? '',
             proratedLinePrice: x?.proratedLinePrice ?? '',
             proratedLinePriceWithTax: x?.proratedLinePriceWithTax ?? '',
