@@ -297,8 +297,8 @@ const AppNavigator: React.FC = () => {
                 <BaseLayout
                   component={permissionWrapper(
                     route.permissions,
-                    route.element,
-                    route.isSellerPath
+                    route.element
+                    // route.isSellerPath
                   )}
                 />
               }
@@ -306,6 +306,18 @@ const AppNavigator: React.FC = () => {
           ))}
           {loggedInUserType === 'principal' && (
             <>
+              <Route
+                key={ALL_ROUTES.CONFIGURATIONS.path}
+                path={ALL_ROUTES.CONFIGURATIONS.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.CONFIGURATIONS.permissions],
+                      AppsSubscriptionLayout
+                    )}
+                  />
+                }
+              />
               <Route
                 key={ALL_ROUTES.HIERARCHY_CREATE.path}
                 path={ALL_ROUTES.HIERARCHY_CREATE.path}
