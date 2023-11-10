@@ -211,6 +211,7 @@ const ContentWrapperView: React.FC<ContentWrapperProps> = ({
         workspaceId: selectedPrincipal.sellerId,
         body: {
           pofileId: poFileId,
+          includeInCartItemsOnly: true
         },
       });
     }

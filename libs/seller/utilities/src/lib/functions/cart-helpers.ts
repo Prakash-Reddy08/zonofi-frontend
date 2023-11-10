@@ -2,7 +2,7 @@ import { PoFile, PoOrderDetailsResponse } from "@zonofi/seller-rtk-store";
 
 export const getPOFileDetailsToPOLineData = (poResponse: PoOrderDetailsResponse, poFile: PoFile) => {
     return poResponse.lines?.map(x => ({
-      id: x?.poFileLinesId ?? '',
+      id: x?.poFileLineId ?? '',
       divisionName: x?.divisionName ?? '',
       proratedLinePrice: x?.proratedLinePrice ?? '',
       proratedLinePriceWithTax: x?.proratedLinePriceWithTax ?? '',
