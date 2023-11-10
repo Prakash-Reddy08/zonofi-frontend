@@ -32,6 +32,7 @@ import {
   useAppSelector,
   getWorkspace,
   useAddSupportUserMutation,
+  getRolesList,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -45,6 +46,8 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import Popup from 'reactjs-popup';
 import { Popper } from '@mui/material';
+import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
+import { v3 } from 'uuid';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -57,9 +60,10 @@ interface CreateSupportUser {
   fullName: string;
   mobileNumber: string;
   emailAdress: string;
-  roles: string;
-  customer: string;
+  roles: any;
+  customer: any;
   employeeCode: string;
+  expiryDate: any;
 }
 
 export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
@@ -79,13 +83,14 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     'team_member_write',
   ]);
 
-  const [teamDetails, setTeamDetails] = useState<CreateSupportUser>({
+  const [userDetails, setuserDetails] = useState<CreateSupportUser>({
     fullName: '',
     mobileNumber: '',
     emailAdress: '',
-    roles: '',
-    customer: '',
+    roles: {},
+    customer: {},
     employeeCode: '',
+    expiryDate: '',
   });
   const [toast, setToast] = useState(false);
   // const userTypeOptions = ['CFA', 'Sales', 'Member'];
@@ -121,8 +126,14 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
   const [createUser, userCreatedResponse] = useAddSupportUserMutation();
+  const workspaceRolesData = useAppSelector(getRolesList).roles;
 
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
+
+  const rolesList = workspaceRolesData?.map((i) => ({
+    ...i,
+    mainText: i?.title,
+  }));
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
@@ -176,7 +187,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   const handleEmailValidation = () => {
-    if (validateEmail(teamDetails.emailAdress)) {
+    if (validateEmail(userDetails.emailAdress)) {
       return true;
     } else {
       Alert.alert('Invalid Email', 'Please enter a valid email.');
@@ -186,12 +197,12 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   useEffect(() => {
     if (
-      teamDetails?.fullName?.length > 2 &&
-      teamDetails.mobileNumber?.length === 10 &&
+      userDetails?.fullName?.length > 2 &&
+      userDetails.mobileNumber?.length === 10 &&
       handleEmailValidation() &&
-      teamDetails?.employeeCode?.length > 3 &&
-      !_.isEmpty(teamDetails?.roles) &&
-      !_.isEmpty(teamDetails?.customer)
+      userDetails?.employeeCode?.length > 3 &&
+      !_.isEmpty(userDetails?.roles) &&
+      !_.isEmpty(userDetails?.customer)
       // validateCFA() &&
       // validateDivision()
     ) {
@@ -199,7 +210,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     } else {
       setSaveActive(false);
     }
-  }, [teamDetails, selectedCFAS, selectedDivisions]);
+  }, [userDetails, selectedCFAS, selectedDivisions]);
 
   useEffect(() => {
     if (
@@ -221,18 +232,18 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     // if (saveActive) {
     //   updateTeamMember({
     //     workspaceId,
-    //     email: teamDetails?.emailAdress,
-    //     phone: `091${teamDetails?.mobileNumber}`,
+    //     email: userDetails?.emailAdress,
+    //     phone: `091${userDetails?.mobileNumber}`,
     //     userType:
-    //       teamDetails?.type === 'Member (Default)'
+    //       userDetails?.type === 'Member (Default)'
     //         ? 'Member'
-    //         : teamDetails?.type,
+    //         : userDetails?.type,
     //     roleIds: roles,
-    //     divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
-    //     CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
+    //     divisionIds: userDetails?.type === 'Sales' ? selectedDivisions : [],
+    //     CFAIds: userDetails?.type === 'CFA' ? selectedCFAS : [],
     //     teamMemberDetails: {
-    //       employeeName: teamDetails?.fullName,
-    //       employeeCode: teamDetails?.employeeCode,
+    //       employeeName: userDetails?.fullName,
+    //       employeeCode: userDetails?.employeeCode,
     //     },
     //   });
     // }
@@ -244,12 +255,16 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   const onCreate = () => {
     const body = {
-      firstName: 'SUPPORT USER 09/09',
-      mobile: '0913456544563',
+      firstName: userDetails?.fullName ? userDetails?.fullName : 'USER 03',
+      mobile: userDetails?.mobileNumber
+        ? userDetails?.mobileNumber
+        : '0913456544563',
       role: 'support',
-      email: 'abcd112@gmail.com',
-      startDate: '2023-08-20 07:34:07.943363',
-      endDate: '2024-10-2 07:34:07.943363',
+      email: userDetails?.emailAdress
+        ? userDetails?.emailAdress
+        : 'abcd112@gmail.com',
+      startDate: new Date(),
+      endDate: userDetails?.expiryDate ? userDetails?.expiryDate : '',
       userType: 'admin',
       workspaceRoles: [
         {
@@ -426,6 +441,12 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               fontSize: 14,
             }}
             inputHeight={50}
+            onChangeText={(item) =>
+              setuserDetails((prevState) => ({
+                ...prevState,
+                fullName: item,
+              }))
+            }
           />
           <InputField
             label={'Mobile Number*'}
@@ -436,6 +457,12 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               fontSize: 14,
             }}
             inputHeight={50}
+            onChangeText={(item) =>
+              setuserDetails((prevState) => ({
+                ...prevState,
+                mobileNumber: item,
+              }))
+            }
           />
         </View>
         <View style={{ flexDirection: 'row' }}>
@@ -449,8 +476,34 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               fontSize: 14,
             }}
             inputHeight={50}
+            onChangeText={(item) =>
+              setuserDetails((prevState) => ({
+                ...prevState,
+                emailAdress: item,
+              }))
+            }
           />
-          <SelectDropDown
+          <SelectDynamicDropDown
+            data={rolesList}
+            title="Customer*"
+            disabled
+            labelStyles={[
+              {
+                fontWeight: '800',
+                color: '#29346280',
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontSize: 12,
+              },
+            ]}
+            selectedValue={userDetails?.customer}
+            containerStyles={[styles.selectContainerStyle]}
+            dropDownContainerStyles={[styles.dropDownContainerStyles]}
+            changeSelected={(v) =>
+              setuserDetails((prevState) => ({ ...prevState, customer: v }))
+            }
+            // onOpen={() => {}}
+          />
+          {/* <SelectDropDown
             title={'Customer*'}
             containerStyle={{
               flex: 1,
@@ -460,10 +513,13 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               borderRadius: 6,
               fontSize: 14,
             }}
-            optionList={[]}
+            optionList={roles}
             arrowSize={12}
             inputHeight={50}
-          />
+            onSelect={(item) =>
+              setuserDetails((prevState) => ({ ...prevState, customer: item }))
+            }
+          /> */}
         </View>
         <View style={{ flexDirection: 'row' }}>
           <SelectDropDown
@@ -477,10 +533,16 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               borderRadius: 6,
               fontSize: 14,
             }}
-            optionList={roles}
+            optionList={rolesList}
             arrowSize={12}
             inputHeight={50}
-            onSelect={() => {}}
+            onSelect={(item) => {
+              console.log(item);
+              setuserDetails((prevState) => ({
+                ...prevState,
+                // roles: item?.mainText,
+              }));
+            }}
           />
           {/* <SelectDropDown
             title={'Type*'}
@@ -498,21 +560,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           /> */}
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <SelectDropDown
-            title={'CFA Location*'}
-            containerStyle={{
-              flex: 1,
-              marginRight: 10,
-              paddingVertical: 6,
-            }}
-            textStyle={{
-              borderRadius: 6,
-              fontSize: 14,
-            }}
-            optionList={[]}
-            arrowSize={12}
-            inputHeight={50}
-          />
           <View
             style={{
               flex: 1,
@@ -521,10 +568,9 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           >
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
-                disableFuture
                 label={'Expiry Date'}
                 value={null ? dayjs(null) : null}
-                maxDate={dayjs(new Date())}
+                // maxDate={dayjs(new Date())}
                 // onError={(newError) => setError(newError)}
                 // slotProps={{
                 //   textField: {
@@ -537,6 +583,11 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                   ),
                 }}
                 onChange={(newValue) => {
+                  setuserDetails((prevState) => ({
+                    ...prevState,
+                    expiryDate: newValue,
+                  }));
+
                   // setLRDetails((prevState) => {
                   //   return {
                   //     ...prevState,
@@ -680,7 +731,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                 height: 490,
                 top: '16%',
                 left: '66%',
-                zIndex: 10000,
+                // zIndex: 10000,
               }}
               open={openModal}
               onClose={() => {
