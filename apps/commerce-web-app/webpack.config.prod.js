@@ -187,7 +187,7 @@ module.exports = new Promise((resolve) => {
                     '@babel/plugin-proposal-export-default-from',
                     { loose: true },
                   ],
-                  // ['transform-remove-console'],
+                  ['transform-remove-console'],
                   [
                     'babel-plugin-import',
                     {

@@ -560,21 +560,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           /> */}
         </View>
         <View style={{ flexDirection: 'row' }}>
-          {/* <SelectDropDown
-            title={'CFA Location*'}
-            containerStyle={{
-              flex: 1,
-              marginRight: 10,
-              paddingVertical: 6,
-            }}
-            textStyle={{
-              borderRadius: 6,
-              fontSize: 14,
-            }}
-            optionList={[]}
-            arrowSize={12}
-            inputHeight={50}
-          /> */}
           <View
             style={{
               flex: 1,

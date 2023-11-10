@@ -44,7 +44,7 @@ module.exports = new Promise((resolve) => {
         ['@babel/plugin-proposal-class-properties', { loose: true }],
         ['@babel/plugin-transform-react-jsx', { loose: true }],
         ['@babel/plugin-proposal-export-default-from', { loose: true }],
-        // ['transform-remove-console'],
+        ['transform-remove-console'],
         [
           'babel-plugin-import',
           {
