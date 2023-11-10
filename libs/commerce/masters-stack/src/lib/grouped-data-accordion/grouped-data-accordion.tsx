@@ -233,7 +233,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     }
   }, [id, poFileId]);
 
-  return poFile?.importSource !== 'manual' && responePOFileDetails.isLoading ? (
+  return poFile?.importSource !== 'manual' && data.length <= 0 && responePOFileDetails.isLoading ? (
     <ActivityIndicator size={'large'} color={colors.lightGrey.color} />
   ) : (
     <CustomAccordianList
