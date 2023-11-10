@@ -125,6 +125,15 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomers: builder.query<any, any>({
+      query(args) {
+        return {
+          url: 'admin/workspaces',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
     getRoleByIDs: builder.mutation<RoleByIDsResponse, RoleByIDsRequest>({
       query(args) {
         return {
@@ -176,6 +185,7 @@ export const {
   useAddSupportUserMutation,
   useLazyGetRolesAndPermissionsQuery,
   useGetRoleByIDsMutation,
+  useLazyGetCustomersQuery,
   useUpdateTeamEmailMutation,
   useUpdateTeamMobileMutation,
 } = sentTeamsInvitesApi;

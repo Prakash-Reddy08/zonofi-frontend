@@ -21,7 +21,6 @@ import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from 'react-native-paper';
-import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   useLazyGetRolesAndPermissionsQuery,
@@ -33,6 +32,7 @@ import {
   getWorkspace,
   useAddSupportUserMutation,
   getRolesList,
+  useLazyGetCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -46,8 +46,6 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import Popup from 'reactjs-popup';
 import { Popper } from '@mui/material';
-import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
-import { v3 } from 'uuid';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -126,6 +124,9 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedDivisions, setSelectedDivisions] = useState<string[]>([]);
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
   const [createUser, userCreatedResponse] = useAddSupportUserMutation();
+  const [fetchCustomers, customersResponse] = useLazyGetCustomersQuery();
+  const [customersList, setCustomersList] = useState([]);
+
   const workspaceRolesData = useAppSelector(getRolesList).roles;
 
   const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
@@ -133,6 +134,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const rolesList = workspaceRolesData?.map((i) => ({
     ...i,
     mainText: i?.title,
+    id: i?.title,
   }));
 
   useEffect(() => {
@@ -181,6 +183,21 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     }
   }, [toast]);
 
+  React.useEffect(() => {
+    fetchCustomers('');
+  }, []);
+
+  React.useEffect(() => {
+    setCustomersList([
+      {
+        mainText: 'sunpharma',
+        id: 'sunpharma',
+        workspaceId: 'dfeeb69f-a5c7-4b4a-b34d-435ace903021',
+        roles: ['cfa'],
+      },
+    ]);
+  }, [customersResponse]);
+
   const validateEmail = (email) => {
     const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
     return emailPattern.test(email);
@@ -188,8 +205,11 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   const handleEmailValidation = () => {
     if (validateEmail(userDetails.emailAdress)) {
+      setEmailError('');
       return true;
     } else {
+      console.log('Invalid Email');
+      setEmailError('Invalid Email, Please enter a valid email.');
       Alert.alert('Invalid Email', 'Please enter a valid email.');
       return false;
     }
@@ -200,7 +220,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       userDetails?.fullName?.length > 2 &&
       userDetails.mobileNumber?.length === 10 &&
       handleEmailValidation() &&
-      userDetails?.employeeCode?.length > 3 &&
       !_.isEmpty(userDetails?.roles) &&
       !_.isEmpty(userDetails?.customer)
       // validateCFA() &&
@@ -257,21 +276,23 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     const body = {
       firstName: userDetails?.fullName ? userDetails?.fullName : 'USER 03',
       mobile: userDetails?.mobileNumber
-        ? userDetails?.mobileNumber
+        ? `091${userDetails?.mobileNumber}`
         : '0913456544563',
-      role: 'support',
+      role: userDetails?.roles ? userDetails?.roles : 'support',
       email: userDetails?.emailAdress
         ? userDetails?.emailAdress
         : 'abcd112@gmail.com',
       startDate: new Date(),
       endDate: userDetails?.expiryDate ? userDetails?.expiryDate : '',
       userType: 'admin',
-      workspaceRoles: [
-        {
-          workspaceId: 'dfeeb69f-a5c7-4b4a-b34d-435ace903021',
-          roles: ['adm'],
-        },
-      ],
+      workspaceRoles: userDetails?.customer
+        ? customersList?.filter((i) => i?.id === userDetails?.customer)
+        : [
+            {
+              workspaceId: 'dfeeb69f-a5c7-4b4a-b34d-435ace903021',
+              roles: ['adm'],
+            },
+          ],
     };
     createUser(body);
   };
@@ -387,15 +408,15 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         )}
         {renderContent(
           'Mobile Number (Login Id)',
-          userCreatedResponse?.data?.mobile,
+          userCreatedResponse?.data?.user?.mobile,
           true
         )}
         {renderContent(
           'Email Address (Login Id)',
-          userCreatedResponse?.data?.email,
+          userCreatedResponse?.data?.user?.email,
           true
         )}
-        {renderContent('Role', userCreatedResponse?.data?.role, false)}
+        {renderContent('Role', userCreatedResponse?.data?.user?.role, false)}
       </View>
     );
   };
@@ -456,54 +477,50 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             textStyle={{
               fontSize: 14,
             }}
+            maxLength={10}
             inputHeight={50}
-            onChangeText={(item) =>
+            onChangeText={(item) => {
               setuserDetails((prevState) => ({
                 ...prevState,
                 mobileNumber: item,
-              }))
-            }
+              }));
+            }}
           />
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <InputField
-            label={'Email Address*'}
-            containerStyle={{
-              flex: 1,
-              marginRight: 10,
-            }}
-            textStyle={{
-              fontSize: 14,
-            }}
-            inputHeight={50}
-            onChangeText={(item) =>
-              setuserDetails((prevState) => ({
-                ...prevState,
-                emailAdress: item,
-              }))
-            }
-          />
-          <SelectDynamicDropDown
-            data={rolesList}
-            title="Customer*"
-            disabled
-            labelStyles={[
-              {
-                fontWeight: '800',
-                color: '#29346280',
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontSize: 12,
-              },
-            ]}
-            selectedValue={userDetails?.customer}
-            containerStyles={[styles.selectContainerStyle]}
-            dropDownContainerStyles={[styles.dropDownContainerStyles]}
-            changeSelected={(v) =>
-              setuserDetails((prevState) => ({ ...prevState, customer: v }))
-            }
-            // onOpen={() => {}}
-          />
-          {/* <SelectDropDown
+          <View style={{ display: 'flex', flexDirection: 'column' }}>
+            <InputField
+              label={'Email Address*'}
+              containerStyle={{
+                flex: 1,
+                marginRight: 10,
+              }}
+              textStyle={{
+                fontSize: 14,
+              }}
+              displayError={false}
+              inputHeight={50}
+              onChangeText={(item) =>
+                setuserDetails((prevState) => ({
+                  ...prevState,
+                  emailAdress: item,
+                }))
+              }
+            />
+            <Text
+              style={[
+                styles.errorMessage,
+                {
+                  color: colors.redLinearGradient.firstColor,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  marginTop: -5,
+                },
+              ]}
+            >
+              {emailError}
+            </Text>
+          </View>
+          <SelectDropDown
             title={'Customer*'}
             containerStyle={{
               flex: 1,
@@ -513,13 +530,13 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               borderRadius: 6,
               fontSize: 14,
             }}
-            optionList={roles}
+            optionList={customersList}
             arrowSize={12}
             inputHeight={50}
             onSelect={(item) =>
               setuserDetails((prevState) => ({ ...prevState, customer: item }))
             }
-          /> */}
+          />
         </View>
         <View style={{ flexDirection: 'row' }}>
           <SelectDropDown
@@ -537,10 +554,9 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             arrowSize={12}
             inputHeight={50}
             onSelect={(item) => {
-              console.log(item);
               setuserDetails((prevState) => ({
                 ...prevState,
-                // roles: item?.mainText,
+                roles: item,
               }));
             }}
           />
