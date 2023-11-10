@@ -99,14 +99,14 @@ const RolesListLeftBody = (props: Props) => {
               }
               className="optionsIconHoverStyle"
             >
-              <RolesOptionMenu
+              {/* <RolesOptionMenu
                 rolesOptionMenuOpen={rolesOptionsMenuOpen}
                 setRolesOptionMenuOpen={setRolesOptionMenuOpen}
                 setIsRenameRoleActive={(val) => {
                   setRoleNameInputValue(item.title);
                   setIsRenameRoleActive(val);
                 }}
-              />
+              /> */}
             </span>
           )}
         </div>

@@ -488,38 +488,43 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           />
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <View style={{ display: 'flex', flexDirection: 'column' }}>
-            <InputField
-              label={'Email Address*'}
-              containerStyle={{
-                flex: 1,
-                marginRight: 10,
-              }}
-              textStyle={{
-                fontSize: 14,
-              }}
-              displayError={false}
-              inputHeight={50}
-              onChangeText={(item) =>
-                setuserDetails((prevState) => ({
-                  ...prevState,
-                  emailAdress: item,
-                }))
-              }
-            />
-            <Text
-              style={[
-                styles.errorMessage,
-                {
-                  color: colors.redLinearGradient.firstColor,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  marginTop: -5,
-                },
-              ]}
-            >
-              {emailError}
-            </Text>
-          </View>
+          <InputField
+            label={'Email Address*'}
+            containerStyle={{
+              flex: 1,
+              marginRight: 10,
+            }}
+            textStyle={{
+              fontSize: 14,
+            }}
+            inputHeight={50}
+            onChangeText={(item) =>
+              setuserDetails((prevState) => ({
+                ...prevState,
+                emailAdress: item,
+              }))
+            }
+          />
+          {/* <SelectDynamicDropDown
+            data={rolesList}
+            title="Customer*"
+            disabled
+            labelStyles={[
+              {
+                fontWeight: '800',
+                color: '#29346280',
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontSize: 12,
+              },
+            ]}
+            selectedValue={userDetails?.customer}
+            containerStyles={[styles.selectContainerStyle]}
+            dropDownContainerStyles={[styles.dropDownContainerStyles]}
+            changeSelected={(v) =>
+              setuserDetails((prevState) => ({ ...prevState, customer: v }))
+            }
+            // onOpen={() => {}}
+          /> */}
           <SelectDropDown
             title={'Customer*'}
             containerStyle={{
