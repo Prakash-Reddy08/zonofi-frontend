@@ -1051,7 +1051,7 @@ export interface CheckoutOrder {
 }
 
 export interface POLines {
-  poFileLinesId?: string;
+  poFileLineId?: string;
   errorMessage?: string;
   poFileLinesStatus?: string;
   createdAt?: string;

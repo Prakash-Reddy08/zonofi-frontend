@@ -258,7 +258,7 @@ export const ordersSlice = createSlice({
         const newPOFile = activeOrder.files[matchedFileIndex];
         newPOFile.lines =
           action.payload.response.lines?.map((x) => ({
-            id: x?.poFileLinesId ?? '',
+            id: x?.poFileLineId ?? '',
             divisionName: x?.divisionName ?? '',
             proratedLinePrice: x?.proratedLinePrice ?? '',
             proratedLinePriceWithTax: x?.proratedLinePriceWithTax ?? '',
