@@ -6,10 +6,10 @@ import React, { Ref, forwardRef } from 'react';
 import { OrderDetailsAccordion } from './order-details-accordion';
 import {
   PoFile,
-  PoSummary,
   clearSelectedPos,
   dispatch,
   getBottomTabBarHeight,
+  getCartSummary,
   getTabsCurrentIndex,
   updateSelectedPos,
   useAppSelector,
@@ -22,16 +22,16 @@ import { ZONOAPPROUTES } from '../constants';
 
 interface OrderDetailsCheckoutModalProps {
   onPress?: () => void;
-  orderSummary?: PoSummary;
   cartData: PoFile[];
 }
 
 export const OrderDetailsCheckoutModal = forwardRef(
   (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheet>) => {
-    const { onPress, orderSummary, cartData } = props;
-    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+    const { onPress, cartData } = props;
 
+    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
+    const orderSummary = useAppSelector(getCartSummary);
 
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {

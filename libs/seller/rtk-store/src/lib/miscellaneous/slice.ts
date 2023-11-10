@@ -5,7 +5,6 @@ import { EventType, Notification } from '@notifee/react-native';
 import moment from 'moment';
 import { OrderImportSourceEnum } from '../helpers';
 import _ from 'lodash';
-import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 export const SLICE_FEATURE_KEY = 'miscellaneous';
 
@@ -31,9 +30,9 @@ export const initialMiscellaneousState: Miscellaneous = {
   activeKeyboardHandler: null,
   bottomTabBarHeight: 0,
   tabsCurrentIndex: {
-    [ZONOAPPROUTES.CART_SCREEN]: 0,
-    [ZONOAPPROUTES.ORDERS_SCREEN]: 0,
-    [ZONOAPPROUTES.PRODUCTS_SCREEN]: 0,
+    CartScreen: 0,
+    OrdersScreen: 0,
+    ProductsScreen: 0,
   },
   selectedPos: [],
 };

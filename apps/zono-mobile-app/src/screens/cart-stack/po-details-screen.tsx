@@ -1,13 +1,15 @@
 import {
   ErrorVariants,
-  POLineData,
+  POLines,
   PoFile,
   dispatch,
   getActivePoOrderFiles,
   getSelectedPrincipalAccount,
   showToast,
+  store,
   useAppSelector,
   useDeletePoFileMutation,
+  useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CheckoutModal,
@@ -23,22 +25,36 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartStackNavProps } from '../../navigation';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { ActivityIndicator } from 'react-native-paper';
 
 export const PoDetailsScreen: React.FC<
   CartStackNavProps<'PoDetailsScreen'>
 > = ({ route }) => {
   const bottomInsets = route?.params?.bottomInsets;
-  const poDetails = useAppSelector(getActivePoOrderFiles);
+  const poFileId = route?.params?.id;
+
+  const allPoFiles = getActivePoOrderFiles(store.getState());
+
   let foundPoDetail: PoFile;
-  if (route?.params?.id) {
-    foundPoDetail = poDetails.find((val) => val.id === route?.params?.id);
+  if (poFileId) {
+    foundPoDetail = allPoFiles.find((val) => val.id === poFileId);
   }
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const [fetch, response] = useGetTrackPODetailsMutation();
+
   const [deletePo, poDeleteResponse] = useDeletePoFileMutation();
-  const [deleteLines, setDeleteLines] = React.useState<POLineData[]>([]);
+  const [deleteLines, setDeleteLines] = React.useState<POLines[]>([]);
   const checkoutModalRef = React.useRef<BottomSheetModal>(null);
 
-  const onDeletePress = (data: POLineData[]) => {
+  useEffect(() => {
+    fetch({
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      body: { pofileId: poFileId, includeInCartItemsOnly: true },
+    });
+  }, [poFileId]);
+
+  const onDeletePress = (data: POLines[]) => {
     setDeleteLines(data);
     checkoutModalRef.current.present();
   };
@@ -46,8 +62,8 @@ export const PoDetailsScreen: React.FC<
   const onDeletePo = () => {
     deletePo({
       workspaceId: selectedPrincipal.principalWorkspaceId,
-      poFileLineIds: deleteLines?.map((x) => x.id),
-      poFileId: foundPoDetail?.id,
+      poFileLineIds: deleteLines?.map((x) => x.POLineId),
+      poFileId: poFileId,
       customerId: selectedPrincipal?.inviteId,
     });
   };
@@ -78,27 +94,34 @@ export const PoDetailsScreen: React.FC<
         },
       ]}
     >
-      <ScrollView style={[globalStyles.mH12, globalStyles.mV12]}>
-        {!_.isNil(foundPoDetail) && (
-          <View
-            style={[
-              globalStyles.flex1,
-              globalStyles.borderRd8,
-              { backgroundColor: colors['lightTheme'].secondary },
-            ]}
-          >
-            <View style={[globalStyles.mV16]}>
-              <PoDetailsPrimaryInfo item={foundPoDetail} />
+      {response?.isLoading ? (
+        <ActivityIndicator
+          size={'large'}
+          color={colors['lightTheme'].crayolaBlue}
+        />
+      ) : (
+        <ScrollView style={[globalStyles.mH12, globalStyles.mV12]}>
+          {!_.isNil(foundPoDetail) && (
+            <View
+              style={[
+                globalStyles.flex1,
+                globalStyles.borderRd8,
+                { backgroundColor: colors['lightTheme'].secondary },
+              ]}
+            >
+              <View style={[globalStyles.mV16]}>
+                <PoDetailsPrimaryInfo item={foundPoDetail} />
+              </View>
+              <PoProductsList
+                data={response?.data?.lines}
+                poFileId={foundPoDetail?.id}
+                freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
+                onDeletePress={onDeletePress}
+              />
             </View>
-            <PoProductsList
-              data={foundPoDetail.lines}
-              poFileId={foundPoDetail?.id}
-              freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
-              onDeletePress={onDeletePress}
-            />
-          </View>
-        )}
-      </ScrollView>
+          )}
+        </ScrollView>
+      )}
       <CheckoutModal
         ref={checkoutModalRef}
         cartData={[]}

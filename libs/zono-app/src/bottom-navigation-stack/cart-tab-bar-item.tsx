@@ -1,6 +1,7 @@
 import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
 import {
   getActivePOOrderLines,
+  getCartSummary,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -23,7 +24,7 @@ export const CartTabBarItem: React.FC<CartTabBarItemProps> = ({
   options,
   onLongPress,
 }) => {
-  const cartCount = useAppSelector(getActivePOOrderLines)?.length;
+  const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
   return (
     <Pressable
       accessibilityRole="button"

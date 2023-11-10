@@ -14,16 +14,9 @@ interface PoDetailsPrimaryInfoProps {
 export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
   item,
 }) => {
-  const mappedItemLines =
-    item?.lines?.filter((x) =>
-      (
-        [
-          PoFileTemplateStatus.MAPPED,
-          PoFileTemplateStatus.ORDER_CREATED,
-        ] as string[]
-      ).includes(x.status)
-    ).length ?? 0;
   const skuCount = item?.skuCount ?? 0;
+  const mappedLineCount = item?.mappedLineCount || 0;
+
   const isZero = (num: number) => {
     return num === 0;
   };
@@ -57,7 +50,7 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
             backgroundColor={colors['lightTheme'].antiqueWhite}
             text={Strings.MAPPED_DIVISION.replace(
               'X',
-              mappedItemLines.toString()
+              mappedLineCount.toString()
             ).replace('Y', skuCount.toString())}
             textColor={colors['lightTheme'].milkChocolate}
             containerStyle={[globalStyles.mR4, globalStyles.mB4]}

@@ -8,11 +8,13 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
-import { PoProductsList } from './po-products-list';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
+import { useGroupPoData } from '../helpers';
+import { CfaDivisionListItem } from '../order-stack';
+import { PoDetailsProductListItem } from './po-details-product-list-item';
 
 interface ManualOrderViewProps {
   onDeletePress: (val: POLineData[]) => void;
@@ -74,13 +76,74 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
             subHeaderText={Strings.SEARCH_AND_ADD_TO_CART}
           />
         ) : (
-          <PoProductsList
-            data={manualOrders}
-            poFileId={''}
+          <ManualPOView
+            manualOrder={manualOrders}
             onDeletePress={onDeletePress}
           />
         )}
       </View>
     </ScrollView>
   );
+};
+
+interface ManualPOViewProps {
+  manualOrder: POLineData[];
+  onDeletePress: (val: POLineData[]) => void;
+}
+
+const ManualPOView: React.FC<ManualPOViewProps> = ({
+  manualOrder,
+  onDeletePress,
+}) => {
+  const { polines } = useGroupPoData<POLineData>(manualOrder);
+
+  return polines.map((val, index) => {
+    return (
+      <CfaDivisionListItem
+        key={index}
+        activeOrder={true}
+        splitId={val.splitBy}
+        list={val.subRows}
+        renderListItem={({ item }) => {
+          const selectedOrder = {
+            id: item?.product?.productVariantId,
+            orderLineId: item?.orderLineId,
+            poFileLineId: item?.id,
+            poFileId: item?.poFileId,
+            minOrderQty: item?.product?.MOQ,
+            packSize: item?.product?.packSize,
+            quantity: item?.quantity || 0,
+            modeOfOrder: item?.modeOfOrder,
+          };
+          return (
+            <PoDetailsProductListItem
+              name={item?.product?.description}
+              code={item?.product?.sku}
+              gstPercent={
+                item?.taxCategory?.includes('-')
+                  ? `${item?.taxCategory.split('-')[1]}% `
+                  : ''
+              }
+              gstPrice={
+                Number(item?.linePriceWithTax) - Number(item?.linePrice)
+              }
+              orderedAmt={Number(item?.proratedLinePriceWithTax)}
+              pts={Number(item?.unitPrice)}
+              tag={item?.divisionName}
+              promotionId={item?.promotionId}
+              promotionPrice={Number(item?.discountedLinePrice)}
+              selectedOrder={selectedOrder}
+              lineStatus={item?.status}
+            />
+          );
+        }}
+        showDelete={true}
+        showStatus={false}
+        name={val.name}
+        skuCount={val.subRows.length}
+        orderId={val.orderId}
+        onDeletePress={() => onDeletePress(val.subRows)}
+      />
+    );
+  });
 };

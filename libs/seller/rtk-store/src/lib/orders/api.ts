@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { Api, ListInputItemOptions, addListInputItems, store } from '../../lib';
+import { Api, ListInputItemOptions, addListInputItems } from '../../lib';
 import {
   CreateOrderRequest,
   CreateOrderResponse,
@@ -32,8 +32,9 @@ import {
   TrackPODetailsRequest,
   DownloadOrderRequest,
   DeleteLinesRequest,
+  CartSummary,
 } from './model';
-import { getActivePoOrderFiles, updateActivePOOrderFiles } from './slice';
+import { updatePOFile, updatePOFileLine } from './slice';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -221,6 +222,20 @@ export const ordersApi = Api.injectEndpoints({
       forceRefetch({ currentArg, previousArg }) {
         return currentArg?.workspaceId !== previousArg?.workspaceId;
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.cartSummary.initiate({
+                sellerWorkspaceId: request.workspaceId,
+                customerId: request.body.customerId,
+              })
+            );
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     getOrderDetail: builder.query<
       CreateOrderResponse,
@@ -351,45 +366,78 @@ export const ordersApi = Api.injectEndpoints({
     }),
     UpdateActiveOrderItem: builder.mutation<
       AddItemToActiveOrderResponse,
-      { body: AddItemToActiveOrderRequest; sellerWorkspaceId: string }
+      {
+        body: AddItemToActiveOrderRequest;
+        sellerWorkspaceId: string;
+        isDispatchPOFile?: boolean;
+        isDispatchPODetail?: boolean;
+      }
     >({
       query: (args) => ({
         url: `commerce-v2/orders/additemtoactiveorder/${args.sellerWorkspaceId}`,
         method: 'POST',
         body: args.body,
       }),
-      async onQueryStarted(args, { dispatch, queryFulfilled }) {
-        try {
-          const { data } = await queryFulfilled;
-          if (data.orders?.length > 0) {
-            const existingDataMap = new Map(
-              getActivePoOrderFiles(store.getState())?.map((file) => [
-                file.id,
-                file,
-              ])
-            );
-            data.orders.forEach((order) => {
-              const matchingFile = existingDataMap.get(order.pofileId);
-              if (matchingFile) {
-                const lineMap = new Map(
-                  matchingFile.lines.map((line) => [line.orderLineId, line])
-                );
-                order.orderLine?.forEach((orderLine) => {
-                  const matchingLine = lineMap.get(orderLine.id);
-                  if (matchingLine) {
-                    matchingLine.quantity = orderLine.quantity;
+      invalidatesTags: ['CartSummary'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (response?.data) {
+            //  for orders other than manual
+            if (request.body.source !== 'manual') {
+              dispatch(
+                ordersApi.endpoints.getTrackPODetails.initiate({
+                  workspaceId: request.sellerWorkspaceId ?? '',
+                  body: {
+                    pofileId: request.body.poFileId ?? '',
+                  },
+                })
+              )
+                .unwrap()
+                .then((response) => {
+                  if (response) {
+                    dispatch(updatePOFile({ response }));
                   }
                 });
-              }
-            });
-            dispatch(updateActivePOOrderFiles([...existingDataMap.values()]));
+              dispatch(
+                ordersApi.endpoints.cartSummary.initiate({
+                  sellerWorkspaceId: request.sellerWorkspaceId,
+                  customerId: request.body.customerId,
+                })
+              );
+            } else if (request?.isDispatchPOFile) {
+              dispatch(
+                ordersApi.endpoints.listCart.initiate(
+                  {
+                    workspaceId: request.sellerWorkspaceId ?? '',
+                    body: {
+                      customerId: request?.body.customerId ?? '',
+                      includeActiveOrders: true,
+                      includeSummary: true,
+                    },
+                  },
+                  { forceRefetch: true }
+                )
+              );
+            } else {
+              dispatch(
+                updatePOFileLine({
+                  response: response.data,
+                  request: request.body,
+                  variantId: request.body.lines.map((x) => x.productVariantId),
+                })
+              );
+              dispatch(
+                ordersApi.endpoints.cartSummary.initiate({
+                  sellerWorkspaceId: request.sellerWorkspaceId,
+                  customerId: request.body.customerId,
+                })
+              );
+            }
           }
-        } catch (err) {
-          console.log(err);
-        }
+        });
       },
-      invalidatesTags: ['ActiveOrder'],
     }),
+
     deleteFromActiveOrder: builder.mutation<
       { error: string[]; msg: string },
       DeleteLinesRequest
@@ -622,6 +670,15 @@ export const ordersApi = Api.injectEndpoints({
           responseHandler: (response) => response.blob(),
         };
       },
+    }),
+    cartSummary: builder.mutation<
+      CartSummary,
+      { sellerWorkspaceId: string; customerId: string }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/poFiles/summary/${args.sellerWorkspaceId}?customerId=${args.customerId}`,
+        method: 'GET',
+      }),
     }),
   }),
 });
