@@ -35,6 +35,7 @@ import {
   getDefaultSelectOrderItems,
   updateDefaultSelectOrderItems,
   LineData,
+  useLazyDownloadPOFileDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -47,7 +48,7 @@ import {
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -78,6 +79,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const [fetch, response] = useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
+  const [downloadPoFileDetails, downloadPoFileResponse] =
+  useLazyDownloadPOFileDetailsQuery();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -110,6 +113,12 @@ export const OrderDetailsScreen: React.FC = () => {
       eitherOr: true,
     },
   ];
+
+  useEffect(()=> {
+    if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
+      Linking.openURL(downloadPoFileResponse?.data)
+    }
+  },[downloadPoFileResponse])
 
   const schemeFilterItems = [
     { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
@@ -452,6 +461,7 @@ export const OrderDetailsScreen: React.FC = () => {
       </View>
     );
   };
+  console.log('response', response?.data?.poFile?.importSource);
 
   return (
     <LinearGradient
@@ -500,7 +510,19 @@ export const OrderDetailsScreen: React.FC = () => {
           },
         ]}
       />
-      <OrderDetailsSummary summary={response?.data} isCfaView={cfaView} />
+      <OrderDetailsSummary
+        summary={response?.data}
+        isCfaView={cfaView}
+        onDownload={
+          response?.data?.poFile?.importSource === 'upload'
+            ? () =>
+                downloadPoFileDetails({
+                  workspaceId,
+                  poFileId: response?.data?.poFile.id,
+                })
+            : undefined
+        }
+      />
       <LinearGradientCard
         cardStyle={{
           flex: 1,
