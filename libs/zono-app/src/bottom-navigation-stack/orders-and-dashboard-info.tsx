@@ -58,8 +58,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
 
   useEffect(() => {
     fetchLatestOrder({
-      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
-      customerId: selectedPrincipal.inviteId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      customerId: selectedPrincipal?.inviteId,
       workspaceId: '1',
     });
 
@@ -73,14 +73,14 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       pageSize: 1,
       sortBy: 'date',
       sortDirection: 'DESC',
-      customerId: selectedPrincipal.inviteId,
+      customerId: selectedPrincipal?.inviteId,
       userType: 'C',
       startDate: moment().subtract(90, 'days').format('YYYY-MM-DD'),
       endDate: moment().format('YYYY-MM-DD'),
     };
     fetchLatestReturn({
       body: body,
-      workSpaceId: selectedPrincipal.principalWorkspaceId,
+      workSpaceId: selectedPrincipal?.principalWorkspaceId,
     });
     fetchInvoice({
       workspaceId: selectedPrincipal?.principalWorkspaceId,
@@ -171,8 +171,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         variant={downloadType}
         selectedId={
           downloadType === 'order'
-            ? fetchLatestOrderResponse?.data?.id.toString()
-            : fetchLatestReturnResponse?.data?.returnOrders[0].id.toString()
+            ? fetchLatestOrderResponse?.data?.id?.toString()
+            : fetchLatestReturnResponse?.data?.returnOrders[0]?.id?.toString()
         }
       />
       <Toast />

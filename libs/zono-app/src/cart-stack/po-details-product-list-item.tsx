@@ -122,7 +122,7 @@ export const PoDetailsProductListItem: React.FC<
             <View style={[globalStyles.mT2]}>
               <DetailsItem
                 bulletedItem={true}
-                header={Strings.GST_X_INC.replace('X', gstPercent.toString())}
+                header={Strings.GST_X_INC.replace('X% ', gstPercent.toString())}
                 headerColor={colors['lightTheme'].textSecondary}
                 value={Strings.RUPEE_X.replace('X', gstPrice.toLocaleString())}
                 valueStyle={globalStyles.poppinMedium10}

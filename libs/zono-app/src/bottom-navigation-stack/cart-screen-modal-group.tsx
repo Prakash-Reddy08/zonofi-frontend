@@ -235,7 +235,6 @@ export const CartScreenModalGroup = forwardRef(
             showCheckOutModal();
             setIsDeleteModal(false);
           }}
-          orderSummary={cartSummary}
           cartData={cartData}
         />
         <SearchBottomSheetModal ref={searchModalRef} />

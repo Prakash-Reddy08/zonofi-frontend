@@ -1,9 +1,7 @@
 import {
   POLineData,
-  RootState,
   dispatch,
   getActivePOOrderLines,
-  getSelectedCustomerDetails,
   getSelectedPrincipalAccount,
   showToast,
   store,
@@ -64,27 +62,23 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     const filteredProduct = orderLines?.find((line: POLineData) => {
       const isMatching =
         line?.productVariantId === selectedOrderId ||
-        line.product?.sku === selectedOrderId ||
+        line?.product?.sku === selectedOrderId ||
         line?.product?.productVariantId === selectedOrderId;
-
-      if (variant === 'cart') {
-        return (
-          isMatching &&
-          (line?.orderLineId === selectedOrder?.orderLineId ||
-            line?.id === selectedOrder?.poFileLineId ||
-            line?.id === selectedOrder?.orderLineId)
-        );
-      } else {
-        return isMatching && line?.modeOfOrder === ImportSourceEnum.MANUAL;
-      }
+      return isMatching;
     });
-
-    if (filteredProduct) {
-      const { quantity, modeOfOrder, orderId, orderLineId } = filteredProduct;
+    if (variant === 'cart') {
+      const { quantity, modeOfOrder, orderId, orderLineId } = selectedOrder;
       return {
         quantity,
-        importSource:
-          variant === 'cart' ? modeOfOrder : ImportSourceEnum.MANUAL,
+        importSource: modeOfOrder,
+        orderId,
+        orderLineId,
+      };
+    } else if (filteredProduct) {
+      const { quantity, orderId, orderLineId } = filteredProduct;
+      return {
+        quantity,
+        importSource: ImportSourceEnum.MANUAL,
         orderId,
         orderLineId,
       };
@@ -359,7 +353,9 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                 setQuantity(Number(value));
               }}
               editable={!isLoading}
-              value={isEdit ? quantity.toString() : product.quantity.toString()}
+              value={
+                isEdit ? quantity?.toString() : product?.quantity?.toString()
+              }
               style={[
                 globalStyles.poppinBold14,
                 globalStyles.padding0,
