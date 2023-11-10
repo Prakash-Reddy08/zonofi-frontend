@@ -1014,6 +1014,7 @@ export interface PoFile {
   createdBy?: string;
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
+  mappedLineCount?: string;
   // orderLines?: POLineData[];
 }
 
@@ -1211,6 +1212,7 @@ export interface POLines {
   MOQ?: number
   packSize?: number,
   productVariantId?: number
+  poFileLineId?: string;
 }
 
 export interface ManualProductMappingRequest {
@@ -1394,6 +1396,7 @@ export interface TrackPODetailsRequest {
     includeInvoice?: boolean;
     includePromotion?: boolean;
     includeTax?: boolean;
+    includeInCartItemsOnly?: boolean;
     filter?: {
       divisionIds?: string[];
       status?: string[];

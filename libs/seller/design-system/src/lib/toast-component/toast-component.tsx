@@ -52,7 +52,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
     <Snackbar
       borderRadius={10}
       colors={variantToColors(toast.type)}
-      delay={10000}
+      delay={3000}
       trigger={toast.canDisplay}
       dismiss={() => {
         dispatch(hideToast());
