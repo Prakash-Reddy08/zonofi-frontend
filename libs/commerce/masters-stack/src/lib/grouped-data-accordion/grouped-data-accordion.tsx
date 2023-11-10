@@ -1,12 +1,58 @@
 import React, { useEffect, useState } from 'react';
-import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
+import {
+  AccordionItem,
+  CustomAccordianList,
+  colors,
+  isNullOrUndefined,
+} from '@zonofi/shared';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { View } from 'react-native';
 import CartCard from '../cart-card/cart-card';
-import { CartPOFileDisplayData, POLineData } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
+import {
+  CartPOFileDisplayData,
+  POLineData,
+  PoFile,
+  PoOrderDetailsResponse,
+  getPofilesDetailMap,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useGetTrackPODetailsMutation,
+} from '@zonofi/seller-rtk-store';
+import _, { isNumber } from 'lodash';
+import { ActivityIndicator } from 'react-native-paper';
+import { getPOFileDetailsToPOLineData } from '@zonofi/seller-utilities';
+export interface ProductVariant {
+  sku: string;
+  translations: Translation[];
+}
 
-/* eslint-disable-next-line */
+export interface Translation {
+  name: string;
+}
+
+export interface TaxLine {
+  taxRate: number;
+  taxAmount: string;
+  taxCategory: string;
+  taxCode: string;
+}
+
+export interface InvoiceLineSummary {
+  totalQty: number;
+  totalAmount: string;
+  invoicedItem: number;
+  invoiceLines: any[];
+}
+
+export interface ProductVariant {
+  sku: string;
+  translations: Translation[];
+}
+
+export interface Translation {
+  name: string;
+}
+
 export interface GroupedDataAccordionProps {
   data: POLineData[];
   poFileId: string;
@@ -14,14 +60,27 @@ export interface GroupedDataAccordionProps {
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
-    poFileId: string
+    poFileId: string,
+    poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
+  expandedId?: number[];
+  id?: number;
+  poFile: PoFile;
+}
+
+export interface SplittedData {
+  divisionGroup: POLineData[];
+  cfaGroup: POLineData[];
+  discardedGroup: POLineData[];
 }
 
 export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   data,
   poFileId,
   getGroupedLineData,
+  id,
+  expandedId,
+  poFile,
 }) => {
   const [groupedData, setGroupedData] = useState<
     {
@@ -32,61 +91,101 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     }[]
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [fetchPOFileDetails, responePOFileDetails] =
+    useGetTrackPODetailsMutation();
 
-  const divisionGroup: POLineData[] = [],
-    cfaGroup: POLineData[] = [],
-    discardedGroup: POLineData[] = [];
+  const poFilesDetailMap = useAppSelector(getPofilesDetailMap);
+  const getSplittedData = (data: POLineData[]) => {
+    const divisionGroup: POLineData[] = [],
+      cfaGroup: POLineData[] = [],
+      discardedGroup: POLineData[] = [];
 
-  data.forEach((x) => {
-    const isCFAValid =
-      (!_.isNil(x.CFAId) && !_.isEmpty(x.CFAId)) ||
-      (!_.isNil(x.CFA) && !_.isEmpty(x.CFA));
+    data.forEach((x) => {
+      const isCFAValid =
+        (!_.isNil(x.CFAId) && !_.isEmpty(x.CFAId)) ||
+        (!_.isNil(x.CFA) && !_.isEmpty(x.CFA));
 
-    const isDivisionValid =
-      (!_.isNil(x.divisionId) && !_.isEmpty(x.divisionId)) ||
-      (_.isNil(x.divisionName) && !_.isEmpty(x.divisionName));
+      const isDivisionValid =
+        (!_.isNil(x.divisionId) && !_.isEmpty(x.divisionId)) ||
+        (_.isNil(x.divisionName) && !_.isEmpty(x.divisionName));
 
-    if (isCFAValid) {
-      cfaGroup.push(x);
-    } else if (isDivisionValid) {
-      divisionGroup.push(x);
-    } else {
-      discardedGroup.push(x);
-    }
-  });
+      if (isCFAValid) {
+        cfaGroup.push(x);
+      } else if (isDivisionValid) {
+        divisionGroup.push(x);
+      } else {
+        discardedGroup.push(x);
+      }
+    });
+
+    return {
+      divisionGroup,
+      cfaGroup,
+      discardedGroup,
+    };
+  };
 
   useEffect(() => {
+    let splittedData: SplittedData = {
+      divisionGroup: [],
+      cfaGroup: [],
+      discardedGroup: [],
+    };
+
+    if (poFile?.importSource !== 'manual') {
+      let mappedPOLineData: POLineData[] = [];
+
+      // if (poFilesDetailMap.has(poFileId)) {
+      //   const poFileDetail = poFilesDetailMap.get(poFileId);
+      //   // @ts-ignore
+      //   mappedPOLineData = getPOFileDetailsToPOLineData(poFileDetail, poFile);
+      if (responePOFileDetails.isSuccess) {
+        // @ts-ignore
+        mappedPOLineData = getPOFileDetailsToPOLineData(
+          responePOFileDetails.data,
+          poFile
+        );
+        splittedData = getSplittedData(mappedPOLineData ?? []);
+      }
+    } else {
+      splittedData = getSplittedData(data ?? []);
+    }
     const divisionGroupedData = getGroupedLineData(
-      divisionGroup,
+      splittedData.divisionGroup,
       'DIV',
       'mini',
-      poFileId
+      poFileId,
+      poFile,
     ).map((x) => {
       return { ...x, split: 'DIV' };
     });
     const cfaGroupedData = getGroupedLineData(
-      cfaGroup,
+      splittedData.cfaGroup,
       'CFA',
       'mini',
-      poFileId
+      poFileId,
+      poFile
     ).map((x) => {
       return { ...x, split: 'CFA' };
     });
 
     const discardedGroupData = getGroupedLineData(
-      discardedGroup,
+      splittedData.discardedGroup,
       'TBD',
       'mini',
-      poFileId
+      poFileId,
+      poFile
     ).map((x) => {
       return { ...x, split: 'TBD' };
     });
+
     setGroupedData([
       ...divisionGroupedData,
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [data]);
+  }, [data, poFilesDetailMap, responePOFileDetails, id, expandedId]);
 
   useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
@@ -123,7 +222,20 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     };
   });
 
-  return (
+  useEffect(() => {
+    if (isNumber(id) && expandedId?.includes(id)) {
+      fetchPOFileDetails({
+        workspaceId: selectedPrincipal.sellerId,
+        body: {
+          pofileId: poFileId,
+        },
+      });
+    }
+  }, [id, poFileId]);
+
+  return poFile?.importSource !== 'manual' && responePOFileDetails.isLoading ? (
+    <ActivityIndicator size={'large'} color={colors.lightGrey.color} />
+  ) : (
     <CustomAccordianList
       activeItem={expandedIds}
       setActiveItem={setExpandedIds}

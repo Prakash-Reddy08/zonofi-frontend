@@ -406,6 +406,7 @@ export const ordersApi = Api.injectEndpoints({
         body: AddItemToActiveOrderRequest;
         sellerWorkspaceId: string;
         isDispatchPOFile?: boolean;
+        isDispatchPODetail?: boolean;
       }
     >({
       query: (args) => ({
@@ -417,7 +418,23 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
           if (response?.data) {
-            if (request?.isDispatchPOFile) {
+            //  for orders other than manual
+            if (request.body.source !== 'manual') {
+              dispatch(
+                ordersApi.endpoints.getTrackPODetails.initiate({
+                  workspaceId: request.sellerWorkspaceId ?? '',
+                  body: {
+                    pofileId: request.body.poFileId ?? '',
+                  },
+                })
+              );
+              dispatch(
+                ordersApi.endpoints.cartSummary.initiate({
+                  sellerWorkspaceId: request.sellerWorkspaceId,
+                  customerId: request.body.customerId,
+                })
+              );
+            } else if (request?.isDispatchPOFile) {
               dispatch(
                 ordersApi.endpoints.listCart.initiate(
                   {
@@ -462,6 +479,24 @@ export const ordersApi = Api.injectEndpoints({
           method: 'POST',
           body: arg,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          if (response.data) {
+            if (request.importSource !== 'manual') {
+              dispatch(
+                ordersApi.endpoints.getTrackPODetails.initiate(
+                  {
+                    workspaceId: request.sellerWorkspaceId ?? '',
+                    body: {
+                      pofileId: request.poFileId ?? '',
+                    },
+                  }
+                ),
+              );
+            }
+          }
+        });
       },
       invalidatesTags: ['ActiveOrder'],
     }),
@@ -562,7 +597,7 @@ export const ordersApi = Api.injectEndpoints({
         params: args.params,
         body: args.body,
       }),
-      invalidatesTags: ['ActiveOrder']
+      invalidatesTags: ['ActiveOrder'],
     }),
     manualProductMapping: builder.mutation<
       ManualProductMappingResponse,

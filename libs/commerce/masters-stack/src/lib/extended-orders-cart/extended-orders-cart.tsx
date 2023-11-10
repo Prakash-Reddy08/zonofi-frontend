@@ -43,7 +43,8 @@ export interface ExtendedOrdersCartProps {
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
-    poFileId: string
+    poFileId: string,
+    poFile: PoFile,
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
@@ -78,15 +79,11 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  const manualOrders = useMemo(() => {
-    const manualData = JSON.parse(
-      JSON.stringify(
-        cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL)
-      )
-    );
-    manualData[0]?.lines?.reverse();
-    return manualData;
-  }, [cartData]);
+  const manualOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL),
+    [cartData]
+  );
 
   const uploadOrders = useMemo(() => {
     const uploadData = cartData.filter(
@@ -190,7 +187,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     setSelectedIds([]);
     setExpandedId([]);
   };
-
   return (
     <Modal
       show={showModal}

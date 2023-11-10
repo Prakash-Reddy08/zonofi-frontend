@@ -46,7 +46,8 @@ export interface OrderCartTableProps {
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
-    poFileId: string
+    poFileId: string,
+    poFile: PoFile,
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
@@ -99,7 +100,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       divisionGroup,
       'DIV',
       'unified',
-      poFileId
+      poFileId,
+      item
     ).map((x) => {
       return { ...x, split: 'DIV' };
     });
@@ -107,7 +109,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       cfaGroup,
       'CFA',
       'unified',
-      poFileId
+      poFileId,
+      item
     ).map((x) => {
       return { ...x, split: 'CFA' };
     });
@@ -116,7 +119,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
       discardedGroup,
       'TBD',
       'unified',
-      poFileId
+      poFileId,
+      item
     ).map((x) => {
       return { ...x, split: 'TBD' };
     });
