@@ -35,7 +35,7 @@ interface OrderData {
     id: string;
     name: string;
   };
-  deletePOFileId: string | null;
+  deletePOFile: PoFile | null;
   defaultSelectOrderItems: boolean;
   cartSummary: cartSummary;
   pofilesDetailMap: Map<string, PoOrderDetailsResponse>;
@@ -62,7 +62,7 @@ export const initialOrderState: OrderData = {
     id: '',
     name: '',
   },
-  deletePOFileId: null,
+  deletePOFile: null,
   defaultSelectOrderItems: false,
   cartSummary: {
     totalFreeQuantity: 0,
@@ -115,8 +115,8 @@ export const ordersSlice = createSlice({
     ) {
       state.selectedCustomer = action.payload;
     },
-    updateDeletePOFileId(state, action: PayloadAction<string | null>) {
-      state.deletePOFileId = action.payload;
+    updateDeletePOFile(state, action: PayloadAction<PoFile | null>) {
+      state.deletePOFile = action.payload;
     },
     updateDefaultSelectOrderItems(state, action: PayloadAction<boolean>) {
       state.defaultSelectOrderItems = action.payload;
@@ -265,7 +265,7 @@ export const ordersSlice = createSlice({
       );
 
       const matchedFileIndex = activeOrder.files.findIndex(
-        (poFile) => poFile.id === action.payload.response.pofileId
+        (poFile) => poFile.id === action.payload.response?.pofileId
       );
       if (matchedFileIndex > -1) {
         const newPOFile = activeOrder.files[matchedFileIndex];
@@ -355,8 +355,9 @@ export const ordersSlice = createSlice({
     // builder.addMatcher(
     //   ordersApi.endpoints.getTrackPODetails.matchFulfilled,
     //   (state, action) => {
-    //     console.log('action => ', action);
-    //     ordersSlice.caseReducers.updatePOFilesDetailMap(state, action);
+    //     // console.log('action => ', action.payload);
+    //     const newAction = { ...action, payload: { response: action.payload } };
+    //     ordersSlice.caseReducers.updatePOFile(state, newAction);
     //   }
     // );
   },
@@ -372,9 +373,10 @@ export const {
   updateActiveOrder,
   updateCurrentOrderId,
   updateSelectedCustomerDetails,
-  updateDeletePOFileId,
+  updateDeletePOFile,
   updateDefaultSelectOrderItems,
   updatePOFileLine,
+  updatePOFile,
   updateCartSummary,
 } = ordersSlice.actions;
 
@@ -458,9 +460,9 @@ export const getSelectedCustomerDetails = createSelector(
   (state) => state?.selectedCustomer
 );
 
-export const getDeletePOFileId = createSelector(
+export const getDeletePOFile = createSelector(
   getOrdersSliceState,
-  (state) => state?.deletePOFileId
+  (state) => state?.deletePOFile
 );
 
 export const getPofilesDetailMap = createSelector(

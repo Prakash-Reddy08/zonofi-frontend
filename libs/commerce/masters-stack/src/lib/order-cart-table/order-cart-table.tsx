@@ -213,6 +213,7 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
         segment={row.original.split}
         data={row.original.subRows}
         poFileId={poFileId}
+        poFileImportSource={item.importSource}
       />
     );
   };

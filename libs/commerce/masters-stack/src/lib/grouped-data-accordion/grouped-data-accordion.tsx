@@ -13,8 +13,10 @@ import {
   POLineData,
   PoFile,
   PoOrderDetailsResponse,
+  dispatch,
   getPofilesDetailMap,
   getPrincipalWorkspaceDetails,
+  updatePOFile,
   useAppSelector,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -133,13 +135,9 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       discardedGroup: [],
     };
 
-    if (poFile?.importSource !== 'manual') {
+    if (data.length <= 0 && poFile?.importSource !== 'manual') {
       let mappedPOLineData: POLineData[] = [];
 
-      // if (poFilesDetailMap.has(poFileId)) {
-      //   const poFileDetail = poFilesDetailMap.get(poFileId);
-      //   // @ts-ignore
-      //   mappedPOLineData = getPOFileDetailsToPOLineData(poFileDetail, poFile);
       if (responePOFileDetails.isSuccess) {
         // @ts-ignore
         mappedPOLineData = getPOFileDetailsToPOLineData(
@@ -147,6 +145,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
           poFile
         );
         splittedData = getSplittedData(mappedPOLineData ?? []);
+        dispatch(updatePOFile({ response: responePOFileDetails.data }));
       }
     } else {
       splittedData = getSplittedData(data ?? []);
@@ -156,7 +155,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       'DIV',
       'mini',
       poFileId,
-      poFile,
+      poFile
     ).map((x) => {
       return { ...x, split: 'DIV' };
     });
@@ -201,6 +200,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
           segment={item.split}
           poFileId={poFileId}
           data={item.subRows}
+          poFileImportSource={poFile.importSource}
         />
       ),
       content: (
@@ -223,7 +223,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   });
 
   useEffect(() => {
-    if (isNumber(id) && expandedId?.includes(id)) {
+    if (data.length <= 0 && isNumber(id) && expandedId?.includes(id)) {
       fetchPOFileDetails({
         workspaceId: selectedPrincipal.sellerId,
         body: {

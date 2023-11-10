@@ -3,11 +3,10 @@ import MiniCart from '../mini-cart/mini-cart';
 import ExtendedOrdersCart from '../extended-orders-cart/extended-orders-cart';
 import {
   dispatch,
-  getDeletePOFileId,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   showToast,
-  updateDeletePOFileId,
+  updateDeletePOFile,
   useAppSelector,
   useDeletePoFileMutation,
   useLazyListCartQuery,
@@ -16,6 +15,7 @@ import {
   PoFile,
   getActivePOOrder,
   getCartSummary,
+  getDeletePOFile,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -43,14 +43,13 @@ export const OrdersCart: React.FC = () => {
   const [fetch, cartResponse] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
-  const deletePOFileId = useAppSelector(getDeletePOFileId);
+  const deletePOFile = useAppSelector(getDeletePOFile);
   const activePOOrder = useAppSelector(getActivePOOrder);
   const cartSummary = useAppSelector(getCartSummary);
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
   // const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([]);
-
   const getCustomerId = () => {
     let customerId = null;
     if (selectedPrincipal.isCfa && selectedCustomer?.id) {
@@ -96,14 +95,15 @@ export const OrdersCart: React.FC = () => {
 
   useEffect(() => {
     const customerId = getCustomerId();
-    if (deletePOFileId && !_.isNull(customerId)) {
+    if (deletePOFile && !_.isNull(customerId)) {
       fetchDeletePO({
         workspaceId: selectedPrincipal.sellerId,
-        poFileId: deletePOFileId,
+        poFileId: deletePOFile.id,
         customerId: customerId,
+        poFileImportSource: deletePOFile.importSource,
       });
     }
-  }, [deletePOFileId]);
+  }, [deletePOFile?.id]);
 
   useEffect(() => {
     if (responseDeletePO.isError) {
@@ -129,7 +129,7 @@ export const OrdersCart: React.FC = () => {
       getCartList();
     }
 
-    dispatch(updateDeletePOFileId(null));
+    dispatch(updateDeletePOFile(null));
   }, [responseDeletePO]);
 
   const getTag = (text: string) => {
@@ -163,7 +163,13 @@ export const OrdersCart: React.FC = () => {
   };
 
   const getRowCellDataMap = useCallback(
-    (line: POLineData, cartType: 'unified' | 'mini', poFileId: string, poFile: PoFile, pofileLines: POLineData[]) => {
+    (
+      line: POLineData,
+      cartType: 'unified' | 'mini',
+      poFileId: string,
+      poFile: PoFile,
+      pofileLines: POLineData[]
+    ) => {
       const discount =
         Number(line?.linePrice) - Number(line.discountedLinePrice);
       // const POlines: POLineData[] =
@@ -180,7 +186,8 @@ export const OrdersCart: React.FC = () => {
         poFile?.freshdeskTicketId !== '' &&
         poFile?.freshdeskTicketId !== null;
 
-      const ticketPresent = () => !isEmpty(poFile?.freshdeskTicketId) && line.modeOfOrder !== 'manual';
+      const ticketPresent = () =>
+        !isEmpty(poFile?.freshdeskTicketId) && line.modeOfOrder !== 'manual';
 
       return {
         poFileLineId: line.id,
@@ -421,7 +428,7 @@ export const OrdersCart: React.FC = () => {
       seg: string,
       cartType: 'unified' | 'mini',
       poFileId: string,
-      poFile: PoFile,
+      poFile: PoFile
     ) => {
       let key: string, id: string | number, name: string;
       switch (seg) {
@@ -458,7 +465,9 @@ export const OrdersCart: React.FC = () => {
             subRows: [],
           };
         }
-        acc[x[key]].subRows.push(getRowCellDataMap(x, cartType, poFileId, poFile, lines));
+        acc[x[key]].subRows.push(
+          getRowCellDataMap(x, cartType, poFileId, poFile, lines)
+        );
         return acc;
       }, {});
 

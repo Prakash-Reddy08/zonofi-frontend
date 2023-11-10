@@ -1345,6 +1345,7 @@ export interface DeletePoFileRequest {
   poFileLineIds?: string[];
   poFileId: string;
   customerId: string;
+  poFileImportSource?: string;
 }
 
 export interface DeletePoFileResponse {

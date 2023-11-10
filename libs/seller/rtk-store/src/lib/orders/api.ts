@@ -38,7 +38,7 @@ import {
   OrderSchemeSummaryRequest,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
-import { updateCartSummary, updatePOFileLine } from './slice';
+import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -361,17 +361,34 @@ export const ordersApi = Api.injectEndpoints({
     }),
     deletePoFile: builder.mutation<DeletePoFileResponse, DeletePoFileRequest>({
       query: (args) => {
-        const { workspaceId, ...otherParams } = args;
+        const { workspaceId, poFileImportSource, ...otherParams } = args;
         return {
           url: `commerce-v2/poFile/${workspaceId}`,
           method: 'DELETE',
           body: otherParams,
         };
       },
-      invalidatesTags: ['ActiveOrder'],
+      // invalidatesTags: ['ActiveOrder'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then(() => {
+            //  for orders other than manual
+            if (request?.poFileImportSource && request.poFileImportSource !== 'manual') {
+              dispatch(
+                ordersApi.endpoints.getTrackPODetails.initiate({
+                  workspaceId: request.workspaceId ?? '',
+                  body: {
+                    pofileId: request.poFileId ?? '',
+                  },
+                })
+              )
+                .unwrap()
+                .then((response) => {
+                  if (response) {
+                    dispatch(updatePOFile({ response }));
+                  }
+                });
+            }
             dispatch(
               ordersApi.endpoints.listCart.initiate({
                 body: {
@@ -427,7 +444,13 @@ export const ordersApi = Api.injectEndpoints({
                     pofileId: request.body.poFileId ?? '',
                   },
                 })
-              );
+              )
+                .unwrap()
+                .then((response) => {
+                  if (response) {
+                    dispatch(updatePOFile({ response }));
+                  }
+                });
               dispatch(
                 ordersApi.endpoints.cartSummary.initiate({
                   sellerWorkspaceId: request.sellerWorkspaceId,
@@ -485,15 +508,23 @@ export const ordersApi = Api.injectEndpoints({
           if (response.data) {
             if (request.importSource !== 'manual') {
               dispatch(
-                ordersApi.endpoints.getTrackPODetails.initiate(
-                  {
-                    workspaceId: request.sellerWorkspaceId ?? '',
-                    body: {
-                      pofileId: request.poFileId ?? '',
-                    },
+                ordersApi.endpoints.getTrackPODetails.initiate({
+                  workspaceId: request.sellerWorkspaceId ?? '',
+                  body: {
+                    pofileId: request.poFileId ?? '',
+                  },
+                })
+              )
+                .unwrap()
+                .then((response) => {
+                  if (response) {
+                    dispatch(
+                      updatePOFile({
+                        response: response,
+                      })
+                    );
                   }
-                ),
-              );
+                });
             }
           }
         });

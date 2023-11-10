@@ -21,6 +21,8 @@ import {
   getSelectedCartTab,
   getPrincipalWorkspaceDetails,
   useGetTrackPODetailsMutation,
+  updatePOFile,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { getPOFileDetailsToPOLineData } from '@zonofi/seller-utilities';
 import { ActivityIndicator } from 'react-native-paper';
@@ -69,7 +71,6 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
       ),
     [orderData]
   );
-
 
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
@@ -205,7 +206,7 @@ const ContentWrapperView: React.FC<ContentWrapperProps> = ({
     useGetTrackPODetailsMutation();
 
   useEffect(() => {
-    if (isNumber(id) && expandedId?.includes(id)) {
+    if (orderData.length <= 0 && isNumber(id) && expandedId?.includes(id)) {
       fetchPOFileDetails({
         workspaceId: selectedPrincipal.sellerId,
         body: {
@@ -217,14 +218,16 @@ const ContentWrapperView: React.FC<ContentWrapperProps> = ({
 
   useEffect(() => {
     if (responePOFileDetails.isSuccess) {
-    
-      setPODetailsLines(  // @ts-ignore
+      setPODetailsLines(
+        // @ts-ignore
         getPOFileDetailsToPOLineData(responePOFileDetails.data, item)
       );
+      dispatch(updatePOFile({ response: responePOFileDetails.data }));
     }
   }, [responePOFileDetails]);
 
-  return responePOFileDetails.isLoading || responePOFileDetails.isUninitialized ? (
+  return responePOFileDetails.isLoading ||
+    responePOFileDetails.isUninitialized ? (
     <ActivityIndicator color={colors.lightGrey.color} size={'large'} />
   ) : (
     <OrderCartTable
@@ -235,7 +238,7 @@ const ContentWrapperView: React.FC<ContentWrapperProps> = ({
       item={item}
       columnConfig={columnConfig}
       skuCount={skuCount}
-      orderData={poDetailsLines}
+      orderData={orderData.length <= 0 ? poDetailsLines : orderData}
       getGroupedLineData={getGroupedLineData}
     />
   );
