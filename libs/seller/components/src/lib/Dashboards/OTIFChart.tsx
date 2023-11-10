@@ -7,12 +7,28 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
+  Tooltip,
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
-import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  ListInputItemOptions,
+  LoadingSpinner,
+  ThemeContext,
+  getSelectedFilterIds,
+  getSelectedFilterValues,
+} from '@zonofi/shared';
 import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
 import { SelectDateRange } from './DistributorReturnsChart';
-import { useGenerateOtifReportMutation } from '@zonofi/seller-rtk-store';
+import {
+  getAppliedFilters,
+  getPrincipalWorkspaceDetails,
+  getWorkspace,
+  useAppSelector,
+  useGenerateOtifReportMutation,
+  useLazyGetAllLocationsQuery,
+  useLazyGetFilterDivisionsQuery,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 const colors = ['#00AAE7', '#ADD219', '#5156D2', '#75E0A3'];
 
@@ -29,63 +45,54 @@ const measureText12SegoeUI = (text) => {
 
 const BAR_AXIS_SPACE = 10;
 
-const SimpleBarChart = ({ data, yKey, xKey }) => {
+const SimpleBarChart = ({ data, xKey, yKey }) => {
   const { theme } = useContext(ThemeContext);
 
   const maxTextWidth = useMemo(
     () =>
       data.reduce((acc, cur) => {
-        const value = cur[yKey];
+        const value = cur[xKey];
         const width = measureText12SegoeUI(value.toLocaleString());
         if (width > acc) {
           return width;
         }
         return acc;
       }, 0),
-    [data, yKey]
+    [data, xKey]
   );
+
+  console.log(data, xKey, yKey);
 
   return (
     <ResponsiveContainer width={'100%'} height={300} debounce={50}>
-      <BarChart
-        data={data}
-        layout="vertical"
-        margin={{ left: 10, right: maxTextWidth + BAR_AXIS_SPACE }}
-      >
+      <BarChart data={data} layout="vertical">
         <CartesianGrid horizontal={false} />
         <XAxis
-          hide
+          xAxisId={0}
           axisLine={false}
           tickLine={false}
           type="number"
+          dataKey={xKey}
+          tickFormatter={(value) => value.toLocaleString()}
           style={{ ...theme.fontConfig.regular, fontSize: 12 }}
         />
         <YAxis
           yAxisId={0}
-          dataKey={xKey}
           type="category"
           axisLine={false}
           tickLine={false}
-          style={{ ...theme.fontConfig.regular, fontSize: 12 }}
-        />
-        <YAxis
-          orientation="right"
-          yAxisId={1}
           dataKey={yKey}
-          type="category"
-          axisLine={false}
-          tickLine={false}
-          tickFormatter={(value) => value.toLocaleString()}
-          mirror
-          tick={{
-            transform: `translate(${maxTextWidth + BAR_AXIS_SPACE}, 0)`,
-          }}
           style={{ ...theme.fontConfig.regular, fontSize: 12 }}
         />
-        <Bar barSize={30} dataKey={yKey} minPointSize={2}>
-          {data.map((d, idx) => {
+        <Tooltip />
+        <Bar layout="horizontal" dataKey={xKey} barSize={34}>
+          {data.map((d, index) => {
             return (
-              <Cell key={d[xKey]} style={{ padding: 50 }} fill={colors[idx]} />
+              <Cell
+                key={`cell-${index}`}
+                fill={colors[index]}
+                style={{ padding: 5 }}
+              />
             );
           })}
         </Bar>
@@ -116,44 +123,77 @@ export const OTIFChart = () => {
     { name: 'Cart', pv: 0 },
     { name: 'Submitted', pv: 0 },
     { name: 'Invoiced', pv: 0 },
-    { name: 'Shipped', pv: 0 },
+    // { name: 'Shipped', pv: 0 },
   ]);
   const [absoluteOrdersData, setAbsoluteOrdersData] = useState({
     value: {
       cart: 0,
       submitted: 0,
       invoiced: 0,
-      shipped: 0,
+      // shipped: 0,
     },
     quantity: {
       cart: 0,
       submitted: 0,
       invoiced: 0,
-      shipped: 0,
+      // shipped: 0,
     },
   });
+
+  const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
   );
   const [dateSelectionRange, setDateSelectionRange] =
     useState<SelectDateRange>();
-  const [generateOtifReport, generateOtifReportResponse] =
-    useGenerateOtifReportMutation();
-  const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
   };
 
+  const [generateOtifReport, generateOtifReportResponse] =
+    useGenerateOtifReportMutation();
+  const [fetchCfas] = useLazyGetAllLocationsQuery();
+  const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
+
+  const workspaceId = useAppSelector(getWorkspace).id;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  console.log('appliedFilters: ', appliedFilters.listInputItem);
+
   useEffect(() => {
+    fetchCfas({
+      workspaceId: workspaceId,
+    });
+    fetchDivisions({
+      workspaceId: workspaceId,
+      dispatchFilter: true,
+      eitherOr: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+    const getSelectedValues = (key) =>
+      getSelectedFilterValues(appliedFilters, key);
+
+    const selectedCfaIds = getSelectedIds(ListInputItemOptions.cfa);
+    const selectedCfaNames = getSelectedValues(ListInputItemOptions.cfa);
+    const selectedDivIds = getSelectedIds(ListInputItemOptions.divisions);
+    const selectedDivNames = getSelectedValues(ListInputItemOptions.divisions);
+
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       generateOtifReport({
         company_name: 'sunpharmaqa',
         from_order_date: formatDate(dateSelectionRange?.startDate),
         to_order_date: formatDate(dateSelectionRange?.endDate),
+        cfa_id: selectedCfaIds[0] || '',
+        cfa_name: selectedCfaNames[0] || '',
+        division_id: selectedDivIds[0] || '',
+        division_name: selectedDivNames[0] || '',
       });
     }
-  }, [dateSelectionRange]);
+  }, [dateSelectionRange, appliedFilters]);
 
   useEffect(() => {
     if (
@@ -166,32 +206,32 @@ export const OTIFChart = () => {
         const orderDetails = otif_absolute_orders_details[0];
         setAbsoluteOrdersData({
           value: {
-            cart: orderDetails?.cart_value,
-            submitted: orderDetails?.order_value,
-            invoiced: orderDetails?.invoice_value,
-            shipped: orderDetails?.value_shipped_within_tat,
+            cart: orderDetails?.cart_value || 0,
+            submitted: orderDetails?.order_value || 0,
+            invoiced: orderDetails?.invoice_value || 0,
+            // shipped: orderDetails?.value_shipped_within_tat || 0,
           },
           quantity: {
-            cart: orderDetails?.cart_quantity,
-            submitted: orderDetails?.order_quantity,
-            invoiced: orderDetails?.invoice_quantity,
-            shipped: orderDetails?.qty_shipped_within_tat,
+            cart: orderDetails?.cart_quantity || 0,
+            submitted: orderDetails?.order_quantity || 0,
+            invoiced: orderDetails?.invoice_quantity || 0,
+            // // shipped: orderDetails?.qty_shipped_within_tat || 0,
           },
         });
         if (sort === SortTerm.VALUE) {
           const newData = [
-            { name: 'Cart', pv: orderDetails?.cart_value },
-            { name: 'Submitted', pv: orderDetails?.order_value },
-            { name: 'Invoiced', pv: orderDetails?.invoice_value },
-            { name: 'Shipped', pv: orderDetails?.value_shipped_within_tat },
+            { name: 'Cart', pv: orderDetails?.cart_value || 0 },
+            { name: 'Submitted', pv: orderDetails?.order_value || 0 },
+            { name: 'Invoiced', pv: orderDetails?.invoice_value || 0 },
+            // { name: 'Shipped', pv: orderDetails?.value_shipped_within_tat || 0 },
           ];
           setData([...newData]);
         } else {
           const newData = [
-            { name: 'Cart', pv: orderDetails?.cart_value },
-            { name: 'Submitted', pv: orderDetails?.order_quantity },
-            { name: 'Invoiced', pv: orderDetails?.invoice_quantity },
-            { name: 'Shipped', pv: orderDetails?.qty_shipped_within_tat },
+            { name: 'Cart', pv: orderDetails?.cart_quantity || 0 },
+            { name: 'Submitted', pv: orderDetails?.order_quantity || 0 },
+            { name: 'Invoiced', pv: orderDetails?.invoice_quantity || 0 },
+            // { name: 'Shipped', pv: orderDetails?.qty_shipped_within_tat || 0 },
           ];
           setData([...newData]);
         }
@@ -202,8 +242,8 @@ export const OTIFChart = () => {
   useEffect(() => {
     generateOtifReport({
       company_name: 'sunpharmaqa',
-      from_order_date: '2023-10-01',
-      to_order_date: '2023-11-08',
+      from_order_date: '2023-11-01',
+      to_order_date: '2023-11-01',
     });
   }, []);
 
@@ -220,7 +260,7 @@ export const OTIFChart = () => {
         { name: 'Cart', pv: absoluteOrdersData.value.cart },
         { name: 'Submitted', pv: absoluteOrdersData.value.submitted },
         { name: 'Invoiced', pv: absoluteOrdersData.value.invoiced },
-        { name: 'Shipped', pv: absoluteOrdersData.value.shipped },
+        // { name: 'Shipped', pv: absoluteOrdersData.value.shipped },
       ];
       setData([...newData]);
     } else {
@@ -228,7 +268,7 @@ export const OTIFChart = () => {
         { name: 'Cart', pv: absoluteOrdersData.quantity.cart },
         { name: 'Submitted', pv: absoluteOrdersData.quantity.submitted },
         { name: 'Invoiced', pv: absoluteOrdersData.quantity.invoiced },
-        { name: 'Shipped', pv: absoluteOrdersData.quantity.shipped },
+        // // { name: 'Shipped', pv: absoluteOrdersData.quantity.shipped },
       ];
       setData([...newData]);
     }
@@ -241,7 +281,7 @@ export const OTIFChart = () => {
         generateOtifReportResponse?.isLoading ? (
           <LoadingSpinner size={'small'} />
         ) : (
-          <SimpleBarChart data={data} xKey="name" yKey="pv" />
+          <SimpleBarChart data={data} xKey="pv" yKey="name" />
         )
       }
       selectedDateId={selectedDateId}

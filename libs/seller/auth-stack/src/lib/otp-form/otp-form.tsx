@@ -37,6 +37,7 @@ import {
   TeamInvite,
   useResendOTPMutation,
   getEmailOtp,
+  useReportsLoginMutation,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -91,6 +92,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const [reportsLogin, reportsLoginResponse] = useReportsLoginMutation();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -156,6 +158,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
+          reportsLogin();
         }
       }
     } else if (verifyUserResponse.isError && verifyUserResponse.error) {
