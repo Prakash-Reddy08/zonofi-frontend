@@ -408,7 +408,7 @@ export const ProductsScreen: React.FC = () => {
       const productInCart = orderLines.find(
         (x: POLineData) =>
           x?.productVariantId === productVariantId ||
-          x.product?.productVariantId === productVariantId
+          x?.product?.productVariantId === productVariantId
       )?.quantity;
 
       return !productInCart;
