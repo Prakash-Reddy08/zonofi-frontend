@@ -98,6 +98,12 @@ const AppNavigator: React.FC = () => {
     }))
   );
 
+  const PageNotFoundLayout = lazy(() =>
+    import('../../screens').then(({ PageNotFoundLayout }) => ({
+      default: PageNotFoundLayout,
+    }))
+  );
+
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
     location
@@ -440,6 +446,7 @@ const AppNavigator: React.FC = () => {
               />
             }
           />
+          <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
       <OrdersCart />

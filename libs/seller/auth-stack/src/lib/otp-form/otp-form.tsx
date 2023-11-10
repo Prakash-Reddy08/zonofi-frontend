@@ -523,6 +523,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   );
 };
 
+
 const styles = StyleSheet.create({
   outerContainer: {
     paddingVertical: hp(4),
