@@ -18,7 +18,7 @@ import {
   PoFile,
   dispatch,
   showToast,
-  updateDeletePOFileId,
+  updateDeletePOFile,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
@@ -100,7 +100,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         })
       );
     } else {
-      dispatch(updateDeletePOFileId(String(item.id)));
+      dispatch(updateDeletePOFile(item));
     }
   };
 

@@ -82,6 +82,19 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder.id || selectedOrder.product?.sku;
+    if (
+      fromCart &&
+      selectedOrder?.modeOfOrder &&
+      selectedOrder.modeOfOrder !== 'manual'
+    ) {
+      const { quantity, modeOfOrder, orderId, orderLineId } = selectedOrder;
+      return {
+        quantity,
+        importSource: fromCart ? modeOfOrder : 'manual',
+        orderId,
+        orderLineId,
+      };
+    }
     const filteredProduct = orderLines?.find((line) => {
       const isMatching =
         line?.productVariantId === selectedOrderId ||
@@ -200,6 +213,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       deleteLine({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+        importSource: product.importSource,
+        poFileId: selectedOrder.poFileId,
         lines: [
           { orderId: product?.orderId, orderLineId: product?.orderLineId },
         ],

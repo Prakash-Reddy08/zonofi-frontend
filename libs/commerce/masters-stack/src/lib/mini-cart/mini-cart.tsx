@@ -58,7 +58,8 @@ export interface MiniCartProps {
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
-    poFileId: string
+    poFileId: string,
+    poFile: PoFile,
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
