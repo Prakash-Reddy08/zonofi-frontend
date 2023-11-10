@@ -32,6 +32,7 @@ export interface CartGroupHeaderProps {
   segment?: string;
   data: CartPOFileDisplayData[];
   poFileId: string;
+  poFileImportSource: string;
 }
 
 const labelColors = [
@@ -54,6 +55,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
   segment = 'CFA',
   data,
   poFileId,
+  poFileImportSource
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -142,6 +144,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
       poFileLineIds: data?.map((x) => x.poFileLineId),
       poFileId: poFileId,
       customerId: selectedPrincipal?.inviteId || selectedCustomer.id,
+      poFileImportSource,
     });
   };
 

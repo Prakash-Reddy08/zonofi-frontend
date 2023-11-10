@@ -32,12 +32,12 @@ const miscSellerAppRoutes = [
     element: ReportsLayout,
     permissions: ALL_ROUTES.REPORTS_PAGE.permissions,
   },
-  {
-    path: ALL_ROUTES.CONFIGURATIONS,
-    element: AppsSubscriptionLayout,
-    permissions: [...ALL_ROUTES.CONFIGURATIONS.permissions],
-    isSellerPath: ALL_ROUTES.CONFIGURATIONS.isSellerPath,
-  },
+  // {
+  //   path: ALL_ROUTES.CONFIGURATIONS,
+  //   element: AppsSubscriptionLayout,
+  //   permissions: [...ALL_ROUTES.CONFIGURATIONS.permissions],
+  //   isSellerPath: ALL_ROUTES.CONFIGURATIONS.isSellerPath,
+  // },
 ];
 
 export default miscSellerAppRoutes;

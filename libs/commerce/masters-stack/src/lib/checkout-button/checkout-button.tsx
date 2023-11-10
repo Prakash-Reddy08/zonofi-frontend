@@ -188,7 +188,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       />
       <SuccessModal
         open={openSuccessModal}
-        onClose={onCloseSuccessModal}
+        onClose={() => setOpenSuccessModal(false)}
         successMessage={
           <Text
             style={{

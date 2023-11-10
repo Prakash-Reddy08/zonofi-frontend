@@ -371,6 +371,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const getRowDataMap = (data: CreateReturnData[]) => {
+    console.log(data, 'getRowDataMap');
     return data
       .map((item, index) => {
         if (item.deleted) return null;
