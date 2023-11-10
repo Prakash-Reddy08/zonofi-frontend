@@ -408,6 +408,7 @@ export const OrderDetailsScreen: React.FC = () => {
         setReorderFailProducts(failedProducts);
         setReorderFailToast(true);
       }
+      setSelectedIds([]);
     }
   }, [addToCartAPIResponse]);
 
@@ -421,12 +422,14 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [reorderSuccessToast, reorderFailToast]);
 
   useEffect(() => {
-    dispatch(
-      updateSelectedCustomerDetails({
-        id: response?.data?.customerId,
-        name: response?.data?.createdByName,
-      })
-    );
+    if (loggedInUserType === 'cfa') {
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: response?.data?.customerId,
+          name: response?.data?.distributorName,
+        })
+      );
+    }
   }, [response]);
 
   const listInputItems =
@@ -491,9 +494,7 @@ export const OrderDetailsScreen: React.FC = () => {
             onClose: () => setReorderSuccessToast(false),
             toastType: MultiToastType.SUCCESS,
             onButtonClick: () => dispatch(toggleCartModal()),
-            title: `Re-ordered ${
-              successfulReorderCount ?? ''
-            } products are moved to Cart!`,
+            title: `Selected products are moved to Cart!`,
             description: `Your re-ordered items have been successfully added to your cart. Review and proceed with check out to place the order.`,
             buttonText: 'Review Cart',
             showButton: true,

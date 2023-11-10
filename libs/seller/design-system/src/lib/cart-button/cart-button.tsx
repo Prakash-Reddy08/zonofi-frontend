@@ -195,7 +195,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                     fontSize: 10,
                     textAlign: 'center',
                     lineHeight: 14,
-                    display: 'flex'
+                    display: 'flex',
                   }}
                 >
                   {cartCount > 999 ? `999+` : cartCount}
@@ -237,13 +237,13 @@ export const CartButton: React.FC<CartButtonProps> = ({
                       justifyContent: 'space-between',
                     }}
                   >
-                    <View>
+                    <View style={{ marginRight: 15 }}>
                       {displayItem(
                         'Net Order Value',
                         getFormattedAmount(
                           (cartSummary?.totalOrderValue ?? 0) +
-                          (cartSummary?.totalTax ?? 0) -
-                          (cartSummary?.totalDiscount ?? 0)
+                            (cartSummary?.totalTax ?? 0) -
+                            (cartSummary?.totalDiscount ?? 0)
                         ),
                         { bold: true, size: 20 }
                       )}

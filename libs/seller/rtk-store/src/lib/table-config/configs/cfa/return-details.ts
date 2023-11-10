@@ -27,9 +27,9 @@ export const cfaReturnDetailsConfig: Record<
   invoiceNumber: {
     name: 'Invoice Number',
   },
-  categoryExpiry: { name: 'Category & Expiry', field: 'multiLine' },
+  categoryExpiry: { name: 'Category & Expiry Date', field: 'multiLine' },
   quantity: {
-    name: 'Qty',
+    name: 'Return Qty',
     alignment: 'flex-end',
     sortField: 'qty',
   },
@@ -51,5 +51,5 @@ export const cfaReturnDetailsConfig: Record<
   },
   type: { name: 'Type', sortField: '' },
   status: { name: 'Status' },
-  cfaRemarks: { name: 'CFA Remarks', field: 'component' },
+  cfaRemarks: { name: 'CFA Remarks', field: 'toolTip' },
 };

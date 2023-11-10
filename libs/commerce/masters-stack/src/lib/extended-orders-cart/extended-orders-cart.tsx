@@ -213,15 +213,13 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         ]}
       >
         <CartHeader cartType="unified" />
-        <View style={styles.paddingV16}>
-          <CartSummary
-            cartType="unified"
-            summary={cartsummary}
-            selectedIds={selectedIds}
-            orderType={selectedTab}
-            orderData={getOrderData()}
-          />
-        </View>
+        <CartSummary
+          cartType="unified"
+          summary={cartsummary}
+          selectedIds={selectedIds}
+          orderType={selectedTab}
+          orderData={getOrderData()}
+        />
         <CartFilters
           filterRef={filterRef}
           key={'extendedCart'}
@@ -259,10 +257,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
               selectedTab === OrderImportSourceEnum.MANUAL
                 ? manualOrders
                 : selectedTab === OrderImportSourceEnum.UPLOAD
-                  ? uploadOrders
-                  : selectedTab === OrderImportSourceEnum.EMAIL
-                    ? emailOrders
-                    : dterpOrders
+                ? uploadOrders
+                : selectedTab === OrderImportSourceEnum.EMAIL
+                ? emailOrders
+                : dterpOrders
             }
             sort={sort}
             setSort={setSort}

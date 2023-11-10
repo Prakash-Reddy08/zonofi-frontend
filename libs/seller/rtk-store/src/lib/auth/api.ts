@@ -19,6 +19,8 @@ import {
   SubscriptionResponse,
   ResendOTPRequest,
   ResendOTPResponse,
+  AddMFAChannelRequest,
+  AddMFAChannelResponse,
 } from './model';
 import {
   updateOtpValue,
@@ -129,6 +131,15 @@ export const userApi = Api.injectEndpoints({
           .catch((x) => {
             console.error(x);
           });
+      },
+    }),
+    addMfaChannel: build.mutation<AddMFAChannelResponse, AddMFAChannelRequest>({
+      query(arg) {
+        return {
+          url: 'change/sendOtp',
+          method: 'POST',
+          body: arg,
+        };
       },
     }),
     verifyOTPPrincipalInvite: build.mutation<User, VerifyOTPRequest>({
@@ -268,6 +279,7 @@ export const {
   useSendOTPMutation,
   useResendOTPMutation,
   useVerifyOTPMutation,
+  useAddMfaChannelMutation,
   useVerifyOTPPrincipalInviteMutation,
   useUpdateFCMTokenMutation,
   useLazyGetUserQuery,

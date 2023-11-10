@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View, Text, Linking } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ReturnDetailsHeader,
@@ -24,6 +24,9 @@ import {
   CreateReturnData,
   ReturnOrderLine,
   getSelectedCustomerDetails,
+  useLazyDownloadReturnOrderFileQuery,
+  getWorkspaceId,
+  getSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import {
   AppliedSmartFilterView,
@@ -55,6 +58,7 @@ interface OtherReturnDetailsScreenProps {
   updateDetails?: (newStatus: Partial<FetchReturnOrderDetailsResponse>) => void;
   updateLines?: (val: ReturnOrderLine[]) => void;
   goBack: () => void;
+  lrError?: boolean;
   setLRError?: (value: boolean) => void;
 }
 
@@ -74,6 +78,7 @@ export const OtherReturnDetailsScreen: React.FC<
   updateDetails,
   updateLines,
   goBack,
+  lrError,
   setLRError,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -86,12 +91,16 @@ export const OtherReturnDetailsScreen: React.FC<
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [filterEmpty, setFilterEmpty] = useState(false);
+  const [getReturnOrderFile, returnOrderFileResponse] =
+    useLazyDownloadReturnOrderFileQuery();
+  const category = useAppSelector(getSelectedCategory)
   // const [dateSelectionRange, setDateSelectionRange] = useState({
   //   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
   //   endDate: new Date(moment().format('YYYY-MM-DD')),
   // });
   // const [openCalender, setOpenCalender] = useState(false);
   //RTK Store
+  const workspaceId = useAppSelector(getWorkspaceId);
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredData, setFilteredData] =
     useState<CreateReturnData[]>(returnLines);
@@ -140,6 +149,16 @@ export const OtherReturnDetailsScreen: React.FC<
     setEventType('keyEnter');
     setIsSearchShow(true);
   };
+
+  const downloadReturnOrderFile = () => {
+    getReturnOrderFile({ returnOrderId: returnDetails?.id, workspaceId });
+  };
+
+  useEffect(()=> {
+    if (returnOrderFileResponse?.data && returnOrderFileResponse?.isSuccess) {
+      Linking.openURL(returnOrderFileResponse?.data)
+    }
+  },[returnOrderFileResponse])
 
   useEffect(() => {
     if (searchTerm && searchTerm?.length > 0 && returnLines?.length !== 0) {
@@ -232,6 +251,11 @@ export const OtherReturnDetailsScreen: React.FC<
         returnAmt={returnDetails?.grossTotal}
         source={returnDetails?.importSource}
         headDivisionName={returnDetails?.headDivisionName}
+        downloadFile={
+          returnDetails?.importSource === 'upload'
+            ? downloadReturnOrderFile
+            : undefined
+        }
         lrDetails={{
           lrNumber: returnDetails?.lrNumber,
           lrDate: returnDetails?.lrDate,
@@ -239,6 +263,12 @@ export const OtherReturnDetailsScreen: React.FC<
           vehicleDetails: returnDetails?.vehicleDetails,
           goodsReceivedDate: returnDetails?.goodsReceivedDate,
         }}
+        category={
+          returnDetails?.category || category?.name || '-'
+        }
+        lrError={lrError}
+        setLRError={setLRError}
+        updateDetails={updateDetails}
       />
       <LinearGradientCard
         cardStyle={{

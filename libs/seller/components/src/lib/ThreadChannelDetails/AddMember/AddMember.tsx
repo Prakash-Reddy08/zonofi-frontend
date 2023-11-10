@@ -7,7 +7,7 @@ import { Button, useTheme } from 'react-native-paper';
 import _differenceBy from 'lodash/differenceBy';
 import Header from './header';
 import { useLinkTo } from '@react-navigation/native';
-import { isWeb } from '@zonofi/shared';
+import { isWeb, textInputValidate } from '@zonofi/shared';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 
 const AddMember = (props) => {
@@ -109,7 +109,11 @@ const AddMember = (props) => {
           style={[fonts.regular, styles.SearchAddMemberThreadXiconHead]}
           placeholder={'Search Member'}
           placeholderTextColor="#9295a5"
-          onChangeText={setSearchMember}
+          onChangeText={(text) => {
+            if (textInputValidate(text).success) {
+              setSearchMember(text);
+            }
+          }}
           value={searchMember}
         />
         <Text style={styles.xIconHolder} onPress={handleReset}>

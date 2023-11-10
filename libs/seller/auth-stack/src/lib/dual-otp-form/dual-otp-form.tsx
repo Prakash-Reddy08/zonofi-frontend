@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ALL_ROUTES,
@@ -40,17 +40,15 @@ import {
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 interface DualOtpForm {
-  value: string;
-  isMobile?: boolean;
-  fromURL: string;
-  mfaStatus: boolean;
-  navigate: () => void;
+  navigateFunction: (url: string, state?: {}) => void;
+  navigateToFirmDetails: () => void;
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
@@ -58,17 +56,13 @@ interface DualOtpForm {
 }
 
 export const DualOtpForm: React.FC<DualOtpForm> = ({
-  value,
-  isMobile = true,
-  fromURL,
-  mfaStatus,
-  navigate,
+  navigateFunction,
+  navigateToFirmDetails,
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
   navigateToGetStarted,
 }) => {
-  // value = '4242424242';
   const isFocused = true;
   const [otp, setOtp] = useState('');
   const [firstContactVerified, setFirstContactVerified] = useState(false);
@@ -78,24 +72,28 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
-  const [buttonText, setButtonText] = useState('Continue');
+  const [animationClass, setAnimationClass] = useState('fade-in-bottom');
+  const location = useLocation();
+
+  const value = location?.state?.value;
+  const isMobile = location?.state?.isMobile;
+  const fromURL = location?.state?.from;
+  const mfaStatus = location?.state?.mfaStatus;
 
   const [verifyFirstContact, verifyFirstContactResponse] =
     useVerifyOTPMutation();
   const [verifySecondContact, verifySecondContactResponse] =
     useVerifyOTPMutation();
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
-  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
 
-  const resendOtpValue = useAppSelector(getResendOtp);
+  const resendOtpValue: string = useAppSelector(getResendOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const invite = useAppSelector(getCustomerInvite);
-  const customerMobile = invite?.isMobile ?? true;
+  const customerMobile = invite?.isMobile;
   const mobileOtpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
-
-  const navigateToFunc = useNavigate();
 
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -263,10 +261,12 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       } else {
         if (verifySecondContactResponse.data.role === 'support') {
           dispatch(authenticate());
-          navigateToFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+
+          navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifySecondContactResponse.data.role === 'admin') {
           dispatch(authenticate());
-          navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
+
+          navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
         }
@@ -281,8 +281,8 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   }, [verifySecondContactResponse]);
 
   useEffect(() => {
-    if (workspaces.isSuccess && workspaces.data) {
-      if (!_.isEmpty(workspaces.data)) {
+    if (workspacesResponse.isSuccess && workspacesResponse.data) {
+      if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
       } else {
         getTeamInvites()
@@ -293,29 +293,30 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 navigateToTeamInviteAccept(response?.[0]);
             } else {
               // navigateToGetStarted && navigateToGetStarted();
-              navigate();
+              navigateToFirmDetails();
             }
           })
           .catch((e) => {
-            navigate();
+            navigateToFirmDetails();
           });
       }
     }
-  }, [workspaces]);
+  }, [workspacesResponse]);
 
   useEffect(() => {
     if (isAuthenticated) {
       if (fromURL) {
-        navigateToFunc(fromURL);
+        navigateFunction(fromURL);
       } else {
         console.log('number: ', value);
-        if (value === '4242424242') {
+        if (TourEnabledLogins.includes(value)) {
           console.log('run tour');
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
+
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
             state: { runTour: true },
           });
         } else {
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path);
         }
       }
     }
@@ -356,14 +357,14 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   }, [resendOTPResponse]);
 
   useEffect(() => {
-    if (value === undefined || value === '') {
-      navigateToFunc('/login');
+    if (value === undefined) {
+      navigateFunction('/login');
     }
   }, []);
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
-      if (event.key === 'Enter' && !isOTPInputEmpty && !locked) {
+      if (event.key === 'Enter' && !isBtnDisabled) {
         onSubmit();
       }
     };
@@ -379,11 +380,27 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     otp,
   ]);
 
+  const isBtnDisabled = useMemo(() => {
+    return (
+      isOTPInputEmpty ||
+      locked ||
+      verifyFirstContactResponse?.isLoading ||
+      verifySecondContactResponse?.isLoading ||
+      workspacesResponse?.isLoading
+    );
+  }, [
+    isOTPInputEmpty,
+    locked,
+    verifyFirstContactResponse,
+    verifySecondContactResponse,
+    workspacesResponse,
+  ]);
+
   return (
     <View style={styles.root}>
       <View style={styles.container}>
         <View style={styles.alignItemCenter}>
-          <img src={Z_SVGS.PharmarackVertical} alt="" />
+          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" />
           <Text
             style={[
               styles.regular14,
@@ -470,19 +487,22 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       </View>
 
       <Button
-        disabled={isOTPInputEmpty || locked}
-        variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
+        disabled={isBtnDisabled}
+        variant={isBtnDisabled ? 'plain' : 'gradient'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text={buttonText}
+        text={
+          verifyFirstContactResponse?.isLoading ||
+          verifySecondContactResponse?.isLoading ||
+          workspacesResponse?.isLoading
+            ? 'Verifying...'
+            : 'Continue'
+        }
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonContainer}
         textStyle={[
           styles.buttonText,
           {
-            color:
-              !isOTPInputEmpty && !locked
-                ? colors.white.color
-                : colors.gray.primary,
+            color: isBtnDisabled ? colors.gray.primary : colors.white.color,
           },
         ]}
         onPress={onSubmit}
@@ -497,11 +517,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(4),
     backgroundColor: colors.white.color,
     borderRadius: 22,
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   container: {
     width: 400,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  svg: {
+    maxWidth: 180,
+    height: 'auto',
+    width: '14vw',
   },
   textCenter: {
     textAlign: 'center',

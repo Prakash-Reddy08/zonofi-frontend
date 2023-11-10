@@ -319,14 +319,15 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               item?.customerGroups &&
               item?.customerGroups?.length > 0 && (
                 <TouchableOpacity
+                  style={[
+                    {
+                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                    },
+                    styles.paddingRow,
+                  ]}
                   onPress={() => {
                     setEditGroupModal(true);
                     setData(item);
-                  }}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: hovered ? '#4481B41F' : 'white',
                   }}
                 >
                   <Text

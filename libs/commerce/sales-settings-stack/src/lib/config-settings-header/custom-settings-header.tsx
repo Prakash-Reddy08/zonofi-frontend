@@ -4,7 +4,7 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Options from './options';
 import Icon from 'react-native-easy-icon';
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext, textInputValidate } from '@zonofi/shared';
 export interface ConfigSettingsHeaderProps {
   title: string;
   setSearchText: (val: string) => void;
@@ -42,8 +42,14 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> = ({
     resetSearch();
   };
 
+  const onChangeText = (text: string) => {
+    if (textInputValidate(text).success) {
+      setText(text);
+    }
+  };
+
   const handleKeyDown = (e: any) => {
-    if (e.nativeEvent.key === 'Enter') {
+    if (e.nativeEvent.key === 'Enter' && textInputValidate(text).success) {
       setSearchText(text.toLowerCase().replace(' ', ''));
     }
   };
@@ -147,7 +153,7 @@ export const ConfigSettingsHeader: React.FC<ConfigSettingsHeaderProps> = ({
             <View style={styles['inputView']}>
               <TextInput
                 value={text}
-                onChangeText={setText}
+                onChangeText={onChangeText}
                 placeholder={`Search ${title}`}
                 placeholderTextColor={theme.text.primary}
                 autoFocus

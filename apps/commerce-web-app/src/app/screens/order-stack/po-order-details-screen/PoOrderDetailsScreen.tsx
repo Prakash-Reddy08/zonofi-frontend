@@ -234,11 +234,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   }, [downloadResponse]);
 
-  useEffect(()=> {
+  useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
       Linking.openURL(downloadPoFileResponse?.data)
     }
-  },[downloadPoFileResponse])
+  }, [downloadPoFileResponse]);
 
   const isDownLoading = useMemo(
     () => downloadResponse.isLoading || downloadResponse.isFetching,
@@ -306,8 +306,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
       <LinearGradientCard
         cardStyle={{
           flex: 1,
-          width: '99%',
-          height: '98%',
           borderRadius: 4,
           marginBottom: 10,
         }}
@@ -326,7 +324,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
                     ListInputItemOptions.invoice,
                     ListInputItemOptions.scheme,
                     ListInputItemOptions.divisions,
-                    ListInputItemOptions.orderStatus,
                   ],
                   stringInputItemOptions: [],
                 }}
