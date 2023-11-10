@@ -1211,6 +1211,7 @@ export interface POLines {
   MOQ?: number
   packSize?: number,
   productVariantId?: number
+  poFileLineId?: string;
 }
 
 export interface ManualProductMappingRequest {
