@@ -17,7 +17,7 @@ import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList } from '@shopify/flash-list/src';
 import { useFocusEffect } from '@react-navigation/native';
 
 interface UploadOrderViewProps {

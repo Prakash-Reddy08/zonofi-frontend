@@ -48,6 +48,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
 
   return (
     <ScrollView
+      nestedScrollEnabled={true}
       contentContainerStyle={[globalStyles.mH12, globalStyles.mT10]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />

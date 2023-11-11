@@ -16,7 +16,7 @@ import { ImportSourceEnum, PoFileTemplateStatus } from '../types';
 import _ from 'lodash';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList } from '@shopify/flash-list/src';
 
 interface EmailOrderViewProps {
   onPressNavigation: (id: string) => void;

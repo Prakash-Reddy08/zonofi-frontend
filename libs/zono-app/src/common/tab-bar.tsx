@@ -83,13 +83,16 @@ export const TabBar = forwardRef(
     };
 
     const onLayout = (event: LayoutChangeEvent, index: number) => {
-      const temp = textXCoordinates;
       if (event.nativeEvent.layout.x !== textXCoordinates[index].x) {
-        temp[index] = {
+        const newTemp1 = {
           x: event.nativeEvent.layout.x,
           width: event.nativeEvent.layout.width + 5,
         };
-        setTextXCoordinates([...temp]);
+        setTextXCoordinates((prevCoordinates) => {
+          const newTemp = [...prevCoordinates];
+          newTemp[index] = { ...newTemp1 };
+          return newTemp;
+        });
       }
     };
 

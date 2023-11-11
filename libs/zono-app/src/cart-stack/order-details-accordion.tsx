@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
-import React, { useMemo } from 'react';
+import React, { ElementType, useMemo } from 'react';
 import { mix } from '@shopify/react-native-skia';
 import { getFormattedAmount } from '../helpers';
 import { LedgerEntry } from '../order-stack';
@@ -41,7 +41,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
   legderData,
   onPress,
 }) => {
-  const animatedRef = useAnimatedRef<View>();
+  const animatedRef = useAnimatedRef();
   const open = useSharedValue(false);
   const [more, setMore] = React.useState(true);
   const progress = useDerivedValue(() =>

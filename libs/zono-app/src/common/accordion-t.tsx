@@ -29,7 +29,7 @@ export const AccordionT: React.FC<AccordionTProps> = ({
   const animatedStyle = {
     collapse: useAnimatedStyle(() => {
       return {
-        height: height.value * progress.value + 1,
+        height: 1 + height.value * progress.value,
         opacity: progress.value,
       };
     }),
@@ -45,6 +45,7 @@ export const AccordionT: React.FC<AccordionTProps> = ({
     >
       <View
         ref={animatedRef}
+        collapsable={false}
         style={[globalStyles.posAbsolute, globalStyles.width100]}
       >
         {children}

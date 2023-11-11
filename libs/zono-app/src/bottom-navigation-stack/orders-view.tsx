@@ -19,7 +19,7 @@ import { EmptyStateView, Toast } from '../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList } from '@shopify/flash-list/src';
 
 interface OrdersViewProps {
   navigate: (id: number) => void;

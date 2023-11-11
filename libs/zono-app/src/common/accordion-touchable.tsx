@@ -1,13 +1,19 @@
 import { StyleProp, View, ViewStyle } from 'react-native';
-import { SharedValue, measure, runOnUI } from 'react-native-reanimated';
+import {
+  AnimatedRef,
+  SharedValue,
+  measure,
+  runOnUI,
+} from 'react-native-reanimated';
 import { TouchableOpacity } from 'react-native';
+import { ComponentRef, ElementType } from 'react';
 
 interface AccordionTouchableProps {
   children: React.ReactNode;
   touchableStyle: StyleProp<ViewStyle>;
   height: SharedValue<number>;
   open: SharedValue<boolean>;
-  animatedRef: React.RefObject<View>;
+  animatedRef: AnimatedRef<ComponentRef<ElementType<View>>>;
   sideEffects: () => void;
 }
 export const AccordionTouchable: React.FC<AccordionTouchableProps> = ({
@@ -25,7 +31,7 @@ export const AccordionTouchable: React.FC<AccordionTouchableProps> = ({
           runOnUI(() => {
             'worklet';
             const measurement = measure(animatedRef);
-            height.value = measurement.height;
+            height.value = measurement?.height;
           })();
         }
         open.value = !open.value;

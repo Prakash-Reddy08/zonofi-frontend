@@ -15,8 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
-import { FlashList } from '@shopify/flash-list';
-import { useFocusEffect } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list/src';
 
 interface ProductsViewProps {
   navigation: any;

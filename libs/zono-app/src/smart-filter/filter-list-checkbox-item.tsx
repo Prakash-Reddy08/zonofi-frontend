@@ -29,10 +29,15 @@ export const FilterListCheckBoxItem: React.FC<FilterListCheckBoxItemProps> = ({
       text={item.value}
       isSelected={listInputItem[listInputKey]?.[index]?.selected}
       onPress={(selected) => {
-        listInputItem[listInputKey][index].selected = !selected;
+        const updatedItem = {
+          ...listInputItem[listInputKey][index],
+          selected: !selected,
+        };
+        const updatedList = [...listInputItem[listInputKey]];
+        updatedList[index] = updatedItem;
         dispatch(
           updateListInputItem({
-            value: listInputItem[listInputKey],
+            value: updatedList,
             key: listInputKey,
           })
         );

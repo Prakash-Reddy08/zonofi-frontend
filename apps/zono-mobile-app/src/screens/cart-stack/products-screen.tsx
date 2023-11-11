@@ -161,7 +161,7 @@ export const ProductsScreen: React.FC<
         renderScene={renderScene}
         tabBarConfig={{
           height: 32,
-          safeMargins: 60,
+          safeMargins: 70,
           tabsTextColor: colors['lightTheme'].crayolaBlue,
           tabSliderTextColor: colors['lightTheme'].crayolaBlue,
           tabViewBackgroundColor: colors['lightTheme'].brightGrayOpacity70,

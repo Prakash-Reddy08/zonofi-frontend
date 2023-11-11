@@ -12,7 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SearchEmptyView } from './search-empty-view';
 import React, { PropsWithChildren } from 'react';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList } from '@shopify/flash-list/src';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 
