@@ -2,7 +2,6 @@ import {
   PrincipalInvite,
   dispatch,
   getLinkedWorkspaces,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
@@ -11,7 +10,6 @@ import {
   useAppSelector,
   useGetCumulativeOrdersMutation,
   useGetCumulativeReturnsMutation,
-  useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -48,7 +46,6 @@ export const DistributorHome: React.FC = () => {
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
   const [orderTimeRange, setOrderTimeRange] = useState(defaultDateRange);
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
   const [modalActive, setModalActive] = useState(false);
@@ -57,17 +54,11 @@ export const DistributorHome: React.FC = () => {
     useGetCumulativeOrdersMutation();
   const [fetCumulativeReturns, cumulativeReturnsResponse] =
     useGetCumulativeReturnsMutation();
-  const [fetchCustomerSummary, customerSummaryResponse] =
-    useLazyGetCustomerSummaryQuery();
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
 
   useEffect(() => {
     fetchPrincipalInvites();
-    fetchCustomerSummary({
-      customerWorkspaceId: workspaceId,
-      principalWorkspaceId: selectedPrincipal?.principalWorkspaceId ?? '',
-    });
   }, []);
 
   useEffect(() => {
@@ -278,11 +269,6 @@ export const DistributorHome: React.FC = () => {
                 principal={linkedWorkspaces.find(
                   (x) => x.id === selectedLinkedWorkSpace.id
                 )}
-                customerSummary={customerSummaryResponse?.data?.find(
-                  (x) =>
-                    x?.workspaceId ===
-                    selectedLinkedWorkSpace?.principalWorkspaceId
-                )}
               />
               <View
                 style={[
@@ -323,9 +309,6 @@ export const DistributorHome: React.FC = () => {
               {linkedWorkspaces?.map((item) => (
                 <PrincipalCard
                   principal={item}
-                  customerSummary={customerSummaryResponse?.data?.find(
-                    (x) => x?.workspaceId === item?.principalWorkspaceId
-                  )}
                 />
               ))}
             </div>

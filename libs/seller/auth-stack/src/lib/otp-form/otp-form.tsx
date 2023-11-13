@@ -40,16 +40,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
-  value: string;
-  isMobile?: boolean;
-  fromURL: string;
-  mfaStatus: boolean;
-  isPhoneAvailable: boolean;
-  isEmailAvailable: boolean;
-  navigate: () => void;
+  navigateFunction: (url: string, state?: {}) => void;
+  navigateToFirmDetails: () => void;
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
@@ -60,18 +56,21 @@ const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
-  value,
-  isMobile = true,
-  fromURL,
-  mfaStatus,
-  isPhoneAvailable,
-  isEmailAvailable,
-  navigate,
+  navigateFunction,
+  navigateToFirmDetails,
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
   navigateToGetStarted,
 }) => {
+  const location = useLocation();
+  const value = location?.state?.value;
+  const isMobile = location?.state?.isMobile;
+  const fromURL = location?.state?.from;
+  const mfaStatus = location?.state?.mfaStatus;
+  const isPhoneAvailable = location?.state?.isPhoneAvailable;
+  const isEmailAvailable = location?.state?.isEmailAvailable;
+
   const isFocused = true;
   const [otp, setOtp] = useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
@@ -92,6 +91,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -135,14 +135,26 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         setError(alertMessage);
         setOtp('');
       } else {
-        if (!isMobile && !customerMobile) {
+        if (mfaStatus) {
+          // MFA is enabled, second channel not added, go to add channel
+          navigateFunction('/add-mfa-channel', {
+            state: {
+              isMobile: isMobile,
+              availableContact: value,
+              fromURL: fromURL,
+              mfaStatus: mfaStatus,
+              isPhoneAvailable: isPhoneAvailable,
+              isEmailAvailable: isEmailAvailable,
+            },
+          });
+        } else if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
         } else if (verifyUserResponse.data.role === 'support') {
           dispatch(authenticate());
-          navigateToFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+          navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifyUserResponse.data.role === 'admin') {
           dispatch(authenticate());
-          navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
+          navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
         }
@@ -191,7 +203,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       }
     } else if (resendOTPResponse.isError) {
-      console.log('resendOTPResponse: ', resendOTPResponse)
+      console.log('resendOTPResponse: ', resendOTPResponse);
       //@ts-ignore
       if (resendOTPResponse?.error?.status === 404) {
         isMobile
@@ -253,32 +265,29 @@ export const OtpForm: React.FC<OtpFormProps> = ({
                 navigateToTeamInviteAccept(response?.[0]);
             } else {
               // navigateToGetStarted && navigateToGetStarted();
-              navigate();
+              navigateToFirmDetails();
             }
           })
           .catch((e) => {
-            navigate();
+            navigateToFirmDetails();
           });
       }
     }
   }, [workspaces]);
 
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const navigateToFunc = useNavigate();
-
   useEffect(() => {
     if (isAuthenticated) {
       if (fromURL) {
-        navigateToFunc(fromURL);
+        navigateFunction(fromURL);
       } else {
         console.log('number: ', value);
-        if (value === '4242424242') {
+        if (TourEnabledLogins.includes(value)) {
           console.log('run tour');
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
             state: { runTour: true },
           });
         } else {
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path);
         }
       }
     }
@@ -313,8 +322,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   };
 
   useEffect(() => {
-    if (value === undefined || value === '') {
-      navigateToFunc('/login');
+    if (value === undefined) {
+      navigateFunction('/login');
     }
   }, []);
 
@@ -345,9 +354,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} alt="" />
-        </View>
-        <View style={styles.center}>
+          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} />
           <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>
         </View>
         <View style={styles.center}>
@@ -516,13 +523,20 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   );
 };
 
+
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(3),
-    paddingHorizontal: wp(5),
+    paddingVertical: hp(4),
+    paddingHorizontal: wp(4),
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
+  },
+  svg: {
+    maxWidth: 180,
+    height: 'auto',
+    width: '14vw',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
   center: { alignItems: 'center', paddingVertical: hp(2) },

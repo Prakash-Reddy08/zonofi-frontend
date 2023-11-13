@@ -408,7 +408,7 @@ export const ProductsScreen: React.FC = () => {
       const productInCart = orderLines.find(
         (x: POLineData) =>
           x?.productVariantId === productVariantId ||
-          x.product?.productVariantId === productVariantId
+          x?.product?.productVariantId === productVariantId
       )?.quantity;
 
       return !productInCart;
@@ -580,7 +580,7 @@ export const ProductsScreen: React.FC = () => {
           }}
         >
           {selectedTab === 0 ? (
-            productsResponse?.isLoading ? (
+            productsResponse?.isUninitialized || productsResponse?.isLoading ? (
               <View style={{ height: '100vh' }}>
                 <View
                   style={{

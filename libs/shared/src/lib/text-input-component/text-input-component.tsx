@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { TextInput, ColorValue } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { textInputValidate } from '../helpers';
 
 interface TextInputProps {
   defaultValue?: string;
@@ -20,7 +21,7 @@ export const TextInputComponent: React.FC<TextInputProps> = ({
   alignment,
   data,
   type,
-  disable = false
+  disable = false,
 }) => {
   const [text, setText] = useState(defaultValue);
   const [isEdit, setIsEdit] = useState(false);
@@ -33,13 +34,15 @@ export const TextInputComponent: React.FC<TextInputProps> = ({
       placeholder={placeholder}
       placeholderTextColor={theme.input.placeHolder}
       onChangeText={(newText) => {
-        setIsEdit(true);
-        if (type === 'number') {
-          if (Number.isInteger(Number(newText))) {
-            setText(String(Number(newText)));
+        if (textInputValidate(newText).success) {
+          setIsEdit(true);
+          if (type === 'number') {
+            if (Number.isInteger(Number(newText))) {
+              setText(String(Number(newText)));
+            }
+          } else {
+            setText(newText);
           }
-        } else {
-          setText(newText);
         }
       }}
       style={{

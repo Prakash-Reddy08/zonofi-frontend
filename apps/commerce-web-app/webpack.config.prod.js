@@ -30,9 +30,9 @@ module.exports = new Promise((resolve) => {
       config.resolve.extensions.unshift('.ts');
       config.resolve.extensions.unshift('.tsx');
 
-      (config.experiments = { outputModule: true }),
-        (config.externalsType = 'import'),
-        (config.output.environment = { module: true, dynamicImport: true });
+      config.experiments = { outputModule: true };
+      config.externalsType = 'import';
+      config.output.environment = { module: true, dynamicImport: true };
 
       // config.plugins.push(
       //   new BundleAnalyzerPlugin({
@@ -59,10 +59,12 @@ module.exports = new Promise((resolve) => {
 
       config.plugins.push(
         new WebpackObfuscator({
-          rotateStringArray: true,
-          stringArray: true,
-          // debugProtection: true,
           disableConsoleOutput: true,
+          stringArray: true,
+          stringArrayIndexShift: true,
+          stringArrayRotate: true,
+          stringArrayShuffle: true,
+          unicodeEscapeSequence: true,
         })
       );
 

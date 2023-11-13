@@ -1,19 +1,17 @@
 import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, Strings } from '@zonofi/shared';
-import { StyleSheet, Text, View } from 'react-native';
+import { ThemeContext, Strings, colors } from '@zonofi/shared';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ProductMappingList } from '@zonofi/commerce-masters-stack';
 import { UploadOrderFileResponse } from '@zonofi/seller-rtk-store';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
-
 export interface ProductsMappingScreenProps {
   mappingProducts: boolean;
   goBack: () => void;
   data: UploadOrderFileResponse[];
 }
-
 //TODO: NEED to revamp
 export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   mappingProducts,
@@ -127,12 +125,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
           <View style={styles.contentSectionTwo}>
             {mappingProducts ? (
               <>
-                <Icon
-                  type="ionicon"
-                  name="sync-circle-outline"
-                  size={36}
-                  style={styles.mappingIcon}
-                />
+               <ActivityIndicator color={colors.grey.color} size={40}/>
                 <Text
                   style={[
                     textStyle,
@@ -189,6 +182,7 @@ const styles = StyleSheet.create({
   },
   mappingProgress: {
     marginBottom: '1%',
+    marginTop: 10,
   },
   filters: {
     flexDirection: 'row',

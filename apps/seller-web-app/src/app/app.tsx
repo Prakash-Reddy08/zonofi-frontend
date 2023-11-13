@@ -18,6 +18,7 @@ import {
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import './animations/animations.css';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;

@@ -144,6 +144,7 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
+        includeCFA: true,
         startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
         endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
         dispatchFilters:
@@ -230,12 +231,25 @@ export const SchemesScreen: React.FC = () => {
   );
 
   const handleSearch = async (eventType: string) => {
+    const { calendarInputItem } = appliedFilters || {};
+    const selectedDateFilters = calendarInputItem
+      ? Object.values(calendarInputItem).reduce(
+          (acc, curr) => acc.concat(curr),
+          []
+        )
+      : [];
     const params = {
       principalWorkspaceId: sellerWorkspaceId,
       params: {
         pageNo: 1,
         pageSize: pageDetails,
         searchKey: searchTerm,
+        startDate: selectedDateFilters?.[0]
+          ? moment(dateSelectionRange?.startDate).format('YYYY-MM-DD')
+          : '',
+        endDate: selectedDateFilters?.[0]
+          ? moment(dateSelectionRange?.endDate).format('YYYY-MM-DD')
+          : '',
       },
     };
 
@@ -435,7 +449,7 @@ export const SchemesScreen: React.FC = () => {
             zIndex: -1,
           }}
         >
-          {response?.isLoading ? (
+          {response?.isUninitialized || response?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <View
                 style={{

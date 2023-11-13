@@ -1,7 +1,8 @@
-import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import { LoadingSpinner, ThemeContext, colors } from '@zonofi/shared';
 import _, { max } from 'lodash';
-import React, { useContext, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface DetailsSummaryWrapperProps {
@@ -35,6 +36,7 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
   );
 
   const [width, setWidth] = useState(0);
+  const [showMore, setShowMore] = useState(false);
 
   const itemWidth = useMemo(
     () => max([width / (count + 0.25), 200]) || 200,
@@ -75,21 +77,37 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
         marginVertical: 10,
         paddingVertical: 10,
         paddingHorizontal: 8,
+        flexDirection: 'row',
       }}
     >
-      <ScrollView horizontal={true}>
+      <ScrollView horizontal={true} style={{ overflow: 'hidden' }}>
         {width === 0 ? (
-          <LoadingSpinner size={'large'} />
+          <LoadingSpinner size={'small'} containerStyle={{ flex: 1 }} />
         ) : (
           <View>
             {displayRow(data.upper)}
-            {showDivider(divider.level1)}
-            {displayRow(data.middle)}
-            {showDivider(divider.level2)}
-            {displayRow(data.lower)}
+            {showMore ? (
+              <>
+                {showDivider(divider.level1)}
+                {displayRow(data.middle)}
+                {showDivider(divider.level2)}
+                {displayRow(data.lower)}
+              </>
+            ) : null}
           </View>
         )}
       </ScrollView>
+      <TouchableOpacity
+        onPress={() => setShowMore(!showMore)}
+        style={{ minWidth: 55, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Icon
+          type={'entypo'}
+          name={showMore ? 'chevron-thin-up' : 'chevron-thin-down'}
+          color={colors.cyanAzure.color}
+          size={20}
+        />
+      </TouchableOpacity>
     </View>
   );
 };

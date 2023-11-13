@@ -4,6 +4,17 @@ import { cloneDeep } from 'lodash';
 import { v4 as uuid } from 'uuid';
 
 export const getGroupedReturnsData = (data: CreateReturnData[]) => {
+  const checkDuplicate = (item: CreateReturnData) => {
+    const filtered = data?.filter(
+      (x) =>
+        x.id !== item?.id && x.selectedBatch?.id === item?.selectedBatch?.id
+    );
+    const check = filtered.some(
+      (x) => item?.status === x.status && item?.returnType === x.returnType
+    );
+    return check;
+  };
+
   const groupedObj: Record<string, CreateReturnData[]> = {};
 
   data?.forEach((returnline: CreateReturnData) => {
@@ -47,6 +58,8 @@ export const getGroupedReturnsData = (data: CreateReturnData[]) => {
           if (index === returnOrderLines.length - 1) {
             line.isLastChild = true;
           }
+          let isStatusDuplicate = checkDuplicate(line);
+          isStatusDuplicate ? (line.error = 'Type is duplicate') : null;
         }
       });
     }
@@ -65,7 +78,7 @@ export const getGroupedReturnsData = (data: CreateReturnData[]) => {
     }
   });
 
- return newReturnLines;
+  return newReturnLines;
 };
 
 export const typeList = (category: string) => {
@@ -95,7 +108,7 @@ export const canAddChild = (
   item: CreateReturnData,
   data: CreateReturnData[]
 ) => {
-  if (item.isChild || item.quantity <= 1 || !item.productVariant.id) {
+  if (item.isChild || item.quantity <= 1 || !item.productVariant?.id) {
     return false;
   }
   if (!item.childIds) {

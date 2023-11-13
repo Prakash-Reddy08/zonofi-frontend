@@ -68,7 +68,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           : '-',
         documentType: getDocType(ledger?.transactionType),
         credited: (
-          <Text style={{ color: colors.middleGreen.color, ...textStyle }}>
+          <Text style={{ color: theme.orderStatusTags.cancelled.text, ...textStyle }}>
             {' '}
             {getFormattedAmount(ledger?.creditAmount)}
           </Text>
@@ -76,7 +76,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         debited: (
           <Text
             style={{
-              color: theme.orderStatusTags.cancelled.text,
+              color: colors.middleGreen.color ,
               ...textStyle,
             }}
           >

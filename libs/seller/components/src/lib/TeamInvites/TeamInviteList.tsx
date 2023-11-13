@@ -185,7 +185,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const userType = useGetLoggedInUserType();
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
-  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const userId = useAppSelector(getUserData)?.id;
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
@@ -621,7 +621,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         ) : (
           <View style={styles.container3}>
             {isUserAllowedToUpdateTeamMember &&
-            item?.id !== inviteId &&
+            item?.userId !== userId &&
             item?.inviteType !== 'teamowner' ? (
               <TouchableOpacity
                 style={[
@@ -738,7 +738,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       : ''
                   }${item?.userType ? ` | ${item?.userType}` : ''} ${
                     item?.inviteType === 'teamowner' ? '| Team Owner' : ''
-                  }${item?.id === inviteId ? ' | self' : ''}`}
+                  }${item?.userId === userId ? ' | self' : ''}`}
                 </Text>
                 {/* <Text
                   style={[
@@ -778,7 +778,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             </View>
             {isUserAllowedToUpdateTeamMember &&
               item?.inviteType !== 'teamowner' &&
-              inviteId !== item?.id &&
+              userId !== item?.userId &&
               renderCustomPopup(item, item?.userType === 'CFA')}
           </>
         ),
@@ -978,3 +978,4 @@ const styles = StyleSheet.create({
     marginLeft: 30,
   },
 });
+
