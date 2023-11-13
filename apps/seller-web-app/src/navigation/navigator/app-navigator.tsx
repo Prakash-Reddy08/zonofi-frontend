@@ -229,6 +229,8 @@ const AppNavigator: React.FC = () => {
       permissions.some((item) => userPermissions.includes(item));
 
     if (!_.isEmpty(permissions) && !hasPermission) {
+      // navigate(ALL_ROUTES.HOME_PAGE);
+
       return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
     }
 
