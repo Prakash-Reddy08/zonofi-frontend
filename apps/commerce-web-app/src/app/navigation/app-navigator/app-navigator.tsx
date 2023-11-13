@@ -45,6 +45,7 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const AppNavigator = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const userPermissions = useAppSelector(getUserPermissions);
 
@@ -57,6 +58,7 @@ export const AppNavigator = () => {
       permissions.some((item) => userPermissions.includes(item));
 
     if (!_.isEmpty(permissions) && !hasPermission) {
+      // navigate(ALL_ROUTES.HOME_PAGE);
       return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
     }
 
@@ -361,7 +363,7 @@ export const AppNavigator = () => {
           })
         )
       )}
-      <Routes>
+      {/* <Routes>
         <Route
           path="*"
           element={
@@ -371,7 +373,7 @@ export const AppNavigator = () => {
             </>
           }
         />
-      </Routes>
+      </Routes> */}
     </>
   );
 };
