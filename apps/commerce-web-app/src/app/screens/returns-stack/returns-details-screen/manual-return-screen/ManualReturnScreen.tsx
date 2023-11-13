@@ -418,7 +418,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                       : 'batch is '
                     : remainingSearchKeys?.length > 1
                     ? 'These products are '
-                    : 'product is'
+                    : 'product is '
                 }not found`
               )}
             </Text>
