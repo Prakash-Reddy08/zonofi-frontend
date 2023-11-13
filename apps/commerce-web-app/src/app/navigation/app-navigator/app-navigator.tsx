@@ -361,6 +361,17 @@ export const AppNavigator = () => {
           })
         )
       )}
+      <Routes>
+        <Route
+          path="*"
+          element={
+            <>
+              <Navigate to={'/admin/home'} replace state={{ from: location }} />
+              test
+            </>
+          }
+        />
+      </Routes>
     </>
   );
 };
