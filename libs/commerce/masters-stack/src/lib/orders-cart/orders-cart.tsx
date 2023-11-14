@@ -476,7 +476,7 @@ export const OrdersCart: React.FC = () => {
     },
     [getRowCellDataMap]
   );
-  console.log('cart Re-render');
+
   return (
     <>
       <MiniCart

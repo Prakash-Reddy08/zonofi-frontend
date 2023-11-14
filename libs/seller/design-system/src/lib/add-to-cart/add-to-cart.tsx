@@ -354,8 +354,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         ErrorVariants.WARNING
       );
     } else if (response?.isError) {
+      if ((response?.error as any)?.data?.statusCode === 422) {
+        setMoqError(true);
+      }
       dispatchToast(
-        `${(response?.error as any)?.data?.message}`,
+        `${(response?.error as any)?.data?.message?.message}`,
         'WARNING',
         ErrorVariants.WARNING
       );
