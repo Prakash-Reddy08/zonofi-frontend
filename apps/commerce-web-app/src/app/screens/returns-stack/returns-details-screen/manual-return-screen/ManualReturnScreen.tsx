@@ -426,7 +426,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                       : 'batch is '
                     : remainingSearchKeys?.length > 1
                     ? 'These products are '
-                    : 'product is'
+                    : 'product is '
                 }not found`
               )}
             </Text>
@@ -581,6 +581,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           lrDate: returnDetails?.lrDate,
           noOfBoxes: returnDetails?.noOfBoxes,
           vehicleDetails: returnDetails?.vehicleDetails,
+          goodsReceivedDate: returnDetails?.goodsReceivedDate,
         }}
         lrError={lrError}
         setLRError={setLRError}

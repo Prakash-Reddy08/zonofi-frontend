@@ -98,6 +98,12 @@ const AppNavigator: React.FC = () => {
     }))
   );
 
+  const PageNotFoundLayout = lazy(() =>
+    import('../../screens').then(({ PageNotFoundLayout }) => ({
+      default: PageNotFoundLayout,
+    }))
+  );
+
   const shouldCommerceAppBeRendered = determineShouldCommerceAppBeRendered(
     loggedInUserType,
     location
@@ -223,6 +229,8 @@ const AppNavigator: React.FC = () => {
       permissions.some((item) => userPermissions.includes(item));
 
     if (!_.isEmpty(permissions) && !hasPermission) {
+      // navigate(ALL_ROUTES.HOME_PAGE);
+
       return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
     }
 
@@ -440,6 +448,7 @@ const AppNavigator: React.FC = () => {
               />
             }
           />
+          <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
       <OrdersCart />

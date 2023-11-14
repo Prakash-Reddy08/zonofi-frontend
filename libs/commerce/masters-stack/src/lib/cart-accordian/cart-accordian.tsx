@@ -211,6 +211,7 @@ const ContentWrapperView: React.FC<ContentWrapperProps> = ({
         workspaceId: selectedPrincipal.sellerId,
         body: {
           pofileId: poFileId,
+          includeInCartItemsOnly: true
         },
       });
     }
@@ -226,8 +227,7 @@ const ContentWrapperView: React.FC<ContentWrapperProps> = ({
     }
   }, [responePOFileDetails]);
 
-  return responePOFileDetails.isLoading ||
-    responePOFileDetails.isUninitialized ? (
+  return orderData.length <= 0 && responePOFileDetails.isLoading ? (
     <ActivityIndicator color={colors.lightGrey.color} size={'large'} />
   ) : (
     <OrderCartTable

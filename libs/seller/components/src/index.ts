@@ -85,3 +85,4 @@ export * from './lib/PendingInvite/PendingInvite';
 export * from './lib/TeamInvites';
 export * from './lib/AppHeader/AppHeader';
 export * from './lib/Dashboards';
+export * from './lib/PageNotFound/pageNotFound';
