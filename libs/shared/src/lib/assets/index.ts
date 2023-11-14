@@ -31,6 +31,7 @@ import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
+import { brandLogo, brandLogoWhite } from './svgs/brand-logos';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -57,6 +58,8 @@ export const SHARED_SVGS = {
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon: supportUsersSideBarIcon,
   reportsSideBarIcon: reportsSideBarIcon,
+  brandLogo,
+  brandLogoWhite,
   TickIcon,
   KebabMenuIcon,
   CrossIcon,

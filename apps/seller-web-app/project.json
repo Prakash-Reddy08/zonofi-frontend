@@ -16,6 +16,7 @@
         "assets": [
           "apps/seller-web-app/src/zono_pod_favicon.ico",
           "apps/seller-web-app/src/pharm_connect_pod_favicon.ico",
+          "apps/seller-web-app/src/pharm_connect_pod_favicon_new.png",
           "apps/seller-web-app/src/assets"
         ],
         "progress": true
