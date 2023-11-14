@@ -138,7 +138,7 @@ export interface ProductsDivisions {
 export enum UserType {
   CFA = 'CFA',
   SALES = 'Sales',
-  MEMBER = 'Member'
+  MEMBER = 'Member',
 }
 
 export interface MemberRole {
@@ -196,6 +196,13 @@ enum InviteStatus {
 }
 
 export interface TeamMember {
+  endDate?: string;
+  startDate?: string;
+  workspaceRole?: any;
+  workspaceRoles?: any;
+  workspace?: any;
+  firstName: string;
+  lastName: string;
   userType: UserType;
   mobile: string;
   name: string;
@@ -223,6 +230,7 @@ export interface TeamMember {
   teamMemberRole: TeamMemberRole[];
   cfas: Cfas[];
   divisions: Division_[];
+  assignedCustomers?: string;
 }
 
 interface CustomerGroup {

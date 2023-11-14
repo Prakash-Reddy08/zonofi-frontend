@@ -1,3 +1,4 @@
+export * from './lib/category-drop-down/category-drop-down';
 export * from './lib/details-summary-wrapper/details-summary-wrapper';
 export * from './lib/head-division-drop-down/head-division-drop-down';
 export * from './lib/cfa-drop-down/cfa-drop-down';

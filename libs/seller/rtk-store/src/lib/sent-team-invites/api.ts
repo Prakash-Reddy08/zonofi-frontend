@@ -14,7 +14,7 @@ import {
   UpdateTeamEmailRequest,
   UpdateTeamEmailResponse,
   UpdateTeamMobileNumberResponse,
-  UpdateTeamMobileNumberRequest
+  UpdateTeamMobileNumberRequest,
 } from './model';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
@@ -43,18 +43,45 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
       },
     }),
     updateTeamMemberInvite: builder.mutation<
-    UpdateTeamInviteResponse,
-    UpdateTeamInvitesRequest
-  >({
-    query(params) {
-      return {
-        url: `teamMember/create`,
-        method: 'POST',
-        body: params,
-      };
-    },
-    invalidatesTags: ['TeamInvites']
-  }),
+      UpdateTeamInviteResponse,
+      UpdateTeamInvitesRequest
+    >({
+      query(params) {
+        return {
+          url: `teamMember/create`,
+          method: 'POST',
+          body: params,
+        };
+      },
+      invalidatesTags: ['TeamInvites'],
+    }),
+    addSupportUser: builder.mutation<any, any>({
+      query(params) {
+        return {
+          url: `admin/user`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+    inactiveSupportUser: builder.mutation<any, any>({
+      query(params) {
+        return {
+          url: `/admin/user/status`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
+    updateCustomer: builder.mutation<any, any>({
+      query(params) {
+        return {
+          url: `admin/user/assign-roles`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
     updateInviteStatus: builder.mutation<string, string>({
       query(id) {
         return {
@@ -95,7 +122,10 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
-    getRolesAndPermissions: builder.query<RolesAndPermissionsResponse, RolesAndPermissionsRequest>({
+    getRolesAndPermissions: builder.query<
+      RolesAndPermissionsResponse,
+      RolesAndPermissionsRequest
+    >({
       query(args) {
         return {
           url: 'workspaces/roles/permissions',
@@ -104,34 +134,58 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomers: builder.query<any, any>({
+      query(args) {
+        return {
+          url: 'admin/workspaces',
+          method: 'GET',
+          params: args,
+        };
+      },
+    }),
+    deleteCustomer: builder.mutation<any, any>({
+      query: (args) => {
+        return {
+          url: `admin/user/delete/${args.id}`,
+          method: 'DELETE',
+          // responseHandler: (response) => response,
+        };
+      },
+    }),
     getRoleByIDs: builder.mutation<RoleByIDsResponse, RoleByIDsRequest>({
       query(args) {
         return {
           url: 'workspaces/roles/permission/list',
           method: 'POST',
-          body: args
+          body: args,
         };
       },
     }),
-    updateTeamEmail: builder.mutation<UpdateTeamEmailResponse, UpdateTeamEmailRequest>({
+    updateTeamEmail: builder.mutation<
+      UpdateTeamEmailResponse,
+      UpdateTeamEmailRequest
+    >({
       query(args) {
         return {
           url: 'teams/update/email',
           method: 'POST',
-          body: args
+          body: args,
         };
       },
-      invalidatesTags: ['TeamInvites']
+      invalidatesTags: ['TeamInvites'],
     }),
-    updateTeamMobile: builder.mutation<UpdateTeamMobileNumberResponse, UpdateTeamMobileNumberRequest>({
+    updateTeamMobile: builder.mutation<
+      UpdateTeamMobileNumberResponse,
+      UpdateTeamMobileNumberRequest
+    >({
       query(args) {
         return {
           url: 'teams/update/mobile',
           method: 'POST',
-          body: args
+          body: args,
         };
       },
-      invalidatesTags: ['TeamInvites']
+      invalidatesTags: ['TeamInvites'],
     }),
   }),
   overrideExisting: true,
@@ -145,8 +199,13 @@ export const {
   useRevokeTeamMemberMutation,
   useUpdateTeamMemberRoleMutation,
   useUpdateTeamMemberInviteMutation,
+  useUpdateCustomerMutation,
+  useAddSupportUserMutation,
+  useInactiveSupportUserMutation,
+  useDeleteCustomerMutation,
   useLazyGetRolesAndPermissionsQuery,
   useGetRoleByIDsMutation,
+  useLazyGetCustomersQuery,
   useUpdateTeamEmailMutation,
   useUpdateTeamMobileMutation,
 } = sentTeamsInvitesApi;

@@ -1,0 +1,63 @@
+.roleListItem:hover {
+  background-color: #4481b41f;
+  color: #4481b4 !important;
+}
+
+.roleListItem {
+  cursor: pointer;
+}
+.roleListItemDisabled {
+  cursor: not-allowed;
+}
+
+.roleListItemSelected {
+  background-color: #4481b41f;
+  color: #4481b4 !important;
+}
+.addNewRoleInput::placeholder {
+  color: '#BFC0C2';
+}
+
+.iconHoverStyle {
+  margin-right: 12px;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+}
+
+.iconHoverStyle:hover {
+  margin-right: 12px;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(68, 129, 180, 0.5);
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+}
+
+.optionsIconHoverStyle:hover {
+  margin-right: 12px;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(68, 129, 180, 0.5);
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+}
+
+.optionsIconHoverStyle {
+  margin-right: 12px;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+}

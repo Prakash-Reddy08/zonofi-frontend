@@ -7,6 +7,7 @@ const appTheme: AppTheme = {
   dark: {
     primary: colors.darkGunmetal.primaryColor,
     secondary: colors.black.color,
+    teritiary: colors.white.color,
     linearGradient: {
       primary: colors.darkGunmetal.color,
       secondary: colors.black.color,
@@ -196,7 +197,7 @@ const appTheme: AppTheme = {
       accordionIcon: '#9295a5',
       containerBg: '#21222B',
       myChatBubbleBg: '#4481B415',
-      userChatBubbleBg: '#DFE0E025',
+      userChatBubbleBg: '#DFE0E0',
       sendIcon: '#87E2BD',
     },
     listItems: {
@@ -419,6 +420,7 @@ const appTheme: AppTheme = {
   light: {
     primary: colors.white.color,
     secondary: colors.steelBlue.color,
+    teritiary: colors.black.color,
     linearGradient: {
       primary: colors.brightGray.color,
       secondary: colors.brightGray.color,
@@ -580,7 +582,7 @@ const appTheme: AppTheme = {
       accordionIcon: '#4481B4',
       containerBg: '#ECF0F5',
       myChatBubbleBg: '#4481B415',
-      userChatBubbleBg: '#DFE0E040',
+      userChatBubbleBg: '#DFE0E0',
       sendIcon: '#4481B4',
     },
     teamList: {

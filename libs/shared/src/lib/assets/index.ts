@@ -25,6 +25,12 @@ import sidebarReturnsIcon from './svgs/sidebar-returns-icon.svg';
 import sidebarConfigSettingsIcon from './svgs/sidebar-config-settings.svg';
 import sidebarHomeActiveIcon from './svgs/sidebar-home-active-icon.svg';
 import Sms from './svgs/sms.svg';
+import TickIcon from './svgs/tick-icon.svg';
+import CrossIcon from './svgs/cross-icon.svg';
+import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
+import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
+import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
+import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import { brandLogo, brandLogoWhite } from './svgs/brand-logos';
 
 export const SHARED_SVGS = {
@@ -52,6 +58,12 @@ export const SHARED_SVGS = {
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon: supportUsersSideBarIcon,
   reportsSideBarIcon: reportsSideBarIcon,
-  brandLogo: brandLogo,
-  brandLogoWhite: brandLogoWhite
+  brandLogo,
+  brandLogoWhite,
+  TickIcon,
+  KebabMenuIcon,
+  CrossIcon,
+  CheckBoxGreenSVG,
+  CheckBoxBlueSVG,
+  ChechBoxGreySVG,
 };
