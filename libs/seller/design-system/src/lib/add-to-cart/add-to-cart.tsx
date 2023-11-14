@@ -360,27 +360,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         ErrorVariants.WARNING
       );
     }
-    setOpenWarningModal(false);
-  }, [response]);
-
-  useEffect(() => {
-    if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      !_.isEmpty(response?.data?.errors)
-    ) {
-      dispatchToast(
-        `${response?.data?.errors[0]?.msg}`,
-        'WARNING',
-        ErrorVariants.WARNING
-      );
-    } else if (response?.isError) {
-      dispatchToast(
-        `${(response?.error as any)?.data?.message}`,
-        'WARNING',
-        ErrorVariants.WARNING
-      );
-    }
+    setLoader(false);
     setOpenWarningModal(false);
   }, [response]);
 

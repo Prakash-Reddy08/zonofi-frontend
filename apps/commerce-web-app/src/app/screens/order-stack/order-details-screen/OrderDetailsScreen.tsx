@@ -80,7 +80,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
   const [downloadPoFileDetails, downloadPoFileResponse] =
-  useLazyDownloadPOFileDetailsQuery();
+    useLazyDownloadPOFileDetailsQuery();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -114,11 +114,11 @@ export const OrderDetailsScreen: React.FC = () => {
     },
   ];
 
-  useEffect(()=> {
+  useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
-      Linking.openURL(downloadPoFileResponse?.data)
+      Linking.openURL(downloadPoFileResponse?.data);
     }
-  },[downloadPoFileResponse])
+  }, [downloadPoFileResponse]);
 
   const schemeFilterItems = [
     { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
@@ -346,7 +346,7 @@ export const OrderDetailsScreen: React.FC = () => {
     downloadOrderDetails({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
-      customerId: selectedCustomer?.id,
+      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
     });
   };
 
