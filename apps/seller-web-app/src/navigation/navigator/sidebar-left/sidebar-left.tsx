@@ -298,7 +298,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   const currentTheme = useContext(ThemeContext);
   const currPath = location.pathname;
 
-  const [currentPath, setCurrentPath] = useState(currPath);
+  const currentPath = currPath;
 
   const screensList = sideBar(loggedInUser, 'pharmconnect');
 
@@ -410,8 +410,14 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
         styles.sideBar,
         {
           backgroundColor: theme.sideBar.background,
-          minWidth: loggedInUser === 'support' ? 65 : 48,
-          maxWidth: loggedInUser === 'support' ? 65 : 48,
+          minWidth:
+            loggedInUser === 'support' || loggedInUser === 'super-admin'
+              ? 65
+              : 48,
+          maxWidth:
+            loggedInUser === 'support' || loggedInUser === 'super-admin'
+              ? 65
+              : 48,
         },
       ]}
     >
@@ -419,7 +425,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
         style={{ height: '75%' }}
         showsVerticalScrollIndicator={false}
       >
-        {loggedInUser === 'support'
+        {loggedInUser === 'support' || loggedInUser === 'super-admin'
           ? renderAppSidebarOld()
           : renderAppSideBar()}
       </ScrollView>

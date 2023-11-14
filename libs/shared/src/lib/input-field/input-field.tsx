@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useContext } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { InputKeyboardType } from '../types';
@@ -34,10 +34,12 @@ export interface InputFieldProps {
   isPadding?: boolean;
   IconComponent?: React.ReactNode;
   textStyle?: any;
+  prefixStyles?: any;
   borderRadius?: number;
   name?: string;
   multiline?: boolean;
   numberOfLines?: number;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
 export const InputField: React.FC<InputFieldProps> = ({
@@ -62,11 +64,13 @@ export const InputField: React.FC<InputFieldProps> = ({
   labelStyle = {},
   isPadding = true,
   IconComponent,
+  prefixStyles,
   textStyle,
   borderRadius,
   name,
   multiline,
   numberOfLines,
+  containerStyle,
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -90,7 +94,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   }, [autofocus]);
 
   return (
-    <View>
+    <View style={containerStyle || {}}>
       <TextInput
         ref={ref}
         onSubmitEditing={onSubmitEditing}
@@ -110,8 +114,10 @@ export const InputField: React.FC<InputFieldProps> = ({
               {
                 color:
                   editable && !disabled
-                    ? colors.eerieBlack.teritiary
-                    : colors.eerieBlack.opacity40,
+                    ? colors.grey.tertiary
+                    : // colors.eerieBlack.teritiary
+                      colors.grey.tertiary,
+                // colors.eerieBlack.opacity40,
               },
               labelStyle,
             ]}
@@ -155,7 +161,7 @@ export const InputField: React.FC<InputFieldProps> = ({
           !_.isEmpty(prefix) && (
             <TextInput.Affix
               text={prefix}
-              textStyle={[styles.text, textStyle]}
+              textStyle={[styles.text, textStyle, prefixStyles]}
             />
           )
         }
@@ -203,6 +209,7 @@ const styles = StyleSheet.create({
   errorsContainer: { paddingVertical: hp(0.5) },
   label: {
     paddingHorizontal: 4,
+    color: 'rgba(255, 255, 255, 0.5)',
   },
   text: {
     fontSize: 20,

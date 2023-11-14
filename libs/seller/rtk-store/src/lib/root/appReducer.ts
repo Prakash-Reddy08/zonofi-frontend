@@ -33,6 +33,7 @@ import { hierarchySlice } from '../hierarchy';
 import { importsSlice } from '../imports';
 import { tableConfigSlice } from '../table-config';
 import { returnsSlice } from '../returns';
+import { superAdminSlice } from '../super-admin';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -75,6 +76,7 @@ const appReducer = combineReducers({
   [importsSlice.name]: importsSlice.reducer,
   [tableConfigSlice.name]: tableConfigSlice.reducer,
   [returnsSlice.name]: returnsSlice.reducer,
+  [superAdminSlice.name]: superAdminSlice.reducer,
 });
 
 export default appReducer;

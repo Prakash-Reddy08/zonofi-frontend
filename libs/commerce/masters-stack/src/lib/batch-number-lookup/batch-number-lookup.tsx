@@ -61,8 +61,8 @@ export interface BatchNumberLookupProps {
     selectedBatch: any
   ) => void;
   itemRowId?: string | number;
-  category?: string;
   allMappedProductsBatches?: BatchSearchResponse[];
+  category?: string;
 }
 
 export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
@@ -80,7 +80,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   allMappedProductsBatches,
   customerId,
   headDivisionId,
-  category,
+  category = '',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -117,6 +117,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     customerId: customerId,
     doPartialSearch: true,
     headDivisionId: headDivisionId,
+    category: category,
   };
 
   useEffect(() => {
@@ -155,25 +156,16 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
           ...payload,
           doPartialSearch: false,
           productVariantIds: [productVariantId],
+          sendErrMsg: false,
         })
           .unwrap()
           .then((res) => {
-            setInitialBatches(
-              !_.isUndefined(category)
-                ? res?.filter((x) => x.category === category)
-                : res
-            );
-            const initialBatchList = res?.map((x) => ({
+            setInitialBatches(res?.response);
+            const initialBatchList = res?.response?.map((x) => ({
               id: x.id,
               mainText: x.batchCode,
             }));
-            setBatchList(
-              !_.isUndefined(category)
-                ? res
-                    ?.filter((x) => x.category === category)
-                    .map((y) => ({ id: y.id, mainText: y.batchCode }))
-                : initialBatchList
-            );
+            setBatchList(initialBatchList);
           });
       }
     }
@@ -197,7 +189,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
       (x) => x.batchCode === selectedBatchNumber
     );
     if (!selectedBatch) {
-      selectedBatch = responseSearch?.data?.find(
+      selectedBatch = responseSearch?.data?.response?.find(
         (x) => x.batchCode === selectedBatchNumber
       );
     }
@@ -276,23 +268,15 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   }, [updateReturnResponse]);
 
   useEffect(() => {
-    //@ts-ignore
-    if (!responseSearch?.data?.error && searchKey !== '') {
-      const temp = responseSearch?.data?.map(
-        (batchObj: BatchSearchResponse) => {
-          return {
-            id: batchObj?.id,
-            mainText: batchObj?.batchCode,
-          };
-        }
-      );
-      const list = !_.isUndefined(category)
-        ? responseSearch?.data
-            ?.filter((batchObj) => batchObj?.category === category)
-            .map((x) => ({ id: x?.id, mainText: x?.batchCode }))
-        : temp;
-      if (list) {
-        setBatchList(list);
+    if (!_.isEmpty(responseSearch?.data?.errorMsg) && searchKey !== '') {
+      const temp = responseSearch?.data?.response?.map((batchObj) => {
+        return {
+          id: batchObj?.id,
+          mainText: batchObj?.batchCode,
+        };
+      });
+      if (temp) {
+        setBatchList(temp);
       }
     }
   }, [responseSearch]);

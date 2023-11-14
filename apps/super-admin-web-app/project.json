@@ -54,16 +54,16 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "hmr": true,
-        "port": 4203
+        "hmr": false,
+        "host": "https://d228ti1llry7i0.cloudfront.net",
+        "port": 443
       },
       "configurations": {
         "development": {
           "buildTarget": "super-admin-web-app:build:development"
         },
         "production": {
-          "buildTarget": "super-admin-web-app:build:production",
-          "hmr": false
+          "buildTarget": "super-admin-web-app:build:production"
         }
       }
     },
@@ -87,7 +87,9 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "port": 4203
+        "host": "https://d228ti1llry7i0.cloudfront.net",
+
+        "port": 443
       },
       "configurations": {
         "development": {
