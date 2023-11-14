@@ -44,7 +44,13 @@ interface AddToCartProps {
   isDisabled?: boolean;
   defaultMOQ?: number;
   fromCart?: boolean;
-  keyboardItemMetaData?: KeyboardItemMetaData;
+  keyboardItemMetaData?: {
+    keyboardAddToCart: boolean;
+    keyboardEditQty: boolean;
+    keyboardCallback: (keyCombination?: string) => void;
+    keyboardListIndex: number;
+    itemIndex?: number;
+  };
 }
 
 enum Action {
@@ -74,9 +80,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     []
   );
   const [moqError, setMoqError] = useState(false);
-  const [keyboardAddToCart, setKeyboardAddToCart] = useState(
-    keyboardItemMetaData?.keyboardAddToCart
-  );
 
   const inputRef = useRef(null) as any;
 
@@ -170,6 +173,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       response.isLoading || deleteResponse?.isLoading || response?.isLoading,
     [response, deleteResponse, response]
   );
+
+  const isKeyboardActiveRow = useMemo(() => {
+    return (
+      keyboardItemMetaData?.keyboardListIndex ===
+      keyboardItemMetaData?.itemIndex
+    );
+  }, [keyboardItemMetaData]);
 
   const sendPostRequest = useCallback(
     (quantity: number, isDispatchPOFile = false) => {
@@ -281,50 +291,32 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     } else if (e.nativeEvent.key === 'Escape') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaData?.keyboardCallback(
-        keyboardItemMetaData?.keyboardListIndex,
-        'escape'
-      );
+      keyboardItemMetaData?.keyboardCallback('escape');
     } else if (e.shiftKey && e.nativeEvent.key === 'Tab') {
       setTabInput(true);
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaData?.keyboardCallback(
-        keyboardItemMetaData?.keyboardListIndex,
-        'shiftTab'
-      );
+      keyboardItemMetaData?.keyboardCallback('shiftTab');
     } else if (e.nativeEvent.key === 'Tab') {
       setTabInput(true);
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaData?.keyboardCallback(
-        keyboardItemMetaData?.keyboardListIndex,
-        'tab'
-      );
+      keyboardItemMetaData?.keyboardCallback('tab');
     } else if (e.nativeEvent.key === 'Delete') {
       e.nativeEvent.preventDefault();
       changeQuantityToCart(Action.remove);
-      keyboardItemMetaData?.keyboardCallback(
-        keyboardItemMetaData?.keyboardListIndex,
-        'delete'
-      );
+      keyboardItemMetaData?.keyboardCallback('delete');
     }
   };
 
   const handleClick = () => {
-    keyboardItemMetaData?.keyboardCallback(
-      keyboardItemMetaData?.keyboardListIndex,
-      'click'
-    );
+    keyboardItemMetaData?.keyboardCallback('click');
     setIsEdit(true);
   };
 
   const handleBlur = () => {
     updateQuantity(Number(quantity));
-    keyboardItemMetaData?.keyboardCallback(
-      keyboardItemMetaData?.keyboardListIndex,
-      'blur'
-    );
+    keyboardItemMetaData?.keyboardCallback('blur');
   };
 
   const dispatchToast = (
@@ -364,27 +356,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [response]);
 
   useEffect(() => {
-    if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      !_.isEmpty(response?.data?.errors)
-    ) {
-      dispatchToast(
-        `${response?.data?.errors[0]?.msg}`,
-        'WARNING',
-        ErrorVariants.WARNING
-      );
-    } else if (response?.isError) {
-      dispatchToast(
-        `${(response?.error as any)?.data?.message}`,
-        'WARNING',
-        ErrorVariants.WARNING
-      );
-    }
-    setOpenWarningModal(false);
-  }, [response]);
-
-  useEffect(() => {
     if (deleteResponse?.isSuccess && deleteResponse?.data) {
       if (!_.isEmpty(deleteResponse?.data?.error)) {
         dispatchToast(
@@ -398,10 +369,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           'SUCCESS',
           ErrorVariants.SUCCESS
         );
-        keyboardItemMetaData?.keyboardCallback(
-          keyboardItemMetaData?.keyboardListIndex,
-          'delete'
-        );
+        keyboardItemMetaData?.keyboardCallback('delete');
       }
     } else if (deleteResponse?.isError) {
       dispatchToast(
@@ -414,16 +382,15 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [deleteResponse]);
 
   useEffect(() => {
-    if (keyboardItemMetaData?.keyboardAddToCart) {
+    if (keyboardItemMetaData?.keyboardAddToCart && isKeyboardActiveRow) {
       if (product.quantity === 0) {
         sendPostRequest(minOrderQty);
       }
     }
-    setKeyboardAddToCart(keyboardItemMetaData?.keyboardAddToCart);
   }, [keyboardItemMetaData?.keyboardAddToCart]);
 
   useEffect(() => {
-    if (keyboardItemMetaData?.keyboardEditQty) {
+    if (keyboardItemMetaData?.keyboardEditQty && isKeyboardActiveRow) {
       setQuantity(product?.quantity);
       inputRef.current?.focus();
       setIsEdit(true);
@@ -431,15 +398,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       inputRef.current?.blur();
       setIsEdit(false);
     }
-  }, [keyboardItemMetaData?.keyboardEditQty]);
-
-  useEffect(() => {
-    if (keyboardItemMetaData?.keyboardEditQty) {
-      setQuantity(product?.quantity);
-      inputRef.current?.focus();
-      setIsEdit(true);
-    }
-  }, [product?.quantity]);
+  }, [keyboardItemMetaData?.keyboardEditQty, product?.quantity]);
 
   useEffect(() => {
     if (product.quantity !== quantity) setQuantity(product.quantity);
@@ -463,7 +422,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           disabled={isDisabled ? isDisabled : false}
           style={[
             { padding: 10 },
-            keyboardItemMetaData?.keyboardIsActive && {
+            isKeyboardActiveRow && {
               backgroundColor: theme?.table.underline,
               borderRadius: 6,
             },
@@ -474,7 +433,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               theme.fontConfig.medium,
               {
                 fontSize: 14,
-                color: keyboardItemMetaData?.keyboardIsActive
+                color: isKeyboardActiveRow
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
                   ? '#808285'
@@ -487,7 +446,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               type={'font-awesome'}
               name={'arrow-circle-right'}
               color={
-                keyboardItemMetaData?.keyboardIsActive
+                isKeyboardActiveRow
                   ? 'white'
                   : !_.isUndefined(isDisabled) && isDisabled
                   ? '#808285'

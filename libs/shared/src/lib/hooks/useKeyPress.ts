@@ -3,7 +3,7 @@ export interface KeyboardItemMetaData {
   keyboardAddToCart: boolean;
   keyboardIsActive: boolean;
   keyboardEditQty: boolean;
-  keyboardCallback: (index: number, keyCombination?: string) => void;
+  keyboardCallback: (keyCombination?: string) => void;
   keyboardListIndex: number;
 }
 
