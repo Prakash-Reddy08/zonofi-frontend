@@ -28,7 +28,7 @@ export const PageNotFound = () => {
         <View style={styles.container}>
           <Image
             source={{ uri: PNGS.PageNotFound }}
-            style={{ height: 350, width: 300 }}
+            style={{ minHeight: 350, width: 300 }}
           />
           <Text
             style={{

@@ -408,17 +408,25 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                     color: theme.status.danger,
                   }}
                 >
-                  {isSelected.category}
+                  {`${
+                  selectedCategory === 'batch'
+                    ? remainingSearchKeys?.length > 1
+                      ? 'Batches are '
+                      : 'Batch is '
+                    : remainingSearchKeys?.length > 1
+                    ? 'Products are '
+                    : 'Product is '
+                }${isSelected.category}` }
                 </Text>
               ) : (
                 `${
                   selectedCategory === 'batch'
                     ? remainingSearchKeys?.length > 1
-                      ? 'These batches are '
-                      : 'batch is '
+                      ? 'Batches are '
+                      : 'Batch is '
                     : remainingSearchKeys?.length > 1
-                    ? 'These products are '
-                    : 'product is '
+                    ? 'Products are '
+                    : 'Product is '
                 }not found`
               )}
             </Text>
