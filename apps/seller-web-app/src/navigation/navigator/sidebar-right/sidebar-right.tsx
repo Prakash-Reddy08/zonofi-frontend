@@ -225,7 +225,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         {renderAppSideBar()}
       </ScrollView>
 
-      <Image
+      {/* <Image
         source={{
           uri: SHARED_SVGS.brandLogoWhite,
         }}
@@ -233,7 +233,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
           height: 22,
           width: 55,
         }}
-      />
+      /> */}
+      <img src={SHARED_SVGS.brandLogoWhite} style={{ width: 55 }} />
     </View>
   );
 };
