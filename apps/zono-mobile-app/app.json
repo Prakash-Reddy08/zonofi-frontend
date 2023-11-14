@@ -1,4 +1,22 @@
 {
   "name": "ZonoMobileApp",
-  "displayName": "PharmConnect"
+  "displayName": "PharmConnect",
+  "expo": {
+    "name": "ZonoMobileApp",
+    "slug": "zonomobileapp",
+    "extra": {
+      "eas": {
+        "projectId": "c46b0cd6-a96a-434c-9979-fa93014abdd4"
+      }
+    },
+    "runtimeVersion": "1.0.0",
+    "updates": {
+      "url": "https://u.expo.dev/c46b0cd6-a96a-434c-9979-fa93014abdd4",
+      "requestHeaders": {
+        "expo-channel-name": "preview"
+      }
+    },
+    "android": {},
+    "ios": {}
+  }
 }

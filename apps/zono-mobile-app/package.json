@@ -3,7 +3,9 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "open:ios": "open ./ios/*.xcworkspace"
+    "open:ios": "open ./ios/*.xcworkspace",
+    "eas-build-pre-install": "cd ../../ && node tools/eas-build-pre-install.mjs . apps/zono-mobile-app && cp yarn.lock apps/zono-mobile-app",
+    "eas-build-post-install": "cd ../../ && node tools/eas-build-post-install.mjs . apps/zono-mobile-app && patch-package"
   },
   "dependencies": {
     "@testing-library/jest-native": "*",
@@ -87,6 +89,8 @@
     "react-native-flipper-performance-plugin": "*",
     "@shopify/flash-list": "*",
     "react-native-keyboard-aware-scroll-view": "*",
-    "@react-native/metro-config": "*"
+    "@react-native/metro-config": "*",
+    "expo": "*",
+    "expo-updates": "*"
   }
 }
