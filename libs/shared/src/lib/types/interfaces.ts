@@ -702,6 +702,7 @@ export interface DropDownOptions {
   subText?: string;
   icon?: React.ReactChild;
   id: string;
+  slug?: any;
   textStyle?: StyleProp<TextStyle>;
 }
 

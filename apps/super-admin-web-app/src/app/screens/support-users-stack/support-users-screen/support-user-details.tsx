@@ -96,7 +96,9 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
   const [updateTeamMember, updateTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
   const [teamDetails, setTeamDetails] = useState<TeamDetails>({
-    fullName: `${teamMember?.firstName} ${teamMember?.lastName}`,
+    fullName: `${teamMember?.firstName ? teamMember?.firstName : ''} ${
+      teamMember?.lastName ? teamMember?.lastName : ''
+    }`,
     mobileNumber: teamMember?.mobile?.slice(3, teamMember?.mobile?.length),
     emailAdress: teamMember?.email,
     roles:
