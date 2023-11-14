@@ -19,7 +19,7 @@ import {
 import { getSelectedFilterIds, usePagination } from '../helpers';
 import moment from 'moment';
 import _ from 'lodash';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList } from '@shopify/flash-list/src';
 
 interface LedgerViewProps {
   dateRange: {

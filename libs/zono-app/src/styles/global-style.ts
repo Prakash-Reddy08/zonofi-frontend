@@ -725,13 +725,13 @@ export const globalStyles = StyleSheet.create({
     elevation: 23,
   },
   shadowLight: {
-    shadowColor: colors['lightTheme'].black,
+    shadowColor: colors['lightTheme'].lightBlack,
     shadowOffset: {
       width: 0,
       height: 2,
     },
     shadowOpacity: 0.4,
-    shadowRadius: 18,
+    shadowRadius: 15,
     elevation: 1,
   },
   textUnderline: { textDecorationLine: 'underline' },
