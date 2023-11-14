@@ -368,7 +368,10 @@ export const SupportUserScreen: React.FC = () => {
           (i) => typeof i === 'object'
         ),
     });
-  }, [userSupportListResponse]);
+  }, [
+    userSupportListResponse?.data &&
+      Object.values(userSupportListResponse?.data)?.length,
+  ]);
 
   const inviteId = useAppSelector(getUserData)?.inviteId;
 

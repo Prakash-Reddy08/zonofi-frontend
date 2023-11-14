@@ -33,6 +33,7 @@ import {
   useAddSupportUserMutation,
   getRolesList,
   useLazyGetCustomersQuery,
+  useLazyGetUserSupportListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -126,7 +127,8 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedCFAS, setSelectedCFAS] = useState<string[]>([]);
   const [createUser, userCreatedResponse] = useAddSupportUserMutation();
   const [fetchCustomers, customersResponse] = useLazyGetCustomersQuery();
-
+  const [fetchsupportList, userSupportListResponse] =
+    useLazyGetUserSupportListQuery();
   const [customersList, setCustomersList] = useState([]);
 
   const workspaceRolesData = useAppSelector(getRolesList).roles;
@@ -305,20 +307,9 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   React.useEffect(() => {
-    if (
-      userCreatedResponse?.data?.status === 'created' ||
-      userCreatedResponse?.isSuccess
-    ) {
-      setSelectedDivisions([]);
-      setSelectedCFAS([]);
-      setDivisions([]);
-      SetCFA([]);
-      setPopupActive(true);
+    if (userCreatedResponse?.data?.responseStatus === 'SUCCESS') {
       setIsCreated(true);
-      setToastMessage({
-        title: ToastType.SUCCESS,
-        message: 'Created memeber successfully',
-      });
+      fetchsupportList('');
     } else if (userCreatedResponse?.error) {
       setPopupActive(true);
       setToastMessage({

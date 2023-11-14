@@ -339,10 +339,11 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
           workspaceId: selectedTeamMember?.workspace?.id
             ? selectedTeamMember?.workspace?.id
             : '',
-          roles: [role?.mainText],
+          roles: [role?.slug],
         },
       ],
     };
+
     // updateTeamMember({
     //   workspaceId,
     //   userType: teamDetails?.type,
@@ -364,15 +365,15 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
     updateCustomerData(body);
   };
 
-  // React.useEffect(() => {
-  //   if (updateTeamResponse?.isSuccess) {
-  //     setIsEdit(false);
-  //     setOpenOptionsId('');
-  //     setModal(false);
-  //     onClose();
-  //     fetchsupportList('');
-  //   }
-  // }, [updateCustomerResponse]);
+  React.useEffect(() => {
+    if (updateCustomerResponse?.isSuccess) {
+      setIsEdit(false);
+      setOpenOptionsId('');
+      setModal(false);
+      onClose();
+      fetchsupportList('');
+    }
+  }, [updateCustomerResponse]);
 
   React.useEffect(() => {
     setOpenWarningModal(false);
