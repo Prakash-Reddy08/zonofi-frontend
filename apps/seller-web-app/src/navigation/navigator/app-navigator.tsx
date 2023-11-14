@@ -8,7 +8,16 @@ import {
   Outlet,
   useNavigate,
 } from 'react-router-dom';
-import { SupportWebApp, SuperAdminWebApp } from '../../screens';
+import {
+  SupportWebApp,
+  SuperAdminWebApp,
+  AppsSubscriptionLayout,
+  CreateHierarchyLayout,
+  HierarchyListLayout,
+  HierarchyGroupLayout,
+  CreateGroupsLayout,
+  HierarchySegmentationLayout,
+} from '../../screens';
 
 import {
   dispatch,
@@ -16,6 +25,8 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getToken,
+  getUserData,
+  getUserPermissions,
   getUserRoles,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
@@ -54,6 +65,7 @@ const AppNavigator: React.FC = () => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const userPermissions = useAppSelector(getUserPermissions);
 
   const CommerceWebApp = lazy(() =>
     import('../../screens').then(({ CommerceWebApp }) => ({
@@ -83,6 +95,12 @@ const AppNavigator: React.FC = () => {
   const ChequeBookPartyListLayout = lazy(() =>
     import('../../screens').then(({ ChequeBookPartyListLayout }) => ({
       default: ChequeBookPartyListLayout,
+    }))
+  );
+
+  const PageNotFoundLayout = lazy(() =>
+    import('../../screens').then(({ PageNotFoundLayout }) => ({
+      default: PageNotFoundLayout,
     }))
   );
 
@@ -155,6 +173,8 @@ const AppNavigator: React.FC = () => {
     loggedInUserType
   );
   const token = useAppSelector(getToken);
+  const userData = useAppSelector(getUserData);
+
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
 
@@ -173,7 +193,7 @@ const AppNavigator: React.FC = () => {
   useEffect(() => {
     console.log(token, location.pathname, 'token is updating');
 
-    if (token && !_.isEmpty(token)) {
+    if (token && !_.isEmpty(token) && userData?.isVerified) {
       console.log(token, 'token is dispatching');
 
       dispatch(
@@ -198,6 +218,33 @@ const AppNavigator: React.FC = () => {
     );
   }
 
+  const permissionWrapper = (
+    permissions: Array<string>,
+    Children: React.FC,
+    isSellerPath?: boolean
+  ) => {
+    console.log('I AM HERE =================================>');
+    const hasPermission =
+      userPermissions &&
+      permissions.some((item) => userPermissions.includes(item));
+
+    if (!_.isEmpty(permissions) && !hasPermission) {
+      // navigate(ALL_ROUTES.HOME_PAGE);
+
+      return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
+    }
+
+    if (isSellerPath) {
+      if (loggedInUserType === 'distributor') {
+        return (
+          <Navigate to={'/admin/home'} replace state={{ from: location }} />
+        );
+      }
+    }
+
+    return <Children />;
+  };
+
   return (
     <>
       <FavIcon connectedPOD={connectedPOD.pod} />
@@ -213,9 +260,10 @@ const AppNavigator: React.FC = () => {
           ].includes(location.pathname)}
           component={<CommerceWebApp />}
         />
-      ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      ) : shouldSupportAppBeRendered ? (
+      ) : // : shouldCommunicationAppBeRendered ? (
+      //   <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+      // )
+      shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
         <BaseLayout header={false} component={<SuperAdminWebApp />} />
@@ -226,7 +274,7 @@ const AppNavigator: React.FC = () => {
               <Route
                 key={route.value}
                 path={route.value}
-                element={<route.element />}
+                element={permissionWrapper(route.permissions, route.element)}
               />
             ))
           ) : (
@@ -238,7 +286,14 @@ const AppNavigator: React.FC = () => {
               key={route.value}
               path={route.value}
               element={
-                <BaseLayout header={true} component={<route.element />} />
+                <BaseLayout
+                  header={true}
+                  component={permissionWrapper(
+                    route.permissions,
+                    route.element
+                    // route.isSellerPath
+                  )}
+                />
               }
             />
           ))}
@@ -246,15 +301,109 @@ const AppNavigator: React.FC = () => {
             <Route
               key={route.value}
               path={route.value}
-              element={<BaseLayout component={<route.element />} />}
+              element={
+                <BaseLayout
+                  component={permissionWrapper(
+                    route.permissions,
+                    route.element
+                    // route.isSellerPath
+                  )}
+                />
+              }
             />
           ))}
+          {loggedInUserType === 'principal' && (
+            <>
+              <Route
+                key={ALL_ROUTES.CONFIGURATIONS.path}
+                path={ALL_ROUTES.CONFIGURATIONS.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.CONFIGURATIONS.permissions],
+                      AppsSubscriptionLayout
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.HIERARCHY_CREATE.path}
+                path={ALL_ROUTES.HIERARCHY_CREATE.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_CREATE.permissions],
+                      CreateHierarchyLayout
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.HIERARCHY_LIST.path}
+                path={ALL_ROUTES.HIERARCHY_LIST.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_LIST.permissions],
+                      HierarchyListLayout
+                    )}
+                  />
+                }
+              />
+
+              <Route
+                key={ALL_ROUTES.HIERARCHY_GROUP.path}
+                path={ALL_ROUTES.HIERARCHY_GROUP.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_GROUP.permissions],
+                      HierarchyGroupLayout
+                    )}
+                  />
+                }
+              />
+
+              <Route
+                key={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
+                path={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions],
+                      CreateGroupsLayout
+                    )}
+                  />
+                }
+              />
+
+              <Route
+                key={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
+                path={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
+                element={
+                  <BaseLayout
+                    component={permissionWrapper(
+                      [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
+                      HierarchySegmentationLayout
+                    )}
+                  />
+                }
+              />
+            </>
+          )}
+
           {zonoMoneyRoutes.map((route) => (
             <Route
               key={route.value[0]}
               path={getZonoMoneyRoute(route.value[0], route.value[1])}
               element={
-                <BaseLayout header={true} component={<route.element />} />
+                <BaseLayout
+                  header={true}
+                  component={permissionWrapper(
+                    route.permissions,
+                    route.element
+                  )}
+                />
               }
             />
           ))}
@@ -263,7 +412,13 @@ const AppNavigator: React.FC = () => {
           <Route
             path={ALL_ROUTES.CLAIMS_LIST.path}
             element={
-              <BaseLayout header={true} component={<ClaimsAppWebView />} />
+              <BaseLayout
+                header={true}
+                component={permissionWrapper(
+                  ALL_ROUTES.CLAIMS_LIST.permissions,
+                  ClaimsAppWebView
+                )}
+              />
             }
           />
 
@@ -274,16 +429,26 @@ const AppNavigator: React.FC = () => {
             element={
               <BaseLayout
                 header={true}
-                component={<ChequeBookPartyListLayout />}
+                component={permissionWrapper(
+                  ALL_ROUTES.CHEQUE_BOOK.permissions,
+                  ChequeBookPartyListLayout
+                )}
               />
             }
           />
           <Route
             path={ALL_ROUTES.ORDER_LIST.path}
             element={
-              <BaseLayout header={true} component={<OrdersAppWebView />} />
+              <BaseLayout
+                header={true}
+                component={permissionWrapper(
+                  ALL_ROUTES.ORDER_LIST.permissions,
+                  OrdersAppWebView
+                )}
+              />
             }
           />
+          <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
       <OrdersCart />
@@ -291,22 +456,22 @@ const AppNavigator: React.FC = () => {
   );
 };
 
-const RequireAuth = () => {
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const location = useLocation();
+// const RequireAuth = () => {
+//   const isAuthenticated = useAppSelector(getIsAuthenticated);
+//   const location = useLocation();
 
-  if (!isAuthenticated) {
-    return (
-      <Navigate
-        to={'/login'}
-        replace
-        state={{ refUrl: location?.state?.from?.pathname }}
-      />
-    );
-  }
+//   if (!isAuthenticated) {
+//     return (
+//       <Navigate
+//         to={'/login'}
+//         replace
+//         state={{ refUrl: location?.state?.from?.pathname }}
+//       />
+//     );
+//   }
 
-  return <Outlet />;
-};
+//   return <Outlet />;
+// };
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =

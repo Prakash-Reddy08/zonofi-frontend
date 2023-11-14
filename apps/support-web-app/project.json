@@ -7,7 +7,6 @@
     "build": {
       "executor": "@nrwl/webpack:webpack",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/support-web-app",
@@ -21,16 +20,9 @@
           "apps/support-web-app/src/assets"
         ],
         "styles": [],
-        "scripts": [],
-        "webpackConfig": "apps/support-web-app/webpack.config.js"
+        "scripts": []
       },
       "configurations": {
-        "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true
-        },
         "production": {
           "fileReplacements": [
             {
@@ -45,6 +37,14 @@
           "extractLicenses": true,
           "vendorChunk": false,
           "webpackConfig": "apps/support-web-app/webpack.config.prod.js"
+        },
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true,
+          "outputHashing": "none",
+          "webpackConfig": "apps/support-web-app/webpack.config.dev.js"
         }
       }
     },
@@ -54,7 +54,7 @@
       "options": {
         "buildTarget": "support-web-app:build",
         "hmr": false,
-        "host": "https://d154v5l99r0g82.cloudfront.net",
+        "host": "https://d2ct2suxggqa8s.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -87,7 +87,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "host": "https://d154v5l99r0g82.cloudfront.net",
+        "host": "https://d2ct2suxggqa8s.cloudfront.net",
         "port": 443
       },
       "configurations": {

@@ -18,6 +18,7 @@ import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
 import DownloadButton from '../download-button/download-button';
 import { SVGS } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsHeaderProps {
@@ -57,6 +58,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const [highlight, setHighlight] = useState(false);
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
+    console.log('hui', selectedIds);
     if (selectedIds && selectedIds.length > 0) {
       return isReordering ? (
         <View style={styles.reorderButton}>
@@ -154,56 +156,97 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         )}
       </View>
       <View style={styles.right}>
-        {isCfaView &&
-          (status === OrderStatusEnum.SUBMITTED ||
-            status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) && (
-            <TouchableOpacity
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                backgroundColor: colors.middleGreen.color,
-                borderRadius: 4,
-                paddingVertical: 8,
-                paddingHorizontal: 12,
-              }}
-              onPress={onSubmit}
-            >
-              <Text
-                style={{
-                  ...theme.fontConfig.bold,
-                  fontSize: 16,
-                  color: colors.white.color,
-                }}
-              >
-                Acknowledge Order
-              </Text>
-              <Icon
-                type="material"
-                name="check-circle"
-                color={colors.white.color}
-                size={16}
-                style={{ marginLeft: 8 }}
+        {!_.isUndefined(selectedIds) && selectedIds?.length > 0 ? (
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              backgroundColor: '#4481B4',
+              borderRadius: 4,
+              paddingVertical: 8,
+              paddingHorizontal: 12,
+              minWidth: 120,
+              justifyContent: 'center'
+            }}
+            onPress={onReorder}
+          >
+            {isReordering ? (
+              <ActivityIndicator color={colors.white.color} size={20} />
+            ) : (
+              <>
+                <Text
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: colors.white.color,
+                  }}
+                >
+                  Re-Order
+                </Text>
+                <Icon
+                  type="material"
+                  name="check-circle"
+                  color={colors.white.color}
+                  size={16}
+                  style={{ marginLeft: 8 }}
+                />
+              </>
+            )}
+          </TouchableOpacity>
+        ) : (
+          <>
+            {isCfaView &&
+              (status === OrderStatusEnum.SUBMITTED ||
+                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) && (
+                <TouchableOpacity
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: colors.middleGreen.color,
+                    borderRadius: 4,
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                  }}
+                  onPress={onSubmit}
+                >
+                  <Text
+                    style={{
+                      ...theme.fontConfig.bold,
+                      fontSize: 16,
+                      color: colors.white.color,
+                    }}
+                  >
+                    Acknowledge Order
+                  </Text>
+                  <Icon
+                    type="material"
+                    name="check-circle"
+                    color={colors.white.color}
+                    size={16}
+                    style={{ marginLeft: 8 }}
+                  />
+                </TouchableOpacity>
+              )}
+
+            {showReOrderIcon &&
+              renderReorderButton(
+                SVGS.ReOrder,
+                0,
+                'To enable reordering, simply select an item from the below.'
+              )}
+            {/* {highlightButton(SVGS.OrderHistory, 1)} */}
+            {isDownloading && (
+              <ActivityIndicator color={theme?.text.primary} size={20} />
+            )}
+            <TouchableOpacity disabled={isDownloading}>
+              <DownloadButton
+                invoices={invoices}
+                onSubmit={() => onDownload && onDownload()}
+                id={0}
               />
             </TouchableOpacity>
-          )}
-
-        {showReOrderIcon &&
-          renderReorderButton(
-            SVGS.ReOrder,
-            0,
-            'To enable reordering, simply select an item from the below.'
-          )}
-        {/* {highlightButton(SVGS.OrderHistory, 1)} */}
-        {isDownloading && (
-          <ActivityIndicator color={theme?.text.primary} size={20} />
+          </>
         )}
-        <TouchableOpacity disabled={isDownloading}>
-          <DownloadButton
-            invoices={invoices}
-            onSubmit={() => onDownload && onDownload()}
-            id={0}
-          />
-        </TouchableOpacity>
       </View>
     </LinearGradientCard>
   );

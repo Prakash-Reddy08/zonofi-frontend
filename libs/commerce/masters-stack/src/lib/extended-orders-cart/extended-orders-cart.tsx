@@ -3,6 +3,7 @@ import {
   POLineData,
   PoFile,
   PoSummary,
+  cartSummary,
   closeCartModal,
   closeExtendedCartModal,
   dispatch,
@@ -37,12 +38,13 @@ import { ToastComponent } from '@zonofi/seller-design-system';
 /* eslint-disable-next-line */
 export interface ExtendedOrdersCartProps {
   cartData: PoFile[];
-  cartsummary?: PoSummary;
+  cartsummary?: cartSummary;
   getGroupedLineData: (
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
-    poFileId: string
+    poFileId: string,
+    poFile: PoFile,
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
@@ -77,15 +79,11 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  const manualOrders = useMemo(() => {
-    const manualData = JSON.parse(
-      JSON.stringify(
-        cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL)
-      )
-    );
-    manualData[0]?.lines?.reverse();
-    return manualData;
-  }, [cartData]);
+  const manualOrders = useMemo(
+    () =>
+      cartData.filter((x) => x.importSource === OrderImportSourceEnum.MANUAL),
+    [cartData]
+  );
 
   const uploadOrders = useMemo(() => {
     const uploadData = cartData.filter(
@@ -95,7 +93,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       return b.uploadedDate.localeCompare(a.uploadedDate);
     });
   }, [cartData]);
-  
+
   const emailOrders = useMemo(() => {
     const emailData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.EMAIL
@@ -104,7 +102,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
       return b.uploadedDate.localeCompare(a.uploadedDate);
     });
   }, [cartData]);
-  
+
   const dterpOrders = useMemo(() => {
     const dterpData = cartData.filter(
       (x) => x.importSource === OrderImportSourceEnum.DTERP
@@ -189,7 +187,6 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     setSelectedIds([]);
     setExpandedId([]);
   };
-
   return (
     <Modal
       show={showModal}
@@ -212,15 +209,13 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
         ]}
       >
         <CartHeader cartType="unified" />
-        <View style={styles.paddingV16}>
-          <CartSummary
-            cartType="unified"
-            summary={cartsummary}
-            selectedIds={selectedIds}
-            orderType={selectedTab}
-            orderData={getOrderData()}
-          />
-        </View>
+        <CartSummary
+          cartType="unified"
+          summary={cartsummary}
+          selectedIds={selectedIds}
+          orderType={selectedTab}
+          orderData={getOrderData()}
+        />
         <CartFilters
           filterRef={filterRef}
           key={'extendedCart'}

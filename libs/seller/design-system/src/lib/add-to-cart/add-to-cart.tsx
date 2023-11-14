@@ -21,7 +21,7 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import _ from 'lodash';
+import _, { isFinite } from 'lodash';
 import {
   dispatch,
   getActivePOOrderLines,
@@ -74,7 +74,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     []
   );
   const [moqError, setMoqError] = useState(false);
-
   const [keyboardAddToCart, setKeyboardAddToCart] = useState(
     keyboardItemMetaData?.keyboardAddToCart
   );
@@ -83,10 +82,23 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder.id || selectedOrder.product?.sku;
+    if (
+      fromCart &&
+      selectedOrder?.modeOfOrder &&
+      selectedOrder.modeOfOrder !== 'manual'
+    ) {
+      const { quantity, modeOfOrder, orderId, orderLineId } = selectedOrder;
+      return {
+        quantity,
+        importSource: fromCart ? modeOfOrder : 'manual',
+        orderId,
+        orderLineId,
+      };
+    }
     const filteredProduct = orderLines?.find((line) => {
       const isMatching =
         line?.productVariantId === selectedOrderId ||
-        line.product?.sku === selectedOrderId ||
+        line?.product?.sku === selectedOrderId ||
         line?.product?.productVariantId === selectedOrderId;
 
       if (fromCart) {
@@ -154,16 +166,18 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const isLoading = useMemo(
-    () => response.isLoading || deleteResponse?.isLoading,
-    [response, deleteResponse]
+    () =>
+      response.isLoading || deleteResponse?.isLoading || response?.isLoading,
+    [response, deleteResponse, response]
   );
 
   const sendPostRequest = useCallback(
-    (quantity: number) => {
+    (quantity: number, isDispatchPOFile = false) => {
       setLoader(true);
       !isLoading &&
         post({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
+          isDispatchPOFile,
           body: {
             customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -173,7 +187,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               {
                 productVariantId: selectedOrder?.id,
                 quantity: quantity,
-                operator: quantity > product.quantity ? 'add': 'minus',
+                operator: quantity > product.quantity ? 'add' : 'minus',
                 ...(selectedOrder?.poFileLineId !== undefined && {
                   poFileLineId: selectedOrder.poFileLineId,
                 }),
@@ -185,6 +199,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [
       isLoading,
       post,
+      response,
       selectedPrincipal,
       selectedOrder,
       product,
@@ -198,6 +213,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       deleteLine({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+        importSource: product.importSource,
+        poFileId: selectedOrder.poFileId,
         lines: [
           { orderId: product?.orderId, orderLineId: product?.orderLineId },
         ],
@@ -206,9 +223,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const updateQuantity = useCallback(
     (value: number) => {
-      const qty = Math.ceil(value / qtyMultiplier) * qtyMultiplier;
-      setQuantity(qty);
-      sendPostRequest(qty);
+      setQuantity(value);
+      if (value < qtyMultiplier) {
+        setMoqError(true);
+        setIsEdit(false);
+      } else if (value !== product.quantity) {
+        sendPostRequest(value);
+      }
     },
     [sendPostRequest, qtyMultiplier]
   );
@@ -217,13 +238,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
-          setQuantity(Number(product.quantity) + qtyMultiplier);
-          return Number(product.quantity) + qtyMultiplier;
+          return Number(product.quantity) + 1;
         case Action.delete:
-          setQuantity(Number(product.quantity) - qtyMultiplier);
-          return Number(product.quantity) - qtyMultiplier;
+          return Number(product.quantity) - 1;
         case Action.remove:
-          setQuantity(0);
           return 0;
         default:
           throw new Error('invalid action');
@@ -346,6 +364,27 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [response]);
 
   useEffect(() => {
+    if (
+      response?.isSuccess &&
+      response?.data?.errors &&
+      !_.isEmpty(response?.data?.errors)
+    ) {
+      dispatchToast(
+        `${response?.data?.errors[0]?.msg}`,
+        'WARNING',
+        ErrorVariants.WARNING
+      );
+    } else if (response?.isError) {
+      dispatchToast(
+        `${(response?.error as any)?.data?.message}`,
+        'WARNING',
+        ErrorVariants.WARNING
+      );
+    }
+    setOpenWarningModal(false);
+  }, [response]);
+
+  useEffect(() => {
     if (deleteResponse?.isSuccess && deleteResponse?.data) {
       if (!_.isEmpty(deleteResponse?.data?.error)) {
         dispatchToast(
@@ -403,6 +442,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [product?.quantity]);
 
   useEffect(() => {
+    if (product.quantity !== quantity) setQuantity(product.quantity);
+  }, [product.quantity]);
+
+  useEffect(() => {
     if (moqError) {
       setTimeout(() => setMoqError(false), 2300);
     }
@@ -415,7 +458,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       ) : (
         <TouchableOpacity
           onPress={async () => {
-            sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty);
+            sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty, fromCart);
           }}
           disabled={isDisabled ? isDisabled : false}
           style={[
@@ -461,7 +504,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     <>
       <View style={styles.cartContainer}>
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
-          {!response?.isLoading && baseUOM}
+          {(!response?.isLoading || !response.isLoading) && baseUOM}
         </Text>
         {isLoading && !tabInput && (
           <ActivityIndicator
@@ -515,7 +558,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             ref={inputRef}
             onChangeText={(value) => {
               setIsEdit(true);
-              setQuantity(Number(value));
+              if (isFinite(Number(value)) && Number(value) >= 0) {
+                setQuantity(Number(value));
+              }
             }}
             editable={!isLoading}
             onKeyPress={handleKeyPress}
@@ -542,7 +587,21 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               color={
                 isLoading ? colors.cadetGrey.color : theme?.table.underline
               }
-              style={styles.incrementButtons}
+              style={[
+                styles.incrementButtons,
+                moqError
+                  ? {
+                      borderColor: theme.status.danger,
+                      borderWidth: 1,
+                      borderRadius: 6,
+                      backgroundColor: theme.status.background.danger,
+                    }
+                  : {
+                      backgroundColor: 'rgba(68, 129, 180, 0.05)',
+                      borderWidth: 1,
+                      borderColor: 'transparent',
+                    },
+              ]}
             />
           </TouchableOpacity>
         </View>

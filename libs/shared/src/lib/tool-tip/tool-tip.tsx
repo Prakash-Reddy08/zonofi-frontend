@@ -8,6 +8,12 @@ interface TooltipProps {
   image: string;
   textColor: string;
   text: string;
+  width?: any;
+  justifyContent?: string;
+  showImage?: boolean;
+  textFontFamily?: string;
+  textFontSize?: string;
+  textFontWeight?: string;
 }
 
 export const Tooltip: React.FC<TooltipProps> = ({
@@ -16,6 +22,12 @@ export const Tooltip: React.FC<TooltipProps> = ({
   image,
   textColor,
   text,
+  width,
+  justifyContent,
+  showImage = true,
+  textFontFamily,
+  textFontSize,
+  textFontWeight,
 }) => {
   return (
     <MUIToolTip title={title} placement="bottom" arrow={true}>
@@ -25,23 +37,25 @@ export const Tooltip: React.FC<TooltipProps> = ({
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'center',
+          justifyContent: justifyContent ? justifyContent : 'center',
           borderRadius: 4,
           paddingRight: 3,
           paddingLeft: 3,
           paddingTop: 2,
           paddingBottom: 2,
-          width: '5vw',
+          width: width ? width : '5vw',
         }}
       >
-        <View style={{ marginRight: 2 }}>
-          <Image source={{ uri: image }} style={{ height: 16, width: 16 }} />
-        </View>
+        {showImage ? (
+          <View style={{ marginRight: 2 }}>
+            <Image source={{ uri: image }} style={{ height: 16, width: 16 }} />
+          </View>
+        ) : null}
         <p
           style={{
-            fontFamily: 'sans-serif',
-            fontSize: 10,
-            fontWeight: '600',
+            fontFamily: textFontFamily ? textFontFamily : 'sans-serif',
+            fontSize: textFontSize ? textFontSize : 10,
+            fontWeight: textFontWeight ? textFontWeight : '600',
             color: textColor,
             margin: 0,
             padding: 0,

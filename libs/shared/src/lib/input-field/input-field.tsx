@@ -6,7 +6,7 @@ import { InputKeyboardType } from '../types';
 import _ from 'lodash';
 import { useInput } from '../hooks';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
-import { ValidationRule } from '../helpers';
+import { ValidationRule, textInputValidate } from '../helpers';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 
@@ -34,7 +34,7 @@ export interface InputFieldProps {
   isPadding?: boolean;
   IconComponent?: React.ReactNode;
   textStyle?: any;
-  borderRadius?: number,
+  borderRadius?: number;
   name?: string;
   multiline?: boolean;
   numberOfLines?: number;
@@ -66,7 +66,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   borderRadius,
   name,
   multiline,
-  numberOfLines
+  numberOfLines,
 }) => {
   const [text, setText] = useState(initialValue);
   const [focus, setFocus] = useState(!_.isEmpty(prefix));
@@ -130,18 +130,14 @@ export const InputField: React.FC<InputFieldProps> = ({
             maskType,
             setText,
             undefined,
-            validationRules,
+            [...validationRules, textInputValidate],
             [],
             setErrors,
             validate
           );
         }}
         right={
-          IconComponent ? (
-            <TextInput.Icon
-              name={() =>IconComponent}
-            />
-          ) : null
+          IconComponent ? <TextInput.Icon name={() => IconComponent} /> : null
         }
         mode={editable ? 'outlined' : 'flat'}
         theme={{
@@ -157,7 +153,10 @@ export const InputField: React.FC<InputFieldProps> = ({
         }}
         left={
           !_.isEmpty(prefix) && (
-            <TextInput.Affix text={prefix} textStyle={[styles.text, textStyle]} />
+            <TextInput.Affix
+              text={prefix}
+              textStyle={[styles.text, textStyle]}
+            />
           )
         }
         style={[styles.text, textStyle, { width: width, height: inputHeight }]}

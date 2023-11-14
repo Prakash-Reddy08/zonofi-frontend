@@ -8,6 +8,7 @@ import {
   updateSelectedPrincipal,
   useGetCustomerInvoicesMutation,
   useLazyListCartQuery,
+  useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
@@ -30,12 +31,11 @@ import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
 interface Props {
   principal: Principal;
-  customerSummary: CustomerSummaryResponse;
 }
 interface MiniCard {
   name: string;
   key: number;
-  count: number;
+  count: number | string;
   navigate: () => void;
   theme: Theme;
 }
@@ -75,17 +75,17 @@ const MiniCard: React.FC<MiniCard> = ({
   };
 
   const getSVG = (name) => {
-     switch(name) {
-      case "Order Placed":
-        return SVGS.OrderPlaced
-      case "Credit Notes Issued":
-        return SVGS.CreditNote
-      case "Active Schemes":
-        return SVGS.Discount
+    switch (name) {
+      case 'Order Placed':
+        return SVGS.OrderPlaced;
+      case 'Credit Notes Issued':
+        return SVGS.CreditNote;
+      case 'Active Schemes':
+        return SVGS.Discount;
       default:
-        return ''
-     }
-  }
+        return '';
+    }
+  };
 
   return (
     <div
@@ -111,27 +111,28 @@ const MiniCard: React.FC<MiniCard> = ({
           {name}
         </Text>
       </View>
-          <CustomSvg
-            svg={getSVG(name)}
-            colors={{
-              fill: isHovered ? '#F39C26' : colors.grey.color,
-            }}
-          />
+      <CustomSvg
+        svg={getSVG(name)}
+        colors={{
+          fill: isHovered ? '#F39C26' : colors.grey.color,
+        }}
+      />
     </div>
   );
 };
 
 export const PrincipalCard: React.FC<Props> = ({
   principal,
-  customerSummary,
 }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const [fetchListCart, responseListCart] = useLazyListCartQuery();
-  const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
+  const [fetchLedgerDetails, ledgerDetailsResponse] = useGetCustomerInvoicesMutation();
+  const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
+    useOrderSchemeSummaryMutation();
   const ledgerClosingBalance = useMemo(
-    () => summaryResponse.data?.customers?.[0]?.closingBalance ?? 0,
-    [summaryResponse]
+    () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
+    [ledgerDetailsResponse]
   );
   const [isPrincipalHover, setIsPrincipalHover] = useState(false);
   useEffect(() => {
@@ -144,12 +145,22 @@ export const PrincipalCard: React.FC<Props> = ({
       },
     });
 
-    fetchSummary({
+    fetchLedgerDetails({
       sellerWorkspaceId: principal?.principalWorkspaceId,
       inviteId: principal?.inviteId,
       startDate: moment(defaultDateRange.startDate).format('YYYY-MM-DD'),
       endDate: moment(defaultDateRange.endDate).format('YYYY-MM-DD'),
       includeOpeningBalance: true,
+      includeCredit: true,
+    });
+
+    fetchOrderSchemeSummary({
+      workspaceId: principal?.principalWorkspaceId ?? '',
+      customerId: principal?.inviteId,
+      body: {
+        sellerWorkspaceId: principal.principalWorkspaceId,
+        customerWorkspaceId: principal.clientWorkspaceId,
+      },
     });
   }, []);
 
@@ -377,7 +388,7 @@ export const PrincipalCard: React.FC<Props> = ({
     );
   };
   return (
-    <View style={styles.container} nativeID='dt-tour-principal-card'>
+    <View style={styles.container} nativeID="dt-tour-principal-card">
       <View
         style={[
           styles.flexRow,
@@ -425,7 +436,7 @@ export const PrincipalCard: React.FC<Props> = ({
                 { color: colors.gray.opacity80 },
               ]}
             >
-              {customerSummary?.distributerCode ?? ''}
+              {ledgerDetailsResponse?.data?.customers?.[0]?.customerCode ?? ''}
             </Text>
           </View>
         </View>
@@ -485,21 +496,22 @@ export const PrincipalCard: React.FC<Props> = ({
               navigate: () => {
                 navigateToPrincipalScreen('Orders');
               },
-              count: customerSummary?.totalOrders ?? 0,
+              count: orderSchemeSummaryResponse?.data?.totalOrders ?? 0,
             },
             {
               name: 'Credit Notes Issued',
               navigate: () => {
                 navigateToPrincipalScreen('Ledgers');
               },
-              count: 0,
+              count:
+                ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ?? 0,
             },
             {
               name: 'Active Schemes',
               navigate: () => {
                 navigateToPrincipalScreen('Schemes');
               },
-              count: 0,
+              count: orderSchemeSummaryResponse?.data?.schemeCount ?? 0,
             },
           ].map((item, index) => (
             <MiniCard

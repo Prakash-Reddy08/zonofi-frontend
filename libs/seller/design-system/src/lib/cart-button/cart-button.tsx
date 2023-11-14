@@ -10,6 +10,7 @@ import {
   updateSearchKey,
   useAppSelector,
   getUserPermissions,
+  getCartSummary,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -68,6 +69,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   const { theme } = currentTheme;
 
   const activePOFiles = useAppSelector(getActivePOOrderLines);
+  const cartSummary = useAppSelector(getCartSummary);
   const selectedPrincipalName = useAppSelector(
     getPrincipalWorkspaceDetails
   ).spaceName;
@@ -178,11 +180,12 @@ export const CartButton: React.FC<CartButtonProps> = ({
                 style={{
                   height: 14,
                   width: 24,
-                  borderRadius: 19,
+                  borderRadius: 10,
                   backgroundColor: colors.royalOrange.color,
                   position: 'absolute',
                   right: 10,
-                  top: 1,
+                  top: -1,
+                  alignItems: 'center',
                 }}
               >
                 <Text
@@ -192,9 +195,11 @@ export const CartButton: React.FC<CartButtonProps> = ({
                     fontSize: 10,
                     textAlign: 'center',
                     lineHeight: 14,
+                    display: 'flex',
                   }}
                 >
-                  {cartCount}
+                  {cartCount > 999 ? `999+` : cartCount}
+                  {/* {cartCount} */}
                 </Text>
               </View>
             </View>
@@ -232,31 +237,31 @@ export const CartButton: React.FC<CartButtonProps> = ({
                       justifyContent: 'space-between',
                     }}
                   >
-                    <View>
+                    <View style={{ marginRight: 15 }}>
                       {displayItem(
                         'Net Order Value',
                         getFormattedAmount(
-                          (summary?.totalOrderValue ?? 0) +
-                            (summary?.totalTax ?? 0) -
-                            (summary?.totalDiscount ?? 0)
+                          (cartSummary?.totalOrderValue ?? 0) +
+                            (cartSummary?.totalTax ?? 0) -
+                            (cartSummary?.totalDiscount ?? 0)
                         ),
                         { bold: true, size: 20 }
                       )}
                       {displayItem(
                         'Total Order Value',
-                        getFormattedAmount(summary?.totalOrderValue ?? 0),
+                        getFormattedAmount(cartSummary?.totalOrderValue ?? 0),
                         {}
                       )}
                       {displayItem(
                         '(+) Tax',
-                        getFormattedAmount(summary?.totalTax ?? 0),
+                        getFormattedAmount(cartSummary?.totalTax ?? 0),
                         {}
                       )}
                     </View>
                     <View>
                       {displayItem(
                         'SKU Count',
-                        (summary?.totalSKUCount ?? 0).toLocaleString(),
+                        (cartSummary?.totalSKUCount ?? 0).toLocaleString(),
                         {
                           bold: true,
                           size: 20,
@@ -264,7 +269,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                       )}
                       {displayItem(
                         '(-) Scheme Savings',
-                        getFormattedAmount(summary?.totalDiscount ?? 0),
+                        getFormattedAmount(cartSummary?.totalDiscount ?? 0),
                         { color: theme.status.success }
                       )}
                     </View>

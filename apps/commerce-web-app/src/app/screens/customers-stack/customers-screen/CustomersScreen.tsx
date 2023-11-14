@@ -132,11 +132,11 @@ const Customers: React.FC = () => {
 
   React.useEffect(() => {
     buildData();
-  }, [pageNo, pageSize, appliedFilters]);
+  }, [pageNo, pageSize, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   React.useEffect(() => {
     setPageNo(1);
-  }, [appliedFilters]);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
@@ -296,6 +296,7 @@ const Customers: React.FC = () => {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
+      ...(eventType === 'keyEnter' && cfaView ? { includeOrderCount: 1 } : {}),
       searchKey: searchText,
     };
     if (eventType === 'searchTerm') {
@@ -317,8 +318,10 @@ const Customers: React.FC = () => {
   };
 
   React.useEffect(() => {
-    setShowSearchCard(true);
-    getCustomerSearchList('searchTerm');
+    if (searchText?.length > 2) {
+      setShowSearchCard(true);
+      getCustomerSearchList('searchTerm');
+    }
   }, [searchText]);
 
   const renderSearchCard = (item: CustomerData, searchKey: string) => {

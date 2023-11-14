@@ -10,12 +10,12 @@ import {
 import {
   Scheme,
   useAppSelector,
-  getActivePOOrderLines,
   POLineData,
   getSearchActive,
   dispatch,
   updateSearchActive,
   updateActiveKeyboardHandler,
+  getActiveManualPOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -53,14 +53,12 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   handleNavigate,
   selectedRows,
 }) => {
-  const orderLines = useAppSelector(getActivePOOrderLines);
   const [keyboardItemMetaData, setSearchItemMetaData] = useState<
     KeyboardItemMetaData[]
   >([]);
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
   const [currentActiveIndex, setCurrentActiveIndex] = useState(0);
-  const isSearchActive = useAppSelector(getSearchActive);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Schemes list handler
@@ -186,9 +184,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       const isProductDiscount =
         promotionType === 'product_discount' ||
         promotionType === SchemeTypes.PRODUCTDISCOUNT;
-      const productInACart =
-        orderLines.find((x: POLineData) => Number(x?.promotionId) === item?.id)
-          ?.quantity || 0;
 
       return {
         id: item?.id,
@@ -198,7 +193,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           image: (
             <TouchableOpacity
               onPress={() => {
-                if (productInACart === 0) {
+                if (item?.productInCart === 0) {
                   if (selectedIds?.includes(item?.id)) {
                     setSelectedIds(selectedIds.filter((x) => x !== item?.id));
                     setSelectedRows(selectedIds.filter((x) => x !== item?.id));
@@ -216,7 +211,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
               <Image
                 source={{
                   uri:
-                    productInACart === 0
+                    item?.productInCart === 0
                       ? selectedIds?.includes(item?.id)
                         ? SVGS.Checked
                         : SVGS.DefaultCheck
@@ -285,8 +280,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       const temp = schemes
-        ?.filter((x: any) => x?.productInCart === 0 && x?.id)
-        ?.map((x: any) => x?.id);
+      ?.filter((x: any) => x?.productInCart === 0 && x?.id)
+      ?.map((x: any) => x?.id);
       const tempRow = schemes?.filter(
         (x: any) => x?.productInCart === 0 && x?.id
       );

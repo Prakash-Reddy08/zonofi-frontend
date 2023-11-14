@@ -239,7 +239,7 @@ export const SearchDropDown: React.FC<SearchDropDownProps> = ({
         <Text
           style={{
             ...theme.fontConfig.regular,
-            fontSize: 8,
+            fontSize: 9,
             color: theme.status.danger,
           }}
         >

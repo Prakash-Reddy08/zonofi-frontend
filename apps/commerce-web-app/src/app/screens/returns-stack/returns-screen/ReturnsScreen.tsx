@@ -40,6 +40,8 @@ import {
   updateSelectedCfa,
   updateSelectedHeadDivision,
   getConfigByTableKey,
+  ReturnOrder,
+  updateSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -47,7 +49,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { cloneDeep } from 'lodash';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   useGetIsUserPermitted,
@@ -107,6 +109,17 @@ export const ReturnsScreen: React.FC = () => {
     getConfigByTableKey('returnsDraft')
   );
 
+  const selectedDateFilters = appliedFilters?.calendarInputItem
+    ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
+    : [];
+
+  const startDate = moment(
+    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
+  ).format('YYYY-MM-DD');
+  const endDate = moment(
+    new Date(moment().format('YYYY-MM-DD')).toString()
+  ).format('YYYY-MM-DD');
+
   // console.log(returnsAllColumnConfig, returnsDraftConfig, 'testtahbdbad');
   // let columnsConfig;
   // if (selectedTab === 1) {
@@ -123,7 +136,7 @@ export const ReturnsScreen: React.FC = () => {
   );
 
   const loggedInUserType = useGetLoggedInUserType();
-  const tabs = cfaView ? ['All', 'Pending for Approval'] : ['All', 'Drafts'];
+  const tabs = cfaView ? ['All', 'Waiting for Approval'] : ['All', 'Drafts'];
 
   //State Variables Functions
   const onSelectPage = (pageSize: number) => {
@@ -222,22 +235,22 @@ export const ReturnsScreen: React.FC = () => {
   const cards = [
     {
       heading: 'Total Submitted',
-      value: getFormattedAmount(response?.data?.totalSubmitted || 0),
+      value: response?.data?.totalSubmitted || 0,
       color: theme.text.primary,
     },
     {
       heading: 'Pending To Approve',
-      value: getFormattedAmount(response?.data?.pendingForApproval || 0),
+      value: response?.data?.pendingForApproval || 0,
       color: '#F39C26',
     },
     {
       heading: 'Pending To Receive',
-      value: getFormattedAmount(response?.data?.pendingToRecieve || 0),
+      value: response?.data?.pendingToRecieve || 0,
       color: '#4481B4',
     },
     {
       heading: 'Credit Received',
-      value: getFormattedAmount(response?.data?.creditRecieved || 0),
+      value: response?.data?.creditRecieved || 0,
       color: '#4F9E52',
     },
   ];
@@ -255,6 +268,12 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
+  // const sortByDocumentDate = (returnOrders: ReturnOrder[]) => {
+  //   return cloneDeep(returnOrders).sort(
+  //     (a, b) => Date.parse(b.documentDate) - Date.parse(a.documentDate)
+  //   );
+  // };
+
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       if (eventType === 'searchTerm') {
@@ -264,6 +283,15 @@ export const ReturnsScreen: React.FC = () => {
       }
     }
   }, [eventType, response]);
+
+  // useEffect(() => {
+  //   if (allReturns?.returnOrders?.length) {
+  //     setAllReturns({
+  //       ...response?.data,
+  //       returnOrders: sortByDocumentDate(response?.data?.returnOrders),
+  //     });
+  //   }
+  // }, []);
 
   useEffect(() => {
     if (searchTerm.length === 0) {
@@ -331,17 +359,20 @@ export const ReturnsScreen: React.FC = () => {
         customerId: selectedPrincipal.inviteId,
         userType: cfaView ? 'CFA' : selectedPrincipal.type === 'P' ? 'C' : '',
         filters: filters,
-        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
-        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        startDate: !_.isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            )
+          : startDate,
+        endDate: !_.isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          : endDate,
       };
       if (searchTerm.length === 0 || searchTerm.length > 2) {
         fetch({
           workSpaceId: selectedPrincipal.sellerId,
           body: body,
+          hideReturnStatus: selectedTab === 1,
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
         });
       }
@@ -354,16 +385,12 @@ export const ReturnsScreen: React.FC = () => {
     selectedTab,
     pageNo,
     pageSize,
-    appliedFilters,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     searchTerm,
-    selectedPrincipal,
-    dateSelectionRange,
+    selectedPrincipal.sellerId,
   ]);
 
   useEffect(() => {
-    const selectedDateFilters = appliedFilters?.calendarInputItem
-      ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
-      : [];
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(
@@ -455,6 +482,7 @@ export const ReturnsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(updateSelectedCfa({ id: '', name: '' }));
     dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+    dispatch(updateSelectedCategory({ id: '', name: '' }));
   }, []);
 
   return (
@@ -600,6 +628,7 @@ export const ReturnsScreen: React.FC = () => {
           dispatch(updateCreateReturnFromHome(false)),
           dispatch(updateSelectedCfa({ id: '', name: '' })),
           dispatch(updateSelectedHeadDivision({ id: '', name: '' })),
+          dispatch(updateSelectedCategory({ id: '', name: '' })),
         ]}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {

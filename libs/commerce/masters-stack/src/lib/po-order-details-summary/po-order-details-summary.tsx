@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import { ThemeContext, getFormattedAmount, DetailsItem } from '@zonofi/shared';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { PoOrderDetailsResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -50,12 +50,14 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
     {
       id: 'orderVia',
       header: 'Import Source',
-      value: summary?.importSource ?? 'manual',
+      value: summary?.importSource ?? '-',
     },
     {
       id: 'orderedBy',
       header: 'Ordered By',
-      value: `${summary?.orderedBy} (${summary?.userType})`,
+      value: summary?.orderedBy
+        ? `${summary?.orderedBy} (${summary?.userType})`
+        : '-',
       color: '#4481B4',
       underline: true,
     },
@@ -152,14 +154,18 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
           <DetailsItem
             heading={item.header}
             list={
-              <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
-                <OrderTypeTag
-                  type={item.value}
-                  category="Order"
-                  fileDateTime={summary?.uploadedDate}
-                  downloadFile={onDownload}
-                />
-              </View>
+              item.value === '-' ? (
+                <Text>-</Text>
+              ) : (
+                <View style={{ marginLeft: -4, alignItems: 'flex-start' }}>
+                  <OrderTypeTag
+                    type={item.value}
+                    category="Order"
+                    fileDateTime={summary?.uploadedDate}
+                    downloadFile={onDownload}
+                  />
+                </View>
+              )
             }
             padding={true}
             headingFont={theme.fontConfig.bold}

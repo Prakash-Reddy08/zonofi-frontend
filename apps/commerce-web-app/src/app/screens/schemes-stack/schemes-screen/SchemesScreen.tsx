@@ -27,8 +27,8 @@ import {
   getSearchKey,
   getSearchActive,
   useUpdateActiveOrderItemMutation,
-  getActivePOOrderLines,
   POLineData,
+  getActiveManualPOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text } from 'react-native';
@@ -76,7 +76,7 @@ export const SchemesScreen: React.FC = () => {
     useGetAllSchemesMutation();
   const [fetchSearchEnter, searchEnterResponse] = useGetAllSchemesMutation();
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();
-  const orderLines = useAppSelector(getActivePOOrderLines);
+  const orderLines = useAppSelector(getActiveManualPOOrderLines);
 
   // Other Variables
   const currentTheme = useContext(ThemeContext);
@@ -144,6 +144,7 @@ export const SchemesScreen: React.FC = () => {
         skuCode: skuCode,
         sortDirection: sortBy ? sortDirection : '',
         sortBy: sortBy,
+        includeCFA: true,
         startDate: moment(startDate?.toString()).format('YYYY-MM-DD'),
         endDate: moment(endDate?.toString()).format('YYYY-MM-DD'),
         dispatchFilters:
@@ -207,28 +208,48 @@ export const SchemesScreen: React.FC = () => {
 
   useEffect(
     () => {
-      setSchemeFilters();
+      if (searchTerm) {
+        setShowSearchCard(true);
+        handleSearch('searchTerm');
+      }
+      if (searchTerm.length === 0) {
+        setSchemeFilters();
+      }
     },
     [
-      pricipalWorkspaceDetails,
+      pricipalWorkspaceDetails.sellerId,
       pageNo,
-      appliedFilters,
+      Object.keys(appliedFilters)?.length && appliedFilters,
       pageDetails,
       skuCode,
       sortBy,
       sortDirection,
       editIcon,
       tokenValue,
+      searchTerm,
     ] // dependencies
   );
 
   const handleSearch = async (eventType: string) => {
+    const { calendarInputItem } = appliedFilters || {};
+    const selectedDateFilters = calendarInputItem
+      ? Object.values(calendarInputItem).reduce(
+          (acc, curr) => acc.concat(curr),
+          []
+        )
+      : [];
     const params = {
       principalWorkspaceId: sellerWorkspaceId,
       params: {
         pageNo: 1,
         pageSize: pageDetails,
         searchKey: searchTerm,
+        startDate: selectedDateFilters?.[0]
+          ? moment(dateSelectionRange?.startDate).format('YYYY-MM-DD')
+          : '',
+        endDate: selectedDateFilters?.[0]
+          ? moment(dateSelectionRange?.endDate).format('YYYY-MM-DD')
+          : '',
       },
     };
 
@@ -248,16 +269,6 @@ export const SchemesScreen: React.FC = () => {
       console.error('Error occurred during search:', error);
     }
   };
-
-  useEffect(() => {
-    if (searchTerm) {
-      setShowSearchCard(true);
-      handleSearch('searchTerm');
-    }
-    if (searchTerm.length === 0) {
-      setSchemeFilters();
-    }
-  }, [searchTerm]);
 
   useEffect(() => {
     if (searchEnterResponse?.data?.promotions) {
@@ -329,11 +340,21 @@ export const SchemesScreen: React.FC = () => {
     if (response || searchEnterResponse) {
       setResponse(isSearchShow ? searchEnterResponse : response);
     }
-  }, [response, searchEnterResponse, isSearchShow]);
+    const tempSelectedIds = selectedIds.filter((promotionId) => {
+      const productInCart = orderLines.find(
+        (x: POLineData) => Number(x?.promotionId) === promotionId
+      )?.quantity;
+      return !productInCart;
+    });
+
+    const tempSelectedRows = selectedRows.filter((row) =>
+      tempSelectedIds.includes(row.id)
+    );
+    setSelectedIds(tempSelectedIds);
+    setSelectedRows(tempSelectedRows);
+  }, [response, searchEnterResponse, isSearchShow, orderLines]);
 
   const postAddToCartItems = () => {
-    console.log('selectedRows', selectedRows);
-
     const lines = selectedRows.map((item) => {
       const promotionType = item.promotionType;
       const isBuyXGetY =
@@ -428,7 +449,7 @@ export const SchemesScreen: React.FC = () => {
             zIndex: -1,
           }}
         >
-          {response?.isLoading ? (
+          {response?.isUninitialized || response?.isLoading ? (
             <View style={{ height: '100vh' }}>
               <View
                 style={{

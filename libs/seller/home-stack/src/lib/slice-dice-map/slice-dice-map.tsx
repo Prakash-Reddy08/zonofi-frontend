@@ -4,6 +4,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   EmptyCheckWrapper,
+  LoadingSpinner,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
@@ -18,7 +19,6 @@ import {
   useLazyGetDueTodayByCustomersQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 
 interface SliceDiceMapProps {}
 

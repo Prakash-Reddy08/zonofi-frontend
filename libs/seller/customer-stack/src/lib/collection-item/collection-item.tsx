@@ -35,7 +35,6 @@ import {
   Strings,
 } from '@zonofi/shared';
 import { ShimmerText, ShimmerView } from '@zonofi/shared';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import moment from 'moment';
 import PaymentLinkMenu from '../payment-link-menu/payment-link-menu';
 

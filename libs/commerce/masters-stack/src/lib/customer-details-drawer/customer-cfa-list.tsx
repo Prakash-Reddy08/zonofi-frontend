@@ -1,9 +1,6 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { Cfa } from '@zonofi/seller-rtk-store';
-import {
-  colors,
-  LoadingSpinner,
-} from '@zonofi/shared';
+import { colors, LoadingSpinner } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -24,11 +21,18 @@ export const CustomerCfaList: React.FC<CustomerCfaListProps> = ({
   const [showDivisions, setShowDivisions] = useState(0);
 
   return (
-    <View style={{ maxHeight: '85%', padding: 20 }}>
+    <View style={{ maxHeight: '85%', padding: 20, paddingRight: 5 }}>
       {isLoading ? (
         <LoadingSpinner size={'large'} />
       ) : (
-        <View style={{ overflow: 'scroll', maxHeight: '80vh' }}>
+        <View
+          style={{
+            overflow: 'scroll',
+            maxHeight: '80vh',
+            paddingRight: 10,
+            paddingBottom: 50,
+          }}
+        >
           {data?.length > 0 ? (
             data?.map((i, index) => (
               <DivisionComponent

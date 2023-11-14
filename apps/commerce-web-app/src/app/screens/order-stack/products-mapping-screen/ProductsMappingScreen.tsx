@@ -1,17 +1,17 @@
 import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, Strings } from '@zonofi/shared';
-import { StyleSheet, Text, View } from 'react-native';
+import { ThemeContext, Strings, colors } from '@zonofi/shared';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ProductMappingList } from '@zonofi/commerce-masters-stack';
 import { UploadOrderFileResponse } from '@zonofi/seller-rtk-store';
-
+import Alert from '@mui/material/Alert';
+import AlertTitle from '@mui/material/AlertTitle';
 export interface ProductsMappingScreenProps {
   mappingProducts: boolean;
   goBack: () => void;
   data: UploadOrderFileResponse[];
 }
-
 //TODO: NEED to revamp
 export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   mappingProducts,
@@ -59,39 +59,73 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                 textStyle,
                 {
                   fontFamily: theme.fontConfig.light.fontFamily,
+                  marginBottom: 20,
                 },
               ]}
             >
               {mappingProducts ? (
                 Strings.PRODUCTS_MAPPING_DESC
               ) : unMappedCount > 0 ? (
-                <>
-                  <Icon
-                    type="antdesign"
-                    name="warning"
-                    size={10}
-                    style={[
-                      styles.errorMsgWarningIcon,
-                      { color: theme.status.danger },
-                    ]}
-                  />
-                  <Text style={[{ color: theme.status.danger }]}>
-                    {unMappedCount +
-                      ' products could not be matched from the uploaded file. Please find these products and manually map them.'}
+                <Alert
+                  severity="warning"
+                  color="error"
+                  icon={
+                    <Icon
+                      type="antdesign"
+                      name="warning"
+                      size={22}
+                      style={[
+                        styles.errorMsgWarningIcon,
+                        {
+                          color: theme.status.danger,
+                          paddingLeft: 3,
+                          paddingTop: 3,
+                          marginRight: 0,
+                        },
+                      ]}
+                    />
+                  }
+                  style={{
+                    borderLeft: `6px solid ${theme.status.danger}`,
+                    paddingTop: 3,
+                    paddingBottom: 3,
+                    paddingLeft: 12,
+                    textAlign: 'left',
+                  }}
+                >
+                  <AlertTitle
+                    style={{
+                      textAlign: 'left',
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: theme.status.danger,
+                      fontSize: 14,
+                      marginBottom: 0,
+                    }}
+                  >
+                    {unMappedCount + ' products could not be mapped.'}
+                  </AlertTitle>
+                  <Text
+                    style={{
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      color: theme.status.danger,
+                      fontSize: 14,
+                      margin: 0,
+                      padding: 0,
+                      marginBottom: 10,
+                    }}
+                  >
+                    Mapping these products may take some time. You can either
+                    manually map them or proceed to your cart with the unmapped
+                    items, and we'll notify you once they're mapped.
                   </Text>
-                </>
+                </Alert>
               ) : null}
             </Text>
           </View>
           <View style={styles.contentSectionTwo}>
             {mappingProducts ? (
               <>
-                <Icon
-                  type="ionicon"
-                  name="sync-circle-outline"
-                  size={36}
-                  style={styles.mappingIcon}
-                />
+               <ActivityIndicator color={colors.grey.color} size={40}/>
                 <Text
                   style={[
                     textStyle,
@@ -111,7 +145,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
                 unMappedCount={unMappedCount}
                 setUnMappedCount={setUnMappedCount}
               />
-             )} 
+            )}
           </View>
         </View>
       </View>
@@ -148,6 +182,7 @@ const styles = StyleSheet.create({
   },
   mappingProgress: {
     marginBottom: '1%',
+    marginTop: 10,
   },
   filters: {
     flexDirection: 'row',

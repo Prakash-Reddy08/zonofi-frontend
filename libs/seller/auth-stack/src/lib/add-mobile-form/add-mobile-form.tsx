@@ -48,11 +48,11 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      if (response.data.sendOtp) {
+      if (response.data.mobile.sendOtp) {
         setError('');
         navigateToOtpScreen(mobileNumber, true);
-      } else if (response.data?.message) {
-        setError(response.data.message);
+      } else if (response.data?.mobile?.message) {
+        setError(response.data.mobile.message);
       }
     }
   }, [response]);

@@ -1,0 +1,17 @@
+@media screen and (max-width: 1440px) {
+  #find-product-text {
+    font-size: 12px !important;
+  }
+  #find-product-error-text {
+    font-size: 8px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  #find-product-text {
+    font-size: 14px !important;
+  }
+  #find-product-error-text {
+    font-size: 10px !important;
+  }
+}

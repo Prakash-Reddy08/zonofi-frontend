@@ -35,19 +35,20 @@ import {
   useVerifyOTPMutation,
   useLazyGetTeamInviteQuery,
   TeamInvite,
+  useResendOTPMutation,
+  getEmailOtp,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
-  value: string;
-  isMobile?: boolean;
-  navigate: () => void;
+  navigateFunction: (url: string, state?: {}) => void;
+  navigateToFirmDetails: () => void;
   navigateToLogin?: (state?: boolean) => void;
   navigateToAddMobile?: (val: string) => void;
   navigateToTeamInviteAccept?: (inviteDetails: TeamInvite) => void;
-  navigateFunc: (path: string) => void;
   navigateToGetStarted?: () => void;
 }
 
@@ -55,15 +56,21 @@ const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
-  value,
-  isMobile = true,
-  navigate,
+  navigateFunction,
+  navigateToFirmDetails,
   navigateToLogin,
   navigateToAddMobile,
   navigateToTeamInviteAccept,
-  navigateFunc,
   navigateToGetStarted,
 }) => {
+  const location = useLocation();
+  const value = location?.state?.value;
+  const isMobile = location?.state?.isMobile;
+  const fromURL = location?.state?.from;
+  const mfaStatus = location?.state?.mfaStatus;
+  const isPhoneAvailable = location?.state?.isPhoneAvailable;
+  const isEmailAvailable = location?.state?.isEmailAvailable;
+
   const isFocused = true;
   const [otp, setOtp] = useState('');
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
@@ -71,7 +78,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
-  const otpFromStore = useAppSelector(getOtp);
+  const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
@@ -82,20 +89,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
-  const location = useLocation();
-
-  useEffect(() => {
-    if ((isMobile && !customerMobile) || isFocused) {
-      setResendCodeEnabled(false);
-      setKey(key + 1);
-    }
-  }, [isMobile, customerMobile, isFocused]);
-
-  useEffect(() => {
-    if (otpFromStore) {
-      setOtp(otpFromStore);
-    }
-  }, [otpFromStore]);
+  const otpFromStore = useAppSelector(getOtp);
+  const emailOtpFromStore = useAppSelector(getEmailOtp);
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -110,7 +106,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     const codearr = otp?.split('');
-    if (codearr.length === 4) {
+    if (codearr?.length === 4) {
       setIsOTPInputEmpty(false);
     } else {
       setIsOTPInputEmpty(true);
@@ -139,14 +135,26 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         setError(alertMessage);
         setOtp('');
       } else {
-        if (!isMobile && !customerMobile) {
+        if (mfaStatus) {
+          // MFA is enabled, second channel not added, go to add channel
+          navigateFunction('/add-mfa-channel', {
+            state: {
+              isMobile: isMobile,
+              availableContact: value,
+              fromURL: fromURL,
+              mfaStatus: mfaStatus,
+              isPhoneAvailable: isPhoneAvailable,
+              isEmailAvailable: isEmailAvailable,
+            },
+          });
+        } else if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
         } else if (verifyUserResponse.data.role === 'support') {
           dispatch(authenticate());
-          navigateFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+          navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifyUserResponse.data.role === 'admin') {
           dispatch(authenticate());
-          navigateFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
+          navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
         }
@@ -160,46 +168,89 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const resendOTPInput = () => {
     isMobile
       ? customerMobile
-        ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
+        ? resendOtp({ authChannel: 'mobile', mobile: `091${value}` })
         : sendUserOtp({
             authChannel: 'mobile',
             mobile: `091${value}`,
             userId: userId,
           })
-      : sendOtp({ authChannel: 'email', email: value });
+      : resendOtp({ authChannel: 'email', email: value });
     setOtp('');
+    setError('');
     setKey(key + 1);
   };
 
   useEffect(() => {
-    const handleOTPResponse = (response: any) => {
-      if (response.isSuccess && response.data) {
-        if (response.data.sendOtp) {
-          setError(response.data.message);
-        } else {
-          const resendAttemptsLeft = response.data.resendAttemptsLeft;
-          const message = response.data.message;
-          const timeLeft = response.data.timeLeft;
-          const uom = response.data.uom;
-          if (message) {
-            setError(message);
-            if (resendAttemptsLeft === 0 && timeLeft) {
-              setOtp('');
-              setResendCodeEnabled(false);
-              setKey(key + 1);
-              setLocked(true);
-              setTimeLeft({ time: timeLeft, uom: uom });
-            }
+    if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
+      if (resendOTPResponse.data.sendOtp) {
+        setOtp(resendOTPResponse?.data?.otp.toString());
+        //@ts-ignore
+        setError(resendOTPResponse?.data?.message);
+      } else {
+        const resendAttemptsLeft = resendOTPResponse.data.resendAttemptsLeft;
+        const message = resendOTPResponse.data.message;
+        const timeLeft = resendOTPResponse.data.timeLeft;
+        const uom = resendOTPResponse.data.uom;
+        if (message) {
+          setError(message);
+          if (resendAttemptsLeft === 0 && timeLeft) {
+            setOtp('');
+            setResendCodeEnabled(false);
+            setKey(key + 1);
+            setLocked(true);
+            setTimeLeft({ time: timeLeft, uom: uom });
           }
         }
-      } else if (response.isError) {
-        setError(response.error.data.message);
       }
-    };
+    } else if (resendOTPResponse.isError) {
+      console.log('resendOTPResponse: ', resendOTPResponse);
+      //@ts-ignore
+      if (resendOTPResponse?.error?.status === 404) {
+        isMobile
+          ? customerMobile
+            ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
+            : sendUserOtp({
+                authChannel: 'mobile',
+                mobile: `091${value}`,
+                userId: userId,
+              })
+          : sendOtp({ authChannel: 'email', email: value });
+      } else {
+        //@ts-ignore
+        setError(resendOTPResponse.error.data.message);
+      }
+    }
+    // handleOTPResponse(resendOTPResponse);
+    // handleOTPResponse(sendUserOTPResponse);
+  }, [resendOTPResponse, sendUserOTPResponse]);
 
-    handleOTPResponse(sendOTPResponse);
-    handleOTPResponse(sendUserOTPResponse);
-  }, [sendOTPResponse, sendUserOTPResponse]);
+  useEffect(() => {
+    if (sendOTPResponse.isSuccess && sendOTPResponse.data) {
+      if (sendOTPResponse.data.sendOtp) {
+        setOtp(sendOTPResponse?.data?.otp.toString());
+        //@ts-ignore
+        setError(sendOTPResponse?.data?.message);
+      } else {
+        const resendAttemptsLeft = sendOTPResponse.data.resendAttemptsLeft;
+        const message = sendOTPResponse.data.message;
+        const timeLeft = sendOTPResponse.data.timeLeft;
+        const uom = sendOTPResponse.data.uom;
+        if (message) {
+          setError(message);
+          if (resendAttemptsLeft === 0 && timeLeft && uom) {
+            setOtp('');
+            setResendCodeEnabled(false);
+            setKey(key + 1);
+            setLocked(true);
+            setTimeLeft({ time: timeLeft, uom: uom });
+          }
+        }
+      }
+    } else if (sendOTPResponse.isError) {
+      //@ts-ignore
+      setError(sendOTPResponse.error.data.message);
+    }
+  }, [sendOTPResponse]);
 
   useEffect(() => {
     if (workspaces.isSuccess && workspaces.data) {
@@ -214,32 +265,29 @@ export const OtpForm: React.FC<OtpFormProps> = ({
                 navigateToTeamInviteAccept(response?.[0]);
             } else {
               // navigateToGetStarted && navigateToGetStarted();
-              navigate();
+              navigateToFirmDetails();
             }
           })
           .catch((e) => {
-            navigate();
+            navigateToFirmDetails();
           });
       }
     }
   }, [workspaces]);
 
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const navigateToFunc = useNavigate();
-
   useEffect(() => {
     if (isAuthenticated) {
-      if (location?.state?.from) {
-        navigateToFunc(location?.state?.from);
+      if (fromURL) {
+        navigateFunction(fromURL);
       } else {
         console.log('number: ', value);
-        if (value === '4242424242') {
+        if (TourEnabledLogins.includes(value)) {
           console.log('run tour');
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path, {
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
             state: { runTour: true },
           });
         } else {
-          navigateToFunc(ALL_ROUTES.HOME_PAGE.path);
+          navigateFunction(ALL_ROUTES.HOME_PAGE.path);
         }
       }
     }
@@ -263,9 +311,36 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           authChannel: 'mobile',
           mobile: `091${value}`,
           otp: otp,
+          mfaStatus: mfaStatus,
         })
-      : verifyUser({ authChannel: 'email', email: value, otp: otp });
+      : verifyUser({
+          authChannel: 'email',
+          email: value,
+          otp: otp,
+          mfaStatus: mfaStatus,
+        });
   };
+
+  useEffect(() => {
+    if (value === undefined) {
+      navigateFunction('/login');
+    }
+  }, []);
+
+  useEffect(() => {
+    if ((isMobile && !customerMobile) || isFocused) {
+      setResendCodeEnabled(false);
+      setKey(key + 1);
+    }
+  }, [isMobile, customerMobile, isFocused]);
+
+  useEffect(() => {
+    if (isMobile) {
+      setOtp(otpFromStore);
+    } else {
+      setOtp(emailOtpFromStore);
+    }
+  }, [otpFromStore, emailOtpFromStore]);
 
   const allowEmailLogin =
     invite &&
@@ -279,9 +354,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} alt="" />
-        </View>
-        <View style={styles.center}>
+          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} />
           <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>
         </View>
         <View style={styles.center}>
@@ -289,9 +362,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <View style={styles.rowCenter}>
             <Text style={[styles.regular24, { paddingVertical: 10 }]}>
               {isMobile === true
-                ? `${Strings.MOBILE_PREFIX} ${value.slice(0, 5)} ${value.slice(
+                ? `${Strings.MOBILE_PREFIX} ${value?.slice(
+                    0,
                     5
-                  )}`
+                  )} ${value?.slice(5)}`
                 : value}
             </Text>
             {isMobile && !customerMobile && (
@@ -449,13 +523,20 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   );
 };
 
+
 const styles = StyleSheet.create({
   outerContainer: {
-    paddingVertical: hp(3),
-    paddingHorizontal: wp(5),
+    paddingVertical: hp(4),
+    paddingHorizontal: wp(4),
     backgroundColor: colors.white.color,
     alignSelf: 'center',
     borderRadius: 22,
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
+  },
+  svg: {
+    maxWidth: 180,
+    height: 'auto',
+    width: '14vw',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
   center: { alignItems: 'center', paddingVertical: hp(2) },

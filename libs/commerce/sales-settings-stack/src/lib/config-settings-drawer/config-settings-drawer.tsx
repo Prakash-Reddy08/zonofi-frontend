@@ -1,9 +1,6 @@
 import {
   DrawerHeader,
   SelectDropDown,
-  DatePicker,
-  DayPickerModal,
-  DateFilterOption,
   SelectDynamicDropDown,
 } from '@zonofi/commerce-design-system';
 import {
@@ -29,7 +26,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SelectDropDown as DropDown } from '@zonofi/shared';
+import { ConfigSettingsToggle } from '../config-settings-toggle/config-settings-toggle';
 import moment from 'moment';
 import {
   ConfigSetting,
@@ -79,6 +76,8 @@ export interface configSettings {
   isEdit: boolean;
   hierarchy: string;
   setting: string;
+  inputType: string;
+  default: string;
 }
 
 export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
@@ -174,8 +173,30 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     return val.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();
   };
 
+  const getNames = (name: string) => {
+    switch (name) {
+      case 'MFA_workspace':
+        return 'Enable forMyWorkspace';
+      case 'MFA_customers':
+        return 'Enforce forCustomers';
+      default:
+        return name;
+    }
+  };
+
+  const getDescription = (name: string, description: string) => {
+    switch (name) {
+      case 'MFA_workspace':
+        return 'Your team member will have to multi factor authentication adds an additional layer of security which rely on a user providing dual verification process through Mobile OTP and Email OTP verification.';
+      case 'MFA_customers':
+        return 'multi factor authentication adds an additional layer of security which rely on a user providing dual verification process through Mobile OTP and Email OTP';
+      default:
+        return description;
+    }
+  };
+
   const generateSettings = (obj: ConfigSetting, name: string) => {
-    const nameOfSetting = convertCamelCaseToRegularCase(name);
+    const nameOfSetting = convertCamelCaseToRegularCase(getNames(name));
 
     const settingName = { id: '1', mainText: nameOfSetting };
     let key = 0;
@@ -187,7 +208,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     });
     const settingsObj: configSettings = {
       id: v4(),
-      buttonVarient: obj?.description ?? '',
+      buttonVarient: getDescription(name, obj?.description) ?? '',
       name: nameOfSetting,
       settingName: settingName,
       setting: name,
@@ -198,25 +219,32 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       validTill: getSelectedDay('24-9-2024'),
       dropDownValues: [],
       isEdit: false,
+      inputType: obj?.inputType,
+      default: obj?.default ?? '',
       hierarchy: obj?.hierarchy?.length > 0 ? obj?.hierarchy[0] : '',
     };
     if (configDetailsRes?.data) {
       settingsObj.createDate = getSelectedDay(
         configDetailsRes?.data?.updatedDate
       );
-      Object.keys(configDetailsRes?.data?.config)?.map((x: string) => {
-        const settingValue: dropDown = settingsObj?.settingsValues?.filter(
-          (y) =>
-            y.mainText ===
-            convertCamelCaseToRegularCase(
+      Object.keys(configDetailsRes?.data?.config)?.forEach((x: string) => {
+        if (name === x) {
+          const id = settingsValues?.find(
+            (z) =>
+              z.mainText ===
+              convertCamelCaseToRegularCase(
+                //@ts-ignore
+                configDetailsRes?.data?.config[x].toString()
+              )
+          )?.id;
+          settingsObj.settingValue = {
+            id: id ?? name,
+            mainText: convertCamelCaseToRegularCase(
               //@ts-ignore
               configDetailsRes?.data?.config[x].toString()
-            )
-        )[0];
-        if (settingValue) {
-          settingsObj.settingValue = settingValue;
+            ),
+          };
         }
-        return null;
       });
     }
     return settingsObj;
@@ -265,7 +293,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   }, [configSchemaRes?.data, configDetailsRes?.data, open]);
 
   const fetchConfigDetails = () => {
-    if (open) {
+    if (open && module) {
       const payload: ConfigDetailsRequest = {
         workspaceId: workspaceId,
         module: module as ConfigModule,
@@ -316,7 +344,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           {
             backgroundColor: theme.enableEdit
               ? colors.darkGunmetal.primary
-              : theme.linearGradient.secondary,
+              : '#F4F9FB',
           },
           posMid && {
             marginHorizontal: '2%',
@@ -324,7 +352,15 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         ]}
         onPress={onPress}
       >
-        <Text style={[styles.buttonText2, { color: theme.text.primary, fontFamily: theme.fontConfig.semiBold.fontFamily }]}>
+        <Text
+          style={[
+            styles.buttonText2,
+            {
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+            },
+          ]}
+        >
           {text}
         </Text>
         <Icon
@@ -335,6 +371,11 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         />
       </TouchableOpacity>
     );
+  };
+
+  const getBoolean = (val: string) => {
+    const regexPattern = new RegExp('true');
+    return regexPattern.test(val?.toLowerCase());
   };
 
   const onSaveChanges = () => {
@@ -413,7 +454,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
           style={[styles.blur, { height: Dimensions.get('screen').height }]}
         />
         <DrawerHeader
-          header={Strings.MANAGE_SETTINGS}
+          header={
+            module === 'Mfa' ? Strings.USER_SETTINGS : Strings.MANAGE_SETTINGS
+          }
           subHeader={!_.isEmpty(selectedId) ? details?.title ?? '' : ''}
           onClose={() => {
             setUpdatedSettings([]);
@@ -460,7 +503,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                     fontSize: 18,
                   },
                 ]}
-              >{`Settings For ${module}`}</Text>
+              >
+                {' '}
+                {module === 'Mfa'
+                  ? 'Multi Factor Authorization (MFA)'
+                  : `Settings For ${module}`}
+              </Text>
             </View>
           </>
           <ScrollView
@@ -470,6 +518,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
               maxHeight: 160 * 4.2,
               height: 'auto',
               flexDirection: 'column',
+              marginHorizontal: 5,
             }}
           >
             {configSettingsList?.map((x: configSettings) => {
@@ -490,76 +539,90 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                 const stateConfigSettings = configSettingsList.map((y) =>
                   y.id === x.id ? { ...y, settingName: val } : y
                 );
+
                 if (!_.isUndefined(updateSettings)) {
                   setUpdatedSettings([...updateSettings, ...newConfigSettings]);
                 }
                 setConfigSettingsList(stateConfigSettings);
               };
-              const onSetSettingsValue = (id: string, obj: dropDown[]) => {
+              const onSetSettingsValue = (
+                id: string,
+                obj: dropDown[],
+                manual: boolean,
+                value?: string
+              ) => {
                 const val = obj.filter((s) => s.id === id)[0];
-                const newConfigSettings: configSettings[] = configSettingsList
-                  .filter((y) => y.id === x.id)
-                  .map((z) => ({ ...z, settingValue: val }));
-                const stateConfigSettings = configSettingsList.map((y) =>
-                  y.id === x.id ? { ...y, settingValue: val } : y
-                );
-                if (!_.isUndefined(updateSettings)) {
-                  setUpdatedSettings([...updateSettings, ...newConfigSettings]);
+                let newConfigSettings: configSettings[] = [];
+                let stateConfigSettings: configSettings[] = [];
+                if (manual) {
+                  newConfigSettings = configSettingsList
+                    .filter((y) => y.id === x.id)
+                    .map((z) => ({
+                      ...z,
+                      settingValue: { id: id, mainText: value ?? '' },
+                    }));
+                  stateConfigSettings = configSettingsList.map((y) =>
+                    y.id === x.id
+                      ? {
+                          ...y,
+                          settingValue: { id: id, mainText: value ?? '' },
+                        }
+                      : y
+                  );
+                } else {
+                  newConfigSettings = configSettingsList
+                    .filter((y) => y.id === x.id)
+                    .map((z) => ({ ...z, settingValue: val }));
+                  stateConfigSettings = configSettingsList.map((y) =>
+                    y.id === x.id ? { ...y, settingValue: val } : y
+                  );
                 }
+                setUpdatedSettings([...updateSettings, ...newConfigSettings]);
                 setConfigSettingsList(stateConfigSettings);
               };
-              return (
-                <View>
-                  {x.isEdit ? (
-                    <View
-                      style={[
-                        styles.settingsContainer,
-                        {
-                          backgroundColor: theme.enableEdit ? 'trsnsparent' : theme?.menu?.background,
-                          elevation: 4,
-                          shadowColor: '#00000029',
-                          shadowOffset: {
-                            width: 0,
-                            height: 0,
-                          },
-                          shadowOpacity: 0.7,
-                          shadowRadius: 6,
-                          borderWidth: 1,
-                          borderColor: '#00000029',
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.moduleText,
-                          {
-                            fontFamily: theme.fontConfig.regular.fontFamily,
-                            color: theme.text.primary,
-                          },
+              return x.isEdit && x.inputType !== 'radio' ? (
+                <View
+                  style={[
+                    styles.settingsContainer,
+                    {
+                      backgroundColor: theme.enableEdit
+                        ? 'trsnsparent'
+                        : theme?.menu?.background,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.moduleText,
+                      {
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        color: theme.text.primary,
+                      },
+                    ]}
+                  >
+                    {x.buttonVarient}
+                  </Text>
+                  <View style={styles.container2}>
+                    <View style={{ width: '49%' }}>
+                      <SelectDynamicDropDown
+                        data={x.settingsNames}
+                        title="Settings Name"
+                        containerStyles={[
+                          styles.selectContainerStyle,
+                          { width: 228.5, paddingRight: 10 },
                         ]}
-                      >
-                        {x.buttonVarient}
-                      </Text>
-                      <View style={styles.container2}>
-                        <View style={{ width: '49%' }}>
-                          <SelectDynamicDropDown
-                            data={x.settingsNames}
-                            title="Settings Name"
-                            containerStyles={[
-                              styles.selectContainerStyle,
-                              { width: 228.5, paddingRight: 10 },
-                            ]}
-                            dropDownContainerStyles={[
-                              styles.dropDownContainerStyles,
-                              { width: 228.5 },
-                            ]}
-                            selectedValue={x.settingName}
-                            changeSelected={(id) =>
-                              onSetSettingsName(id, x.settingsNames)
-                            }
-                            onOpen={() => {}}
-                          />
-                          {/* <DropDown
+                        disabled={true}
+                        dropDownContainerStyles={[
+                          styles.dropDownContainerStyles,
+                          { width: 228.5 },
+                        ]}
+                        selectedValue={x.settingName}
+                        changeSelected={(id) =>
+                          onSetSettingsName(id, x.settingsNames)
+                        }
+                        onOpen={() => {}}
+                      />
+                      {/* <DropDown
                             title={'Settings Name'}
                             optionList={x.settingsNames}
                             initialValue={[x.settingName]}
@@ -567,26 +630,51 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                               onSetSettingsName(id, x.settingsNames)
                             }
                           /> */}
-                        </View>
-                        <View style={{ width: '49%' }}>
-                          <SelectDynamicDropDown
-                            data={x.settingsValues}
-                            title="Settings Value"
-                            containerStyles={[
-                              styles.selectContainerStyle,
-                              { width: 228.5, paddingRight: 10 },
-                            ]}
-                            dropDownContainerStyles={[
-                              styles.dropDownContainerStyles,
-                              { width: 228.5 },
-                            ]}
-                            selectedValue={x.settingValue}
-                            changeSelected={(id) =>
-                              onSetSettingsValue(id, x.settingsValues)
-                            }
-                            onOpen={() => {}}
-                          />
-                          {/* <DropDown
+                    </View>
+                    <View style={{ width: '49%' }}>
+                      <SelectDynamicDropDown
+                        data={x.settingsValues}
+                        title="Settings Value"
+                        containerStyles={[
+                          styles.selectContainerStyle,
+                          { width: 228.5, paddingRight: 10 },
+                        ]}
+                        dropDownContainerStyles={[
+                          styles.dropDownContainerStyles,
+                          { width: 228.5 },
+                        ]}
+                        isSearchDropdown={
+                          x.name === 'Rejected By Policy' ||
+                          x.name === 'Near Expiry Days'
+                            ? true
+                            : false
+                        }
+                        searchText={(v: string) => {
+                          const val = v.match(/\d+/g) || [];
+                          let number = val[0] || '';
+                          if (number.length >= 10) {
+                            number = number.substring(0, 10);
+                          }
+                          onSetSettingsValue(
+                            x.setting,
+                            x.settingsValues,
+                            true,
+                            val.toString()
+                          );
+                        }}
+                        selectedValue={x.settingValue}
+                        changeSelected={(id) =>
+                          onSetSettingsValue(id, x.settingsValues, false)
+                        }
+                        dropDownShown={
+                          x.name === 'Rejected By Policy' ||
+                          x.name === 'Near Expiry Days'
+                            ? false
+                            : true
+                        }
+                        onOpen={() => {}}
+                      />
+                      {/* <DropDown
                             title={'Settings Value'}
                             optionList={x.settingsValues}
                             initialValue={[x.settingValue]}
@@ -594,9 +682,9 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                               onSetSettingsValue(id, x.settingsValues)
                             }
                           /> */}
-                        </View>
-                      </View>
-                      <View style={styles.container2}>
+                    </View>
+                  </View>
+                  {/* <View style={styles.container2}>
                         <DatePicker
                           getDateSelectedId={(dateSelectedId: string) => {
                             setDateType('createDate');
@@ -628,12 +716,19 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                             }}
                           />
                         )}
-                      </View>
-                    </View>
-                  ) : (
-                    <>{renderButton(x.name, onOpenSettings)}</>
-                  )}
+                      </View> */}
                 </View>
+              ) : x.inputType === 'radio' ? (
+                <ConfigSettingsToggle
+                  heading={x.settingName.mainText}
+                  description={x.buttonVarient}
+                  toggleSwitch={(id) => {
+                    onSetSettingsValue(id, x.settingsValues, false);
+                  }}
+                  selected={getBoolean(x.settingValue?.mainText)}
+                />
+              ) : (
+                renderButton(x.name, onOpenSettings)
               );
             })}
           </ScrollView>
@@ -700,13 +795,12 @@ const styles = StyleSheet.create({
   },
   moduleText: {
     fontSize: 14,
-    paddingHorizontal: 3,
     minHeight: 44,
     height: 'auto',
+    marginBottom: 5,
   },
   button2: {
     width: '100%',
-    backgroundColor: colors.darkGunmetal.primary,
     borderRadius: 6,
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -716,6 +810,16 @@ const styles = StyleSheet.create({
     height: 55,
     marginTop: 10,
     paddingVertical: '1.5%',
+    elevation: 4,
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0.7,
+    shadowRadius: 6,
+    borderWidth: 0.6,
+    borderColor: '#00000029',
   },
   buttonText2: {
     fontSize: 14,
@@ -726,8 +830,17 @@ const styles = StyleSheet.create({
     border: '1.4px dashed #50C9FF',
   },
   settingsContainer: {
-    backgroundColor: colors.darkGunmetal.color,
-    height: 200,
+    elevation: 4,
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 0,
+    },
+    shadowOpacity: 0.7,
+    shadowRadius: 6,
+    borderWidth: 0.6,
+    borderColor: '#00000029',
+    height: 115,
     marginTop: 10,
     width: '100%',
     borderRadius: 6,
