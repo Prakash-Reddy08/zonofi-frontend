@@ -132,7 +132,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       // @ts-ignore
       const response = res?.data;
       // @ts-ignore
-      if (!res?.error || !_.isEmpty(response?.errorMsg)) {
+      if (res?.error || !_.isEmpty(response?.errorMsg)) {
         setShowSearchCard(!_.isEmpty(searchKeys));
         setRemainingSearchKeys(searchKeys || []);
         dispatch(updateSearchKeyList([]));
