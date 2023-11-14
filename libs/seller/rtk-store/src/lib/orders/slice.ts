@@ -137,9 +137,7 @@ export const ordersSlice = createSlice({
       );
       if (action.payload && action.payload.response.orders && activeOrder) {
         action.payload.response.orders.forEach((order) => {
-          const matchingFileIndex = activeOrder.files.findIndex(
-            (file) => file.id === order.pofileId
-          );
+
           const updatedLines: POLineData[] = order.orderLine.map((line) => ({
             id: line.id?.toString(),
             orderLineId: line.id,
@@ -181,23 +179,27 @@ export const ordersSlice = createSlice({
               (Number(line.proratedLinePrice) * 100) / line.quantity,
           }));
 
+          const matchingFileIndex = activeOrder.files.findIndex(
+            (file) => file.id === order.pofileId
+          );
           if (matchingFileIndex > -1) {
             activeOrder.files[matchingFileIndex].lines?.forEach((oldLine) => {
               if (oldLine.orderId) {
                 if (String(oldLine?.orderId) !== String(order?.id)) {
                   updatedLines.push(oldLine);
-                } else {
-                  const matchedLineIndex = updatedLines.findIndex(
-                    (line) =>
-                      Number(line.orderLineId) === Number(oldLine.orderLineId)
-                  );
-                  if (matchedLineIndex > -1) {
-                    const newUpdatedLine = oldLine;
-                    newUpdatedLine.quantity =
-                      updatedLines[matchedLineIndex].quantity;
-                    updatedLines[matchedLineIndex] = newUpdatedLine;
-                  }
                 }
+                // else {
+                //   const matchedLineIndex = updatedLines.findIndex(
+                //     (line) =>
+                //       Number(line.orderLineId) === Number(oldLine.orderLineId)
+                //   );
+                //   if (matchedLineIndex > -1) {
+                //     const newUpdatedLine = oldLine;
+                //     newUpdatedLine.quantity =
+                //       updatedLines[matchedLineIndex].quantity;
+                //     updatedLines[matchedLineIndex] = newUpdatedLine;
+                //   }
+                // }
               }
             });
 

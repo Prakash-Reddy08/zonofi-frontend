@@ -137,8 +137,11 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
 
     if (data.length <= 0 && poFile?.importSource !== 'manual') {
       let mappedPOLineData: POLineData[] = [];
-
-      if (responePOFileDetails.isSuccess) {
+      
+      if (
+        responePOFileDetails.isSuccess &&
+        Object.keys(responePOFileDetails?.data).length !== 0
+      ) {
         // @ts-ignore
         mappedPOLineData = getPOFileDetailsToPOLineData(
           responePOFileDetails.data,

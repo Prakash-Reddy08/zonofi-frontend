@@ -368,7 +368,7 @@ export const ordersApi = Api.injectEndpoints({
           body: otherParams,
         };
       },
-      // invalidatesTags: ['ActiveOrder'],
+      invalidatesTags: ['ActiveOrder'],
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then(() => {
@@ -514,7 +514,7 @@ export const ordersApi = Api.injectEndpoints({
                   workspaceId: request.sellerWorkspaceId ?? '',
                   body: {
                     pofileId: request.poFileId ?? '',
-                    includeInCartItemsOnly: true
+                    includeInCartItemsOnly: true,
                   },
                 })
               )
