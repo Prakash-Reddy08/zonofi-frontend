@@ -81,8 +81,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   const searchKeyList = useAppSelector(getSearchKeyList);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [search, searchResponse] = useBatchSearchMutation();
-  const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const [search] = useBatchSearchMutation();
+  const [fetchProducts] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -92,10 +92,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
-  const [isSelected, setIsSelected] = useState({
-    selected: false,
-    category: '',
-  });
 
   const [openHeadDivisionModal, setOpenHeadDivisionModal] = useState(false);
 
@@ -162,6 +158,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           returnType,
           status,
         } = item;
+
         if (
           newLines.some((line) => line.productVariant.id === productVariantId)
         ) {
@@ -239,29 +236,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           newLines.push(newReturnLine);
         }
       });
-      const filteredSelectedLines = newLines?.filter(
-        (item) => item?.selectedBatch?.category === selectedReturnCategory.id
-      );
-      if (filteredSelectedLines?.length !== newLines?.length) {
-        setIsSelected({
-          selected: true,
-          category:
-            selectedReturnCategory.id === 'notExpired'
-              ? 'Expired'
-              : 'Not Expired',
-        });
-        setShowSearchCard(true);
-      }
-      const filteredLines = filteredSelectedLines?.map((item) => ({
-        ...item,
-        batches: item?.batches?.filter(
-          (x) => x.category === selectedReturnCategory.id
-        ),
-      }));
-      setReturnLines([...filteredLines, ...returnLines]);
+      setReturnLines([...newLines, ...returnLines]);
 
       if (selectedCategory === 'batch') {
-        filteredLines.forEach((item) => {
+        newLines.forEach((item) => {
           item.batches?.forEach((batch) => {
             const batchCode = batch?.batchCode?.toLowerCase();
             if (batchCode) {
@@ -270,7 +248,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           });
         });
       } else if (selectedCategory === 'product') {
-        filteredLines.forEach((item) => {
+        newLines.forEach((item) => {
           allValues.add(item.productVariant?.sku);
         });
       }
@@ -307,10 +285,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     if (isEdit && !_.isEmpty(searchKeyList)) {
       let pvIds: number[] = [];
-      setIsSelected({
-        selected: false,
-        category: '',
-      });
       if (selectedCategory === 'batch') {
         setSearchLoading(true);
         const res = await search({
@@ -320,7 +294,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         // @ts-ignore
         const response = res?.data;
         // @ts-ignore
-        if (!res?.error || !_.isEmpty(response?.errorMsg)) {
+        if (res?.error || !_.isEmpty(response?.errorMsg)) {
           setShowSearchCard(!_.isEmpty(searchKeys));
           setRemainingSearchKeys(searchKeys || []);
           dispatch(updateSearchKeyList([]));
@@ -386,55 +360,22 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           styles.searchCard,
         ]}
       >
-        {searchResponse?.isLoading || productsResponse?.isLoading ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text
             style={{
               ...theme.fontConfig.regular,
               fontSize: 12,
-              color: theme.text.primary,
+              color: theme.status.danger,
             }}
           >
-            Loading...
+            {`These ${
+              selectedCategory === 'batch' ? 'batches' : 'products'
+            } are not found:`}
           </Text>
-        ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: 12,
-                color: isSelected?.selected
-                  ? theme.text.primary
-                  : theme.status.danger,
-              }}
-            >
-              {isSelected?.selected && 'Category: '}
-              {isSelected?.selected ? (
-                <Text
-                  style={{
-                    ...theme.fontConfig.regular,
-                    fontSize: 12,
-                    color: theme.status.danger,
-                  }}
-                >
-                  {isSelected.category}
-                </Text>
-              ) : (
-                `${
-                  selectedCategory === 'batch'
-                    ? remainingSearchKeys?.length > 1
-                      ? 'These batches are '
-                      : 'batch is '
-                    : remainingSearchKeys?.length > 1
-                    ? 'These products are '
-                    : 'product is '
-                }not found`
-              )}
-            </Text>
-            {remainingSearchKeys?.map((item: string) => (
-              <Tag style={theme.searchKeyTags} label={item} />
-            ))}
-          </View>
-        )}
+          {remainingSearchKeys?.map((item: string) => (
+            <Tag style={theme.searchKeyTags} label={item} />
+          ))}
+        </View>
         <Text
           style={{
             ...theme.fontConfig.bold,
