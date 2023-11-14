@@ -11,11 +11,9 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   ThemeContext,
-  getFormattedAmount,
   CFA_COMMERCE_ROUTES_VARIABLES,
   getSelectedFilterIds,
   getSelectedFilterValues,
-  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
@@ -268,11 +266,11 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
-  const sortByDocumentDate = (returnOrders: ReturnOrder[]) => {
-    return cloneDeep(returnOrders).sort(
-      (a, b) => Date.parse(b.documentDate) - Date.parse(a.documentDate)
-    );
-  };
+  // const sortByDocumentDate = (returnOrders: ReturnOrder[]) => {
+  //   return cloneDeep(returnOrders).sort(
+  //     (a, b) => Date.parse(b.documentDate) - Date.parse(a.documentDate)
+  //   );
+  // };
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
@@ -283,6 +281,15 @@ export const ReturnsScreen: React.FC = () => {
       }
     }
   }, [eventType, response]);
+
+  // useEffect(() => {
+  //   if (allReturns?.returnOrders?.length) {
+  //     setAllReturns({
+  //       ...response?.data,
+  //       returnOrders: sortByDocumentDate(response?.data?.returnOrders),
+  //     });
+  //   }
+  // }, []);
 
   useEffect(() => {
     if (searchTerm.length === 0) {
@@ -473,7 +480,7 @@ export const ReturnsScreen: React.FC = () => {
   useEffect(() => {
     dispatch(updateSelectedCfa({ id: '', name: '' }));
     dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
-    dispatch(updateSelectedCategory({id: '', name: ''}))
+    dispatch(updateSelectedCategory({ id: '', name: '' }));
   }, []);
 
   return (
@@ -588,7 +595,7 @@ export const ReturnsScreen: React.FC = () => {
             </View>
           ) : !_.isEmpty(allReturns?.returnOrders) ? (
             <ReturnsAllList
-              data={sortByDocumentDate(allReturns?.returnOrders)}
+              data={allReturns?.returnOrders}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
@@ -614,13 +621,13 @@ export const ReturnsScreen: React.FC = () => {
       </LinearGradientCard>
       <CfaSelectionModal
         open={openSelectionModal}
-        onClose={() => [
-          setOpenSelectionModal(false),
-          dispatch(updateCreateReturnFromHome(false)),
-          dispatch(updateSelectedCfa({ id: '', name: '' })),
-          dispatch(updateSelectedHeadDivision({ id: '', name: '' })),
-          dispatch(updateSelectedCategory({id: '', name: ''})),
-        ]}
+        onClose={() => {
+          setOpenSelectionModal(false);
+          dispatch(updateCreateReturnFromHome(false));
+          dispatch(updateSelectedCfa({ id: '', name: '' }));
+          dispatch(updateSelectedHeadDivision({ id: '', name: '' }));
+          dispatch(updateSelectedCategory({ id: '', name: '' }));
+        }}
         onSubmit={() => {
           if (postSelectionNavigateTo === 'manual') {
             navigateFunctions.navigateToCreateManualReturn();

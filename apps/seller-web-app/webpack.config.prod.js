@@ -102,9 +102,7 @@ module.exports = new Promise((resolve) => {
 
       config.plugins.push(
         new WebpackObfuscator({
-          controlFlowFlattening: true,
           disableConsoleOutput: true,
-          selfDefending: true,
           stringArray: true,
           stringArrayIndexShift: true,
           stringArrayRotate: true,

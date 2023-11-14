@@ -45,6 +45,7 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const AppNavigator = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const userPermissions = useAppSelector(getUserPermissions);
 
@@ -57,6 +58,7 @@ export const AppNavigator = () => {
       permissions.some((item) => userPermissions.includes(item));
 
     if (!_.isEmpty(permissions) && !hasPermission) {
+      // navigate(ALL_ROUTES.HOME_PAGE);
       return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
     }
 
@@ -70,11 +72,17 @@ export const AppNavigator = () => {
       <Routes>
         <Route
           path={CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.path}
-          element={<PoOrderDetailsScreen />}
+          element={permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.permissions,
+            PoOrderDetailsScreen
+          )}
         />
         <Route
           path={CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.path}
-          element={<SearchAndAddProductsScreen />}
+          element={permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
+            SearchAndAddProductsScreen
+          )}
         />
       </Routes>
       {useRoutes(
@@ -96,7 +104,13 @@ export const AppNavigator = () => {
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.path,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
           CFA_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS,
-        ].map((path) => ({ path, element: <PaymentDetailsScreen /> }))
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_PAYMENT_DETAILS.permissions,
+            PaymentDetailsScreen
+          ),
+        }))
       )}
 
       {useRoutes(
@@ -180,7 +194,10 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.CUSTOMERS_MANUAL_ORDER].map((path) => ({
           path,
-          element: <SearchAndAddProductsScreen />,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
+            SearchAndAddProductsScreen
+          ),
         }))
       )}
       {useRoutes(
@@ -226,7 +243,10 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER].map((path) => ({
           path,
-          element: <CfaUploadOrderSelectCustomerScreen />,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,
+            CfaUploadOrderSelectCustomerScreen
+          ),
         }))
       )}
       {useRoutes(
@@ -238,12 +258,12 @@ export const AppNavigator = () => {
           ),
         }))
       )}
-        {useRoutes(
+      {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.CFA_LIST].map((path) => ({
           path,
           element: permissionWrapper(
             PERMISSIONS_LIST.CFA_LIST.permissions,
-            CfaScreen,
+            CfaScreen
           ),
         }))
       )}
@@ -290,41 +310,70 @@ export const AppNavigator = () => {
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.CFA_SETTINGS].map((path) => ({
           path,
-          element: <CfaScreen />,
+          element: permissionWrapper(
+            PERMISSIONS_LIST.CFA_LIST.permissions,
+            CfaScreen
+          ),
         }))
       )}
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_SETTINGS].map((path) => ({
           path,
-          element: <DivisionScreen />,
+          element: permissionWrapper(
+            ALL_ROUTES.DIVISION_CONFIGURATION_SETTINGS.permissions,
+            DivisionScreen
+          ),
         }))
       )}
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS].map((path) => ({
           path,
-          element: <ConfigCustomersScreen />,
+          element: permissionWrapper(
+            ALL_ROUTES.CUSTOMER_SETTINGS.permissions,
+            ConfigCustomersScreen
+          ),
         }))
       )}
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS].map((path) => ({
           path,
-          element: <WorkspaceScreen />,
+          element: permissionWrapper(
+            ALL_ROUTES.WORKSPACE_SETTINGS.permissions,
+            WorkspaceScreen
+          ),
         }))
       )}
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS].map((path) => ({
           path,
-          element: <CustomersGroupsScreen />,
+          element: permissionWrapper(
+            ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.permissions,
+            CustomersGroupsScreen
+          ),
         }))
       )}
       {useRoutes(
         [PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS].map(
           (path) => ({
             path,
-            element: <DivisionsScreen />,
+            element: permissionWrapper(
+              ALL_ROUTES.DIVISION_CONFIGURATION_SETTINGS.permissions,
+              DivisionsScreen
+            ),
           })
         )
       )}
+      {/* <Routes>
+        <Route
+          path="*"
+          element={
+            <>
+              <Navigate to={'/admin/home'} replace state={{ from: location }} />
+              test
+            </>
+          }
+        />
+      </Routes> */}
     </>
   );
 };

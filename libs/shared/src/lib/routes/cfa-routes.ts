@@ -36,12 +36,11 @@ export const CFA_COMMERCE_APP_ROUTES = {
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
-
 };
 
 export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
   //SETTINGS
-  CFA_SETTINGS: '/admin/cfa',
+  CFA_SETTINGS: { path: '/admin/cfa', permissions: ['cfa_read'] },
   DIVISION_SETTINGS: '/admin/divisions',
   CUSTOMER_SETTINGS: '/admin/customer-config',
   WORKSPACE_SETTINGS: '/admins/workspace-config',

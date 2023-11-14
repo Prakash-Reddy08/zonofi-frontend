@@ -1014,6 +1014,7 @@ export interface PoFile {
   createdBy?: string;
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
+  mappedLineCount?: string;
   // orderLines?: POLineData[];
 }
 
@@ -1165,7 +1166,6 @@ export interface POLines {
   distributorErpSku?: string;
   distributorProductName?: string;
   principleProductName?: string;
-  productVariantId?: number;
   sku?: string;
   status?: string;
   skuName?: string;
@@ -1209,6 +1209,10 @@ export interface POLines {
     totalItems: number;
     totalAmount: number;
   };
+  MOQ?: number
+  packSize?: number,
+  productVariantId?: number
+  poFileLineId?: string;
 }
 
 export interface ManualProductMappingRequest {
@@ -1343,6 +1347,7 @@ export interface DeletePoFileRequest {
   poFileLineIds?: string[];
   poFileId: string;
   customerId: string;
+  poFileImportSource?: string;
 }
 
 export interface DeletePoFileResponse {
@@ -1388,9 +1393,10 @@ export interface TrackPODetailsRequest {
   workspaceId: string;
   body: {
     pofileId: string;
-    includeInvoice: boolean;
-    includePromotion: boolean;
-    includeTax: boolean;
+    includeInvoice?: boolean;
+    includePromotion?: boolean;
+    includeTax?: boolean;
+    includeInCartItemsOnly?: boolean;
     filter?: {
       divisionIds?: string[];
       status?: string[];
@@ -1469,6 +1475,8 @@ export interface DeleteLinesRequest {
   customerId: string;
   sellerWorkspaceId: string;
   lines: DeletedLine[];
+  importSource?: string;
+  poFileId?: string;
 }
 
 export interface DeletedLine {

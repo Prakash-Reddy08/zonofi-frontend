@@ -16,9 +16,6 @@ export const customerReturnDetailsConfig: Record<
     name: 'Return Co No.',
     status: ['CREDIT_NOTE_GENERATED', 'ACKNOWLEDGED_BY_COMPANY'],
   },
-  invoiceNumber: {
-    name: 'Invoice Number',
-  },
   pts: {
     name: 'P. PTS',
     sortField: 'pts',
@@ -28,6 +25,9 @@ export const customerReturnDetailsConfig: Record<
         'Potential value of return good, subject to change based on CFA reconciliation and actual selling price.',
       title: 'Potential PTS',
     },
+  },
+  invoiceNumber: {
+    name: 'Invoice Number',
   },
   category: {
     name: 'Category',
