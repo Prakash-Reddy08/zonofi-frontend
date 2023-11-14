@@ -62,7 +62,7 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
 
 const styles = StyleSheet.create({
   brandLogoContainer: {
-    height: 80,
+    minHeight: 60,
     justifyContent: 'center',
     backgroundColor: colors.white.color,
     borderTopLeftRadius: 4,
