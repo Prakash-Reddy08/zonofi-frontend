@@ -27,7 +27,7 @@ export const superAdminSideBarList = [
   },
 
   {
-    path: USERS_LIST.USERS,
+    path: USERS_LIST?.USERS,
     name: 'Support Users',
     icon: SHARED_SVGS.supportUsersSideBarIcon,
     disabled: true,

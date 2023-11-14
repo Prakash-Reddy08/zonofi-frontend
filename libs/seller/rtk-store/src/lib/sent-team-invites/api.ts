@@ -64,6 +64,15 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    inactiveSupportUser: builder.mutation<any, any>({
+      query(params) {
+        return {
+          url: `/admin/user/status`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
     updateCustomer: builder.mutation<any, any>({
       query(params) {
         return {
@@ -134,6 +143,15 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteCustomer: builder.mutation<any, any>({
+      query: (args) => {
+        return {
+          url: `admin/user/delete/${args.id}`,
+          method: 'DELETE',
+          // responseHandler: (response) => response,
+        };
+      },
+    }),
     getRoleByIDs: builder.mutation<RoleByIDsResponse, RoleByIDsRequest>({
       query(args) {
         return {
@@ -183,6 +201,8 @@ export const {
   useUpdateTeamMemberInviteMutation,
   useUpdateCustomerMutation,
   useAddSupportUserMutation,
+  useInactiveSupportUserMutation,
+  useDeleteCustomerMutation,
   useLazyGetRolesAndPermissionsQuery,
   useGetRoleByIDsMutation,
   useLazyGetCustomersQuery,

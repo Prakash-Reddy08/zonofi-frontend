@@ -524,18 +524,19 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
           </View>
         ),
         email: item?.email ?? '-',
-        assignedCustomers: {
-          title: item?.workspaceRoles?.length
-            ? item?.workspaceRoles?.length
-            : '-',
-          isHyperLink: true,
-        },
-        actions: (
-          <View>
-            {inviteId !== item?.id &&
-              renderCustomPopup(item, item?.userType === 'CFA')}
-          </View>
-        ),
+        assignedCustomers: item?.workspaceRoles?.length,
+        //  {
+        //   title: item?.workspaceRoles?.length
+        //     ? item?.workspaceRoles?.length
+        //     : '-',
+        //   isHyperLink: true,
+        // },
+        // actions: (
+        //   <View>
+        //     {inviteId !== item?.id &&
+        //       renderCustomPopup(item, item?.userType === 'CFA')}
+        //   </View>
+        // ),
       };
     });
   };

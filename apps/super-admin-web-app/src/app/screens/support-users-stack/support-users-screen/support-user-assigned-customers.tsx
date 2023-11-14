@@ -53,6 +53,7 @@ import {
   getRolesList,
   useUpdateCustomerMutation,
   useLazyGetUserSupportListQuery,
+  useDeleteCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SupportUserDetailsDrawer } from './support-user-details-drawer';
@@ -197,9 +198,9 @@ const getTag = (
   );
 };
 interface ToastObj {
-  title: ToastType;
-  message: string;
-  teamMember: any;
+  title?: ToastType;
+  message?: string;
+  teamMember?: any;
 }
 export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
@@ -240,6 +241,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const [updateTeam, updateTeamResponse] = useUpdateTeamMemberInviteMutation();
   const [updateCustomerData, updateCustomerResponse] =
     useUpdateCustomerMutation();
+  const [deleteCustomer, deletedCustomerResponse] = useDeleteCustomerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [setError, errorMessage] = useState(null);
@@ -284,29 +286,33 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
     </Text>
   );
 
-  const updateTeamMember = (
+  React.useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 5000);
+    }
+  }, [toast]);
+
+  const updateAssignedCustomer = (
     actionType: ActionType,
     teamMember: TeamMember,
     isActive?: boolean
   ) => {
     switch (actionType) {
       case ActionType.DELETE_USER:
-        updateTeam({
-          workspaceId,
-          teamMemberDetails: {
-            employeeCode: teamMember?.employeeCode,
-          },
-          isArchive: true,
+        deleteCustomer({
+          id: selectedTeamMember?.workspaceRole?.id
+            ? selectedTeamMember?.workspaceRole?.id
+            : '',
         });
         break;
       case ActionType.SUSPEND_ACCESS:
-        updateTeam({
-          workspaceId,
-          teamMemberDetails: {
-            employeeCode: teamMember?.employeeCode,
-          },
-          isActive: isActive ? false : true,
-        });
+        // updateTeam({
+        //   workspaceId,
+        //   teamMemberDetails: {
+        //     employeeCode: teamMember?.employeeCode,
+        //   },
+        //   isActive: isActive ? false : true,
+        // });
         break;
       default:
         break;
@@ -367,6 +373,20 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   //     fetchsupportList('');
   //   }
   // }, [updateCustomerResponse]);
+
+  React.useEffect(() => {
+    setOpenWarningModal(false);
+    console.log(deletedCustomerResponse, 'deletedCustomerResponse');
+    if (deletedCustomerResponse?.data) {
+      if (actionType === ActionType.DELETE_USER) {
+        setToastMessage({
+          message: 'Customer Deleted successfully',
+          title: ToastType.SUCCESS,
+        });
+        setToast(true);
+      }
+    }
+  }, [deletedCustomerResponse]);
 
   const renderStatus = (inviteStatus: InviteStatus) => {
     switch (inviteStatus) {
@@ -1030,14 +1050,23 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         buttonBackground="transparent linear-gradient(90deg, #4481B4 0%, #22415A 100%) 0% 0% no-repeat padding-box"
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() => {
-          actionType === ActionType.SUSPEND_ACCESS
-            ? updateTeamMember(
-                ActionType.SUSPEND_ACCESS,
-                selectedTeamMember,
-                selectedTeamMember?.isActive
-              )
-            : updateTeamMember(ActionType.DELETE_USER, selectedTeamMember);
+          updateAssignedCustomer(ActionType.DELETE_USER, selectedTeamMember);
+          // actionType === ActionType.SUSPEND_ACCESS
+          //   ? updateTeamMember(
+          //       ActionType.SUSPEND_ACCESS,
+          //       selectedTeamMember,
+          //       selectedTeamMember?.isActive
+          //     )
+          //   : updateTeamMember(ActionType.DELETE_USER, selectedTeamMember);
         }}
+      />
+      <Toast
+        open={toastMessage?.message?.length > 0 && toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={toastMessage?.title}
+        description={toastMessage?.message}
+        toastType={toastMessage?.title}
       />
     </View>
   );
