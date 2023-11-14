@@ -16,6 +16,7 @@ import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ZonoLogo from './pngs/ZonoLogo.png';
 import ReturnIcon from './pngs/ReturnIcon.png';
 import HomeBannerPNG from './pngs/homeBannerImage.png';
+import PageNotFound  from './pngs/pageNotFound.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrowLT from './svgs/backArrowlight.svg';
 import BackArrowDT from './svgs/backArrowdark.svg';
@@ -173,6 +174,7 @@ export const PNGS = {
   People: People,
   ReturnIcon: ReturnIcon,
   HomeBanner: HomeBannerPNG,
+  PageNotFound: PageNotFound,
 };
 
 export const SVGS = {

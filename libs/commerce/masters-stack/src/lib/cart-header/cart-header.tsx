@@ -23,7 +23,7 @@ export const CartHeader: React.FC<CartHeaderProps> = ({ cartType }) => {
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const closeCart = () => {
-    if (cartType === 'unified') dispatch(closeExtendedCartModal());
+    dispatch(closeExtendedCartModal());
     dispatch(closeCartModal());
   };
   return (

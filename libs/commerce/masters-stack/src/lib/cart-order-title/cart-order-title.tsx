@@ -10,7 +10,7 @@ import {
   OrderStatusEnum,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
@@ -18,7 +18,7 @@ import {
   PoFile,
   dispatch,
   showToast,
-  updateDeletePOFileId,
+  updateDeletePOFile,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
@@ -100,7 +100,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         })
       );
     } else {
-      dispatch(updateDeletePOFileId(String(item.id)));
+      dispatch(updateDeletePOFile(item));
     }
   };
 
@@ -270,6 +270,16 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const isOfferMissed = false;
 
+  const mappedLinesCount = useMemo(
+    () =>
+      item?.lines?.length
+        ? item?.lines?.filter(
+            (x) => x.status === 'MAPPED' || x.status === 'ORDER_CREATED'
+          ).length
+        : item?.mappedLineCount ?? 0,
+    [item]
+  );
+  
   return (
     <>
       <View
@@ -363,11 +373,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             >
               <DetailsItem
                 heading="Mapped Products"
-                value={`${
-                  item?.lines?.filter(
-                    (x) => x.status === 'MAPPED' || x.status === 'ORDER_CREATED'
-                  ).length ?? 0
-                }/${item?.skuCount ?? 0}`}
+                value={`${mappedLinesCount}/${item?.skuCount ?? 0}`}
                 textColor={colors.steelBlue.color}
                 headingFont={font}
                 valueTextId={

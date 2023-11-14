@@ -4,7 +4,9 @@ import {
   CreateReturnData,
   ErrorVariants,
   dispatch,
+  getSelectedCategory,
   showToast,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuid } from 'uuid';
 import {
@@ -64,6 +66,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   const [productId, setProductId] = useState(0);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [deleteLineId, setDeleteLineId] = useState<string | number>('');
+  const selectedCategory = useAppSelector(getSelectedCategory)
 
   const getStatusIconStyle = (type: string) => {
     if (
@@ -366,6 +369,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const getRowDataMap = (data: CreateReturnData[]) => {
+    console.log(data, 'getRowDataMap');
     return data
       .map((item, index) => {
         if (item.deleted) return null;
@@ -383,6 +387,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               isMappingPage={false}
               itemRowId={item.id}
               customerId={customerId}
+              category={!_.isEmpty(selectedCategory) ? selectedCategory.id : undefined}
               headDivisionId={headDivisionId}
             />
           ) : (

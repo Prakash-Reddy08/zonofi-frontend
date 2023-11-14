@@ -293,7 +293,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   }, [configSchemaRes?.data, configDetailsRes?.data, open]);
 
   const fetchConfigDetails = () => {
-    if (open) {
+    if (open && module) {
       const payload: ConfigDetailsRequest = {
         workspaceId: workspaceId,
         module: module as ConfigModule,
