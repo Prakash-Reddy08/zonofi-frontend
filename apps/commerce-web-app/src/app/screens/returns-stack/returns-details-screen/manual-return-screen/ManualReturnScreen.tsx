@@ -36,7 +36,6 @@ import {
   ErrorVariants,
   Modal,
   Button,
-  InputField,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -87,7 +86,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const category_ = useAppSelector(getSelectedCategory);
+  const selectedReturnCategory = useAppSelector(getSelectedCategory);
   const [showSearchCard, setShowSearchCard] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
@@ -117,46 +116,44 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     customerId: customerId,
     doPartialSearch: false,
     headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
+    category: selectedReturnCategory.id,
   };
 
   const loggedInUserType = useGetLoggedInUserType();
 
   const createReturnLine = async (newPvIds: number[]) => {
-    setSearchLoading(true);
-
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     const allValues = new Set();
 
     newPvIds = newPvIds?.filter((pvId) => pvId !== null);
 
     if (newPvIds.length) {
-      const response = await search({
+      const res = await search({
         ...payload,
         productVariantIds: newPvIds,
-      }).unwrap();
-
-      //@ts-ignore
-      if (!Array.isArray(response) && (response?.error || response?.errorMsg)) {
+        sendErrMsg: false,
+      });
+      // @ts-ignore
+      const response = res?.data;
+      // @ts-ignore
+      if (!res?.error || !_.isEmpty(response?.errorMsg)) {
         setShowSearchCard(!_.isEmpty(searchKeys));
         setRemainingSearchKeys(searchKeys || []);
         dispatch(updateSearchKeyList([]));
         dispatch(
           showToast({
             canDisplay: true,
-            //@ts-ignore
-            message: response?.error || response?.errorMsg,
+            message: response?.errorMsg?.join(),
             responseStatus: 'WARNING',
             type: ErrorVariants.WARNING,
           })
         );
-        setSearchLoading(false);
-        return;
       }
 
       const newLines: CreateReturnData[] = [];
       let count = 0;
 
-      response.forEach((item) => {
+      response?.response.forEach((item) => {
         const {
           productVariantId,
           batchCode,
@@ -243,18 +240,23 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         }
       });
       const filteredSelectedLines = newLines?.filter(
-        (item) => item?.selectedBatch?.category === category_.id
+        (item) => item?.selectedBatch?.category === selectedReturnCategory.id
       );
       if (filteredSelectedLines?.length !== newLines?.length) {
         setIsSelected({
           selected: true,
-          category: category_.id === 'notExpired' ? 'Expired' : 'Not Expired',
+          category:
+            selectedReturnCategory.id === 'notExpired'
+              ? 'Expired'
+              : 'Not Expired',
         });
         setShowSearchCard(true);
       }
       const filteredLines = filteredSelectedLines?.map((item) => ({
         ...item,
-        batches: item?.batches?.filter((x) => x.category === category_.id),
+        batches: item?.batches?.filter(
+          (x) => x.category === selectedReturnCategory.id
+        ),
       }));
       setReturnLines([...filteredLines, ...returnLines]);
 
@@ -272,15 +274,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           allValues.add(item.productVariant?.sku);
         });
       }
-
-      const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
-
-      setShowSearchCard(!_.isEmpty(remainingKeys));
-      setRemainingSearchKeys(remainingKeys || []);
-
-      dispatch(updateSearchKeyList([]));
-      setSearchLoading(false);
     }
+    const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
+
+    setShowSearchCard(!_.isEmpty(remainingKeys));
+    setRemainingSearchKeys(remainingKeys || []);
+
+    dispatch(updateSearchKeyList([]));
+    setSearchLoading(false);
   };
 
   useEffect(() => {
@@ -311,29 +312,33 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         category: '',
       });
       if (selectedCategory === 'batch') {
-        const response = await search({
+        setSearchLoading(true);
+        const res = await search({
           ...payload,
           batchCodes: searchKeyList,
-        }).unwrap();
-        //@ts-ignore
-        if (!Array.isArray(response) && (response?.error || response?.errorMessage)) {
+        });
+        // @ts-ignore
+        const response = res?.data;
+        // @ts-ignore
+        if (!res?.error || !_.isEmpty(response?.errorMsg)) {
           setShowSearchCard(!_.isEmpty(searchKeys));
           setRemainingSearchKeys(searchKeys || []);
           dispatch(updateSearchKeyList([]));
           dispatch(
             showToast({
               canDisplay: true,
-              //@ts-ignore
-              message: response?.error || response?.errorMessage,
+              message: response?.errorMsg?.join() || 'Batch search failed',
               responseStatus: 'WARNING',
               type: ErrorVariants.WARNING,
             })
           );
-          return;
         }
-        pvIds = response.map(({ productVariantId }) => productVariantId);
+        pvIds = response?.response?.map(
+          ({ productVariantId }) => productVariantId
+        );
       } else if (selectedCategory === 'product') {
         const invalidSkus: string[] = [];
+        setSearchLoading(true);
         const productPromises = searchKeyList.map(async (searchKey) => {
           const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -348,8 +353,11 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         });
         pvIds = await Promise.all(productPromises);
       }
-
-      createReturnLine(pvIds);
+      if (pvIds) {
+        createReturnLine(pvIds);
+      } else {
+        setSearchLoading(false);
+      }
     } else {
       let temp: CreateReturnData[] = [];
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
@@ -519,6 +527,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionId={
           returnDetails?.headDivisionId || selectedHeadDivison?.id
         }
+        category={returnDetails?.category || selectedReturnCategory?.id}
         importSource={returnDetails?.importSource || 'manual'}
         returnLines={returnLines}
         refNumber={returnDetails?.refOrderNumber}
@@ -572,7 +581,9 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionName={
           returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
         }
-        category={returnDetails?.category || category_?.name || '-'}
+        category={
+          returnDetails?.category || selectedReturnCategory?.name || '-'
+        }
         lrDetails={{
           lrNumber: returnDetails?.lrNumber,
           lrDate: returnDetails?.lrDate,
@@ -642,6 +653,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 returnDetails?.headDivisionId || selectedHeadDivison?.id
               }
               loggedInUserType={loggedInUserType}
+              category={returnDetails?.category || selectedReturnCategory?.id}
               status={returnDetails?.status || 'DRAFT'}
             />
           )}

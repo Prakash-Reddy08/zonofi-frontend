@@ -58,6 +58,7 @@ export interface ReturnDetailsHeaderProps {
   refNumber?: string;
   cfaId?: string;
   headDivisionId?: string;
+  category?: string;
   returnLines?: CreateReturnData[];
   customerId?: string;
   updateDetails?: (val: Partial<FetchReturnOrderDetailsResponse>) => void;
@@ -83,6 +84,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   refNumber,
   cfaId = '',
   headDivisionId = '',
+  category = '',
   returnLines = [],
   customerId,
   updateDetails,
@@ -141,7 +143,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     if (!isCfa) {
       return false;
     }
-    let onlyMappedLines = returnLines.filter(
+    const onlyMappedLines = returnLines.filter(
       (line) => line?.selectedBatch?.id !== ''
     );
     let temp: CreateReturnData[] = [];
@@ -168,7 +170,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     hasDuplicates();
 
   const onUpdate = (status: string) => {
-    console.log('onUpdate', returnLines, 'when updating');
     const lines = returnLines
       ?.filter((x) => (status === 'APPROVED' ? x : x.edited === true))
       ?.map((item) => {
@@ -200,7 +201,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
 
-    let allEditedLines = [...newLines, ...oldLines];
+    const allEditedLines = [...newLines, ...oldLines];
 
     if (status === 'APPROVED' || status === 'IN_REVIEW') {
       updateReturn({
@@ -221,6 +222,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         noOfBoxes: noOfBoxes,
         vehicleDetails: vehicleDetails,
         goodsReceivedDate: goodsReceivedDate,
+        category: category,
       });
     } else {
       setIsEdit && setIsEdit(false);
@@ -273,6 +275,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       noOfBoxes: noOfBoxes,
       vehicleDetails: vehicleDetails,
       goodsReceivedDate: goodsReceivedDate,
+      category: category,
     };
     if (selectedPrincipal?.type === 'P' && !isCfa) {
       payload = { ...payload, cfaId: cfaId };
@@ -548,7 +551,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           )}
         </TouchableOpacity>
       }
-    ></ProtectedTouchableOpacity>
+    />
   );
 
   const rightButtons = (returnLines: any) => {
