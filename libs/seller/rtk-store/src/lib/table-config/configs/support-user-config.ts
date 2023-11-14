@@ -1,4 +1,3 @@
-
 import { ColumnConfig, SupportUserColumnKey } from '@zonofi/shared';
 
 export const supportUserConfig: Record<SupportUserColumnKey, ColumnConfig> = {
@@ -12,10 +11,9 @@ export const supportUserConfig: Record<SupportUserColumnKey, ColumnConfig> = {
   },
   assignedCustomers: {
     name: 'Assigned Customers',
-    field: 'NavigateLink'
   },
   actions: {
-    name: "",
+    name: '',
     flexDirection: 'row-reverse',
-  }
+  },
 };

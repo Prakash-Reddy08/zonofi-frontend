@@ -10,7 +10,10 @@ import { loggedInUserType } from '../types';
 export const useGetLoggedInUserType = (): loggedInUserType => {
   const userData = useAppSelector(getUserData);
   const workspaceData = useAppSelector(getWorkspace);
-  return 'super-admin';
+  // return 'super-admin';
+  if (!workspaceData.id && userData.role === 'admin') {
+    return 'super-admin';
+  }
   if (!workspaceData.id && userData.role === 'support') {
     return 'support';
   }

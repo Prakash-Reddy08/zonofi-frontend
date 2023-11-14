@@ -34,6 +34,7 @@ export interface InputFieldProps {
   isPadding?: boolean;
   IconComponent?: React.ReactNode;
   textStyle?: any;
+  prefixStyles?: any;
   borderRadius?: number;
   name?: string;
   multiline?: boolean;
@@ -63,6 +64,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   labelStyle = {},
   isPadding = true,
   IconComponent,
+  prefixStyles,
   textStyle,
   borderRadius,
   name,
@@ -159,7 +161,7 @@ export const InputField: React.FC<InputFieldProps> = ({
           !_.isEmpty(prefix) && (
             <TextInput.Affix
               text={prefix}
-              textStyle={[styles.text, textStyle]}
+              textStyle={[styles.text, textStyle, prefixStyles]}
             />
           )
         }

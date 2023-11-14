@@ -198,6 +198,7 @@ enum InviteStatus {
 export interface TeamMember {
   endDate?: string;
   startDate?: string;
+  workspaceRole?: any;
   workspaceRoles?: any;
   workspace?: any;
   firstName: string;
