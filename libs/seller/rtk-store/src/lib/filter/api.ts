@@ -31,6 +31,14 @@ export const filtersApi = Api.injectEndpoints({
         };
       },
     }),
+    getUserSupportList: builder.query<any[], string>({
+      query(arg) {
+        return {
+          url: `admin/users`,
+          method: 'GET',
+        };
+      },
+    }),
 
     filterProductsList: builder.query<
       {
@@ -126,4 +134,5 @@ export const {
   useLazyFilterTeamMembersListQuery,
   useLazyFilterAllStatesQuery,
   useLazyFilterCollectionListQuery,
+  useLazyGetUserSupportListQuery
 } = filtersApi;

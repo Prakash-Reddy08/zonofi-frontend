@@ -13,16 +13,18 @@ import {
 import {
   ThemeContext,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
+  SUPER_ADMIN_ROUTES,
+  USERS_LIST,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
+import { he } from 'date-fns/locale';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -32,12 +34,18 @@ const sidebarKeyDisplayTextMap = {
   customers: 'Support User',
 };
 
+const sidebarKeyDisplayTextMapForSuperAdmin = {
+  [SUPER_ADMIN_ROUTES?.ROLES_LIST]: 'Roles & Access',
+  [USERS_LIST?.USERS]: 'Platform Support Users',
+};
+
 const renderHeaderTitle = (
   selectedSidebarKey,
   loggedInUserType,
   theme,
   selectedPrincipalName,
-  workspace
+  workspace,
+  location
 ) => {
   let displayText =
     selectedSidebarKey === 'principals'
@@ -46,12 +54,22 @@ const renderHeaderTitle = (
   if (loggedInUserType !== 'distributor' && selectedSidebarKey === 'sales') {
     displayText = workspace;
   }
+  if (loggedInUserType === 'super-admin') {
+    console.log(
+      sidebarKeyDisplayTextMapForSuperAdmin,
+      location.pathname,
+      'super admin header'
+    );
+    displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
+  }
+
   return (
     <Text
       style={{
-        ...theme.fontConfig.bold,
-        color: theme.text.primary,
-        fontSize: 16,
+        color: '#1D1D22',
+        fontFamily: 'Segoe-UI-Bold',
+        fontSize: 24,
+        fontWeight: 'bold',
       }}
     >
       {displayText}
@@ -60,6 +78,8 @@ const renderHeaderTitle = (
 };
 
 export const AppHeader = ({ selectedSidebarKey }) => {
+  const location = useLocation();
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const ref = useRef(null);
@@ -129,15 +149,16 @@ export const AppHeader = ({ selectedSidebarKey }) => {
           { backgroundColor: theme.header.primary },
         ]}
       >
-        <View style={[{ flexDirection: 'row' }]}>
+        <Text style={[{ flexDirection: 'row' }]}>
           {renderHeaderTitle(
             selectedSidebarKey,
             loggedInUserType,
             theme,
             selectedPrincipalName,
-            workspace.spaceName
+            workspace.spaceName,
+            location
           )}
-        </View>
+        </Text>
 
         <View style={{ display: 'flex', flexDirection: 'row' }}>
           {renderHeaderRight()}

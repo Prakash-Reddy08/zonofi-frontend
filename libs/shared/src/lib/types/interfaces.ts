@@ -131,6 +131,14 @@ export type PrincipalTeamInvitesColumnKey =
   | 'divisionsCFALocation'
   | 'status';
 
+export type SupportUserColumnKey =
+  | 'user'
+  | 'email'
+  | 'assignedCustomers'
+  | 'actions';
+
+export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
+
 export type PrincipalOrdersColumnKey =
   | 'orderNo'
   | 'poNo'
@@ -540,7 +548,9 @@ export type TableKey =
   | 'productsMapping'
   | 'invoiceDetails'
   | 'principalProductsCfa'
-  | 'principalSchemesCfa';
+  | 'principalSchemesCfa'
+  | 'supportUser'
+  | 'assignedCustomers';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -590,6 +600,7 @@ export interface ColumnConfig {
     details: string;
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
   };
+  flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   permissions?: Array<string>;
   status?: string[];
 }
@@ -687,10 +698,11 @@ export interface UnpaidItemInvoice {
 }
 
 export interface DropDownOptions {
-  mainText: string;
+  mainText: any;
   subText?: string;
   icon?: React.ReactChild;
   id: string;
+  slug?: any;
   textStyle?: StyleProp<TextStyle>;
 }
 
@@ -725,6 +737,7 @@ export interface TooltipStyle {
 export interface Theme {
   primary: string;
   secondary: string;
+  teritiary: string;
   linearGradient: {
     primary: string;
     secondary: string;

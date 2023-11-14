@@ -266,7 +266,7 @@ const AppNavigator: React.FC = () => {
       shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
-        <BaseLayout header={false} component={<SuperAdminWebApp />} />
+        <BaseLayout header={true} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
           {connectedPOD.pod === 'pharmConnect' ? (

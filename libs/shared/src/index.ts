@@ -73,4 +73,5 @@ export * from './lib/assets';
 export * from './lib/listing-page-base-layout/listing-page-base-layout';
 export * from './lib/listing-page-body-base-layout/listing-page-body-base-layout';
 export * from './lib/avatar-name/avatar-name';
+export * from './lib/gradient-button/GradientButton';
 export * from './lib/toggle-pop-up/toggle-pop-up';
