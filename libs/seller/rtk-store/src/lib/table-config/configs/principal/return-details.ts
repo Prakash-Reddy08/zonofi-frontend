@@ -25,7 +25,6 @@ export const principalReturnDetailsConfig: Record<
   quantity: {
     name: 'Return Qty',
     alignment: 'flex-end',
-    sortField: 'qty',
   },
   creditNoteNumber: {
     name: 'Credit Note Number',

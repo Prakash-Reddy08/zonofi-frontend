@@ -156,7 +156,9 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         )}
       </View>
       <View style={styles.right}>
-        {!_.isUndefined(selectedIds) && selectedIds?.length > 0 ? (
+        {!_.isUndefined(selectedIds) &&
+        selectedIds?.length > 0 &&
+        showReOrderIcon ? (
           <TouchableOpacity
             style={{
               flexDirection: 'row',
@@ -166,7 +168,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
               paddingVertical: 8,
               paddingHorizontal: 12,
               minWidth: 120,
-              justifyContent: 'center'
+              justifyContent: 'center',
             }}
             onPress={onReorder}
           >
