@@ -8,6 +8,9 @@ import {
   FlatList,
   Modal,
   TextInput,
+  StyleProp,
+  ViewStyle,
+  TextStyle,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider, TextInput as RNPTextInput } from 'react-native-paper';
@@ -40,6 +43,10 @@ export interface SelectDropDownProps {
   backgroundColor?: string;
   inputHeight?: number | string;
   showCheckIcon?: boolean;
+  arrowSize?: number;
+  containerStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
+  width?: string | number;
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -59,6 +66,10 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   backgroundColor,
   inputHeight,
   showCheckIcon,
+  arrowSize,
+  containerStyle,
+  textStyle,
+  width = '100%',
 }) => {
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
@@ -169,7 +180,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
     }
     setSearchKey('');
     if (onSelect) {
-      if(!multiSelect && selectedItems?.[0]?.id === item?.id) {
+      if (!multiSelect && selectedItems?.[0]?.id === item?.id) {
         onSelect('');
       } else {
         onSelect(id);
@@ -241,7 +252,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           <Icon
             type={'antdesign'}
             name={'caretup'}
-            size={15}
+            size={arrowSize ? arrowSize : 15}
             color={theme.dropDown.arrow}
             onPress={toggleDropdown}
             style={{ marginRight: 3 }}
@@ -254,7 +265,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
           <Icon
             type={'antdesign'}
             name={'caretdown'}
-            size={15}
+            size={arrowSize ? arrowSize : 15}
             color={theme.dropDown.arrow}
             onPress={toggleDropdown}
             style={{ marginRight: 3 }}
@@ -269,6 +280,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         ref={DropdownButton}
         onPress={toggleDropdown}
         disabled={disabled}
+        style={[containerStyle]}
       >
         {multiSelect && !_.isEmpty(selectedItems) ? (
           <View
@@ -346,7 +358,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                   ? selectedItems[0].mainText
                   : ''
               }
-              style={{ width: '100%' }}
+              style={[textStyle, { width: width, height: inputHeight }]}
               right={!disabled ? dropdownArrow() : undefined}
               left={
                 !_.isUndefined(selectedItems) &&
@@ -384,7 +396,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                 disabled: colors.indigo.opacity20,
               },
             }}
-            style={{ width: '100%', height: inputHeight }}
+            style={[textStyle, { width: width, height: inputHeight }]}
             right={!disabled ? dropdownArrow() : undefined}
             left={
               !_.isUndefined(selectedItems) &&
@@ -409,7 +421,12 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
             style={[
               styles.list,
               {
-                backgroundColor: dropdownStyles.listBackgroundColor,
+                backgroundColor: theme.enableEdit
+                  ? theme.linearGradient.primary
+                  : theme.primary,
+                borderColor: theme.enableEdit
+                  ? theme.input.border
+                  : '#C9CCD680',
                 top: dropdown.top,
                 left: dropdown.left,
                 width: dropdown.width,
@@ -470,10 +487,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: '100%',
     borderRadius: 6,
-    shadowColor: '#000000',
-    shadowRadius: 4,
-    shadowOffset: { height: 4, width: 0 },
+    shadowColor: 'grey',
+    shadowOffset: { height: 3, width: 0 },
     shadowOpacity: 0.5,
+    elevation: 3, // Android elevation
+    shadowRadius: 4,
     paddingHorizontal: wp(1),
   },
   overlay: {

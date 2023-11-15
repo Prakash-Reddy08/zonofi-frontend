@@ -4,7 +4,7 @@ import {
   CustomerSearchListRequest,
   CustomerPartyAccountResponse,
   CustomerPartyAccountRequest,
-  CustomerPartyAccountBook, 
+  CustomerPartyAccountBook,
   CreateCustomerReminderResponse,
   CreateCustomerReminderRequest,
   SendSMSToCustomersResponse,
@@ -54,7 +54,7 @@ export const customersApi = Api.injectEndpoints({
     getCustomerList: builder.query<CustomerListResponse, CustomerListRequest>({
       query(params: CustomerListRequest) {
         const { workspaceId, ...paramObject } = params;
-        const param: any = paramObject
+        const param: any = paramObject;
         const queryParams = Object.keys(param)
           .map((key) => {
             const qString: string[] = [];
@@ -143,7 +143,7 @@ export const customersApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          if(data){
+          if (data) {
             const customer = _.first(data?.customers);
             const patyAccount: CustomerPartyAccountBook = {
               openingBalance: customer?.openingBalance,
@@ -164,8 +164,6 @@ export const customersApi = Api.injectEndpoints({
               })
             );
           }
-        
-         
         } catch (err) {
           console.log(err, 'dispatchErr');
         }
@@ -293,7 +291,7 @@ export const customersApi = Api.injectEndpoints({
           url: `invoiceservice/partyaccountbook/list/download`,
           method: 'GET',
           params: params,
-          responseHandler: (response) => response.arrayBuffer()
+          responseHandler: (response) => response.arrayBuffer(),
         };
       },
     }),
@@ -345,12 +343,21 @@ export const customersApi = Api.injectEndpoints({
     }),
     searchCustomer: builder.query<
       CustomerSearchResponse,
-      { workspaceId: string; inviteId: string; includeInactive: boolean, includeCFA: boolean }
+      {
+        workspaceId: string;
+        inviteId: string;
+        includeInactive: boolean;
+        includeCFA: boolean;
+      }
     >({
       query(arg) {
         return {
           url: `customer/search/${arg.workspaceId}`,
-          params: { inviteId: arg.inviteId, includeInactive: arg.includeInactive, includeCFA: arg.includeCFA },
+          params: {
+            inviteId: arg.inviteId,
+            includeInactive: arg.includeInactive,
+            includeCFA: arg.includeCFA,
+          },
           method: 'GET',
         };
       },
@@ -361,7 +368,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `commerce-v2/customer/summary/${arg.principalWorkspaceId}`,
+          url: `commerce-v2/customer/summary/${arg.principalWorkspaceId}-2`,
           method: 'GET',
           params: arg,
         };

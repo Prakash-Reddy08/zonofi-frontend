@@ -15,7 +15,11 @@ import {
   UploadReturnFileResponse,
   DownloadReturnOrderBody,
 } from './model';
-import { ListInputItemOptions, addListInputItems } from '../filter';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+  deleteListInputItem,
+} from '../filter';
 import {
   AllReturnTypes,
   CategoryEnum,
@@ -29,6 +33,7 @@ export const returnsApi = Api.injectEndpoints({
       {
         body: GetReturnsRequest;
         workSpaceId: string;
+        hideReturnStatus: boolean;
         dispatchFilters?: boolean;
       }
     >({
@@ -67,12 +72,21 @@ export const returnsApi = Api.injectEndpoints({
                   };
                 }
               );
-              dispatch(
-                addListInputItems({
-                  inputItems: allStatusInputItems,
-                  key: ListInputItemOptions.returnStatus,
-                })
-              );
+
+              if (request.hideReturnStatus) {
+                dispatch(
+                  deleteListInputItem({
+                    key: ListInputItemOptions.returnStatus,
+                  })
+                );
+              } else {
+                dispatch(
+                  addListInputItems({
+                    inputItems: allStatusInputItems,
+                    key: ListInputItemOptions.returnStatus,
+                  })
+                );
+              }
 
               const cfaIdsInputItems = response?.data?.cfaIds
                 ?.filter((cfa) => cfa.cfaName)
@@ -157,9 +171,12 @@ export const returnsApi = Api.injectEndpoints({
             }
           })
           .catch((error) => console.log(error));
-      }
+      },
     }),
-    batchSearch: builder.mutation<BatchSearchResponse[], BatchSearchRequest>({
+    batchSearch: builder.mutation<
+      { response: BatchSearchResponse[]; errorMsg: string[] },
+      BatchSearchRequest
+    >({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
@@ -255,6 +272,20 @@ export const returnsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    downloadReturnOrderFile: builder.query<
+      any,
+      {
+        workspaceId: string;
+        returnOrderId: number;
+      }
+    >({
+      query: (args) => ({
+        url: `/claims/return-orders/download/${args.workspaceId}`,
+        method: 'GET',
+        params: args,
+        responseHandler: (response) => response.text(),
+      }),
+    }),
   }),
 });
 
@@ -268,4 +299,5 @@ export const {
   useUpdateReturnMutation,
   useUploadReturnFileMutation,
   useDownloadReturnOrderMutation,
+  useLazyDownloadReturnOrderFileQuery,
 } = returnsApi;

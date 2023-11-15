@@ -16,6 +16,7 @@ import {
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import React, {
   useContext,
@@ -57,7 +58,8 @@ export interface MiniCartProps {
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
-    poFileId: string
+    poFileId: string,
+    poFile: PoFile,
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
@@ -72,12 +74,23 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => dispatch(toggleCartModal());
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [fetchPOFile] = useLazyListCartQuery();
   const [cfaProductSearch, cfaProductSearchResponse] =
     useGetCfaProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const cfaView = selectedPrincipal?.isCfa;
-  const openExtended = () => dispatch(toggleExtendedCartModal());
+  const openExtended = () => {
+    fetchPOFile({
+      workspaceId: selectedPrincipal.sellerId,
+      body: {
+        customerId: selectedPrincipal.inviteId || selectedCustomer?.id,
+        includeActiveOrders: true,
+        includeSummary: true,
+      },
+    });
+    dispatch(toggleExtendedCartModal());
+  }
   const selectedTab = useAppSelector(getSelectedCartTab);
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);

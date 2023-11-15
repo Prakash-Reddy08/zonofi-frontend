@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ALL_ROUTES,
   Button,
+  SHARED_SVGS,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
   Strings,
@@ -13,8 +14,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import {
   CodeField,
   Cursor,
@@ -42,8 +42,8 @@ import {
   useReportsLoginMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
-const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 interface DualOtpForm {
@@ -72,13 +72,12 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [error, setError] = useState('');
   const [key, setKey] = useState(0);
-  const [buttonText, setButtonText] = useState('Continue');
   const [animationClass, setAnimationClass] = useState('fade-in-bottom');
   const location = useLocation();
   const [reportsLogin, reportsLoginResponse] = useReportsLoginMutation();
 
   const value = location?.state?.value;
-  const isMobile = location?.state?.isMobile || true;
+  const isMobile = location?.state?.isMobile;
   const fromURL = location?.state?.from;
   const mfaStatus = location?.state?.mfaStatus;
 
@@ -87,13 +86,13 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [verifySecondContact, verifySecondContactResponse] =
     useVerifyOTPMutation();
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
-  const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
 
-  const resendOtpValue = useAppSelector(getResendOtp);
+  const resendOtpValue: string = useAppSelector(getResendOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const invite = useAppSelector(getCustomerInvite);
-  const customerMobile = invite?.isMobile ?? true;
+  const customerMobile = invite?.isMobile;
   const mobileOtpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
 
@@ -284,8 +283,8 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   }, [verifySecondContactResponse]);
 
   useEffect(() => {
-    if (workspaces.isSuccess && workspaces.data) {
-      if (!_.isEmpty(workspaces.data)) {
+    if (workspacesResponse.isSuccess && workspacesResponse.data) {
+      if (!_.isEmpty(workspacesResponse.data)) {
         dispatch(authenticate());
       } else {
         getTeamInvites()
@@ -304,7 +303,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
           });
       }
     }
-  }, [workspaces]);
+  }, [workspacesResponse]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -312,7 +311,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         navigateFunction(fromURL);
       } else {
         console.log('number: ', value);
-        if (value === '4242424242') {
+        if (TourEnabledLogins.includes(value)) {
           console.log('run tour');
 
           navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
@@ -367,7 +366,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
-      if (event.key === 'Enter' && !isOTPInputEmpty && !locked) {
+      if (event.key === 'Enter' && !isBtnDisabled) {
         onSubmit();
       }
     };
@@ -383,11 +382,28 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     otp,
   ]);
 
+  const isBtnDisabled = useMemo(() => {
+    return (
+      isOTPInputEmpty ||
+      locked ||
+      verifyFirstContactResponse?.isLoading ||
+      verifySecondContactResponse?.isLoading ||
+      workspacesResponse?.isLoading
+    );
+  }, [
+    isOTPInputEmpty,
+    locked,
+    verifyFirstContactResponse,
+    verifySecondContactResponse,
+    workspacesResponse,
+  ]);
+
   return (
     <View style={styles.root}>
       <View style={styles.container}>
         <View style={styles.alignItemCenter}>
-          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" />
+          {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" /> */}
+          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
           <Text
             style={[
               styles.regular14,
@@ -402,48 +418,43 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         <View style={styles.codeFieldArea}>
           {firstContactVerified ? (
             <>
-              <div className={animationClass}>
-                <VerifiedCodeField
-                  codeFieldProps={props}
-                  CELL_COUNT={CELL_COUNT}
-                  contact={value}
-                  getCellOnLayoutHandler={getCellOnLayoutHandler}
-                  isMobile={isMobile}
-                />
-                <EditCodeField
-                  key={567}
-                  codeFieldProps={props}
-                  isMobile={
-                    verifyFirstContactResponse?.data?.mfaAuthChannel ===
-                    'mobile'
-                  }
-                  ref={ref}
-                  otp={otp}
-                  setOtp={setOtp}
-                  CELL_COUNT={CELL_COUNT}
-                  numberRegexCheck={numberRegexCheck}
-                  getCellOnLayoutHandler={getCellOnLayoutHandler}
-                  contact={
-                    verifyFirstContactResponse?.data?.mfaAuthChannel ===
-                    'mobile'
-                      ? verifyFirstContactResponse?.data?.mobile?.slice(3)
-                      : verifyFirstContactResponse?.data?.email || ''
-                  }
-                  error={error}
-                  locked={locked}
-                  timeLeft={timeLeft}
-                  setError={setError}
-                  setLocked={setLocked}
-                  TIMEOUT={TIMEOUT}
-                  setResendCodeEnabled={setResendCodeEnabled}
-                  resendOTPInput={resendOTPInput}
-                  loginAttemptsLeftmessage={
-                    verifySecondContactResponse?.data
-                      ?.loginAttemptsLeftmessage || ''
-                  }
-                  resendCodeEnabled={resendCodeEnabled}
-                />
-              </div>
+              <VerifiedCodeField
+                codeFieldProps={props}
+                CELL_COUNT={CELL_COUNT}
+                contact={value}
+                getCellOnLayoutHandler={getCellOnLayoutHandler}
+                isMobile={isMobile}
+              />
+              <EditCodeField
+                key={567}
+                codeFieldProps={props}
+                isMobile={
+                  verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
+                }
+                ref={ref}
+                otp={otp}
+                setOtp={setOtp}
+                CELL_COUNT={CELL_COUNT}
+                numberRegexCheck={numberRegexCheck}
+                getCellOnLayoutHandler={getCellOnLayoutHandler}
+                contact={
+                  verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
+                    ? verifyFirstContactResponse?.data?.mobile?.slice(3)
+                    : verifyFirstContactResponse?.data?.email || ''
+                }
+                error={error}
+                locked={locked}
+                timeLeft={timeLeft}
+                setError={setError}
+                setLocked={setLocked}
+                setResendCodeEnabled={setResendCodeEnabled}
+                resendOTPInput={resendOTPInput}
+                loginAttemptsLeftmessage={
+                  verifySecondContactResponse?.data?.loginAttemptsLeftmessage ||
+                  ''
+                }
+                resendCodeEnabled={resendCodeEnabled}
+              />
             </>
           ) : (
             <>
@@ -463,7 +474,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 timeLeft={timeLeft}
                 setError={setError}
                 setLocked={setLocked}
-                TIMEOUT={TIMEOUT}
                 setResendCodeEnabled={setResendCodeEnabled}
                 resendOTPInput={resendOTPInput}
                 loginAttemptsLeftmessage={
@@ -478,19 +488,22 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       </View>
 
       <Button
-        disabled={isOTPInputEmpty || locked}
-        variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
+        disabled={isBtnDisabled}
+        variant={isBtnDisabled ? 'plain' : 'gradient'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text={buttonText}
+        text={
+          verifyFirstContactResponse?.isLoading ||
+          verifySecondContactResponse?.isLoading ||
+          workspacesResponse?.isLoading
+            ? 'Verifying...'
+            : 'Continue'
+        }
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonContainer}
         textStyle={[
           styles.buttonText,
           {
-            color:
-              !isOTPInputEmpty && !locked
-                ? colors.white.color
-                : colors.gray.primary,
+            color: isBtnDisabled ? colors.gray.primary : colors.white.color,
           },
         ]}
         onPress={onSubmit}
@@ -565,5 +578,10 @@ const styles = StyleSheet.create({
   codeFieldArea: {
     minHeight: 320,
     justifyContent: 'center',
+  },
+  brandLogo: {
+    // maxWidth: 180,
+    height: 'auto',
+    width: '15vw',
   },
 });

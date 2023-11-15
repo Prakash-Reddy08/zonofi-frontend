@@ -22,6 +22,7 @@ import {
   ListInputItemOptions,
   getSelectedHeadDivision,
   showToast,
+  getSelectedCategory,
 } from '@zonofi/seller-rtk-store';
 import {
   LinearGradientCard,
@@ -35,7 +36,6 @@ import {
   ErrorVariants,
   Modal,
   Button,
-  InputField,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -45,15 +45,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import dayjs from 'dayjs';
-import MuiModal from '@mui/material/Modal';
-import { DateValidationError } from '@mui/x-date-pickers/models';
-import moment from 'moment';
-import Icon from 'react-native-easy-icon';
 
 interface ManualReturnScreenProps {
   isEdit: boolean;
@@ -88,7 +79,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const createColumnConfig = UseTableConfigSelector('ManualReturn');
   const submitColumnConfig = UseTableConfigSelector('DraftReturn');
 
-  const isCFA = useGetLoggedInUserType() === 'cfa';
   const searchKeyList = useAppSelector(getSearchKeyList);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [search] = useBatchSearchMutation();
@@ -96,19 +86,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const selectedReturnCategory = useAppSelector(getSelectedCategory);
   const [showSearchCard, setShowSearchCard] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
-  const [showLRModal, setShowLRModal] = useState(false);
-  const [LRDetails, setLRDetails] = useState({
-    lrNumber: returnDetails?.lrNumber,
-    lrDate: returnDetails?.lrDate,
-    noOfBoxes: returnDetails?.noOfBoxes,
-    vehicleDetails: returnDetails?.vehicleDetails,
-    goodsReceivedDate: returnDetails?.goodsReceivedDate,
-  });
+
   const [openHeadDivisionModal, setOpenHeadDivisionModal] = useState(false);
 
   const customerId = useMemo(
@@ -128,143 +112,44 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     customerId: customerId,
     doPartialSearch: false,
     headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
+    category: selectedReturnCategory.id,
   };
 
   const loggedInUserType = useGetLoggedInUserType();
 
-  const batchSearch = async (pvIds: number[]) => {
-    setSearchLoading(true);
-    const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
-    const allValues = new Set();
-
-    let temp: CreateReturnData[] = returnLines;
-    if (pvIds.length) {
-      const response = await search({
-        ...payload,
-        productVariantIds: Array.from(new Set(pvIds)),
-      }).unwrap();
-
-      temp = response.reduce<CreateReturnData[]>((acc, item) => {
-        const {
-          productVariantId,
-          batchCode,
-          invoiceLines,
-          category,
-          returnType,
-          status,
-        } = item;
-
-        let tempAcc = acc.map((x) => {
-          if (x.productVariant.id === productVariantId) {
-            if (x.deleted) {
-              x.deleted = false;
-            }
-            const existingBatches = new Set(x.batches?.map((x) => x.id));
-            if (!existingBatches.has(item.id)) {
-              if (!x.batches) {
-                x.batches = [];
-              }
-              x.batches?.push(item);
-            }
-            if (
-              batchCode === x.selectedBatch.batchCode ||
-              searchKeys?.includes(batchCode.toLowerCase())
-            ) {
-              x.selectedBatch = item;
-              if (
-                !x.selectedInvoice &&
-                invoiceLines &&
-                !_.isEmpty(invoiceLines)
-              )
-                x.selectedInvoice = invoiceLines[0];
-              if (!x.returnType) {
-                if (returnType) {
-                  x.returnType = returnType;
-                } else {
-                  x.returnType = AllReturnTypes.NotSold;
-                }
-              }
-              if (!x.status) {
-                if (status) {
-                  x.status = status;
-                } else {
-                  x.status = ReturnOrderLineStatusEnum.Rejected;
-                }
-              }
-            }
-          }
-          return x;
-        });
-
-        return tempAcc;
-      }, returnLines);
-
-      setReturnLines(temp);
-    }
-
-    if (selectedCategory === 'batch') {
-      temp.forEach((item) => {
-        item.batches?.forEach((batch) => {
-          const batchCode = batch?.batchCode?.toLowerCase();
-          if (batchCode) {
-            allValues.add(batchCode);
-          }
-        });
-      });
-    } else if (selectedCategory === 'product') {
-      temp.forEach((item) => {
-        const sku = item?.productVariant?.sku?.toLowerCase();
-        if (sku) {
-          allValues.add(sku);
-        }
-      });
-    }
-
-    const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
-
-    setShowSearchCard(!_.isEmpty(remainingKeys));
-    setRemainingSearchKeys(remainingKeys || []);
-
-    dispatch(updateSearchKeyList([]));
-    setSearchLoading(false);
-  };
-
   const createReturnLine = async (newPvIds: number[]) => {
-    setSearchLoading(true);
-
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     const allValues = new Set();
 
     newPvIds = newPvIds?.filter((pvId) => pvId !== null);
 
     if (newPvIds.length) {
-      const response = await search({
+      const res = await search({
         ...payload,
         productVariantIds: newPvIds,
-      }).unwrap();
-
-      //@ts-ignore
-      if (!Array.isArray(response) && response?.error) {
+        sendErrMsg: false,
+      });
+      // @ts-ignore
+      const response = res?.data;
+      // @ts-ignore
+      if (res?.error || !_.isEmpty(response?.errorMsg)) {
         setShowSearchCard(!_.isEmpty(searchKeys));
         setRemainingSearchKeys(searchKeys || []);
         dispatch(updateSearchKeyList([]));
         dispatch(
           showToast({
             canDisplay: true,
-            //@ts-ignore
-            message: response?.error,
+            message: response?.errorMsg?.join(),
             responseStatus: 'WARNING',
             type: ErrorVariants.WARNING,
           })
         );
-        setSearchLoading(false);
-        return;
       }
 
       const newLines: CreateReturnData[] = [];
       let count = 0;
 
-      response.forEach((item) => {
+      response?.response.forEach((item) => {
         const {
           productVariantId,
           batchCode,
@@ -367,15 +252,14 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           allValues.add(item.productVariant?.sku);
         });
       }
-
-      const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
-
-      setShowSearchCard(!_.isEmpty(remainingKeys));
-      setRemainingSearchKeys(remainingKeys || []);
-
-      dispatch(updateSearchKeyList([]));
-      setSearchLoading(false);
     }
+    const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
+
+    setShowSearchCard(!_.isEmpty(remainingKeys));
+    setRemainingSearchKeys(remainingKeys || []);
+
+    dispatch(updateSearchKeyList([]));
+    setSearchLoading(false);
   };
 
   useEffect(() => {
@@ -394,8 +278,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         });
         setReturnLines(temp);
       }
-      const pvIds = returnLines.map(({ productVariant }) => productVariant.id);
-      batchSearch(pvIds);
     }
   }, [isEdit]);
 
@@ -403,31 +285,34 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     if (isEdit && !_.isEmpty(searchKeyList)) {
       let pvIds: number[] = [];
-
       if (selectedCategory === 'batch') {
-        const response = await search({
+        setSearchLoading(true);
+        const res = await search({
           ...payload,
           batchCodes: searchKeyList,
-        }).unwrap();
-        //@ts-ignore
-        if (!Array.isArray(response) && response?.error) {
+        });
+        // @ts-ignore
+        const response = res?.data;
+        // @ts-ignore
+        if (res?.error || !_.isEmpty(response?.errorMsg)) {
           setShowSearchCard(!_.isEmpty(searchKeys));
           setRemainingSearchKeys(searchKeys || []);
           dispatch(updateSearchKeyList([]));
           dispatch(
             showToast({
               canDisplay: true,
-              //@ts-ignore
-              message: response?.error,
+              message: response?.errorMsg?.join() || 'Batch search failed',
               responseStatus: 'WARNING',
               type: ErrorVariants.WARNING,
             })
           );
-          return;
         }
-        pvIds = response.map(({ productVariantId }) => productVariantId);
+        pvIds = response?.response?.map(
+          ({ productVariantId }) => productVariantId
+        );
       } else if (selectedCategory === 'product') {
-        let invalidSkus: string[] = [];
+        const invalidSkus: string[] = [];
+        setSearchLoading(true);
         const productPromises = searchKeyList.map(async (searchKey) => {
           const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -442,8 +327,11 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         });
         pvIds = await Promise.all(productPromises);
       }
-
-      createReturnLine(pvIds);
+      if (pvIds) {
+        createReturnLine(pvIds);
+      } else {
+        setSearchLoading(false);
+      }
     } else {
       let temp: CreateReturnData[] = [];
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
@@ -501,244 +389,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
       </View>
     );
   };
-
-  const saveLRDetails = () => {
-    updateDetails({
-      lrNumber: LRDetails.lrNumber,
-      lrDate: LRDetails?.lrDate
-        ? dayjs(LRDetails?.lrDate).format('YYYY-MM-DD')
-        : '',
-      noOfBoxes: Number(LRDetails.noOfBoxes),
-      vehicleDetails: LRDetails.vehicleDetails,
-      goodsReceivedDate: LRDetails?.goodsReceivedDate
-        ? dayjs(LRDetails?.goodsReceivedDate).format('YYYY-MM-DD')
-        : '',
-    });
-    setLRError(false);
-    setShowLRModal(false);
-  };
-
-  const renderInput = (
-    heading: string,
-    value: string | number,
-    type: string,
-    date?: boolean,
-    setError?: any,
-    errorMessage?: any
-  ) => {
-    return (
-      <View
-        style={[
-          {
-            marginRight: 10,
-          },
-          type === 'noOfBoxes'
-            ? {
-                width: '48%',
-              }
-            : { flex: 1 },
-        ]}
-      >
-        {date ? (
-          <View style={{ paddingTop: 8 }}>
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                disableFuture
-                label={heading}
-                value={value ? dayjs(value) : null}
-                maxDate={dayjs(new Date())}
-                onError={(newError) => setError(newError)}
-                slotProps={{
-                  textField: {
-                    helperText: errorMessage,
-                  },
-                }}
-                onChange={(newValue) => {
-                  setLRDetails((prevState) => {
-                    return {
-                      ...prevState,
-                      [type]: newValue,
-                    };
-                  });
-                }}
-                format="DD/MM/YYYY"
-                sx={{
-                  width: '100%',
-                  '& .MuiInputLabel-root.Mui-focused': { color: '#979797' }, //styles the label
-                  '& .MuiOutlinedInput-root': {
-                    '&:hover > fieldset': { borderColor: '#29346280' },
-                    borderRadius: '10px',
-                    borderWidth: '1px',
-                    fontSize: 15,
-                  },
-                }}
-              />
-            </LocalizationProvider>
-          </View>
-        ) : (
-          <InputField
-            label={heading}
-            initialValue={value?.toString()}
-            borderRadius={10}
-            textStyle={{
-              fontSize: 15,
-            }}
-            name={type}
-            onChangeText={(text, name) => {
-              if (
-                type === 'vehicleDetails' &&
-                LRDetails.vehicleDetails?.length > 120
-              ) {
-                return;
-              }
-              setLRDetails((prevState) => {
-                return {
-                  ...prevState,
-                  [name]: text,
-                };
-              });
-            }}
-            multiline={type === 'vehicleDetails'}
-            numberOfLines={type === 'vehicleDetails' && 3}
-          />
-        )}
-      </View>
-    );
-  };
-
-  const LRDetailsCard = () => {
-    const [lrDateError, setLRDateError] = useState<DateValidationError>();
-    const [goodsReceivedDateError, setGoodsReceivedDateError] =
-      useState<DateValidationError>();
-
-    const setErrorMesssage = (error: DateValidationError) => {
-      switch (error) {
-        case 'disableFuture': {
-          return `Please select a date before ${moment()
-            .add(1, 'days')
-            .format('DD/MM/YYYY')}`;
-        }
-        case 'invalidDate': {
-          return 'Your date is not valid';
-        }
-        default: {
-          return '';
-        }
-      }
-    };
-
-    const lrErrorerrorMessage = setErrorMesssage(lrDateError);
-    const goodsReceivedDateErrorMessage = setErrorMesssage(
-      goodsReceivedDateError
-    );
-
-    const disableButton =
-      _.isEmpty(LRDetails.lrNumber) ||
-      (LRDetails.noOfBoxes === 0 ? false : !LRDetails.noOfBoxes) ||
-      _.isEmpty(LRDetails.lrDate) ||
-      lrDateError ||
-      (isCFA && _.isEmpty(LRDetails.goodsReceivedDate)) ||
-      goodsReceivedDateError;
-
-    return (
-      <View
-        style={{
-          backgroundColor: colors.zonoWhite.color,
-          borderRadius: 10,
-          paddingTop: 10,
-          paddingHorizontal: 40,
-          paddingBottom: 40,
-        }}
-      >
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-          <Icon
-            onPress={() => setShowLRModal(false)}
-            type="antdesign"
-            name="closecircleo"
-            size={25}
-            style={{ color: '#9295A5' }}
-          />
-        </View>
-        <View style={styles.message}>
-          <Text style={[styles.messageTitle, { ...theme.fontConfig.bold }]}>
-            Add LR & Vehicle Details
-          </Text>
-          {lrError ? (
-            <Text
-              style={[
-                styles.messageDesc,
-                { ...theme.fontConfig.regular, color: colors.persianRed.color },
-              ]}
-            >
-              Please fill the mandatory fields
-            </Text>
-          ) : (
-            <Text style={[styles.messageDesc, { ...theme.fontConfig.regular }]}>
-              Help us with lorry receipt and vehicle details.
-            </Text>
-          )}
-        </View>
-        <View style={styles.details}>
-          <View style={styles.detailsRow1}>
-            {renderInput('LR Number*', LRDetails?.lrNumber, 'lrNumber')}
-            {renderInput(
-              'LR Date*',
-              LRDetails?.lrDate,
-              'lrDate',
-              true,
-              setLRDateError,
-              lrErrorerrorMessage
-            )}
-          </View>
-          <View style={styles.detailsRow2}>
-            {renderInput('No. of Boxes*', LRDetails?.noOfBoxes, 'noOfBoxes')}
-            {isCFA &&
-              renderInput(
-                'Goods Received Date*',
-                LRDetails?.goodsReceivedDate,
-                'goodsReceivedDate',
-                true,
-                setGoodsReceivedDateError,
-                goodsReceivedDateErrorMessage
-              )}
-          </View>
-          <View style={styles.detailsRow3}>
-            {renderInput(
-              'Vehicle Details',
-              LRDetails?.vehicleDetails,
-              'vehicleDetails'
-            )}
-          </View>
-        </View>
-
-        <Button
-          variant={disableButton ? 'plain' : 'gradient'}
-          text={'Save'}
-          onPress={saveLRDetails}
-          disabled={Boolean(disableButton)}
-          plainColor={theme.disabledButton.background}
-          gradientColors={Object.values(theme.gradientButton)}
-          textStyle={[
-            styles.buttonText,
-            {
-              ...theme.fontConfig.bold,
-              color: disableButton
-                ? theme.disabledButton.text
-                : colors.white.color,
-              textAlign: 'center',
-            },
-          ]}
-          outerStyle={{}}
-        />
-      </View>
-    );
-  };
-
-  useEffect(() => {
-    if (lrError) {
-      setShowLRModal(true);
-    }
-  }, [lrError]);
 
   const headDivisionCard = () => {
     return (
@@ -810,6 +460,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionId={
           returnDetails?.headDivisionId || selectedHeadDivison?.id
         }
+        category={returnDetails?.category || selectedReturnCategory?.id}
         importSource={returnDetails?.importSource || 'manual'}
         returnLines={returnLines}
         refNumber={returnDetails?.refOrderNumber}
@@ -847,12 +498,12 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           new Set(
             returnLines
               ?.filter((x) => !x.deleted)
-              ?.map((product) => product.selectedBatch.batchCode)
+              ?.map((product) => product.selectedBatch?.batchCode)
           ).size !== 0
             ? new Set(
                 returnLines
                   ?.filter((x) => !x.deleted)
-                  ?.map((product) => product.selectedBatch.batchCode)
+                  ?.map((product) => product.selectedBatch?.batchCode)
               ).size.toString()
             : '-'
         }
@@ -863,13 +514,19 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionName={
           returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
         }
-        setShowLRModal={setShowLRModal}
+        category={
+          returnDetails?.category || selectedReturnCategory?.name || '-'
+        }
         lrDetails={{
           lrNumber: returnDetails?.lrNumber,
           lrDate: returnDetails?.lrDate,
           noOfBoxes: returnDetails?.noOfBoxes,
           vehicleDetails: returnDetails?.vehicleDetails,
+          goodsReceivedDate: returnDetails?.goodsReceivedDate,
         }}
+        lrError={lrError}
+        setLRError={setLRError}
+        updateDetails={updateDetails}
       />
       <LinearGradientCard cardStyle={styles.cardContainer}>
         <View style={{ paddingHorizontal: 20 }}>
@@ -929,6 +586,8 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 returnDetails?.headDivisionId || selectedHeadDivison?.id
               }
               loggedInUserType={loggedInUserType}
+              category={returnDetails?.category || selectedReturnCategory?.id}
+              status={returnDetails?.status || 'DRAFT'}
             />
           )}
         </View>
@@ -948,21 +607,6 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           color: '#9295A5',
         }}
       />
-      <MuiModal
-        sx={{
-          width: 548,
-          height: 495,
-          top: '20%',
-          left: '35%',
-        }}
-        open={showLRModal}
-        onClose={() => {
-          setLRError(false);
-          setShowLRModal(false);
-        }}
-      >
-        {LRDetailsCard()}
-      </MuiModal>
     </View>
   );
 };
@@ -991,41 +635,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  message: {
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  messageTitle: {
-    fontSize: 22,
-    marginBottom: 10,
-  },
-  messageDesc: {
-    fontSize: 15,
-  },
-  details: {
-    marginVertical: '2rem',
-    alignItems: 'flex-start',
-  },
-  detailsRow1: {
-    flexDirection: 'row',
-    width: '100%',
-    marginBottom: 10,
-    justifyContent: 'space-between',
-  },
-  detailsRow2: {
-    flexDirection: 'row',
-    width: '100%',
-    marginBottom: 10,
-  },
-  detailsRow3: {
-    flexDirection: 'row',
-    width: '100%',
-    minHeight: 40,
-    marginBottom: 16,
-    justifyContent: 'space-between',
-  },
-  buttonText: {
-    fontSize: 16,
   },
 });

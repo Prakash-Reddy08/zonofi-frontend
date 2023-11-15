@@ -5,6 +5,7 @@ import {
   ThemeContext,
   AllInclusiveTable,
   getFormattedAmount,
+  ErrorVariants,
 } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -13,10 +14,13 @@ import {
   BatchSearchResponse,
   ReturnOrderLine,
   UploadReturnFileResponse,
+  dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSelectedCategory,
   getSelectedCustomerDetails,
   getSelectedHeadDivision,
+  showToast,
   useAppSelector,
   useBatchSearchMutation,
 } from '@zonofi/seller-rtk-store';
@@ -63,6 +67,8 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
+  const selectedReturnCategory = useAppSelector(getSelectedCategory);
+
   const [allMappedProductsBatches, setAllMappedProductsBatches] = useState<
     BatchSearchResponse[]
   >([]);
@@ -86,10 +92,14 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     [selectedHeadDivison]
   );
 
+  const returnCategory = useMemo(
+    () => selectedReturnCategory?.id,
+    [selectedReturnCategory]
+  );
+
   const getAllBatchNumbers = async (pvIds: number[]) => {
-    let response: BatchSearchResponse[] = [];
     if (pvIds.length !== 0) {
-      response = await searchBatchAPI({
+      const response = await searchBatchAPI({
         sellerWorkspace: selectedPrincipal?.sellerId,
         batchCodes: [],
         includeProduct: true,
@@ -98,17 +108,30 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         doPartialSearch: false,
         productVariantIds: pvIds,
         headDivisionId: headerDivision,
+        category: returnCategory,
+        sendErrMsg: false,
       }).unwrap();
-      //@ts-ignore
-      if (Array.isArray(response) && !response?.error) {
-        setAllMappedProductsBatches(response);
+
+      if (Array.isArray(response?.response) && _.isEmpty(response?.errorMsg)) {
+        setAllMappedProductsBatches(response?.response);
+      } else {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: response.errorMsg?.join(),
+            responseStatus: 'WARNING',
+            type: ErrorVariants.WARNING,
+          })
+        );
       }
     }
   };
 
   useEffect(() => {
     if (mappedResponse) {
-      const mappedItems = mappedResponse?.filter((x) => x.productVariantId !== 0);
+      const mappedItems = mappedResponse?.filter(
+        (x) => x.productVariantId !== 0
+      );
       const pvIds: number[] = [];
       mappedItems?.forEach((item) => {
         pvIds.push(item?.productVariantId);
@@ -205,7 +228,8 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
       return {
         batchNumber: (
           <BatchNumberLookup
-            initialBatchList={itemBatchList}
+            // initialBatchList={itemBatchList}
+            productVariantId={item?.productVariantId}
             uploadReturnFileLine={item}
             initialValue={{ id: item?.batchId, mainText: item?.batchNumber }}
             onMappingSuccess={setMappedResponse}
@@ -214,26 +238,24 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             isMappingPage={true}
             allMappedProductsBatches={allMappedProductsBatches}
             customerId={customerId}
+            // category={item?.category}
             headDivisionId={selectedHeadDivison?.id}
+            category={selectedReturnCategory?.id}
           />
         ),
         productTitle: isMapped
           ? [
-            item?.productVariant?.name,
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                color: colors.steelBlue.color,
-                // textDecorationLine: 'underline',
-                fontSize: 12,
-              }}
-            // onPress={() => {
-            //   onOpenDrawer(Number(item?.productVariant?.id));
-            // }}
-            >
-              {item?.productVariant?.sku}
-            </Text>,
-          ]
+              item?.productVariant?.name,
+              <Text
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: colors.steelBlue.color,
+                  fontSize: 12,
+                }}
+              >
+                {item?.productVariant?.sku}
+              </Text>,
+            ]
           : ['-'],
         pts: isMapped ? getFormattedAmount(Number(item?.unitPrice)) : '-',
         expiryDate: isMapped
@@ -241,7 +263,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
           : '-',
         category: isMapped ? (
           item?.category?.toLowerCase() === 'expired' ||
-            item?.category?.toLowerCase() === 'e' ? (
+          item?.category?.toLowerCase() === 'e' ? (
             <Text style={{ color: colors.persianRed.color }}>{'Expired'}</Text>
           ) : (
             ' Not Expired'
@@ -312,9 +334,9 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         }}
         search={{
           searchData: [],
-          handleKeyEnter: () => { },
+          handleKeyEnter: () => {},
           showSearchCard: false,
-          onCancelSearch: () => { },
+          onCancelSearch: () => {},
         }}
         extraJSXElements={[
           unMappedCount > 0 ? (

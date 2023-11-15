@@ -1,5 +1,5 @@
 import { SVGS } from '@zonofi/commerce-design-system';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, textInputValidate } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { Modal } from 'react-bootstrap';
 import {
@@ -18,11 +18,13 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 export interface ReturnCommentPopUpProps {
   onSubmit: (text: string) => void;
   comment: string;
+  disabled: boolean;
 }
 
 export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
   onSubmit,
   comment = '',
+  disabled,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -33,6 +35,12 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
   const [text, setText] = useState(comment);
+
+  const onChangeText = (text: string) => {
+    if (textInputValidate(text).success) {
+      setText(text);
+    }
+  };
 
   const togglePopup = (): void => {
     open ? setOpen(false) : openPopup();
@@ -61,15 +69,17 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
   };
 
   const handleKeyDown = (e: any) => {
-    e.native?.key === 'Enter' && onSubmit(text);
+    e.native?.key === 'Enter' &&
+      textInputValidate(text).success &&
+      onSubmit(text);
   };
 
   return (
     <>
-      <TouchableOpacity onPress={togglePopup} ref={ref}>
+      <TouchableOpacity onPress={togglePopup} disabled={disabled} ref={ref}>
         <Image
           source={{ uri: SVGS.Comment, height: 16, width: 16 }}
-          style={{ marginHorizontal: 3 }}
+          style={{ marginHorizontal: 3, opacity: disabled ? 0.4 : 1 }}
         />
       </TouchableOpacity>
       <Modal
@@ -128,7 +138,7 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
               style={{ width: '100%' }}
               value={text}
               onKeyPress={handleKeyDown}
-              onChangeText={setText}
+              onChangeText={onChangeText}
               ref={inputRef}
             />
             <TouchableOpacity

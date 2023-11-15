@@ -47,6 +47,8 @@
     "seller-web-app": "apps/seller-web-app",
     "seller-web-app-e2e": "apps/seller-web-app-e2e",
     "shared": "libs/shared",
+    "super-admin": "libs/super-admin",
+    "super-admin-components": "libs/super-admin/components",
     "super-admin-web-app": "apps/super-admin-web-app",
     "super-admin-web-app-e2e": "apps/super-admin-web-app-e2e",
     "support": "libs/support",

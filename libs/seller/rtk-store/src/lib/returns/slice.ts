@@ -3,21 +3,21 @@ import { RootState } from '../root';
 
 export const RETURNS_FEATURE_KEY = 'returnsData';
 
+interface SelectedValue {
+  id: string;
+  name: string;
+}
 interface ReturnsState {
-  selectedCfa: {
-    id: string;
-    name: string;
-  };
-  selectedHeadDivision: {
-    id: string;
-    name: string;
-  };
+  selectedCfa: SelectedValue;
+  selectedHeadDivision: SelectedValue;
+  selectedCategory: SelectedValue;
   createReturnFromHome: boolean;
 }
 
 const initialReturnState: ReturnsState = {
   selectedCfa: { id: '', name: '' },
   selectedHeadDivision: { id: '', name: '' },
+  selectedCategory: { id: '', name: '' },
   createReturnFromHome: false,
 };
 
@@ -25,17 +25,14 @@ export const returnsSlice = createSlice({
   name: RETURNS_FEATURE_KEY,
   initialState: initialReturnState,
   reducers: {
-    updateSelectedCfa(
-      state,
-      action: PayloadAction<{ id: string; name: string }>
-    ) {
+    updateSelectedCfa(state, action: PayloadAction<SelectedValue>) {
       state.selectedCfa = action.payload;
     },
-    updateSelectedHeadDivision(
-      state,
-      action: PayloadAction<{ id: string; name: string }>
-    ) {
+    updateSelectedHeadDivision(state, action: PayloadAction<SelectedValue>) {
       state.selectedHeadDivision = action.payload;
+    },
+    updateSelectedCategory(state, action: PayloadAction<SelectedValue>) {
+      state.selectedCategory = action.payload;
     },
     updateCreateReturnFromHome(state, action: PayloadAction<boolean>) {
       state.createReturnFromHome = action.payload;
@@ -48,6 +45,7 @@ export const returnsReducer = returnsSlice.reducer;
 export const {
   updateSelectedCfa,
   updateSelectedHeadDivision,
+  updateSelectedCategory,
   updateCreateReturnFromHome,
 } = returnsSlice.actions;
 
@@ -62,6 +60,11 @@ export const getSelectedCfa = createSelector(
 export const getSelectedHeadDivision = createSelector(
   getReturnsSliceState,
   (state) => state.selectedHeadDivision
+);
+
+export const getSelectedCategory = createSelector(
+  getReturnsSliceState,
+  (state) => state.selectedCategory
 );
 
 export const getCreateReturnFromHome = createSelector(

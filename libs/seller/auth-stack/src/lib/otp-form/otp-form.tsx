@@ -1,5 +1,6 @@
 import {
   ALL_ROUTES,
+  SHARED_SVGS,
   Strings,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
@@ -41,6 +42,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -52,7 +54,6 @@ export interface OtpFormProps {
   navigateToGetStarted?: () => void;
 }
 
-const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
@@ -283,7 +284,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         navigateFunction(fromURL);
       } else {
         console.log('number: ', value);
-        if (value === '4242424242') {
+        if (TourEnabledLogins.includes(value)) {
           console.log('run tour');
           navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
             state: { runTour: true },
@@ -356,7 +357,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} />
+          {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
+          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
           <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>
         </View>
         <View style={styles.center}>
@@ -438,7 +440,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               {`${Strings.RESEND_OTP_IN} `}
               <CountDown
                 key={key}
-                until={locked ? 0 : TIMEOUT}
+                until={locked ? 0 : 30}
                 digitStyle={styles.digitBackgroundStyle}
                 digitTxtStyle={styles.digitTextStyle}
                 onFinish={() => {
@@ -638,6 +640,11 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     lineHeight: 20,
     color: colors.white.color,
+  },
+  brandLogo: {
+    // maxWidth: 180,
+    height: 'auto',
+    width: '15vw',
   },
 });
 

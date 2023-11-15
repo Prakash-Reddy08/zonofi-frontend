@@ -1,13 +1,9 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   Modal,
   ThemeContext,
   getDocumentAsync,
-  Button,
-  colors,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   Strings,
@@ -20,6 +16,8 @@ import {
   getSelectedCustomerDetails,
   getSelectedHeadDivision,
   updateHeaderVisible,
+  updateSelectedCategory,
+  getSelectedCategory,
   updateSelectedCfa,
   updateSelectedCustomerDetails,
   useAppSelector,
@@ -52,6 +50,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const [ticketId, setTicketId] = useState('');
   const navigate = useNavigate();
+  const selectedCategory = useAppSelector(getSelectedCategory);
 
   const openFileSelector = () => {
     getDocumentAsync({})
@@ -75,6 +74,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       parserType: 'C2D_RETURNS',
       cfaId: isCfa ? '' : selectedCfa?.id,
       headDivisionId: selectedHeadDivison?.id,
+      category: selectedCategory?.id,
     };
     uploadAPI({
       principalWorkspaceId: selectedPrincipal.sellerId,
@@ -92,7 +92,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
     if (uploadFileResponse?.isError) {
       setRedirectToMapping(false);
       try {
-        let errData = (uploadFileResponse?.error as any)?.data;
+        const errData = (uploadFileResponse?.error as any)?.data;
         if (errData?.message?.stack?.toLowerCase().includes('ticket')) {
           setErrorMessage(Strings.UPLOAD_RETURN_TICKET_CREATED);
           setTicketId(
@@ -125,6 +125,8 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
           name: '',
         })
       );
+      dispatch(updateSelectedCategory({ id: '', name: '' }));
+
       navigate(
         CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.method(selectedPrincipalName)
       );
@@ -159,8 +161,6 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       setTimeout(() => setToast(false), 5000);
     }
   }, [toast]);
-
-  const loggedInUserType = useGetLoggedInUserType();
 
   const renderUploadErrorModal = () => {
     return (

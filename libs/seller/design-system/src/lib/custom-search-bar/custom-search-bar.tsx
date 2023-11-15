@@ -5,6 +5,7 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   Tag,
+  textInputValidate,
 } from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -92,7 +93,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     onCancelSearch && onCancelSearch();
   };
 
-  const inputRef = useRef(null) as any;
+  const inputRef = useRef<TextInput>(null);
   useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef?.current?.focus();
@@ -157,8 +158,12 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   }, 400);
 
   const handleChange = (txt: string) => {
-    functionDebounce(txt);
-    setCurrentActiveIndex(-1);
+    if (textInputValidate(txt).success) {
+      functionDebounce(txt);
+      setCurrentActiveIndex(-1);
+    } else {
+      inputRef?.current?.setNativeProps({ text: searchText });
+    }
   };
 
   const removeSearchKey = (item: string) => {

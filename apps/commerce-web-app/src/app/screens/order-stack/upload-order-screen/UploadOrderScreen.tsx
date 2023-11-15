@@ -53,7 +53,10 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
       const fileSize = getFileSize(uploadedFileDetails.size);
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-      } else if (!ALLOWED_MIME_TYPES.includes(uploadedFileDetails.type)) {
+      } else if (
+        !ALLOWED_MIME_TYPES.includes(uploadedFileDetails.type) ||
+        uploadedFileDetails.name.split('.').length !== 2
+      ) {
         setError(Strings.INVALID_FILE_FORMAT_ERROR);
       } else {
         setFileSize(fileSize);

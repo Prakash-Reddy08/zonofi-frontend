@@ -82,10 +82,23 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder.id || selectedOrder.product?.sku;
+    if (
+      fromCart &&
+      selectedOrder?.modeOfOrder &&
+      selectedOrder.modeOfOrder !== 'manual'
+    ) {
+      const { quantity, modeOfOrder, orderId, orderLineId } = selectedOrder;
+      return {
+        quantity,
+        importSource: fromCart ? modeOfOrder : 'manual',
+        orderId,
+        orderLineId,
+      };
+    }
     const filteredProduct = orderLines?.find((line) => {
       const isMatching =
         line?.productVariantId === selectedOrderId ||
-        line.product?.sku === selectedOrderId ||
+        line?.product?.sku === selectedOrderId ||
         line?.product?.productVariantId === selectedOrderId;
 
       if (fromCart) {
@@ -159,11 +172,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const sendPostRequest = useCallback(
-    (quantity: number) => {
+    (quantity: number, isDispatchPOFile = false) => {
       setLoader(true);
       !isLoading &&
         post({
           sellerWorkspaceId: selectedPrincipal?.sellerId,
+          isDispatchPOFile,
           body: {
             customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
             sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -199,6 +213,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       deleteLine({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
         customerId: selectedPrincipal?.inviteId || selectedCustomer?.id,
+        importSource: product.importSource,
+        poFileId: selectedOrder.poFileId,
         lines: [
           { orderId: product?.orderId, orderLineId: product?.orderLineId },
         ],
@@ -338,33 +354,20 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         ErrorVariants.WARNING
       );
     } else if (response?.isError) {
+      if (
+        (response?.error as any)?.data?.statusCode === 422 &&
+        (response?.error as any)?.data?.message?.message ===
+          'Quantity cannot be below the Minimum Order Quantity (MOQ)'
+      ) {
+        setMoqError(true);
+      }
       dispatchToast(
-        `${(response?.error as any)?.data?.message}`,
+        `${(response?.error as any)?.data?.message?.message}`,
         'WARNING',
         ErrorVariants.WARNING
       );
     }
-    setOpenWarningModal(false);
-  }, [response]);
-
-  useEffect(() => {
-    if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      !_.isEmpty(response?.data?.errors)
-    ) {
-      dispatchToast(
-        `${response?.data?.errors[0]?.msg}`,
-        'WARNING',
-        ErrorVariants.WARNING
-      );
-    } else if (response?.isError) {
-      dispatchToast(
-        `${(response?.error as any)?.data?.message}`,
-        'WARNING',
-        ErrorVariants.WARNING
-      );
-    }
+    setLoader(false);
     setOpenWarningModal(false);
   }, [response]);
 
@@ -442,7 +445,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       ) : (
         <TouchableOpacity
           onPress={async () => {
-            sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty);
+            sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty, fromCart);
           }}
           disabled={isDisabled ? isDisabled : false}
           style={[

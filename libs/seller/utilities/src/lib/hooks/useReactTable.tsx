@@ -20,6 +20,7 @@ import {
   AvatarName,
   CheckboxText,
   NavigateLink,
+  textInputValidate,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
@@ -218,14 +219,14 @@ export const useReactTableCell = (
     index?: number
   ) => {
     const original = data?.row.original;
-    const { field, alignment, isHyperlink } = columnConfig[columnKey];
+    const { field, alignment, isHyperlink, flexDirection } = columnConfig[columnKey];
 
     const value: any = original[columnKey];
 
     const cellStyles = StyleSheet.create({
       standardCellStyle: {
         display: 'flex',
-        flexDirection: 'row',
+        flexDirection: flexDirection ? flexDirection : 'row',
         justifyContent: alignment ? alignment : 'flex-start',
         paddingLeft: index === 0 ? 10 : 0,
         alignItems: 'center',
@@ -267,23 +268,23 @@ export const useReactTableCell = (
             navigate={value?.navigate}
           />
         );
-        case 'checkboxText':
-          return (
-            <CheckboxText
-              title={value?.title}
-              image={value?.image}
-              isHyperLink={value?.isHyperLink}
-              navigate={value?.navigate}
-            />
-          );  
+      case 'checkboxText':
+        return (
+          <CheckboxText
+            title={value?.title}
+            image={value?.image}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
+          />
+        );
       case 'NavigateLink':
         return (
           <NavigateLink
-          title={value?.title}
-          isHyperLink={value?.isHyperLink}
-          navigate={value?.navigate}
+            title={value?.title}
+            isHyperLink={value?.isHyperLink}
+            navigate={value?.navigate}
           />
-        )    
+        );
       case 'cfaCustomersListOptions':
         return (
           <CfaCustomersListOptions
@@ -330,13 +331,21 @@ export const useReactTableCell = (
         );
       case 'toolTip':
         return (
-          <Tooltip
-            title={value.title}
-            bgColor={value.bgColor}
-            image={value.image}
-            textColor={value.color}
-            text={value.text}
-          />
+          <Text nativeID="generic-table-cell-text">
+            <Tooltip
+              title={value.title}
+              bgColor={value.bgColor}
+              image={value.image}
+              textColor={value.color}
+              text={value.text}
+              width={value.width}
+              justifyContent={value.justifyContent}
+              showImage={value.showImage}
+              textFontFamily={theme.fontConfig.regular.fontFamily}
+              textFontSize={value.textFontSize}
+              textFontWeight={theme.fontConfig.regular.fontWeight}
+            />
+          </Text>
         );
       case 'textWithImage':
         return (
@@ -441,21 +450,15 @@ export const useReactTableCell = (
               borderWidth: 1,
             }}
           >
-            <TextInput
+            <TextInputComponent
+              disable={value?.disable}
               defaultValue={value?.default}
-              placeholder={value.placeHolder}
+              placeholder={value?.placeHolder}
               placeholderTextColor={theme.input.placeHolder}
-              style={{
-                width: '100%',
-                color: theme.text.primary,
-                ...theme.fontConfig.regular,
-                textAlign: alignment === 'flex-end' ? 'right' : 'left',
-              }}
-              nativeID="generic-table-cell-text"
-              onBlur={(e) =>
-                value.handleChange &&
-                value.handleChange(e.nativeEvent.text, data?.row.original?.id)
-              }
+              handleChange={value?.handleChange}
+              data={data}
+              type={value?.type}
+              alignment={alignment}
             />
           </View>
         );

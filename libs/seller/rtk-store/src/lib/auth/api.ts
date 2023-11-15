@@ -17,6 +17,7 @@ import {
   UserPermissionsRequest,
   SubscriptionRequest,
   SubscriptionResponse,
+  GetWorkspaceRolesResponse,
   ResendOTPRequest,
   ResendOTPResponse,
   AddMFAChannelRequest,

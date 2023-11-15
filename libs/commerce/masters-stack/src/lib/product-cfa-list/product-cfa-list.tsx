@@ -1,9 +1,5 @@
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import {
-  Cfa,
-  getConfigByTableKey,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { Cfa } from '@zonofi/seller-rtk-store';
 import {
   UseTableConfigSelector,
   useReactTableCell,
@@ -11,10 +7,9 @@ import {
 import {
   AllInclusiveTable,
   colors,
-  CustomPopUp,
   LoadingSpinner,
-  ReactTable,
   Tag,
+  textInputValidate,
   ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -22,10 +17,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native-paper';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface ProductCfaListProps {
   data: Cfa[];
@@ -203,8 +194,10 @@ export const ProductCfaList: React.FC<ProductCfaListProps> = ({
               }}
               underlineColor={colors.transparent.color}
               value={value}
-              onChangeText={(txt) => {
-                setValue(txt);
+              onChangeText={(text) => {
+                if (textInputValidate(text).success) {
+                  setValue(text);
+                }
               }}
               placeholder={'Search by CFA name or Id'}
             />

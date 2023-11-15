@@ -97,6 +97,10 @@
       ],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
+      "@zonofi/super-admin": ["libs/super-admin/src/index.ts"],
+      "@zonofi/super-admin-components": [
+        "libs/super-admin/components/index.ts"
+      ],
       "@zonofi/support": ["libs/support/src/index.ts"],
       "@zonofi/support-components": ["libs/support/components/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],

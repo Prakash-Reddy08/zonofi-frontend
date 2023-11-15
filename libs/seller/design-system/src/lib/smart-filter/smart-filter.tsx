@@ -41,7 +41,12 @@ import {
   useLazyFilterCollectionListQuery,
 } from '@zonofi/seller-rtk-store';
 import { Picker } from '@react-native-picker/picker';
-import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import {
+  CustomSvg,
+  ThemeContext,
+  colors,
+  textInputValidate,
+} from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
 import { Button } from '../button/button';
 import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
@@ -562,12 +567,14 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     : ''
                 }
                 onChangeText={(text) => {
-                  dispatch(
-                    updateStringInputItems({
-                      key: key,
-                      value: text,
-                    })
-                  );
+                  if (textInputValidate(text).success) {
+                    dispatch(
+                      updateStringInputItems({
+                        key: key,
+                        value: text,
+                      })
+                    );
+                  }
                 }}
                 style={[
                   styles.lightText,
@@ -632,16 +639,18 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     storeFilterInputs?.arithmeticOperatorInputItem[key].value
                   }
                   onChangeText={(text) => {
-                    const value = parseFloat(text.replace(/[^0-9\.]+/g, ''));
-                    dispatch(
-                      updateOperationInputItem({
-                        key: key,
-                        value: value,
-                        operator:
-                          storeFilterInputs?.arithmeticOperatorInputItem[key]
-                            .operator,
-                      })
-                    );
+                    if (textInputValidate(text).success) {
+                      const value = parseFloat(text.replace(/[^0-9\.]+/g, ''));
+                      dispatch(
+                        updateOperationInputItem({
+                          key: key,
+                          value: value,
+                          operator:
+                            storeFilterInputs?.arithmeticOperatorInputItem[key]
+                              .operator,
+                        })
+                      );
+                    }
                   }}
                   style={styles.lightText}
                 />

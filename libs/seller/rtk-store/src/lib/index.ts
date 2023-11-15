@@ -40,3 +40,4 @@ export * from './table-config';
 export * from './returns';
 export * from './notifications';
 export * from './reports';
+export * from './super-admin';

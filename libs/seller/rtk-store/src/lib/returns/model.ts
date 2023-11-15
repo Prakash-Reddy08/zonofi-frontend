@@ -90,6 +90,8 @@ export interface BatchSearchRequest {
   customerId: string;
   doPartialSearch: boolean;
   headDivisionId: string;
+  category: string;
+  sendErrMsg?: boolean;
 }
 
 export interface BatchSearchResponse {
@@ -97,9 +99,10 @@ export interface BatchSearchResponse {
   batchCode: string;
   expiryDate: string;
   manufactureDate?: string;
-  packsizes?: number;
+  packsize?: number;
   divisionId?: string;
-  listPrice?: string;
+  headDivisionId?: string;
+  listPrice?: number;
   category: string;
   productVariantId?: number;
   productVariant?: ProductVariant;
@@ -138,6 +141,7 @@ export interface CreateReturnRequest {
   vehicleDetails?: string;
   lrNumber?: string;
   lrDate?: string;
+  category?: string;
 }
 
 export interface CreateReturnData {
@@ -315,6 +319,7 @@ export interface FetchReturnOrderDetailsResponse {
   lrNumber?: string;
   lrDate?: string;
   customerRefInvoiceNumber?: string;
+  category?: string;
 }
 
 export interface ReturnInvoiceLineSummary {
@@ -350,6 +355,7 @@ export interface UpdateReturnRequest {
   lrDate?: string;
   headDivisionId?: string;
   importSource?: string;
+  category?: string;
 }
 
 export interface UpdateReturnLine {
@@ -371,6 +377,7 @@ export interface UploadReturnFileRequest {
   parserType: string;
   cfaId: string;
   headDivisionId?: string;
+  category?: string;
 }
 
 export interface UploadReturnFileResponse {

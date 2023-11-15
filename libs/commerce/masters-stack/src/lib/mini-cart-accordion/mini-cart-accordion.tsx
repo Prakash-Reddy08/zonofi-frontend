@@ -30,7 +30,8 @@ export interface MiniCartAccordionProps {
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
-    poFileId: string
+    poFileId: string,
+    poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
@@ -47,7 +48,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
       disabled:
-        (_.isUndefined(item.lines) || _.isEmpty(item.lines)) &&
+        (item.skuCount <= 0) &&
         !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(item.status),
       title: (
         <CartOrderTitle
@@ -62,7 +63,10 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
       content: (
         <View style={{ padding: 12 }}>
           <GroupedDataAccordion
+            id={index}
+            expandedId={expandedId}
             poFileId={item.id}
+            poFile={item}
             data={item.lines ?? []}
             getGroupedLineData={getGroupedLineData}
           />
@@ -111,6 +115,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
             poFileId={orderData[0].id}
             data={manaulOrderLines}
             getGroupedLineData={getGroupedLineData}
+            poFile={orderData[0]}
           />
         </View>
       </View>
