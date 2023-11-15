@@ -24,11 +24,12 @@ import {
   getPrincipalWorkspaceDetails,
   getWorkspace,
   useAppSelector,
-  useGenerateOtifReportMutation,
+  useGenerateOtifAbsoluteOrdersReportMutation,
   useLazyGetAllLocationsQuery,
   useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { View } from 'react-native';
 
 const colors = ['#00AAE7', '#ADD219', '#5156D2', '#75E0A3'];
 
@@ -106,7 +107,7 @@ enum SortTerm {
   QUANTITY = 'QUANTITY',
 }
 
-const formatDate = (date: Date) => {
+export const formatDate = (date: Date) => {
   if (date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -152,7 +153,7 @@ export const OTIFChart = () => {
   };
 
   const [generateOtifReport, generateOtifReportResponse] =
-    useGenerateOtifReportMutation();
+    useGenerateOtifAbsoluteOrdersReportMutation();
   const [fetchCfas] = useLazyGetAllLocationsQuery();
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
 
@@ -176,24 +177,26 @@ export const OTIFChart = () => {
     const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
     const getSelectedValues = (key) =>
       getSelectedFilterValues(appliedFilters, key);
-
-    const selectedCfaIds = getSelectedIds(ListInputItemOptions.cfa);
-    const selectedCfaNames = getSelectedValues(ListInputItemOptions.cfa);
-    const selectedDivIds = getSelectedIds(ListInputItemOptions.divisions);
-    const selectedDivNames = getSelectedValues(ListInputItemOptions.divisions);
+    const cfa_id = getSelectedIds(ListInputItemOptions.cfa)[0];
+    const cfa_name = getSelectedValues(ListInputItemOptions.cfa)[0];
+    const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
+    const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       generateOtifReport({
         company_name: 'sunpharmaqa',
         from_order_date: formatDate(dateSelectionRange?.startDate),
         to_order_date: formatDate(dateSelectionRange?.endDate),
-        cfa_id: selectedCfaIds[0] || '',
-        cfa_name: selectedCfaNames[0] || '',
-        division_id: selectedDivIds[0] || '',
-        division_name: selectedDivNames[0] || '',
+        cfa_id,
+        cfa_name,
+        division_id,
+        division_name,
       });
     }
-  }, [dateSelectionRange, appliedFilters]);
+  }, [
+    dateSelectionRange,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   useEffect(() => {
     if (
@@ -240,14 +243,6 @@ export const OTIFChart = () => {
   }, [generateOtifReportResponse]);
 
   useEffect(() => {
-    generateOtifReport({
-      company_name: 'sunpharmaqa',
-      from_order_date: '2023-11-01',
-      to_order_date: '2023-11-01',
-    });
-  }, []);
-
-  useEffect(() => {
     const dateRange = ReportsDateSelectionOptionsArray?.find(
       (x) => x.label === selectedDateId
     ).dateTime;
@@ -279,9 +274,20 @@ export const OTIFChart = () => {
       headerText="Absolute Order"
       component={
         generateOtifReportResponse?.isLoading ? (
-          <LoadingSpinner size={'small'} />
+          <View
+            style={{
+              height: 300,
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            <LoadingSpinner size={'small'} />
+          </View>
         ) : (
-          <SimpleBarChart data={data} xKey="pv" yKey="name" />
+          <View style={{ maxHeight: 300 }}>
+            <SimpleBarChart data={data} xKey="pv" yKey="name" />
+          </View>
         )
       }
       selectedDateId={selectedDateId}

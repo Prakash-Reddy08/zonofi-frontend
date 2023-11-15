@@ -22,7 +22,7 @@ interface Props {
   showSort?: boolean;
   updateSort?: (value: SortTerm) => void;
 }
-enum SortTerm {
+export enum SortTerm {
   VALUE = 'VALUE',
   QUANTITY = 'QUANTITY',
 }
@@ -211,14 +211,14 @@ const styles = StyleSheet.create({
   },
   column: {
     flexDirection: 'column',
-    marginVertical: 10,
+    marginVertical: 6,
     marginHorizontal: 6
   },
   header: {
     justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 10,
+    marginVertical: 6,
   },
   headerRightSection: {
     alignItems: 'center',

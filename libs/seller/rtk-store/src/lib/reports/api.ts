@@ -1,9 +1,11 @@
 import { getConfigValue } from '@zonofi/shared';
 import { Api } from '../api';
 import {
-  OtifAbsoluteOrdersDetailRequest,
   OtifAbsoluteOrdersDetailResponse,
+  OtifDetailsRequest,
+  OtifReceviedOrdersDetailResponse,
   ReportsLoginResponse,
+  OtifOrderFulfilmentDetailResponse,
 } from './model';
 import {
   getPharmaAccessToken,
@@ -39,9 +41,9 @@ export const reportsApi = Api.injectEndpoints({
         });
       },
     }),
-    generateOtifReport: builder.mutation<
+    generateOtifAbsoluteOrdersReport: builder.mutation<
       OtifAbsoluteOrdersDetailResponse,
-      OtifAbsoluteOrdersDetailRequest
+      OtifDetailsRequest
     >({
       query(arg) {
         const url = `${base_url}api/on-time-in-full/absolute-orders`;
@@ -56,8 +58,46 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+    generateOtifRecivedOrdersReport: builder.mutation<
+      OtifReceviedOrdersDetailResponse,
+      OtifDetailsRequest
+    >({
+      query(arg) {
+        const url = `${base_url}api/on-time-in-full/received-orders`;
+        const accessToken = getPharmaAccessToken(store.getState());
+        return {
+          url: url,
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${accessToken}`,
+          },
+          body: arg,
+        };
+      },
+    }),
+    generateOtifOrderFulfilmentReport: builder.mutation<
+    OtifOrderFulfilmentDetailResponse,
+    OtifDetailsRequest
+  >({
+    query(arg) {
+      const url = `${base_url}api/on-time-in-full/order-fulfilment`;
+      const accessToken = getPharmaAccessToken(store.getState());
+      return {
+        url: url,
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${accessToken}`,
+        },
+        body: arg,
+      };
+    },
+  }),
   }),
 });
 
-export const { useReportsLoginMutation, useGenerateOtifReportMutation } =
-  reportsApi;
+export const {
+  useReportsLoginMutation,
+  useGenerateOtifAbsoluteOrdersReportMutation,
+  useGenerateOtifRecivedOrdersReportMutation,
+  useGenerateOtifOrderFulfilmentReportMutation,
+} = reportsApi;

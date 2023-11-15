@@ -10,35 +10,122 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { WrapperChartComponent } from './WrapperComponent';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  ListInputItemOptions,
+  LoadingSpinner,
+  ThemeContext,
+  getSelectedFilterIds,
+  getSelectedFilterValues,
+} from '@zonofi/shared';
 import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
 import { SelectDateRange } from './DistributorReturnsChart';
+import {
+  getAppliedFilters,
+  useAppSelector,
+  useGenerateOtifRecivedOrdersReportMutation,
+} from '@zonofi/seller-rtk-store';
+import { SortTerm } from './WrapperComponent';
+import { formatDate } from './OTIFChart';
+import { View } from 'react-native';
 
-const data = [
-  {
-    name: 'Week 1',
-    orders: 2400,
-  },
-  {
-    name: 'Week 2',
-    orders: 1398,
-  },
-  {
-    name: 'Week 3',
-    orders: 9800,
-  },
-  {
-    name: 'Week 4',
-    orders: 3908,
-  },
-];
+// const data = [
+//   {
+//     name: 'Week 1',
+//     orders: 2400,
+//   },
+//   {
+//     name: 'Week 2',
+//     orders: 1398,
+//   },
+//   {
+//     name: 'Week 3',
+//     orders: 9800,
+//   },
+//   {
+//     name: 'Week 4',
+//     orders: 3908,
+//   },
+// ];
+
+interface Data {
+  name: string;
+  orders: number;
+}
 
 export const ReceiveOrderChart = () => {
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
   );
-  const [dateSelectionRange, setDateSelectionRange] = useState<SelectDateRange>();
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState<SelectDateRange>();
+  const [fetchReceivedOrders, receivedOrdersResponse] =
+    useGenerateOtifRecivedOrdersReportMutation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
+  const [receivedOrderData, setReceivedOrdersData] = useState<Data[]>([]);
+
+  const updateSort = (newSortValue: SortTerm) => {
+    setSort(newSortValue);
+  };
+
+  useEffect(() => {
+    if (
+      receivedOrdersResponse?.data?.data?.otif_received_orders_details &&
+      receivedOrdersResponse?.isSuccess
+    ) {
+      let data: Data[] = [];
+      if (sort === SortTerm.VALUE) {
+        data =
+          receivedOrdersResponse?.data?.data?.otif_received_orders_details?.map(
+            (order, index) => ({
+              name: `${receivedOrdersResponse?.data?.data?.groupby_flag} ${
+                index + 1
+              }`,
+              orders: order.order_value,
+            })
+          );
+      } else {
+        data =
+          receivedOrdersResponse?.data?.data?.otif_received_orders_details?.map(
+            (order, index) => ({
+              name: `${receivedOrdersResponse?.data?.data?.groupby_flag} ${
+                index + 1
+              }`,
+              orders: order.order_quantity,
+            })
+          );
+      }
+      setReceivedOrdersData(data);
+    }
+  }, [receivedOrdersResponse, sort]);
+
+  useEffect(() => {
+    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+    const getSelectedValues = (key) =>
+      getSelectedFilterValues(appliedFilters, key);
+
+    const cfa_id = getSelectedIds(ListInputItemOptions.cfa)[0];
+    const cfa_name = getSelectedValues(ListInputItemOptions.cfa)[0];
+    const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
+    const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
+
+    if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
+      fetchReceivedOrders({
+        company_name: 'sunpharmaqa',
+        groupby_flag: 'week',
+        from_order_date: formatDate(dateSelectionRange?.startDate),
+        to_order_date: formatDate(dateSelectionRange?.endDate),
+        cfa_id,
+        cfa_name,
+        division_id,
+        division_name,
+      });
+    }
+  }, [
+    dateSelectionRange,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   useEffect(() => {
     const dateRange = ReportsDateSelectionOptionsArray?.find(
@@ -51,33 +138,51 @@ export const ReceiveOrderChart = () => {
     <WrapperChartComponent
       headerText="Received Order"
       component={
-        <ResponsiveContainer width={'100%'} height={300} debounce={50}>
-          <BarChart
-            data={data}
-            margin={{
-              top: 5,
-              bottom: 5,
+        receivedOrdersResponse?.isLoading ? (
+          <View
+            style={{
+              height: 300,
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
             }}
           >
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="name"
-              tickLine={false}
-              axisLine={false}
-              style={{ ...theme.fontConfig.regular, fontSize: 12 }}
-            />
-            <YAxis  axisLine={false} tickLine={false} style={{ ...theme.fontConfig.regular, fontSize: 12 }} />
-            <Tooltip />
-            <Legend />
-            <Bar barSize={30} dataKey="orders"  name="Orders" fill="#00AAE7" />
-          </BarChart>
-        </ResponsiveContainer>
+            <LoadingSpinner size={'small'} />
+          </View>
+        ) : (
+          <ResponsiveContainer width={'100%'} height={300} debounce={50}>
+            <BarChart
+              data={receivedOrderData}
+              margin={{
+                top: 5,
+                bottom: 5,
+              }}
+            >
+              <CartesianGrid vertical={false} />
+              <XAxis
+                dataKey="name"
+                tickLine={false}
+                axisLine={false}
+                style={{ ...theme.fontConfig.regular, fontSize: 12 }}
+              />
+              <YAxis
+                // dataKey={"orders"}
+                axisLine={false}
+                tickLine={false}
+                style={{ ...theme.fontConfig.regular, fontSize: 12 }}
+              />
+              <Tooltip />
+              <Legend />
+              <Bar barSize={30} dataKey="orders" name="Orders" fill="#00AAE7" />
+            </BarChart>
+          </ResponsiveContainer>
+        )
       }
       selectedDateId={selectedDateId}
       getDateSelectedId={(dateId: string) => {
-        setSelectedDateId(dateId)
+        setSelectedDateId(dateId);
       }}
-
+      updateSort={updateSort}
     />
   );
 };

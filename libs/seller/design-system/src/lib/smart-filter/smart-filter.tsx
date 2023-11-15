@@ -718,7 +718,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         onClose={() => {
           setTimeout(() => {
             setOpen && setOpen(false)
-          },100)
+          },140)
           !_.isUndefined(setHighlight) && setHighlight(false)
         }}
         open={open}
