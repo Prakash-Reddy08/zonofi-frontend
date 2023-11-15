@@ -263,7 +263,7 @@ export const CfaOrderScreen: React.FC = () => {
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
-    if (selectedDateFilters[0]?.length === 0) {
+    if (selectedDateFilters?.length > 0 && selectedDateFilters[0]?.length === 0) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
