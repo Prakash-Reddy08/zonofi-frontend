@@ -77,6 +77,7 @@ export const AllInclusiveTable = (props: any) => {
     listItemRefs,
     isFixed,
     customStyles,
+    TableStyles,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -168,6 +169,7 @@ export const AllInclusiveTable = (props: any) => {
           borderSpacing: 0,
           width: '100%',
           borderCollapse: 'collapse',
+          ...TableStyles
         }}
       >
         <thead

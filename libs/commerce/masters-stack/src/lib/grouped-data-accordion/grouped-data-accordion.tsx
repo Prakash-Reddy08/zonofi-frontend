@@ -94,7 +94,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetchPOFileDetails, responePOFileDetails] =
+  const [fetchPOFileDetails, responsePOFileDetails] =
     useGetTrackPODetailsMutation();
 
   const poFilesDetailMap = useAppSelector(getPofilesDetailMap);
@@ -134,22 +134,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       cfaGroup: [],
       discardedGroup: [],
     };
-
-    if (data.length <= 0 && poFile?.importSource !== 'manual') {
-      let mappedPOLineData: POLineData[] = [];
-
-      if (responePOFileDetails.isSuccess) {
-        // @ts-ignore
-        mappedPOLineData = getPOFileDetailsToPOLineData(
-          responePOFileDetails.data,
-          poFile
-        );
-        splittedData = getSplittedData(mappedPOLineData ?? []);
-        dispatch(updatePOFile({ response: responePOFileDetails.data }));
-      }
-    } else {
-      splittedData = getSplittedData(data ?? []);
-    }
+    splittedData = getSplittedData(data ?? []);
     const divisionGroupedData = getGroupedLineData(
       splittedData.divisionGroup,
       'DIV',
@@ -184,7 +169,23 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [data, poFilesDetailMap, responePOFileDetails, id, expandedId]);
+  }, [data, poFilesDetailMap, id, expandedId]);
+
+  useEffect(() => {
+    if (
+      responsePOFileDetails.isSuccess &&
+      Object.keys(responsePOFileDetails?.data).length !== 0 &&
+      poFile?.importSource !== 'manual'
+    ) {
+      let mappedPOLineData: POLineData[] = [];
+      // @ts-ignore
+      mappedPOLineData = getPOFileDetailsToPOLineData(
+        responsePOFileDetails.data,
+        poFile
+      );
+      dispatch(updatePOFile({ response: responsePOFileDetails.data }));
+    }
+  }, [responsePOFileDetails]);
 
   useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
@@ -236,7 +237,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
 
   return poFile?.importSource !== 'manual' &&
     data.length <= 0 &&
-    responePOFileDetails.isLoading ? (
+    responsePOFileDetails.isLoading ? (
     <ActivityIndicator size={'large'} color={colors.lightGrey.color} />
   ) : (
     <CustomAccordianList

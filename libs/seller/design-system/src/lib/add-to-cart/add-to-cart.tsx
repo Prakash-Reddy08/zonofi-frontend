@@ -346,12 +346,20 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         ErrorVariants.WARNING
       );
     } else if (response?.isError) {
+      if (
+        (response?.error as any)?.data?.statusCode === 422 &&
+        (response?.error as any)?.data?.message?.message ===
+          'Quantity cannot be below the Minimum Order Quantity (MOQ)'
+      ) {
+        setMoqError(true);
+      }
       dispatchToast(
-        `${(response?.error as any)?.data?.message}`,
+        `${(response?.error as any)?.data?.message?.message}`,
         'WARNING',
         ErrorVariants.WARNING
       );
     }
+    setLoader(false);
     setOpenWarningModal(false);
   }, [response]);
 

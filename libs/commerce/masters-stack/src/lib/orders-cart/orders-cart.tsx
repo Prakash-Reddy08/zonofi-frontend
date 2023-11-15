@@ -277,6 +277,7 @@ export const OrdersCart: React.FC = () => {
           ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
           : '-',
         discountedUnitPrice:
+          Number(line?.discountedUnitPrice) !== 0 &&
           line?.discountedUnitPrice < line?.unitPrice
             ? `${getFormattedAmount(Number(line?.discountedUnitPrice) / 100)}`
             : '-',
@@ -475,7 +476,7 @@ export const OrdersCart: React.FC = () => {
     },
     [getRowCellDataMap]
   );
-  console.log('cart Re-render');
+
   return (
     <>
       <MiniCart

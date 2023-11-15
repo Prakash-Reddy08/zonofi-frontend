@@ -107,6 +107,7 @@ interface Invite {
 }
 
 interface TeamMember {
+  workspaceRoles?: any;
   id: string;
   inviteId: string;
   workspaceId: string;

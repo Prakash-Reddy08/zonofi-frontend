@@ -1,0 +1,142 @@
+import { Strings, ThemeContext } from '@zonofi/shared';
+import _ from 'lodash';
+import React, { useContext } from 'react';
+import Drawer from 'react-modern-drawer';
+import 'react-modern-drawer/dist/index.css';
+import { Modal, ScrollView } from 'react-native';
+import {
+  TeamMember,
+  UserType,
+  getConfigByTableKey,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { SupportUserDetails } from './support-user-details';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { ToastObj } from './supportUsersList';
+import TabNavigator from './TabNavigator';
+import DrawerHeader from './DrawerHeader';
+import DrawerTab from './DrawerTab';
+import { SupportUserAssignedCustomers } from './support-user-assigned-customers';
+
+export interface SupportUserDetailsDrawerProps {
+  teamInvitesList: any[];
+  open: boolean;
+  onClose: () => void;
+  teamMember: TeamMember;
+  selectedTab: number;
+  setSelectedTab: React.Dispatch<React.SetStateAction<number>>;
+  setToastMessage: React.Dispatch<React.SetStateAction<ToastObj>>;
+  setToast: (val: boolean) => void;
+  actionType: string;
+}
+
+enum ActionType {
+  SUSPEND_ACCESS = 'Suspend Access',
+  EDIT_DETAILS = 'Edit Details',
+  DELETE_USER = 'Delete User',
+  NONE = '',
+}
+
+export const SupportUserDetailsDrawer: React.FC<
+  SupportUserDetailsDrawerProps
+> = ({
+  teamInvitesList,
+  open,
+  onClose,
+  teamMember,
+  selectedTab,
+  setSelectedTab,
+  setToastMessage,
+  setToast,
+  actionType,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const userType = useGetLoggedInUserType();
+
+  const closeDrawer = () => {
+    setSelectedTab(0);
+    onClose();
+  };
+
+  const columnConfig = useAppSelector(getConfigByTableKey('assignedCustomers'));
+
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Details"
+          icon={focus ? <img src={Z_SVGS.FileGreen} /> : <Z_SVGS.FileIcon />}
+        />
+      ),
+      tabView: (
+        <ScrollView
+          style={{ height: '84vh' }}
+          contentContainerStyle={{ justifyContent: 'space-between' }}
+        >
+          <SupportUserDetails
+            teamMember={teamMember}
+            setToastMessage={setToastMessage}
+            setToast={setToast}
+            actionType={actionType}
+            closeDrawer={() => {
+              closeDrawer();
+            }}
+          />
+        </ScrollView>
+      ),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Assigned Customers"
+          icon={focus ? <img src={Z_SVGS.PeopleGreen} /> : <Z_SVGS.People />}
+        />
+      ),
+      tabView: (
+        <ScrollView
+          style={{ height: '84vh' }}
+          contentContainerStyle={{ justifyContent: 'space-between' }}
+        >
+          <SupportUserAssignedCustomers
+            teamInvitesList={teamInvitesList}
+            teamMember={teamMember}
+            columnConfig={columnConfig}
+            onClose={onClose}
+          />
+        </ScrollView>
+      ),
+    },
+  ];
+
+  return (
+    <Modal visible={open} transparent animationType="fade">
+      <Drawer
+        open={open}
+        onClose={closeDrawer}
+        direction="right"
+        style={{
+          width: '35%',
+          backgroundColor: theme.drawer.background,
+          borderColor: theme.drawer.border,
+        }}
+      >
+        <DrawerHeader
+          header={Strings.SUPPORT_USER_DETAILS}
+          subHeader={''}
+          onClose={closeDrawer}
+        />
+        <TabNavigator
+          TabList={tabs}
+          setSelectedTab={setSelectedTab}
+          selectedTab={selectedTab}
+        />
+      </Drawer>
+    </Modal>
+  );
+};
+
+export default SupportUserDetailsDrawer;
