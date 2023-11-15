@@ -30,6 +30,7 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 import Popup from 'reactjs-popup';
 import {
@@ -66,6 +67,7 @@ import WarningModal from 'libs/seller/components/src/lib/Settings/warningModal';
 import { SVGS } from '@zonofi/seller-components';
 import { Popper } from '@mui/material';
 import moment from 'moment';
+import { Modal } from 'react-native';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -226,6 +228,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const [showRole, setShowRole] = useState(false);
   const [timeZone, setTimeZone] = useState('');
   const [showCfa, setShowCfa] = useState(false);
+
   const workspaceRolesData = useAppSelector(getRolesList).roles;
   const [fetchsupportList, userSupportListResponse] =
     useLazyGetUserSupportListQuery();
@@ -373,13 +376,13 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         title: ToastType.SUCCESS,
       });
       setToast(true);
-      setTimeout(() => {
-        setIsEdit(false);
-        setOpenOptionsId('');
-        setModal(false);
-        onClose();
-        fetchsupportList('');
-      }, 2000);
+      // setTimeout(() => {
+      setIsEdit(false);
+      setOpenOptionsId('');
+      setModal(false);
+      onClose();
+      fetchsupportList('');
+      // }, 2000);
     }
   }, [updateCustomerResponse]);
 
@@ -394,10 +397,10 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         });
         setToast(true);
       }
-      setTimeout(() => {
-        onClose();
-        fetchsupportList('');
-      }, 2000);
+      // setTimeout(() => {
+      onClose();
+      fetchsupportList('');
+      // }, 2000);
     }
   }, [deletedCustomerResponse]);
 
@@ -725,6 +728,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
           style={{
             marginTop: 40,
             marginLeft: 40,
+            marginRight: 30,
             width: '27rem',
             display: 'flex',
           }}
@@ -842,23 +846,26 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
             /> */}
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <DatePicker
-                // disableFuture
+                disablePast
                 // open={showExpiryDate}
                 label={'Expiry Date*'}
                 value={expiryDate ? dayjs(expiryDate) : null}
                 // maxDate={dayjs(new Date())}
-                onError={(newError) => setError(newError)}
+                // onError={(newError) => setError(newError)}
                 className=""
                 slots={{
                   popper: (props) => (
                     <Popper {...props} sx={{ ...props.sx, zIndex: 14000 }} />
                   ),
                 }}
-                slotProps={{
-                  textField: {
-                    helperText: errorMessage,
-                  },
-                }}
+                // slotProps={{
+                //   textField: {
+                //     // onClick: () => setShowExpiryDate(true),
+                //     onChange: (newValue) => setExpiryDate(newValue),
+                //     value: expiryDate ? dayjs(expiryDate) : null,
+                //     helperText: errorMessage,
+                //   },
+                // }}
                 onChange={(newValue) => {
                   // console.log(newValue, 'newValue');
                   setExpiryDate(newValue);
@@ -1017,7 +1024,22 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         data={getRowCellDataMap(teamMember ?? [])}
         isFixed={true}
       />
-      <MuiModal
+      <Modal
+        animationType="fade"
+        transparent
+        visible={modal}
+        onDismiss={() => setModal(false)}
+        style={{
+          width: 548,
+          height: 490,
+          position: 'absolute',
+          top: 200,
+          left: 35,
+        }}
+      >
+        {EditContent()}
+      </Modal>
+      {/* <MuiModal
         sx={{
           width: 548,
           height: 490,
@@ -1031,7 +1053,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         }}
       >
         {EditContent()}
-      </MuiModal>
+      </MuiModal> */}
       <WarningModal
         open={openWarningModal}
         warningText={
@@ -1104,6 +1126,9 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     alignSelf: 'center',
     minWidth: 400,
+    position: 'absolute',
+    top: '26%',
+    left: '33%',
   },
   buttonText: {
     ...fontConfig.default.semiBold,
