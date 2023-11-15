@@ -417,12 +417,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             <View>
               {renderArrow(
                 id,
-                _.isUndefined(item.lines) ||
-                  _.isEmpty(item.lines) ||
-                  ![
-                    ...OrderStatusEnum.TEMPLATE_NOT_AVAILABLE,
-                    ...OrderStatusEnum.PARSING_FAILED,
-                  ].includes(item.status)
+                [
+                  ...OrderStatusEnum.TEMPLATE_NOT_AVAILABLE,
+                  ...OrderStatusEnum.PARSING_FAILED,
+                ].includes(item.status)
               )}
             </View>
           </View>
