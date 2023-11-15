@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { View, TouchableOpacity, Image, Text, StyleSheet } from 'react-native';
 import {
   colors,
@@ -12,7 +12,6 @@ import {
   SchemeTypes,
   Tag,
   KeyboardItemMetaData,
-  useKeyPress,
   scrollToItem,
 } from '@zonofi/shared';
 import {
@@ -61,10 +60,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
       keyboardAddToCart: false,
-      keyboardIsActive: false,
       keyboardEditQty: false,
       keyboardCallback: () => {},
       keyboardListIndex: -1,
+      itemIndex: -1
     });
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
@@ -121,29 +120,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     dispatch(updateActiveKeyboardHandler(handleKeyDown));
   }, [data, keyboardItemMetaData]);
 
-  const keyboardCallback = (keyCombination?: string) => {
+  const keyboardCallback = (keyCombination: string, itemIndex: number) => {
     setKeyboardItemMetaData((prevState) => {
       let newObj = prevState;
-      let newCurrentIndex = newObj.keyboardListIndex;
-      if (keyCombination === 'tab') {
-        newCurrentIndex = Math.min(
-          prevState.keyboardListIndex + 1,
-          (data?.length ?? 0) - 1
-        );
-        newObj.keyboardEditQty = true;
-        newObj.keyboardListIndex = newCurrentIndex;
-        newObj.keyboardAddToCart = false;
-      } else if (keyCombination === 'shiftTab') {
-        newCurrentIndex = Math.max(prevState.keyboardListIndex - 1, 0);
-        newObj.keyboardEditQty = true;
-        newObj.keyboardListIndex = newCurrentIndex;
-        newObj.keyboardAddToCart = false;
-      } else if (keyCombination === 'delete') {
-        newObj.keyboardAddToCart = false;
-      } else if (keyCombination === 'escape' || keyCombination === 'blur') {
+      if (keyCombination === 'escape' || keyCombination === 'delete') {
         newObj.keyboardEditQty = false;
+        newObj.keyboardAddToCart = false;
       } else if (keyCombination === 'click') {
         newObj.keyboardEditQty = true;
+        newObj.keyboardAddToCart = false;
+        newObj.keyboardListIndex = itemIndex;
       }
       return newObj;
     });
@@ -512,8 +498,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     onOpenDrawer,
     checkboxData
   );
-
-  console.log('keyboardItemMetaData: ', keyboardItemMetaData);
 
   return (
     <AllInclusiveTable

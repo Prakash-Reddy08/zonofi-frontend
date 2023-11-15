@@ -44,13 +44,7 @@ interface AddToCartProps {
   isDisabled?: boolean;
   defaultMOQ?: number;
   fromCart?: boolean;
-  keyboardItemMetaData?: {
-    keyboardAddToCart: boolean;
-    keyboardEditQty: boolean;
-    keyboardCallback: (keyCombination?: string) => void;
-    keyboardListIndex: number;
-    itemIndex?: number;
-  };
+  keyboardItemMetaData?: KeyboardItemMetaData;
 }
 
 enum Action {
@@ -135,7 +129,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [fromCart, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
-  const [tabInput, setTabInput] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -275,48 +268,50 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const handleKeyPress = (e: any) => {
-    setTabInput(false);
+    e.nativeEvent.preventDefault();
     if (e.nativeEvent.key === 'Enter') {
       updateQuantity(Number(quantity));
     } else if (e.nativeEvent.key === 'ArrowUp') {
-      e.nativeEvent.preventDefault();
       changeQuantityToCart(Action.add);
     } else if (e.nativeEvent.key === 'ArrowDown') {
-      e.nativeEvent.preventDefault();
       if (!(Number(product.quantity) - qtyMultiplier < minOrderQty)) {
         changeQuantityToCart(Action.delete);
       } else {
         setMoqError(true);
       }
     } else if (e.nativeEvent.key === 'Escape') {
-      e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaData?.keyboardCallback('escape');
+      keyboardItemMetaData?.keyboardCallback(
+        'escape',
+        keyboardItemMetaData?.itemIndex
+      );
     } else if (e.shiftKey && e.nativeEvent.key === 'Tab') {
-      setTabInput(true);
-      e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaData?.keyboardCallback('shiftTab');
+      keyboardItemMetaData?.keyboardCallback(
+        'escape',
+        keyboardItemMetaData?.itemIndex
+      );
     } else if (e.nativeEvent.key === 'Tab') {
-      setTabInput(true);
-      e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaData?.keyboardCallback('tab');
+      keyboardItemMetaData?.keyboardCallback(
+        'escape',
+        keyboardItemMetaData?.itemIndex
+      );
     } else if (e.nativeEvent.key === 'Delete') {
-      e.nativeEvent.preventDefault();
       changeQuantityToCart(Action.remove);
-      keyboardItemMetaData?.keyboardCallback('delete');
+      keyboardItemMetaData?.keyboardCallback(
+        'delete',
+        keyboardItemMetaData?.itemIndex
+      );
     }
   };
 
   const handleClick = () => {
-    keyboardItemMetaData?.keyboardCallback('click');
+    keyboardItemMetaData?.keyboardCallback(
+      'click',
+      keyboardItemMetaData?.itemIndex
+    );
     setIsEdit(true);
-  };
-
-  const handleBlur = () => {
-    updateQuantity(Number(quantity));
-    keyboardItemMetaData?.keyboardCallback('blur');
   };
 
   const dispatchToast = (
@@ -377,7 +372,10 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           'SUCCESS',
           ErrorVariants.SUCCESS
         );
-        keyboardItemMetaData?.keyboardCallback('delete');
+        keyboardItemMetaData?.keyboardCallback(
+          'delete',
+          keyboardItemMetaData?.itemIndex
+        );
       }
     } else if (deleteResponse?.isError) {
       dispatchToast(
@@ -473,7 +471,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
           {(!response?.isLoading || !response.isLoading) && baseUOM}
         </Text>
-        {isLoading && !tabInput && (
+        {isLoading && (
           <ActivityIndicator
             color={theme?.text.primary}
             size={16}
@@ -541,7 +539,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 fontSize: 14,
               },
             ]}
-            onBlur={handleBlur}
           />
           <TouchableOpacity
             disabled={isLoading}

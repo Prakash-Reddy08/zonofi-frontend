@@ -1,51 +1,12 @@
 import { MutableRefObject, useCallback, useEffect, useRef } from 'react';
+
 export interface KeyboardItemMetaData {
   keyboardAddToCart: boolean;
-  keyboardIsActive: boolean;
   keyboardEditQty: boolean;
-  keyboardCallback: (keyCombination?: string) => void;
+  keyboardCallback: (keyCombination: string, itemIndex: number) => void;
   keyboardListIndex: number;
+  itemIndex: number;
 }
-
-// type KeyType = 'ArrowUp'| 'ArrowDown'| 'Enter'| 'Backspace' | 'Tab' | 'Escape' | 'Shift' | 's'
-
-const handlersRegistry = new Map();
-
-// const activeKeyboardEventListener = useAppSelector(getActiveKeyboardEventListener);
-
-export const useKeyPress = (
-  componentId: string,
-  callback: (event: KeyboardEvent) => void
-) => {
-  const callbackRef = useRef(callback);
-
-  useEffect(() => {
-    callbackRef.current = callback;
-  }, [callback]);
-
-  const handleKeyDown = useCallback((event) => {
-    const componentHandlers = Array.from(handlersRegistry.values());
-    const latestHandler = componentHandlers[componentHandlers.length - 1];
-    if (latestHandler && latestHandler.keyDown) {
-      latestHandler.keyDown.current(event);
-    }
-  }, []);
-
-  useEffect(() => {
-    handlersRegistry.set(componentId, {
-      componentId: componentId,
-      keyDown: callbackRef,
-    });
-    document.removeEventListener('keydown', handleKeyDown);
-
-    document.addEventListener('keydown', handleKeyDown);
-    console.log('handlersRegistry: ', handlersRegistry);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      handlersRegistry.delete(componentId);
-    };
-  }, [componentId, handleKeyDown]);
-};
 
 export const scrollToItem = (
   containerRef: MutableRefObject<any>,
@@ -70,3 +31,43 @@ export const scrollToItem = (
     }
   }
 };
+
+// type KeyType = 'ArrowUp'| 'ArrowDown'| 'Enter'| 'Backspace' | 'Tab' | 'Escape' | 'Shift' | 's'
+
+// const handlersRegistry = new Map();
+
+// const activeKeyboardEventListener = useAppSelector(getActiveKeyboardEventListener);
+
+// export const useKeyPress = (
+//   componentId: string,
+//   callback: (event: KeyboardEvent) => void
+// ) => {
+//   const callbackRef = useRef(callback);
+
+//   useEffect(() => {
+//     callbackRef.current = callback;
+//   }, [callback]);
+
+//   const handleKeyDown = useCallback((event) => {
+//     const componentHandlers = Array.from(handlersRegistry.values());
+//     const latestHandler = componentHandlers[componentHandlers.length - 1];
+//     if (latestHandler && latestHandler.keyDown) {
+//       latestHandler.keyDown.current(event);
+//     }
+//   }, []);
+
+//   useEffect(() => {
+//     handlersRegistry.set(componentId, {
+//       componentId: componentId,
+//       keyDown: callbackRef,
+//     });
+//     document.removeEventListener('keydown', handleKeyDown);
+
+//     document.addEventListener('keydown', handleKeyDown);
+//     console.log('handlersRegistry: ', handlersRegistry);
+//     return () => {
+//       document.removeEventListener('keydown', handleKeyDown);
+//       handlersRegistry.delete(componentId);
+//     };
+//   }, [componentId, handleKeyDown]);
+// };
