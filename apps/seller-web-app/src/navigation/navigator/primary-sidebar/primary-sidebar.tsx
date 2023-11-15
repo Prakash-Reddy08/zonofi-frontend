@@ -33,23 +33,11 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   // );
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <View
-        style={{
-          marginVertical: 8,
-          marginLeft: 10,
-        }}
-      >
+      <View style={styles.root}>
         <View style={styles.brandLogoContainer}>
-          <Image
-            source={{
-              uri: SHARED_SVGS.brandLogo,
-            }}
-            style={{
-              height: 50,
-            }}
-          />
+          <img src={SHARED_SVGS.brandLogo} />
         </View>
-        <View style={{ flex: 1, flexDirection: 'row' }}>
+        <View style={styles.flexRow}>
           <SideBarLeft tourRefs={leftSidebarTourRefs} />
           {loggedInUserType !== 'support' && (
             <SidebarRight tourRefs={rightSidebarTourRefs} />
@@ -61,11 +49,21 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
 };
 
 const styles = StyleSheet.create({
+  root: {
+    marginVertical: 8,
+    marginLeft: 10,
+    boxShadow: 'rgba(0 0 0 / 0.09) -20px -20px 15px 15px'
+  },
   brandLogoContainer: {
-    minHeight: 60,
+    minHeight: 56,
+    paddingHorizontal: 10,
     justifyContent: 'center',
     backgroundColor: colors.white.color,
-    borderTopLeftRadius: 4,
-    borderTopRightRadius: 4,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+  },
+  flexRow: {
+    flex: 1,
+    flexDirection: 'row',
   },
 });
