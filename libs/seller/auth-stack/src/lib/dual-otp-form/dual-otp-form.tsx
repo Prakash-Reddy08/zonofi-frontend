@@ -43,7 +43,6 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
-const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 interface DualOtpForm {
@@ -445,7 +444,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 timeLeft={timeLeft}
                 setError={setError}
                 setLocked={setLocked}
-                TIMEOUT={TIMEOUT}
                 setResendCodeEnabled={setResendCodeEnabled}
                 resendOTPInput={resendOTPInput}
                 loginAttemptsLeftmessage={
@@ -473,7 +471,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 timeLeft={timeLeft}
                 setError={setError}
                 setLocked={setLocked}
-                TIMEOUT={TIMEOUT}
                 setResendCodeEnabled={setResendCodeEnabled}
                 resendOTPInput={resendOTPInput}
                 loginAttemptsLeftmessage={
