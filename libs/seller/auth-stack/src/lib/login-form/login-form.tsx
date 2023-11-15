@@ -1,4 +1,4 @@
-import { Z_SVGS } from '@zonofi/seller-design-system';
+// import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -11,6 +11,7 @@ import {
   mobileNumberValidate,
   valueRequired,
   SUPPORT_USER_ROUTES,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -206,7 +207,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} />
+          {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
+          <img src={SHARED_SVGS.brandLogo} style={styles.svg} />
           <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3}</Text>
         </View>
         <View style={styles.center}>
@@ -281,9 +283,9 @@ const styles = StyleSheet.create({
     boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   svg: {
-    maxWidth: 180,
+    // maxWidth: 180,
     height: 'auto',
-    width: '14vw',
+    width: '15vw',
   },
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
   center: { alignItems: 'center', paddingVertical: hp(1.5) },

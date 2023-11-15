@@ -1,5 +1,6 @@
 import {
   ALL_ROUTES,
+  SHARED_SVGS,
   Strings,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
@@ -354,7 +355,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} />
+          {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
+          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
           <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>
         </View>
         <View style={styles.center}>
@@ -523,7 +525,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   );
 };
 
-
 const styles = StyleSheet.create({
   outerContainer: {
     paddingVertical: hp(4),
@@ -637,6 +638,11 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     lineHeight: 20,
     color: colors.white.color,
+  },
+  brandLogo: {
+    // maxWidth: 180,
+    height: 'auto',
+    width: '15vw',
   },
 });
 
