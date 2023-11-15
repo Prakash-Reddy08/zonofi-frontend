@@ -376,13 +376,11 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         title: ToastType.SUCCESS,
       });
       setToast(true);
-      // setTimeout(() => {
       setIsEdit(false);
       setOpenOptionsId('');
       setModal(false);
       onClose();
       fetchsupportList('');
-      // }, 2000);
     }
   }, [updateCustomerResponse]);
 
@@ -397,10 +395,8 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         });
         setToast(true);
       }
-      // setTimeout(() => {
       onClose();
       fetchsupportList('');
-      // }, 2000);
     }
   }, [deletedCustomerResponse]);
 
