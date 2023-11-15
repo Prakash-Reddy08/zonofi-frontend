@@ -188,7 +188,7 @@ export const DivisionsScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ height: '100%', paddingHorizontal: 20 }}>
+            <View style={{ height: 45, paddingHorizontal: 20, paddingVertical: 10 }}>
               <CustomHeader
                 left={['heading']}
                 right={['search', 'filter', 'break', 'pagination']}

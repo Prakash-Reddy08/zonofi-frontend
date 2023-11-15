@@ -77,10 +77,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
+  const [getOrderDetailsSummary, OrderDetailsSummaryRes] =
+    useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
   const [downloadPoFileDetails, downloadPoFileResponse] =
-  useLazyDownloadPOFileDetailsQuery();
+    useLazyDownloadPOFileDetailsQuery();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -114,11 +116,11 @@ export const OrderDetailsScreen: React.FC = () => {
     },
   ];
 
-  useEffect(()=> {
+  useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
-      Linking.openURL(downloadPoFileResponse?.data)
+      Linking.openURL(downloadPoFileResponse?.data);
     }
-  },[downloadPoFileResponse])
+  }, [downloadPoFileResponse]);
 
   const schemeFilterItems = [
     { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
@@ -221,6 +223,14 @@ export const OrderDetailsScreen: React.FC = () => {
     sortBy,
     sortDirection,
   ]);
+
+  useEffect(() => {
+    if (workspaceId && orderId) {
+      getOrderDetailsSummary(getPayload());
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+    }
+  }, [workspaceId, orderId, appliedFilters]);
 
   useEffect(() => {
     dispatch(
@@ -346,7 +356,7 @@ export const OrderDetailsScreen: React.FC = () => {
     downloadOrderDetails({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
-      customerId: selectedCustomer?.id,
+      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
     });
   };
 
@@ -469,15 +479,15 @@ export const OrderDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <OrderDetailsHeader
-        value={response?.data?.refOrderNumber}
+        value={OrderDetailsSummaryRes?.data?.refOrderNumber}
         goBack={goBack}
-        status={getStatus(response?.data?.status)}
+        status={getStatus(OrderDetailsSummaryRes?.data?.status)}
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
         onDownload={onDownloadOrder}
         invoices={
-          response?.data?.invoiceSummary?.invoices?.map((x) => ({
+          OrderDetailsSummaryRes?.data?.invoiceSummary?.invoices?.map((x) => ({
             id: x.invoiceId,
             invoiceNumber: x.invoiceNumber,
           })) ?? []
@@ -511,7 +521,7 @@ export const OrderDetailsScreen: React.FC = () => {
         ]}
       />
       <OrderDetailsSummary
-        summary={response?.data}
+        summary={OrderDetailsSummaryRes?.data}
         isCfaView={cfaView}
         onDownload={
           response?.data?.poFile?.importSource === 'upload'

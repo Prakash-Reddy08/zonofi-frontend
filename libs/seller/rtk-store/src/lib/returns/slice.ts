@@ -3,19 +3,14 @@ import { RootState } from '../root';
 
 export const RETURNS_FEATURE_KEY = 'returnsData';
 
+interface SelectedValue {
+  id: string;
+  name: string;
+}
 interface ReturnsState {
-  selectedCfa: {
-    id: string;
-    name: string;
-  };
-  selectedHeadDivision: {
-    id: string;
-    name: string;
-  };
-  selectedCategory: {
-    id: string;
-    name: string;
-  };
+  selectedCfa: SelectedValue;
+  selectedHeadDivision: SelectedValue;
+  selectedCategory: SelectedValue;
   createReturnFromHome: boolean;
 }
 
@@ -30,22 +25,13 @@ export const returnsSlice = createSlice({
   name: RETURNS_FEATURE_KEY,
   initialState: initialReturnState,
   reducers: {
-    updateSelectedCfa(
-      state,
-      action: PayloadAction<{ id: string; name: string }>
-    ) {
+    updateSelectedCfa(state, action: PayloadAction<SelectedValue>) {
       state.selectedCfa = action.payload;
     },
-    updateSelectedHeadDivision(
-      state,
-      action: PayloadAction<{ id: string; name: string }>
-    ) {
+    updateSelectedHeadDivision(state, action: PayloadAction<SelectedValue>) {
       state.selectedHeadDivision = action.payload;
     },
-    updateSelectedCategory(
-      state,
-      action: PayloadAction<{ id: string; name: string }>
-    ) {
+    updateSelectedCategory(state, action: PayloadAction<SelectedValue>) {
       state.selectedCategory = action.payload;
     },
     updateCreateReturnFromHome(state, action: PayloadAction<boolean>) {

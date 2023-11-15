@@ -26,7 +26,6 @@ interface EditCodeFieldProps {
   timeLeft: { time: number; uom: string };
   setError: (value: any) => void;
   setLocked: (value: any) => void;
-  TIMEOUT: number;
   key: number;
   setResendCodeEnabled: (value: boolean) => void;
   resendOTPInput: any;
@@ -49,7 +48,6 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
   timeLeft,
   setError,
   setLocked,
-  TIMEOUT,
   key,
   setResendCodeEnabled,
   resendOTPInput,
@@ -132,7 +130,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
                 {`${Strings.RESEND_OTP_IN} `}
                 <CountDown
                   key={key}
-                  until={locked ? 0 : TIMEOUT}
+                  until={locked ? 0 : 30}
                   digitStyle={styles.digitBackgroundStyle}
                   digitTxtStyle={styles.digitTextStyle}
                   onFinish={() => {

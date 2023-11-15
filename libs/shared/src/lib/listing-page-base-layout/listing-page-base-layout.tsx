@@ -21,7 +21,7 @@ export const ListingPageBaseLayout: React.FC<ListingPageBaseLayoutProps> = ({
         flex: 1,
         marginHorizontal: 8,
         marginBottom: 8,
-        padding: 8,
+        padding: 0, //check
         paddingTop: 0,
         height: '100%',
         marginTop: 8,
