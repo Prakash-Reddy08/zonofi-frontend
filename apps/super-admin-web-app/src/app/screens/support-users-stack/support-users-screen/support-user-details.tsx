@@ -636,22 +636,19 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isUserAllowedToUpdateTeamMember &&
-              teamMember?.id !== inviteId &&
-              teamMember.inviteType !== 'teamowner' &&
-              (isMobileEdit ? (
-                getEditStyles(updateMobileNumber)
-              ) : (
-                <TouchableOpacity
-                  onPress={() => {
-                    setPhoneStatus({ message: '', isError: false });
-                    !_.isUndefined(phoneTimeId) && clearTimeout(phoneTimeId);
-                    setIsMobileEdit(true);
-                  }}
-                >
-                  <Z_SVGS.PencilIcon />
-                </TouchableOpacity>
-              ))}
+            {isMobileEdit ? (
+              getEditStyles(updateMobileNumber)
+            ) : (
+              <TouchableOpacity
+                onPress={() => {
+                  // setPhoneStatus({ message: '', isError: false });
+                  // !_.isUndefined(phoneTimeId) && clearTimeout(phoneTimeId);
+                  // setIsMobileEdit(true);
+                }}
+              >
+                <Z_SVGS.PencilIcon />
+              </TouchableOpacity>
+            )}
           </View>
           {!_.isEmpty(phoneStatus.message) && (
             <Text
@@ -710,22 +707,19 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isUserAllowedToUpdateTeamMember &&
-              teamMember?.id !== inviteId &&
-              teamMember.inviteType !== 'teamowner' &&
-              (isEmailEdit ? (
-                getEditStyles(updateEmailId)
-              ) : (
-                <TouchableOpacity
-                  onPress={() => {
-                    setEmailStatus({ message: '', isError: false });
-                    !_.isUndefined(emailTimeId) && clearTimeout(emailTimeId);
-                    setIsEmailEdit(true);
-                  }}
-                >
-                  <Z_SVGS.PencilIcon />
-                </TouchableOpacity>
-              ))}
+            {isEmailEdit ? (
+              getEditStyles(updateEmailId)
+            ) : (
+              <TouchableOpacity
+                onPress={() => {
+                  // setEmailStatus({ message: '', isError: false });
+                  // !_.isUndefined(emailTimeId) && clearTimeout(emailTimeId);
+                  // setIsEmailEdit(true);
+                }}
+              >
+                <Z_SVGS.PencilIcon />
+              </TouchableOpacity>
+            )}
           </View>
           <Text
             style={[

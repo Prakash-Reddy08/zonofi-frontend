@@ -367,25 +367,37 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
 
   React.useEffect(() => {
     if (updateCustomerResponse?.isSuccess) {
-      setIsEdit(false);
-      setOpenOptionsId('');
       setModal(false);
-      onClose();
-      fetchsupportList('');
+      setToastMessage({
+        message: 'Customer Edited successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
+      setTimeout(() => {
+        setIsEdit(false);
+        setOpenOptionsId('');
+        setModal(false);
+        onClose();
+        fetchsupportList('');
+      }, 2000);
     }
   }, [updateCustomerResponse]);
 
   React.useEffect(() => {
     setOpenWarningModal(false);
-    console.log(deletedCustomerResponse, 'deletedCustomerResponse');
-    if (deletedCustomerResponse?.data) {
+    if (deletedCustomerResponse?.isSuccess) {
       if (actionType === ActionType.DELETE_USER) {
+        setModal(false);
         setToastMessage({
           message: 'Customer Deleted successfully',
           title: ToastType.SUCCESS,
         });
         setToast(true);
       }
+      setTimeout(() => {
+        onClose();
+        fetchsupportList('');
+      }, 2000);
     }
   }, [deletedCustomerResponse]);
 
