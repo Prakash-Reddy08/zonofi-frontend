@@ -372,24 +372,6 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then(() => {
-            //  for orders other than manual
-            if (request?.poFileImportSource && request.poFileImportSource !== 'manual') {
-              dispatch(
-                ordersApi.endpoints.getTrackPODetails.initiate({
-                  workspaceId: request.workspaceId ?? '',
-                  body: {
-                    pofileId: request.poFileId ?? '',
-                    includeInCartItemsOnly: true
-                  },
-                })
-              )
-                .unwrap()
-                .then((response) => {
-                  if (response) {
-                    dispatch(updatePOFile({ response }));
-                  }
-                });
-            }
             dispatch(
               ordersApi.endpoints.listCart.initiate({
                 body: {
@@ -399,7 +381,29 @@ export const ordersApi = Api.injectEndpoints({
                 },
                 workspaceId: request?.workspaceId,
               })
-            );
+            ).unwrap().then(() => {
+              //  for orders other than manual
+              if (
+                request?.poFileImportSource &&
+                request.poFileImportSource !== 'manual'
+              ) {
+                dispatch(
+                  ordersApi.endpoints.getTrackPODetails.initiate({
+                    workspaceId: request.workspaceId ?? '',
+                    body: {
+                      pofileId: request.poFileId ?? '',
+                      includeInCartItemsOnly: true,
+                    },
+                  })
+                )
+                  .unwrap()
+                  .then((response) => {
+                    if (response) {
+                      dispatch(updatePOFile({ response }));
+                    }
+                  });
+              }
+            });
             //dispatch(closeCartModal());
           })
           .catch((x) => {
