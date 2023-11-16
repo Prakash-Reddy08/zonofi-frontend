@@ -39,7 +39,6 @@ import {
   useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
-  useReportsLoginMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
@@ -74,7 +73,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [key, setKey] = useState(0);
   const [animationClass, setAnimationClass] = useState('fade-in-bottom');
   const location = useLocation();
-  const [reportsLogin, reportsLoginResponse] = useReportsLoginMutation();
 
   const value = location?.state?.value;
   const isMobile = location?.state?.isMobile;
@@ -270,7 +268,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           fetchWorkspaces();
-          reportsLogin();
         }
       }
     } else if (
