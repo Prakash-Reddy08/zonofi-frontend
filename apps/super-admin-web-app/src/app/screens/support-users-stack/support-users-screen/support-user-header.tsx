@@ -6,6 +6,7 @@ import {
   SelectDropDown,
   ThemeContext,
   colors,
+  CustomSvg,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -47,7 +48,8 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import Popup from 'reactjs-popup';
 import { Popper } from '@mui/material';
-import _ from 'lodash';
+import _, { filter } from 'lodash';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface TeamInvitesHeaderProps {
   setSearchInput: (text: string) => void;
@@ -130,6 +132,9 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [fetchsupportList, userSupportListResponse] =
     useLazyGetUserSupportListQuery();
   const [customersList, setCustomersList] = useState([]);
+  const [customerRoleMapping, setCustomerRoleMapping] = useState([
+    { workspaceId: null, role: null },
+  ]);
 
   const workspaceRolesData = useAppSelector(getRolesList).roles;
 
@@ -198,7 +203,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       customersResponse?.data?.workspaces?.map((i) => {
         return {
           mainText: i?.spaceName,
-          id: i?.spaceName,
+          id: i?.id,
           workspaceId: i?.id,
         };
       })
@@ -229,16 +234,23 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       userDetails.mobileNumber?.length === 10 &&
       userDetails?.expiryDate &&
       handleEmailValidation() &&
-      !_.isEmpty(userDetails?.roles) &&
-      !_.isEmpty(userDetails?.customer)
+      customerRoleMapping.length > 0
       // validateCFA() &&
       // validateDivision()
     ) {
-      setSaveActive(true);
+      let validateCustomerRoleMapping = true;
+      customerRoleMapping.forEach((item) => {
+        console.log(item);
+        if (item.workspaceId === null || item.role === null) {
+          validateCustomerRoleMapping = false;
+        }
+      });
+      if (validateCustomerRoleMapping) setSaveActive(true);
+      else setSaveActive(false);
     } else {
       setSaveActive(false);
     }
-  }, [userDetails, selectedCFAS, selectedDivisions]);
+  }, [userDetails, selectedCFAS, selectedDivisions, customerRoleMapping]);
 
   useEffect(() => {
     if (
@@ -282,14 +294,10 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   };
 
   const onCreate = () => {
-    const customerDetails = customersList
-      ?.filter((i) => i?.id === userDetails?.customer)
-      ?.map((i) => {
-        return {
-          workspaceId: i?.workspaceId,
-          roles: [userDetails?.roles],
-        };
-      });
+    const workspaceRoles = customerRoleMapping.map((item) => ({
+      workspaceId: item.workspaceId,
+      roles: [item.role],
+    }));
 
     const body = {
       firstName: userDetails?.fullName ? userDetails?.fullName : '',
@@ -301,7 +309,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       startDate: new Date(),
       endDate: userDetails?.expiryDate ? userDetails?.expiryDate : '',
       userType: '',
-      workspaceRoles: userDetails?.customer ? customerDetails : [],
+      workspaceRoles,
     };
     createUser(body);
   };
@@ -417,6 +425,27 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         {renderContent('Role', userCreatedResponse?.data?.user?.role, false)}
       </View>
     );
+  };
+  const mappingLastItemRef = useRef();
+
+  useEffect(() => {
+    const filteredCustomerList = customersList.filter((cli) => {
+      const listOfSelectedCustomerWorkspaceIds = customerRoleMapping.map(
+        (crmi) => crmi.workspaceId
+      );
+      return !listOfSelectedCustomerWorkspaceIds.includes(cli.id);
+    });
+    setCustomersList(filteredCustomerList);
+    mappingLastItemRef &&
+      mappingLastItemRef.current &&
+      //@ts-ignore
+      mappingLastItemRef?.current?.scrollIntoView();
+  }, [customerRoleMapping]);
+
+  const handleCustomerRoleMappingChange = (index, item, key) => {
+    const prevCustomerRoleMap = customerRoleMapping;
+    prevCustomerRoleMap[index] = { ...prevCustomerRoleMap[index], [key]: item };
+    setCustomerRoleMapping([...prevCustomerRoleMap]);
   };
 
   const renderCreateUser = () => {
@@ -535,62 +564,137 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             </View>
           </View>
         </View>
-        <View style={{ flexDirection: 'row' }}>
-          <SelectDropDown
-            title={'Customer*'}
-            containerStyle={{
-              flex: 1,
-              paddingVertical: 6,
+
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <div
+            style={{
+              overflowY: 'scroll',
+              maxHeight: 240,
             }}
-            textStyle={{
-              borderRadius: 6,
-              fontSize: 14,
+          >
+            {customerRoleMapping.map((item, index) => {
+              const isLastItem = index === customerRoleMapping.length - 1;
+              return (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                  }}
+                  ref={isLastItem ? mappingLastItemRef : null}
+                >
+                  <SelectDropDown
+                    title={'Customer*'}
+                    containerStyle={{
+                      flex: 1,
+                      paddingRight: 6,
+                      paddingVertical: 6,
+                    }}
+                    textStyle={{
+                      borderRadius: 6,
+                      fontSize: 14,
+                    }}
+                    optionList={customersList}
+                    arrowSize={12}
+                    inputHeight={50}
+                    onSelect={(item) =>
+                      handleCustomerRoleMappingChange(
+                        index,
+                        item,
+                        'workspaceId'
+                      )
+                    }
+                  />
+                  <SelectDropDown
+                    title={'Role*'}
+                    containerStyle={{
+                      flex: 1,
+                      // marginRight: 10,
+                      paddingLeft: 6,
+                      paddingVertical: 6,
+                    }}
+                    textStyle={{
+                      borderRadius: 6,
+                      fontSize: 14,
+                    }}
+                    optionList={rolesList}
+                    arrowSize={12}
+                    inputHeight={50}
+                    onSelect={(item) => {
+                      handleCustomerRoleMappingChange(index, item, 'role');
+                    }}
+                  />
+                  <TouchableOpacity
+                    onPress={() => {
+                      const newMapping = customerRoleMapping;
+                      newMapping.splice(index, 1);
+                      setCustomerRoleMapping([...newMapping]);
+                    }}
+                  >
+                    <CustomSvg
+                      svg={SVGS.DeleteIcon}
+                      colors={{
+                        fill: theme.text.primary,
+                      }}
+                    />
+                  </TouchableOpacity>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ display: 'flex' }}>
+            <span style={{ flex: 0.8 }}></span>
+            <span style={{ flex: 0.2, marginRight: 30 }}>
+              <Button
+                variant={'gradient'}
+                text={' + Add'}
+                onPress={() =>
+                  setCustomerRoleMapping([
+                    ...customerRoleMapping,
+                    { workspaceId: null, role: null },
+                  ])
+                }
+                gradientColors={Object.values(theme.gradientButton)}
+                plainColor={theme.disabledButton.background}
+                textStyle={{
+                  ...theme.fontConfig.regular,
+                  color: colors.white.color,
+                  fontSize: 16,
+                  textAlign: 'center',
+                  alignItems: 'center',
+                }}
+                style={{
+                  borderRadius: 6,
+                  paddingVertical: 4,
+                  paddingHorizontal: 4,
+                }}
+              />
+            </span>
+          </div>
+          {/* <TouchableOpacity
+            onPress={() => {
+              setCustomerRoleMapping([...customerRoleMapping, {}]);
             }}
-            optionList={customersList}
-            arrowSize={12}
-            inputHeight={50}
-            onSelect={(item) =>
-              setuserDetails((prevState) => ({ ...prevState, customer: item }))
-            }
-          />
-        </View>
-        <View style={{ flexDirection: 'row' }}>
-          <SelectDropDown
-            title={'Role*'}
-            containerStyle={{
-              flex: 1,
-              // marginRight: 10,
-              paddingVertical: 6,
-            }}
-            textStyle={{
-              borderRadius: 6,
-              fontSize: 14,
-            }}
-            optionList={rolesList}
-            arrowSize={12}
-            inputHeight={50}
-            onSelect={(item) => {
-              setuserDetails((prevState) => ({
-                ...prevState,
-                roles: item,
-              }));
-            }}
-          />
-          {/* <SelectDropDown
-            title={'Type*'}
-            containerStyle={{
-              flex: 1,
-              paddingVertical: 6,
-            }}
-            textStyle={{
-              borderRadius: 6,
-              fontSize: 14,
-            }}
-            optionList={[]}
-            arrowSize={12}
-            inputHeight={50}
-          /> */}
-        </View>
+          >
+            <LinearGradient
+              colors={['#4481B4', '#22415A']}
+              start={{ y: 0.0, x: 0.0 }}
+              end={{ y: 0.0, x: 1.0 }}
+              style={[styles.linearGradient]}
+            >
+              <View style={[styles.button2]}>
+                <Text style={{ color: '#fff', letterSpacing: 0 }}>+ Add</Text>
+              </View>
+            </LinearGradient>
+          </TouchableOpacity> */}
+
+          {/* <button>add</button> */}
+        </div>
         <View style={{ flexDirection: 'row' }}>
           <View
             style={{
