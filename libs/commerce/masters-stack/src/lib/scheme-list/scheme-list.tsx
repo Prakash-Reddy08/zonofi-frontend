@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AllInclusiveTable,
   SchemeTypes,
@@ -18,7 +18,7 @@ import {
   getActiveManualPOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType, useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Image } from 'react-native';
 import moment from 'moment';
@@ -65,6 +65,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
   const isSearchActive = useAppSelector(getSearchActive);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -133,7 +134,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   };
 
   useEffect(() => {
-    if (!isSearchActive) {
+    if (!isSearchActive && loggedInUserType !== 'principal') {
       dispatch(updateActiveKeyboardHandler(handleKeyDown));
     }
   }, [schemes, keyboardItemMetaData, isSearchActive]);
@@ -313,13 +314,29 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     onOpenDrawer,
     checkboxData
   );
+
+  const tableParams = useMemo(() => {
+    if (loggedInUserType === 'principal') {
+      return {
+        containerRef: null,
+        currentActiveIndex: -1,
+        listItemRefs: undefined,
+      };
+    }
+    return {
+      containerRef: containerRef,
+      currentActiveIndex: keyboardItemMetaData.keyboardListIndex,
+      listItemRefs: listItemRefs,
+    };
+  }, [containerRef, keyboardItemMetaData, listItemRefs, loggedInUserType]);
+
   return (
     <AllInclusiveTable
       columns={columns}
       data={getRowCellDataMap(schemes) ?? []}
-      containerRef={containerRef}
-      currentActiveIndex={keyboardItemMetaData.keyboardListIndex}
-      listItemRefs={listItemRefs}
+      containerRef={tableParams.containerRef}
+      currentActiveIndex={tableParams.currentActiveIndex}
+      listItemRefs={tableParams.listItemRefs}
       wrapperClassName="fixActionColumn"
     />
   );
