@@ -1,7 +1,7 @@
 import React from 'react';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 import { Z_SVGS } from '../assets';
-import { Strings, colors, fontConfig } from '@zonofi/shared';
+import { SHARED_SVGS, Strings, colors, fontConfig } from '@zonofi/shared';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
@@ -27,9 +27,13 @@ export const PatternedBackdrop: React.FC<PatternedBackdropProps> = ({
           <View style={styles.container}>
             <Text style={styles.text}>{Strings.POWERED_BY}</Text>
             <img
-              src={Z_SVGS.PharmarackHorizontal}
+              src={SHARED_SVGS.brandLogoPoweredBy}
               style={{ paddingLeft: 10 }}
             />
+            {/* <img
+              src={Z_SVGS.PharmarackHorizontal}
+              style={{ paddingLeft: 10 }}
+            /> */}
           </View>
         )}
       </View>
