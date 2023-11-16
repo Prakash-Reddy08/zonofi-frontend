@@ -254,6 +254,7 @@ export interface ReturnOrderLine {
   headDivisionId?: null;
   headDivisionName?: null;
   returnOrderCreditNote?: any;
+  errorMsg?: string;
 }
 
 interface ProductVariant {
