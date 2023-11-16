@@ -16,7 +16,7 @@ export const CategoryDropDown: React.FC<CategoryDropDownProps> = () => {
     ([k, v]) => ({ id: v, mainText: _.startCase(_.camelCase(k)) })
   );
 
-  const selectedHeadDivision = useAppSelector(getSelectedCategory);
+  const selectedCategory = useAppSelector(getSelectedCategory);
 
   const onSelect = (id: string) => {
     const temp = requiredList.find((x) => x.id === id);
@@ -36,11 +36,11 @@ export const CategoryDropDown: React.FC<CategoryDropDownProps> = () => {
       inlineView={true}
       onSelect={onSelect}
       initialValue={
-        !_.isEmpty(selectedHeadDivision.id)
+        !_.isEmpty(selectedCategory.id)
           ? [
               {
-                id: selectedHeadDivision.id,
-                mainText: selectedHeadDivision.name,
+                id: selectedCategory.id,
+                mainText: selectedCategory.name,
               },
             ]
           : undefined
