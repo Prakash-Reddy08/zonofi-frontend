@@ -140,7 +140,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const rolesList = workspaceRolesData?.map((i) => ({
     ...i,
     mainText: i?.title,
-    id: i?.title,
+    id: i?.slug,
   }));
 
   useEffect(() => {
