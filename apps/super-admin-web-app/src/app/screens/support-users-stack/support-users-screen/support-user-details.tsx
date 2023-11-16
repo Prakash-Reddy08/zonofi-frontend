@@ -10,6 +10,8 @@ import {
   useUpdateTeamEmailMutation,
   useUpdateTeamMobileMutation,
   getUserData,
+  useAddSupportUserMutation,
+  useLazyGetUserSupportListQuery,
 } from '@zonofi/seller-rtk-store';
 import { ToastType } from '@zonofi/seller-design-system';
 import {
@@ -112,6 +114,9 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
   const [isEmailEdit, setIsEmailEdit] = useState(false);
   const [isMobileEdit, setIsMobileEdit] = useState(false);
   const inviteId = useAppSelector(getUserData)?.inviteId;
+  const [editUser, userEditedResponse] = useAddSupportUserMutation();
+  const [fetchsupportList, userSupportListResponse] =
+    useLazyGetUserSupportListQuery();
 
   // const userTypeOptions = ['CFA', 'Sales', 'Member'];
   const userTypeOptions = ['CFA', 'Member'];
@@ -194,6 +199,47 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
       }
     }
   }, [updateMobileResponse]);
+
+  React.useEffect(() => {
+    if (userEditedResponse?.data?.responseStatus === 'SUCCESS') {
+      setIsEdit(false);
+      fetchsupportList('');
+    } else if (userEditedResponse?.error) {
+      // setPopupActive(true);
+      setToastMessage({
+        title: ToastType.ERROR,
+        //@ts-ignore
+        message: userCreatedResponse?.error?.data?.message,
+      });
+      //@ts-ignore
+      if (userCreatedResponse?.error?.data?.message?.includes('phone')) {
+        // setPhoneError('phone number already exist');
+      } else if (
+        //@ts-ignore
+        userCreatedResponse?.error?.data?.message?.includes('email')
+      )
+        setEmailError('email ID already exist');
+    }
+  }, [userEditedResponse]);
+
+  const onEdit = () => {
+    const body = {
+      firstName: teamDetails?.fullName,
+      mobile: teamMember?.mobile,
+      role: 'support',
+      email: teamMember?.email ? teamMember?.email : '',
+      startDate: teamMember?.workspaceRoles?.[0]?.startDate,
+      endDate: teamMember?.workspaceRoles?.[0]?.endDate,
+      userType: '',
+      workspaceRoles: [
+        {
+          workspaceId: teamMember?.workspaceRoles?.[0]?.workspace?.id,
+          roles: [teamMember?.workspaceRoles?.[0]?.workspaceRole?.slug],
+        },
+      ],
+    };
+    editUser(body);
+  };
 
   const validateEmail = (email) => {
     const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
@@ -740,29 +786,27 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
             {emailError.length > 0 ? emailError : emailStatus.message}
           </Text> */}
         </View>
-        {isUserAllowedToUpdateTeamMember &&
-          teamMember?.id !== inviteId &&
-          teamMember.inviteType !== 'teamowner' && (
-            <View style={[styles.button, { marginTop: 100 }]}>
-              <Button
-                variant={'gradient'}
-                text={isEdit ? 'Save Changes' : 'Edit Details'}
-                onPress={() => {
-                  !isEdit ? setIsEdit(true) : saveChanges();
-                }}
-                disabled={isEdit ? isDisable : false}
-                gradientColors={
-                  isEdit
-                    ? getGradientColors()
-                    : Object.values(theme.gradientButton)
-                }
-                textStyle={[
-                  styles.buttonText,
-                  { fontFamily: theme.fontConfig.regular.fontFamily },
-                ]}
-              />
-            </View>
-          )}
+        {
+          <View style={[styles.button, { marginTop: 100 }]}>
+            <Button
+              variant={'gradient'}
+              text={isEdit ? 'Save Changes' : 'Edit Details'}
+              onPress={() => {
+                !isEdit ? setIsEdit(true) : onEdit();
+              }}
+              disabled={isEdit ? isDisable : false}
+              gradientColors={
+                isEdit
+                  ? getGradientColors()
+                  : Object.values(theme.gradientButton)
+              }
+              textStyle={[
+                styles.buttonText,
+                { fontFamily: theme.fontConfig.regular.fontFamily },
+              ]}
+            />
+          </View>
+        }
       </View>
     </View>
   );
