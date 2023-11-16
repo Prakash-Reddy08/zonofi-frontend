@@ -104,7 +104,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       listInputItemOptions?.forEach((x) => {
         switch (x) {
           case ListInputItemOptions.customers:
-            workspaceId && customersList(workspaceId);
+            workspaceId && customersList({workspaceId});
             break;
           case ListInputItemOptions.groups:
             workspaceId && hierarchyRoutesList(workspaceId);
@@ -116,7 +116,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             workspaceId && teamMemberList({ workspaceId });
             break;
           case ListInputItemOptions.distributors:
-            workspaceId && customersList(workspaceId);
+            workspaceId && customersList({workspaceId});
             break;  
           case ListInputItemOptions.status:
             dispatch(

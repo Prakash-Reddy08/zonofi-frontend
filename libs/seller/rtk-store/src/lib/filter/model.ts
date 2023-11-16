@@ -196,6 +196,12 @@ enum InviteStatus {
   NOT_INVITED = 'N',
 }
 
+export interface customerFilterRequest {
+  workspaceId: string
+  dispatchFilter?: boolean;
+  eitherOr? : boolean;
+}
+
 export interface TeamMember {
   endDate?: string;
   startDate?: string;

@@ -163,6 +163,8 @@ export const OTIFChart = ({companyName}) => {
     const cfa_name = getSelectedValues(ListInputItemOptions.cfa)[0];
     const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
     const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
+    const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
+    const distributor_name = getSelectedValues(ListInputItemOptions.distributors)[0];
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       generateOtifReport({
@@ -173,6 +175,8 @@ export const OTIFChart = ({companyName}) => {
         cfa_name,
         division_id,
         division_name,
+        distributor_id,
+        distributor_name
       });
     }
   }, [

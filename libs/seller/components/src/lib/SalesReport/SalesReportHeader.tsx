@@ -29,6 +29,26 @@ export const SalesReportHeader: React.FC<SalesReportHeaderProps> = ({
   const tour1 = useRef(null);
   const loggedInUserType = useGetLoggedInUserType();
 
+  const getListInputOptions = () => {
+    if (loggedInUserType === 'distributor') {
+      return  [
+        ListInputItemOptions.cfa,
+        ListInputItemOptions.divisions,
+      ]
+    } else if (loggedInUserType === 'principal') {
+     return [
+        ListInputItemOptions.cfa,
+        ListInputItemOptions.divisions,
+        ListInputItemOptions.distributors
+      ]
+    } else if  (loggedInUserType === 'cfa') {
+      return  [
+        ListInputItemOptions.divisions,
+        ListInputItemOptions.distributors
+      ]
+    } else return []
+  }
+
   return (
     <View style={styles.container}>
       <Text
@@ -67,11 +87,7 @@ export const SalesReportHeader: React.FC<SalesReportHeaderProps> = ({
         >
           <View style={styles.row}>
             <SmartFilter
-              listInputItemOptions={[
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.distributors,
-                ListInputItemOptions.divisions,
-              ]}
+              listInputItemOptions={getListInputOptions()}
               stringInputItemOptions={[StringInputItemOptions.skuCode]}
               open={open}
               setOpen={setOpen}

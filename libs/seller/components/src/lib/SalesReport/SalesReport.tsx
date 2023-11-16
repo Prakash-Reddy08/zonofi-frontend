@@ -8,6 +8,7 @@ import {
   getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
+  useLazyFilterCustomerListQuery,
   useLazyGetAllLocationsQuery,
   useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -22,6 +23,7 @@ const SalesReport = () => {
 
   const [fetchCfas] = useLazyGetAllLocationsQuery();
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
+  const [fetchCustomers] = useLazyFilterCustomerListQuery();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -50,6 +52,7 @@ const SalesReport = () => {
       dispatchFilter: true,
       eitherOr: true,
     });
+    fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: true });
   }, []);
 
   return (
@@ -73,11 +76,11 @@ const SalesReport = () => {
           them available in live mode shortly.
         </Text>
       </View> */}
-        <SalesReportHeader
-          linkedWorkSpaces={linkedWorkSpaces}
-          customerName={workspaceData.spaceName}
-          selectedLinkedWorkSpace={selectedLinkedWorkSpace}
-        />
+      <SalesReportHeader
+        linkedWorkSpaces={linkedWorkSpaces}
+        customerName={workspaceData.spaceName}
+        selectedLinkedWorkSpace={selectedLinkedWorkSpace}
+      />
 
       <View
         style={[
