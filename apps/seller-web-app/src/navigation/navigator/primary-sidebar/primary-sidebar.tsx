@@ -39,7 +39,7 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
         </View>
         <View style={styles.flexRow}>
           <SideBarLeft tourRefs={leftSidebarTourRefs} />
-          {loggedInUserType !== 'support' && (
+          {!['support', 'super-admin'].includes(loggedInUserType) && (
             <SidebarRight tourRefs={rightSidebarTourRefs} />
           )}
         </View>
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   root: {
     marginVertical: 8,
     marginLeft: 10,
-    boxShadow: 'rgba(0 0 0 / 0.09) -20px -20px 15px 15px'
+    boxShadow: 'rgba(0 0 0 / 0.09) -20px -20px 15px 15px',
   },
   brandLogoContainer: {
     minHeight: 56,

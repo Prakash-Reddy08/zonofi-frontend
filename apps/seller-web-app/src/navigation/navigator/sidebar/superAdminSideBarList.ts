@@ -3,19 +3,16 @@ import { SHARED_SVGS, SUPER_ADMIN_ROUTES, USERS_LIST } from '@zonofi/shared';
 
 export const superAdminSideBarList = [
   {
-    path: 'sdsd',
     name: 'Home',
     icon: SHARED_SVGS.SidebarHomeIcon,
     disabled: true,
   },
   {
-    path: 'sdsd',
     name: 'Ops Metrics',
     icon: SHARED_SVGS.opsMetricsSideBarIcon,
     disabled: true,
   },
   {
-    path: 'sdsd',
     name: 'Customers',
     icon: SHARED_SVGS.CustomersSideBarIcon,
   },
