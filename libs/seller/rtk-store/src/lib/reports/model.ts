@@ -60,6 +60,7 @@ export interface OtifDetailsRequest {
   division_id?: string;
   division_name?: string;
   product_id?: number;
+  workspaceId: string;
 }
 interface OtifOrderFulfilmentDetail {
   fulfilment_rate: number;

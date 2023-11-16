@@ -194,7 +194,7 @@ export const CompanyHome: React.FC = () => {
           <View style={styles.gap20}>
             <View style={[{ flexDirection: 'row' }, styles.gap20]}>
               <SalesReportChart />
-              <OTIFChart companyName={companyName}  />
+              <OTIFChart companyName={companyName} />
             </View>
             <View style={[{ flexDirection: 'row' }, styles.gap20]}>
               <TopSellingItems

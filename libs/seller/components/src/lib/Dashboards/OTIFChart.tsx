@@ -176,7 +176,8 @@ export const OTIFChart = ({companyName}) => {
         division_id,
         division_name,
         distributor_id,
-        distributor_name
+        distributor_name,
+        workspaceId: selectedPrincipal?.sellerId,
       });
     }
   }, [
