@@ -140,7 +140,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const rolesList = workspaceRolesData?.map((i) => ({
     ...i,
     mainText: i?.title,
-    id: i?.title,
+    id: i?.slug,
   }));
 
   useEffect(() => {
@@ -741,10 +741,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           )}
         </View>
         <View>
-          <TouchableOpacity
-            style={{ marginRight: 30 }}
-            onPress={() => setOpenModal(true)}
-          >
+          <TouchableOpacity onPress={() => setOpenModal(true)}>
             <LinearGradient
               colors={['#4481B4', '#22415A']}
               start={{ y: 0.0, x: 0.0 }}
@@ -763,10 +760,10 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           <TouchableOpacity>
             <MuiModal
               sx={{
-                width: 548,
-                height: 490,
-                top: '16%',
-                left: '66%',
+                width: '31%',
+                height: '40vh',
+                top: '17%',
+                left: '67%',
                 // zIndex: 10000,
               }}
               open={openModal}

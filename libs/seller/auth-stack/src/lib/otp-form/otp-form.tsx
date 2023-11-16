@@ -276,7 +276,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [workspaces]);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (
+      isAuthenticated &&
+      verifyUserResponse.data &&
+      !['support', 'admin'].includes(verifyUserResponse.data.role)
+    ) {
       if (fromURL) {
         navigateFunction(fromURL);
       } else {
@@ -291,7 +295,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       }
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, verifyUserResponse]);
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
