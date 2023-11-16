@@ -27,6 +27,7 @@ import {
   updateOtpValue,
   updateRefreshToken,
   updateToken,
+  updatePharmaAccessToken,
   updateUserRoles,
   updateLoginTime,
 } from './slice';

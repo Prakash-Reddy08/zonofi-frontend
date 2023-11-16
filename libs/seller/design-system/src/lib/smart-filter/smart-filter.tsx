@@ -63,6 +63,8 @@ interface SmartFilterProps {
   highlight?: boolean;
   setHighlight?: (state: boolean) => void;
   baseColor?: string;
+  open?: boolean;
+  setOpen?: (state: boolean) => void;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -75,6 +77,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   highlight,
   setHighlight,
   baseColor,
+  open,
+  setOpen
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -100,7 +104,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       listInputItemOptions?.forEach((x) => {
         switch (x) {
           case ListInputItemOptions.customers:
-            workspaceId && customersList(workspaceId);
+            workspaceId && customersList({workspaceId});
             break;
           case ListInputItemOptions.groups:
             workspaceId && hierarchyRoutesList(workspaceId);
@@ -111,6 +115,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           case ListInputItemOptions.teamMembers:
             workspaceId && teamMemberList({ workspaceId });
             break;
+          case ListInputItemOptions.distributors:
+            workspaceId && customersList({workspaceId});
+            break;  
           case ListInputItemOptions.status:
             dispatch(
               addListInputItems({
@@ -704,8 +711,17 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         position={['bottom left', 'bottom right']}
         closeOnDocumentClick
         arrowStyle={{ color: theme.filter.header }}
-        onOpen={() => !_.isUndefined(setHighlight) && setHighlight(true)}
-        onClose={() => !_.isUndefined(setHighlight) && setHighlight(false)}
+        onOpen={() => {
+          setOpen && setOpen(true)
+          !_.isUndefined(setHighlight) && setHighlight(true)
+        }}
+        onClose={() => {
+          setTimeout(() => {
+            setOpen && setOpen(false)
+          },140)
+          !_.isUndefined(setHighlight) && setHighlight(false)
+        }}
+        open={open}
         contentStyle={{
           zIndex: 1500,
           boxShadow: '0px 2px 4px #00000014',

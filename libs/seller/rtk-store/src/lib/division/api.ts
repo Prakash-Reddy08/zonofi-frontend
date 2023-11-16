@@ -45,6 +45,7 @@ export const divisionApi = Api.injectEndpoints({
         dispatchFilter?: boolean;
         sortDirection?: string;
         sortBy?: string;
+        eitherOr?: boolean;
       }
     >({
       query(arg) {
@@ -63,6 +64,7 @@ export const divisionApi = Api.injectEndpoints({
                 id: x.id,
                 value: x.name,
                 selected: false,
+                eitherOr: request.eitherOr ? request.eitherOr : false,
               };
             });
             dispatch(
@@ -131,7 +133,7 @@ export const divisionApi = Api.injectEndpoints({
           method: 'POST',
         };
       },
-      invalidatesTags: ['TeamInvites']
+      invalidatesTags: ['TeamInvites'],
     }),
     getHeadDivisions: builder.query<HeadDivision[], string>({
       query(arg) {
