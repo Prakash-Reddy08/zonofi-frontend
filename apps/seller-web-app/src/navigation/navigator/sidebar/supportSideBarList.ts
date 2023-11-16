@@ -16,7 +16,7 @@ export const supportSidebarList = [
     layout: '/admin',
   },
   {
-    path: ALL_ROUTES.SUPPORT_REPORTS_LIST.path,
+    // path: ALL_ROUTES.SUPPORT_REPORTS_LIST.path,
     name: 'Reports',
     icon: SHARED_SVGS.reportsSideBarIcon,
     layout: '/admin',
