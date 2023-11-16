@@ -24,9 +24,11 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGenerateOtifAbsoluteOrdersReportMutation,
+  getWorkspace
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View } from 'react-native';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 const colors = ['#00AAE7', '#ADD219', '#5156D2', '#75E0A3'];
 
@@ -144,6 +146,8 @@ export const OTIFChart = ({companyName}) => {
     useState<SelectDateRange>();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const loggedInUserType = useGetLoggedInUserType();
+  const workspaceData = useAppSelector(getWorkspace)
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
@@ -165,6 +169,7 @@ export const OTIFChart = ({companyName}) => {
     const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
     const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
     const distributor_name = getSelectedValues(ListInputItemOptions.distributors)[0];
+    const workspaceId = loggedInUserType === 'distributor' ? selectedPrincipal?.sellerId : workspaceData.id;
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       generateOtifReport({
@@ -177,7 +182,7 @@ export const OTIFChart = ({companyName}) => {
         division_name,
         distributor_id,
         distributor_name,
-        workspaceId: selectedPrincipal?.sellerId,
+        workspaceId,
       });
     }
   }, [
