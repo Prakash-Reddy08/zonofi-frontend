@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   ThemeContext,
@@ -64,9 +64,12 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
-  const [keyboardIsActive, setKeyboardIsActive] = useState(
-    keyboardItemMetaData?.keyboardIsActive
-  );
+  const isKeyboardActiveRow = useMemo(() => {
+    return (
+      keyboardItemMetaData?.keyboardListIndex ===
+      keyboardItemMetaData?.itemIndex
+    );
+  }, [keyboardItemMetaData]);
 
   const handlePopupClick = (id: number) => {
     fetchScheme({
@@ -76,8 +79,8 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   };
 
   const getTag = (text: string, icon?: string, type?: boolean) => {
-    if(text.toLowerCase().includes('drug')){
-      return null
+    if (text.toLowerCase().includes('drug')) {
+      return null;
     }
     return (
       <View
@@ -204,13 +207,9 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     );
   };
 
-  useEffect(() => {
-    setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
-  }, [keyboardItemMetaData?.keyboardIsActive]);
-
   return (
     <SearchCard
-      isKeyboardActive={keyboardIsActive}
+      isKeyboardActive={isKeyboardActiveRow}
       left={
         <View>
           <Text
@@ -368,7 +367,9 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
               <AddToCart
                 selectedOrder={data}
                 keyboardItemMetaData={keyboardItemMetaData}
-                defaultMOQ={data?.minOrderQty ?? data?.promotions?.[0]?.minQtyASC}
+                defaultMOQ={
+                  data?.minOrderQty ?? data?.promotions?.[0]?.minQtyASC
+                }
               />
             </View>
           ) : (

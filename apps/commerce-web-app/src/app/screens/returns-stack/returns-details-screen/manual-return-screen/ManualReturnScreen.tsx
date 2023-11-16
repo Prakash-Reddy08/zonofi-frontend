@@ -112,7 +112,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     customerId: customerId,
     doPartialSearch: false,
     headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
-    category: selectedReturnCategory.id,
+    category: returnDetails?.category || selectedReturnCategory.id,
   };
 
   const loggedInUserType = useGetLoggedInUserType();

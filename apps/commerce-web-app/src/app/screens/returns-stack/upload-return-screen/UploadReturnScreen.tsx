@@ -7,6 +7,7 @@ import {
   colors,
   getFileSize,
   Modal,
+  checkIsValidFile,
 } from '@zonofi/shared';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -21,15 +22,6 @@ export interface UploadReturnScreenProps {
   uploadFile: () => void;
   cancelUpload: () => void;
 }
-
-const ALLOWED_MIME_TYPES = [
-  'application/vnd.ms-excel',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'text/csv',
-  'text/plain',
-  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
-  'application/pdf',
-];
 
 export const UploadReturnScreen: React.FC<UploadReturnScreenProps> = ({
   fileUploaded,
@@ -53,10 +45,7 @@ export const UploadReturnScreen: React.FC<UploadReturnScreenProps> = ({
       const fileSize = getFileSize(uploadedFileDetails.size);
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-      } else if (
-        !ALLOWED_MIME_TYPES.includes(uploadedFileDetails.type) ||
-        uploadedFileDetails.name.split('.').length !== 2
-      ) {
+      } else if (!checkIsValidFile(uploadedFileDetails)) {
         setError(Strings.INVALID_FILE_FORMAT_ERROR);
       } else {
         setFileSize(fileSize);

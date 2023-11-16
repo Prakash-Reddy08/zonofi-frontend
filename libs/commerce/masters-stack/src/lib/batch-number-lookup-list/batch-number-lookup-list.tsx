@@ -299,7 +299,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
                 fontSize: 13,
               }}
             >
-              Batch Not Found
+              {item.errorMsg}
             </Text>
             <Icon
               type="ionicon"
