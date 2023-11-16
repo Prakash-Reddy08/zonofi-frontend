@@ -409,7 +409,9 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       style={[
         styles.sideBar,
         {
-          backgroundColor: theme.sideBar.background,
+          backgroundColor: ['support', 'super-admin'].includes(loggedInUser)
+            ? theme.sideBar.background2
+            : theme.sideBar.background,
           minWidth:
             loggedInUser === 'support' || loggedInUser === 'super-admin'
               ? 65
