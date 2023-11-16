@@ -57,15 +57,17 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     useState<KeyboardItemMetaData>({
       keyboardAddToCart: false,
       keyboardEditQty: false,
+      keyboardDelete: false,
       keyboardCallback: () => {},
       keyboardListIndex: -1,
       itemIndex: -1,
     });
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
+  const isSearchActive = useAppSelector(getSearchActive);
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    // Scheme list handler
+    // Product list handler
     const container = containerRef.current;
 
     if (container) {
@@ -81,7 +83,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             return {
               ...prevState,
               keyboardListIndex: newCurrentIndex,
-              keyboardEditQty: true,
+              keyboardEditQty: false,
+              keyboardAddToCart: false,
+              keyboardDelete: false,
             };
           });
           scrollToItem(containerRef, listItemRefs, newCurrentIndex);
@@ -96,14 +100,31 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           return {
             ...prevState,
             keyboardListIndex: newCurrentIndex,
-            keyboardEditQty: true,
+            keyboardEditQty: false,
+            keyboardAddToCart: false,
+            keyboardDelete: false,
           };
         });
         scrollToItem(containerRef, listItemRefs, newCurrentIndex);
       } else if (event.code === 'Enter') {
         event.preventDefault();
         setKeyboardItemMetaData((prevState) => {
-          return { ...prevState, keyboardAddToCart: true };
+          return {
+            ...prevState,
+            keyboardAddToCart: true,
+            keyboardEditQty: true,
+            keyboardDelete: false,
+          };
+        });
+      } else if (event.code === 'Delete') {
+        event.preventDefault();
+        setKeyboardItemMetaData((prevState) => {
+          return {
+            ...prevState,
+            keyboardAddToCart: false,
+            keyboardEditQty: false,
+            keyboardDelete: true,
+          };
         });
       } else if (event.altKey && event.key === 's') {
         dispatch(updateSearchActive(true));
@@ -112,8 +133,10 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   };
 
   useEffect(() => {
-    dispatch(updateActiveKeyboardHandler(handleKeyDown));
-  }, [schemes, keyboardItemMetaData]);
+    if (!isSearchActive) {
+      dispatch(updateActiveKeyboardHandler(handleKeyDown));
+    }
+  }, [schemes, keyboardItemMetaData, isSearchActive]);
 
   const keyboardCallback = (keyCombination: string, itemIndex: number) => {
     setKeyboardItemMetaData((prevState) => {

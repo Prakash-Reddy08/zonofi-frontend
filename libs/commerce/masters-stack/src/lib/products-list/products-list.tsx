@@ -61,9 +61,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     useState<KeyboardItemMetaData>({
       keyboardAddToCart: false,
       keyboardEditQty: false,
+      keyboardDelete: false,
       keyboardCallback: () => {},
       keyboardListIndex: -1,
-      itemIndex: -1
+      itemIndex: -1,
     });
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
@@ -86,7 +87,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             return {
               ...prevState,
               keyboardListIndex: newCurrentIndex,
-              keyboardEditQty: true,
+              keyboardEditQty: false,
+              keyboardAddToCart: false,
+              keyboardDelete: false,
             };
           });
           scrollToItem(containerRef, listItemRefs, newCurrentIndex);
@@ -101,14 +104,31 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           return {
             ...prevState,
             keyboardListIndex: newCurrentIndex,
-            keyboardEditQty: true,
+            keyboardEditQty: false,
+            keyboardAddToCart: false,
+            keyboardDelete: false,
           };
         });
         scrollToItem(containerRef, listItemRefs, newCurrentIndex);
       } else if (event.code === 'Enter') {
         event.preventDefault();
         setKeyboardItemMetaData((prevState) => {
-          return { ...prevState, keyboardAddToCart: true };
+          return {
+            ...prevState,
+            keyboardAddToCart: true,
+            keyboardEditQty: true,
+            keyboardDelete: false,
+          };
+        });
+      } else if (event.code === 'Delete') {
+        event.preventDefault();
+        setKeyboardItemMetaData((prevState) => {
+          return {
+            ...prevState,
+            keyboardAddToCart: false,
+            keyboardEditQty: false,
+            keyboardDelete: true,
+          };
         });
       } else if (event.altKey && event.key === 's') {
         dispatch(updateSearchActive(true));
@@ -117,8 +137,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   };
 
   useEffect(() => {
-    dispatch(updateActiveKeyboardHandler(handleKeyDown));
-  }, [data, keyboardItemMetaData]);
+    if (!isSearchActive) {
+      dispatch(updateActiveKeyboardHandler(handleKeyDown));
+    }
+  }, [data, keyboardItemMetaData, isSearchActive]);
 
   const keyboardCallback = (keyCombination: string, itemIndex: number) => {
     setKeyboardItemMetaData((prevState) => {
@@ -126,9 +148,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       if (keyCombination === 'escape' || keyCombination === 'delete') {
         newObj.keyboardEditQty = false;
         newObj.keyboardAddToCart = false;
+        newObj.keyboardDelete = false;
       } else if (keyCombination === 'click') {
         newObj.keyboardEditQty = true;
         newObj.keyboardAddToCart = false;
+        newObj.keyboardDelete = false;
         newObj.keyboardListIndex = itemIndex;
       }
       return newObj;

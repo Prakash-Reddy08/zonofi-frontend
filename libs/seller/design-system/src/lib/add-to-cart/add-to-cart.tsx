@@ -271,6 +271,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     e.nativeEvent.preventDefault();
     if (e.nativeEvent.key === 'Enter') {
       updateQuantity(Number(quantity));
+      inputRef.current?.blur();
+      keyboardItemMetaData?.keyboardCallback(
+        'escape',
+        keyboardItemMetaData?.itemIndex
+      );
     } else if (e.nativeEvent.key === 'ArrowUp') {
       changeQuantityToCart(Action.add);
     } else if (e.nativeEvent.key === 'ArrowDown') {
@@ -391,9 +396,20 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     if (keyboardItemMetaData?.keyboardAddToCart && isKeyboardActiveRow) {
       if (product.quantity === 0) {
         sendPostRequest(minOrderQty);
+      } else {
+        inputRef.current?.focus();
+        setIsEdit(true);
       }
     }
   }, [keyboardItemMetaData?.keyboardAddToCart]);
+
+  useEffect(() => {
+    if (keyboardItemMetaData?.keyboardDelete && isKeyboardActiveRow) {
+      if (product.quantity !== 0) {
+        changeQuantityToCart(Action.remove);
+      }
+    }
+  }, [keyboardItemMetaData?.keyboardDelete]);
 
   useEffect(() => {
     if (keyboardItemMetaData?.keyboardEditQty && isKeyboardActiveRow) {

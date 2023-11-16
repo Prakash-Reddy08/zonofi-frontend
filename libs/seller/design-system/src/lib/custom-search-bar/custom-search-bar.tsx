@@ -84,6 +84,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     useState<KeyboardItemMetaData>({
       keyboardAddToCart: false,
       keyboardEditQty: false,
+      keyboardDelete: false,
       keyboardCallback: () => {},
       keyboardListIndex: -1,
       itemIndex: -1,
@@ -148,7 +149,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         return {
           ...prevState,
           keyboardListIndex: 0,
-          keyboardEditQty: true,
+          keyboardEditQty: false,
+          keyboardAddToCart: false,
         };
       });
     } else if (e.nativeEvent.key === 'Escape') {
@@ -197,10 +199,25 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             return {
               ...prevState,
               keyboardListIndex: newCurrentIndex,
-              keyboardEditQty: true,
+              keyboardEditQty: false,
+              keyboardAddToCart: false,
+              keyboardDelete: false,
             };
           });
           scrollToItem(containerRef, listItemRefs, newCurrentIndex);
+        } else {
+          event.preventDefault();
+          inputRef?.current?.focus();
+          listItemRefs?.current[0]?.blur();
+          setKeyboardItemMetaData((prevState) => {
+            return {
+              ...prevState,
+              keyboardListIndex: -1,
+              keyboardEditQty: false,
+              keyboardAddToCart: false,
+              keyboardDelete: false,
+            };
+          });
         }
       } else if (event.key === 'Tab') {
         event.preventDefault();
@@ -212,14 +229,31 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           return {
             ...prevState,
             keyboardListIndex: newCurrentIndex,
-            keyboardEditQty: true,
+            keyboardEditQty: false,
+            keyboardAddToCart: false,
+            keyboardDelete: false,
           };
         });
         scrollToItem(containerRef, listItemRefs, newCurrentIndex);
       } else if (event.code === 'Enter') {
         event.preventDefault();
         setKeyboardItemMetaData((prevState) => {
-          return { ...prevState, keyboardAddToCart: true };
+          return {
+            ...prevState,
+            keyboardAddToCart: true,
+            keyboardEditQty: true,
+            keyboardDelete: false,
+          };
+        });
+      } else if (event.code === 'Delete') {
+        event.preventDefault();
+        setKeyboardItemMetaData((prevState) => {
+          return {
+            ...prevState,
+            keyboardAddToCart: false,
+            keyboardEditQty: false,
+            keyboardDelete: true,
+          };
         });
       } else if (event.altKey && event.key === 's') {
         dispatch(updateSearchActive(true));

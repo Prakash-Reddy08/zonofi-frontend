@@ -3,6 +3,7 @@ import { MutableRefObject, useCallback, useEffect, useRef } from 'react';
 export interface KeyboardItemMetaData {
   keyboardAddToCart: boolean;
   keyboardEditQty: boolean;
+  keyboardDelete: boolean;
   keyboardCallback: (keyCombination: string, itemIndex: number) => void;
   keyboardListIndex: number;
   itemIndex: number;
