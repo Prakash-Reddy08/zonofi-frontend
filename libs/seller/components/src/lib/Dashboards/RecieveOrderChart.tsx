@@ -21,6 +21,7 @@ import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
 import { SelectDateRange } from './DistributorReturnsChart';
 import {
   getAppliedFilters,
+  getPrincipalWorkspaceDetails,
   useAppSelector,
   useGenerateOtifRecivedOrdersReportMutation,
 } from '@zonofi/seller-rtk-store';
@@ -52,7 +53,7 @@ interface Data {
   orders: number;
 }
 
-export const ReceiveOrderChart = () => {
+export const ReceiveOrderChart = ({companyName}) => {
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
@@ -64,6 +65,7 @@ export const ReceiveOrderChart = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
   const [receivedOrderData, setReceivedOrdersData] = useState<Data[]>([]);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
@@ -112,7 +114,7 @@ export const ReceiveOrderChart = () => {
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       fetchReceivedOrders({
-        company_name: 'sunpharmaqa',
+        company_name: companyName,
         groupby_flag: 'week',
         from_order_date: formatDate(dateSelectionRange?.startDate),
         to_order_date: formatDate(dateSelectionRange?.endDate),
@@ -125,6 +127,7 @@ export const ReceiveOrderChart = () => {
   }, [
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
+    selectedPrincipal?.sellerId
   ]);
 
   useEffect(() => {

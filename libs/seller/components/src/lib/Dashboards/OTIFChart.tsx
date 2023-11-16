@@ -114,7 +114,7 @@ export const formatDate = (date: Date) => {
   return '';
 };
 
-export const OTIFChart = () => {
+export const OTIFChart = ({companyName}) => {
   const [data, setData] = useState([
     { name: 'Cart', pv: 0 },
     { name: 'Submitted', pv: 0 },
@@ -143,6 +143,8 @@ export const OTIFChart = () => {
   const [dateSelectionRange, setDateSelectionRange] =
     useState<SelectDateRange>();
 
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
   };
@@ -164,7 +166,7 @@ export const OTIFChart = () => {
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       generateOtifReport({
-        company_name: 'sunpharmaqa',
+        company_name: companyName,
         from_order_date: formatDate(dateSelectionRange?.startDate),
         to_order_date: formatDate(dateSelectionRange?.endDate),
         cfa_id,
@@ -176,6 +178,7 @@ export const OTIFChart = () => {
   }, [
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
+    selectedPrincipal?.sellerId
   ]);
 
   useEffect(() => {
@@ -189,8 +192,8 @@ export const OTIFChart = () => {
         const orderDetails = otif_absolute_orders_details[0];
         setAbsoluteOrdersData({
           value: {
-            cart: orderDetails?.cart_value || 0,
-            submitted: orderDetails?.order_value || 0,
+            cart: orderDetails?.cart_value  || 0,
+            submitted: orderDetails?.order_value  || 0,
             invoiced: orderDetails?.invoice_value || 0,
             // shipped: orderDetails?.value_shipped_within_tat || 0,
           },
@@ -232,7 +235,7 @@ export const OTIFChart = () => {
   useEffect(() => {
     if (sort === SortTerm.VALUE) {
       const newData = [
-        { name: 'Cart', pv: absoluteOrdersData.value.cart },
+        { name: 'Cart', pv: absoluteOrdersData.value.cart  },
         { name: 'Submitted', pv: absoluteOrdersData.value.submitted },
         { name: 'Invoiced', pv: absoluteOrdersData.value.invoiced },
         // { name: 'Shipped', pv: absoluteOrdersData.value.shipped },

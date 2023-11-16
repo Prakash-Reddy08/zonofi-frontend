@@ -3,6 +3,9 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import {
   getAppliedFilters,
+  getLinkedWorkspaces,
+  getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
   useLazyGetAllLocationsQuery,
@@ -12,14 +15,31 @@ import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 import { SalesReportHeader } from './SalesReportHeader';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 const SalesReport = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [fetchCfas] = useLazyGetAllLocationsQuery();
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
-  const workspaceId = useAppSelector(getWorkspace).id;
+
   const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const workspaceData = useAppSelector(getWorkspace);
+  const workspaceId = workspaceData.id;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const linkedWorkspace = linkedWorkSpaces?.find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const companyName = ['principal', 'cfa'].includes(loggedInUserType)
+    ? workspaceData?.spaceName
+    : linkedWorkspace?.spaceName;
+
+  console.log('companyName', companyName);
 
   useEffect(() => {
     fetchCfas({
@@ -31,7 +51,6 @@ const SalesReport = () => {
       eitherOr: true,
     });
   }, []);
-
 
   return (
     <ScrollView>
@@ -54,7 +73,12 @@ const SalesReport = () => {
           them available in live mode shortly.
         </Text>
       </View> */}
-      <SalesReportHeader />
+        <SalesReportHeader
+          linkedWorkSpaces={linkedWorkSpaces}
+          customerName={workspaceData.spaceName}
+          selectedLinkedWorkSpace={selectedLinkedWorkSpace}
+        />
+
       <View
         style={[
           styles.filtersContainer,
@@ -86,9 +110,9 @@ const SalesReport = () => {
             overflowY: 'auto',
           }}
         >
-          <OTIFChart />
-          <GaugeChart />
-          <ReceiveOrderChart />
+          <OTIFChart companyName={companyName} />
+          <GaugeChart companyName={companyName} />
+          <ReceiveOrderChart companyName={companyName} />
         </div>
       </View>
     </ScrollView>
@@ -109,7 +133,7 @@ const styles = StyleSheet.create({
   filtersContainer: {
     paddingLeft: 5,
     borderRadius: 6,
-    borderTopWidth:0,
+    borderTopWidth: 0,
     borderColor: '#DFE0E0',
     marginTop: 10,
     marginBottom: -4,

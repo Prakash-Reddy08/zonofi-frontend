@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useRef } from 'react';
 import Icon from 'react-native-easy-icon';
 import { SmartFilter, Z_SVGS } from '@zonofi/seller-design-system';
 import { Text, TouchableOpacity, View, Image, StyleSheet } from 'react-native';
@@ -7,13 +7,28 @@ import {
   StringInputItemOptions,
   ThemeContext,
 } from '@zonofi/shared';
+import { DropdownHeader } from './DropdownHeader';
+import { SelectedPrincipal } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
-interface SalesReportHeaderProps {}
+interface SalesReportHeaderProps {
+  linkedWorkSpaces?: any[];
+  selectedLinkedWorkSpace: SelectedPrincipal;
+  customerName?: string;
+}
 
-export const SalesReportHeader: React.FC<SalesReportHeaderProps> = () => {
+export const SalesReportHeader: React.FC<SalesReportHeaderProps> = ({
+  linkedWorkSpaces,
+  selectedLinkedWorkSpace,
+  customerName,
+}) => {
   const [open, setOpen] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const tour1 = useRef(null);
+  const loggedInUserType = useGetLoggedInUserType();
+
   return (
     <View style={styles.container}>
       <Text
@@ -28,6 +43,16 @@ export const SalesReportHeader: React.FC<SalesReportHeaderProps> = () => {
         {'On Time In Full (OTIF)'}
       </Text>
       <View style={styles.row}>
+        {loggedInUserType === 'distributor' && (
+          <DropdownHeader
+            linkedWorkSpaces={linkedWorkSpaces}
+            selectedLinkedWorkSpace={selectedLinkedWorkSpace}
+            disableDropDown={_.isEmpty(linkedWorkSpaces)}
+            customerName={customerName}
+            tourRefPrincipal={tour1}
+          />
+        )}
+
         <TouchableOpacity
           style={[
             styles.filterContainer,

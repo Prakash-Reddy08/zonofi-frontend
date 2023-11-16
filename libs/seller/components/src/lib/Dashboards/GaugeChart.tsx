@@ -16,6 +16,7 @@ import {
   useGenerateOtifOrderFulfilmentReportMutation,
   getAppliedFilters,
   useAppSelector,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from './OTIFChart';
 import _ from 'lodash';
@@ -24,12 +25,13 @@ interface OrderFulfilmentData {
   value: number;
 }
 
-export const GaugeChart = () => {
+export const GaugeChart = ({companyName}) => {
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
   );
   const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [dateSelectionRange, setDateSelectionRange] =
     useState<SelectDateRange>();
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -58,7 +60,7 @@ export const GaugeChart = () => {
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       fetchOrderFulfilmentData({
-        company_name: 'sunpharmaqa',
+        company_name: companyName,
         from_order_date: formatDate(dateSelectionRange?.startDate),
         to_order_date: formatDate(dateSelectionRange?.endDate),
         cfa_id,
@@ -70,6 +72,7 @@ export const GaugeChart = () => {
   }, [
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
+    selectedPrincipal?.sellerId
   ]);
 
   useEffect(() => {
