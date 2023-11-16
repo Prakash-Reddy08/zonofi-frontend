@@ -1,15 +1,63 @@
-import React, { useContext } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useContext, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
+import {
+  getAppliedFilters,
+  getLinkedWorkspaces,
+  getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
+  getWorkspace,
+  useAppSelector,
+  useLazyFilterCustomerListQuery,
+  useLazyGetAllLocationsQuery,
+  useLazyGetFilterDivisionsQuery,
+} from '@zonofi/seller-rtk-store';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
+import { SalesReportHeader } from './SalesReportHeader';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 const SalesReport = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [fetchCfas] = useLazyGetAllLocationsQuery();
+  const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
+  const [fetchCustomers] = useLazyFilterCustomerListQuery();
+
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const workspaceData = useAppSelector(getWorkspace);
+  const workspaceId = workspaceData.id;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const linkedWorkspace = linkedWorkSpaces?.find(
+    (x) => x.id === selectedPrincipal?.id
+  );
+  const companyName = ['principal', 'cfa'].includes(loggedInUserType)
+    ? workspaceData?.spaceName
+    : linkedWorkspace?.spaceName;
+
+  console.log('companyName', companyName);
+
+  useEffect(() => {
+    fetchCfas({
+      workspaceId: workspaceId,
+    });
+    fetchDivisions({
+      workspaceId: workspaceId,
+      dispatchFilter: true,
+      eitherOr: true,
+    });
+    fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: true });
+  }, []);
+
   return (
     <ScrollView>
-      <View style={{ width: '100%', padding: 15 }}>
+      {/* <View style={{ width: '100%', padding: 15 }}>
         <Text
           style={[
             {
@@ -27,7 +75,26 @@ const SalesReport = () => {
           reflect real results. Our team is actively working on this to make
           them available in live mode shortly.
         </Text>
+      </View> */}
+      <SalesReportHeader
+        linkedWorkSpaces={linkedWorkSpaces}
+        customerName={workspaceData.spaceName}
+        selectedLinkedWorkSpace={selectedLinkedWorkSpace}
+      />
+
+      <View
+        style={[
+          styles.filtersContainer,
+          {
+            backgroundColor: theme.enableEdit
+              ? theme.header.primary
+              : theme.primary,
+          },
+        ]}
+      >
+        <AppliedSmartFilterView />
       </View>
+
       <View
         style={{
           width: '100%',
@@ -37,19 +104,6 @@ const SalesReport = () => {
           justifyContent: 'space-between',
         }}
       >
-        <View>
-          <Text
-            style={[
-              {
-                ...theme.fontConfig.bold,
-                fontSize: 24,
-                color: theme.text.primary,
-              },
-            ]}
-          >
-            Dashboard
-          </Text>
-        </View>
         <div
           style={{
             display: 'grid',
@@ -57,12 +111,11 @@ const SalesReport = () => {
             gridTemplateColumns: '1fr 1fr',
             justifyContent: 'space-between',
             overflowY: 'auto',
-            marginTop: 15,
           }}
         >
-          <OTIFChart />
-          <GaugeChart />
-          <ReceiveOrderChart />
+          <OTIFChart companyName={companyName} />
+          <GaugeChart companyName={companyName} />
+          <ReceiveOrderChart companyName={companyName} />
         </div>
       </View>
     </ScrollView>
@@ -80,6 +133,15 @@ const styles = StyleSheet.create({
   },
   container: { paddingVertical: '1%', paddingHorizontal: '2%' },
   section: { paddingTop: '1%', paddingBottom: '1%' },
+  filtersContainer: {
+    paddingLeft: 5,
+    borderRadius: 6,
+    borderTopWidth: 0,
+    borderColor: '#DFE0E0',
+    marginTop: 10,
+    marginBottom: -4,
+    marginHorizontal: 16,
+  },
   heading: {
     fontFamily: 'Fira Sans',
     fontSize: 16,

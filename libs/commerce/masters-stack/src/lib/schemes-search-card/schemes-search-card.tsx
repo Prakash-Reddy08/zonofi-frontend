@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
 import {
   KeyboardItemMetaData,
@@ -46,9 +46,12 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
   const isBuyXGetY = item?.promotionType === SchemeTypes.BUYXGETY;
   const value = item ? getToolTipMap(item) : undefined;
 
-  const [keyboardIsActive, setKeyboardIsActive] = useState(
-    keyboardItemMetaData?.keyboardIsActive
-  );
+  const isKeyboardActiveRow = useMemo(() => {
+    return (
+      keyboardItemMetaData?.keyboardListIndex ===
+      keyboardItemMetaData?.itemIndex
+    );
+  }, [keyboardItemMetaData]);
 
   const getStatusTag = () => {
     if (value) {
@@ -96,13 +99,9 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
     );
   };
 
-  useEffect(() => {
-    setKeyboardIsActive(keyboardItemMetaData?.keyboardIsActive);
-  }, [keyboardItemMetaData?.keyboardIsActive]);
-
   return (
     <SearchCard
-      isKeyboardActive={keyboardIsActive}
+      isKeyboardActive={isKeyboardActiveRow}
       left={
         <View>
           <Text

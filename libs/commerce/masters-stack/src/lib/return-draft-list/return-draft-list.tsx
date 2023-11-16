@@ -184,7 +184,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       newData[index].isChild = false;
       newData[index].isLastChild = undefined;
       newData[index].parentIndex = undefined;
-      const deletedLine = { ...newData[index], quantity: 0, deleted: true };
+      const deletedLine = { ...newData[index], quantity: 0, deleted: true, edited: true };
 
       newData.splice(index, 1);
       newData.push(deletedLine);
