@@ -636,21 +636,21 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isMobileEdit ? (
+            {/* {isMobileEdit ? (
               getEditStyles(updateMobileNumber)
             ) : (
               <TouchableOpacity
                 onPress={() => {
-                  // setPhoneStatus({ message: '', isError: false });
-                  // !_.isUndefined(phoneTimeId) && clearTimeout(phoneTimeId);
-                  // setIsMobileEdit(true);
+                  setPhoneStatus({ message: '', isError: false });
+                  !_.isUndefined(phoneTimeId) && clearTimeout(phoneTimeId);
+                  setIsMobileEdit(true);
                 }}
               >
                 <Z_SVGS.PencilIcon />
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
-          {!_.isEmpty(phoneStatus.message) && (
+          {/* {!_.isEmpty(phoneStatus.message) && (
             <Text
               style={[
                 styles.errorMessage,
@@ -666,7 +666,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
             >
               {phoneStatus.message}
             </Text>
-          )}
+          )} */}
         </View>
         <View style={styles.flexColumn}>
           <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
@@ -707,21 +707,21 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isEmailEdit ? (
+            {/* {isEmailEdit ? (
               getEditStyles(updateEmailId)
             ) : (
               <TouchableOpacity
                 onPress={() => {
-                  // setEmailStatus({ message: '', isError: false });
-                  // !_.isUndefined(emailTimeId) && clearTimeout(emailTimeId);
-                  // setIsEmailEdit(true);
+                  setEmailStatus({ message: '', isError: false });
+                  !_.isUndefined(emailTimeId) && clearTimeout(emailTimeId);
+                  setIsEmailEdit(true);
                 }}
               >
                 <Z_SVGS.PencilIcon />
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
-          <Text
+          {/* <Text
             style={[
               styles.errorMessage,
               {
@@ -738,7 +738,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
             ]}
           >
             {emailError.length > 0 ? emailError : emailStatus.message}
-          </Text>
+          </Text> */}
         </View>
         {isUserAllowedToUpdateTeamMember &&
           teamMember?.id !== inviteId &&
