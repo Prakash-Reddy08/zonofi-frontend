@@ -268,8 +268,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const handleKeyPress = (e: any) => {
-    e.nativeEvent.preventDefault();
     if (e.nativeEvent.key === 'Enter') {
+      e.nativeEvent.preventDefault();
       updateQuantity(Number(quantity));
       inputRef.current?.blur();
       keyboardItemMetaData?.keyboardCallback(
@@ -277,32 +277,38 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         keyboardItemMetaData?.itemIndex
       );
     } else if (e.nativeEvent.key === 'ArrowUp') {
+      e.nativeEvent.preventDefault();
       changeQuantityToCart(Action.add);
     } else if (e.nativeEvent.key === 'ArrowDown') {
+      e.nativeEvent.preventDefault();
       if (!(Number(product.quantity) - qtyMultiplier < minOrderQty)) {
         changeQuantityToCart(Action.delete);
       } else {
         setMoqError(true);
       }
     } else if (e.nativeEvent.key === 'Escape') {
+      e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       keyboardItemMetaData?.keyboardCallback(
         'escape',
         keyboardItemMetaData?.itemIndex
       );
     } else if (e.shiftKey && e.nativeEvent.key === 'Tab') {
+      e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       keyboardItemMetaData?.keyboardCallback(
         'escape',
         keyboardItemMetaData?.itemIndex
       );
     } else if (e.nativeEvent.key === 'Tab') {
+      e.nativeEvent.preventDefault();
       inputRef.current?.blur();
       keyboardItemMetaData?.keyboardCallback(
         'escape',
         keyboardItemMetaData?.itemIndex
       );
     } else if (e.nativeEvent.key === 'Delete') {
+      e.nativeEvent.preventDefault();
       changeQuantityToCart(Action.remove);
       keyboardItemMetaData?.keyboardCallback(
         'delete',
