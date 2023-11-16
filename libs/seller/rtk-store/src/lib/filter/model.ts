@@ -17,6 +17,7 @@ export enum ListInputItemOptions {
   cfaInventory = 'CFA Inventory',
   stockLevel = 'Stock Level',
   cfa = 'CFAs',
+  distributors = 'Distributors',
   orderStatus = 'Order Status',
   invoice = 'Invoice',
   invoiceStatus = 'Invoice Status',
@@ -193,6 +194,12 @@ enum InviteStatus {
   ACCEPT = 'A',
   PENDING = 'P',
   NOT_INVITED = 'N',
+}
+
+export interface customerFilterRequest {
+  workspaceId: string
+  dispatchFilter?: boolean;
+  eitherOr? : boolean;
 }
 
 export interface TeamMember {
