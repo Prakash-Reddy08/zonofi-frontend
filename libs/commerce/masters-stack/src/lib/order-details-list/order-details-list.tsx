@@ -12,7 +12,7 @@ import {
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import { LineData, OrderData } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType, useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
@@ -47,9 +47,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   handleNavigate,
   defaultSelectOrderItems,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const loggedInUserType = useGetLoggedInUserType();
+
   const getRowCellDataMap = (orderItems: LineData[]) => {
-    const currentTheme = useContext(ThemeContext);
-    const { theme } = currentTheme;
     const popupRef = useRef() as any;
     const [openModal, setOpenModal] = useState({ open: false, id: '' });
 
@@ -154,6 +156,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 paddingRight: 20,
                 paddingLeft: 5,
               }}
+              disabled={loggedInUserType === 'principal' || false}
             >
               <Image
                 source={{
@@ -276,6 +279,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   };
 
   const selectAllRows = () => {
+    if(loggedInUserType === 'principal'){
+      return;
+    }
     const temp = data?.map((x: any) => x?.id);
     if (selectedIds?.length !== 0) {
       setSelectedIds([]);
