@@ -150,7 +150,7 @@ export const ReceiveOrderChart = () => {
             <LoadingSpinner size={'small'} />
           </View>
         ) : (
-          <ResponsiveContainer width={'100%'} height={300} debounce={50}>
+          <ResponsiveContainer width={'100%'} height={300} debounce={50} >
             <BarChart
               data={receivedOrderData}
               margin={{

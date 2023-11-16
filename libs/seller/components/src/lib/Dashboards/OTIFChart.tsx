@@ -22,11 +22,8 @@ import { SelectDateRange } from './DistributorReturnsChart';
 import {
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
-  getWorkspace,
   useAppSelector,
   useGenerateOtifAbsoluteOrdersReportMutation,
-  useLazyGetAllLocationsQuery,
-  useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View } from 'react-native';
@@ -61,8 +58,6 @@ const SimpleBarChart = ({ data, xKey, yKey }) => {
       }, 0),
     [data, xKey]
   );
-
-  console.log(data, xKey, yKey);
 
   return (
     <ResponsiveContainer width={'100%'} height={300} debounce={50}>
@@ -154,24 +149,9 @@ export const OTIFChart = () => {
 
   const [generateOtifReport, generateOtifReportResponse] =
     useGenerateOtifAbsoluteOrdersReportMutation();
-  const [fetchCfas] = useLazyGetAllLocationsQuery();
-  const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
 
-  const workspaceId = useAppSelector(getWorkspace).id;
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  console.log('appliedFilters: ', appliedFilters.listInputItem);
-
-  useEffect(() => {
-    fetchCfas({
-      workspaceId: workspaceId,
-    });
-    fetchDivisions({
-      workspaceId: workspaceId,
-      dispatchFilter: true,
-      eitherOr: true,
-    });
-  }, []);
 
   useEffect(() => {
     const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -285,9 +265,8 @@ export const OTIFChart = () => {
             <LoadingSpinner size={'small'} />
           </View>
         ) : (
-          <View style={{ maxHeight: 300 }}>
+
             <SimpleBarChart data={data} xKey="pv" yKey="name" />
-          </View>
         )
       }
       selectedDateId={selectedDateId}

@@ -191,7 +191,10 @@ export const WrapperChartComponent: React.FC<Props> = ({
   return (
     <View style={[styles.container]} onLayout={onLayout}>
       <Header />
+      <View style={{marginHorizontal: 10}}>
       {component}
+      </View>
+
     </View>
   );
 };
@@ -204,6 +207,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#DFE0E0',
     borderRadius: 8,
+    height: 374,
   },
   row: {
     flexDirection: 'row',
@@ -211,8 +215,8 @@ const styles = StyleSheet.create({
   },
   column: {
     flexDirection: 'column',
-    marginVertical: 6,
-    marginHorizontal: 6
+    marginHorizontal: 6,
+    marginBottom: 10
   },
   header: {
     justifyContent: 'space-between',

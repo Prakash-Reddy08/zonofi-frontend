@@ -152,7 +152,7 @@ export const GaugeChart = () => {
           gap: 20,
           alignItems: 'center',
           height: '100%',
-          marginTop: 30,
+          marginTop: 60,
          maxHeight: 300
         }}
       >

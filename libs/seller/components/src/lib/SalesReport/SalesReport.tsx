@@ -1,20 +1,36 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { ThemeContext } from '@zonofi/shared';
 import {
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
-import {
-  ThemeContext,
-} from '@zonofi/shared';
-import { useAppSelector, getPharmaAccessToken } from '@zonofi/seller-rtk-store';
+  getAppliedFilters,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetAllLocationsQuery,
+  useLazyGetFilterDivisionsQuery,
+} from '@zonofi/seller-rtk-store';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
+import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 import { SalesReportHeader } from './SalesReportHeader';
 const SalesReport = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const accessToken = useAppSelector(getPharmaAccessToken)
+
+  const [fetchCfas] = useLazyGetAllLocationsQuery();
+  const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
+  const workspaceId = useAppSelector(getWorkspace).id;
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  useEffect(() => {
+    fetchCfas({
+      workspaceId: workspaceId,
+    });
+    fetchDivisions({
+      workspaceId: workspaceId,
+      dispatchFilter: true,
+      eitherOr: true,
+    });
+  }, []);
 
 
   return (
@@ -39,6 +55,19 @@ const SalesReport = () => {
         </Text>
       </View> */}
       <SalesReportHeader />
+      <View
+        style={[
+          styles.filtersContainer,
+          {
+            backgroundColor: theme.enableEdit
+              ? theme.header.primary
+              : theme.primary,
+          },
+        ]}
+      >
+        <AppliedSmartFilterView />
+      </View>
+
       <View
         style={{
           width: '100%',
@@ -77,6 +106,15 @@ const styles = StyleSheet.create({
   },
   container: { paddingVertical: '1%', paddingHorizontal: '2%' },
   section: { paddingTop: '1%', paddingBottom: '1%' },
+  filtersContainer: {
+    paddingLeft: 5,
+    borderRadius: 6,
+    borderTopWidth:0,
+    borderColor: '#DFE0E0',
+    marginTop: 10,
+    marginBottom: -4,
+    marginHorizontal: 16,
+  },
   heading: {
     fontFamily: 'Fira Sans',
     fontSize: 16,
@@ -97,7 +135,6 @@ const styles = StyleSheet.create({
     paddingVertical: '1.5%',
   },
   buttonText: { fontFamily: 'Fira Sans', fontSize: 14, color: '#FFFFFF' },
-
 });
 
 export default SalesReport;
