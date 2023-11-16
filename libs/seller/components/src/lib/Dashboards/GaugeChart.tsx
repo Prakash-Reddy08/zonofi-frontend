@@ -17,9 +17,11 @@ import {
   getAppliedFilters,
   useAppSelector,
   getPrincipalWorkspaceDetails,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from './OTIFChart';
 import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 interface OrderFulfilmentData {
   color: string;
   value: number;
@@ -43,6 +45,8 @@ export const GaugeChart = ({companyName}) => {
   const [orderBouncedRate, setOrderBouncedRate] = useState<
     OrderFulfilmentData[]
   >([]);
+  const loggedInUserType = useGetLoggedInUserType();
+  const workspaceData = useAppSelector(getWorkspace)
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
@@ -59,6 +63,8 @@ export const GaugeChart = ({companyName}) => {
     const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
     const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
     const distributor_name = getSelectedValues(ListInputItemOptions.distributors)[0];
+    const workspaceId = loggedInUserType === 'distributor' ? selectedPrincipal?.sellerId : workspaceData.id;
+
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       fetchOrderFulfilmentData({
@@ -71,7 +77,7 @@ export const GaugeChart = ({companyName}) => {
         division_name,
         distributor_id,
         distributor_name,
-        workspaceId: selectedPrincipal?.sellerId
+        workspaceId
       });
     }
   }, [
