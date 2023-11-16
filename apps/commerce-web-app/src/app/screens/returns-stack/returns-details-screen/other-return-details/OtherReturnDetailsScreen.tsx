@@ -93,7 +93,7 @@ export const OtherReturnDetailsScreen: React.FC<
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [getReturnOrderFile, returnOrderFileResponse] =
     useLazyDownloadReturnOrderFileQuery();
-  const category = useAppSelector(getSelectedCategory)
+  const category = useAppSelector(getSelectedCategory);
   // const [dateSelectionRange, setDateSelectionRange] = useState({
   //   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
   //   endDate: new Date(moment().format('YYYY-MM-DD')),
@@ -154,11 +154,11 @@ export const OtherReturnDetailsScreen: React.FC<
     getReturnOrderFile({ returnOrderId: returnDetails?.id, workspaceId });
   };
 
-  useEffect(()=> {
+  useEffect(() => {
     if (returnOrderFileResponse?.data && returnOrderFileResponse?.isSuccess) {
-      Linking.openURL(returnOrderFileResponse?.data)
+      Linking.openURL(returnOrderFileResponse?.data);
     }
-  },[returnOrderFileResponse])
+  }, [returnOrderFileResponse]);
 
   useEffect(() => {
     if (searchTerm && searchTerm?.length > 0 && returnLines?.length !== 0) {
@@ -263,9 +263,7 @@ export const OtherReturnDetailsScreen: React.FC<
           vehicleDetails: returnDetails?.vehicleDetails,
           goodsReceivedDate: returnDetails?.goodsReceivedDate,
         }}
-        category={
-          returnDetails?.category || category?.name || '-'
-        }
+        category={returnDetails?.category || category?.name || '-'}
         lrError={lrError}
         setLRError={setLRError}
         updateDetails={updateDetails}
@@ -284,7 +282,11 @@ export const OtherReturnDetailsScreen: React.FC<
             <View style={{ paddingHorizontal: 20 }}>
               <CustomHeader
                 left={['heading']}
-                right={['search', 'filter', 'calendar', 'columns']}
+                right={
+                  returnDetails?.status === 'SUBMITTED'
+                    ? ['search', 'calendar', 'columns']
+                    : ['search', 'calendar', 'columns', 'filter']
+                }
                 heading={{ text: 'Return Details' }}
                 filter={{
                   listInputItemOptions: [

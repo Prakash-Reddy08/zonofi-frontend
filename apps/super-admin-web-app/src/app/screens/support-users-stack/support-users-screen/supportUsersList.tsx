@@ -27,6 +27,8 @@ import {
   useUpdateTeamMemberInviteMutation,
   UserType,
   getUserData,
+  useUpdateCustomerMutation,
+  useDeleteCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SupportUserDetailsDrawer } from './support-user-details-drawer';
@@ -183,6 +185,37 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
   const [toastMessage, setToastMessage] = useState<ToastObj>();
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const optionsRef = useRef() as any;
+
+  const [updateCustomerData, updateCustomerResponse] =
+    useUpdateCustomerMutation();
+  const [deleteCustomer, deletedCustomerResponse] = useDeleteCustomerMutation();
+
+  React.useEffect(() => {
+    if (toast) {
+      setTimeout(() => setToast(false), 5000);
+    }
+  }, [toast]);
+
+  React.useEffect(() => {
+    if (updateCustomerResponse?.isSuccess) {
+      setToastMessage({
+        message: 'Customer Edited successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
+    }
+  }, [updateCustomerResponse]);
+
+  React.useEffect(() => {
+    if (deletedCustomerResponse?.isSuccess) {
+      setModal(false);
+      setToastMessage({
+        message: 'Customer Deleted successfully',
+        title: ToastType.SUCCESS,
+      });
+      setToast(true);
+    }
+  }, [deletedCustomerResponse]);
 
   const renderStatus = (inviteStatus: InviteStatus) => {
     switch (inviteStatus) {
@@ -573,6 +606,13 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
         selectedTab={selectedTab}
         setSelectedTab={setSelectedTab}
         actionType={actionType}
+      />
+      <Toast
+        open={toastMessage?.title?.length > 0 && toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={toastMessage?.title}
+        description={toastMessage?.message}
       />
     </>
   );
