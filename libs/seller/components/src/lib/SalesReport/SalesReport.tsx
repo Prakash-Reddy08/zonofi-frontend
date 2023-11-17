@@ -2,6 +2,9 @@ import React, { useContext, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ThemeContext } from '@zonofi/shared';
 import {
+  ListInputItemOptions,
+  addListInputItems,
+  dispatch,
   getAppliedFilters,
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
@@ -11,6 +14,7 @@ import {
   useLazyFilterCustomerListQuery,
   useLazyGetAllLocationsQuery,
   useLazyGetFilterDivisionsQuery,
+  useLazyGetUserV2Query,
 } from '@zonofi/seller-rtk-store';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
@@ -24,6 +28,7 @@ const SalesReport = () => {
   const [fetchCfas] = useLazyGetAllLocationsQuery();
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
   const [fetchCustomers] = useLazyFilterCustomerListQuery();
+  const [getUserInfo, getUserInfoResponse] = useLazyGetUserV2Query();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
@@ -44,6 +49,13 @@ const SalesReport = () => {
   console.log('companyName', companyName);
 
   useEffect(() => {
+    if (loggedInUserType === 'distributor') {
+      getUserInfo({
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        includeCFA: true,
+      });
+    }
+
     fetchCfas({
       workspaceId: workspaceId,
     });
@@ -54,6 +66,40 @@ const SalesReport = () => {
     });
     fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: true });
   }, []);
+
+  useEffect(() => {
+    if (getUserInfoResponse?.isSuccess && loggedInUserType === 'distributor') {
+      const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
+        data?.map((x: any) => ({
+          id: x[idKey],
+          value: x[valueKey],
+          selected: false,
+        }));
+
+      const cfaInputItems = mapDataToInputItems(
+        getUserInfoResponse.data?.customerCFADivisions,
+        'id',
+        'name'
+      )?.filter((x: any) => x.value);
+      dispatch(
+        addListInputItems({
+          inputItems: cfaInputItems,
+          key: ListInputItemOptions.cfa,
+        })
+      );
+      const divisionInputItems = mapDataToInputItems(
+        getUserInfoResponse?.data?.customerCFADivisions[0]?.divisions,
+        'id',
+        'name'
+      )?.filter((x: any) => x.value);
+      dispatch(
+        addListInputItems({
+          inputItems: divisionInputItems,
+          key: ListInputItemOptions.divisions,
+        })
+      );
+    }
+  }, [getUserInfoResponse, loggedInUserType]);
 
   return (
     <ScrollView>
