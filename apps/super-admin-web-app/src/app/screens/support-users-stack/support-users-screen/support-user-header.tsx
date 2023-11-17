@@ -297,6 +297,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     const workspaceRoles = customerRoleMapping.map((item) => ({
       workspaceId: item.workspaceId,
       roles: [item.role],
+      inviteUserType: item.role === 'cfa' ? 'CFA' : '',
     }));
 
     const body = {

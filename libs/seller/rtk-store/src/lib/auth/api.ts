@@ -178,8 +178,7 @@ export const userApi = Api.injectEndpoints({
       query: (UserPermissionsRequest) => {
         return {
           url: 'workspaces/roles/details',
-          body: UserPermissionsRequest,
-          method: 'POST',
+          method: 'GET',
         };
       },
     }),
