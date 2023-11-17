@@ -1,6 +1,7 @@
 import {
   ErrorVariants,
   LoadingSpinner,
+  OrderStatusEnum,
   ThemeContext,
   colors,
   highlight,
@@ -146,7 +147,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       if (manualMappingResponse?.data?.statusCode === 200) {
         manualMappingResponse?.data?.records.forEach(
           (e: MappingResponseRecord) => {
-            if (e.status === 'MAPPED' && selectedProduct) {
+            if (e.status === OrderStatusEnum.MAPPED && selectedProduct) {
               setOpen(false);
 
               onMappingSuccess &&
