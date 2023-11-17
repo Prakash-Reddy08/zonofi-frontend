@@ -1,10 +1,11 @@
 {
+  "name": "seller-web-app",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/seller-web-app/src",
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "@nrwl/webpack:webpack",
+      "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
       "options": {
         "compiler": "babel",
@@ -48,7 +49,7 @@
       }
     },
     "serve": {
-      "executor": "@nrwl/react:module-federation-dev-server",
+      "executor": "@nx/react:module-federation-dev-server",
       "options": {
         "buildTarget": "seller-web-app:build",
         "hmr": false,
@@ -65,14 +66,14 @@
       "defaultConfiguration": "development"
     },
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["apps/seller-web-app/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/apps/seller-web-app"],
       "options": {
         "jestConfig": "apps/seller-web-app/jest.config.ts",
@@ -80,7 +81,7 @@
       }
     },
     "serve-static": {
-      "executor": "@nrwl/web:file-server",
+      "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "seller-web-app:build",
         "port": 4200
@@ -96,10 +97,5 @@
     }
   },
   "tags": [],
-  "implicitDependencies": [
-    "commerce-web-app",
-    "communication-web-app",
-    "support-web-app",
-    "super-admin-web-app"
-  ]
+  "implicitDependencies": []
 }

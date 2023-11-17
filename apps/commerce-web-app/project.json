@@ -5,7 +5,7 @@
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "@nrwl/webpack:webpack",
+      "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
       "options": {
         "compiler": "babel",
@@ -40,18 +40,17 @@
           "optimization": false,
           "sourceMap": true,
           "vendorChunk": true,
+          "progress": true,
           "outputHashing": "none",
           "webpackConfig": "apps/commerce-web-app/webpack.config.dev.js"
         }
       }
     },
     "serve": {
-      "executor": "@nrwl/react:module-federation-dev-server",
+      "executor": "@nx/react:module-federation-dev-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "hmr": false,
-        "host": "https://d1ocgw3prj5dp2.cloudfront.net",
-        "port": 443
+        "port": 4203
       },
       "configurations": {
         "production": {
@@ -63,14 +62,14 @@
       }
     },
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["apps/commerce-web-app/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "jestConfig": "apps/commerce-web-app/jest.config.ts",
@@ -78,11 +77,10 @@
       }
     },
     "serve-static": {
-      "executor": "@nrwl/web:file-server",
+      "executor": "@nx/web:file-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "host": "https://d1ocgw3prj5dp2.cloudfront.net",
-        "port": 443
+        "port": 4203
       },
       "configurations": {
         "development": {

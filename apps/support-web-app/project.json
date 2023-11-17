@@ -5,7 +5,7 @@
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "@nrwl/webpack:webpack",
+      "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
       "options": {
         "compiler": "babel",
@@ -49,13 +49,12 @@
       }
     },
     "serve": {
-      "executor": "@nrwl/react:module-federation-dev-server",
+      "executor": "@nx/react:module-federation-dev-server",
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
         "hmr": false,
-        "host": "https://d2ct2suxggqa8s.cloudfront.net",
-        "port": 443
+        "port": 4205
       },
       "configurations": {
         "development": {
@@ -83,12 +82,11 @@
       }
     },
     "serve-static": {
-      "executor": "@nrwl/web:file-server",
+      "executor": "@nx/web:file-server",
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "host": "https://d2ct2suxggqa8s.cloudfront.net",
-        "port": 443
+        "port": 4205
       },
       "configurations": {
         "development": {

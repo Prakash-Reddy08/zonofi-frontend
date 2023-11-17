@@ -1,4 +1,5 @@
 {
+  "name": "zono-money-store",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/store/src",
   "projectType": "library",

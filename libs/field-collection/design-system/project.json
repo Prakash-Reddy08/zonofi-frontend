@@ -1,4 +1,5 @@
 {
+  "name": "field-collection-design-system",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/field-collection/design-system/src",
   "projectType": "library",

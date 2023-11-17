@@ -1,4 +1,5 @@
 {
+  "name": "zono-money-onboarding-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/onboarding-stack/src",
   "projectType": "library",

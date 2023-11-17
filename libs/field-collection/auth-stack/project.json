@@ -1,4 +1,5 @@
 {
+  "name": "field-collection-auth-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/field-collection/auth-stack/src",
   "projectType": "library",

@@ -1,4 +1,5 @@
 {
+  "name": "zono-money-profile-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/profile-stack/src",
   "projectType": "library",
