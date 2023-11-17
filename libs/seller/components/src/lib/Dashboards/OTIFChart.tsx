@@ -24,11 +24,18 @@ import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGenerateOtifAbsoluteOrdersReportMutation,
-  getWorkspace
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View } from 'react-native';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { getCalculatedAmount, getCalculatedValue } from '@zonofi/shared';
+
+interface Data {
+  name: string;
+  pv: number;
+  value: string;
+}
 
 const colors = ['#00AAE7', '#ADD219', '#5156D2', '#75E0A3'];
 
@@ -44,15 +51,22 @@ const measureText12SegoeUI = (text) => {
 };
 
 const BAR_AXIS_SPACE = 10;
+interface SimpleBarChartProps {
+  data: Data[];
+  xKey: string;
+  yKey: string;
+  signedKey: string;
+}
 
-const SimpleBarChart = ({ data, xKey, yKey }) => {
+
+const SimpleBarChart: React.FC<SimpleBarChartProps> = ({ data, xKey, yKey, signedKey }) => {
   const { theme } = useContext(ThemeContext);
 
   const maxTextWidth = useMemo(
     () =>
       data.reduce((acc, cur) => {
         const value = cur[xKey];
-        const width = measureText12SegoeUI(value.toLocaleString());
+        const width = measureText12SegoeUI(value?.toLocaleString());
         if (width > acc) {
           return width;
         }
@@ -71,7 +85,7 @@ const SimpleBarChart = ({ data, xKey, yKey }) => {
           tickLine={false}
           type="number"
           dataKey={xKey}
-          tickFormatter={(value) => value.toLocaleString()}
+          tickFormatter={(value) => getCalculatedValue(value)}
           style={{ ...theme.fontConfig.regular, fontSize: 12 }}
         />
         <YAxis
@@ -87,6 +101,7 @@ const SimpleBarChart = ({ data, xKey, yKey }) => {
           {data.map((d, index) => {
             return (
               <Cell
+                
                 key={`cell-${index}`}
                 fill={colors[index]}
                 style={{ padding: 5 }}
@@ -116,27 +131,13 @@ export const formatDate = (date: Date) => {
   return '';
 };
 
-export const OTIFChart = ({companyName}) => {
-  const [data, setData] = useState([
-    { name: 'Cart', pv: 0 },
-    { name: 'Submitted', pv: 0 },
-    { name: 'Invoiced', pv: 0 },
+export const OTIFChart = ({ companyName }) => {
+  const [data, setData] = useState<Data[]>([
+    { name: 'Cart', pv: 0, value: '' },
+    { name: 'Submitted', pv: 0, value: '' },
+    { name: 'Invoiced', pv: 0, value: '' },
     // { name: 'Shipped', pv: 0 },
   ]);
-  const [absoluteOrdersData, setAbsoluteOrdersData] = useState({
-    value: {
-      cart: 0,
-      submitted: 0,
-      invoiced: 0,
-      // shipped: 0,
-    },
-    quantity: {
-      cart: 0,
-      submitted: 0,
-      invoiced: 0,
-      // shipped: 0,
-    },
-  });
 
   const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
   const [selectedDateId, setSelectedDateId] = useState<string>(
@@ -147,7 +148,7 @@ export const OTIFChart = ({companyName}) => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const loggedInUserType = useGetLoggedInUserType();
-  const workspaceData = useAppSelector(getWorkspace)
+  const workspaceData = useAppSelector(getWorkspace);
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
@@ -158,7 +159,6 @@ export const OTIFChart = ({companyName}) => {
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-
   useEffect(() => {
     const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
     const getSelectedValues = (key) =>
@@ -168,8 +168,13 @@ export const OTIFChart = ({companyName}) => {
     const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
     const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
     const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
-    const distributor_name = getSelectedValues(ListInputItemOptions.distributors)[0];
-    const workspaceId = loggedInUserType === 'distributor' ? selectedPrincipal?.sellerId : workspaceData.id;
+    const distributor_name = getSelectedValues(
+      ListInputItemOptions.distributors
+    )[0];
+    const workspaceId =
+      loggedInUserType === 'distributor'
+        ? selectedPrincipal?.sellerId
+        : workspaceData.id;
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       generateOtifReport({
@@ -188,7 +193,7 @@ export const OTIFChart = ({companyName}) => {
   }, [
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
-    selectedPrincipal?.sellerId
+    selectedPrincipal?.sellerId,
   ]);
 
   useEffect(() => {
@@ -200,40 +205,62 @@ export const OTIFChart = ({companyName}) => {
         generateOtifReportResponse?.data?.data?.otif_absolute_orders_details;
       if (otif_absolute_orders_details?.length) {
         const orderDetails = otif_absolute_orders_details[0];
-        setAbsoluteOrdersData({
-          value: {
-            cart: orderDetails?.cart_value  || 0,
-            submitted: orderDetails?.order_value  || 0,
-            invoiced: orderDetails?.invoice_value || 0,
-            // shipped: orderDetails?.value_shipped_within_tat || 0,
-          },
-          quantity: {
-            cart: orderDetails?.cart_quantity || 0,
-            submitted: orderDetails?.order_quantity || 0,
-            invoiced: orderDetails?.invoice_quantity || 0,
-            // // shipped: orderDetails?.qty_shipped_within_tat || 0,
-          },
-        });
         if (sort === SortTerm.VALUE) {
           const newData = [
-            { name: 'Cart', pv: orderDetails?.cart_value || 0 },
-            { name: 'Submitted', pv: orderDetails?.order_value || 0 },
-            { name: 'Invoiced', pv: orderDetails?.invoice_value || 0 },
+            {
+              name: 'Cart',
+              pv:  orderDetails?.cart_value,
+              value: getCalculatedAmount(
+                orderDetails?.cart_value?.toString()
+              ),
+            },
+            {
+              name: 'Submitted',
+              pv: orderDetails?.order_value,
+              value: getCalculatedAmount(
+                orderDetails?.order_value?.toString()
+              ),
+            },
+            {
+              name: 'Invoiced',
+              pv: orderDetails?.invoice_value,
+              value: getCalculatedAmount(
+                orderDetails?.order_value?.toString()
+              ),
+            },
             // { name: 'Shipped', pv: orderDetails?.value_shipped_within_tat || 0 },
           ];
-          setData([...newData]);
+          setData(newData);
         } else {
           const newData = [
-            { name: 'Cart', pv: orderDetails?.cart_quantity || 0 },
-            { name: 'Submitted', pv: orderDetails?.order_quantity || 0 },
-            { name: 'Invoiced', pv: orderDetails?.invoice_quantity || 0 },
+            {
+              name: 'Cart',
+              pv: orderDetails?.cart_quantity || 0,
+              value: getCalculatedAmount(
+                orderDetails?.cart_quantity?.toString()
+              ),
+            },
+            {
+              name: 'Submitted',
+              pv: orderDetails?.order_quantity || 0,
+              value: getCalculatedAmount(
+                orderDetails?.order_quantity?.toString()
+              ),
+            },
+            {
+              name: 'Invoiced',
+              pv: orderDetails?.invoice_quantity || 0,
+              value: getCalculatedAmount(
+                orderDetails?.invoice_quantity?.toString()
+              ),
+            },
             // { name: 'Shipped', pv: orderDetails?.qty_shipped_within_tat || 0 },
           ];
           setData([...newData]);
         }
       }
     }
-  }, [generateOtifReportResponse]);
+  }, [generateOtifReportResponse, sort]);
 
   useEffect(() => {
     const dateRange = ReportsDateSelectionOptionsArray?.find(
@@ -241,26 +268,6 @@ export const OTIFChart = ({companyName}) => {
     ).dateTime;
     setDateSelectionRange(dateRange);
   }, [selectedDateId]);
-
-  useEffect(() => {
-    if (sort === SortTerm.VALUE) {
-      const newData = [
-        { name: 'Cart', pv: absoluteOrdersData.value.cart  },
-        { name: 'Submitted', pv: absoluteOrdersData.value.submitted },
-        { name: 'Invoiced', pv: absoluteOrdersData.value.invoiced },
-        // { name: 'Shipped', pv: absoluteOrdersData.value.shipped },
-      ];
-      setData([...newData]);
-    } else {
-      const newData = [
-        { name: 'Cart', pv: absoluteOrdersData.quantity.cart },
-        { name: 'Submitted', pv: absoluteOrdersData.quantity.submitted },
-        { name: 'Invoiced', pv: absoluteOrdersData.quantity.invoiced },
-        // // { name: 'Shipped', pv: absoluteOrdersData.quantity.shipped },
-      ];
-      setData([...newData]);
-    }
-  }, [sort]);
 
   return (
     <WrapperChartComponent
@@ -278,8 +285,12 @@ export const OTIFChart = ({companyName}) => {
             <LoadingSpinner size={'small'} />
           </View>
         ) : (
-
-            <SimpleBarChart data={data} xKey="pv" yKey="name" />
+          <SimpleBarChart
+            data={data}
+            xKey="pv"
+            yKey="name"
+            signedKey="value"
+          />
         )
       }
       selectedDateId={selectedDateId}
