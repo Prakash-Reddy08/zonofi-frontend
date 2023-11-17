@@ -302,7 +302,8 @@ export const OrdersCart: React.FC = () => {
           : '-',
         packSize: line?.product?.packSize ?? '-',
         moq:
-          line.status === 'MAPPED' || line.status === 'ORDER_CREATED'
+          line.status === OrderStatusEnum.MAPPED ||
+          line.status === OrderStatusEnum.ORDER_CREATED
             ? line?.product?.MOQ
             : '-',
         quantity: line.quantity,
@@ -315,7 +316,8 @@ export const OrdersCart: React.FC = () => {
           >
             {ticketPresent() ? (
               isTicketResolved(line) ? (
-                line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
+                line.status === OrderStatusEnum.MAPPED ||
+                line.status === OrderStatusEnum.ORDER_CREATED ? (
                   <AddToCart
                     selectedOrder={{
                       id: line?.product?.productVariantId,
@@ -325,7 +327,10 @@ export const OrdersCart: React.FC = () => {
                       minOrderQty: line?.product?.MOQ,
                       packSize: line?.product?.packSize,
                       modeOfOrder: line?.modeOfOrder,
-                      quantity: line?.status === 'MAPPED' ? 0 : line?.quantity,
+                      quantity:
+                        line?.status === OrderStatusEnum.MAPPED
+                          ? 0
+                          : line?.quantity,
                       orderId: line?.orderId,
                     }}
                     fromCart={true}
@@ -383,7 +388,8 @@ export const OrdersCart: React.FC = () => {
                   )}
                 </>
               )
-            ) : line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
+            ) : line.status === OrderStatusEnum.MAPPED ||
+              line.status === OrderStatusEnum.ORDER_CREATED ? (
               <AddToCart
                 selectedOrder={{
                   id: line?.product?.productVariantId,
@@ -393,7 +399,10 @@ export const OrdersCart: React.FC = () => {
                   minOrderQty: line?.product?.MOQ,
                   packSize: line?.product?.packSize,
                   modeOfOrder: line?.modeOfOrder,
-                  quantity: line?.status === 'MAPPED' ? 0 : line?.quantity,
+                  quantity:
+                    line?.status === OrderStatusEnum.MAPPED
+                      ? 0
+                      : line?.quantity,
                   orderId: line?.orderId,
                 }}
                 fromCart={true}

@@ -9,10 +9,8 @@ export const SUPER_ADMIN_ROUTES: any = {
 };
 
 export const USERS_LIST: any = {
-  USERS: '/support/users'
-}; 
-
-
+  USERS: '/support/users',
+};
 
 export type allRoutesType = {
   [key: string]: { path: string; permissions: Array<permissions> };
@@ -228,7 +226,7 @@ export const ALL_ROUTES: any = {
   },
   CUSTOMER_LEDGER_SUMMARY: {
     path: 'customerLedgerSummary',
-    permissions: ['ledger_read'],
+    permissions: ['party_account_book_read'],
   },
   OUTSTANDING_BY_ROUTE: {
     path: 'outstandingByRoute',
@@ -244,7 +242,7 @@ export const ALL_ROUTES: any = {
   },
   CUSTOMER_LIST: { path: 'list', permissions: ['customer_groups_read'] },
   CUSTOMER_PROFILE: { path: 'profile', permissions: ['customer_groups_read'] },
-  CUSTOMER_LEDGER: { path: 'ledger', permissions: ['ledger_read'] },
+  CUSTOMER_LEDGER: { path: 'ledger', permissions: ['party_account_book_read'] },
   CUSTOMER_INVOICE: { path: 'invoice', permissions: ['invoice_read'] },
   CUSTOMER_TRANSACTION: {
     path: 'transaction',
@@ -260,7 +258,10 @@ export const ALL_ROUTES: any = {
   UNPAID_INVOICES: { path: 'unPaid', permissions: ['invoice_read'] },
   PAID_INVOICES: { path: 'paid', permissions: ['invoice_read'] },
   INVOICE_DETAILS: { path: 'details', permissions: ['invoice_read'] },
-  TRANSACTIONS: { path: 'transactions', permissions: ['ledger_read'] },
+  TRANSACTIONS: {
+    path: 'transactions',
+    permissions: ['party_account_book_read'],
+  },
   RECEIVING_PAYMENTS: {
     path: 'receivingPayments',
     permissions: ['received_payments_read'],
@@ -339,14 +340,14 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/ledgers/paymentDetails/${id}`,
-    permissions: ['ledger_write'],
+    permissions: ['party_account_book_write'],
   },
 
   LEDGERS_LIST: {
     path: '/admin/principal/:principal/ledgers',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/ledgers`,
-    permissions: ['ledger_read'],
+    permissions: ['party_account_book_read'],
   },
   PRODUCTS_LIST: {
     path: '/admin/principal/:principal/products',

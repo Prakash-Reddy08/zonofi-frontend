@@ -190,7 +190,9 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
-        disabled={!item.lines?.some((x) => x.status === 'ORDER_CREATED')}
+        disabled={
+          !item.lines?.some((x) => x.status === OrderStatusEnum.ORDER_CREATED)
+        }
       >
         <Image
           source={{
@@ -274,12 +276,14 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     () =>
       item?.lines?.length
         ? item?.lines?.filter(
-            (x) => x.status === 'MAPPED' || x.status === 'ORDER_CREATED'
+            (x) =>
+              x.status === OrderStatusEnum.MAPPED ||
+              x.status === OrderStatusEnum.ORDER_CREATED
           ).length
         : item?.mappedLineCount ?? 0,
     [item]
   );
-  
+
   return (
     <>
       <View

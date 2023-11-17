@@ -168,10 +168,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const isKeyboardActiveRow = useMemo(() => {
-    return (
-      keyboardItemMetaData?.keyboardListIndex ===
-      keyboardItemMetaData?.itemIndex
-    );
+    if (keyboardItemMetaData) {
+      return (
+        keyboardItemMetaData?.keyboardListIndex ===
+        keyboardItemMetaData?.itemIndex
+      );
+    }
+    return false;
   }, [keyboardItemMetaData]);
 
   const sendPostRequest = useCallback(
