@@ -283,7 +283,8 @@ export const OtherReturnDetailsScreen: React.FC<
               <CustomHeader
                 left={['heading']}
                 right={
-                  returnDetails?.status === 'SUBMITTED'
+                  returnDetails?.status === 'SUBMITTED' ||
+                  returnDetails?.status === 'DRAFT'
                     ? ['search', 'calendar', 'columns']
                     : ['search', 'calendar', 'columns', 'filter']
                 }

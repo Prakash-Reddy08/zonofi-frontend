@@ -68,6 +68,7 @@ export interface GroupedDataAccordionProps {
   expandedId?: number[];
   id?: number;
   poFile: PoFile;
+  isLoadingDetails: boolean;
 }
 
 export interface SplittedData {
@@ -83,6 +84,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   id,
   expandedId,
   poFile,
+  isLoadingDetails,
 }) => {
   const [groupedData, setGroupedData] = useState<
     {
@@ -93,9 +95,6 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     }[]
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [fetchPOFileDetails, responsePOFileDetails] =
-    useGetTrackPODetailsMutation();
 
   const poFilesDetailMap = useAppSelector(getPofilesDetailMap);
   const getSplittedData = (data: POLineData[]) => {
@@ -172,22 +171,6 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   }, [data, poFilesDetailMap, id, expandedId]);
 
   useEffect(() => {
-    if (
-      responsePOFileDetails.isSuccess &&
-      Object.keys(responsePOFileDetails?.data).length !== 0 &&
-      poFile?.importSource !== 'manual'
-    ) {
-      let mappedPOLineData: POLineData[] = [];
-      // @ts-ignore
-      mappedPOLineData = getPOFileDetailsToPOLineData(
-        responsePOFileDetails.data,
-        poFile
-      );
-      dispatch(updatePOFile({ response: responsePOFileDetails.data }));
-    }
-  }, [responsePOFileDetails]);
-
-  useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
   }, [groupedData.length]);
 
@@ -223,21 +206,7 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     };
   });
 
-  useEffect(() => {
-    if (data.length <= 0 && isNumber(id) && expandedId?.includes(id)) {
-      fetchPOFileDetails({
-        workspaceId: selectedPrincipal.sellerId,
-        body: {
-          pofileId: poFileId,
-          includeInCartItemsOnly: true,
-        },
-      });
-    }
-  }, [id, poFileId]);
-
-  return poFile?.importSource !== 'manual' &&
-    data.length <= 0 &&
-    responsePOFileDetails.isLoading ? (
+  return poFile?.importSource !== 'manual' && isLoadingDetails ? (
     <ActivityIndicator size={'large'} color={colors.lightGrey.color} />
   ) : (
     <CustomAccordianList

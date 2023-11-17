@@ -28,6 +28,34 @@ export const getCalculatedAmount = (val: string) => {
   return `₹${amount.toFixed(2) + units[i]}`;
 };
 
+export const getCalculatedValue = (val: number) => {
+  let amount = parseFloat(val?.toString())
+  const units = ['','K','M','B','T'];
+  let i = 0;
+  
+  while(amount >= 1e3 && i < units.length - 1) {
+    amount /= 1e3;
+    i++;
+  }
+  return `${amount.toFixed(0) + units[i]}`
+}
+
+
+export const getAbsoluteValue = (val: number) => {
+  let value = parseFloat(val?.toString())
+  const units = ['','K','M','B','T'];
+  let i = 0;
+  
+  while(value >= 1e3 && i < units.length - 1) {
+    value /= 1e3;
+    i++;
+  }
+  return {value: parseFloat(value.toFixed(2)), sign: units[i]}
+
+}
+
+
+
 export const getFormattedDate = (
   date?: string | Date,
   format?:

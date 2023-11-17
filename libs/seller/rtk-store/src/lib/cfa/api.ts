@@ -14,6 +14,7 @@ import {
   Country,
   RemoveRequest,
 } from './model';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 
 export const cfaApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -56,6 +57,24 @@ export const cfaApi = Api.injectEndpoints({
           url: `fulfillment-locations/${workspaceId}?${queryParams}`,
           method: 'GET',
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const inputItems = response?.data?.cfas?.map((x) => {
+            return {
+              id: x.id,
+              value: x.supplierName,
+              selected: false,
+              eitherOr: true
+            };
+          });
+          dispatch(
+            addListInputItems({
+              inputItems: inputItems,
+              key: ListInputItemOptions.cfa,
+            })
+          );
+        });
       },
     }),
     getLocationDetailsById: builder.query<
