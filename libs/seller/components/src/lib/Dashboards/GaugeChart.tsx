@@ -27,7 +27,7 @@ interface OrderFulfilmentData {
   value: number;
 }
 
-export const GaugeChart = ({companyName}) => {
+export const GaugeChart = ({ companyName }) => {
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
@@ -46,7 +46,7 @@ export const GaugeChart = ({companyName}) => {
     OrderFulfilmentData[]
   >([]);
   const loggedInUserType = useGetLoggedInUserType();
-  const workspaceData = useAppSelector(getWorkspace)
+  const workspaceData = useAppSelector(getWorkspace);
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
@@ -62,9 +62,13 @@ export const GaugeChart = ({companyName}) => {
     const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
     const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
     const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
-    const distributor_name = getSelectedValues(ListInputItemOptions.distributors)[0];
-    const workspaceId = loggedInUserType === 'distributor' ? selectedPrincipal?.sellerId : workspaceData.id;
-
+    const distributor_name = getSelectedValues(
+      ListInputItemOptions.distributors
+    )[0];
+    const workspaceId =
+      loggedInUserType === 'distributor'
+        ? selectedPrincipal?.sellerId
+        : workspaceData.id;
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       fetchOrderFulfilmentData({
@@ -77,13 +81,13 @@ export const GaugeChart = ({companyName}) => {
         division_name,
         distributor_id,
         distributor_name,
-        workspaceId
+        workspaceId,
       });
     }
   }, [
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
-    selectedPrincipal?.sellerId
+    selectedPrincipal?.sellerId,
   ]);
 
   useEffect(() => {
@@ -95,7 +99,7 @@ export const GaugeChart = ({companyName}) => {
         orderFulfilmentDataResponse?.data?.data?.otif_order_fulfilment_details?.map(
           (order) => ({
             color: '#ADD219',
-            value: order.fulfilment_rate,
+            value: !_.isNull(order.fulfilment_rate) ? order.fulfilment_rate : 0,
           })
         );
       const fulfilmentRateData =
@@ -118,7 +122,7 @@ export const GaugeChart = ({companyName}) => {
         orderFulfilmentDataResponse?.data?.data?.otif_order_fulfilment_details?.map(
           (order) => ({
             color: '#F39C26',
-            value: order.bounce_rate,
+            value: !_.isNull(order.bounce_rate) ? order.bounce_rate : 0,
           })
         );
       const bouncedRateData =
@@ -167,7 +171,7 @@ export const GaugeChart = ({companyName}) => {
           alignItems: 'center',
           height: '100%',
           marginTop: 60,
-         maxHeight: 300
+          maxHeight: 300,
         }}
       >
         <View>

@@ -19,7 +19,9 @@ import {
 } from '@zonofi/shared';
 import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
 import { SelectDateRange } from './DistributorReturnsChart';
+import { DateFilter } from '../Dashboard/enum';
 import {
+  OtifRecivedOrdersDetail,
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
   getWorkspace,
@@ -30,6 +32,7 @@ import { SortTerm } from './WrapperComponent';
 import { formatDate } from './OTIFChart';
 import { View } from 'react-native';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { getCalculatedValue } from '@zonofi/shared';
 
 // const data = [
 //   {
@@ -55,7 +58,7 @@ interface Data {
   orders: number;
 }
 
-export const ReceiveOrderChart = ({companyName}) => {
+export const ReceiveOrderChart = ({ companyName }) => {
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
@@ -69,11 +72,26 @@ export const ReceiveOrderChart = ({companyName}) => {
   const [receivedOrderData, setReceivedOrdersData] = useState<Data[]>([]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const loggedInUserType = useGetLoggedInUserType();
-  const workspaceData = useAppSelector(getWorkspace)
+  const workspaceData = useAppSelector(getWorkspace);
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
   };
+  const getDate = (flag: string, order: OtifRecivedOrdersDetail) => {
+    const date_ = new Date(order.order_date);
+    if (flag === 'week') {
+      return order.order_week
+    } else if (flag === 'day') {
+      return date_.getDay()
+    } else if (flag === 'month') {
+      return order.order_month
+    } else {
+      return ''
+    }
+
+  };
+
+  console.log('receivedOrderData', receivedOrderData)
 
   useEffect(() => {
     if (
@@ -81,12 +99,13 @@ export const ReceiveOrderChart = ({companyName}) => {
       receivedOrdersResponse?.isSuccess
     ) {
       let data: Data[] = [];
+
       if (sort === SortTerm.VALUE) {
         data =
           receivedOrdersResponse?.data?.data?.otif_received_orders_details?.map(
             (order, index) => ({
               name: `${receivedOrdersResponse?.data?.data?.groupby_flag} ${
-                index + 1
+                getDate(receivedOrdersResponse?.data?.data?.groupby_flag, order)
               }`,
               orders: order.order_value,
             })
@@ -116,13 +135,39 @@ export const ReceiveOrderChart = ({companyName}) => {
     const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
     const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
     const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
-    const distributor_name = getSelectedValues(ListInputItemOptions.distributors)[0];
-    const workspaceId = loggedInUserType === 'distributor' ? selectedPrincipal?.sellerId : workspaceData.id;
+    const distributor_name = getSelectedValues(
+      ListInputItemOptions.distributors
+    )[0];
+    const workspaceId =
+      loggedInUserType === 'distributor'
+        ? selectedPrincipal?.sellerId
+        : workspaceData.id;
+
+    const returnGroupByFlag = () => {
+      switch (selectedDateId) {
+        case DateFilter.Last_Month:
+          return 'week';
+        case DateFilter.Last_Three_Months:
+          return 'month';
+        case DateFilter.Last_Week:
+          return 'day';
+        case DateFilter.This_Week:
+          return 'day';
+        case DateFilter.This_Month:
+          return 'week';
+        case DateFilter.Last_Year:
+          return 'month';
+        case DateFilter.This_Year:
+          return 'month';
+        default:
+          return 'week';
+      }
+    };
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
       fetchReceivedOrders({
         company_name: companyName,
-        groupby_flag: 'week',
+        groupby_flag: returnGroupByFlag(),
         from_order_date: formatDate(dateSelectionRange?.startDate),
         to_order_date: formatDate(dateSelectionRange?.endDate),
         cfa_id,
@@ -137,7 +182,7 @@ export const ReceiveOrderChart = ({companyName}) => {
   }, [
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
-    selectedPrincipal?.sellerId
+    selectedPrincipal?.sellerId,
   ]);
 
   useEffect(() => {
@@ -163,7 +208,7 @@ export const ReceiveOrderChart = ({companyName}) => {
             <LoadingSpinner size={'small'} />
           </View>
         ) : (
-          <ResponsiveContainer width={'100%'} height={300} debounce={50} >
+          <ResponsiveContainer width={'100%'} height={300} debounce={50}>
             <BarChart
               data={receivedOrderData}
               margin={{
@@ -179,9 +224,10 @@ export const ReceiveOrderChart = ({companyName}) => {
                 style={{ ...theme.fontConfig.regular, fontSize: 12 }}
               />
               <YAxis
-                // dataKey={"orders"}
+                dataKey={'orders'}
                 axisLine={false}
                 tickLine={false}
+                tickFormatter={(value) => getCalculatedValue(value)}
                 style={{ ...theme.fontConfig.regular, fontSize: 12 }}
               />
               <Tooltip />
