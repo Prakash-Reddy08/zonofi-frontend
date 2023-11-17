@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AccordionItem,
   CustomAccordianList,
@@ -174,37 +174,39 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
     setExpandedIds(groupedData.map((_x, i) => i));
   }, [groupedData.length]);
 
-  const displayData: AccordionItem[] = groupedData.map((item, index) => {
-    return {
-      title: (
-        <CartGroupHeader
-          title={item.name}
-          skuCount={item.subRows.length}
-          expanded={expandedIds.includes(index)}
-          segment={item.split}
-          poFileId={poFileId}
-          data={item.subRows}
-          poFileImportSource={poFile.importSource}
-        />
-      ),
-      content: (
-        <View
-          style={{
-            paddingVertical: 8,
-            borderColor: colors.grey.color,
-            borderTopRightRadius: 4,
-            borderBottomLeftRadius: 4,
-            borderBottomRightRadius: 4,
-            borderWidth: 1,
-          }}
-        >
-          {item.subRows.map((item, index) => (
-            <CartCard index={index} data={item} />
-          ))}
-        </View>
-      ),
-    };
-  });
+  const displayData: AccordionItem[] = useMemo(() => {
+    return groupedData.map((item, index) => {
+      return {
+        title: (
+          <CartGroupHeader
+            title={item.name}
+            skuCount={item.subRows.length}
+            expanded={expandedIds.includes(index)}
+            segment={item.split}
+            poFileId={poFileId}
+            data={item.subRows}
+            poFileImportSource={poFile.importSource}
+          />
+        ),
+        content: (
+          <View
+            style={{
+              paddingVertical: 8,
+              borderColor: colors.grey.color,
+              borderTopRightRadius: 4,
+              borderBottomLeftRadius: 4,
+              borderBottomRightRadius: 4,
+              borderWidth: 1,
+            }}
+          >
+            {item.subRows.map((item, index) => (
+              <CartCard index={index} data={item} />
+            ))}
+          </View>
+        ),
+      };
+    });
+  }, [groupedData]);
 
   return poFile?.importSource !== 'manual' && isLoadingDetails ? (
     <ActivityIndicator size={'large'} color={colors.lightGrey.color} />
