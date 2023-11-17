@@ -187,3 +187,8 @@ export enum ErrorVariants {
   WARNING = 'WARNING',
   NEUTRAL = 'NEUTRAL',
 }
+
+export enum PrincipalListItemType {
+  WORKSPACES = 'workspaces',
+  INVITES = 'invites',
+}

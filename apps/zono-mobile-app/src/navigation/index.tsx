@@ -11,6 +11,7 @@ import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { PrincipalStack } from './principal-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -28,6 +29,11 @@ export const AppNavigator = () => {
   return (
     <Stack.Group>
       <Stack.Screen
+        name={ZONOAPPROUTES.PRINCIPAL_STACK}
+        component={PrincipalStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
         component={BottomNavigationStack}
         options={{ headerShown: false }}
@@ -37,11 +43,12 @@ export const AppNavigator = () => {
         component={QuickLinksStack}
         options={{ headerShown: false }}
       />
-      <Stack.Screen
+
+      {/* <Stack.Screen
         name={ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK}
         component={PrincipalSideBarStack}
         options={{ headerShown: false }}
-      />
+      /> */}
       <Stack.Screen
         name={ZONOAPPROUTES.CART_STACK}
         component={CartStack}

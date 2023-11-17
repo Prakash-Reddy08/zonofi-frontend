@@ -72,7 +72,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {Strings.C_STOCK}
+              {Strings.PTR}
             </Text>
             <Text
               style={[

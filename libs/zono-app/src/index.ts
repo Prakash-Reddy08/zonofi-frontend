@@ -12,3 +12,4 @@ export * from './helpers';
 export * from './types';
 export * from './return-stack';
 export * from './auth-stack';
+export * from './principal-stack';

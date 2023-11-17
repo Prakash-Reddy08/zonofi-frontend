@@ -57,7 +57,7 @@ export const colors = {
     lightNyanza: '#E1F9DC',
     nyanza: '#EFFBDA',
     darkRed: '#C93532',
-    normalRed:'#E85B49',
+    normalRed: '#E85B49',
     darkRed15Opacity: 'rgba(201, 53, 50, 0.15)',
     japaneseIndigo: '#22415A',
     jordyBlue: '#89B8E6',
@@ -88,5 +88,7 @@ export const colors = {
     navyBlue: '#244091',
     blue10Opacity: '#D4DEF6',
     champagnePinkDark: '#F1D5D6',
+    charcoal: '#393E55',
+    deepSaffron: '#FBAA2F',
   },
 };

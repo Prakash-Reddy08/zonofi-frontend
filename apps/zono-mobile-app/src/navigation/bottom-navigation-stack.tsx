@@ -2,11 +2,13 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { BottomNavigationStackParamList } from './stack-param-list';
 import {
   CartScreen,
+  HomeScreen,
   MoreOptionsScreen,
   OrdersScreen,
   ReturnsScreen,
 } from '../screens';
 import {
+  PrincipalSideBarStackHeader,
   SVGS,
   Strings,
   TabBar,
@@ -36,7 +38,25 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
     <Tab.Navigator
       tabBar={(props) => <TabBar bottomTabBarProps={props} />}
       screenOptions={{
-        headerShown: false,
+        header: ({ navigation, route }) => {
+          return (
+            <PrincipalSideBarStackHeader
+              navigateToFeeds={() => {
+                //@ts-ignore
+                if (route.params?.onPressFeeds) {
+                  //@ts-ignore
+                  route.params?.onPressFeeds();
+                }
+              }}
+              openDrawer={() => {
+                navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+                  screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+                });
+                // navigation.openDrawer();
+              }}
+            />
+          );
+        },
         tabBarActiveTintColor: colors['lightTheme'].secondary,
         tabBarInactiveTintColor: colors['lightTheme'].grey,
         tabBarStyle: [
@@ -50,8 +70,8 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
       }}
     >
       <Tab.Screen
-        name={ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK}
-        component={PrincipalSideBarStack}
+        name={ZONOAPPROUTES.HOME_SCREEN}
+        component={HomeScreen}
         initialParams={{
           bottomInsets: bottomInsets,
         }}

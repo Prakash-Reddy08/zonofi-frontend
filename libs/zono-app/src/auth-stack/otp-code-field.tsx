@@ -310,6 +310,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
 };
 
 const maskText = (value: string, type: string) => {
+  console.log(value, 'VALUE');
   if (type === 'email') {
     const index = value.indexOf('@');
     const maskedPart = '*'.repeat(index - 1);

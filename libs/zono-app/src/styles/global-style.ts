@@ -13,11 +13,21 @@ export const globalStyles = StyleSheet.create({
   flex60Percent: {
     flex: 0.6,
   },
+  flex80Percent: {
+    flex: 0.8,
+  },
+  flex90Percent: {
+    flex: 0.9,
+  },
   flexRow: {
     flexDirection: 'row',
   },
   flexColumn: {
     flexDirection: 'column',
+  },
+  flexColumnJcSpaceArnd: {
+    flexDirection: 'column',
+    justifyContent: 'space-around',
   },
   flexColumnAlCenter: {
     flexDirection: 'column',
@@ -96,6 +106,11 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'center',
   },
+  flexColAlCenterJcFlexEnd: {
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
   flexColAlFlexStartJcCenter: {
     flexDirection: 'column',
     justifyContent: 'center',
@@ -136,6 +151,11 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'flex-end',
     flexDirection: 'row',
   },
+  flexRowAlFlexStartJcStart: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
   flexWrap: {
     flexWrap: 'wrap',
   },
@@ -157,6 +177,9 @@ export const globalStyles = StyleSheet.create({
   justifyContentCenter: {
     justifyContent: 'center',
   },
+  justifyContentFlexEnd: {
+    justifyContent: 'flex-end',
+  },
   /*  ---  Margins --- */
   mB18: {
     marginBottom: 18,
@@ -175,6 +198,9 @@ export const globalStyles = StyleSheet.create({
   },
   mB8: {
     marginBottom: 8,
+  },
+  mB10: {
+    marginBottom: 10,
   },
   mB12: {
     marginBottom: 12,
@@ -208,6 +234,9 @@ export const globalStyles = StyleSheet.create({
   },
   mL10: {
     marginLeft: 10,
+  },
+  mL24: {
+    marginLeft: 24,
   },
   mR6: {
     marginRight: 6,
@@ -280,6 +309,7 @@ export const globalStyles = StyleSheet.create({
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
   mH10: { marginHorizontal: 10 },
+  mH20: { marginHorizontal: 20 },
   mH8: { marginHorizontal: 8 },
   mH16: { marginHorizontal: 16 },
   mH18: { marginHorizontal: 18 },
@@ -509,6 +539,9 @@ export const globalStyles = StyleSheet.create({
   borderRd50: {
     borderRadius: 50,
   },
+  borderRd32: {
+    borderRadius: 32,
+  },
   bottomBorderR8: {
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
@@ -549,6 +582,10 @@ export const globalStyles = StyleSheet.create({
   poppinRegular16: {
     ...fonts.poppinsRegular,
     fontSize: 16,
+  },
+  poppinRegular18: {
+    ...fonts.poppinsRegular,
+    fontSize: 18,
   },
   poppinRegular24: {
     ...fonts.poppinsRegular,

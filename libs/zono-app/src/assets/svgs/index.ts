@@ -23,8 +23,8 @@ import AcceptTick from './accept_tick.svg';
 import RejectCross from './reject.svg';
 import Comment from './comment.svg';
 import PharmarackLogo from './pharmarackLogo.svg';
-import PharmarackHorizontal from './pharmarackHorizontal.svg';
-import PharmarackVertical from './pharmarackVertical.svg';
+import PharmarackHorizontal from './pharmarack_horizontal_logo.svg';
+import PharmarackVertical from './pharmack_vertical_logo.svg';
 import Verified from './verified.svg';
 import CheckMark from './checkmark.svg';
 import Warning from './warning.svg';
@@ -58,6 +58,9 @@ import ZonoMoneyIcon from './zono_money.svg';
 import LeftArrow from './leftArrow.svg';
 import TopArrow from './topArrow.svg';
 import Payments from './payments.svg';
+import PharmConnectLogo from './pharmconnect_logo.svg';
+import PharmConnectLogoWithName from './pharmconnect_logo_with_name.svg';
+import PharmConnectName from './pharmconnect_name_logo.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -123,4 +126,7 @@ export const SVGS = {
   LeftArrow: LeftArrow,
   TopArrow: TopArrow,
   Payments: Payments,
+  PharmConnectLogo: PharmConnectLogo,
+  PharmConnectLogoWithName: PharmConnectLogoWithName,
+  PharmConnectName: PharmConnectName,
 };

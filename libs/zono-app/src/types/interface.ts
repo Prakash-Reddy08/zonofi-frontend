@@ -6,7 +6,7 @@ import {
   StringInputItemOptions,
 } from './enum';
 import { PagerViewProps } from 'react-native-pager-view';
-import { POLineData } from '@zonofi/seller-rtk-store';
+import { InviteDetails, POLineData } from '@zonofi/seller-rtk-store';
 
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
@@ -156,4 +156,30 @@ export interface AuthState {
   firstVerified: boolean;
   inputValue: string;
   otp: string;
+}
+
+export interface InviteModalDetails {
+  id: string;
+  profilePic: string;
+  spaceName: string;
+  customerCode: string;
+  gstNumber: string;
+  firmName: string;
+  mobileNumber: string;
+  emailId: string;
+  numberVerified: boolean;
+}
+
+export interface PrincipalsModalListDetails {
+  id: string;
+  profilePic: string;
+  spaceName: string;
+  principalWorkspaceId?: string;
+  inviteId: string;
+  workspaceId?: string;
+  customerDetails?: InviteDetails;
+  mobileNumber?: string;
+  emailId?: string;
+  numberVerified?: boolean;
+  type: string;
 }
