@@ -7,8 +7,8 @@ import {
   useAppSelector,
   updateChannelNavigation,
   getPrincipalWorkspaceDetails,
-  useLazyListCartQuery,
   getWorkspace,
+  useCartSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -91,17 +91,13 @@ export const AppHeader = ({ selectedSidebarKey }) => {
     getPrincipalWorkspaceDetails
   );
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
-  const [fetch, response] = useLazyListCartQuery();
+  const [fetch, response] = useCartSummaryMutation();
 
   useEffect(() => {
     if (!_.isEmpty(principalWorkspaceDetails?.inviteId)) {
       fetch({
-        workspaceId: principalWorkspaceDetails.sellerId,
-        body: {
+        sellerWorkspaceId: principalWorkspaceDetails.sellerId,
           customerId: principalWorkspaceDetails.inviteId,
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
       });
     }
   }, [principalWorkspaceDetails]);
@@ -189,8 +185,8 @@ export const AppHeader = ({ selectedSidebarKey }) => {
                         )
                       )
                     }
-                    summary={response?.data?.summary}
-                    isLoading={response?.isFetching}
+                    summary={response?.data}
+                    isLoading={response?.isLoading}
                   />
                 </View>
               </>

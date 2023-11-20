@@ -1,7 +1,5 @@
 import {
-  PoSummary,
   dispatch,
-  getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
   toggleCartModal,
   updateHeaderVisible,
@@ -11,6 +9,7 @@ import {
   useAppSelector,
   getUserPermissions,
   getCartSummary,
+  cartSummary,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -31,11 +30,10 @@ import { useNavigate } from 'react-router-dom';
 export interface CartButtonProps {
   navigateToUploadOrderFilePath?: () => void;
   navigateToSearchAndOrderPath?: () => void;
-  summary?: PoSummary;
+  summary?: cartSummary;
   isLoading: boolean;
   tourRef?: MutableRefObject<any>;
   onPressHandle?: () => void;
-  activePOLinesCount?: number;
 }
 
 const useGetIsUserPermitted = (permissions: any) => {
@@ -60,7 +58,6 @@ export const CartButton: React.FC<CartButtonProps> = ({
   isLoading,
   tourRef,
   onPressHandle,
-  activePOLinesCount,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const isUserPermitted = useGetIsUserPermitted(
@@ -68,12 +65,15 @@ export const CartButton: React.FC<CartButtonProps> = ({
   );
   const { theme } = currentTheme;
 
-  const activePOFiles = useAppSelector(getActivePOOrderLines);
-  const cartSummary = useAppSelector(getCartSummary);
+  let cartSummary = useAppSelector(getCartSummary);
+
+  // for Distributor Home page need to call cartSummary api for each principal card
+  cartSummary = summary ?? cartSummary;
+
   const selectedPrincipalName = useAppSelector(
     getPrincipalWorkspaceDetails
   ).spaceName;
-  const cartCount = activePOLinesCount ?? activePOFiles?.length;
+  const cartCount = cartSummary?.totalSKUCount ?? 0;
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null) as any;
@@ -198,7 +198,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                     display: 'flex',
                   }}
                 >
-                  {cartCount > 999 ? `999+` : cartCount}
+                  {isLoading ? '...' : cartCount > 999 ? `999+` : cartCount}
                   {/* {cartCount} */}
                 </Text>
               </View>
