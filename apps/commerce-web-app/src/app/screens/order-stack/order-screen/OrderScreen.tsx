@@ -80,8 +80,8 @@ export const OrderScreen: React.FC = () => {
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate:
       loggedInUserType?.toLowerCase() === 'distributor'
-        ? new Date(moment().subtract(7, 'days').format('YYYY-MM-DD'))
-        : new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [openCalender, setOpenCalender] = useState(false);
@@ -120,8 +120,8 @@ export const OrderScreen: React.FC = () => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const startDate = moment(
     loggedInUserType?.toLowerCase() === 'distributor'
-      ? new Date(moment().subtract(7, 'days').format('YYYY-MM-DD'))
-      : new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
+      ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+      : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD'))
   ).format('YYYY-MM-DD');
   const endDate = moment(
     new Date(moment().format('YYYY-MM-DD')).toString()
@@ -322,8 +322,8 @@ export const OrderScreen: React.FC = () => {
       setDateSelectionRange({
         startDate:
           loggedInUserType?.toLowerCase() === 'distributor'
-            ? new Date(moment().subtract(7, 'days').format('YYYY-MM-DD'))
-            : new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+            ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+            : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
       });
     }
@@ -403,8 +403,8 @@ export const OrderScreen: React.FC = () => {
     setDateSelectionRange({
       startDate:
         loggedInUserType?.toLowerCase() === 'distributor'
-          ? new Date(moment().subtract(7, 'days').format('YYYY-MM-DD'))
-          : new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+          ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+          : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     });
     return () => {
@@ -445,8 +445,8 @@ export const OrderScreen: React.FC = () => {
       setDateSelectionRange({
         startDate:
           loggedInUserType?.toLowerCase() === 'distributor'
-            ? new Date(moment().subtract(7, 'days').format('YYYY-MM-DD'))
-            : new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+            ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+            : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
       });
     };
