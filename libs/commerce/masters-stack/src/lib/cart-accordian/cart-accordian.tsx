@@ -72,42 +72,44 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
     [orderData]
   );
 
-  const displayData: AccordionItem[] = orderData.map((item, index) => {
-    return {
-      disabled:
-        item.skuCount <= 0 &&
-        !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(item.status),
-      title: (
-        <CartOrderTitle
-          key={item?.id}
-          expandedId={expandedId}
-          id={index}
-          item={item}
-          selectedIds={selectedIds}
-          setSelectedIds={setSelectedIds}
-          cartType={'unified'}
-        />
-      ),
-      content: (
-        <View style={{ marginVertical: 5 }}>
-          <ContentWrapperView
-            id={index}
-            expandedId={expandedId}
+  const displayData: AccordionItem[] = useMemo(() => {
+    return orderData.map((item, index) => {
+      return {
+        disabled:
+          item.skuCount <= 0 &&
+          !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(item.status),
+        title: (
+          <CartOrderTitle
             key={item?.id}
-            sort={sort}
-            setSort={setSort}
-            poFileId={item.id}
+            expandedId={expandedId}
+            id={index}
             item={item}
-            columnConfig={columnConfig!}
-            skuCount={item.lines?.length ?? 0}
-            orderData={item.lines ?? []}
-            getGroupedLineData={getGroupedLineData}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
+            cartType={'unified'}
           />
-        </View>
-      ),
-      selected: selectedIds.includes(item.id),
-    };
-  });
+        ),
+        content: (
+          <View style={{ marginVertical: 5 }}>
+            <ContentWrapperView
+              id={index}
+              expandedId={expandedId}
+              key={item?.id}
+              sort={sort}
+              setSort={setSort}
+              poFileId={item.id}
+              item={item}
+              columnConfig={columnConfig!}
+              skuCount={item.lines?.length ?? 0}
+              orderData={item.lines ?? []}
+              getGroupedLineData={getGroupedLineData}
+            />
+          </View>
+        ),
+        selected: selectedIds.includes(item.id),
+      };
+    });
+  }, [orderData]);
 
   // if all the lines are empty should show empty cart also
   const orderDataLinesLength = orderData?.reduce(
@@ -211,7 +213,7 @@ const ContentWrapperView: React.FC<ContentWrapperProps> = ({
         workspaceId: selectedPrincipal.sellerId,
         body: {
           pofileId: poFileId,
-          includeInCartItemsOnly: true
+          includeInCartItemsOnly: true,
         },
       });
     }

@@ -121,13 +121,12 @@ const MiniCard: React.FC<MiniCard> = ({
   );
 };
 
-export const PrincipalCard: React.FC<Props> = ({
-  principal,
-}) => {
+export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const [fetchListCart, responseListCart] = useLazyListCartQuery();
-  const [fetchLedgerDetails, ledgerDetailsResponse] = useGetCustomerInvoicesMutation();
+  const [fetchLedgerDetails, ledgerDetailsResponse] =
+    useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
   const ledgerClosingBalance = useMemo(
@@ -504,7 +503,8 @@ export const PrincipalCard: React.FC<Props> = ({
                 navigateToPrincipalScreen('Ledgers');
               },
               count:
-                ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ?? 0,
+                ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ??
+                0,
             },
             {
               name: 'Active Schemes',

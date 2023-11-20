@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, FlatList } from 'react-native';
 import { colors } from '../colors/colors';
 import _ from 'lodash';
 
@@ -44,34 +44,37 @@ export const CustomAccordianList: React.FC<CustomAccordianListProps> = ({
 
   return (
     <View>
-      {data.map((item, index) => (
-        <View
-          key={index}
-          style={[
-            {
-              marginVertical: verticalSpacing,
-              marginHorizontal: horizontalSpacing,
-            },
-            !borderless && styles.item,
-            !borderless && activeItem.includes(index)
-              ? styles.activeItem
-              : {
-                  borderColor:
-                    !_.isUndefined(item.selected) && item.selected
-                      ? colors.steelBlue.color
-                      : colors.chineseWhite.primary,
-                },
-          ]}
-        >
-          <TouchableOpacity
-            onPress={() => toggleAccordion(index)}
-            disabled={item.disabled}
+      <FlatList
+        data={data}
+        renderItem={({ item, index }) => (
+          <View
+            key={index}
+            style={[
+              {
+                marginVertical: verticalSpacing,
+                marginHorizontal: horizontalSpacing,
+              },
+              !borderless && styles.item,
+              !borderless && activeItem.includes(index)
+                ? styles.activeItem
+                : {
+                    borderColor:
+                      !_.isUndefined(item.selected) && item.selected
+                        ? colors.steelBlue.color
+                        : colors.chineseWhite.primary,
+                  },
+            ]}
           >
-            {item.title}
-          </TouchableOpacity>
-          {activeItem.includes(index) && item.content}
-        </View>
-      ))}
+            <TouchableOpacity
+              onPress={() => toggleAccordion(index)}
+              disabled={item.disabled}
+            >
+              {item.title}
+            </TouchableOpacity>
+            {activeItem.includes(index) && item.content}
+          </View>
+        )}
+      />
     </View>
   );
 };

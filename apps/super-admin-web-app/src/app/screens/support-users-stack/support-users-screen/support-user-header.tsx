@@ -297,6 +297,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     const workspaceRoles = customerRoleMapping.map((item) => ({
       workspaceId: item.workspaceId,
       roles: [item.role],
+      userType: item.role === 'cfa' ? 'CFA' : '',
     }));
 
     const body = {
@@ -860,7 +861,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             </LinearGradient>
           </TouchableOpacity>
         </View>
-        {isUserAllowedToUpdateTeamMember && (
+        {true && (
           <TouchableOpacity>
             <MuiModal
               sx={{

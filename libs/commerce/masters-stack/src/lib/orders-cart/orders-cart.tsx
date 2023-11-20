@@ -476,7 +476,7 @@ export const OrdersCart: React.FC = () => {
           };
         }
         acc[x[key]].subRows.push(
-          getRowCellDataMap(x, cartType, poFileId, poFile, lines)
+          getRowCellDataMap(x, cartType, poFileId, poFile, poFile.lines || [])
         );
         return acc;
       }, {});
