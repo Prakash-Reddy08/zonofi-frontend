@@ -437,13 +437,11 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
         <img src={SHARED_SVGS.brandLogoWhite} style={{ width: 55 }} />
       )}
 
-      {
-        !['super-admin', 'support'].includes(loggedInUser)(
-          <View style={styles.sideBarBottom}>
-            <WorkspaceList />
-          </View>
-        )
-      }
+      {!['super-admin', 'support'].includes(loggedInUser) && (
+        <View style={styles.sideBarBottom}>
+          <WorkspaceList />
+        </View>
+      )}
     </View>
   );
 };
