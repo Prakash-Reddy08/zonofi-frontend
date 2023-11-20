@@ -109,7 +109,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         selected: selectedIds.includes(item.id),
       };
     });
-  }, [orderData]);
+  }, [orderData, expandedId]);
 
   // if all the lines are empty should show empty cart also
   const orderDataLinesLength = orderData?.reduce(
