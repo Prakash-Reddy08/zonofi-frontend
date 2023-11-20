@@ -89,7 +89,7 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
               />
             </View>
             <DetailsItem
-              heading={'Remaining shelf life'}
+              heading={'Remaining Shelf Life'}
               value={
                 productDetails?.minRemShelfLife &&
                 productDetails?.minRemShelfLife > 0
