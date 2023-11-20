@@ -47,6 +47,7 @@ export const initialUserAuthState: UserAuthState = {
     refreshToken: '',
     isVerified: false,
     integrationToken: '',
+    isLoggedInOnBehalf: false,
   },
   isAuthenticated: false,
   otp: '',
@@ -156,6 +157,19 @@ export const userSlice = createSlice({
     updateOtp(state, action: any) {
       state.otp = action.payload;
     },
+    updateInviteUserType(state, action: any) {
+      state.userData = {
+        ...state.userData,
+        inviteUserType: action.payload,
+      };
+    },
+
+    updateLoggedInOnBehalf(state, action: any) {
+      state.userData = {
+        ...state.userData,
+        isLoggedInOnBehalf: action.payload,
+      };
+    },
     updateOtpValue(state, action: any) {
       state.otpPayloadValue = action.payload;
     },
@@ -254,6 +268,8 @@ export const {
   updateUserPermissions,
   updateLoginTime,
   updateOtp,
+  updateInviteUserType,
+  updateLoggedInOnBehalf,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -283,7 +299,6 @@ export const getFCMToken = createSelector(
   getUserAuthState,
   (state) => state.fcmToken
 );
-
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 
@@ -323,4 +338,9 @@ export const getMappingDataForSupportUser = createSelector(
 export const getLoginTime = createSelector(
   getUserAuthState,
   (state) => state.loginTime
+);
+
+export const getIsLoggedInOnBehalf = createSelector(
+  getUserAuthState,
+  (state) => state.userData.isLoggedInOnBehalf
 );

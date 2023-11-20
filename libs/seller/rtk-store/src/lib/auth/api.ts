@@ -29,6 +29,8 @@ import {
   updateToken,
   updateUserRoles,
   updateLoginTime,
+  updateInviteUserType,
+  updateLoggedInOnBehalf,
 } from './slice';
 import moment from 'moment';
 
@@ -203,6 +205,8 @@ export const userApi = Api.injectEndpoints({
         queryFulfilled.then((response) => {
           dispatch(updateToken(response.data.token));
           dispatch(updateRefreshToken(response.data.refreshToken));
+          dispatch(updateInviteUserType(response.data.inviteUserType));
+          dispatch(updateLoggedInOnBehalf(true));
         });
       },
     }),

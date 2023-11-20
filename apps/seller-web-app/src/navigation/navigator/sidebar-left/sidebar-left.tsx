@@ -11,6 +11,7 @@ import {
   dispatch,
   getAllWorkspaces,
   getCurrentWorkspaceId,
+  getIsLoggedInOnBehalf,
   getSelectedPrincipalAccount,
   getUserData,
   removeEvents,
@@ -21,7 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { colors, imageTitle, ThemeContext } from '@zonofi/shared';
+import { colors, imageTitle, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { truncate } from 'fs/promises';
 import React, { MutableRefObject, useContext, useState } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
@@ -52,6 +53,7 @@ const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
   const user = useAppSelector(getUserData);
+  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   return (
     <>
       {workspaces?.map((workspace, key) => {
@@ -431,10 +433,17 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
           ? renderAppSidebarOld()
           : renderAppSideBar()}
       </ScrollView>
+      {['super-admin', 'support'].includes(loggedInUser) && (
+        <img src={SHARED_SVGS.brandLogoWhite} style={{ width: 55 }} />
+      )}
 
-      <View style={styles.sideBarBottom}>
-        <WorkspaceList />
-      </View>
+      {
+        !['super-admin', 'support'].includes(loggedInUser)(
+          <View style={styles.sideBarBottom}>
+            <WorkspaceList />
+          </View>
+        )
+      }
     </View>
   );
 };
@@ -442,14 +451,14 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
 const styles = StyleSheet.create({
   sideBar: {
     justifyContent: 'space-between',
-    paddingTop: 0,
     alignItems: 'center',
-    // borderTopLeftRadius: 4,
-    borderBottomLeftRadius: 4,
-    // marginVertical: 8,
-    // marginBottom: 8,
-    // marginLeft: 10,
+    borderBottomRightRadius: 4,
+    marginLeft: 0,
     flex: 0.07,
+    minWidth: 70,
+    maxWidth: 70,
+    paddingTop: 10,
+    paddingBottom: 15,
   },
   sideBarBottom: {
     justifyContent: 'flex-end',
