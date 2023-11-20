@@ -1,13 +1,12 @@
 import { CartButton } from '@zonofi/seller-design-system';
 import {
-  CustomerSummaryResponse,
   Principal,
   dispatch,
   updateHeaderVisible,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
+  useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
-  useLazyListCartQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -124,7 +123,7 @@ const MiniCard: React.FC<MiniCard> = ({
 export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
-  const [fetchListCart, responseListCart] = useLazyListCartQuery();
+  const [fetchCartSummary, responseCartSummary] = useCartSummaryMutation();
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
@@ -135,13 +134,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   );
   const [isPrincipalHover, setIsPrincipalHover] = useState(false);
   useEffect(() => {
-    fetchListCart({
-      workspaceId: principal?.principalWorkspaceId ?? '',
-      body: {
-        customerId: principal?.inviteId ?? '',
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
+    fetchCartSummary({
+      sellerWorkspaceId: principal?.principalWorkspaceId ?? '',
+      customerId: principal?.inviteId ?? '',
     });
 
     fetchLedgerDetails({
@@ -341,8 +336,8 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
 
   const onCartPress = () => {
     updateSelectedPrincipalData();
-    // dispatch(updateActivePOOrder(responseListCart.data));
   };
+
   const createOrderButton = () => {
     return (
       <Popup
@@ -445,12 +440,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
           {/* cart icon */}
           <CartButton
             onPressHandle={onCartPress}
-            summary={responseListCart.data?.summary}
+            summary={responseCartSummary.data}
             isLoading={
-              responseListCart.isLoading || responseListCart.isFetching
-            }
-            activePOLinesCount={
-              responseListCart.data?.summary?.totalSKUCount ?? 0
+              responseCartSummary.isLoading
             }
           />
         </View>
