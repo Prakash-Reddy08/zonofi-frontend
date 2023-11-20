@@ -246,7 +246,22 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         search({
           ...payload,
           batchCodes: [searchKey],
-        });
+        })
+          .unwrap()
+          .then((res) => {
+            console.log('res?.: ', res);
+            if (!res?.errorMsg?.length && searchKey !== '') {
+              const temp = res?.response?.map((batchObj) => {
+                return {
+                  id: batchObj?.id,
+                  mainText: batchObj?.batchCode,
+                };
+              });
+              if (temp) {
+                setBatchList(temp);
+              }
+            }
+          });
       } else {
         setBatchList(temp);
       }
@@ -266,21 +281,6 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
       onMappingSuccess &&
         onMappingSuccess(updateReturnResponse?.data?.returnOrder?.lines);
   }, [updateReturnResponse]);
-
-  useEffect(() => {
-    if (!_.isEmpty(responseSearch?.data?.errorMsg) && searchKey !== '') {
-      const temp = responseSearch?.data?.response?.map((batchObj) => {
-        return {
-          id: batchObj?.id,
-          mainText: batchObj?.batchCode,
-        };
-      });
-      if (temp) {
-        setBatchList(temp);
-      }
-    }
-  }, [responseSearch]);
-  console.log('list47', batchList, category);
 
   const renderItem = (item: BatchFlatList) => {
     const textStyle = {

@@ -164,13 +164,12 @@ export const DivisionScreen: React.FC = () => {
   };
 
   const headerRight: HeaderFeatures[] = cfaView
-    ? ['search', 'filter', 'pagination']
-    : ['search', 'filter', 'break', 'pagination'];
+    ? ['search', 'pagination']
+    : ['search', 'break', 'pagination'];
 
   return (
     <LinearGradientCard
-      colors={Object.values(theme.table.linearGradient)
-      }
+      colors={Object.values(theme.table.linearGradient)}
       cardStyle={{
         borderRadius: 4,
         overflow: 'hidden',
@@ -179,9 +178,7 @@ export const DivisionScreen: React.FC = () => {
         margin: 8,
       }}
     >
-      <View
-        style={{ paddingVertical: 10, paddingHorizontal: 20 }}
-      >
+      <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
         <CustomHeader
           left={['heading']}
           right={headerRight}
@@ -196,9 +193,7 @@ export const DivisionScreen: React.FC = () => {
             setPageSize: onSelectPage,
             pageSize: pageDetails,
           }}
-          filter={{
-            listInputItemOptions: [ListInputItemOptions.states],
-          }}
+          filter={{}}
           search={{
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
