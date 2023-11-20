@@ -16,9 +16,9 @@ import {
   useGetProductsListMutation,
   useGetCfaProductsListMutation,
   useUpdateActiveOrderItemMutation,
-  useLazyListCartQuery,
   getActivePOOrderLines,
   POLineData,
+  useCartSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -85,7 +85,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [fetch, response] = useLazyListCartQuery();
+  const [fetch, response] = useCartSummaryMutation();
   const [toast, setToast] = useState(false);
   const orderLines = useAppSelector(getActivePOOrderLines);
 
@@ -94,12 +94,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   );
   useEffect(() => {
     fetch({
-      workspaceId: principalWorkspaceDetails.sellerId,
-      body: {
-        customerId: principalWorkspaceDetails.inviteId || selectedCustomer?.id,
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
+      sellerWorkspaceId: principalWorkspaceDetails.sellerId,
+      customerId: principalWorkspaceDetails.inviteId || selectedCustomer?.id,
     });
   }, [principalWorkspaceDetails]);
 
@@ -426,8 +422,8 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         </TouchableOpacity>
         <View style={{ paddingHorizontal: 10 }}>
           <CartButton
-            summary={response?.data?.summary}
-            isLoading={response?.isFetching}
+            summary={response?.data}
+            isLoading={response?.isLoading}
           />
         </View>
       </View>
@@ -456,9 +452,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               pageSize: pageSize,
             }}
             filter={{
-              stringInputItemOptions: [
-                StringInputItemOptions.skuCode,
-              ],
+              stringInputItemOptions: [StringInputItemOptions.skuCode],
               listInputItemOptions: [
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.divisions,
