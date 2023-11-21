@@ -1,4 +1,4 @@
-name: Build and Publish Super Admin Web App QA
+name: Build and Publish Super Admin Web App
 
 on:
   workflow_dispatch:
