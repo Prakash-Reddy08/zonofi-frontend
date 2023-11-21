@@ -98,38 +98,35 @@ export const ReceiveOrderChart = ({ companyName }) => {
   };
 
   const calculateMonthsInRange = (start: Date, end: Date): number => {
-    const diffInMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
-  return diffInMonths >= 0 ? diffInMonths + 1 : 0;
+    const diffInMonths =
+      (end.getFullYear() - start.getFullYear()) * 12 +
+      (end.getMonth() - start.getMonth());
+    return diffInMonths >= 0 ? diffInMonths + 1 : 0;
   };
 
   const getLastDayOfMonth = (date: Date): Date => {
     const year = date.getFullYear();
-    const month = date.getMonth() + 1; 
-    const lastDay = new Date(year, month, 0); 
+    const month = date.getMonth() + 1;
+    const lastDay = new Date(year, month, 0);
     return lastDay;
   };
-  
 
   const getAbsoluteData = (flag: string, data: Data[]) => {
     const startDate = new Date(dateSelectionRange?.startDate);
     const endDate = new Date(dateSelectionRange?.endDate);
     if (flag === 'week') {
       const weeksArray: SelectDateRange[] = [];
-      const currentWeek = new Date(startDate)
-     const noOfWeeks = calculateWeeksInRange(startDate, endDate)
-      for (
-        let weeks = 0;
-        weeks < noOfWeeks;
-        weeks++
-      ) {
-        const current = new Date(currentWeek)
-        const nextWeek = new Date(currentWeek)
-        nextWeek.setDate(currentWeek.getDate() + 7)
+      const currentWeek = new Date(startDate);
+      const noOfWeeks = calculateWeeksInRange(startDate, endDate);
+      for (let weeks = 0; weeks < noOfWeeks; weeks++) {
+        const current = new Date(currentWeek);
+        const nextWeek = new Date(currentWeek);
+        nextWeek.setDate(currentWeek.getDate() + 7);
         weeksArray.push({
           startDate: current,
-          endDate: nextWeek
+          endDate: nextWeek,
         });
-        currentWeek.setDate(currentWeek.getDate() + 7)
+        currentWeek.setDate(currentWeek.getDate() + 7);
       }
       const lastWeeks = weeksArray
         .map((week) => {
@@ -137,17 +134,19 @@ export const ReceiveOrderChart = ({ companyName }) => {
             (order) =>
               new Date(order.date) >= week.startDate &&
               new Date(order.date) <= week.endDate
-          )
+          );
           // const orders =  filteredData.reduce((accumulator, currentItem) => accumulator + currentItem.orders, 0)
           // return filteredData?.map((x) => ({...x, orders: orders}))[0]
-          return filteredData
-        }
-        )
+          return filteredData;
+        })
         .map(
           (order, index) =>
             order || { name: `Week ${index + 1}`, orders: 0, date: '' }
         );
-      return lastWeeks?.map((x, index) => ({...x, name: `Week ${index + 1}`}));
+      return lastWeeks?.map((x, index) => ({
+        ...x,
+        name: `Week ${index + 1}`,
+      }));
     } else if (flag === 'day') {
       const days = [1, 2, 3, 4, 5, 6, 7];
       const dataDays = data?.map((x) => new Date(x.date).getDay());
@@ -163,20 +162,16 @@ export const ReceiveOrderChart = ({ companyName }) => {
       return newData;
     } else if (flag === 'month') {
       const monthsArray: SelectDateRange[] = [];
-      const currentMonth = new Date(startDate)
-     const noOfMonths = calculateMonthsInRange(currentMonth, endDate)
+      const currentMonth = new Date(startDate);
+      const noOfMonths = calculateMonthsInRange(currentMonth, endDate);
 
-      for (
-        let months = 0;
-        months < noOfMonths;
-        months++
-      ) {
-        const current = new Date(currentMonth)
-        const nextMonth = new Date(currentMonth)
+      for (let months = 0; months < noOfMonths; months++) {
+        const current = new Date(currentMonth);
+        const nextMonth = new Date(currentMonth);
         if (months === 0) {
-           nextMonth.setDate(getLastDayOfMonth(currentMonth).getDate())
+          nextMonth.setDate(getLastDayOfMonth(currentMonth).getDate());
         } else {
-          nextMonth.setMonth(currentMonth.getMonth() + 1)
+          nextMonth.setMonth(currentMonth.getMonth() + 1);
         }
 
         monthsArray.push({
@@ -184,34 +179,38 @@ export const ReceiveOrderChart = ({ companyName }) => {
           endDate: nextMonth,
         });
         if (months === 0) {
-          currentMonth.setDate(getLastDayOfMonth(currentMonth).getDate())
+          currentMonth.setDate(getLastDayOfMonth(currentMonth).getDate());
         } else {
-          currentMonth.setMonth(currentMonth.getMonth() + 1)
+          currentMonth.setMonth(currentMonth.getMonth() + 1);
         }
       }
-      monthsArray?.shift()
+      monthsArray?.shift();
       const lastMonths = monthsArray
-      .map((month) => data.find(
-          (order) =>
-            new Date(order.date) >= month.startDate &&
-            new Date(order.date) <= month.endDate
+        .map((month) =>
+          data.find(
+            (order) =>
+              new Date(order.date) >= month.startDate &&
+              new Date(order.date) <= month.endDate
+          )
         )
-      )
-      .map(
-        (order, index) =>
-          order || { name: `Month ${index + 1}`, orders: 0, date: '' }
-      );
-      return lastMonths?.map((x, index) => ({...x, name: `Month ${index + 1}`}))
+        .map(
+          (order, index) =>
+            order || { name: `Month ${index + 1}`, orders: 0, date: '' }
+        );
+      return lastMonths?.map((x, index) => ({
+        ...x,
+        name: `Month ${index + 1}`,
+      }));
     } else {
       return data;
     }
   };
 
   const pascalCase = (str) => {
-    return str.replace(/(\w)(\w*)/g, function(_, firstChar, remainingChars) {
+    return str.replace(/(\w)(\w*)/g, function (_, firstChar, remainingChars) {
       return firstChar.toUpperCase() + remainingChars.toLowerCase();
     });
-  }
+  };
 
   useEffect(() => {
     if (
@@ -224,9 +223,9 @@ export const ReceiveOrderChart = ({ companyName }) => {
         const filteredData =
           receivedOrdersResponse?.data?.data?.otif_received_orders_details?.map(
             (order, index) => ({
-              name: `${
-                pascalCase(receivedOrdersResponse?.data?.data?.groupby_flag)
-              } ${getDate(
+              name: `${pascalCase(
+                receivedOrdersResponse?.data?.data?.groupby_flag
+              )} ${getDate(
                 receivedOrdersResponse?.data?.data?.groupby_flag,
                 order
               )}`,
@@ -234,7 +233,9 @@ export const ReceiveOrderChart = ({ companyName }) => {
               date: order.order_date,
             })
           );
-          const sortedData = filteredData.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        const sortedData = filteredData.sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        );
         data = getAbsoluteData(
           receivedOrdersResponse?.data?.data?.groupby_flag,
           sortedData
@@ -243,9 +244,9 @@ export const ReceiveOrderChart = ({ companyName }) => {
         const filteredData =
           receivedOrdersResponse?.data?.data?.otif_received_orders_details?.map(
             (order, index) => ({
-              name: `${
-                pascalCase(receivedOrdersResponse?.data?.data?.groupby_flag)
-              } ${getDate(
+              name: `${pascalCase(
+                receivedOrdersResponse?.data?.data?.groupby_flag
+              )} ${getDate(
                 receivedOrdersResponse?.data?.data?.groupby_flag,
                 order
               )}`,
@@ -253,8 +254,13 @@ export const ReceiveOrderChart = ({ companyName }) => {
               date: order.order_date,
             })
           );
-        const sortedData = filteredData.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-        data = getAbsoluteData(receivedOrdersResponse?.data?.data?.groupby_flag, sortedData)
+        const sortedData = filteredData.sort(
+          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        );
+        data = getAbsoluteData(
+          receivedOrdersResponse?.data?.data?.groupby_flag,
+          sortedData
+        );
       }
       setReceivedOrdersData(data);
     }
@@ -326,7 +332,6 @@ export const ReceiveOrderChart = ({ companyName }) => {
     ).dateTime;
     setDateSelectionRange(dateRange);
   }, [selectedDateId]);
-
   return (
     <WrapperChartComponent
       headerText="Received Order"
@@ -343,6 +348,7 @@ export const ReceiveOrderChart = ({ companyName }) => {
             <LoadingSpinner size={'small'} />
           </View>
         ) : (
+          
           <ResponsiveContainer width={'100%'} height={300} debounce={50}>
             <BarChart
               data={receivedOrderData}
@@ -367,7 +373,7 @@ export const ReceiveOrderChart = ({ companyName }) => {
               />
               <Tooltip />
               <Legend />
-              <Bar barSize={30} dataKey="orders" name="Orders" fill="#00AAE7" />
+              <Bar barSize={30} dataKey="orders" name="Orders" fill="#4481B4" />
             </BarChart>
           </ResponsiveContainer>
         )
@@ -376,6 +382,7 @@ export const ReceiveOrderChart = ({ companyName }) => {
       getDateSelectedId={(dateId: string) => {
         setSelectedDateId(dateId);
       }}
+      containerStyles={{maxWidth: '100%'}}
       updateSort={updateSort}
     />
   );
