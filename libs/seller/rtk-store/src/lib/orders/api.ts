@@ -393,6 +393,7 @@ export const ordersApi = Api.injectEndpoints({
                     body: {
                       pofileId: request.poFileId ?? '',
                       includeInCartItemsOnly: true,
+                      includePromotion: true
                     },
                   })
                 )
@@ -448,6 +449,7 @@ export const ordersApi = Api.injectEndpoints({
                   body: {
                     pofileId: request.body.poFileId ?? '',
                     includeInCartItemsOnly: true,
+                    includePromotion: true
                   },
                 })
               )
@@ -519,6 +521,7 @@ export const ordersApi = Api.injectEndpoints({
                   body: {
                     pofileId: request.poFileId ?? '',
                     includeInCartItemsOnly: true,
+                    includePromotion: true
                   },
                 })
               )
