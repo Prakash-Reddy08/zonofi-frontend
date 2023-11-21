@@ -1,0 +1,101 @@
+name: Build and Publish Seller Web App
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        description: 'Environment for deployment'
+        required: true
+        options:
+          - pharmconnect-dev
+          - pharmconnect-qa
+          - pharmconnect-uat
+        default: pharmconnect-dev
+      microApp:
+        type: choice
+        description: 'Select Micro App'
+        required: true
+        options:
+          - seller
+          - commerce
+          - support
+          - super-admin
+        default: seller
+      runner:
+        type: choice
+        description: 'Runner for s3 deployment'
+        required: true
+        options:
+          - self-hosted
+          - ubuntu-latest
+        default: self-hosted
+
+jobs:
+  build-and-publish:
+    runs-on: ${{inputs.runner}}
+    environment: pharmconnect-qa
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
+          aws-region: ap-south-1
+
+      - name: Map environment to correct value
+        id: map_environment
+        run: |
+          if [ "${{ github.event.inputs.environment }}" == "pharmconnect-dev" ]; then
+            echo "::set-output name=mapped::pharma.dev"
+          elif [ "${{ github.event.inputs.environment }}" == "pharmconnect-qa" ]; then
+            echo "::set-output name=mapped::pharma.qa"
+          elif [ "${{ github.event.inputs.environment }}" == "pharmconnect-uat" ]; then
+            echo "::set-output name=mapped::pharma.uat"
+          else
+            echo "::set-output name=mapped::pharma.qa"
+          fi
+
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16.14.2'
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Cache dependencies
+        uses: actions/cache@v2
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Install and Build Pharma with environment
+        run: |
+          yarn install
+          yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build  ${{ inputs.microApp }}-web-app --configuration=production
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+      - name: Publish PharmConnect DEV
+        if: github.event.inputs.environment == 'pharmconnect-dev'
+        run: |
+          aws s3 cp dist/apps/${{ inputs.microApp }}-web-app/ s3://app-dev.beta.pharmconnect.com --recursive --region ap-south-1
+          aws cloudfront create-invalidation --distribution-id E1LA8FTOF4FFD5 --paths /index.html
+      - name: Publish PharmConnect QA
+        if: github.event.inputs.environment == 'pharmconnect-qa'
+        run: |
+          aws s3 cp dist/apps/seller-web-app/ s3://app-qa.beta.pharmconnect.com --recursive --region ap-south-1
+          aws cloudfront create-invalidation --distribution-id E195SA12VR93Z2 --paths /index.html
+
+      - name: Publish PharmConnect UAT
+        if: github.event.inputs.environment == 'pharmconnect-uat'
+        run: |
+          aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --recursive --region ap-south-1
+          aws cloudfront create-invalidation --distribution-id E2A47XSXT3Q3ZU --paths /index.html
