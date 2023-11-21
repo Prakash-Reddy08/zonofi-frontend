@@ -81,10 +81,23 @@ export const ProductOtherDetails: React.FC<ProductOtherDetailsProps> = ({
               value={productDetails?.condition}
             />
           </View>
-          <DetailsItem
-            heading={'ZINS'}
-            value={productDetails?.ZINS?.toString()}
-          />
+          <View style={styles.row}>
+            <View style={styles.width}>
+              <DetailsItem
+                heading={'ZINS'}
+                value={productDetails?.ZINS?.toString()}
+              />
+            </View>
+            <DetailsItem
+              heading={'Remaining Shelf Life'}
+              value={
+                productDetails?.minRemShelfLife &&
+                productDetails?.minRemShelfLife > 0
+                  ? productDetails?.minRemShelfLife
+                  : '-'
+              }
+            />
+          </View>
         </View>
       ),
       divider: true,

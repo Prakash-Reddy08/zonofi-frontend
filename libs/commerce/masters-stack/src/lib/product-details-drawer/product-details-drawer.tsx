@@ -184,6 +184,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         PTR: data?.PTR ?? 0,
         stock: data?.stock,
         ZINS: data?.ZINS,
+        minRemShelfLife: data?.minRemShelfLife ?? 0,
       });
     }
   }, [submitResponse?.data?.products]);
@@ -400,7 +401,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                       }
                       defaultMOQ={
                         submitResponse?.data?.products?.[0]
-                          ?.productVariants?.[0]?.minOrderQty ?? submitResponse?.data?.products?.[0]
+                          ?.productVariants?.[0]?.minOrderQty ??
+                        submitResponse?.data?.products?.[0]
                           ?.productVariants?.[0]?.promotions?.[0]?.minQtyASC
                       }
                     />

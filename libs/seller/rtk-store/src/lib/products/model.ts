@@ -114,6 +114,7 @@ export interface ProductVariants {
   upcCode?: null | string;
   productInCart: number;
   margin: any;
+  minRemShelfLife?: number;
 }
 
 export interface Promotion {
@@ -360,6 +361,7 @@ export interface ProductDetailsInputData {
   stock?: number;
   sales?: number;
   packingInfo?: any;
+  minRemShelfLife?: number;
 }
 
 export interface facetDataObj {
