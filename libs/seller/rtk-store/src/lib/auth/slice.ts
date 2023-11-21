@@ -33,6 +33,7 @@ export interface UserAuthState {
   otpPayloadValue: any;
   mappingDataForSupportUser: MappedWorskpaceForSupportResponse;
   loginTime: number;
+  tempSupportUserData: User;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -47,6 +48,11 @@ export const initialUserAuthState: UserAuthState = {
     refreshToken: '',
     isVerified: false,
     integrationToken: '',
+    loggedInOnBehalfData: {
+      supportUserToken: '',
+      supportUserRefereshToken: '',
+      isLoggedInOnBehalf: false,
+    },
   },
   isAuthenticated: false,
   otp: '',
@@ -71,6 +77,23 @@ export const initialUserAuthState: UserAuthState = {
     responseStatus: '',
   },
   loginTime: 0,
+  tempSupportUserData: {
+    mobile: '',
+    firstName: '',
+    lastName: '',
+    id: '',
+    role: '',
+    userType: '',
+    token: '',
+    refreshToken: '',
+    isVerified: false,
+    integrationToken: '',
+    loggedInOnBehalfData: {
+      supportUserToken: '',
+      supportUserRefereshToken: '',
+      isLoggedInOnBehalf: false,
+    },
+  },
 };
 
 export const userSlice = createSlice({
@@ -112,6 +135,10 @@ export const userSlice = createSlice({
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
       state.isInvite = initialUserAuthState.isInvite;
+    },
+    switchUserDataToSupperUserData(state) {
+      state.userData = state.tempSupportUserData;
+      state.tempSupportUserData = initialUserAuthState.tempSupportUserData;
     },
     storeFCMToken(state, action: PayloadAction<string>) {
       state.fcmToken = action.payload;
@@ -156,6 +183,13 @@ export const userSlice = createSlice({
     updateOtp(state, action: any) {
       state.otp = action.payload;
     },
+    updateInviteUserType(state, action: any) {
+      state.userData = {
+        ...state.userData,
+        inviteUserType: action.payload,
+      };
+    },
+
     updateOtpValue(state, action: any) {
       state.otpPayloadValue = action.payload;
     },
@@ -172,6 +206,24 @@ export const userSlice = createSlice({
     },
     updateLoginTime(state, action: PayloadAction<number>) {
       state.loginTime = action.payload;
+    },
+    storeSupportUserTokens(state) {
+      state.userData = {
+        ...state.userData,
+        loggedInOnBehalfData: {
+          supportUserToken: state.userData.token,
+          supportUserRefereshToken: state.userData.refreshToken,
+          isLoggedInOnBehalf: true,
+        },
+      };
+      state.tempSupportUserData = {
+        ...state.userData,
+        loggedInOnBehalfData: {
+          supportUserToken: state.userData.token,
+          supportUserRefereshToken: state.userData.refreshToken,
+          isLoggedInOnBehalf: false,
+        },
+      };
     },
   },
   extraReducers: (builder) => {
@@ -254,6 +306,9 @@ export const {
   updateUserPermissions,
   updateLoginTime,
   updateOtp,
+  updateInviteUserType,
+  storeSupportUserTokens,
+  switchUserDataToSupperUserData,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -322,4 +377,9 @@ export const getMappingDataForSupportUser = createSelector(
 export const getLoginTime = createSelector(
   getUserAuthState,
   (state) => state.loginTime
+);
+
+export const getIsLoggedInOnBehalf = createSelector(
+  getUserAuthState,
+  (state) => state.userData?.loggedInOnBehalfData?.isLoggedInOnBehalf || false
 );

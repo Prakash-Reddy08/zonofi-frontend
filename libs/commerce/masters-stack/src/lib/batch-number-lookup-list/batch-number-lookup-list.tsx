@@ -5,6 +5,7 @@ import {
   ThemeContext,
   AllInclusiveTable,
   getFormattedAmount,
+  ErrorVariants,
 } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -13,10 +14,13 @@ import {
   BatchSearchResponse,
   ReturnOrderLine,
   UploadReturnFileResponse,
+  dispatch,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  getSelectedCategory,
   getSelectedCustomerDetails,
   getSelectedHeadDivision,
+  showToast,
   useAppSelector,
   useBatchSearchMutation,
 } from '@zonofi/seller-rtk-store';
@@ -63,6 +67,8 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
+  const selectedReturnCategory = useAppSelector(getSelectedCategory);
+
   const [allMappedProductsBatches, setAllMappedProductsBatches] = useState<
     BatchSearchResponse[]
   >([]);
@@ -86,10 +92,14 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
     [selectedHeadDivison]
   );
 
+  const returnCategory = useMemo(
+    () => selectedReturnCategory?.id,
+    [selectedReturnCategory]
+  );
+
   const getAllBatchNumbers = async (pvIds: number[]) => {
-    let response: BatchSearchResponse[] = [];
     if (pvIds.length !== 0) {
-      response = await searchBatchAPI({
+      const response = await searchBatchAPI({
         sellerWorkspace: selectedPrincipal?.sellerId,
         batchCodes: [],
         includeProduct: true,
@@ -98,10 +108,21 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
         doPartialSearch: false,
         productVariantIds: pvIds,
         headDivisionId: headerDivision,
+        category: returnCategory,
+        sendErrMsg: false,
       }).unwrap();
-      //@ts-ignore
-      if (Array.isArray(response) && !response?.error) {
-        setAllMappedProductsBatches(response);
+
+      if (Array.isArray(response?.response) && _.isEmpty(response?.errorMsg)) {
+        setAllMappedProductsBatches(response?.response);
+      } else {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: response.errorMsg?.join(),
+            responseStatus: 'WARNING',
+            type: ErrorVariants.WARNING,
+          })
+        );
       }
     }
   };
@@ -219,6 +240,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             customerId={customerId}
             // category={item?.category}
             headDivisionId={selectedHeadDivison?.id}
+            category={selectedReturnCategory?.id}
           />
         ),
         productTitle: isMapped
@@ -277,7 +299,7 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
                 fontSize: 13,
               }}
             >
-              Batch Not Found
+              {item.errorMsg}
             </Text>
             <Icon
               type="ionicon"

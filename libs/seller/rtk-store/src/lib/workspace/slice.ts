@@ -88,6 +88,12 @@ export const workspaceSlice = createSlice({
     updateBrowseProducts(state, action: PayloadAction<boolean>) {
       state.browseProducts = action.payload;
     },
+    clearWorkspaceData(state) {
+      state.workspace = initialWorkspaceState.workspace;
+      state.workspaces = initialWorkspaceState.workspaces;
+      state.selectedPrincipal = initialWorkspaceState.selectedPrincipal;
+      state.browseProducts = initialWorkspaceState.browseProducts;
+    },
   },
 });
 
@@ -98,6 +104,7 @@ export const {
   selectPrincipal,
   selectWorkspace,
   updateBrowseProducts,
+  clearWorkspaceData,
 } = workspaceSlice.actions;
 
 const getWorkspaceState = (rootState: RootState): workspaceState =>

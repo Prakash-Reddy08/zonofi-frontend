@@ -74,11 +74,11 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
         ALL_ROUTES.DAYBOOK_DETAILS.path
       ),
     },
-    {
-      displayText: 'Reports',
-      permissions: [],
-      icon: SVGS.ReportsIcon,
-    },
+    // {
+    //   displayText: 'Reports',
+    //   permissions: [],
+    //   icon: SVGS.ReportsIcon,
+    // },
   ],
   reports: [
     {
@@ -87,18 +87,18 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       icon: SVGS.Dashboard,
       path: ALL_ROUTES.REPORTS_PAGE.path,
     },
-    {
-      displayText: 'OTIF',
-      permissions: [],
-      icon: SVGS.OtipIcon,
-      path: '',
-    },
-    {
-      displayText: 'Stock & Sales',
-      permissions: [],
-      icon: SVGS.StocksIcon,
-      path: '',
-    },
+    // {
+    //   displayText: 'OTIF',
+    //   permissions: [],
+    //   icon: SVGS.OtipIcon,
+    //   path: '',
+    // },
+    // {
+    //   displayText: 'Stock & Sales',
+    //   permissions: [],
+    //   icon: SVGS.StocksIcon,
+    //   path: '',
+    // },
   ],
   settings: [
     {

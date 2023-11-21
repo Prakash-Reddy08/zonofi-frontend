@@ -89,18 +89,18 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SVGS.Dashboard,
       path: ALL_ROUTES.REPORTS_PAGE.path,
     },
-    {
-      displayText: 'OTIF',
-      permissions: [],
-      icon: SVGS.OtipIcon,
-      path: '',
-    },
-    {
-      displayText: 'Stock & Sales',
-      permissions: [],
-      icon: SVGS.StocksIcon,
-      path: '',
-    },
+    // {
+    //   displayText: 'OTIF',
+    //   permissions: [],
+    //   icon: SVGS.OtipIcon,
+    //   path: '',
+    // },
+    // {
+    //   displayText: 'Stock & Sales',
+    //   permissions: [],
+    //   icon: SVGS.StocksIcon,
+    //   path: '',
+    // },
   ],
   settings: [
     {

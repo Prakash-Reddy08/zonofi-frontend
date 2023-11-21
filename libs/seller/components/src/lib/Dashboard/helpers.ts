@@ -7,6 +7,7 @@ import {
   DashboardPaymentModeCode,
   DashboardInvoiceAging,
   DashboardInvoiceAgingCode,
+  DateFilter,
 } from './enum';
 
 //@ts-ignore
@@ -170,6 +171,71 @@ export const DateSelectionOptionsArray = [
     },
   },
 ];
+
+export const ReportsDateSelectionOptionsArray = [
+  {
+    label: DateFilter.This_Week,
+    dateTime: {
+      startDate: new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
+  {
+    label: DateFilter.Last_Week,
+    dateTime: {
+      startDate: new Date(moment().subtract(14, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
+    },
+  },
+  {
+    label: DateFilter.This_Month,
+    dateTime: {
+      startDate: new Date(moment().subtract(1, 'months').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
+  {
+    label: DateFilter.Last_Month,
+    dateTime: {
+      startDate: new Date(moment().subtract(2, 'months').format('YYYY-MM-DD')),
+      endDate: new Date(moment().subtract(1, 'months').format('YYYY-MM-DD')),
+    },
+  },
+  {
+    label: DateFilter.Last_Three_Months,
+    dateTime: {
+      startDate: new Date(moment().subtract(3, 'months').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
+  {
+    label: DateFilter.Last_SIX_Months,
+    dateTime: {
+      startDate: new Date(moment().subtract(6, 'months').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
+
+  {
+    label: DateFilter.This_Year,
+    dateTime: {
+      startDate: new Date(
+        moment().subtract(365, 'days').format('YYYY-MM-DD')
+      ),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
+  {
+    label: DateFilter.Last_Year,
+    dateTime: {
+      startDate: new Date(
+        moment().subtract(730, 'days').format('YYYY-MM-DD')
+      ),
+      endDate: new Date(moment().subtract(365, 'days').format('YYYY-MM-DD')),
+    },
+  },
+];
+
 export const splitStrToKeyValuePair = (searchString: string) => {
   const searchValue = searchString.split(':');
   return { [searchValue[0].trim()]: searchValue[1].trim() };

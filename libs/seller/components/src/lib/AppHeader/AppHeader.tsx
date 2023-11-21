@@ -13,13 +13,14 @@ import {
   useAppSelector,
   updateChannelNavigation,
   getPrincipalWorkspaceDetails,
-  useLazyListCartQuery,
   getWorkspace,
+  useCartSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
+  SUPER_ADMIN_ROUTES,
+  USERS_LIST,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
@@ -29,6 +30,7 @@ import Popup from 'reactjs-popup';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
+import { he } from 'date-fns/locale';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -38,12 +40,18 @@ const sidebarKeyDisplayTextMap = {
   customers: 'Support User',
 };
 
+const sidebarKeyDisplayTextMapForSuperAdmin = {
+  [SUPER_ADMIN_ROUTES?.ROLES_LIST]: 'Roles & Access',
+  [USERS_LIST?.USERS]: 'Platform Support Users',
+};
+
 const renderHeaderTitle = (
   selectedSidebarKey,
   loggedInUserType,
   theme,
   selectedPrincipalName,
-  workspace
+  workspace,
+  location
 ) => {
   let displayText =
     selectedSidebarKey === 'principals'
@@ -52,12 +60,22 @@ const renderHeaderTitle = (
   if (loggedInUserType !== 'distributor' && selectedSidebarKey === 'sales') {
     displayText = workspace;
   }
+  if (loggedInUserType === 'super-admin') {
+    console.log(
+      sidebarKeyDisplayTextMapForSuperAdmin,
+      location.pathname,
+      'super admin header'
+    );
+    displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
+  }
+
   return (
     <Text
       style={{
-        ...theme.fontConfig.bold,
-        color: theme.text.primary,
-        fontSize: 16,
+        color: '#1D1D22',
+        fontFamily: 'Segoe-UI-Bold',
+        fontSize: 24,
+        fontWeight: 'bold',
       }}
     >
       {displayText}
@@ -66,6 +84,8 @@ const renderHeaderTitle = (
 };
 
 export const AppHeader = ({ selectedSidebarKey }) => {
+  const location = useLocation();
+
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const ref = useRef(null);
@@ -82,17 +102,13 @@ export const AppHeader = ({ selectedSidebarKey }) => {
     getPrincipalWorkspaceDetails
   );
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
-  const [fetch, response] = useLazyListCartQuery();
+  const [fetch, response] = useCartSummaryMutation();
 
   useEffect(() => {
     if (!_.isEmpty(principalWorkspaceDetails?.inviteId)) {
       fetch({
-        workspaceId: principalWorkspaceDetails.sellerId,
-        body: {
-          customerId: principalWorkspaceDetails.inviteId,
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
+        sellerWorkspaceId: principalWorkspaceDetails.sellerId,
+        customerId: principalWorkspaceDetails.inviteId,
       });
     }
   }, [principalWorkspaceDetails]);
@@ -106,7 +122,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   const renderHeaderRight = () => {
     return (
       <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
-        {loggedInUserType !== 'support' && (
+        {!['support', 'super-admin'].includes(loggedInUserType) && (
           <>
             {' '}
             <HelpMenu />
@@ -146,15 +162,16 @@ export const AppHeader = ({ selectedSidebarKey }) => {
             { backgroundColor: theme.header.primary },
           ]}
         >
-          <View style={[{ flexDirection: 'row' }]}>
+          <Text style={[{ flexDirection: 'row' }]}>
             {renderHeaderTitle(
               selectedSidebarKey,
               loggedInUserType,
               theme,
               selectedPrincipalName,
-              workspace.spaceName
+              workspace.spaceName,
+              location
             )}
-          </View>
+          </Text>
 
           <View style={{ display: 'flex', flexDirection: 'row' }}>
             {renderHeaderRight()}
@@ -185,8 +202,8 @@ export const AppHeader = ({ selectedSidebarKey }) => {
                           )
                         )
                       }
-                      summary={response?.data?.summary}
-                      isLoading={response?.isFetching}
+                      summary={response?.data}
+                      isLoading={response?.isLoading}
                     />
                   </View>
                 </>

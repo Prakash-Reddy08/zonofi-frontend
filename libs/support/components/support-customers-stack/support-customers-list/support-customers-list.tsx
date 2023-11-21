@@ -94,9 +94,9 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
         workspaceRoles: [selectedUserData.workspaceRole.slug],
         role: '',
       };
-      fetchUserPermissions({
-        roleSlugs: [selectedUserData.workspaceRole.slug],
-      });
+      // fetchUserPermissions({
+      //   roleSlugs: [selectedUserData.workspaceRole.slug],
+      // });
 
       dispatch(updateUser(userData));
     }

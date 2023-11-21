@@ -35,6 +35,7 @@ import {
   getDefaultSelectOrderItems,
   updateDefaultSelectOrderItems,
   LineData,
+  useLazyDownloadPOFileDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -47,7 +48,7 @@ import {
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -76,8 +77,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
+  const [getOrderDetailsSummary, OrderDetailsSummaryRes] =
+    useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const loggedInUserType = useGetLoggedInUserType();
+  const [downloadPoFileDetails, downloadPoFileResponse] =
+    useLazyDownloadPOFileDetailsQuery();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -110,6 +115,12 @@ export const OrderDetailsScreen: React.FC = () => {
       eitherOr: true,
     },
   ];
+
+  useEffect(() => {
+    if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
+      Linking.openURL(downloadPoFileResponse?.data);
+    }
+  }, [downloadPoFileResponse]);
 
   const schemeFilterItems = [
     { id: 'Applied', value: 'Applied', selected: false, eitherOr: true },
@@ -212,6 +223,14 @@ export const OrderDetailsScreen: React.FC = () => {
     sortBy,
     sortDirection,
   ]);
+
+  useEffect(() => {
+    if (workspaceId && orderId) {
+      getOrderDetailsSummary(getPayload());
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+    }
+  }, [workspaceId, orderId, appliedFilters]);
 
   useEffect(() => {
     dispatch(
@@ -318,8 +337,6 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [downloadOrderDetailsResponse]);
 
-
-
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
@@ -339,7 +356,7 @@ export const OrderDetailsScreen: React.FC = () => {
     downloadOrderDetails({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
-      customerId: selectedCustomer?.id,
+      customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
     });
   };
 
@@ -401,6 +418,7 @@ export const OrderDetailsScreen: React.FC = () => {
         setReorderFailProducts(failedProducts);
         setReorderFailToast(true);
       }
+      setSelectedIds([]);
     }
   }, [addToCartAPIResponse]);
 
@@ -414,12 +432,14 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [reorderSuccessToast, reorderFailToast]);
 
   useEffect(() => {
-    dispatch(
-      updateSelectedCustomerDetails({
-        id: response?.data?.customerId,
-        name: response?.data?.createdByName,
-      })
-    );
+    if (loggedInUserType === 'cfa') {
+      dispatch(
+        updateSelectedCustomerDetails({
+          id: response?.data?.customerId,
+          name: response?.data?.distributorName,
+        })
+      );
+    }
   }, [response]);
 
   const listInputItems =
@@ -451,6 +471,7 @@ export const OrderDetailsScreen: React.FC = () => {
       </View>
     );
   };
+  console.log('response', response?.data?.poFile?.importSource);
 
   return (
     <LinearGradient
@@ -458,15 +479,15 @@ export const OrderDetailsScreen: React.FC = () => {
       style={{ flex: 1, marginHorizontal: 10 }}
     >
       <OrderDetailsHeader
-        value={response?.data?.refOrderNumber}
+        value={OrderDetailsSummaryRes?.data?.refOrderNumber}
         goBack={goBack}
-        status={getStatus(response?.data?.status)}
+        status={getStatus(OrderDetailsSummaryRes?.data?.status)}
         tagRequired={true}
         isCfaView={cfaView}
         onSubmit={onSubmitOrder}
         onDownload={onDownloadOrder}
         invoices={
-          response?.data?.invoiceSummary?.invoices?.map((x) => ({
+          OrderDetailsSummaryRes?.data?.invoiceSummary?.invoices?.map((x) => ({
             id: x.invoiceId,
             invoiceNumber: x.invoiceNumber,
           })) ?? []
@@ -483,9 +504,7 @@ export const OrderDetailsScreen: React.FC = () => {
             onClose: () => setReorderSuccessToast(false),
             toastType: MultiToastType.SUCCESS,
             onButtonClick: () => dispatch(toggleCartModal()),
-            title: `Re-ordered ${
-              successfulReorderCount ?? ''
-            } products are moved to Cart!`,
+            title: `Selected products are moved to Cart!`,
             description: `Your re-ordered items have been successfully added to your cart. Review and proceed with check out to place the order.`,
             buttonText: 'Review Cart',
             showButton: true,
@@ -502,8 +521,17 @@ export const OrderDetailsScreen: React.FC = () => {
         ]}
       />
       <OrderDetailsSummary
-        summary={response?.data}
+        summary={OrderDetailsSummaryRes?.data}
         isCfaView={cfaView}
+        onDownload={
+          response?.data?.poFile?.importSource === 'upload'
+            ? () =>
+                downloadPoFileDetails({
+                  workspaceId,
+                  poFileId: response?.data?.poFile.id,
+                })
+            : undefined
+        }
       />
       <LinearGradientCard
         cardStyle={{

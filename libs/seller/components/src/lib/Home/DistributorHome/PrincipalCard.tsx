@@ -1,13 +1,12 @@
 import { CartButton } from '@zonofi/seller-design-system';
 import {
-  CustomerSummaryResponse,
   Principal,
   dispatch,
   updateHeaderVisible,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
+  useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
-  useLazyListCartQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -121,13 +120,12 @@ const MiniCard: React.FC<MiniCard> = ({
   );
 };
 
-export const PrincipalCard: React.FC<Props> = ({
-  principal,
-}) => {
+export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
-  const [fetchListCart, responseListCart] = useLazyListCartQuery();
-  const [fetchLedgerDetails, ledgerDetailsResponse] = useGetCustomerInvoicesMutation();
+  const [fetchCartSummary, responseCartSummary] = useCartSummaryMutation();
+  const [fetchLedgerDetails, ledgerDetailsResponse] =
+    useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
   const ledgerClosingBalance = useMemo(
@@ -136,13 +134,9 @@ export const PrincipalCard: React.FC<Props> = ({
   );
   const [isPrincipalHover, setIsPrincipalHover] = useState(false);
   useEffect(() => {
-    fetchListCart({
-      workspaceId: principal?.principalWorkspaceId ?? '',
-      body: {
-        customerId: principal?.inviteId ?? '',
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
+    fetchCartSummary({
+      sellerWorkspaceId: principal?.principalWorkspaceId ?? '',
+      customerId: principal?.inviteId ?? '',
     });
 
     fetchLedgerDetails({
@@ -342,8 +336,8 @@ export const PrincipalCard: React.FC<Props> = ({
 
   const onCartPress = () => {
     updateSelectedPrincipalData();
-    // dispatch(updateActivePOOrder(responseListCart.data));
   };
+
   const createOrderButton = () => {
     return (
       <Popup
@@ -446,12 +440,9 @@ export const PrincipalCard: React.FC<Props> = ({
           {/* cart icon */}
           <CartButton
             onPressHandle={onCartPress}
-            summary={responseListCart.data?.summary}
+            summary={responseCartSummary.data}
             isLoading={
-              responseListCart.isLoading || responseListCart.isFetching
-            }
-            activePOLinesCount={
-              responseListCart.data?.summary?.totalSKUCount ?? 0
+              responseCartSummary.isLoading
             }
           />
         </View>
@@ -504,7 +495,8 @@ export const PrincipalCard: React.FC<Props> = ({
                 navigateToPrincipalScreen('Ledgers');
               },
               count:
-                ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ?? 0,
+                ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ??
+                0,
             },
             {
               name: 'Active Schemes',

@@ -1,5 +1,6 @@
 import {
   ALL_ROUTES,
+  SHARED_SVGS,
   Strings,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
@@ -52,7 +53,6 @@ export interface OtpFormProps {
   navigateToGetStarted?: () => void;
 }
 
-const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
@@ -276,7 +276,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [workspaces]);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (
+      isAuthenticated &&
+      verifyUserResponse.data &&
+      !['support', 'admin'].includes(verifyUserResponse.data.role)
+    ) {
       if (fromURL) {
         navigateFunction(fromURL);
       } else {
@@ -291,7 +295,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         }
       }
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, verifyUserResponse]);
 
   useEffect(() => {
     const submitOnEnter = (event: any) => {
@@ -354,7 +358,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} />
+          {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
+          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
           <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>
         </View>
         <View style={styles.center}>
@@ -436,7 +441,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               {`${Strings.RESEND_OTP_IN} `}
               <CountDown
                 key={key}
-                until={locked ? 0 : TIMEOUT}
+                until={locked ? 0 : 30}
                 digitStyle={styles.digitBackgroundStyle}
                 digitTxtStyle={styles.digitTextStyle}
                 onFinish={() => {
@@ -636,6 +641,11 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     lineHeight: 20,
     color: colors.white.color,
+  },
+  brandLogo: {
+    // maxWidth: 180,
+    height: 'auto',
+    width: '15vw',
   },
 });
 

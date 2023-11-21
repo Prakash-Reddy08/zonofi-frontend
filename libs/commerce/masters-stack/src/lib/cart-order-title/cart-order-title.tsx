@@ -10,15 +10,18 @@ import {
   OrderStatusEnum,
 } from '@zonofi/shared';
 import moment from 'moment';
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import {
   PoFile,
   dispatch,
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
   showToast,
-  updateDeletePOFileId,
+  useAppSelector,
+  useDeletePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
@@ -48,6 +51,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   const [openOptions, setOpenOptions] = useState(false);
   const [openWarningModal, setOpenWarningModal] = useState(false);
 
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [deletePOAPI, responseDeletePO] = useDeletePoFileMutation();
+
   const deleteRef = useRef();
 
   const font =
@@ -63,6 +70,17 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
       containing <strong>{`${item?.skuCount}`} SKUs.</strong>
     </Text>
   );
+
+  const getCustomerId = () => {
+    let customerId = null;
+    if (selectedPrincipal.isCfa && selectedCustomer?.id) {
+      customerId = selectedCustomer.id;
+    } else if (!selectedPrincipal.isCfa) {
+      customerId = selectedPrincipal.inviteId;
+    }
+
+    return customerId;
+  };
 
   const renderArrow = (id: number, disabled: boolean) => {
     if (disabled) {
@@ -89,7 +107,6 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   };
 
   const deletePOHandler = () => {
-    setOpenWarningModal(false);
     if (isNullOrUndefined(item.id) || _.isEmpty(item.id)) {
       dispatch(
         showToast({
@@ -99,10 +116,44 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           type: ErrorVariants.WARNING,
         })
       );
+      setOpenWarningModal(false);
     } else {
-      dispatch(updateDeletePOFileId(String(item.id)));
+      const customerId = getCustomerId();
+      if (item && !_.isNull(customerId)) {
+        deletePOAPI({
+          workspaceId: selectedPrincipal.sellerId,
+          poFileId: item.id,
+          customerId: customerId,
+          poFileImportSource: item.importSource,
+        });
+      }
     }
   };
+
+  useEffect(() => {
+    setOpenWarningModal(false);
+    if (responseDeletePO.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${(responseDeletePO?.error as any)?.data?.message}`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+
+    if (responseDeletePO.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: responseDeletePO.data.message,
+          responseStatus: 'SUCCESS',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    }
+  }, [responseDeletePO]);
 
   const deletePopup = () => {
     return (
@@ -190,7 +241,9 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
-        disabled={!item.lines?.some((x) => x.status === 'ORDER_CREATED')}
+        disabled={
+          !item.lines?.some((x) => x.status === OrderStatusEnum.ORDER_CREATED)
+        }
       >
         <Image
           source={{
@@ -269,6 +322,18 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   };
 
   const isOfferMissed = false;
+
+  const mappedLinesCount = useMemo(
+    () =>
+      item?.lines?.length
+        ? item?.lines?.filter(
+            (x) =>
+              x.status === OrderStatusEnum.MAPPED ||
+              x.status === OrderStatusEnum.ORDER_CREATED
+          ).length
+        : item?.mappedLineCount ?? 0,
+    [item]
+  );
 
   return (
     <>
@@ -363,11 +428,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             >
               <DetailsItem
                 heading="Mapped Products"
-                value={`${
-                  item?.lines?.filter(
-                    (x) => x.status === 'MAPPED' || x.status === 'ORDER_CREATED'
-                  ).length ?? 0
-                }/${item?.skuCount ?? 0}`}
+                value={`${mappedLinesCount}/${item?.skuCount ?? 0}`}
                 textColor={colors.steelBlue.color}
                 headingFont={font}
                 valueTextId={
@@ -411,12 +472,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             <View>
               {renderArrow(
                 id,
-                _.isUndefined(item.lines) ||
-                  _.isEmpty(item.lines) ||
-                  ![
-                    ...OrderStatusEnum.TEMPLATE_NOT_AVAILABLE,
-                    ...OrderStatusEnum.PARSING_FAILED,
-                  ].includes(item.status)
+                [
+                  ...OrderStatusEnum.TEMPLATE_NOT_AVAILABLE,
+                  ...OrderStatusEnum.PARSING_FAILED,
+                ].includes(item.status)
               )}
             </View>
           </View>

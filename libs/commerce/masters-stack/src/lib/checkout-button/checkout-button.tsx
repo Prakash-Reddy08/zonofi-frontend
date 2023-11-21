@@ -13,6 +13,7 @@ import {
 import {
   Button,
   OrderImportSourceEnum,
+  OrderStatusEnum,
   Strings,
   ThemeContext,
   colors,
@@ -65,7 +66,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
         selectedIds.forEach((id) => {
           if (id === order.id) {
             order?.lines?.forEach((orderLine) => {
-              if (orderLine.quantity > 0) {
+              if (orderLine.status === OrderStatusEnum.ORDER_CREATED) {
                 cnt += 1;
               }
             });
@@ -188,7 +189,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       />
       <SuccessModal
         open={openSuccessModal}
-        onClose={onCloseSuccessModal}
+        onClose={() => setOpenSuccessModal(false)}
         successMessage={
           <Text
             style={{

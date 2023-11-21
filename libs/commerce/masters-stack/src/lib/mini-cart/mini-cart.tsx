@@ -13,9 +13,11 @@ import {
   toggleCartModal,
   toggleExtendedCartModal,
   updateCartTab,
+  updatePOFile,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
+  useGetTrackPODetailsMutation,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import React, {
@@ -39,7 +41,7 @@ import {
   ScrollView,
 } from 'react-native';
 import CartSummary from '../cart-summary/cart-summary';
-import _ from 'lodash';
+import _, { isNumber } from 'lodash';
 import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
@@ -49,6 +51,7 @@ import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 import CheckoutButton from '../checkout-button/checkout-button';
 import ProductSearchCard from '../product-search-card/product-search-card';
 import { ToastComponent } from '@zonofi/seller-design-system';
+import { getPOFileDetailsToPOLineData } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface MiniCartProps {
@@ -58,7 +61,8 @@ export interface MiniCartProps {
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
-    poFileId: string
+    poFileId: string,
+    poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
@@ -71,7 +75,10 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const { theme } = currentTheme;
   const filterRef = useRef();
   const showModal = useAppSelector(getCartModalState);
-  const closeCart = () => dispatch(toggleCartModal());
+  const closeCart = () => {
+    setExpandedId([]);
+    dispatch(toggleCartModal());
+  };
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
   const [fetchPOFile] = useLazyListCartQuery();
   const [cfaProductSearch, cfaProductSearchResponse] =
@@ -89,12 +96,14 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       },
     });
     dispatch(toggleExtendedCartModal());
-  }
+  };
   const selectedTab = useAppSelector(getSelectedCartTab);
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [expandedId, setExpandedId] = useState<number[]>([]);
   const [searchKey, setSearchKey] = useState('');
+
+  const [selectedPoFile, setSelectedPoFile] = useState<PoFile>();
 
   const getProductSearch = (eventType: string) => {
     const params = {
@@ -206,6 +215,56 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     setExpandedId([]);
   };
 
+  const [fetchPOFileDetails, responsePOFileDetails] =
+    useGetTrackPODetailsMutation();
+
+  const expandItem = (values: number[]) => {
+    if (
+      selectedTab !== OrderImportSourceEnum.MANUAL &&
+      values?.length &&
+      cartData?.length
+    ) {
+      const selectedTabCartData =
+        selectedTab === OrderImportSourceEnum.UPLOAD
+          ? uploadOrders
+          : selectedTab === OrderImportSourceEnum.EMAIL
+          ? emailOrders
+          : dterpOrders;
+
+      if (
+        selectedTabCartData[values[0]] &&
+        !selectedTabCartData[values[0]]?.lines
+      ) {
+        setSelectedPoFile(selectedTabCartData[values[0]]);
+        fetchPOFileDetails({
+          workspaceId: selectedPrincipal.sellerId,
+          body: {
+            pofileId: selectedTabCartData[values[0]]?.id,
+            includeInCartItemsOnly: true,
+            includePromotion: true
+          },
+        });
+      }
+    }
+    setExpandedId(values);
+  };
+
+  React.useEffect(() => {
+    if (
+      responsePOFileDetails.isSuccess &&
+      Object.keys(responsePOFileDetails?.data).length !== 0 &&
+      selectedPoFile
+    ) {
+      let mappedPOLineData: POLineData[] = [];
+      // @ts-ignore
+      mappedPOLineData = getPOFileDetailsToPOLineData(
+        responsePOFileDetails.data,
+        selectedPoFile
+      );
+      dispatch(updatePOFile({ response: responsePOFileDetails.data }));
+    }
+  }, [responsePOFileDetails]);
+
   return (
     <Modal
       show={showModal}
@@ -286,9 +345,10 @@ export const MiniCart: React.FC<MiniCartProps> = ({
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
             expandedId={expandedId}
-            setExpandedId={setExpandedId}
+            setExpandedId={expandItem}
             filterRef={filterRef}
             getGroupedLineData={getGroupedLineData}
+            isLoadingDetails={responsePOFileDetails?.isLoading}
           />
         </ScrollView>
         <View style={styles.paddingH20}>

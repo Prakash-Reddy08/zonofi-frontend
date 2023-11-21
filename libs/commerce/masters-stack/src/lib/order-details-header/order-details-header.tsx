@@ -156,35 +156,45 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         )}
       </View>
       <View style={styles.right}>
-        {!_.isUndefined(selectedIds) && selectedIds?.length > 0 ? (
-           <TouchableOpacity
-           style={{
-             flexDirection: 'row',
-             alignItems: 'center',
-             backgroundColor: '#4481B4',
-             borderRadius: 4,
-             paddingVertical: 8,
-             paddingHorizontal: 12,
-           }}
-           onPress={onReorder}
-         >
-           <Text
-             style={{
-               ...theme.fontConfig.bold,
-               fontSize: 16,
-               color: colors.white.color,
-             }}
-           >
-             Re-Order
-           </Text>
-           <Icon
-             type="material"
-             name="check-circle"
-             color={colors.white.color}
-             size={16}
-             style={{ marginLeft: 8 }}
-           />
-         </TouchableOpacity>
+        {!_.isUndefined(selectedIds) &&
+        selectedIds?.length > 0 &&
+        showReOrderIcon ? (
+          <TouchableOpacity
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              backgroundColor: '#4481B4',
+              borderRadius: 4,
+              paddingVertical: 8,
+              paddingHorizontal: 12,
+              minWidth: 120,
+              justifyContent: 'center',
+            }}
+            onPress={onReorder}
+          >
+            {isReordering ? (
+              <ActivityIndicator color={colors.white.color} size={20} />
+            ) : (
+              <>
+                <Text
+                  style={{
+                    ...theme.fontConfig.bold,
+                    fontSize: 16,
+                    color: colors.white.color,
+                  }}
+                >
+                  Re-Order
+                </Text>
+                <Icon
+                  type="material"
+                  name="check-circle"
+                  color={colors.white.color}
+                  size={16}
+                  style={{ marginLeft: 8 }}
+                />
+              </>
+            )}
+          </TouchableOpacity>
         ) : (
           <>
             {isCfaView &&

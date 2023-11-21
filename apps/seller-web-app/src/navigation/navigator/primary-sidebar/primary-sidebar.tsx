@@ -6,8 +6,9 @@ import {
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SideBarLeft } from '../sidebar-left/sidebar-left';
 import { SidebarRight } from '../sidebar-right/sidebar-right';
-import _ from 'lodash';
 import './index.css';
+import { Image, StyleSheet, View } from 'react-native';
+import { SHARED_SVGS, colors } from '@zonofi/shared';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -32,10 +33,39 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   // );
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <SideBarLeft tourRefs={leftSidebarTourRefs} />
-      {loggedInUserType !== 'support' && (
-        <SidebarRight tourRefs={rightSidebarTourRefs} />
-      )}
+      <View style={styles.root}>
+        <View style={styles.brandLogoContainer}>
+          <img src={SHARED_SVGS.brandLogo} />
+        </View>
+        <View style={styles.flexRow}>
+          <SideBarLeft tourRefs={leftSidebarTourRefs} />
+          {!['support', 'super-admin'].includes(loggedInUserType) && (
+            <SidebarRight tourRefs={rightSidebarTourRefs} />
+          )}
+        </View>
+      </View>
     </Suspense>
   );
 };
+
+const styles = StyleSheet.create({
+  root: {
+    marginVertical: 8,
+    marginLeft: 10,
+    boxShadow: 'rgba(0 0 0 / 0.09) -20px -20px 15px 15px',
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+  },
+  brandLogoContainer: {
+    minHeight: 56,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+    backgroundColor: colors.white.color,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+  },
+  flexRow: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+});

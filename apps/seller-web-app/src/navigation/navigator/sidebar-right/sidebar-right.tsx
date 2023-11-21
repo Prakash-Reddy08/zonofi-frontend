@@ -14,7 +14,13 @@ import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
-import { ALL_ROUTES, colors, CustomSvg, ThemeContext } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  colors,
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { useContext, useRef, useEffect, useState } from 'react';
 import { Image, StyleSheet, View, Text, Animated } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -272,7 +278,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         ]}
       >
         <ScrollView
-          style={{ height: '75%' }}
+          style={{}}
           showsVerticalScrollIndicator={false}
         >
           {renderAppSideBar()}
@@ -296,13 +302,14 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
 const styles = StyleSheet.create({
   sideBar: {
     justifyContent: 'space-between',
-    paddingTop: 0,
     alignItems: 'center',
-    borderTopRightRadius: 4,
     borderBottomRightRadius: 4,
-    marginVertical: 8,
     marginLeft: 0,
     flex: 0.07,
+    minWidth: 70,
+    maxWidth: 70,
+    paddingTop: 10,
+    paddingBottom: 15,
   },
   sideBarBottom: {
     justifyContent: 'flex-end',

@@ -16,7 +16,12 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
-import { Strings, getDocumentAsync, titleTruncate } from '../helpers';
+import {
+  Strings,
+  checkIsValidFile,
+  getDocumentAsync,
+  titleTruncate,
+} from '../helpers';
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
 import { ProgressBar } from 'react-native-paper';
@@ -38,15 +43,6 @@ export interface UploadOptionProps {
   onDelete?: () => void;
   customDownload?: boolean;
 }
-
-const ALLOWED_MIME_TYPES = [
-  'application/vnd.ms-excel',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  'text/csv',
-  'text/plain',
-  'application/vnd.ms-excel.sheet.binary.macroEnabled.12',
-  'application/pdf',
-];
 
 export const getFileSize = (bytes: number) => {
   if (bytes < 1024) {
@@ -105,10 +101,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           if (fileSize.size > 5 && fileSize.unit === 'mb') {
             setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
             setSuccess(false);
-          } else if (
-            !ALLOWED_MIME_TYPES.includes(file.file.type) ||
-            file.name.split('.').length !== 2
-          ) {
+          } else if (!checkIsValidFile(file.file)) {
             setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
             setSuccess(false);
           } else {

@@ -1,4 +1,5 @@
 import { AppName, DevicePlatform } from '@zonofi/shared';
+import { Permission } from '../sent-team-invites';
 
 export interface User {
   teamInviteId?: string;
@@ -41,6 +42,11 @@ export interface User {
   isOtpValid?: boolean;
   authChannel?: string;
   mfaAuthChannel?: string;
+  loggedInOnBehalfData: {
+    isLoggedInOnBehalf: boolean;
+    supportUserToken: string;
+    supportUserRefereshToken: string;
+  };
 }
 export interface ICfaDivision {
   id: string;
@@ -276,6 +282,20 @@ export interface SubscriptionResponse {
   appId: string;
   channelName: any;
   configs: any;
+}
+
+export interface Role {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  permissions: Permission[]; // Assuming permissions is an array of strings
+}
+
+export type EntityViewType = 'dataView' | 'dataCreate' | 'dataEdit';
+
+export interface GetWorkspaceRolesResponse {
+  roles: Role[];
 }
 
 interface Address {

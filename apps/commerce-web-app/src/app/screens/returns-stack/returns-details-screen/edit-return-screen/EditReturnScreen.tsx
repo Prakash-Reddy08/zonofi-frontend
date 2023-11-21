@@ -36,7 +36,6 @@ import {
   ErrorVariants,
   Modal,
   Button,
-  InputField,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -47,7 +46,7 @@ import {
 } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
-interface ManualReturnScreenProps {
+interface EditReturnScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   returnLines: CreateReturnData[];
@@ -61,7 +60,7 @@ interface ManualReturnScreenProps {
   setLRError?: (value: boolean) => void;
 }
 
-export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
+export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
   isEdit,
   setIsEdit,
   returnLines,
@@ -82,21 +81,17 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
 
   const searchKeyList = useAppSelector(getSearchKeyList);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [search, searchResponse] = useBatchSearchMutation();
-  const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const [search] = useBatchSearchMutation();
+  const [fetchProducts] = useGetProductsListMutation();
   const selectedCfa = useAppSelector(getSelectedCfa);
   const selectedHeadDivison = useAppSelector(getSelectedHeadDivision);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const category_ = useAppSelector(getSelectedCategory);
+  const selectedReturnCategory = useAppSelector(getSelectedCategory);
   const [showSearchCard, setShowSearchCard] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [remainingSearchKeys, setRemainingSearchKeys] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('batch');
   const [searchedData, setSearchedData] = useState<CreateReturnData[]>([]);
-  const [isSelected, setIsSelected] = useState({
-    selected: false,
-    category: '',
-  });
 
   const [openHeadDivisionModal, setOpenHeadDivisionModal] = useState(false);
 
@@ -117,46 +112,44 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     customerId: customerId,
     doPartialSearch: false,
     headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
+    category: returnDetails?.category || selectedReturnCategory.id,
   };
 
   const loggedInUserType = useGetLoggedInUserType();
 
   const createReturnLine = async (newPvIds: number[]) => {
-    setSearchLoading(true);
-
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     const allValues = new Set();
 
     newPvIds = newPvIds?.filter((pvId) => pvId !== null);
 
     if (newPvIds.length) {
-      const response = await search({
+      const res = await search({
         ...payload,
         productVariantIds: newPvIds,
-      }).unwrap();
-
-      //@ts-ignore
-      if (!Array.isArray(response) && (response?.error || response?.errorMsg)) {
+        sendErrMsg: false,
+      });
+      // @ts-ignore
+      const response = res?.data;
+      // @ts-ignore
+      if (res?.error || !_.isEmpty(response?.errorMsg)) {
         setShowSearchCard(!_.isEmpty(searchKeys));
         setRemainingSearchKeys(searchKeys || []);
         dispatch(updateSearchKeyList([]));
         dispatch(
           showToast({
             canDisplay: true,
-            //@ts-ignore
-            message: response?.error || response?.errorMsg,
+            message: response?.errorMsg?.join(),
             responseStatus: 'WARNING',
             type: ErrorVariants.WARNING,
           })
         );
-        setSearchLoading(false);
-        return;
       }
 
       const newLines: CreateReturnData[] = [];
       let count = 0;
 
-      response.forEach((item) => {
+      response?.response.forEach((item) => {
         const {
           productVariantId,
           batchCode,
@@ -165,6 +158,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           returnType,
           status,
         } = item;
+
         if (
           newLines.some((line) => line.productVariant.id === productVariantId)
         ) {
@@ -242,24 +236,10 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           newLines.push(newReturnLine);
         }
       });
-      const filteredSelectedLines = newLines?.filter(
-        (item) => item?.selectedBatch?.category === category_.id
-      );
-      if (filteredSelectedLines?.length !== newLines?.length) {
-        setIsSelected({
-          selected: true,
-          category: category_.id === 'notExpired' ? 'Expired' : 'Not Expired',
-        });
-        setShowSearchCard(true);
-      }
-      const filteredLines = filteredSelectedLines?.map((item) => ({
-        ...item,
-        batches: item?.batches?.filter((x) => x.category === category_.id),
-      }));
-      setReturnLines([...filteredLines, ...returnLines]);
+      setReturnLines([...newLines, ...returnLines]);
 
       if (selectedCategory === 'batch') {
-        filteredLines.forEach((item) => {
+        newLines.forEach((item) => {
           item.batches?.forEach((batch) => {
             const batchCode = batch?.batchCode?.toLowerCase();
             if (batchCode) {
@@ -268,19 +248,18 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           });
         });
       } else if (selectedCategory === 'product') {
-        filteredLines.forEach((item) => {
+        newLines.forEach((item) => {
           allValues.add(item.productVariant?.sku);
         });
       }
-
-      const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
-
-      setShowSearchCard(!_.isEmpty(remainingKeys));
-      setRemainingSearchKeys(remainingKeys || []);
-
-      dispatch(updateSearchKeyList([]));
-      setSearchLoading(false);
     }
+    const remainingKeys = searchKeys?.filter((x) => !allValues.has(x));
+
+    setShowSearchCard(!_.isEmpty(remainingKeys));
+    setRemainingSearchKeys(remainingKeys || []);
+
+    dispatch(updateSearchKeyList([]));
+    setSearchLoading(false);
   };
 
   useEffect(() => {
@@ -306,34 +285,34 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
     if (isEdit && !_.isEmpty(searchKeyList)) {
       let pvIds: number[] = [];
-      setIsSelected({
-        selected: false,
-        category: '',
-      });
       if (selectedCategory === 'batch') {
-        const response = await search({
+        setSearchLoading(true);
+        const res = await search({
           ...payload,
           batchCodes: searchKeyList,
-        }).unwrap();
-        //@ts-ignore
-        if (!Array.isArray(response) && (response?.error || response?.errorMessage)) {
+        });
+        // @ts-ignore
+        const response = res?.data;
+        // @ts-ignore
+        if (res?.error || !_.isEmpty(response?.errorMsg)) {
           setShowSearchCard(!_.isEmpty(searchKeys));
           setRemainingSearchKeys(searchKeys || []);
           dispatch(updateSearchKeyList([]));
           dispatch(
             showToast({
               canDisplay: true,
-              //@ts-ignore
-              message: response?.error || response?.errorMessage,
+              message: response?.errorMsg?.join() || 'Batch search failed',
               responseStatus: 'WARNING',
               type: ErrorVariants.WARNING,
             })
           );
-          return;
         }
-        pvIds = response.map(({ productVariantId }) => productVariantId);
+        pvIds = response?.response?.map(
+          ({ productVariantId }) => productVariantId
+        );
       } else if (selectedCategory === 'product') {
         const invalidSkus: string[] = [];
+        setSearchLoading(true);
         const productPromises = searchKeyList.map(async (searchKey) => {
           const product = await fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -348,8 +327,11 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         });
         pvIds = await Promise.all(productPromises);
       }
-
-      createReturnLine(pvIds);
+      if (pvIds) {
+        createReturnLine(pvIds);
+      } else {
+        setSearchLoading(false);
+      }
     } else {
       let temp: CreateReturnData[] = [];
       const searchKeys = searchKeyList?.map((x) => x?.toLowerCase());
@@ -378,55 +360,22 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
           styles.searchCard,
         ]}
       >
-        {searchResponse?.isLoading || productsResponse?.isLoading ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text
             style={{
               ...theme.fontConfig.regular,
               fontSize: 12,
-              color: theme.text.primary,
+              color: theme.status.danger,
             }}
           >
-            Loading...
+            {`These ${
+              selectedCategory === 'batch' ? 'batches' : 'products'
+            } are not found:`}
           </Text>
-        ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text
-              style={{
-                ...theme.fontConfig.regular,
-                fontSize: 12,
-                color: isSelected?.selected
-                  ? theme.text.primary
-                  : theme.status.danger,
-              }}
-            >
-              {isSelected?.selected && 'Category: '}
-              {isSelected?.selected ? (
-                <Text
-                  style={{
-                    ...theme.fontConfig.regular,
-                    fontSize: 12,
-                    color: theme.status.danger,
-                  }}
-                >
-                  {isSelected.category}
-                </Text>
-              ) : (
-                `${
-                  selectedCategory === 'batch'
-                    ? remainingSearchKeys?.length > 1
-                      ? 'These batches are '
-                      : 'batch is '
-                    : remainingSearchKeys?.length > 1
-                    ? 'These products are '
-                    : 'product is'
-                }not found`
-              )}
-            </Text>
-            {remainingSearchKeys?.map((item: string) => (
-              <Tag style={theme.searchKeyTags} label={item} />
-            ))}
-          </View>
-        )}
+          {remainingSearchKeys?.map((item: string) => (
+            <Tag style={theme.searchKeyTags} label={item} />
+          ))}
+        </View>
         <Text
           style={{
             ...theme.fontConfig.bold,
@@ -511,6 +460,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionId={
           returnDetails?.headDivisionId || selectedHeadDivison?.id
         }
+        category={returnDetails?.category || selectedReturnCategory?.id}
         importSource={returnDetails?.importSource || 'manual'}
         returnLines={returnLines}
         refNumber={returnDetails?.refOrderNumber}
@@ -564,12 +514,15 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
         headDivisionName={
           returnDetails?.headDivisionName || selectedHeadDivison?.name || '-'
         }
-        category={returnDetails?.category || category_?.name || '-'}
+        category={
+          returnDetails?.category || selectedReturnCategory?.name || '-'
+        }
         lrDetails={{
           lrNumber: returnDetails?.lrNumber,
           lrDate: returnDetails?.lrDate,
           noOfBoxes: returnDetails?.noOfBoxes,
           vehicleDetails: returnDetails?.vehicleDetails,
+          goodsReceivedDate: returnDetails?.goodsReceivedDate,
         }}
         lrError={lrError}
         setLRError={setLRError}
@@ -633,6 +586,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
                 returnDetails?.headDivisionId || selectedHeadDivison?.id
               }
               loggedInUserType={loggedInUserType}
+              category={returnDetails?.category || selectedReturnCategory?.id}
               status={returnDetails?.status || 'DRAFT'}
             />
           )}

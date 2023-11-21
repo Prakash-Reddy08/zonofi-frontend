@@ -236,8 +236,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
-      Linking.openURL(downloadPoFileResponse?.data);
-      // downloadFile(downloadPoFileResponse?.data, ``)
+      Linking.openURL(downloadPoFileResponse?.data)
     }
   }, [downloadPoFileResponse]);
 

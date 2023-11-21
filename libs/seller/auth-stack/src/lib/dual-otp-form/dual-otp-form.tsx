@@ -3,6 +3,7 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ALL_ROUTES,
   Button,
+  SHARED_SVGS,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
   Strings,
@@ -13,8 +14,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { StyleSheet, View } from 'react-native';
-import { Text } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import {
   CodeField,
   Cursor,
@@ -43,7 +43,6 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
 
-const TIMEOUT = 30;
 const CELL_COUNT = 4;
 
 interface DualOtpForm {
@@ -400,7 +399,8 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
     <View style={styles.root}>
       <View style={styles.container}>
         <View style={styles.alignItemCenter}>
-          <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" />
+          {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" /> */}
+          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
           <Text
             style={[
               styles.regular14,
@@ -444,7 +444,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 timeLeft={timeLeft}
                 setError={setError}
                 setLocked={setLocked}
-                TIMEOUT={TIMEOUT}
                 setResendCodeEnabled={setResendCodeEnabled}
                 resendOTPInput={resendOTPInput}
                 loginAttemptsLeftmessage={
@@ -472,7 +471,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 timeLeft={timeLeft}
                 setError={setError}
                 setLocked={setLocked}
-                TIMEOUT={TIMEOUT}
                 setResendCodeEnabled={setResendCodeEnabled}
                 resendOTPInput={resendOTPInput}
                 loginAttemptsLeftmessage={
@@ -577,5 +575,10 @@ const styles = StyleSheet.create({
   codeFieldArea: {
     minHeight: 320,
     justifyContent: 'center',
+  },
+  brandLogo: {
+    // maxWidth: 180,
+    height: 'auto',
+    width: '15vw',
   },
 });

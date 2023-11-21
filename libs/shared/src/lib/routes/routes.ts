@@ -8,6 +8,10 @@ export const SUPER_ADMIN_ROUTES: any = {
   ROLES_LIST: '/admin/roles',
 };
 
+export const USERS_LIST: any = {
+  USERS: '/support/users',
+};
+
 export type allRoutesType = {
   [key: string]: { path: string; permissions: Array<permissions> };
 };
@@ -67,6 +71,12 @@ export type permissions =
   | 'po_write'
   | '';
 
+interface routesType {
+  path: string;
+  permissions?: permissions[];
+  isSellerRoute?: boolean;
+  method?: (principalName: string) => string;
+}
 export const ALL_ROUTES: any = {
   HOME_PAGE: { path: '/admin/home', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
@@ -75,115 +85,230 @@ export const ALL_ROUTES: any = {
 
   LOGIN: { path: '/login' }, // Onboarding Route
   OTP: { path: '/otp' }, // Onboarding Route
-  REPORTS_PAGE: { path: '/admin/reports', permissions: [] },
+  REPORTS_PAGE: {
+    path: '/admin/reports',
+    permissions: ['outstanding_report_read'],
+  },
   SELECT_PRINCIPAL_PAGE: {
     path: '/admin/principal/select-principal',
-    permissions: [],
+    permissions: ['workspace_read'],
+    isSellerRoute: true,
   },
-  COMMERCE_BASE_ROUTE: { path: '/admin/principal/:principal', permissions: [] },
+  COMMERCE_BASE_ROUTE: {
+    path: '/admin/principal/:principal',
+    permissions: [],
+    isSellerRoute: true,
+  },
 
   /// Commerce END
-  COMMUNICATION_BASE_ROUTE: { path: '/admin/communication', permissions: [] },
-  CONVERSATION_SCREEN: { path: '/channels', permissions: [] },
+  COMMUNICATION_BASE_ROUTE: {
+    path: '/admin/communication',
+    permissions: ['channel_read'],
+  },
+  CONVERSATION_SCREEN: { path: '/channels', permissions: ['channel_read'] },
   CHANNELS_DETAILS_SCREEN: {
     path: '/channels/channelDetails',
-    permissions: [],
+    permissions: ['channel_read'],
   },
-  THREAD_DETAILS_SCREEN: { path: '/threads/threadDetails', permissions: [] },
-  THREADS_SCREEN: { path: '/threads', permissions: [] },
-  CREATE_CHANNEL_SCREEN: { path: '/create-channel', permissions: [] },
-  TEAM_INVITES_LIST: { path: '/admin/team/members/list', permissions: [] },
-  HIERARCHY_CREATE: { path: '/admin/hierarchy/create', permissions: [] },
-  HIERARCHY_LIST: { path: '/admin/hierarchy/list', permissions: [] },
-  HIERARCHY_GROUP: { path: '/admin/hierarchy/group', permissions: [] },
+  THREAD_DETAILS_SCREEN: {
+    path: '/threads/threadDetails',
+    permissions: ['channel_read'],
+  },
+  THREADS_SCREEN: { path: '/threads', permissions: ['channel_read'] },
+  CREATE_CHANNEL_SCREEN: {
+    path: '/create-channel',
+    permissions: ['channel_write'],
+  },
+  TEAM_INVITES_LIST: {
+    path: '/admin/team/members/list',
+    permissions: ['team_member_read'],
+  },
+  HIERARCHY_CREATE: {
+    path: '/admin/hierarchy/create',
+    permissions: ['customer_hierarchy_write'],
+    isSellerPath: true,
+  },
+  HIERARCHY_LIST: {
+    path: '/admin/hierarchy/list',
+    permissions: ['customer_hierarchy_read'],
+    isSellerPath: true,
+  },
+  HIERARCHY_GROUP: {
+    path: '/admin/hierarchy/group',
+    permissions: ['customer_hierarchy_read'],
+    isSellerPath: true,
+  },
   HIERARCHY_GROUP_CREATE: {
     path: '/admin/hierarchy/creategroups',
-    permissions: [],
+    permissions: ['customer_hierarchy_write'],
+    isSellerPath: true,
   },
   HIERARCHY_SEGMENTATION: {
     path: '/admin/hierarchy/segmentation',
-    permissions: [],
+    permissions: ['hierarchy_dimensions_write'],
+    isSellerPath: true,
   },
-  SETTINGS: { path: '/admin/settings', permissions: [] },
-  IMPORTS: { path: '/admin/imports', permissions: [] },
-  FIRM_DETAILS: { path: '/admin/myAccount/firmDetails', permissions: [] },
-  CREDENTIALS: { path: '/admin/myAccount/credentials', permissions: [] },
-  CONFIGURATIONS: { path: '/admin/configurations', permissions: [] },
-  PAYMENTS: { path: '/admin/myAccount/payments', permissions: [] },
+  SETTINGS: { path: '/admin/settings', permissions: ['settings_read'] },
+  IMPORTS: { path: '/admin/imports', permissions: ['settings_write'] },
+  FIRM_DETAILS: {
+    path: '/admin/myAccount/firmDetails',
+    permissions: ['workspace_write'],
+  },
+  CREDENTIALS: {
+    path: '/admin/myAccount/credentials',
+    permissions: ['workspace_write'],
+  },
+  CONFIGURATIONS: {
+    path: '/admin/configurations',
+    permissions: ['workspace_write'],
+    isSellerPath: true,
+  },
+  PAYMENTS: {
+    path: '/admin/myAccount/payments',
+    permissions: ['payments_write'],
+  },
   NOTIFICATIONS: { path: '/admin/myAccount/notifications', permissions: [] },
-  
-  ZONO_MONEY_BASE_ROUTE: { path: '/admin/payments', permissions: [] },
-  CUSTOMER_SETTINGS: {path: '/admin/customer-config',permissions : []},
-  WORKSPACE_SETTINGS: {path: '/admin/workspace-config', permissions : []},
-  DIVISION_CONFIGURATION_SETTINGS: {path: '/admin/division-config',  permissions : []},
-  CUSTOMER_GROUP_SETTINGS: {path: '/admin/customer-group-config', permissions : []},
 
-  CFA_SETTINGS: {path: '/admin/cfa', permissions: []},
-  
-  DAYBOOK_BASE_ROUTE: { path: 'daybook', permissions: [] },
-  DAYBOOK_DETAILS: { path: 'details', permissions: [] },
-  COLLECTION: { path: 'collection', permissions: [] },
-  DUE: { path: 'due', permissions: [] },
-  DEPOSITED: { path: 'deposited', permissions: [] },
-  TEAM_COLLECTION: { path: 'teamCollection', permissions: [] },
-  TEAM_COLLECTION_SUMMARY: { path: 'teamCollectionSummary', permissions: [] },
+  ZONO_MONEY_BASE_ROUTE: {
+    path: '/admin/payments',
+    permissions: ['payments_read'],
+  },
+  CUSTOMER_SETTINGS: {
+    path: '/admin/customer-config',
+    permissions: ['settings_write'],
+  },
+  WORKSPACE_SETTINGS: {
+    path: '/admin/workspace-config',
+    permissions: ['settings_write'],
+  },
+  DIVISION_CONFIGURATION_SETTINGS: {
+    path: '/admin/division-config',
+    permissions: ['settings_write'],
+  },
+  CUSTOMER_GROUP_SETTINGS: {
+    path: '/admin/customer-group-config',
+    permissions: ['settings_write'],
+  },
+
+  CFA_SETTINGS: { path: '/admin/cfa', permissions: ['cfa_read'] },
+
+  DAYBOOK_BASE_ROUTE: {
+    path: 'daybook',
+    permissions: ['party_account_book_read'],
+  },
+  DAYBOOK_DETAILS: {
+    path: 'details',
+    permissions: ['party_account_book_read'],
+  },
+  COLLECTION: { path: 'collection', permissions: ['collection_read'] },
+  DUE: { path: 'due', permissions: ['party_account_book_read'] },
+  DEPOSITED: { path: 'deposited', permissions: ['party_account_book_read'] },
+  TEAM_COLLECTION: { path: 'teamCollection', permissions: ['collection_read'] },
+  TEAM_COLLECTION_SUMMARY: {
+    path: 'teamCollectionSummary',
+    permissions: ['collection_read'],
+  },
   TEAM_MEMBER_OUTSTANDING_SUMMARY: {
     path: 'teamMemberOutstandingSummary',
-    permissions: [],
+    permissions: ['outstanding_report_read'],
   },
-  DUE_BY_CUSTOMER: { path: 'dueByCustomerReport', permissions: [] },
-  DUE_BY_ROUTE: { path: 'dueByRoute', permissions: [] },
-  CHEQUE_BOOK: { path: '/cheque-book', permissions: [] },
-  CUSTOMER_LEDGER_SUMMARY: { path: 'customerLedgerSummary', permissions: [] },
-  OUTSTANDING_BY_ROUTE: { path: 'outstandingByRoute', permissions: [] },
+  DUE_BY_CUSTOMER: {
+    path: 'dueByCustomerReport',
+    permissions: ['outstanding_report_read'],
+  },
+  DUE_BY_ROUTE: {
+    path: 'dueByRoute',
+    permissions: ['outstanding_report_read'],
+  },
+  CHEQUE_BOOK: {
+    path: '/cheque-book',
+    permissions: ['party_account_book_read'],
+  },
+  CUSTOMER_LEDGER_SUMMARY: {
+    path: 'customerLedgerSummary',
+    permissions: ['party_account_book_read'],
+  },
+  OUTSTANDING_BY_ROUTE: {
+    path: 'outstandingByRoute',
+    permissions: ['outstanding_rteport_read'],
+  },
   OUTSTANDING_BY_TEAM_MEMBER: {
     path: 'outstandingByTeamMember',
-    permissions: [],
+    permissions: ['outstanding_rteport_read'],
   },
-  CUSTOMER_BASE_ROUTE: { path: 'customers', permissions: [] },
-  CUSTOMER_LIST: { path: 'list', permissions: [] },
-  CUSTOMER_PROFILE: { path: 'profile', permissions: [] },
-  CUSTOMER_LEDGER: { path: 'ledger', permissions: [] },
-  CUSTOMER_INVOICE: { path: 'invoice', permissions: [] },
-  CUSTOMER_TRANSACTION: { path: 'transaction', permissions: [] },
-  CUSTOMER_ACCOUNT_DETAILS: { path: 'accountDetails', permissions: [] },
-  INVOICE_BASE_ROUTE: { path: 'invoices', permissions: [] },
-  ALL_INVOICES: { path: 'all', permissions: [] },
-  OVERDUE_INVOICES: { path: 'overDue', permissions: [] },
-  UNPAID_INVOICES: { path: 'unPaid', permissions: [] },
-  PAID_INVOICES: { path: 'paid', permissions: [] },
-  INVOICE_DETAILS: { path: 'details', permissions: [] },
-  TRANSACTIONS: { path: 'transactions', permissions: [] },
-  RECEIVING_PAYMENTS: { path: 'receivingPayments', permissions: [] },
-  SETTLEMENTS: { path: 'settlements', permissions: [] },
+  CUSTOMER_BASE_ROUTE: {
+    path: 'customers',
+    permissions: ['hierarchy_dimensions_write'],
+  },
+  CUSTOMER_LIST: { path: 'list', permissions: ['customer_groups_read'] },
+  CUSTOMER_PROFILE: { path: 'profile', permissions: ['customer_groups_read'] },
+  CUSTOMER_LEDGER: { path: 'ledger', permissions: ['party_account_book_read'] },
+  CUSTOMER_INVOICE: { path: 'invoice', permissions: ['invoice_read'] },
+  CUSTOMER_TRANSACTION: {
+    path: 'transaction',
+    permissions: ['payments_write'],
+  },
+  CUSTOMER_ACCOUNT_DETAILS: {
+    path: 'accountDetails',
+    permissions: ['customer_read'],
+  },
+  INVOICE_BASE_ROUTE: { path: 'invoices', permissions: ['invoice_read'] },
+  ALL_INVOICES: { path: 'all', permissions: ['invoice_read'] },
+  OVERDUE_INVOICES: { path: 'overDue', permissions: ['invoice_read'] },
+  UNPAID_INVOICES: { path: 'unPaid', permissions: ['invoice_read'] },
+  PAID_INVOICES: { path: 'paid', permissions: ['invoice_read'] },
+  INVOICE_DETAILS: { path: 'details', permissions: ['invoice_read'] },
+  TRANSACTIONS: {
+    path: 'transactions',
+    permissions: ['party_account_book_read'],
+  },
+  RECEIVING_PAYMENTS: {
+    path: 'receivingPayments',
+    permissions: ['received_payments_read'],
+  },
+  SETTLEMENTS: {
+    path: 'settlements',
+    permissions: ['party_account_book_read'],
+  },
   RECORD_RECEIVING_PAYMENTS: {
     path: 'recordReceivingPayments',
-    permissions: [],
+    permissions: ['received_payments_read'],
   },
   RECEIVING_PAYMENT_DETAILS: {
     path: 'receivingPaymentsDetails',
-    permissions: [],
+    permissions: ['received_payments_read'],
   },
-  RECORD_PAYMENT: { path: 'records', permissions: [] },
-  PAYMENT_DETAILS: { path: 'details', permissions: [] },
-  CUSTOMER_HELP: { path: '/admin/invites/helpCustomer', permissions: [] },
-  ADD_CUSTOMERS: { path: '/admin/invites/addcustomers', permissions: [] },
+  RECORD_PAYMENT: { path: 'records', permissions: ['received_payments_read'] },
+  PAYMENT_DETAILS: { path: 'details', permissions: ['payment_read'] },
+  CUSTOMER_HELP: {
+    path: '/admin/invites/helpCustomer',
+    permissions: ['customer_read'],
+  },
+  ADD_CUSTOMERS: {
+    path: '/admin/invites/addcustomers',
+    permissions: ['customer_hierarchy_write'],
+  },
   SELECTION_HIERARCHY: {
     path: '/admin/invites/selectionhiearachy',
-    permissions: [],
+    permissions: ['customer_hierarchy_write'],
   },
-  INVOICE_HELP: { path: '/admin/payments/invoiceHelp', permissions: [] },
-  EKYC_DETAILS: { path: '/admin/payments/ekyc/ekycDetails', permissions: [] },
+  INVOICE_HELP: {
+    path: '/admin/payments/invoiceHelp',
+    permissions: ['payment_read'],
+  },
+  EKYC_DETAILS: {
+    path: '/admin/payments/ekyc/ekycDetails',
+    permissions: ['payments_write'],
+  },
   ORDER_LIST: {
     path: '/admin/principal/:principal/order',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/order`,
     permissions: ['order_read'],
   },
-  
-  CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: [] },
-  ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: [] },
 
+  CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
+  ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
 
   CLAIMS_LIST: {
     path: '/admin/principal/:principal/claims',
@@ -192,11 +317,13 @@ export const ALL_ROUTES: any = {
     permissions: ['claim_read'],
   },
   INVOICES_LIST: { path: '/admin/sales/invoices', permissions: ['order_read'] },
-  INVOICE_LIST: {path: '/admin/sales/invoice', permissions: ['order_read']},
-  INVOICE_LIST_COMMERCE: { path: '/admin/principal/:principal/invoice/',
-  method: (principalName: string) =>
-    `/admin/principal/${principalName.split(' ').join('-')}/invoice`,
-  permissions: ['order_read'],},
+  INVOICE_LIST: { path: '/admin/sales/invoice', permissions: ['order_read'] },
+  INVOICE_LIST_COMMERCE: {
+    path: '/admin/principal/:principal/invoice/',
+    method: (principalName: string) =>
+      `/admin/principal/${principalName.split(' ').join('-')}/invoice`,
+    permissions: ['order_read'],
+  },
   INVOICES_LIST_COMMERCE: {
     path: '/admin/principal/:principal/invoices/',
     method: (principalName: string) =>
@@ -204,7 +331,6 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   INVOICES_LIST_CFA: '/admin/invoices',
-
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -214,14 +340,14 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/ledgers/paymentDetails/${id}`,
-    permissions: ['ledger_write'],
+    permissions: ['party_account_book_write'],
   },
 
   LEDGERS_LIST: {
     path: '/admin/principal/:principal/ledgers',
     method: (principalName: string) =>
       `/admin/principal/${principalName.split(' ').join('-')}/ledgers`,
-    permissions: ['ledger_read'],
+    permissions: ['party_account_book_read'],
   },
   PRODUCTS_LIST: {
     path: '/admin/principal/:principal/products',
@@ -337,7 +463,7 @@ export const PERMISSIONS_LIST = {
     permissions: ['invoice_read'],
   },
   REPORTS_LIST: {
-    permissions: [],
+    permissions: ['reports_read'],
   },
   CHANNELS: {
     permissions: ['channel_read'],

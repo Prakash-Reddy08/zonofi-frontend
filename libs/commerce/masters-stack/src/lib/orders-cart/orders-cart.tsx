@@ -1,13 +1,11 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import MiniCart from '../mini-cart/mini-cart';
 import ExtendedOrdersCart from '../extended-orders-cart/extended-orders-cart';
 import {
   dispatch,
-  getDeletePOFileId,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   showToast,
-  updateDeletePOFileId,
   useAppSelector,
   useDeletePoFileMutation,
   useLazyListCartQuery,
@@ -42,15 +40,12 @@ export const OrdersCart: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetch, cartResponse] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
-  const deletePOFileId = useAppSelector(getDeletePOFileId);
   const activePOOrder = useAppSelector(getActivePOOrder);
   const cartSummary = useAppSelector(getCartSummary);
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
   // const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([]);
-
   const getCustomerId = () => {
     let customerId = null;
     if (selectedPrincipal.isCfa && selectedCustomer?.id) {
@@ -62,13 +57,17 @@ export const OrdersCart: React.FC = () => {
     return customerId;
   };
 
-  const filteredCartData = React.useMemo(() => {
-    return activePOOrder?.filter((file) =>
-      !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED', 'MAPPING'].includes(file.status)
-        ? (file?.lines?.length || 0) > 0
-        : true
-    ) ?? [];
-  }, [activePOOrder]);
+  // const filteredCartData = React.useMemo(() => {
+  //   return (
+  //     activePOOrder?.filter((file) =>
+  //       !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED', 'MAPPING'].includes(
+  //         file.status
+  //       )
+  //         ? (file?.lines?.length || 0) > 0
+  //         : true
+  //     ) ?? []
+  //   );
+  // }, [activePOOrder]);
 
   const createFetchBody = (customerId: string) => ({
     customerId,
@@ -89,44 +88,6 @@ export const OrdersCart: React.FC = () => {
   useEffect(() => {
     getCartList();
   }, [selectedPrincipal, selectedCustomer]);
-
-  useEffect(() => {
-    const customerId = getCustomerId();
-    if (deletePOFileId && !_.isNull(customerId)) {
-      fetchDeletePO({
-        workspaceId: selectedPrincipal.sellerId,
-        poFileId: deletePOFileId,
-        customerId: customerId,
-      });
-    }
-  }, [deletePOFileId]);
-
-  useEffect(() => {
-    if (responseDeletePO.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(responseDeletePO?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-
-    if (responseDeletePO.isSuccess) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: responseDeletePO.data.message,
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-      getCartList();
-    }
-
-    dispatch(updateDeletePOFileId(null));
-  }, [responseDeletePO]);
 
   const getTag = (text: string) => {
     const tagStyles = [
@@ -158,301 +119,336 @@ export const OrdersCart: React.FC = () => {
     setActiveProductDetailsId(id);
   };
 
-  const getRowCellDataMap = (
-    line: POLineData,
-    cartType: 'unified' | 'mini',
-    poFileId: string
-  ) => {
-    const discount = Number(line?.linePrice) - Number(line.discountedLinePrice);
-    const POlines: POLineData[] =
-      cartResponse?.data?.files.find((obj) => obj.id === poFileId)?.lines || [];
-    const POFile = cartResponse?.data?.files.find((obj) => obj.id === poFileId);
+  const getRowCellDataMap = useCallback(
+    (
+      line: POLineData,
+      cartType: 'unified' | 'mini',
+      poFileId: string,
+      poFile: PoFile,
+      pofileLines: POLineData[]
+    ) => {
+      const discount =
+        Number(line?.linePrice) - Number(line.discountedLinePrice);
+      // const POlines: POLineData[] =
+      //   cartResponse?.data?.files.find((obj) => obj.id === poFileId)?.lines ||
+      //   [];
+      // const POFile = cartResponse?.data?.files.find(
+      //   (obj) => obj.id === poFileId
+      // );
 
-    const isTicketResolved = (item: POLineData) =>
-      item?.status !== OrderStatusEnum.MAPPING_FAILED &&
-      item?.status !== OrderStatusEnum.PARSING_FAILED &&
-      item?.status !== OrderStatusEnum.TEMPLATE_NOT_AVAILABLE &&
-      POFile?.freshdeskTicketId !== '' &&
-      POFile?.freshdeskTicketId !== null;
+      const isTicketResolved = (item: POLineData) =>
+        item?.status !== OrderStatusEnum.MAPPING_FAILED &&
+        item?.status !== OrderStatusEnum.PARSING_FAILED &&
+        item?.status !== OrderStatusEnum.TEMPLATE_NOT_AVAILABLE &&
+        poFile?.freshdeskTicketId !== '' &&
+        poFile?.freshdeskTicketId !== null;
 
-    const ticketPresent = () => !isEmpty(POFile?.freshdeskTicketId);
+      const ticketPresent = () =>
+        !isEmpty(poFile?.freshdeskTicketId) && line.modeOfOrder !== 'manual';
 
-    return {
-      poFileLineId: line.id,
-      importSource: line.modeOfOrder,
-      productId: line.productVariantId || line.product.productVariantId || 0,
-      orderId: line.orderId,
-      orderLineId: line.orderLineId,
-      skuCode: {
-        title: line.product.sku,
-        image: null,
-        isHyperLink: true,
-        navigate: () =>
-          handleNavigate(
-            line.productVariantId || line.product.productVariantId || 0
-          ),
-      },
-      productTitle: [
-        line?.product?.description && !_.isEmpty(line?.product?.description) ? (
-          cartType === 'mini' ? (
-            <Text
-              style={{
-                color: theme.text.primary,
-                ...theme.fontConfig.bold,
-                marginBottom: 3,
-              }}
-            >
-              {line?.product?.description}
-            </Text>
-          ) : line?.product?.description?.length < 20 ? (
-            line?.product?.description
-          ) : (
-            <CustomPopUp
-              icon={
-                <p
-                  style={{
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    padding: 0,
-                    margin: 0,
-                    marginBottom: 3,
-                  }}
-                >
-                  {titleTruncate(line?.product?.description ?? '-', 20)}
-                </p>
-              }
-              arrow={true}
-              color={'#9399B0'}
-              event={'hover'}
-              content={
-                <span
-                  style={{
-                    color: colors.white.color,
-                    ...theme.fontConfig.regular,
-                  }}
-                >
-                  {line?.product?.description}
-                </span>
-              }
-              padding={'10px'}
-              border={{
-                borderRadius: 3,
-              }}
-            />
-          )
-        ) : (
-          '-'
-        ),
-        <div
-          style={{
-            flexDirection: 'row',
-            display: 'flex',
-          }}
-        >
-          {discount !== 0 ? (
-            <OfferTooltip
-              promotionId={line.promotionId}
-              variant={'Offer Applied'}
-            />
-          ) : null}
-        </div>,
-      ],
-      division: !_.isEmpty(line.divisionName) ? getTag(line.divisionName) : '-',
-      pts: line?.unitPrice
-        ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
-        : '-',
-      discountedUnitPrice:
-        line?.discountedUnitPrice < line?.unitPrice
-          ? `${getFormattedAmount(Number(line?.discountedUnitPrice) / 100)}`
-          : '-',
-      tax: `${getFormattedAmount(
-        (Number(line.linePriceWithTax) - Number(line.linePrice)) / 100
-      )} ${
-        line?.taxCategory?.includes('-')
-          ? `(${line.taxCategory.split('-')[1]}%)`
-          : ''
-      }`,
-      savings:
-        Number(line?.linePrice) - Number(line.discountedLinePrice) > 0
-          ? `${getFormattedAmount(
-              (Number(line?.linePrice) - Number(line.discountedLinePrice)) / 100
-            )}`
-          : '-',
-      total: line?.proratedLinePriceWithTax
-        ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax) / 100)}`
-        : '-',
-      packSize: line?.product?.packSize ?? '-',
-      moq:
-        line.status === 'MAPPED' || line.status === 'ORDER_CREATED'
-          ? line?.product?.MOQ
-          : '-',
-      quantity: line.quantity,
-      action: (
-        <View
-          style={{
-            paddingRight: 3,
-            paddingVertical: 2,
-          }}
-        >
-          {ticketPresent() ? (
-            isTicketResolved(line) ? (
-              line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
-                <AddToCart
-                  selectedOrder={{
-                    id: line?.product?.productVariantId,
-                    orderLineId: line.orderLineId,
-                    poFileLineId: line.id,
-                    poFileId: line?.poFileId ?? poFileId,
-                    minOrderQty: line?.product?.MOQ,
-                    packSize: line?.product?.packSize,
-                  }}
-                  fromCart={true}
-                  minWidth={150}
-                  defaultMOQ={line?.product?.MOQ}
-                />
-              ) : (
-                <FindAndMapProduct
-                  mappingData={{
-                    id: line.id,
-                    poFileId: poFileId,
-                    distributorErpSku: line.product.sku.toString(),
-                    distributorProductName: line.product.description,
-                    pts: Number(line.unitPrice),
-                    source: line.modeOfOrder,
-                    currentStock: line.quantity,
-                    mappingErrorMessage: line.errorMessage,
-                  }}
-                  fromCart={true}
-                  lines={POlines}
-                />
-              )
+      return {
+        poFileLineId: line.id,
+        importSource: line.modeOfOrder,
+        productId: line.productVariantId || line.product?.productVariantId || 0,
+        orderId: line.orderId,
+        orderLineId: line.orderLineId,
+        skuCode: {
+          title: line.product?.sku,
+          image: null,
+          isHyperLink: true,
+          navigate: () =>
+            handleNavigate(
+              line.productVariantId || line.product?.productVariantId || 0
+            ),
+        },
+        productTitle: [
+          line?.product?.description &&
+          !_.isEmpty(line?.product?.description) ? (
+            cartType === 'mini' ? (
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  ...theme.fontConfig.bold,
+                  marginBottom: 3,
+                }}
+              >
+                {line?.product?.description}
+              </Text>
+            ) : line?.product?.description?.length < 20 ? (
+              line?.product?.description
             ) : (
-              <>
-                <Text
-                  style={{
-                    color: theme.status.success,
-                    fontFamily: theme.fontConfig.boldItalic.fontFamily,
-                    fontSize: 12,
-                  }}
-                >
-                  Ticket Created
-                  <Icon
-                    type="antdesign"
-                    name="checkcircle"
-                    size={14}
+              <CustomPopUp
+                icon={
+                  <p
                     style={{
-                      color: '#6BBE4D',
-                      marginLeft: 6,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      padding: 0,
+                      margin: 0,
+                      marginBottom: 3,
                     }}
+                  >
+                    {titleTruncate(line?.product?.description ?? '-', 20)}
+                  </p>
+                }
+                arrow={true}
+                color={'#9399B0'}
+                event={'hover'}
+                content={
+                  <span
+                    style={{
+                      color: colors.white.color,
+                      ...theme.fontConfig.regular,
+                    }}
+                  >
+                    {line?.product?.description}
+                  </span>
+                }
+                padding={'10px'}
+                border={{
+                  borderRadius: 3,
+                }}
+              />
+            )
+          ) : (
+            '-'
+          ),
+          <div
+            style={{
+              flexDirection: 'row',
+              display: 'flex',
+            }}
+          >
+            {discount !== 0 ? (
+              <OfferTooltip
+                promotionId={line.promotionId}
+                variant={'Offer Applied'}
+              />
+            ) : null}
+          </div>,
+        ],
+        division: !_.isEmpty(line.divisionName)
+          ? getTag(line.divisionName)
+          : '-',
+        pts: line?.unitPrice
+          ? `${getFormattedAmount(Number(line?.unitPrice))}`
+          : '-',
+        discountedUnitPrice:
+          Number(line?.discountedUnitPrice) !== 0 &&
+          line?.discountedUnitPrice < line?.unitPrice
+            ? `${getFormattedAmount(Number(line?.discountedUnitPrice))}`
+            : '-',
+        tax: `${getFormattedAmount(
+          Number(line.linePriceWithTax) - Number(line.linePrice)
+        )} ${
+          line?.taxCategory?.includes('-')
+            ? `(${line.taxCategory.split('-')[1]}%)`
+            : ''
+        }`,
+        savings:
+          Number(line?.linePrice) - Number(line.discountedLinePrice) > 0
+            ? `${getFormattedAmount(
+                Number(line?.linePrice) - Number(line.discountedLinePrice)
+              )}`
+            : '-',
+        total: line?.proratedLinePriceWithTax
+          ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax))}`
+          : '-',
+        packSize: line?.product?.packSize ?? '-',
+        moq:
+          line.status === OrderStatusEnum.MAPPED ||
+          line.status === OrderStatusEnum.ORDER_CREATED
+            ? line?.product?.MOQ
+            : '-',
+        quantity: line.quantity,
+        action: (
+          <View
+            style={{
+              paddingRight: 3,
+              paddingVertical: 2,
+            }}
+          >
+            {ticketPresent() ? (
+              isTicketResolved(line) ? (
+                line.status === OrderStatusEnum.MAPPED ||
+                line.status === OrderStatusEnum.ORDER_CREATED ? (
+                  <AddToCart
+                    selectedOrder={{
+                      id: line?.product?.productVariantId,
+                      orderLineId: line?.orderLineId,
+                      poFileLineId: line?.id,
+                      poFileId: line?.poFileId ?? poFileId,
+                      minOrderQty: line?.product?.MOQ,
+                      packSize: line?.product?.packSize,
+                      modeOfOrder: line?.modeOfOrder,
+                      quantity:
+                        line?.status === OrderStatusEnum.MAPPED
+                          ? 0
+                          : line?.quantity,
+                      orderId: line?.orderId,
+                    }}
+                    fromCart={true}
+                    minWidth={150}
+                    defaultMOQ={line?.product?.MOQ}
                   />
-                </Text>
-                {!_.isEmpty(line?.errorMessage) && (
+                ) : (
+                  <FindAndMapProduct
+                    mappingData={{
+                      id: line.id,
+                      poFileId: line?.poFileId ?? poFileId,
+                      distributorErpSku: line.product?.sku.toString(),
+                      distributorProductName: line.product?.description,
+                      pts: Number(line.unitPrice),
+                      source: line.modeOfOrder,
+                      currentStock: line.quantity,
+                      mappingErrorMessage: line.errorMessage,
+                    }}
+                    fromCart={true}
+                    lines={pofileLines}
+                  />
+                )
+              ) : (
+                <>
                   <Text
                     style={{
-                      color: theme.status.danger,
-                      fontSize: 10,
-                      ...theme.fontConfig.bold,
-                      textAlign: 'right',
+                      color: theme.status.success,
+                      fontFamily: theme.fontConfig.boldItalic.fontFamily,
+                      fontSize: 12,
                     }}
-                    numberOfLines={2}
                   >
-                    {line?.errorMessage}
+                    Ticket Created
+                    <Icon
+                      type="antdesign"
+                      name="checkcircle"
+                      size={14}
+                      style={{
+                        color: '#6BBE4D',
+                        marginLeft: 6,
+                      }}
+                    />
                   </Text>
-                )}
-              </>
-            )
-          ) : line.status === 'MAPPED' || line.status === 'ORDER_CREATED' ? (
-            <AddToCart
-              selectedOrder={{
-                id: line?.product?.productVariantId,
-                orderLineId: line.orderLineId,
-                poFileLineId: line.id,
-                poFileId: line?.poFileId ?? poFileId,
-                minOrderQty: line?.product?.MOQ,
-                packSize: line?.product?.packSize,
-              }}
-              fromCart={true}
-              minWidth={150}
-              defaultMOQ={line?.product?.MOQ}
-            />
-          ) : (
-            <FindAndMapProduct
-              mappingData={{
-                id: line.id,
-                poFileId: poFileId,
-                distributorErpSku: line.product.sku.toString(),
-                distributorProductName: line.product.description,
-                pts: Number(line.unitPrice),
-                source: line.modeOfOrder,
-                currentStock: line.quantity,
-                mappingErrorMessage: line.errorMessage,
-              }}
-              fromCart={true}
-              lines={POlines}
-            />
-          )}
-        </View>
-      ),
-    };
-  };
-
-  const getGroupedData = (
-    lines: any[],
-    seg: string,
-    cartType: 'unified' | 'mini',
-    poFileId: string
-  ) => {
-    let key: string, id: string | number, name: string;
-    switch (seg) {
-      case 'CFA':
-        key = 'CFA';
-        id = 'CFAId';
-        name = 'CFA';
-        break;
-      case 'DIV':
-        key = 'divisionName';
-        id = 'divisionId';
-        name = 'divisionName';
-        break;
-      case 'TBD':
-        key = 'TBD';
-        id = 'divisionId';
-        name = 'To Be Added';
-        break;
-      default:
-        return [];
-    }
-
-    const temp = lines.reduce<{
-      [key: string]: {
-        id: string;
-        name: string;
-        subRows: CartPOFileDisplayData[];
+                  {!_.isEmpty(line?.errorMessage) && (
+                    <Text
+                      style={{
+                        color: theme.status.danger,
+                        fontSize: 10,
+                        ...theme.fontConfig.bold,
+                        textAlign: 'right',
+                      }}
+                      numberOfLines={2}
+                    >
+                      {line?.errorMessage}
+                    </Text>
+                  )}
+                </>
+              )
+            ) : line.status === OrderStatusEnum.MAPPED ||
+              line.status === OrderStatusEnum.ORDER_CREATED ? (
+              <AddToCart
+                selectedOrder={{
+                  id: line?.product?.productVariantId,
+                  orderLineId: line.orderLineId,
+                  poFileLineId: line.id,
+                  poFileId: line?.poFileId ?? poFileId,
+                  minOrderQty: line?.product?.MOQ,
+                  packSize: line?.product?.packSize,
+                  modeOfOrder: line?.modeOfOrder,
+                  quantity:
+                    line?.status === OrderStatusEnum.MAPPED
+                      ? 0
+                      : line?.quantity,
+                  orderId: line?.orderId,
+                }}
+                fromCart={true}
+                minWidth={150}
+                defaultMOQ={line?.product?.MOQ}
+              />
+            ) : (
+              <FindAndMapProduct
+                mappingData={{
+                  id: line.id,
+                  poFileId: poFileId,
+                  distributorErpSku: line.product?.sku.toString(),
+                  distributorProductName: line.product?.description,
+                  pts: Number(line.unitPrice),
+                  source: line.modeOfOrder,
+                  currentStock: line.quantity,
+                  mappingErrorMessage: line.errorMessage,
+                }}
+                fromCart={true}
+                lines={pofileLines}
+              />
+            )}
+          </View>
+        ),
       };
-    }>((acc: any, x: any, currentIndex: any) => {
-      if (!acc[x[key]]) {
-        acc[x[key]] = {
-          id: seg === 'TBD' ? currentIndex.toString() : x[id],
-          name: x[name] ?? 'To Be Added',
-          subRows: [],
-        };
-      }
-      acc[x[key]].subRows.push(getRowCellDataMap(x, cartType, poFileId));
-      return acc;
-    }, {});
+    },
+    [theme]
+  );
 
-    return Object.values(temp);
-  };
+  const getGroupedData = useCallback(
+    (
+      lines: any[],
+      seg: string,
+      cartType: 'unified' | 'mini',
+      poFileId: string,
+      poFile: PoFile
+    ) => {
+      let key: string, id: string | number, name: string;
+      switch (seg) {
+        case 'CFA':
+          key = 'CFA';
+          id = 'CFAId';
+          name = 'CFA';
+          break;
+        case 'DIV':
+          key = 'divisionName';
+          id = 'divisionId';
+          name = 'divisionName';
+          break;
+        case 'TBD':
+          key = 'TBD';
+          id = 'divisionId';
+          name = 'To Be Added';
+          break;
+        default:
+          return [];
+      }
+
+      const temp = lines.reduce<{
+        [key: string]: {
+          id: string;
+          name: string;
+          subRows: CartPOFileDisplayData[];
+        };
+      }>((acc: any, x: any, currentIndex: any) => {
+        if (!acc[x[key]]) {
+          acc[x[key]] = {
+            id: seg === 'TBD' ? currentIndex.toString() : x[id],
+            name: x[name] ?? 'To Be Added',
+            subRows: [],
+          };
+        }
+        acc[x[key]].subRows.push(
+          getRowCellDataMap(x, cartType, poFileId, poFile, poFile.lines || [])
+        );
+        return acc;
+      }, {});
+
+      return Object.values(temp);
+    },
+    [getRowCellDataMap]
+  );
 
   return (
     <>
       <MiniCart
-        cartData={filteredCartData}
+        cartData={activePOOrder}
         cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
       />
       <ExtendedOrdersCart
-        cartData={filteredCartData}
+        cartData={activePOOrder}
         cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
       />

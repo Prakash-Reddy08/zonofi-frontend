@@ -408,7 +408,7 @@ export const ProductsScreen: React.FC = () => {
       const productInCart = orderLines.find(
         (x: POLineData) =>
           x?.productVariantId === productVariantId ||
-          x.product?.productVariantId === productVariantId
+          x?.product?.productVariantId === productVariantId
       )?.quantity;
 
       return !productInCart;
@@ -566,7 +566,7 @@ export const ProductsScreen: React.FC = () => {
               showSearchCard: selectedTab === 0 ? showSearchCard : false,
               isLoading: productSearchResponse?.isLoading,
               placeholderText: 'Search by Product Name, SKU Code',
-              searchKeyboardHandler: false,
+              searchKeyboardHandler: true,
             }}
             iconViewColor={theme.table.linearGradient.primary}
           />

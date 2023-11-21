@@ -17,6 +17,7 @@ import {
   UserPermissionsRequest,
   SubscriptionRequest,
   SubscriptionResponse,
+  GetWorkspaceRolesResponse,
   ResendOTPRequest,
   ResendOTPResponse,
   AddMFAChannelRequest,
@@ -28,6 +29,8 @@ import {
   updateToken,
   updateUserRoles,
   updateLoginTime,
+  updateInviteUserType,
+  storeSupportUserTokens,
 } from './slice';
 import moment from 'moment';
 
@@ -100,7 +103,7 @@ export const userApi = Api.injectEndpoints({
                   })
                 );
               }
-              if (response?.data?.role !== 'support') {
+              if (!['support', 'admin'].includes(response?.data?.role)) {
                 dispatch(
                   userApi.endpoints.getUserPermissions.initiate({
                     roleSlugs: response?.data?.workspaceRoles || [],
@@ -177,8 +180,7 @@ export const userApi = Api.injectEndpoints({
       query: (UserPermissionsRequest) => {
         return {
           url: 'workspaces/roles/details',
-          body: UserPermissionsRequest,
-          method: 'POST',
+          method: 'GET',
         };
       },
     }),
@@ -201,8 +203,11 @@ export const userApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
+          dispatch(storeSupportUserTokens());
           dispatch(updateToken(response.data.token));
           dispatch(updateRefreshToken(response.data.refreshToken));
+          dispatch(updateInviteUserType(response.data.inviteUserType));
+          // dispatch(updateLoggedInOnBehalf(true));
         });
       },
     }),

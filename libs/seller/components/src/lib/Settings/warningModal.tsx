@@ -8,22 +8,38 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface WarningModalProps {
   open: boolean;
+  width?: string;
+  height?: string;
+  contentWidth?: string;
   onClose: () => void;
+  gradient?: boolean;
   warningMessage: JSX.Element;
   deleteHandler: () => void;
   isLoading?: boolean;
   buttonText?: string;
   warningText?: string | undefined;
+  buttonBackground?: string;
+  contentMarginTop?: string;
+  warningTextStyles?: any;
+  contentTextStyles?: any;
 }
 
 export const WarningModal: React.FC<WarningModalProps> = ({
   open,
   onClose,
+  width,
+  height,
+  gradient,
+  contentWidth,
   warningMessage,
   deleteHandler,
   isLoading,
   buttonText,
-  warningText
+  warningText,
+  buttonBackground,
+  contentMarginTop,
+  warningTextStyles,
+  contentTextStyles,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -34,12 +50,13 @@ export const WarningModal: React.FC<WarningModalProps> = ({
       onClickClose={onClose}
       customModalCloseButtonStyle={{ display: 'none' }}
       customModalStyle={{
-        width: '30%',
+        width: width ? width : '30%',
+        height: height && height,
         paddingVertical: hp(5),
         borderRadius: 22,
       }}
       modalContent={
-        <View>
+        <View style={{ padding: 20, marginTop: contentMarginTop }}>
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
             <Image
               source={{ uri: SVGS.WarningSymbol }}
@@ -56,9 +73,9 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                   color: theme.text.primary,
                   lineHeight: 25,
                   marginBottom: 12,
+                  ...warningTextStyles,
                 }}
               >
-
                 {warningText ? warningText : 'Warning'}
               </Text>
               <Text
@@ -66,8 +83,9 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                   fontSize: 16,
                   ...theme.fontConfig.regular,
                   color: theme.text.primary,
-                  width: '90%',
+                  width: contentWidth ? contentWidth : '90%',
                   textAlign: 'center',
+                  ...contentTextStyles,
                 }}
               >
                 {warningMessage}
@@ -103,14 +121,18 @@ export const WarningModal: React.FC<WarningModalProps> = ({
               onPress={onClose}
             />
             <Button
-              variant="plain"
-              text={buttonText ? buttonText : "Delete"}
+              variant={gradient ? 'gradient' : 'plain'}
+              text={buttonText ? buttonText : 'Delete'}
               outerStyle={{ width: '49%' }}
+              gradientColors={
+                gradient ? Object.values(theme.gradientButton) : []
+              }
               style={{
                 borderRadius: 6,
                 alignItems: 'center',
                 justifyContent: 'center',
                 paddingVertical: 18,
+                backgroundColor: buttonBackground,
               }}
               textStyle={[
                 theme.fontConfig.bold,

@@ -384,49 +384,50 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         gstNumber: item.gstin,
         customerGroups: item.customerGroups,
         inCart: {
-          title: (
-            <Text
-              style={{
-                ...theme.fontConfig.bold,
-                color: item?.orderCount?.AddingItems
-                  ? colors.steelBlue.color
-                  : colors.philippineGrey.color,
-                marginLeft: 5,
-                fontSize: 16,
-                marginBottom: 5,
-              }}
-            >
-              {item?.orderCount?.AddingItems || 0}
-            </Text>
-          ),
+          title:
+            // <Text
+            //   style={{
+            //     ...theme.fontConfig.bold,
+            //     color: item?.orderCount?.AddingItems
+            //       ? colors.steelBlue.color
+            //       : colors.philippineGrey.color,
+            //     marginLeft: 5,
+            //     fontSize: 16,
+            //     marginBottom: 5,
+            //   }}
+            // >
+            //   {item?.orderCount?.AddingItems || 0}
+            // </Text>
+            '',
           image: (
             <Icon
               type="antdesign"
               name="shoppingcart"
               size={18}
+              onPress={() => {
+                // Number(item?.orderCount?.AddingItems) > 0 && [
+                dispatch(updateSearchKey(''));
+                dispatch(
+                  updateSelectedCustomerDetails({
+                    id: item.id,
+                    name: item.name ?? '',
+                  })
+                );
+                dispatch(openCartModal());
+                // ];
+              }}
               style={{
                 ...theme.fontConfig.bold,
-                color: item?.orderCount?.AddingItems
-                  ? colors.steelBlue.color
-                  : colors.philippineGrey.color,
+                color: colors.steelBlue.color,
+                // color: item?.orderCount?.AddingItems
+                //   ? colors.steelBlue.color
+                //   : colors.philippineGrey.color,
                 marginLeft: 2,
               }}
             />
           ),
           isHyperLink: true,
-          navigate: () => {
-            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-            Number(item?.orderCount?.AddingItems) > 0 && [
-              dispatch(updateSearchKey('')),
-              dispatch(
-                updateSelectedCustomerDetails({
-                  id: item.id,
-                  name: item.name ?? '',
-                })
-              ),
-              dispatch(openCartModal()),
-            ];
-          },
+          navigate: () => {},
         },
         action: {
           rowData: item,

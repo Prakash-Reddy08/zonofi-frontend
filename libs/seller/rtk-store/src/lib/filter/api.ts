@@ -1,4 +1,5 @@
 import { Api } from '../api';
+import { dispatch } from '../root';
 import {
   FilterCustomers,
   FilterState,
@@ -8,18 +9,41 @@ import {
   TeamMember,
   TranslationsResponseData,
   TeamMembersRequest,
+  ListInputItemOptions,
+  customerFilterRequest
 } from './model';
+import { addListInputItems } from './slice';
 
 export const filtersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    filterCustomerList: builder.query<FilterCustomers[], string>({
+    filterCustomerList: builder.query<FilterCustomers[], customerFilterRequest>({
       query(arg) {
         return {
-          url: `customers/${arg}`,
+          url: `customers/${arg.workspaceId}`,
           method: 'GET',
         };
       },
-      transformResponse: (res: any) => {
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((res) => {
+          if (request?.dispatchFilter) {
+            const inputItems = res?.data?.map((x) => {
+              return {
+                id: x.id,
+                value: x.companyName,
+                selected: false,
+                eitherOr: request.eitherOr ? request.eitherOr : false,
+              };
+            });
+            dispatch(
+              addListInputItems({
+                inputItems: inputItems,
+                key: ListInputItemOptions.distributors,
+              })
+            );
+          }
+        });
+      },
+      transformResponse: (res: {customers: FilterCustomers[]}) => {
         return res.customers ?? [];
       },
     }),
@@ -27,6 +51,14 @@ export const filtersApi = Api.injectEndpoints({
       query(arg) {
         return {
           url: `teams/groups/${arg}?hierarchy=route`,
+          method: 'GET',
+        };
+      },
+    }),
+    getUserSupportList: builder.query<any[], string>({
+      query(arg) {
+        return {
+          url: `admin/users`,
           method: 'GET',
         };
       },
@@ -126,4 +158,5 @@ export const {
   useLazyFilterTeamMembersListQuery,
   useLazyFilterAllStatesQuery,
   useLazyFilterCollectionListQuery,
+  useLazyGetUserSupportListQuery
 } = filtersApi;

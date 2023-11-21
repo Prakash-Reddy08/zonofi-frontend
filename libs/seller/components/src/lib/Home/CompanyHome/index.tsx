@@ -10,6 +10,8 @@ import {
   TopSellingItems,
 } from '../../Dashboards';
 import { TopHeader } from '../DistributorHome/TopHeader';
+import { getLinkedWorkspaces, getPrincipalWorkspaceDetails, getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 const mockDataProducts = [
   {
     skuCode: 'ELH45JRBGX',
@@ -148,6 +150,17 @@ const schemeColumnConfig = {
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const scrollPosition = useRef(new Animated.Value(0)).current;
+
+  const workspaceData = useAppSelector(getWorkspace);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const loggedInUserType = useGetLoggedInUserType();
+  const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
+    (x) => x.id === selectedPrincipal?.id
+  )
+  const companyName = ['principal', 'cfa'].includes(loggedInUserType)
+  ? workspaceData?.spaceName
+  : linkedWorkspace?.spaceName;
   const slideAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -196,7 +209,7 @@ export const CompanyHome: React.FC = () => {
             <View style={styles.gap20}>
               <View style={[{ flexDirection: 'row' }, styles.gap20]}>
                 <SalesReportChart />
-                <OTIFChart />
+                <OTIFChart companyName={companyName} />
               </View>
               <View style={[{ flexDirection: 'row' }, styles.gap20]}>
                 <TopSellingItems

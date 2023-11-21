@@ -17,6 +17,19 @@ export enum DateFilterOption {
   Date_Range = 'Date Range',
 }
 
+export enum DateFilter {
+  This_Week = 'This Week',
+  Last_Week = 'Last Week',
+  This_Month = 'This Month',
+  Last_Month = 'Last Month',
+  Last_Three_Months = 'Last 3 Months',
+  Last_SIX_Months = 'Last 6 Months',
+  This_Year = 'This Year',
+  Last_Year = 'Last Year',
+  
+}
+
+
 export enum DashboardPaymentModeCode {
   OfflineCash = 'CASH',
   OfflineCheque = 'CHQ',

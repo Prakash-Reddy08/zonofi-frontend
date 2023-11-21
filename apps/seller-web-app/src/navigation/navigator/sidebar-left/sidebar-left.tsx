@@ -11,6 +11,7 @@ import {
   dispatch,
   getAllWorkspaces,
   getCurrentWorkspaceId,
+  getIsLoggedInOnBehalf,
   getSelectedPrincipalAccount,
   getUserData,
   removeEvents,
@@ -21,7 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { colors, imageTitle, ThemeContext } from '@zonofi/shared';
+import { colors, imageTitle, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { truncate } from 'fs/promises';
 import React, {
   MutableRefObject,
@@ -66,6 +67,7 @@ const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
   const user = useAppSelector(getUserData);
+  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
 
   return (
     <>
@@ -325,7 +327,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   const currentTheme = useContext(ThemeContext);
   const currPath = location.pathname;
 
-  const [currentPath, setCurrentPath] = useState(currPath);
+  const currentPath = currPath;
 
   const screensList = sideBar(loggedInUser, 'pharmconnect');
 
@@ -434,11 +436,21 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   return (
     <View
       style={[
-        styles.sideBar,
+        ['support', 'super-admin'].includes(loggedInUser)
+          ? styles.sideBar2
+          : styles.sideBar,
         {
-          backgroundColor: theme.sideBar.background,
-          minWidth: loggedInUser === 'support' ? 65 : 48,
-          maxWidth: loggedInUser === 'support' ? 65 : 48,
+          backgroundColor: ['support', 'super-admin'].includes(loggedInUser)
+            ? theme.sideBar.background2
+            : theme.sideBar.background,
+          minWidth:
+            loggedInUser === 'support' || loggedInUser === 'super-admin'
+              ? 65
+              : 48,
+          maxWidth:
+            loggedInUser === 'support' || loggedInUser === 'super-admin'
+              ? 65
+              : 48,
         },
       ]}
     >
@@ -446,14 +458,19 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
         style={{ height: '75%' }}
         showsVerticalScrollIndicator={false}
       >
-        {loggedInUser === 'support'
+        {loggedInUser === 'support' || loggedInUser === 'super-admin'
           ? renderAppSidebarOld()
           : renderAppSideBar()}
       </ScrollView>
+      {['super-admin', 'support'].includes(loggedInUser) && (
+        <img src={SHARED_SVGS.brandLogoWhite} style={{ width: 55 }} />
+      )}
 
-      <View style={styles.sideBarBottom}>
-        <WorkspaceList />
-      </View>
+      {!['super-admin', 'support'].includes(loggedInUser) && (
+        <View style={styles.sideBarBottom}>
+          <WorkspaceList />
+        </View>
+      )}
     </View>
   );
 };
@@ -461,13 +478,24 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
 const styles = StyleSheet.create({
   sideBar: {
     justifyContent: 'space-between',
-    paddingTop: 0,
     alignItems: 'center',
-    borderTopLeftRadius: 4,
     borderBottomLeftRadius: 4,
-    marginVertical: 8,
-    // marginLeft: 10,
+    marginLeft: 0,
     flex: 0.07,
+    minWidth: 70,
+    maxWidth: 70,
+  },
+  sideBar2: {
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomLeftRadius: 4,
+    borderBottomRightRadius: 4,
+    // marginLeft: 0,
+    flex: 0.07,
+    minWidth: 70,
+    maxWidth: 70,
+    paddingTop: 10,
+    paddingBottom: 15,
   },
   sideBarBottom: {
     justifyContent: 'flex-end',

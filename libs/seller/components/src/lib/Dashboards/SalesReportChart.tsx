@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   AreaChart,
   Area,
@@ -11,6 +11,8 @@ import {
 import { curveCardinal } from 'd3-shape';
 import { ThemeContext } from '@zonofi/shared';
 import { WrapperChartComponent } from './WrapperComponent';
+import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
+import { SelectDateRange } from './DistributorReturnsChart';
 
 const data = [
   {
@@ -58,9 +60,22 @@ const cardinal = curveCardinal.tension(0);
 
 export const SalesReportChart = () => {
   const { theme } = useContext(ThemeContext);
+  const [selectedDateId, setSelectedDateId] = useState<string>(
+    ReportsDateSelectionOptionsArray[2].label
+  );
+  const [dateSelectionRange, setDateSelectionRange] = useState<SelectDateRange>();
+
+  useEffect(() => {
+    const dateRange = ReportsDateSelectionOptionsArray?.find(
+      (x) => x.label === selectedDateId
+    ).dateTime;
+    setDateSelectionRange(dateRange);
+  }, [selectedDateId]);
+
   return (
     <WrapperChartComponent
       headerText="Sales Report"
+      showSort={false}
       component={
         <ResponsiveContainer width={'100%'} height={300} debounce={50}>
           <AreaChart
@@ -99,6 +114,10 @@ export const SalesReportChart = () => {
           </AreaChart>
         </ResponsiveContainer>
       }
+      selectedDateId={selectedDateId}
+      getDateSelectedId={(dateId: string) => {
+        setSelectedDateId(dateId)
+      }}
     />
   );
 };

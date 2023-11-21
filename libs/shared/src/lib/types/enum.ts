@@ -336,6 +336,8 @@ export enum OrderStatusEnum {
   SUBMITTED = 'SUBMITTED',
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
+  MAPPED = 'MAPPED',
+  UNMAPPED = 'UNMAPPED',
   APPROVED = 'Approved',
   APPROVED_BY_CFA = 'APPROVED BY CFA',
   REJECTED_BY_CFA = 'REJECTED_BY_CFA',
@@ -419,6 +421,7 @@ export enum ExpiredReturnType {
   NotReceived = 'NR',
   Damaged = 'D',
   NonDamaged = 'ND',
+  NearExpiry = 'NE',
 }
 
 export enum AllReturnTypes {
@@ -441,6 +444,7 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
+  distributors ='Distributors',
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',

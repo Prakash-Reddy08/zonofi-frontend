@@ -1,9 +1,12 @@
 import {
   AccordionItem,
+  ColumnConfig,
+  ColumnKey,
   CustomAccordianList,
   OrderImportSourceEnum,
+  colors,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
 import CartOrderTitle from '../cart-order-title/cart-order-title';
 import OrderCartTable from '../order-cart-table/order-cart-table';
@@ -17,6 +20,7 @@ import {
   CartPOFileDisplayData,
   getSelectedCartTab,
 } from '@zonofi/seller-rtk-store';
+import { ActivityIndicator } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface CartAccordianProps {
@@ -32,8 +36,10 @@ export interface CartAccordianProps {
     lines: POLineData[],
     segment: string,
     cartType: 'unified' | 'mini',
-    poFileId: string
+    poFileId: string,
+    poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
+  isDetailsLoading: boolean;
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
@@ -46,46 +52,62 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   setExpandedId,
   filterRef,
   getGroupedLineData,
+  isDetailsLoading,
 }) => {
   const columnConfig = useAppSelector(getConfigByTableKey('cart'));
   const selectedTab = useAppSelector(getSelectedCartTab);
 
-  const displayData: AccordionItem[] = orderData.map((item, index) => {
-    return {
-      disabled:
-        (_.isUndefined(item.lines) ||
-          _.isEmpty(item.lines)) && !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
-            item.status
-          ),
-      title: (
-        <CartOrderTitle
-          key={item?.id}
-          expandedId={expandedId}
-          id={index}
-          item={item}
-          selectedIds={selectedIds}
-          setSelectedIds={setSelectedIds}
-          cartType={'unified'}
-        />
+  const manaulOrderLines = useMemo(
+    () =>
+      orderData.flatMap(
+        (x) =>
+          x.lines
+            ?.map((line) => ({ ...line, poFileId: x.id }))
+            ?.sort((lineA, lineB) => lineA.orderLineId - lineB.orderLineId) ??
+          []
       ),
-      content: (
-        <View style={{ marginVertical: 5 }}>
-          <OrderCartTable
+    [orderData]
+  );
+
+  const displayData: AccordionItem[] = useMemo(() => {
+    return orderData.map((item, index) => {
+      return {
+        disabled:
+          item.totalItemsCount === 0 ||
+          ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(item.status),
+        title: (
+          <CartOrderTitle
             key={item?.id}
-            sort={sort}
-            setSort={setSort}
-            poFileId={item.id}
+            expandedId={expandedId}
+            id={index}
             item={item}
-            columnConfig={columnConfig!}
-            skuCount={item.lines?.length ?? 0}
-            orderData={item.lines ?? []}
-            getGroupedLineData={getGroupedLineData}
+            selectedIds={selectedIds}
+            setSelectedIds={setSelectedIds}
+            cartType={'unified'}
           />
-        </View>
-      ),
-      selected: selectedIds.includes(item.id),
-    };
-  });
+        ),
+        content: (
+          <View style={{ marginVertical: 5 }}>
+            <ContentWrapperView
+              id={index}
+              expandedId={expandedId}
+              key={item?.id}
+              sort={sort}
+              setSort={setSort}
+              poFileId={item.id}
+              item={item}
+              columnConfig={columnConfig!}
+              skuCount={item.lines?.length ?? 0}
+              orderData={item.lines ?? []}
+              getGroupedLineData={getGroupedLineData}
+              isDetailsLoading={isDetailsLoading}
+            />
+          </View>
+        ),
+        selected: selectedIds.includes(item.id),
+      };
+    });
+  }, [orderData, expandedId]);
 
   // if all the lines are empty should show empty cart also
   const orderDataLinesLength = orderData?.reduce(
@@ -103,7 +125,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
         sort={sort}
         setSort={setSort}
         columnConfig={columnConfig!}
-        orderData={orderData.flatMap((x) => x.lines ?? [])}
+        orderData={manaulOrderLines}
         poFileId={orderData[0].id}
         getGroupedLineData={getGroupedLineData}
         skuCount={orderDataLinesLength}
@@ -137,11 +159,61 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
           subHeader={`You don't have any ${
             selectedTab === OrderImportSourceEnum.UPLOAD
               ? 'Upload Orders'
-              : selectedTab === OrderImportSourceEnum.EMAIL ? 'Email Orders' : 'DT-ERP Orders'
+              : selectedTab === OrderImportSourceEnum.EMAIL
+              ? 'Email Orders'
+              : 'DT-ERP Orders'
           }`}
         />
       )}
     </View>
+  );
+};
+
+export interface ContentWrapperProps {
+  id: number;
+  expandedId: number[];
+  sort: { by: string; direction: string };
+  setSort: (state: { by: string; direction: string }) => void;
+  orderData: POLineData[];
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  poFileId: string;
+  item: PoFile;
+  skuCount: number;
+  getGroupedLineData: (
+    lines: POLineData[],
+    segment: string,
+    cartType: 'unified' | 'mini',
+    poFileId: string,
+    poFile: PoFile
+  ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
+  isDetailsLoading: boolean;
+}
+
+const ContentWrapperView: React.FC<ContentWrapperProps> = ({
+  sort,
+  setSort,
+  orderData,
+  columnConfig,
+  getGroupedLineData,
+  poFileId,
+  skuCount,
+  item,
+  isDetailsLoading,
+}) => {
+  return orderData.length <= 0 && isDetailsLoading ? (
+    <ActivityIndicator color={colors.lightGrey.color} size={'large'} />
+  ) : (
+    <OrderCartTable
+      key={item?.id}
+      sort={sort}
+      setSort={setSort}
+      poFileId={poFileId}
+      item={item}
+      columnConfig={columnConfig}
+      skuCount={skuCount}
+      orderData={orderData}
+      getGroupedLineData={getGroupedLineData}
+    />
   );
 };
 
