@@ -267,7 +267,7 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
               Object.values(ReturnOrderLineStatusEnum) as string[]
             ).includes(x.status)
               ? x.status
-              : ReturnOrderLineStatusEnum.Rejected,
+              : ReturnOrderLineStatusEnum.Accepted,
           };
         });
         setReturnLines(temp);
