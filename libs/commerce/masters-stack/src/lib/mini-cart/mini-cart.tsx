@@ -241,6 +241,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           body: {
             pofileId: selectedTabCartData[values[0]]?.id,
             includeInCartItemsOnly: true,
+            includePromotion: true
           },
         });
       }
