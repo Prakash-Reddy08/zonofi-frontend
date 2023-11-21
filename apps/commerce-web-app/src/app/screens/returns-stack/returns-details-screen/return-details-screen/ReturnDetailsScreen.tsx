@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ManualReturnScreen } from '../manual-return-screen/ManualReturnScreen';
-import { OtherReturnDetailsScreen } from '../other-return-details/OtherReturnDetailsScreen';
+import { EditReturnScreen } from '../edit-return-screen/EditReturnScreen';
+import { ViewReturnDetailsScreen } from '../view-return-details/ViewReturnDetailsScreen';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   CreateReturnData,
@@ -249,7 +249,7 @@ export const ReturnDetailScreen: React.FC = () => {
   }, [location]);
 
   return isEdit ? (
-    <ManualReturnScreen
+    <EditReturnScreen
       isEdit={isEdit}
       setIsEdit={setIsEdit}
       returnLines={returnLines}
@@ -263,7 +263,7 @@ export const ReturnDetailScreen: React.FC = () => {
       setLRError={setLRError}
     />
   ) : (
-    <OtherReturnDetailsScreen
+    <ViewReturnDetailsScreen
       isEdit={isEdit}
       setIsEdit={setIsEdit}
       setEventType={setEventType}
