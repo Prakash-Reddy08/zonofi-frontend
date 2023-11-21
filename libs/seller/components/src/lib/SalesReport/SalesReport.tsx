@@ -102,6 +102,25 @@ const SalesReport = () => {
   }, [getUserInfoResponse, loggedInUserType]);
 
   return (
+    <>
+    <SalesReportHeader
+    linkedWorkSpaces={linkedWorkSpaces}
+    customerName={workspaceData.spaceName}
+    selectedLinkedWorkSpace={selectedLinkedWorkSpace}
+  />
+
+  <View
+    style={[
+      styles.filtersContainer,
+      {
+        backgroundColor: theme.enableEdit
+          ? theme.header.primary
+          : theme.primary,
+      },
+    ]}
+  >
+    <AppliedSmartFilterView />
+  </View>
     <ScrollView>
       {/* <View style={{ width: '100%', padding: 15 }}>
         <Text
@@ -122,29 +141,14 @@ const SalesReport = () => {
           them available in live mode shortly.
         </Text>
       </View> */}
-      <SalesReportHeader
-        linkedWorkSpaces={linkedWorkSpaces}
-        customerName={workspaceData.spaceName}
-        selectedLinkedWorkSpace={selectedLinkedWorkSpace}
-      />
 
-      <View
-        style={[
-          styles.filtersContainer,
-          {
-            backgroundColor: theme.enableEdit
-              ? theme.header.primary
-              : theme.primary,
-          },
-        ]}
-      >
-        <AppliedSmartFilterView />
-      </View>
 
       <View
         style={{
           width: '100%',
-          padding: 15,
+          paddingHorizontal: 15,
+          paddingTop: 7,
+          paddingBottom: 15,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -152,11 +156,12 @@ const SalesReport = () => {
       >
         <div
           style={{
-            display: 'grid',
+            display: 'flex',
             gap: 16,
-            gridTemplateColumns: '1fr 1fr',
-            justifyContent: 'space-between',
-            overflowY: 'auto',
+            flexDirection: 'row',
+            maxWidth: '100vw',
+            justifyContent: 'flex-start',
+            flexWrap: 'wrap'
           }}
         >
           <OTIFChart companyName={companyName} />
@@ -165,6 +170,8 @@ const SalesReport = () => {
         </div>
       </View>
     </ScrollView>
+    </>
+    
   );
 };
 const styles = StyleSheet.create({
