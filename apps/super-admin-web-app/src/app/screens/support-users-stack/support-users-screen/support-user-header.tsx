@@ -164,29 +164,11 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   useEffect(() => {
     // Focus on the input field when the component mounts
     inputRef?.current?.focus();
-    if (workspace?.isSeller !== null && workspace?.isBuyer !== null) {
-      getRoles({ isSeller: workspace?.isSeller, isBuyer: workspace?.isBuyer });
-    } else if (workspace?.isSeller !== null) {
-      getRoles({ isSeller: workspace?.isSeller });
-    } else if (workspace?.isBuyer !== null) {
-      getRoles({ isBuyer: workspace?.isBuyer });
-    }
+    // getRoles({ isSeller: true, isBuyer: true });
 
-    fetchDivisions({ workspaceId: workspaceId });
-    fetchCFA({ workspaceId: workspaceId });
+    // fetchDivisions({ workspaceId: workspaceId });
+    // fetchCFA({ workspaceId: workspaceId });
   }, []);
-
-  React.useEffect(() => {
-    if (divisionsResponse?.data?.divisions && divisionsResponse?.isSuccess) {
-      setDivisionsList(divisionsResponse?.data?.divisions?.map((y) => y.name));
-    }
-  }, [divisionsResponse]);
-
-  React.useEffect(() => {
-    if (CFAResponse?.data?.cfas && CFAResponse?.isSuccess) {
-      setCFAList(CFAResponse?.data?.cfas?.map((x) => x.supplierName));
-    }
-  }, [CFAResponse]);
 
   React.useEffect(() => {
     if (toast) {
@@ -590,6 +572,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                   ref={isLastItem ? mappingLastItemRef : null}
                 >
                   <SelectDropDown
+                    enableSearch={true}
                     title={'Customer*'}
                     containerStyle={{
                       flex: 1,
