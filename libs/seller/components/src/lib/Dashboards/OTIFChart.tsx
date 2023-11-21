@@ -37,7 +37,7 @@ interface Data {
   value: string;
 }
 
-const colors = ['#00AAE7', '#ADD219', '#5156D2', '#75E0A3'];
+const colors = ['#4481B4', '#ADD219', '#5156D2', '#75E0A3'];
 
 let ctx;
 
@@ -97,7 +97,7 @@ const SimpleBarChart: React.FC<SimpleBarChartProps> = ({ data, xKey, yKey, signe
           style={{ ...theme.fontConfig.regular, fontSize: 12 }}
         />
         <Tooltip />
-        <Bar layout="horizontal" dataKey={xKey} barSize={34}>
+        <Bar layout="horizontal" dataKey={xKey} barSize={34} color='#4481B4'>
           {data.map((d, index) => {
             return (
               <Cell

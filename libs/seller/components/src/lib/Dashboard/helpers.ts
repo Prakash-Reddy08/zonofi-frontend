@@ -190,21 +190,21 @@ export const ReportsDateSelectionOptionsArray = [
   {
     label: DateFilter.This_Month,
     dateTime: {
-      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      startDate: new Date(moment().subtract(1, 'months').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
   },
   {
     label: DateFilter.Last_Month,
     dateTime: {
-      startDate: new Date(moment().subtract(60, 'days').format('YYYY-MM-DD')),
-      endDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      startDate: new Date(moment().subtract(2, 'months').format('YYYY-MM-DD')),
+      endDate: new Date(moment().subtract(1, 'months').format('YYYY-MM-DD')),
     },
   },
   {
     label: DateFilter.Last_Three_Months,
     dateTime: {
-      startDate: new Date(moment().subtract(90, 'days').format('YYYY-MM-DD')),
+      startDate: new Date(moment().subtract(3, 'months').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     },
   },

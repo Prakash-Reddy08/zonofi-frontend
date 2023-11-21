@@ -5,9 +5,11 @@ import { useContext } from 'react';
 import {
   Image,
   LayoutChangeEvent,
+  StyleProp,
   StyleSheet,
   Text,
   TouchableOpacity,
+  ViewStyle,
 } from 'react-native';
 import { View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -21,11 +23,13 @@ interface Props {
   selectedDateId?: string;
   showSort?: boolean;
   updateSort?: (value: SortTerm) => void;
+  containerStyles?: StyleProp<ViewStyle>;
 }
 export enum SortTerm {
   VALUE = 'VALUE',
   QUANTITY = 'QUANTITY',
 }
+
 export const WrapperChartComponent: React.FC<Props> = ({
   headerText,
   component,
@@ -33,7 +37,8 @@ export const WrapperChartComponent: React.FC<Props> = ({
   getDateSelectedId,
   selectedDateId,
   showSort = true,
-  updateSort
+  updateSort,
+  containerStyles,
 }) => {
   const [popup, setPopup] = useState(false);
   const { theme } = useContext(ThemeContext);
@@ -47,7 +52,7 @@ export const WrapperChartComponent: React.FC<Props> = ({
     <TouchableOpacity
       onPress={() => {
         setSort(text);
-        updateSort(text)
+        updateSort(text);
         action();
       }}
       style={selected ? styles.selected : styles.select}
@@ -68,133 +73,133 @@ export const WrapperChartComponent: React.FC<Props> = ({
 
   const Header = () => {
     return (
-        <View style={styles.column}>
-          <View style={[styles.row, { justifyContent: 'space-between', width: '100%' }]}>
-            <View style={styles.row}>
-              <Text
-                style={{
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  fontSize: 16,
-                  marginRight: 8,
-                  color: theme.text.primary,
-                }}
-              >
-                {' '}
-                {headerText}
-              </Text>
-              {showSort && (
-                <View style={styles.row}>
-                  {getSortValue(
-                    SortTerm.VALUE,
-                    SortTerm.VALUE === sort,
-                    () => {}
-                  )}
-                  {getSortValue(
-                    SortTerm.QUANTITY,
-                    SortTerm.QUANTITY === sort,
-                    () => {}
-                  )}
-                </View>
-              )}
-            </View>
-
-            <View style={[styles.headerRightSection]}>
-              <TouchableOpacity>
-                <Popup
-                  trigger={
-                    <View
-                      style={[
-                        styles.popupContainer,
-                        {
-                          borderColor: popup ? '#4481B4' : 'transparent',
-                          backgroundColor: popup ? '#4481B41A' : 'transparent',
-                        },
-                      ]}
-                    >
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          height: '100%',
-                        }}
-                      >
-                        <Text
-                          style={{
-                            ...theme.fontConfig.semiBold,
-                            fontSize: 14,
-                            color: colors.steelBlue.color,
-                            marginLeft: 4,
-                          }}
-                        >
-                          {selectedDateId}
-                        </Text>{' '}
-                        <View style={{ marginHorizontal: 4 }}>
-                          <Icon
-                            type={'entypo'}
-                            name={
-                              popup ? 'chevron-thin-up' : 'chevron-thin-down'
-                            }
-                            size={14}
-                            color={colors.steelBlue.color}
-                          />
-                        </View>
-                      </View>
-                    </View>
-                  }
-                  onOpen={() => setPopup(true)}
-                  onClose={() => setPopup(false)}
-                  open={popup}
-                  on={['click']}
-                  position={['bottom right', 'bottom center']}
-                >
-                  <DayFilterPickerModal
-                    getDateSelectedId={(dateSelectedId: string) => {
-                      getDateSelectedId(dateSelectedId);
-                    }}
-                    selectedId={selectedDateId}
-                    applyDateRangeFilter={() => {
-                      setPopup(false);
-                    }}
-                  />
-                </Popup>
-              </TouchableOpacity>
-
-              <Image
-                source={{ uri: Z_SVGS.DownloadNew }}
-                style={{
-                  width: 24,
-                  height: 24,
-                }}
-              />
-            </View>
+      <View style={styles.column}>
+        <View
+          style={[
+            styles.row,
+            { justifyContent: 'space-between', width: '100%' },
+          ]}
+        >
+          <View style={styles.row}>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontSize: 16,
+                marginRight: 8,
+                color: theme.text.primary,
+              }}
+            >
+              {' '}
+              {headerText}
+            </Text>
+            {showSort && (
+              <View style={styles.row}>
+                {getSortValue(
+                  SortTerm.VALUE,
+                  SortTerm.VALUE === sort,
+                  () => {}
+                )}
+                {getSortValue(
+                  SortTerm.QUANTITY,
+                  SortTerm.QUANTITY === sort,
+                  () => {}
+                )}
+              </View>
+            )}
           </View>
 
-          {showSort && (
-            <Text
-              style={[
-                styles.text2,
-                {
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  color: theme.text.primary,
-                },
-              ]}
-            >
-              {sort === SortTerm.VALUE
-                ? 'Value are in Lakh (Rupees)'
-                : 'Quantities are in Thousands'}
-            </Text>
-          )}
+          <View style={[styles.headerRightSection]}>
+            <TouchableOpacity>
+              <Popup
+                trigger={
+                  <View
+                    style={[
+                      styles.popupContainer,
+                      {
+                        borderColor: popup ? '#4481B4' : 'transparent',
+                        backgroundColor: popup ? '#4481B41A' : 'transparent',
+                      },
+                    ]}
+                  >
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        height: '100%',
+                      }}
+                    >
+                      <Text
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          fontSize: 14,
+                          color: colors.steelBlue.color,
+                          marginLeft: 4,
+                        }}
+                      >
+                        {selectedDateId}
+                      </Text>{' '}
+                      <View style={{ marginHorizontal: 4 }}>
+                        <Icon
+                          type={'entypo'}
+                          name={popup ? 'chevron-thin-up' : 'chevron-thin-down'}
+                          size={14}
+                          color={colors.steelBlue.color}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                }
+                onOpen={() => setPopup(true)}
+                onClose={() => setPopup(false)}
+                open={popup}
+                on={['click']}
+                position={['bottom right', 'bottom center']}
+              >
+                <DayFilterPickerModal
+                  getDateSelectedId={(dateSelectedId: string) => {
+                    getDateSelectedId(dateSelectedId);
+                  }}
+                  selectedId={selectedDateId}
+                  applyDateRangeFilter={() => {
+                    setPopup(false);
+                  }}
+                />
+              </Popup>
+            </TouchableOpacity>
+
+            <Image
+              source={{ uri: Z_SVGS.DownloadNew }}
+              style={{
+                width: 24,
+                height: 24,
+              }}
+            />
+          </View>
         </View>
+
+        {showSort && (
+          <Text
+            style={[
+              styles.text2,
+              {
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            {sort === SortTerm.VALUE
+              ? 'Value are in Lakh (Rupees)'
+              : 'Quantities are in Thousands'}
+          </Text>
+        )}
+      </View>
     );
   };
 
   return (
-    <View style={[styles.container]} onLayout={onLayout}>
+    <View style={[styles.container, containerStyles]} onLayout={onLayout}>
       <Header />
-      <View style={{marginHorizontal: 10}}>
-      {component}
-      </View>
-
+      <View style={{ marginHorizontal: 10 }}>{component}</View>
     </View>
   );
 };
@@ -208,6 +213,7 @@ const styles = StyleSheet.create({
     borderColor: '#DFE0E0',
     borderRadius: 8,
     height: 374,
+    minWidth: 560,
   },
   row: {
     flexDirection: 'row',
@@ -216,7 +222,7 @@ const styles = StyleSheet.create({
   column: {
     flexDirection: 'column',
     marginHorizontal: 6,
-    marginBottom: 10
+    marginBottom: 10,
   },
   header: {
     justifyContent: 'space-between',
@@ -269,6 +275,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginLeft: 4,
     lineHeight: 6,
-    marginBottom: 4
+    marginBottom: 4,
   },
 });
