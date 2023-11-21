@@ -23,6 +23,7 @@ export enum DateFilter {
   This_Month = 'This Month',
   Last_Month = 'Last Month',
   Last_Three_Months = 'Last 3 Months',
+  Last_SIX_Months = 'Last 6 Months',
   This_Year = 'This Year',
   Last_Year = 'Last Year',
   

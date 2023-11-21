@@ -209,6 +209,14 @@ export const ReportsDateSelectionOptionsArray = [
     },
   },
   {
+    label: DateFilter.Last_SIX_Months,
+    dateTime: {
+      startDate: new Date(moment().subtract(6, 'months').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format('YYYY-MM-DD')),
+    },
+  },
+
+  {
     label: DateFilter.This_Year,
     dateTime: {
       startDate: new Date(
