@@ -23,7 +23,6 @@ jobs:
         id: map_environment
         run: |
           echo "::set-output name=mapped::pharma.qa"
-          fi
 
       - name: Use Node.js
         uses: actions/setup-node@v2
