@@ -452,7 +452,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               : '-',
           category:
             item.productVariant?.id && item.selectedBatch?.id !== '' ? (
-              item.selectedBatch?.category === 'expired' ? (
+              item.selectedBatch?.category === 'Expired' ? (
                 <Text style={{ color: theme.status.danger }}>Expired</Text>
               ) : (
                 'Not Expired'
@@ -473,7 +473,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             : '-',
           categoryExpiry: [
             item.productVariant?.id && item.selectedBatch?.id !== '' ? (
-              item.selectedBatch?.category === 'expired' ? (
+              item.selectedBatch?.category === 'Expired' ? (
                 <Text style={{ color: theme.status.danger }}>Expired</Text>
               ) : (
                 'Not Expired'

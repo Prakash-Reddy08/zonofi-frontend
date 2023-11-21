@@ -83,7 +83,7 @@ export const getGroupedReturnsData = (data: CreateReturnData[]) => {
 
 export const typeList = (category: string) => {
   const list =
-    category === 'expired'
+    category === 'Expired'
       ? Object.entries(ExpiredReturnType)
       : Object.entries(NotExpiredReturnType);
   return list.map(([key, value]) => {
