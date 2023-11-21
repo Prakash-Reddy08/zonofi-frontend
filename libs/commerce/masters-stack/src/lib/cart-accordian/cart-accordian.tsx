@@ -39,6 +39,7 @@ export interface CartAccordianProps {
     poFileId: string,
     poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
+  isDetailsLoading: boolean;
 }
 
 export const CartAccordian: React.FC<CartAccordianProps> = ({
@@ -51,6 +52,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   setExpandedId,
   filterRef,
   getGroupedLineData,
+  isDetailsLoading,
 }) => {
   const columnConfig = useAppSelector(getConfigByTableKey('cart'));
   const selectedTab = useAppSelector(getSelectedCartTab);
@@ -98,6 +100,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
               skuCount={item.lines?.length ?? 0}
               orderData={item.lines ?? []}
               getGroupedLineData={getGroupedLineData}
+              isDetailsLoading={isDetailsLoading}
             />
           </View>
         ),
@@ -183,6 +186,7 @@ export interface ContentWrapperProps {
     poFileId: string,
     poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
+  isDetailsLoading: boolean;
 }
 
 const ContentWrapperView: React.FC<ContentWrapperProps> = ({
@@ -194,8 +198,9 @@ const ContentWrapperView: React.FC<ContentWrapperProps> = ({
   poFileId,
   skuCount,
   item,
+  isDetailsLoading,
 }) => {
-  return orderData.length <= 0 ? (
+  return orderData.length <= 0 && isDetailsLoading ? (
     <ActivityIndicator color={colors.lightGrey.color} size={'large'} />
   ) : (
     <OrderCartTable

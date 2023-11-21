@@ -310,6 +310,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             setExpandedId={expandItem}
             filterRef={filterRef}
             getGroupedLineData={getGroupedLineData}
+            isDetailsLoading={responsePOFileDetails.isLoading}
           />
         </View>
       </ScrollView>
