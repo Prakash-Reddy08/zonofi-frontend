@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginHorizontal: 15,
-    marginTop: 15,
+    marginTop: 17,
   },
   row: {
     flexDirection: 'row',
