@@ -1,20 +1,30 @@
-name: Build and Publish
+name: Build and Publish Seller Web App
 
 on:
   workflow_dispatch:
     inputs:
       environment:
         type: choice
-        description: "Environment for deployment"
+        description: 'Environment for deployment'
         required: true
         options:
           - pharmconnect-dev
           - pharmconnect-qa
           - pharmconnect-uat
         default: pharmconnect-dev
+      microApp:
+        type: choice
+        description: 'Select Micro App'
+        required: true
+        options:
+          - seller
+          - commerce
+          - support
+          - super-admin
+        default: seller
       runner:
         type: choice
-        description: "Runner for s3 deployment"
+        description: 'Runner for s3 deployment'
         required: true
         options:
           - self-hosted
@@ -29,14 +39,14 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v2
-      
+
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
           aws-region: ap-south-1
-      
+
       - name: Map environment to correct value
         id: map_environment
         run: |
@@ -70,14 +80,14 @@ jobs:
       - name: Install and Build Pharma with environment
         run: |
           yarn install
-          yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build seller-web-app --configuration=production
-
+          yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build  ${{ inputs.microApp }}-web-app --configuration=production
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
       - name: Publish PharmConnect DEV
         if: github.event.inputs.environment == 'pharmconnect-dev'
         run: |
-          aws s3 cp dist/apps/seller-web-app/ s3://app-dev.beta.pharmconnect.com --recursive --region ap-south-1
+          aws s3 cp dist/apps/${{ inputs.microApp }}-web-app/ s3://app-dev.beta.pharmconnect.com --recursive --region ap-south-1
           aws cloudfront create-invalidation --distribution-id E1LA8FTOF4FFD5 --paths /index.html
-      
       - name: Publish PharmConnect QA
         if: github.event.inputs.environment == 'pharmconnect-qa'
         run: |
