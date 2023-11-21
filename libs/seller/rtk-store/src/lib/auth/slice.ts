@@ -147,8 +147,14 @@ export const userSlice = createSlice({
       if (action?.payload?.mobile || action?.payload?.email) {
         state.otp = action?.payload?.mobile?.otp?.toString();
         state.emailOtp = action?.payload?.email?.otp?.toString();
+        if (action.payload.temptoken) {
+          state.token = action.payload.temptoken;
+        }
       } else {
         state.otp = action?.payload?.otp?.toString();
+        if (action.payload.temptoken) {
+          state.token = action.payload.temptoken;
+        }
       }
     },
     onResendOTPSuccess(state, action: PayloadAction<ResendOTPResponse>) {

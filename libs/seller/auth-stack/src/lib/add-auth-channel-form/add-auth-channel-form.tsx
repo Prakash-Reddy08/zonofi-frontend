@@ -114,7 +114,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
         otp: otp,
         mfaStatus: mfaStatus,
         authChannel: 'mobile',
-        email: newContact,
+        mobile: `091${newContact}`,
       });
     }
   };
