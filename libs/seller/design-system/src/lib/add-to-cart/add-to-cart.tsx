@@ -443,7 +443,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
-      {loader ? (
+      {response?.isLoading ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />
       ) : (
         <TouchableOpacity
