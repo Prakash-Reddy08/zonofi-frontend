@@ -97,7 +97,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
     if (!_.isEmpty(principalWorkspaceDetails?.inviteId)) {
       fetch({
         sellerWorkspaceId: principalWorkspaceDetails.sellerId,
-          customerId: principalWorkspaceDetails.inviteId,
+        customerId: principalWorkspaceDetails.inviteId,
       });
     }
   }, [principalWorkspaceDetails]);
@@ -111,7 +111,7 @@ export const AppHeader = ({ selectedSidebarKey }) => {
   const renderHeaderRight = () => {
     return (
       <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
-        {loggedInUserType !== 'support' && (
+        {!['support', 'super-admin'].includes(loggedInUserType) && (
           <>
             {' '}
             <HelpMenu />

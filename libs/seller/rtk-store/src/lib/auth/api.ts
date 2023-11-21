@@ -30,7 +30,7 @@ import {
   updateUserRoles,
   updateLoginTime,
   updateInviteUserType,
-  updateLoggedInOnBehalf,
+  storeSupportUserTokens,
 } from './slice';
 import moment from 'moment';
 
@@ -103,7 +103,7 @@ export const userApi = Api.injectEndpoints({
                   })
                 );
               }
-              if (response?.data?.role !== 'support') {
+              if (!['support', 'admin'].includes(response?.data?.role)) {
                 dispatch(
                   userApi.endpoints.getUserPermissions.initiate({
                     roleSlugs: response?.data?.workspaceRoles || [],
@@ -203,10 +203,11 @@ export const userApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
+          dispatch(storeSupportUserTokens());
           dispatch(updateToken(response.data.token));
           dispatch(updateRefreshToken(response.data.refreshToken));
           dispatch(updateInviteUserType(response.data.inviteUserType));
-          dispatch(updateLoggedInOnBehalf(true));
+          // dispatch(updateLoggedInOnBehalf(true));
         });
       },
     }),

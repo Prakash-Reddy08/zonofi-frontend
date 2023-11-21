@@ -42,7 +42,11 @@ export interface User {
   isOtpValid?: boolean;
   authChannel?: string;
   mfaAuthChannel?: string;
-  isLoggedInOnBehalf: boolean;
+  loggedInOnBehalfData: {
+    isLoggedInOnBehalf: boolean;
+    supportUserToken: string;
+    supportUserRefereshToken: string;
+  };
 }
 export interface ICfaDivision {
   id: string;
