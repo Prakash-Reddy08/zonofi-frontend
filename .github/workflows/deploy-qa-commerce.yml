@@ -2,6 +2,16 @@ name: Build and Publish Commerce Web App QA
 
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        description: 'Environment for deployment'
+        required: true
+        options:
+          - dev
+          - qa
+          - uat
+        default: qa
 
 jobs:
   build-and-publish:
@@ -22,7 +32,14 @@ jobs:
       - name: Map environment to correct value
         id: map_environment
         run: |
-          echo "::set-output name=mapped::pharma.qa"
+          if [ "${{ github.event.inputs.environment }}" == "dev" ]; then
+            echo "::set-output name=mapped::pharma.dev"
+          elif [ "${{ github.event.inputs.environment }}" == "qa" ]; then
+            echo "::set-output name=mapped::pharma.qa"
+          elif [ "${{ github.event.inputs.environment }}" == "uat" ]; then
+            echo "::set-output name=mapped::pharma.uat"
+          else
+            echo "::set-output name=mapped::pharma.qa"
           fi
 
       - name: Use Node.js
@@ -45,12 +62,19 @@ jobs:
       - name: Install and Build Pharma with environment
         run: |
           yarn install
-          yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build commerce-web-app --configuration=production
+          yarn publish-commerce-web-app-pharma:${{ github.event.inputs.environment }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
-      - name: Publish PharmConnect QA
-        if: github.event.inputs.environment == 'pharmconnect-qa'
+      - name: Publish PharmConnect DEV
+        if: github.event.inputs.environment == 'dev'
         run: |
-          aws s3 cp dist/apps/commerce-web-app/ s3://app-qa.beta.pharmconnect.com/apps/commerce --recursive --region ap-south-1
-          aws cloudfront create-invalidation --distribution-id E1SULSG8UYZ1XY --paths /index.html
+          yarn publish-commerce-web-app-pharma:dev
+      - name: Publish PharmConnect QA
+        if: github.event.inputs.environment == 'qa'
+        run: |
+          yarn publish-commerce-web-app-pharma:qa
+      - name: Publish PharmConnect UAT
+        if: github.event.inputs.environment == 'uat'
+        run: |
+          yarn publish-commerce-web-app-pharma:uat
