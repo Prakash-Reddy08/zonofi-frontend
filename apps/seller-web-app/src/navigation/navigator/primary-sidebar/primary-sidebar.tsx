@@ -53,6 +53,8 @@ const styles = StyleSheet.create({
     marginVertical: 8,
     marginLeft: 10,
     boxShadow: 'rgba(0 0 0 / 0.09) -20px -20px 15px 15px',
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
   },
   brandLogoContainer: {
     minHeight: 56,

@@ -46,7 +46,7 @@ import {
 } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
-interface ManualReturnScreenProps {
+interface EditReturnScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   returnLines: CreateReturnData[];
@@ -60,7 +60,7 @@ interface ManualReturnScreenProps {
   setLRError?: (value: boolean) => void;
 }
 
-export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
+export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
   isEdit,
   setIsEdit,
   returnLines,

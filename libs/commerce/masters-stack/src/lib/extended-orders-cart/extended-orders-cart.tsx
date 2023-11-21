@@ -12,9 +12,11 @@ import {
   getSelectedCartTab,
   getSelectedCustomerDetails,
   updateCartTab,
+  updatePOFile,
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
+  useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import React, {
   useContext,
@@ -44,7 +46,7 @@ export interface ExtendedOrdersCartProps {
     segment: string,
     cartType: 'unified' | 'mini',
     poFileId: string,
-    poFile: PoFile,
+    poFile: PoFile
   ) => { id: string; name: string; subRows: CartPOFileDisplayData[] }[];
 }
 
@@ -182,6 +184,48 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
     }
   }, [searchKey]);
 
+  const [fetchPOFileDetails, responsePOFileDetails] =
+    useGetTrackPODetailsMutation();
+
+  const expandItem = (values: number[]) => {
+    if (
+      selectedTab !== OrderImportSourceEnum.MANUAL &&
+      values?.length &&
+      cartData?.length
+    ) {
+      const selectedTabCartData =
+        selectedTab === OrderImportSourceEnum.UPLOAD
+          ? uploadOrders
+          : selectedTab === OrderImportSourceEnum.EMAIL
+          ? emailOrders
+          : dterpOrders;
+
+      if (
+        selectedTabCartData[values[0]] &&
+        !selectedTabCartData[values[0]]?.lines
+      ) {
+        fetchPOFileDetails({
+          workspaceId: selectedPrincipal.sellerId,
+          body: {
+            pofileId: selectedTabCartData[values[0]]?.id,
+            includeInCartItemsOnly: true,
+            includePromotion: true
+          },
+        });
+      }
+    }
+    setExpandedId(values);
+  };
+
+  React.useEffect(() => {
+    if (
+      responsePOFileDetails.isSuccess &&
+      Object.keys(responsePOFileDetails?.data).length !== 0
+    ) {
+      dispatch(updatePOFile({ response: responsePOFileDetails.data }));
+    }
+  }, [responsePOFileDetails]);
+
   const onChangeTab = (tab: OrderImportSourceEnum) => {
     dispatch(updateCartTab(tab));
     setSelectedIds([]);
@@ -263,9 +307,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
             expandedId={expandedId}
-            setExpandedId={setExpandedId}
+            setExpandedId={expandItem}
             filterRef={filterRef}
             getGroupedLineData={getGroupedLineData}
+            isDetailsLoading={responsePOFileDetails.isLoading}
           />
         </View>
       </ScrollView>

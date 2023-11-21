@@ -53,7 +53,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
+  const [deletePOAPI, responseDeletePO] = useDeletePoFileMutation();
 
   const deleteRef = useRef();
 
@@ -107,7 +107,6 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   };
 
   const deletePOHandler = () => {
-    setOpenWarningModal(false);
     if (isNullOrUndefined(item.id) || _.isEmpty(item.id)) {
       dispatch(
         showToast({
@@ -117,10 +116,11 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
           type: ErrorVariants.WARNING,
         })
       );
+      setOpenWarningModal(false);
     } else {
       const customerId = getCustomerId();
       if (item && !_.isNull(customerId)) {
-        fetchDeletePO({
+        deletePOAPI({
           workspaceId: selectedPrincipal.sellerId,
           poFileId: item.id,
           customerId: customerId,
@@ -131,6 +131,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
   };
 
   useEffect(() => {
+    setOpenWarningModal(false);
     if (responseDeletePO.isError) {
       dispatch(
         showToast({
