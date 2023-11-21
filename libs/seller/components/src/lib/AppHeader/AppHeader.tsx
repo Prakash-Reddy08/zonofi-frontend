@@ -94,7 +94,6 @@ export const AppHeader = ({ selectedSidebarKey }) => {
 
   const navigate = useNavigate();
   const workspace = useAppSelector(getWorkspace);
-  const location = useLocation();
   const state = location.state;
 
 
