@@ -1,4 +1,4 @@
-name: Build and Publish Commerce Web App QA
+name: Build and Publish Commerce Web App
 
 on:
   workflow_dispatch:
