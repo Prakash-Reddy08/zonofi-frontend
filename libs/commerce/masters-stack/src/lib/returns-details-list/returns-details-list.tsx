@@ -148,7 +148,7 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
             ? getFormattedAmount(Number(item?.selectedBatch?.listPrice))
             : '-',
         category: item?.productVariant.id ? (
-          item?.selectedBatch.category === 'expired' ? (
+          item?.selectedBatch.category === 'Expired' ? (
             <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
           ) : (
             'Not Expired'
@@ -192,7 +192,8 @@ export const ReturnsDetailsList: React.FC<ReturnsDetailsListProps> = ({
         // ),
         categoryExpiry: [
           item?.productVariant.id ? (
-            item?.selectedBatch?.category === 'expired' ? (
+            item?.selectedBatch?.category === 'Expired' ||
+            item?.selectedBatch?.category === 'E' ? (
               <Text style={{ color: theme.status.danger }}>{'Expired'}</Text>
             ) : (
               'Not Expired'

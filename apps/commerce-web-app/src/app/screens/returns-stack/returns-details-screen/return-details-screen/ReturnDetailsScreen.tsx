@@ -129,7 +129,7 @@ export const ReturnDetailScreen: React.FC = () => {
           id: x?.batchId,
           batchCode: x?.batchNumber,
           expiryDate: x?.expiryDate,
-          category: x?.category === 'E' ? 'expired' : 'notExpired',
+          category: x?.category === 'E' ? 'Expired' : 'Not Expired',
           listPrice: Number(x?.unitPrice),
         },
         returnOrderCreditNote: {
