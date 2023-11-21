@@ -42,6 +42,7 @@ export interface User {
   isOtpValid?: boolean;
   authChannel?: string;
   mfaAuthChannel?: string;
+  isLoggedInOnBehalf: boolean;
 }
 export interface ICfaDivision {
   id: string;
