@@ -409,7 +409,9 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   return (
     <View
       style={[
-        styles.sideBar,
+        ['support', 'super-admin'].includes(loggedInUser)
+          ? styles.sideBar2
+          : styles.sideBar,
         {
           backgroundColor: ['support', 'super-admin'].includes(loggedInUser)
             ? theme.sideBar.background2
@@ -450,6 +452,16 @@ const styles = StyleSheet.create({
   sideBar: {
     justifyContent: 'space-between',
     alignItems: 'center',
+    borderBottomLeftRadius: 4,
+    marginLeft: 0,
+    flex: 0.07,
+    minWidth: 70,
+    maxWidth: 70,
+  },
+  sideBar2: {
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomLeftRadius: 4,
     borderBottomRightRadius: 4,
     marginLeft: 0,
     flex: 0.07,

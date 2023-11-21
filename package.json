@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.49",
+  "version": "0.0.50",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -20,6 +20,7 @@
     "start-seller-web-app:qa": "npx env-cmd -f .env.seller.qa nx serve seller-web-app",
     "start-seller-web-app-pharma:dev": "npx env-cmd -f .env.seller.pharma.dev nx serve seller-web-app --configuration=development",
     "start-seller-web-app-pharma:qa": "npx env-cmd -f .env.seller.pharma.qa nx serve seller-web-app --configuration=development",
+    "sswapq": "npx env-cmd -f .env.seller.pharma.qa nx serve seller-web-app --configuration=development",
     "start-seller-web-app-pharma:uat": "npx env-cmd -f .env.seller.pharma.uat nx serve seller-web-app --configuration=development",
     "start-seller-web-app:prod": "npx env-cmd -f .env.seller.prod nx serve seller-web-app",
     "open:android": "open -a '/Applications/Android Studio.app'",

@@ -1,13 +1,21 @@
 import {
+  clearWorkspaceData,
   dispatch,
+  getIsLoggedInOnBehalf,
   getUserData,
   getWorkspace,
   logOut,
+  switchUserDataToSupperUserData,
   useAppSelector,
   useLazyGetDocumentsQuery,
   useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
-import { HoverablePopUp, Tag, ThemeContext } from '@zonofi/shared';
+import {
+  HoverablePopUp,
+  SUPPORT_USER_ROUTES,
+  Tag,
+  ThemeContext,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -46,7 +54,9 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
   };
 
   useEffect(() => {
-    fetchProfile();
+    if (!['support', 'super-admin'].includes(loggedInUserType)) {
+      fetchProfile();
+    }
   }, []);
 
   const getBackgroundColor = (hovered, theme) =>
@@ -80,6 +90,7 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
     </Hoverable>
   );
   const widthAndHeightValue = isHome ? 40 : 32;
+  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   return (
     <span
     // style={{ padding: isHome ? 0 : 8 }}
@@ -232,9 +243,15 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
               }
               text={'Logout'}
               onPress={() => {
-                logout();
-                dispatch(logOut());
-                navigate('/login');
+                if (!isLoggedInOnBehalf) {
+                  logout();
+                  dispatch(logOut());
+                  navigate('/login');
+                } else {
+                  dispatch(clearWorkspaceData());
+                  dispatch(switchUserDataToSupperUserData());
+                  navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+                }
               }}
             />
           </>

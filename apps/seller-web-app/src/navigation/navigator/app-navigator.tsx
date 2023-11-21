@@ -22,6 +22,7 @@ import {
 import {
   dispatch,
   getIsAuthenticated,
+  getIsLoggedInOnBehalf,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   getToken,
@@ -193,7 +194,12 @@ const AppNavigator: React.FC = () => {
   useEffect(() => {
     console.log(token, location.pathname, 'token is updating');
 
-    if (token && !_.isEmpty(token) && userData?.isVerified) {
+    if (
+      token &&
+      !_.isEmpty(token) &&
+      userData?.isVerified &&
+      !['support', 'super-admin'].includes(loggedInUserType)
+    ) {
       console.log(token, 'token is dispatching');
 
       dispatch(
@@ -204,6 +210,13 @@ const AppNavigator: React.FC = () => {
       // dispatch(getUserPermissions({ roleSlugs: userRoles || [] }));
     }
   }, [token, userRoles]);
+  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
+
+  useEffect(() => {
+    if (isLoggedInOnBehalf) {
+      navigate(ALL_ROUTES.HOME_PAGE.path);
+    }
+  }, [isLoggedInOnBehalf]);
 
   if (
     !isAuthenticated &&
