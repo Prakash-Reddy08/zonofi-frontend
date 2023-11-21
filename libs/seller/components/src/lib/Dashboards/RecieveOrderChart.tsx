@@ -292,6 +292,8 @@ export const ReceiveOrderChart = ({ companyName }) => {
           return 'month';
         case DateFilter.Last_Week:
           return 'day';
+        case DateFilter.Last_SIX_Months:
+          return 'month'  
         case DateFilter.This_Week:
           return 'day';
         case DateFilter.This_Month:
