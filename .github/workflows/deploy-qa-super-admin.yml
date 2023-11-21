@@ -1,0 +1,56 @@
+name: Build and Publish Super Admin Web App QA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: pharmconnect-qa
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
+          aws-region: ap-south-1
+
+      - name: Map environment to correct value
+        id: map_environment
+        run: |
+          echo "::set-output name=mapped::pharma.qa"
+          fi
+
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16.14.2'
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Cache dependencies
+        uses: actions/cache@v2
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Install and Build Pharma with environment
+        run: |
+          yarn install
+          yarn env-cmd -f .env.seller.${{ steps.map_environment.outputs.mapped }} nx build super-admin-web-app --configuration=production
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Publish PharmConnect QA
+        if: github.event.inputs.environment == 'pharmconnect-qa'
+        run: |
+          aws s3 cp dist/apps/super-admin-web-app/ s3://app-qa.beta.pharmconnect.com/apps/SuperAdmin --recursive --region ap-south-1
+          aws cloudfront create-invalidation --distribution-id E1SULSG8UYZ1XY --paths /index.html
