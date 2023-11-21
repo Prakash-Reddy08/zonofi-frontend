@@ -618,12 +618,19 @@ export const OrderScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.orderStatus,
-                ListInputItemOptions.customers,
-              ],
+              listInputItemOptions:
+                loggedInUserType === 'distributor'
+                  ? [
+                      ListInputItemOptions.cfa,
+                      ListInputItemOptions.divisions,
+                      ListInputItemOptions.orderStatus,
+                    ]
+                  : [
+                      ListInputItemOptions.cfa,
+                      ListInputItemOptions.divisions,
+                      ListInputItemOptions.orderStatus,
+                      ListInputItemOptions.customers,
+                    ],
               stringInputItemOptions: [],
             }}
             heading={{ text: 'Orders' }}
