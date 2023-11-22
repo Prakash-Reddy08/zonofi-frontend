@@ -5,6 +5,7 @@ import {
   AddAuthChannelScreen,
   CustomerMobileOnboardingScreen,
   LoginScreen,
+  OnboardingScreen,
   OtpVerifyScreen,
 } from '../screens';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
@@ -15,6 +16,11 @@ type AuthStackProps = {};
 export const AuthStack: React.FC<AuthStackProps> = () => {
   return (
     <Stack.Navigator>
+      <Stack.Screen
+        name={ZONOAPPROUTES.ONBOARDING_SCREEN}
+        component={OnboardingScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
       <Stack.Screen
         name={ZONOAPPROUTES.LOGIN_SCREEN}
         component={LoginScreen}

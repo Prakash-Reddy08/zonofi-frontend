@@ -331,5 +331,13 @@
   "BATCH_NUM_X": "Batch No: X",
   "TWO_STEP_AUTH": "2-step Authentication",
   "CHANNEL_NOT_REGISTERED": "Your X is not registered with us",
-  "ADD_CHANNEL_TEXT": "X is a mandatory requirement for 2-step authentication. Enter the Y below and verify it"
+  "ADD_CHANNEL_TEXT": "X is a mandatory requirement for 2-step authentication. Enter the Y below and verify it",
+  "SEC_ODR_MNGMT": "Secure Order Management",
+  "SEC_ODR_MNGMT_DETAIL": "Trust in our secure order management system. Your transactions are protected, ensuring the confidentiality and integrity of your valuable business data.",
+  "ODR_PLACEMENT": "3 Clicks Order Placement",
+  "ODR_PLACEMENT_DETAIL": "From Catalogue section, search the product, add to cart & checkout the order. Tada! Order is placed.",
+  "EXC_SCHMES": "Exclusive Schemes for You",
+  "EXC_SCHMES_DETAILS": "Discover customised schemes tailored for your business. Maximise savings and boost your profitability with exclusive offers designed just for you.",
+  "TOP_WTH_INV": "Stay On Top with Invoices",
+  "TOP_WTH_INV_DETAILS": "Access and keep track of your invoices effortlessly. Stay organised, monitor transactions, and maintain a clear financial overview for your B2B operations."
 }

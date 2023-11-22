@@ -269,6 +269,9 @@ export const globalStyles = StyleSheet.create({
   mV5: {
     marginVertical: 5,
   },
+  mV60: {
+    marginVertical: 60,
+  },
   mV6: {
     marginVertical: 6,
   },
@@ -616,6 +619,10 @@ export const globalStyles = StyleSheet.create({
   poppinMedium16: {
     ...fonts.poppinsMedium,
     fontSize: 16,
+  },
+  poppinMedium20: {
+    ...fonts.poppinsMedium,
+    fontSize: 20,
   },
   poppinSemiBold13: {
     fontSize: 13,

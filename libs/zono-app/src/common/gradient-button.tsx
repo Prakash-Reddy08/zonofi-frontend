@@ -8,6 +8,7 @@ interface GradientButtonProps {
   disabled?: boolean;
   isLoading?: boolean;
   text: string;
+  gradientColors?: string[];
 }
 
 export const GradientButton: React.FC<GradientButtonProps> = ({
@@ -15,6 +16,10 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   disabled = false,
   isLoading = false,
   text,
+  gradientColors = [
+    colors['lightTheme'].steelBlue,
+    colors['lightTheme'].japaneseIndigo,
+  ],
 }) => {
   return (
     <TouchableOpacity
@@ -23,10 +28,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
       style={[globalStyles.alignSelfStretch, { opacity: disabled ? 0.6 : 1 }]}
     >
       <LinearGradient
-        colors={[
-          colors['lightTheme'].steelBlue,
-          colors['lightTheme'].japaneseIndigo,
-        ]}
+        colors={gradientColors}
         start={{ x: 0, y: 1 }}
         end={{ x: 1, y: 1 }}
         style={[

@@ -7,6 +7,7 @@ export const ZONOAPPROUTES = {
   CART_STACK: 'CartStack',
   ORDER_STACK: 'OrderStack',
   RETURNS_STACK: 'ReturnsStack',
+  ONBOARDING_SCREEN: 'OnboardingScreen',
   LOGIN_SCREEN: 'LoginScreen',
   PRINCIPAL_SELECTION_SCREEN: 'PrincipalSelectionScreen',
   OTP_SCREEN: 'OtpScreen',

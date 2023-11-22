@@ -61,6 +61,10 @@ import Payments from './payments.svg';
 import PharmConnectLogo from './pharmconnect_logo.svg';
 import PharmConnectLogoWithName from './pharmconnect_logo_with_name.svg';
 import PharmConnectName from './pharmconnect_name_logo.svg';
+import SliderImage1 from './slider_1.svg';
+import SliderImage2 from './slider_2.svg';
+import SliderImage3 from './slider_3.svg';
+import SliderImage4 from './slider_4.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -129,4 +133,8 @@ export const SVGS = {
   PharmConnectLogo: PharmConnectLogo,
   PharmConnectLogoWithName: PharmConnectLogoWithName,
   PharmConnectName: PharmConnectName,
+  SliderImage1: SliderImage1,
+  SliderImage2: SliderImage2,
+  SliderImage3: SliderImage3,
+  SliderImage4: SliderImage4,
 };
