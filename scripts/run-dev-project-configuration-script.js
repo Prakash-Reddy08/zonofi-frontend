@@ -1,4 +1,6 @@
 const fs = require('fs');
+var shell = require('shelljs');
+const { superAdminApi } = require('../libs/seller/rtk-store/src');
 
 const commerceContent = `
 {
@@ -318,31 +320,35 @@ const supportContent = `
 const filePath = (mApp) => `../apps/${mApp}-web-app/project.json`;
 const directoryPath = (mApp) => `../apps/${mApp}-web-app`;
 
-if (!fs.existsSync(directoryPath('commerce'))) {
-  fs.mkdirSync(directoryPath('commerce'), { recursive: true });
-}
+// if (!fs.existsSync(directoryPath('commerce'))) {
+//   fs.mkdirSync(directoryPath('commerce'), { recursive: true });
+// }
 
-fs.writeFile(filePath('commerce'), commerceContent, (err) => {
-  if (err) throw err;
-  console.log(`File "${filePath('commerce')}" has been created successfully.`);
-});
+// fs.writeFile(filePath('commerce'), commerceContent, (err) => {
+//   if (err) throw err;
+//   console.log(`File "${filePath('commerce')}" has been created successfully.`);
+// });
 
-if (!fs.existsSync(directoryPath('support'))) {
-  fs.mkdirSync(directoryPath('support'), { recursive: true });
-}
+// if (!fs.existsSync(directoryPath('support'))) {
+//   fs.mkdirSync(directoryPath('support'), { recursive: true });
+// }
 
-fs.writeFile(filePath('support'), supportContent, (err) => {
-  if (err) throw err;
-  console.log(`File "${filePath('support')}" has been created successfully.`);
-});
+// fs.writeFile(filePath('support'), supportContent, (err) => {
+//   if (err) throw err;
+//   console.log(`File "${filePath('support')}" has been created successfully.`);
+// });
 
-if (!fs.existsSync(directoryPath('super-admin'))) {
-  fs.mkdirSync(directoryPath('super-admin'), { recursive: true });
-}
+// if (!fs.existsSync(directoryPath('super-admin'))) {
+//   fs.mkdirSync(directoryPath('super-admin'), { recursive: true });
+// }
 
-fs.writeFile(filePath('super-admin'), superAdminContent, (err) => {
-  if (err) throw err;
-  console.log(
-    `File "${filePath('super-admin')}" has been created successfully.`
-  );
-});
+// fs.writeFile(filePath('super-admin'), superAdminContent, (err) => {
+//   if (err) throw err;
+//   console.log(
+//     `File "${filePath('super-admin')}" has been created successfully.`
+//   );
+// });
+
+shell.echo(commerceContent).to(directoryPath('commerce'));
+shell.echo(supportContent).to(directoryPath('support'));
+shell.echo(superAdminContent).to(directoryPath('super-admin'));
