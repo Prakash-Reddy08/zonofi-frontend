@@ -24,10 +24,12 @@ interface Props {
     pageSize: number;
   };
   companyName?: string;
+  isDisabled?: boolean;
 }
 export const LedgerDownloadAction: React.FC<Props> = ({
   downLoadOptions,
   companyName,
+  isDisabled = false,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
@@ -56,6 +58,7 @@ export const LedgerDownloadAction: React.FC<Props> = ({
 
   return (
     <TouchableOpacity
+      disabled={isDisabled}
       onPress={() =>
         downloadLedger({
           ...downLoadOptions,
