@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AuthStackParamList } from './stack-param-list';
 import React from 'react';
 import {
+  AddAuthChannelScreen,
   CustomerMobileOnboardingScreen,
   LoginScreen,
   OtpVerifyScreen,
@@ -27,6 +28,11 @@ export const AuthStack: React.FC<AuthStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.CUSTOMER_MOBILE_ONBOARDING_SCREEN}
         component={CustomerMobileOnboardingScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ADD_AUTH_CHANNEL_SCREEN}
+        component={AddAuthChannelScreen}
         options={{ headerShown: false, gestureEnabled: false }}
       />
     </Stack.Navigator>

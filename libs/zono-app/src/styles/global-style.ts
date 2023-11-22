@@ -284,12 +284,16 @@ export const globalStyles = StyleSheet.create({
   mV8: {
     marginVertical: 8,
   },
+  mV30: {
+    marginVertical: 30,
+  },
   mT12: { marginTop: 12 },
   mT14: { marginTop: 14 },
   mT16: { marginTop: 16 },
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
+  mT60: { marginTop: 60 },
   mT100: { marginTop: 100 },
   mT2: { marginTop: 2 },
   mT8: {

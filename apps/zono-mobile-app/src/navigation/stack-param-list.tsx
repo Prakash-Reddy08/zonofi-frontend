@@ -24,8 +24,13 @@ export type AuthStackParamList = {
     isMobile: boolean;
     mfaStatus: boolean;
     verifyingInviteMobileNumber?: boolean;
+    notAvailableChannel?: 'mobile' | 'email';
   };
   CustomerMobileOnboardingScreen: { email: string };
+  AddAuthChannelScreen: {
+    channel: 'mobile' | 'email';
+    existingContact: string;
+  };
 };
 
 /**

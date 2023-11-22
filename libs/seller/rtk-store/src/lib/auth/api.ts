@@ -1,4 +1,4 @@
-import { Api, onAuthSuccess } from '../../lib';
+import { Api } from '../../lib';
 import {
   SendOTPRequest,
   SendOTPResponse,
@@ -11,6 +11,7 @@ import {
   UserSendOtpRequest,
   OTPResponse,
 } from './model';
+import { onAuthSuccess } from './slice';
 import _ from 'lodash';
 
 export const userApi = Api.injectEndpoints({
@@ -54,12 +55,6 @@ export const userApi = Api.injectEndpoints({
           console.log(err, 'dispatchErr');
         }
       },
-      // builder.addMatcher(
-      //   userApi.endpoints.verifyOTP.matchFulfilled,
-      //   (state, action) => {
-      //     userSlice.caseReducers.onAuthSuccess(state, action);
-      //   }
-      // )
     }),
     getUser: build.query<User, any>({
       query: (args) => {
@@ -109,7 +104,7 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    userSendOtp: build.mutation<SendOTPResponse, UserSendOtpRequest>({
+    userSendOtp: build.mutation<OTPResponse, UserSendOtpRequest>({
       query(arg) {
         return {
           url: 'change/sendOtp',

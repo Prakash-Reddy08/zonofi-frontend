@@ -91,5 +91,6 @@ export const colors = {
     charcoal: '#393E55',
     deepSaffron: '#FBAA2F',
     davysGrey: '#595959',
+    lavenderBlue: '#CED8FF',
   },
 };

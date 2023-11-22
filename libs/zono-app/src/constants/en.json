@@ -316,7 +316,7 @@
   "CONNECTED_PRINCIPALS": "Connected Principals",
   "INVITES": "Invites",
   "ACC_INVITE": "Accept Invite",
-  "INVITATION_GREETING_X":"Hello, You are invited by the X to be part of PharmConnect 2.0 Digital Supply Chain Network.",
+  "INVITATION_GREETING_X": "Hello, You are invited by the X to be part of PharmConnect 2.0 Digital Supply Chain Network.",
   "POST_INVITATION_VERIFY_NUM": "Before that, please verify your mobile number.",
   "GST_NO": "GST Number",
   "FIRM_NAME": "Firm Name",
@@ -326,7 +326,10 @@
   "ERROR_SOME_PROBLEM": "There seems to be some problem on our end. Kindly try after some time.",
   "MOB_NUMBER_VER": "Mobile Number Verfication",
   "VER_MOBILE_NUM": "Verify Mobile Number",
-  "THANK_YOU":"Thank you",
+  "THANK_YOU": "Thank you",
   "MOB_NUM_SUCC_VER": "Your mobile number is successfully verified.",
-  "BATCH_NUM_X": "Batch No: X"
+  "BATCH_NUM_X": "Batch No: X",
+  "TWO_STEP_AUTH": "2-step Authentication",
+  "CHANNEL_NOT_REGISTERED": "Your X is not registered with us",
+  "ADD_CHANNEL_TEXT": "X is a mandatory requirement for 2-step authentication. Enter the Y below and verify it"
 }

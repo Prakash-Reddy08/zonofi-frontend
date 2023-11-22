@@ -5,6 +5,7 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Text, View } from 'react-native';
 import { OtpCodeField } from './otp-code-field';
+import { PoweredBy } from './powered-by';
 
 interface OtpScreenViewProps {
   navigation: any;
@@ -31,6 +32,7 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
     firstVerified: false,
     inputValue: route?.params?.inputValue,
     otp: '',
+    channelNotAvailable: route.params?.notAvailableChannel || 'none',
   });
 
   const headingText = mfaStatus
@@ -66,7 +68,6 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
         globalStyles.flex1,
         globalStyles.flexColAlCenterJcSpaceArnd,
         globalStyles.pH16,
-        { backgroundColor: 'white' },
       ]}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
@@ -99,18 +100,7 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
         onVerifyOtpSuccessCustomNavigation={onVerifyOtpSuccessCustomNavigation}
         forPrincipalInvite={forPrincipalInvite}
       />
-
-      <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
-        <Text
-          style={[
-            globalStyles.poppinRegular10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {Strings.POWERED_BY}{' '}
-        </Text>
-        <SVGS.PharmarackHorizontal height={80} width={80} />
-      </View>
+      <PoweredBy />
     </View>
   );
 };

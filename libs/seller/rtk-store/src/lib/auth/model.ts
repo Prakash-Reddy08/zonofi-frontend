@@ -99,6 +99,7 @@ export interface OTPResponse {
   otp: number;
   status: string;
   communicationUp: boolean;
+  tempToken?: string;
 }
 
 export interface UserTokens {
@@ -134,10 +135,11 @@ export interface loginOnBehalfRequest {
 }
 
 export interface UserSendOtpRequest {
-  authChannel: string;
-  mobile: string;
-  userId: string;
+  authChannel?: string;
+  mobile?: string;
+  userId?: string;
   loginType?: string;
+  email?: string;
 }
 
 export interface UserSendOtpResponse {

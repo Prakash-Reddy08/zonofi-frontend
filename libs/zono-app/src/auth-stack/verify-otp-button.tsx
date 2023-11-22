@@ -1,8 +1,4 @@
 import React from 'react';
-import { TouchableOpacity, Text } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import LinearGradient from 'react-native-linear-gradient';
-import { ActivityIndicator } from 'react-native-paper';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import {
   authenticate,
@@ -18,6 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, AuthState } from '../types';
 import _ from 'lodash';
+import { GradientButton } from '../common';
 
 interface VerifyOtpButtonProps {
   mfaStatus: boolean;
@@ -99,6 +96,14 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           });
         } else if (firstVerified || !mfaStatus) {
           fetchWorkspaces();
+        } else if (authState.channelNotAvailable !== 'none') {
+          navigation.navigate(ZONOAPPROUTES.ADD_AUTH_CHANNEL_SCREEN, {
+            channel: authState.channelNotAvailable,
+            existingContact:
+              authState.channel === 'email'
+                ? verifyUserResponse?.data?.email
+                : verifyUserResponse?.data?.mobile,
+          });
         } else {
           if (authState.channel === 'email') {
             setAuthState({
@@ -106,6 +111,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
               channel: 'mobile',
               inputValue: verifyUserResponse?.data?.mobile,
               otp: getOtp(store.getState()),
+              channelNotAvailable: authState.channelNotAvailable,
             });
           } else {
             setAuthState({
@@ -113,6 +119,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
               channel: 'email',
               inputValue: verifyUserResponse?.data?.email,
               otp: getEmailOtp(store.getState()),
+              channelNotAvailable: authState.channelNotAvailable,
             });
           }
         }
@@ -171,47 +178,17 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   }, [workspaces]);
 
   return (
-    <TouchableOpacity
+    <GradientButton
       onPress={onSubmit}
+      text={
+        mfaStatus
+          ? firstVerified
+            ? Strings.LOG_IN
+            : Strings.CONTINUE
+          : Strings.VERIFY_OTP
+      }
+      isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
       disabled={error?.disabled}
-      style={[
-        globalStyles.alignSelfStretch,
-        { opacity: error?.disabled ? 0.6 : 1 },
-      ]}
-    >
-      <LinearGradient
-        colors={[
-          colors['lightTheme'].steelBlue,
-          colors['lightTheme'].japaneseIndigo,
-        ]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 1 }}
-        style={[
-          globalStyles.alignItemsCenter,
-          globalStyles.borderRd8,
-          globalStyles.pV16,
-        ]}
-      >
-        {verifyUserResponse.isLoading || workspaces.isFetching ? (
-          <ActivityIndicator
-            size={'small'}
-            color={colors['lightTheme'].white}
-          />
-        ) : (
-          <Text
-            style={[
-              globalStyles.poppinBold16,
-              { color: colors['lightTheme'].textTertiary },
-            ]}
-          >
-            {mfaStatus
-              ? firstVerified
-                ? Strings.LOG_IN
-                : Strings.CONTINUE
-              : Strings.VERIFY_OTP}
-          </Text>
-        )}
-      </LinearGradient>
-    </TouchableOpacity>
+    />
   );
 };

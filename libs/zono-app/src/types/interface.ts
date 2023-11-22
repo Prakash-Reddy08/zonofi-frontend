@@ -156,6 +156,7 @@ export interface AuthState {
   firstVerified: boolean;
   inputValue: string;
   otp: string;
+  channelNotAvailable: 'mobile' | 'email' | 'none';
 }
 
 export interface InviteModalDetails {

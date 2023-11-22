@@ -26,7 +26,8 @@ interface OtpCodeFieldProps {
   setAuthState: (val: AuthState) => void;
   navigation: any;
   onVerifyOtpSuccessCustomNavigation?: () => void;
-  forPrincipalInvite: boolean;
+  forPrincipalInvite?: boolean;
+  addNewChannel?: boolean;
 }
 
 const CELL_COUNT = 4;
@@ -37,11 +38,12 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
   setAuthState,
   navigation,
   onVerifyOtpSuccessCustomNavigation,
-  forPrincipalInvite,
+  forPrincipalInvite = false,
+  addNewChannel = false,
 }) => {
   const { channel, inputValue, otp } = authState;
   const displayTexts = useMemo(() => {
-    if (mfaStatus) {
+    if (mfaStatus && !addNewChannel) {
       return {
         sent_otp_on: `${Strings.WE_SENT_FOUR_DIGIT} ${
           channel === 'mobile' ? 'phone' : 'email'

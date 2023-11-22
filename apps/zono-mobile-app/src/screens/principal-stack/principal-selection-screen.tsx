@@ -4,9 +4,9 @@ import { PrincipalStackNavProps } from '../../navigation';
 import {
   Avatar,
   InviteModalDetails,
+  PoweredBy,
   PrincipalInviteModal,
   PrincipalsInviteesList,
-  SVGS,
   Strings,
   colors,
   globalStyles,
@@ -94,24 +94,18 @@ export const PrincipalSelectionScreen: React.FC<
             navigation={navigation}
             onPressInvite={onPressInvite}
           />
-          <View
-            style={[
+          <PoweredBy
+            containerStyle={[
               globalStyles.flexRowAlCenter,
               globalStyles.alignSelfCenter,
               globalStyles.mV12,
             ]}
-          >
-            <Text
-              style={[
-                globalStyles.poppinMedium10,
-                globalStyles.mR4,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-            >
-              {Strings.POWERED_BY}
-            </Text>
-            <SVGS.PharmarackHorizontal />
-          </View>
+            textStyle={[
+              globalStyles.poppinMedium10,
+              globalStyles.mR4,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          />
         </View>
       </LinearGradient>
       <PrincipalInviteModal

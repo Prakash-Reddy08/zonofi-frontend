@@ -90,9 +90,9 @@ export const userSlice = createSlice({
     onResendOTPSuccess(state, action: PayloadAction<OTPResponse>) {
       state.resendOtp = action?.payload?.otp?.toString();
     },
-    onUserSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
-      state.otp = action?.payload?.mobile?.otp?.toString();
-      state.emailOtp = action?.payload?.email?.otp?.toString();
+    onUserSendOTPSuccess(state, action: PayloadAction<OTPResponse>) {
+      state.otp = action?.payload?.otp?.toString();
+      state.token = action?.payload?.tempToken;
     },
     authenticate(state) {
       state.isAuthenticated = true;
