@@ -59,7 +59,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-yarn-
 
-      - name: Install Pharma with environment
+      - name: Install node modules
         run: |
           yarn install
         env:
