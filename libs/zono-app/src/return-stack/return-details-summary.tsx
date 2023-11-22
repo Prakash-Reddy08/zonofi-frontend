@@ -56,7 +56,13 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
           />
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
+          <View
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.mT4,
+              globalStyles.mB30,
+            ]}
+          >
             <Text
               style={[
                 globalStyles.poppinMedium10,
@@ -81,6 +87,12 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
               />
             </Text>
           </View>
+
+          <HeaderWithSub
+            header={Strings.BATCH_CNT}
+            sub={summary?.skucount?.toString() || '-'}
+            subFontStyle={globalStyles.poppinMedium16}
+          />
         </View>
         <View style={[globalStyles.flex1]}>
           <HeaderWithSub
@@ -89,7 +101,13 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
           />
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
+          <View
+            style={[
+              globalStyles.flexRowAlCenter,
+              globalStyles.mT4,
+              globalStyles.mB30,
+            ]}
+          >
             <Text
               style={[
                 globalStyles.poppinMedium10,
@@ -114,35 +132,13 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
               />
             </Text>
           </View>
+          <HeaderWithSub
+            header={Strings.RETURN_AMOUNT}
+            sub={getFormattedAmount(summary?.grossTotal)}
+            subFontStyle={globalStyles.poppinMedium16}
+            isAmount={true}
+          />
         </View>
-      </View>
-      <Divider
-        style={[
-          globalStyles.divider,
-          globalStyles.mT20,
-          globalStyles.mB20,
-          globalStyles.mH12,
-        ]}
-      />
-      <View
-        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pH12]}
-      >
-        <HeaderWithSub
-          header={Strings.SKU_COUNT}
-          sub={summary?.skucount?.toString() || '-'}
-          subFontStyle={globalStyles.poppinMedium16}
-        />
-        <HeaderWithSub
-          header={Strings.RETURN_AMOUNT}
-          sub={getFormattedAmount(summary?.grossTotal)}
-          subFontStyle={globalStyles.poppinMedium16}
-          isAmount={true}
-        />
-        <HeaderWithSub
-          header={Strings.RET_TO_CFA}
-          sub={titleTruncate(summary?.cfaName, 15)}
-          subFontStyle={globalStyles.poppinMedium16}
-        />
       </View>
       <View
         style={[

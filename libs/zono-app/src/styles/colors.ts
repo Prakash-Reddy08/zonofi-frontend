@@ -1,7 +1,7 @@
 export const colors = {
   lightTheme: {
-    primary: '#004D8D',
-    primaryOpacity80: 'rgba(0, 77, 141, 0.8)',
+    primary: '#1231A6',
+    primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
     secondary: '#FFFFFF',
     tertiary: '#EAEAEA',
     black: '#000000',
@@ -15,7 +15,7 @@ export const colors = {
     brandiesBlue10PercentOpacity: 'rgba(0, 103, 255, 0.1)',
     crayolaBlue: '#004DBF',
     crayolaBlueOpacity10: '#004DBF1A',
-    midnightBlue: '#004D8D',
+    // primary: '#004D8D',
     cherryRed: '#FF0000',
     cherryRedOpacity10: '#FF00001A',
     tangerine: '#F08943',
@@ -90,5 +90,6 @@ export const colors = {
     champagnePinkDark: '#F1D5D6',
     charcoal: '#393E55',
     deepSaffron: '#FBAA2F',
+    davysGrey: '#595959',
   },
 };

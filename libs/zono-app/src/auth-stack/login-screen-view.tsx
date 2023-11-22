@@ -69,6 +69,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   const onSendOtpSuccess = (otpResponse: OTPResponse) => {
     console.log(inputRef.current.getTextValue(), 'GETTT');
     if (otpResponse?.sendOtp) {
+      console.log('IT SHGOUDL COME HERE');
       const inputValue = inputRef.current.getTextValue();
       const isMobile = inputIsMobileNumber;
       const mfaStatus = response?.data?.mfaStatus;
@@ -191,191 +192,204 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   }, [response, inputText]);
 
   return (
-    <KeyboardAwareScrollView
-      style={[
-        globalStyles.pH16,
-        { backgroundColor: colors['lightTheme'].secondary },
-      ]}
-      contentContainerStyle={[
-        globalStyles.flexColAlCenterJcSpaceArnd,
-        globalStyles.gap24,
-      ]}
+    <LinearGradient
+      colors={['white', '#CED8FF']}
+      start={{ x: 0, y: 0.4 }}
+      end={{ x: 0, y: 0 }}
+      style={{ flex: 1 }}
     >
-      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}>
-        <SVGS.PharmarackVertical />
-        <Text
-          style={[
-            globalStyles.poppinRegular12,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {Strings.REAL_TIME_INFO}
-        </Text>
-      </View>
-
-      <View style={[globalStyles.flexColAlCenterJcCenter]}>
-        <Text
-          style={[
-            globalStyles.poppinBold20,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {Strings.LOG_IN}
-        </Text>
-        <Text
-          style={[
-            globalStyles.poppinMedium12,
-            globalStyles.mT4,
-            globalStyles.mB24,
-            { color: colors['lightTheme'].grey },
-          ]}
-        >
-          {Strings.ACCESS_PHARMA_CONNECT}
-        </Text>
-        <AnimatedTextInput
-          ref={inputRef}
-          value={
-            route?.params?.mobileNumber
-              ? route?.params?.mobileNumber.replace('091', '')
-              : ''
-          }
-          label={Strings.MOBILE_NUM_EMAILID}
-          onChangeText={(text) => {
-            if (inputIsMobileNumber !== _.isFinite(Number(text[0]))) {
-              setInputIsMobileNumber(_.isFinite(Number(text[0])));
-            }
-          }}
-          onValidate={(valid) => {
-            if (isValid !== valid) {
-              setIsValid(valid);
-            }
-          }}
-          validationRules={[emailOrMobileValueRequired, emailOrMobileValidate]}
-          mask={inputIsMobileNumber ? { mask: MASK_NUM } : undefined}
-          maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
-          prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
-          containerStyle={[globalStyles.width100]}
-          setInputText={setInputText}
-          keyboardType={InputKeyboardType.EMAIL}
-          disabled={error?.disabled}
-        />
-        <Text
-          style={[
-            globalStyles.poppinMedium12,
-            globalStyles.pT10,
-            { color: colors['lightTheme'].grey },
-          ]}
-        >
-          {Strings.FOUR_DIGIT_CODE}
-        </Text>
-      </View>
-
-      <TouchableOpacity
-        onPress={onSubmit}
-        disabled={!isValid || error.disabled}
+      <KeyboardAwareScrollView
         style={[
-          globalStyles.alignSelfStretch,
-          { opacity: !isValid || error?.disabled ? 0.6 : 1 },
+          globalStyles.pH16,
+          // { backgroundColor: colors['lightTheme'].secondary },
+        ]}
+        contentContainerStyle={[
+          globalStyles.flexColAlCenterJcSpaceArnd,
+          globalStyles.gap24,
         ]}
       >
-        <LinearGradient
-          colors={[
-            colors['lightTheme'].steelBlue,
-            colors['lightTheme'].japaneseIndigo,
-          ]}
-          start={{ x: 0, y: 1 }}
-          end={{ x: 1, y: 1 }}
+        <View
+          style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}
+        >
+          <SVGS.PharmConnectLogoWithName height={69} width={161} />
+          <Text
+            style={[
+              globalStyles.poppinRegular12,
+              globalStyles.mT10,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {Strings.REAL_TIME_INFO}
+          </Text>
+        </View>
+
+        <View style={[globalStyles.flexColAlCenterJcCenter]}>
+          <Text
+            style={[
+              globalStyles.poppinBold20,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {Strings.LOG_IN}
+          </Text>
+          <Text
+            style={[
+              globalStyles.poppinMedium12,
+              globalStyles.mT4,
+              globalStyles.mB24,
+              { color: colors['lightTheme'].grey },
+            ]}
+          >
+            {Strings.ACCESS_PHARMA_CONNECT}
+          </Text>
+          <AnimatedTextInput
+            ref={inputRef}
+            value={
+              route?.params?.mobileNumber
+                ? route?.params?.mobileNumber.replace('091', '')
+                : ''
+            }
+            label={Strings.MOBILE_NUM_EMAILID}
+            onChangeText={(text) => {
+              if (inputIsMobileNumber !== _.isFinite(Number(text[0]))) {
+                setInputIsMobileNumber(_.isFinite(Number(text[0])));
+              }
+            }}
+            onValidate={(valid) => {
+              if (isValid !== valid) {
+                setIsValid(valid);
+              }
+            }}
+            validationRules={[
+              emailOrMobileValueRequired,
+              emailOrMobileValidate,
+            ]}
+            mask={inputIsMobileNumber ? { mask: MASK_NUM } : undefined}
+            maxLength={inputIsMobileNumber ? MAX_LEN : undefined}
+            prefix={inputIsMobileNumber ? Strings.MOBILE_NUM_PREFIX : ''}
+            containerStyle={[globalStyles.width100]}
+            setInputText={setInputText}
+            keyboardType={InputKeyboardType.EMAIL}
+            disabled={error?.disabled}
+          />
+          <Text
+            style={[
+              globalStyles.poppinMedium12,
+              globalStyles.pT10,
+              { color: colors['lightTheme'].grey },
+            ]}
+          >
+            {Strings.FOUR_DIGIT_CODE}
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          onPress={onSubmit}
+          disabled={!isValid || error.disabled}
           style={[
-            globalStyles.alignItemsCenter,
-            globalStyles.borderRd8,
-            globalStyles.pV16,
+            globalStyles.alignSelfStretch,
+            { opacity: !isValid || error?.disabled ? 0.6 : 1 },
           ]}
         >
-          {response.isLoading ? (
-            <ActivityIndicator
-              size={'small'}
-              color={colors['lightTheme'].white}
-            />
-          ) : (
-            <Text
-              style={[
-                globalStyles.poppinBold16,
-                { color: colors['lightTheme'].textTertiary },
-              ]}
-            >
-              {Strings.GEN_OTP}
-            </Text>
-          )}
-        </LinearGradient>
-      </TouchableOpacity>
-
-      <View>
-        {error.errorMessage &&
-          (error.locked?.timeLeft ? (
-            <OtpLockMessage
-              timeLeft={error.locked?.timeLeft}
-              uom={error.locked?.uom}
-              onFinish={() => {
-                setError({
-                  ...error,
-                  errorMessage: '',
-                  disabled: false,
-                });
-              }}
-            />
-          ) : (
-            <View style={[globalStyles.flexColAlCenterJcCenter]}>
+          <LinearGradient
+            colors={[
+              colors['lightTheme'].steelBlue,
+              colors['lightTheme'].japaneseIndigo,
+            ]}
+            start={{ x: 0, y: 1 }}
+            end={{ x: 1, y: 1 }}
+            style={[
+              globalStyles.alignItemsCenter,
+              globalStyles.borderRd8,
+              globalStyles.pV16,
+            ]}
+          >
+            {response.isLoading ? (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].white}
+              />
+            ) : (
               <Text
                 style={[
-                  globalStyles.poppinSemiBold14,
-                  { color: colors['lightTheme'].darkRed },
+                  globalStyles.poppinBold16,
+                  { color: colors['lightTheme'].textTertiary },
                 ]}
               >
-                {error.errorMessage}
+                {Strings.GEN_OTP}
               </Text>
-              <TouchableOpacity
-                onPress={() => {
-                  setError(errorInitialState);
-                  inputRef.current?.onClear();
+            )}
+          </LinearGradient>
+        </TouchableOpacity>
+
+        <View>
+          {error.errorMessage &&
+            (error.locked?.timeLeft ? (
+              <OtpLockMessage
+                timeLeft={error.locked?.timeLeft}
+                uom={error.locked?.uom}
+                onFinish={() => {
+                  setError({
+                    ...error,
+                    errorMessage: '',
+                    disabled: false,
+                  });
                 }}
-              >
-                <LinearGradient
-                  colors={[
-                    colors['lightTheme'].steelBlue,
-                    colors['lightTheme'].japaneseIndigo,
-                  ]}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 1, y: 1 }}
+              />
+            ) : (
+              <View style={[globalStyles.flexColAlCenterJcCenter]}>
+                <Text
                   style={[
-                    globalStyles.alignItemsCenter,
-                    globalStyles.borderRd8,
-                    globalStyles.p6,
+                    globalStyles.poppinSemiBold14,
+                    { color: colors['lightTheme'].darkRed },
                   ]}
                 >
-                  <Text
+                  {error.errorMessage}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setError(errorInitialState);
+                    inputRef.current?.onClear();
+                  }}
+                >
+                  <LinearGradient
+                    colors={[
+                      colors['lightTheme'].steelBlue,
+                      colors['lightTheme'].japaneseIndigo,
+                    ]}
+                    start={{ x: 0, y: 1 }}
+                    end={{ x: 1, y: 1 }}
                     style={[
-                      globalStyles.poppinBold14,
-                      { color: colors['lightTheme'].textTertiary },
+                      globalStyles.alignItemsCenter,
+                      globalStyles.borderRd8,
+                      globalStyles.p6,
                     ]}
                   >
-                    {Strings.DISMISS}
-                  </Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            </View>
-          ))}
-      </View>
-      <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
-        <Text
-          style={[
-            globalStyles.poppinRegular10,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {Strings.POWERED_BY}
-        </Text>
-        <SVGS.PharmarackHorizontal height={80} width={80} />
-      </View>
-    </KeyboardAwareScrollView>
+                    <Text
+                      style={[
+                        globalStyles.poppinBold14,
+                        { color: colors['lightTheme'].textTertiary },
+                      ]}
+                    >
+                      {Strings.DISMISS}
+                    </Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </View>
+            ))}
+        </View>
+        <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
+          <Text
+            style={[
+              globalStyles.poppinRegular10,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {Strings.POWERED_BY}
+          </Text>
+          <SVGS.PharmarackHorizontal height={80} width={80} />
+        </View>
+      </KeyboardAwareScrollView>
+    </LinearGradient>
   );
 };

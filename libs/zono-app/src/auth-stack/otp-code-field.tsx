@@ -25,6 +25,8 @@ interface OtpCodeFieldProps {
   authState: AuthState;
   setAuthState: (val: AuthState) => void;
   navigation: any;
+  onVerifyOtpSuccessCustomNavigation?: () => void;
+  forPrincipalInvite: boolean;
 }
 
 const CELL_COUNT = 4;
@@ -34,6 +36,8 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
   authState,
   setAuthState,
   navigation,
+  onVerifyOtpSuccessCustomNavigation,
+  forPrincipalInvite,
 }) => {
   const { channel, inputValue, otp } = authState;
   const displayTexts = useMemo(() => {
@@ -304,6 +308,8 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         error={error}
         setError={setError}
         navigation={navigation}
+        onVerifyOtpSuccessCustomNavigation={onVerifyOtpSuccessCustomNavigation}
+        forPrincipalInvite={forPrincipalInvite}
       />
     </React.Fragment>
   );

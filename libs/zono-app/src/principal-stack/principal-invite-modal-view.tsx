@@ -73,6 +73,10 @@ export const PrincipalInviteModalView: React.FC<
               mfaStatus: otpProps.mfaStatus,
             },
           }}
+          onVerifyOtpSuccessCustomNavigation={() => {
+            pagerViewRef.current.setPage(3);
+          }}
+          forPrincipalInvite={true}
         />
         <View
           key={4}
@@ -83,9 +87,9 @@ export const PrincipalInviteModalView: React.FC<
             autoPlay
             loop={false}
             style={{ height: lottieViewHeight, width: ACTUAL_WIDTH }}
-            onAnimationFinish={() => {
-              pagerViewRef.current.setPage(4);
-            }}
+            // onAnimationFinish={() => {
+            //   pagerViewRef.current.setPage(4);
+            // }}
           />
           <View>
             <Text

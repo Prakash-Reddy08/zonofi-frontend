@@ -11,6 +11,8 @@ interface OtpScreenViewProps {
   route: any;
   inviteNumberVerificationRequired?: boolean;
   mfaActivationRequired?: boolean;
+  onVerifyOtpSuccessCustomNavigation?: () => void;
+  forPrincipalInvite?: boolean;
 }
 
 export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
@@ -18,6 +20,8 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
   route,
   inviteNumberVerificationRequired = false,
   mfaActivationRequired = false,
+  onVerifyOtpSuccessCustomNavigation,
+  forPrincipalInvite = false,
 }) => {
   const mfaStatus = route?.params?.mfaStatus;
   const isMobile = route?.params?.isMobile;
@@ -66,7 +70,7 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
       ]}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
-        <SVGS.PharmarackVertical />
+        <SVGS.PharmConnectLogoWithName height={69} width={161} />
         <View
           style={[
             globalStyles.flexRowAlCenter,
@@ -92,6 +96,8 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
         authState={authState}
         setAuthState={setAuthState}
         navigation={navigation}
+        onVerifyOtpSuccessCustomNavigation={onVerifyOtpSuccessCustomNavigation}
+        forPrincipalInvite={forPrincipalInvite}
       />
 
       <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>

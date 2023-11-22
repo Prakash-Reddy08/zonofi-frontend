@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api, onAuthSuccess } from '../../lib';
 import {
   SendOTPRequest,
   SendOTPResponse,
@@ -11,6 +11,7 @@ import {
   UserSendOtpRequest,
   OTPResponse,
 } from './model';
+import _ from 'lodash';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -33,13 +34,32 @@ export const userApi = Api.injectEndpoints({
       },
     }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
-      query: (VerifyOTPRequest) => {
+      query: ({ forPrincipalInvite, ...params }) => {
         return {
           url: 'verifyotp',
-          body: VerifyOTPRequest,
+          body: params,
           method: 'POST',
         };
       },
+      async onQueryStarted(
+        { forPrincipalInvite, ...params },
+        { dispatch, queryFulfilled }
+      ) {
+        try {
+          const { data } = await queryFulfilled;
+          if (_.isNil(forPrincipalInvite) || forPrincipalInvite === false) {
+            dispatch(onAuthSuccess(data));
+          }
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
+      },
+      // builder.addMatcher(
+      //   userApi.endpoints.verifyOTP.matchFulfilled,
+      //   (state, action) => {
+      //     userSlice.caseReducers.onAuthSuccess(state, action);
+      //   }
+      // )
     }),
     getUser: build.query<User, any>({
       query: (args) => {

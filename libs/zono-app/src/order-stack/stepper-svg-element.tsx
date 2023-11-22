@@ -7,11 +7,12 @@ import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { Path, Svg } from 'react-native-svg';
 import { colors, globalStyles } from '../styles';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { ACTUAL_HEIGHT } from '../constants';
 
 interface SvgStepperElementProps {
@@ -27,6 +28,8 @@ interface SvgStepperElementProps {
   showBar?: boolean;
   marginHorizontal?: number;
   numberOfElements: number;
+  title: string;
+  sub: string;
 }
 export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
   stepped,
@@ -35,12 +38,14 @@ export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
   disabledBackgroundColor = '#F1F1F2',
   enabledBackgroundColor,
   enabledColor,
-  height = 25,
-  width = 25,
+  height = 24,
+  width = 24,
   containerHeigthPercentage = 0.8,
   showBar = true,
   marginHorizontal = 26,
   numberOfElements,
+  title,
+  sub,
 }) => {
   const AnimatedPath = Animated.createAnimatedComponent(Path);
   const pathRef = React.useRef<typeof AnimatedPath>(null);
@@ -51,7 +56,7 @@ export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
     marginHorizontal / numberOfElements;
   const progress = useDerivedValue(() => {
     return withTiming(stepped ? 1 : 0, {
-      duration: 200,
+      duration: 1000,
       easing: Easing.linear,
     });
   });
@@ -95,37 +100,66 @@ export const SvgStepperElement: React.FC<SvgStepperElementProps> = ({
   );
   return (
     <View style={[globalStyles.flexColumnAlCenter]}>
-      <Animated.View
-        style={[globalStyles.borderRd8, globalStyles.p4, animatedStyle.view]}
-      >
-        <Svg
-          width={width}
-          height={height}
-          viewBox={[0, 0, width, height].join(' ')}
-        >
-          <AnimatedPath
-            animatedProps={animatedProps}
-            //@ts-ignore
-            ref={pathRef}
-            //@ts-ignore
-            onLayout={() => setLength(pathRef.current!.getTotalLength())}
-            d={d}
-            strokeDasharray={length}
-          />
-        </Svg>
-      </Animated.View>
-      {showBar && (
-        <View
-          style={[{ width: 2, height: HEIGHT, backgroundColor: '#F1F1F2' }]}
-        >
+      <View style={[globalStyles.flexRowAlFlexStart]}>
+        <View style={[globalStyles.flexColumnAlCenter]}>
           <Animated.View
             style={[
-              { width: 2, backgroundColor: enabledBackgroundColor },
-              animatedStyle.bar,
+              globalStyles.borderRd8,
+              globalStyles.p4,
+              animatedStyle.view,
             ]}
-          />
+          >
+            <Svg
+              width={width}
+              height={height}
+              viewBox={[0, 0, width, height].join(' ')}
+              transform={[{ translateX: -2 }, { translateY: 0.5 }]}
+            >
+              <AnimatedPath
+                animatedProps={animatedProps}
+                //@ts-ignore
+                ref={pathRef}
+                //@ts-ignore
+                onLayout={() => setLength(pathRef.current!.getTotalLength())}
+                d={d}
+                strokeDasharray={length}
+              />
+            </Svg>
+          </Animated.View>
+          {showBar && (
+            <View
+              style={[{ width: 2, height: HEIGHT, backgroundColor: '#F1F1F2' }]}
+            >
+              <Animated.View
+                style={[
+                  { width: 2, backgroundColor: enabledBackgroundColor },
+                  animatedStyle.bar,
+                ]}
+              />
+            </View>
+          )}
         </View>
-      )}
+
+        <View style={[globalStyles.pL16]}>
+          <Text
+            style={[
+              globalStyles.poppinSemiBold12,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {title}
+          </Text>
+          <Text
+            style={[
+              globalStyles.poppinRegular12,
+              globalStyles.mT2,
+              { color: colors['lightTheme'].grey },
+            ]}
+          >
+            {sub}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 };

@@ -26,6 +26,8 @@ interface VerifyOtpButtonProps {
   navigation: any;
   authState: AuthState;
   setAuthState: (val: AuthState) => void;
+  onVerifyOtpSuccessCustomNavigation?: () => void;
+  forPrincipalInvite: boolean;
 }
 
 export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
@@ -35,6 +37,8 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   navigation,
   authState,
   setAuthState,
+  onVerifyOtpSuccessCustomNavigation,
+  forPrincipalInvite,
 }) => {
   const { channel, inputValue, firstVerified, otp } = authState;
 
@@ -54,9 +58,9 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       authChannel: channel,
     };
     if (channel === 'mobile') {
-      verifyOtp({ ...payload, mobile: `091${inputValue}` });
+      verifyOtp({ ...payload, mobile: `091${inputValue}`, forPrincipalInvite });
     } else {
-      verifyOtp({ ...payload, email: inputValue });
+      verifyOtp({ ...payload, email: inputValue, forPrincipalInvite });
     }
   };
 
@@ -156,7 +160,11 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
             },
           });
         } else {
-          dispatch(authenticate());
+          if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
+            onVerifyOtpSuccessCustomNavigation();
+          } else {
+            dispatch(authenticate());
+          }
         }
       }
     }

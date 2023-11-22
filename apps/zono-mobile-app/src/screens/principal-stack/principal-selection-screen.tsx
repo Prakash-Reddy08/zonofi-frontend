@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Button, StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   Avatar,
@@ -11,7 +11,12 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getUserData,
+  logOut,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
@@ -45,6 +50,12 @@ export const PrincipalSelectionScreen: React.FC<
 
   return (
     <SafeAreaView style={[globalStyles.flex1]}>
+      <Button
+        title="Log out"
+        onPress={() => {
+          dispatch(logOut());
+        }}
+      />
       <LinearGradient
         colors={[colors['lightTheme'].white, colors['lightTheme'].deepSaffron]}
         start={{ x: 0, y: 1 }}

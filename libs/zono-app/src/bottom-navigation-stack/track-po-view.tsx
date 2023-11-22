@@ -124,42 +124,75 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
     showInvoiceDownloadModal();
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!_.isEmpty(sortField.field) && currentTabIndex === 1) {
-        const filter = [
-          ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
-          ...getSelectedFilterIds(
-            appliedFilters,
-            ListInputItemOptions.divisions
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     if (!_.isEmpty(sortField.field) && currentTabIndex === 1) {
+  //       const filter = [
+  //         ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
+  //         ...getSelectedFilterIds(
+  //           appliedFilters,
+  //           ListInputItemOptions.divisions
+  //         ),
+  //       ];
+  //       fetchPo({
+  //         workspaceId: selectedPrincipal?.principalWorkspaceId,
+  //         body: {
+  //           customerId: selectedPrincipal?.inviteId,
+  //           pageNo: pageNo,
+  //           pageSize: pageSize,
+  //           sortDirection: sortField.direction,
+  //           sortBy: sortField.field,
+  //           includeSummary: true,
+  //           startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+  //             'YYYY-MM-DD'
+  //           ),
+  //           endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+  //             'YYYY-MM-DD'
+  //           ),
+  //           orderStates: getSelectedFilterIds(
+  //             appliedFilters,
+  //             ListInputItemOptions.orderStatus
+  //           ),
+  //           filterParams: filter,
+  //         },
+  //         dispatchFilters: filter.length === 0,
+  //       });
+  //     }
+  //   }, [appliedFilters, selectedPrincipal, pageNo, currentTabIndex])
+  // );
+
+  useEffect(() => {
+    console.log(sortField.field, 'FIPER');
+    if (currentTabIndex === 1) {
+      const filter = [
+        ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
+        ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.divisions),
+      ];
+      fetchPo({
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipal?.inviteId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          sortDirection: sortField.direction,
+          sortBy: sortField.field,
+          includeSummary: true,
+          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+            'YYYY-MM-DD'
           ),
-        ];
-        fetchPo({
-          workspaceId: selectedPrincipal?.principalWorkspaceId,
-          body: {
-            customerId: selectedPrincipal?.inviteId,
-            pageNo: pageNo,
-            pageSize: pageSize,
-            sortDirection: sortField.direction,
-            sortBy: sortField.field,
-            includeSummary: true,
-            startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            ),
-            endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-              'YYYY-MM-DD'
-            ),
-            orderStates: getSelectedFilterIds(
-              appliedFilters,
-              ListInputItemOptions.orderStatus
-            ),
-            filterParams: filter,
-          },
-          dispatchFilters: filter.length === 0,
-        });
-      }
-    }, [appliedFilters, selectedPrincipal, pageNo, currentTabIndex])
-  );
+          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+            'YYYY-MM-DD'
+          ),
+          orderStates: getSelectedFilterIds(
+            appliedFilters,
+            ListInputItemOptions.orderStatus
+          ),
+          filterParams: filter,
+        },
+        dispatchFilters: filter.length === 0,
+      });
+    }
+  }, [appliedFilters, selectedPrincipal, pageNo, currentTabIndex]);
 
   return pageNo === 1 && poResponse?.isLoading ? (
     <ActivityIndicator

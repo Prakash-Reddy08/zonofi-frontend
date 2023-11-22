@@ -77,7 +77,10 @@ export const RootNavigator = () => {
     >
       <BottomSheetModalProvider>
         <Stack.Navigator>
-          {isAuthenticated ? AppNavigator() : AuthNavigator()}
+          {
+            // AppNavigator()
+            isAuthenticated ? AppNavigator() : AuthNavigator()
+          }
         </Stack.Navigator>
       </BottomSheetModalProvider>
     </NavigationContainer>

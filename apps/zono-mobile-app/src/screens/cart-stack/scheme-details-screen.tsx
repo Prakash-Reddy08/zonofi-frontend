@@ -118,7 +118,7 @@ export const SchemeDetailsScreen: React.FC<
       <View
         style={[
           globalStyles.flexColAlCenterJcSpaceBetn,
-          { height: ACTUAL_HEIGHT * 0.84 },
+          { height: ACTUAL_HEIGHT * 0.9 },
         ]}
       >
         <ScrollView style={[{ width: ACTUAL_WIDTH }, globalStyles.pH12]}>
@@ -281,22 +281,6 @@ export const SchemeDetailsScreen: React.FC<
                   headerFontStyle={globalStyles.poppinMedium10}
                   subFontStyle={globalStyles.poppinRegular14}
                 />
-                <HeaderWithSub
-                  header={Strings.CATEGORY}
-                  sub={'-'}
-                  headerFontStyle={globalStyles.poppinMedium10}
-                  subFontStyle={globalStyles.poppinRegular14}
-                />
-              </View>
-              <View
-                style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
-              >
-                <HeaderWithSub
-                  header={Strings.HSN_CODE}
-                  sub={productDetails?.hsnCode || '-'}
-                  headerFontStyle={globalStyles.poppinMedium10}
-                  subFontStyle={globalStyles.poppinRegular14}
-                />
                 <View>
                   <Text
                     style={[
@@ -312,6 +296,16 @@ export const SchemeDetailsScreen: React.FC<
                     ))}
                   </View>
                 </View>
+              </View>
+              <View
+                style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
+              >
+                <HeaderWithSub
+                  header={Strings.HSN_CODE}
+                  sub={productDetails?.hsnCode || '-'}
+                  headerFontStyle={globalStyles.poppinMedium10}
+                  subFontStyle={globalStyles.poppinRegular14}
+                />
               </View>
               <View
                 style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}

@@ -68,6 +68,7 @@ export interface VerifyOTPRequest {
   email?: string;
   otp: string;
   mfaStatus: boolean;
+  forPrincipalInvite?: boolean;
 }
 
 export interface SendOTPResponse {
@@ -76,6 +77,7 @@ export interface SendOTPResponse {
   channel: OTPResponseChannel;
   mobile: OTPResponse;
   email: OTPResponse;
+  temptoken: string;
 }
 
 export interface OTPResponseChannel {

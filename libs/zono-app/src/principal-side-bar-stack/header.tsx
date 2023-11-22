@@ -37,7 +37,7 @@ export const PrincipalSideBarStackHeader: React.FC<
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
-        { backgroundColor: colors['lightTheme'].midnightBlue },
+        { backgroundColor: colors['lightTheme'].primary },
       ]}
     >
       <TouchableOpacity

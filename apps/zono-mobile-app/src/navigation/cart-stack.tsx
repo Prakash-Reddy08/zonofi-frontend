@@ -19,12 +19,12 @@ export const CartStack: React.FC<CartStackProps> = () => {
   );
   return (
     <Stack.Navigator>
-      <Stack.Screen
+      {/* <Stack.Screen
         name={ZONOAPPROUTES.CART_SCREEN}
         component={CartScreen}
         initialParams={{ bottomInsets: bottomInsets }}
         options={{ headerShown: false }}
-      />
+      /> */}
       <Stack.Screen
         name={ZONOAPPROUTES.PO_DETAILS_SCREEN}
         component={PoDetailsScreen}

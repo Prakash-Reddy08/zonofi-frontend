@@ -151,7 +151,7 @@
   "FILTERS_SORT": "Filter & Sort",
   "FILTER": "Filter",
   "CLEAR_ALL": "Clear All",
-  "NOT_AVAILABLE": "<Not Available>",
+  "NOT_AVAILABLE": "Not Available",
   "SUBMITTED": "Submitted",
   "SUBMITTED_BY_CFA": "Submitted By Cfa",
   "APPROVED": "Approved",
@@ -327,5 +327,6 @@
   "MOB_NUMBER_VER": "Mobile Number Verfication",
   "VER_MOBILE_NUM": "Verify Mobile Number",
   "THANK_YOU":"Thank you",
-  "MOB_NUM_SUCC_VER": "Your mobile number is successfully verified."
+  "MOB_NUM_SUCC_VER": "Your mobile number is successfully verified.",
+  "BATCH_NUM_X": "Batch No: X"
 }

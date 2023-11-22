@@ -60,6 +60,7 @@ export const inviteApi = Api.injectEndpoints({
           body: { invitedWorkspaceId: params.workspaceId },
         };
       },
+      invalidatesTags: ['Workspaces'],
     }),
     getCustomerInviteDetails: builder.query<
       CustomerInviteResponse,

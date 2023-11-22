@@ -49,7 +49,7 @@ export const PrincipalsInviteesList: React.FC<PrincipalsInviteesListProps> = ({
   const data = principalInvitesResponse?.data;
 
   const parsedWorkspacesData: PrincipalsModalListDetails[] =
-    linkedWorkSpaces.map((val) => {
+    linkedWorkSpaces?.map((val) => {
       return {
         id: val?.id,
         profilePic: val?.profilePic,
@@ -82,13 +82,17 @@ export const PrincipalsInviteesList: React.FC<PrincipalsInviteesListProps> = ({
   const principals: (string | PrincipalsModalListDetails)[] = _.isEmpty(
     parsedInvitesData
   )
-    ? [Strings.CONNECTED_PRINCIPALS, ...parsedWorkspacesData]
-    : [
+    ? !_.isNil(parsedWorkspacesData)
+      ? [Strings.CONNECTED_PRINCIPALS, ...parsedWorkspacesData]
+      : []
+    : !_.isNil(parsedWorkspacesData)
+    ? [
         Strings.CONNECTED_PRINCIPALS,
         ...parsedWorkspacesData,
         Strings.INVITES,
         ...parsedInvitesData,
-      ];
+      ]
+    : [Strings.INVITES, ...parsedInvitesData];
 
   const stickyHeaderIndices = principals
     .map((item, index) => {
