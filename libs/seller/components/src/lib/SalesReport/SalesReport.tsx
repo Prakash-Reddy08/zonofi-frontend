@@ -164,8 +164,9 @@ const SalesReport = () => {
             flexWrap: 'wrap'
           }}
         >
-          <OTIFChart companyName={companyName} />
+          <OTIFChart companyName={companyName} minWidth={500} />
           <GaugeChart companyName={companyName} />
+          
           <ReceiveOrderChart companyName={companyName} />
         </div>
       </View>

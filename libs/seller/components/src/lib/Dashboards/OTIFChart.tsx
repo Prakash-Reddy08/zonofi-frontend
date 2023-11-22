@@ -131,7 +131,7 @@ export const formatDate = (date: Date) => {
   return '';
 };
 
-export const OTIFChart = ({ companyName }) => {
+export const OTIFChart = ({ companyName, minWidth }) => {
   const [data, setData] = useState<Data[]>([
     { name: 'Cart', pv: 0, value: '' },
     { name: 'Submitted', pv: 0, value: '' },
@@ -297,6 +297,7 @@ export const OTIFChart = ({ companyName }) => {
       getDateSelectedId={(dateId: string) => {
         setSelectedDateId(dateId);
       }}
+      containerStyles={{ minWidth, flexBasis: '36%'}}
       showSort={true}
       updateSort={updateSort}
     />

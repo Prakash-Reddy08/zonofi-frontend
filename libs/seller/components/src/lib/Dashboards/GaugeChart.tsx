@@ -172,6 +172,7 @@ export const GaugeChart = ({ companyName }) => {
           height: '100%',
           marginTop: 60,
           maxHeight: 300,
+          width: '100%'
         }}
       >
         <View>
@@ -241,7 +242,8 @@ export const GaugeChart = ({ companyName }) => {
       getDateSelectedId={(dateId: string) => {
         setSelectedDateId(dateId);
       }}
+      containerStyles={{ minWidth: 520,  flexBasis: '36%', }}
       updateSort={updateSort}
     />
   );
-};
+}

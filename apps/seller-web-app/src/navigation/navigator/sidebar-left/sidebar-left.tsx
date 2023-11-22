@@ -480,7 +480,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderBottomLeftRadius: 4,
-    marginLeft: 0,
     flex: 0.07,
     minWidth: 70,
     maxWidth: 70,

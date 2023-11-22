@@ -49,12 +49,12 @@ export const DistributorHome: React.FC = () => {
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
   const [modalActive, setModalActive] = useState(false);
-  const slideAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(70)).current;
 
 
   useEffect(() => {
     Animated.timing(slideAnim, {
-      toValue: 70, // Slide to the right by 70 units
+      toValue: 0, // Slide to the right by 70 units
       duration: 250,
       useNativeDriver: true,
     }).start();

@@ -25,7 +25,7 @@ export const HomeLayout = () => {
   const connectedPOD = useGetConnectedPOD();
 
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div>Loading...</div>} >
       {connectedPOD.pod === 'pharmConnect' ? (
         userType === 'distributor' ? (
           <LazyLoadedDistributorHome />

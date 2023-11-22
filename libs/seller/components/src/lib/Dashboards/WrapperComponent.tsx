@@ -213,7 +213,6 @@ const styles = StyleSheet.create({
     borderColor: '#DFE0E0',
     borderRadius: 8,
     height: 374,
-    minWidth: 560,
   },
   row: {
     flexDirection: 'row',

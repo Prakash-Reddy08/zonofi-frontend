@@ -125,9 +125,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
                 textAlign: 'left',
               }}
             >
-             Welcome, {_.startCase(
-              _.camelCase(workspace?.spaceName)
-            )}
+              Welcome, {_.startCase(_.camelCase(workspace?.spaceName))}
             </Text>
             <Text
               style={{
@@ -257,9 +255,16 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   return (
     <LinearGradient
       style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+      colors={Object.values(theme.linearGradient)}
     >
-      <LinearGradient style={{height: '100%', width: 10, zIndex: 42000}}  colors={[theme.linearGradient.primary, theme.linearGradient.secondary]} />
+      <View
+        style={{
+          height: '100%',
+          width: 10,
+          zIndex: 420000,
+          backgroundColor: '#D8DADF',
+        }}
+      />
       <PrimarySideBar
         leftSidebarTourRefs={{
           dt_home: tour1,
@@ -271,7 +276,12 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
         rightSidebarTourRefs={{ dt_principal_selection: tour6 }}
       />
 
-      <View style={{ flex: 1 }}>
+      <View
+        style={{
+          flex: 1,
+          marginLeft: location?.pathname?.includes('home') ? -70 : 0,
+        }}
+      >
         {header && !configSettingsHeader && (
           <AppHeader selectedSidebarKey={selectedSidebarKey} />
         )}
