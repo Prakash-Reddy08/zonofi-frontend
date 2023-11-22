@@ -318,10 +318,6 @@ const supportContent = `
 const filePath = (mApp) => `../apps/${mApp}-web-app/project.json`;
 const directoryPath = (mApp) => `../apps/${mApp}-web-app`;
 
-if (!fs.existsSync(directoryPath)) {
-  fs.mkdirSync(directoryPath, { recursive: true });
-}
-
 if (!fs.existsSync(directoryPath('commerce'))) {
   fs.mkdirSync(directoryPath('commerce'), { recursive: true });
 }
