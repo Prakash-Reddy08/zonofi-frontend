@@ -59,11 +59,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-yarn-
 
-      - name: Install node modules
-        run: |
-          yarn install
-        env:
-          NODE_OPTIONS: '--max_old_space_size=4096'
+      # - name: Install node modules
+      #   run: |
+      #     yarn install
+      #   env:
+      #     NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: ADD project.json files
         run: |
