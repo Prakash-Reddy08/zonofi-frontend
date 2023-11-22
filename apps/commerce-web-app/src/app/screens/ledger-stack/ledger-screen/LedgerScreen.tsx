@@ -512,12 +512,16 @@ export const LedgerScreen: React.FC = () => {
               setOpen: setOpenCalender,
             }}
             extraJSXElements={[
-              <TouchableOpacity style={{ justifyContent: 'center' }}>
+              <TouchableOpacity
+                style={{ justifyContent: 'center' }}
+                disabled={isEmpty(response.data?.partyAccountBook)}
+              >
                 <LedgerDownloadAction
                   downLoadOptions={ledgerDownLoadOptions}
                   companyName={
                     summaryResponse?.data?.customers?.[0]?.companyName
                   }
+                  isDisabled={isEmpty(response.data?.partyAccountBook)}
                 />
               </TouchableOpacity>,
             ]}
