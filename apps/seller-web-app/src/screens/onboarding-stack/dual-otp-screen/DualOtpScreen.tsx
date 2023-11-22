@@ -12,7 +12,7 @@ export const DualOtpScreen: React.FC = () => {
   const navigateWithAnimation = (url, state = {}) => {
     setAnimationClass('fade-out-left');
     setTimeout(() => {
-      navigateToFunction(url, state);
+      navigateToFunction(url, { replace: true, state });
     }, 500);
   };
 
