@@ -317,19 +317,8 @@ const supportContent = `
 
 const filePath = (mApp) => `../apps/${mApp}-web-app/project.json`;
 
-fs.writeFile(filePath('commerce'), commerceContent, (err) => {
-  if (err) throw err;
-  console.log(`File "${filePath('commerce')}" has been created successfully.`);
-});
+fs.writeFile(filePath('commerce'), commerceContent);
 
-fs.writeFile(filePath('support'), supportContent, (err) => {
-  if (err) throw err;
-  console.log(`File "${filePath('support')}" has been created successfully.`);
-});
+fs.writeFile(filePath('support'), supportContent);
 
-fs.writeFile(filePath('super-admin'), superAdminContent, (err) => {
-  if (err) throw err;
-  console.log(
-    `File "${filePath('super-admin')}" has been created successfully.`
-  );
-});
+fs.writeFile(filePath('super-admin'), superAdminContent);
