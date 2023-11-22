@@ -87,6 +87,8 @@
     "react-native-flipper-performance-plugin": "*",
     "@shopify/flash-list": "*",
     "react-native-keyboard-aware-scroll-view": "*",
-    "@react-native/metro-config": "*"
+    "@react-native/metro-config": "*",
+    "@react-native-firebase/app": "*",
+    "@react-native-firebase/messaging": "*"
   }
 }
