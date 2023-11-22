@@ -1,4 +1,4 @@
-name: Build and Publish Seller Web App QA
+name: Build and Publish Seller Web App
 
 on:
   workflow_dispatch:

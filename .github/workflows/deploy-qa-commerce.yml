@@ -1,4 +1,4 @@
-name: Build and Publish Commerce Web App QA
+name: Build and Publish Commerce Web App
 
 on:
   workflow_dispatch:
@@ -62,7 +62,7 @@ jobs:
       - name: Install and Build Pharma with environment
         run: |
           yarn install
-          yarn publish-commerce-web-app-pharma:${{ github.event.inputs.environment }}
+          yarn build-commerce-web-app-pharma:${{ github.event.inputs.environment }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
