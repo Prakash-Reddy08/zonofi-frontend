@@ -19,6 +19,7 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   LoadingSpinner,
+  TableSkeleton,
 } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
@@ -475,9 +476,10 @@ export const InvoicesScreen: React.FC = () => {
           <AppliedSmartFilterView />
         </View>
         {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
-          <View style={{ height: '88vh' }}>
-            <LoadingSpinner size={'large'} />
-          </View>
+          <TableSkeleton
+            // columnCount={Object?.keys(columnConfig)?.length}
+            columnCount={5}
+          />
         ) : listData?.length > 0 ? (
           <View
             style={{

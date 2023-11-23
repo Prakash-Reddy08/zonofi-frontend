@@ -39,7 +39,7 @@ import {
   updateSearchActive,
   CustomerData,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext } from '@zonofi/shared';
+import { TableSkeleton, ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
@@ -459,15 +459,9 @@ const Customers: React.FC = () => {
         </View>
         {response?.isFetching ? (
           <View style={{ flex: 1, height: '100vh' }}>
-            <ActivityIndicator
-              color={'#9295A5'}
-              animating
-              size={'large'}
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
             />
           </View>
         ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
