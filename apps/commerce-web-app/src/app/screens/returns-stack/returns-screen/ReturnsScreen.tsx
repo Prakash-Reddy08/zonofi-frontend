@@ -275,7 +275,7 @@ export const ReturnsScreen: React.FC = () => {
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
-      if (eventType === 'searchTerm') {
+      if (eventType === 'searchTerm' && searchTerm?.length > 2) {
         setSearchReturns(response?.data);
       } else {
         setAllReturns(response?.data);
@@ -301,7 +301,7 @@ export const ReturnsScreen: React.FC = () => {
 
   useEffect(() => {
     setShowSearchCard(true);
-    if (searchTerm) {
+    if (searchTerm?.length  > 2) {
       setEventType('searchTerm');
     }
     setIsSearchShow(false);

@@ -166,6 +166,7 @@ interface selectDynamicDropDownProps {
   isEditTM?: boolean | string;
   multiSelectStyle?: StyleProp<ViewStyle>;
   dropDownShown?: boolean;
+  dropDownIconShown?: boolean; 
 }
 
 export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
@@ -189,7 +190,8 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
   multiOption,
   isEditTM,
   multiSelectStyle,
-  dropDownShown = true
+  dropDownShown = true,
+  dropDownIconShown = true
 }) => {
   const theme2 = useTheme() as any;
   const { colors, fonts } = theme2;
@@ -327,7 +329,7 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
                 />
               )}
             </View>
-            {!disabled && (
+            {!disabled && dropDownIconShown && (
               <Icon
                 type="antdesign"
                 name={showDropdown && !disabled ? 'caretup' : 'caretdown'}

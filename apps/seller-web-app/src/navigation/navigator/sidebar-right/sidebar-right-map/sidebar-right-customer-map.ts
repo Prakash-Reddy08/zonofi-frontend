@@ -132,6 +132,12 @@ export const sidebarRightCustomerMap: SidebarRightMap = {
       path: ALL_ROUTES.NOTIFICATIONS.path,
     },
     {
+      displayText: 'Config Settings',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarConfigSettingsIcon,
+      path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
+    },
+    {
       displayText: 'Import History',
       permissions: [],
       icon: SHARED_SVGS.sidebarImportIcon,

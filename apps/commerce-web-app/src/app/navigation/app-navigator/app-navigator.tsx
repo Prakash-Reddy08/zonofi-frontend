@@ -335,10 +335,13 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS].map((path) => ({
+        [
+          CUSTOMER_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS.path,
+          PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
+        ].map((path) => ({
           path,
           element: permissionWrapper(
-            ALL_ROUTES.WORKSPACE_SETTINGS.permissions,
+            [],
             WorkspaceScreen
           ),
         }))

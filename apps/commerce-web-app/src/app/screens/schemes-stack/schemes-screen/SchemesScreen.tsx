@@ -209,7 +209,7 @@ export const SchemesScreen: React.FC = () => {
 
   useEffect(
     () => {
-      if (searchTerm) {
+      if (searchTerm?.length > 2) {
         setShowSearchCard(true);
         handleSearch('searchTerm');
       }

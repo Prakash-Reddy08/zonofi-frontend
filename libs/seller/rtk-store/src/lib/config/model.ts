@@ -76,6 +76,7 @@ export interface CreateConfigSettingsRequest {
 
 export interface ConfigSchemaRequest {
     module?: ConfigModule;
+    workspaceId: string;
 }
 
 export interface ConfigSetting {
