@@ -3,6 +3,41 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 /**
  * @description
+ * RootStackParamList
+ * This is the params that these screens recieve when navigating.
+ *
+ * @property SplashScreen - Represents the Splash screen with no navigation parameters.
+ * @docsCategory StackParamList
+ */
+export type RootStackParamList = {
+  SplashScreen: undefined;
+  AuthStack: undefined;
+  PrincipalStack: undefined;
+  BottomNavigationStack: undefined;
+  QuickLinksStack: undefined;
+  CartStack: undefined;
+  OrderStack: undefined;
+  ReturnsStack: undefined;
+};
+
+/**
+ * @description
+ * AuthStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof AuthStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in AuthStackParamList for the given screen.
+ */
+export type RootStackNavProps<T extends keyof RootStackParamList> = {
+  navigation: NativeStackNavigationProp<RootStackParamList, T>;
+  route: RouteProp<RootStackParamList, T>;
+};
+
+/**
+ * @description
  * AuthStackParamList
  * This is the params that these screens recieve when navigating.
  *

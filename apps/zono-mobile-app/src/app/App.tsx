@@ -24,17 +24,11 @@ const theme = {
 const App = () => {
   return (
     <Provider store={store}>
-      {/* <PersistGate loading={null} persistor={persistor}> */}
       <GestureHandlerRootView style={{ flex: 1 }}>
         <ThemeProvider theme={theme}>
-          {/* <PubNubProvider client={pubNubClient}> */}
-          <SplashScreen />
           <RootNavigator />
-
-          {/* </PubNubProvider> */}
         </ThemeProvider>
       </GestureHandlerRootView>
-      {/* </PersistGate> */}
     </Provider>
   );
 };

@@ -50,12 +50,6 @@ export const PrincipalSelectionScreen: React.FC<
 
   return (
     <SafeAreaView style={[globalStyles.flex1]}>
-      <Button
-        title="Log out"
-        onPress={() => {
-          dispatch(logOut());
-        }}
-      />
       <LinearGradient
         colors={[colors['lightTheme'].white, colors['lightTheme'].deepSaffron]}
         start={{ x: 0, y: 1 }}
