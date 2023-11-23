@@ -187,10 +187,7 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
               if (status) {
                 line.status = status;
               } else {
-                line.status =
-                  category === 'expired'
-                    ? ReturnOrderLineStatusEnum.Accepted
-                    : ReturnOrderLineStatusEnum.Rejected;
+                line.status = ReturnOrderLineStatusEnum.Accepted;
               }
             }
           }
@@ -226,10 +223,7 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
               if (status) {
                 newReturnLine.status = status;
               } else {
-                newReturnLine.status =
-                  category === 'expired'
-                    ? ReturnOrderLineStatusEnum.Accepted
-                    : ReturnOrderLineStatusEnum.Rejected;
+                newReturnLine.status = ReturnOrderLineStatusEnum.Accepted;
               }
             }
           }
@@ -273,7 +267,7 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
               Object.values(ReturnOrderLineStatusEnum) as string[]
             ).includes(x.status)
               ? x.status
-              : ReturnOrderLineStatusEnum.Rejected,
+              : ReturnOrderLineStatusEnum.Accepted,
           };
         });
         setReturnLines(temp);

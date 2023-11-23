@@ -376,12 +376,10 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const getRowDataMap = (data: CreateReturnData[]) => {
-    console.log(data, 'getRowDataMap');
     return data
       .map((item, index) => {
         if (item.deleted) return null;
 
-        console.log('item: ', item);
         return {
           id: item.id,
           batchNumber: isEdit ? (
@@ -452,7 +450,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               : '-',
           category:
             item.productVariant?.id && item.selectedBatch?.id !== '' ? (
-              item.selectedBatch?.category === 'expired' ? (
+              item.selectedBatch?.category === 'Expired' ? (
                 <Text style={{ color: theme.status.danger }}>Expired</Text>
               ) : (
                 'Not Expired'
@@ -473,7 +471,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             : '-',
           categoryExpiry: [
             item.productVariant?.id && item.selectedBatch?.id !== '' ? (
-              item.selectedBatch?.category === 'expired' ? (
+              item.selectedBatch?.category === 'Expired' ? (
                 <Text style={{ color: theme.status.danger }}>Expired</Text>
               ) : (
                 'Not Expired'
@@ -495,7 +493,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 {
                   list: statusList,
                   disableActiveOptionSetting:
-                    loggedInUserType === 'cfa' ? ['IP', 'NR'] : false,
+                    loggedInUserType === 'cfa' ? ['IP', 'NR', 'RBP'] : false,
                   disable: true,
                   selectedValue:
                     statusList.find((x) => x.id === item.status) ||

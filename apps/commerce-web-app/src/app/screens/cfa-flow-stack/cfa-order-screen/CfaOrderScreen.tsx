@@ -30,6 +30,7 @@ import {
   OrderData,
   getSearchActive,
   ListOrderRequest,
+  useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -58,6 +59,7 @@ export const CfaOrderScreen: React.FC = () => {
   const [fetchSearch, responseSearch] = useListOrdersMutation();
 
   const [filteredData, setFilteredData] = useState<OrderData[]>([]);
+  const [fetchOrderFilters] = useOrdersFiltersMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const columnConfig = UseTableConfigSelector('Orders');
@@ -300,6 +302,33 @@ export const CfaOrderScreen: React.FC = () => {
     sortDirection,
     selectedPrincipal.sellerId,
   ]);
+
+  const getFilters = () => {
+    const body = {
+      workspaceId: selectedPrincipal.sellerId,
+      customerId: selectedPrincipal.inviteId,
+      startDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        : startDate,
+      endDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        : endDate,
+      includeProductInfo: true,
+      includeCFA: true,
+      includeDivision: true,
+    };
+    fetchOrderFilters(body);
+  };
+
+
+  useEffect(() => {
+    getFilters()
+  },[
+    selectedTab,
+    selectedPrincipal.sellerId,
+    appliedFilters.calendarInputItem,
+  ])
+
 
   useEffect(() => {
     if (selectedTab === 0 && searchTerm?.length > 1) {

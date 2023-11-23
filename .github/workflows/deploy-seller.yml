@@ -1,0 +1,93 @@
+name: Build and Publish Seller Web App
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        description: 'Environment for deployment'
+        required: true
+        options:
+          # - dev
+          - qa
+          # - uat
+        default: qa
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: pharmconnect-qa
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
+          aws-region: ap-south-1
+
+      - name: Map environment to correct value
+        id: map_environment
+        run: |
+          if [ "${{ github.event.inputs.environment }}" == "dev" ]; then
+            echo "::set-output name=mapped::pharma.dev"
+          elif [ "${{ github.event.inputs.environment }}" == "qa" ]; then
+            echo "::set-output name=mapped::pharma.qa"
+          elif [ "${{ github.event.inputs.environment }}" == "uat" ]; then
+            echo "::set-output name=mapped::pharma.uat"
+          else
+            echo "::set-output name=mapped::pharma.qa"
+          fi
+
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16.14.2'
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Cache dependencies
+        uses: actions/cache@v2
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Install Pharma with environment
+        run: |
+          yarn install
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+       # Commented out the "ADD project.json files" step
+      # - name: ADD project.json files
+      #   run: |
+      #     node scripts/run-${{ github.event.inputs.environment }}-project-configuration-script.js
+      #   env:
+      #     NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Build Seller
+        run: |
+          yarn nx reset
+          yarn build-seller-web-app-pharma:${{ github.event.inputs.environment }}
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Publish PharmConnect DEV
+        if: github.event.inputs.environment == 'dev'
+        run: |
+          yarn publish-seller-web-app-pharma:dev
+      - name: Publish PharmConnect QA
+        if: github.event.inputs.environment == 'qa'
+        run: |
+          yarn publish-seller-web-app-pharma:qa
+      - name: Publish PharmConnect UAT
+        if: github.event.inputs.environment == 'uat'
+        run: |
+          yarn publish-seller-web-app-pharma:uat

@@ -88,7 +88,6 @@
       "options": {
         "buildTarget": "super-admin-web-app:build",
         "host": "https://d228ti1llry7i0.cloudfront.net",
-
         "port": 443
       },
       "configurations": {

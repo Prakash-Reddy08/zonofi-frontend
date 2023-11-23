@@ -197,6 +197,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onUpdate = (status: string) => {
+    console.log('category: ', category);
     const lines = returnLines
       ?.filter((x) => (status === 'APPROVED' ? x : x.edited === true))
       ?.map((item) => {
@@ -204,14 +205,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           quantity: item?.quantity || 0,
           returnType:
             item?.returnType ||
-            (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
+            (item.selectedBatch.category === 'Expired' ? 'IP' : 'NS'),
           status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
             ? item.status || ''
-            : item.selectedBatch.category === 'expired'
+            : item.selectedBatch.category === 'Expired'
             ? 'ACCEPTED'
             : 'REJECTED',
           category:
-            item?.selectedBatch?.category === 'expired'
+            item?.selectedBatch?.category === 'Expired'
               ? CategoryEnum.Expired
               : CategoryEnum.NotExpired,
           batchCode: item.selectedBatch?.batchCode,
@@ -229,6 +230,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     const oldLines = lines.filter((x) => x.returnOrderLineId);
 
     const allEditedLines = [...newLines, ...oldLines];
+
+    let returnCategoryShortForm = category;
+    Object.entries(CategoryEnum).forEach(([k, v]) => {
+      if (_.startCase(_.camelCase(k)) === category) {
+        returnCategoryShortForm = v;
+      }
+    });
 
     if (status === 'APPROVED' || status === 'IN_REVIEW') {
       updateReturn({
@@ -249,7 +257,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         noOfBoxes: noOfBoxes,
         vehicleDetails: vehicleDetails,
         goodsReceivedDate: goodsReceivedDate,
-        category: category,
+        category: returnCategoryShortForm,
       });
     } else {
       setIsEdit && setIsEdit(false);
@@ -264,6 +272,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onCreate = () => {
+    console.log('category: ', category);
     const lines = returnLines?.map((item) => {
       let temp: CreateReturnLine = {
         productVariantId: item?.productVariant.id,
@@ -273,7 +282,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         quantity: item?.quantity || 0,
         invoiceNumber: item?.selectedInvoice?.invoiceNumber,
         category:
-          item?.selectedBatch?.category === 'expired'
+          item?.selectedBatch?.category === 'Expired'
             ? CategoryEnum.Expired
             : CategoryEnum.NotExpired,
       };
@@ -290,6 +299,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     });
     const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
+    let returnCategoryShortForm = category;
+    Object.entries(CategoryEnum).forEach(([k, v]) => {
+      if (_.startCase(_.camelCase(k)) === category) {
+        returnCategoryShortForm = v;
+      }
+    });
     let payload: CreateReturnRequest = {
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
@@ -302,7 +317,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       noOfBoxes: noOfBoxes,
       vehicleDetails: vehicleDetails,
       goodsReceivedDate: goodsReceivedDate,
-      category: category,
+      category: returnCategoryShortForm,
     };
     if (selectedPrincipal?.type === 'P' && !isCfa) {
       payload = { ...payload, cfaId: cfaId };
@@ -435,15 +450,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         );
       }
     } else if (createResponse.isError) {
-      if (
-        (createResponse?.error as any)?.data?.message &&
-        (createResponse?.error as any)?.data?.message?.includes('required')
-      ) {
-        setIsEdit && setIsEdit(true);
-        setLRError && setLRError(true);
-      } else {
-        apiErrorHandler(createResponse);
-      }
+      apiErrorHandler(createResponse);
     }
   }, [createResponse]);
 

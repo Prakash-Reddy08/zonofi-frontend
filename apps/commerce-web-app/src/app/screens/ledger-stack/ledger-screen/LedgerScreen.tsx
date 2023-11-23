@@ -290,15 +290,12 @@ export const LedgerScreen: React.FC = () => {
     },
     {
       heading: 'Credited',
-      value:
-        ledgerSummaryData?.creditAmount
-         ?? 0,
+      value: ledgerSummaryData?.creditAmount ?? 0,
       color: colors.mariGold.color,
     },
     {
       heading: 'Debited',
-      value:
-        ledgerSummaryData?.debitAmount ?? 0,
+      value: ledgerSummaryData?.debitAmount ?? 0,
       color: colors.middleGreen.color,
     },
     firstCardConfig,
@@ -449,9 +446,9 @@ export const LedgerScreen: React.FC = () => {
     const newLedgerConfig = cloneDeep(ledgerColumnConfig);
     newLedgerConfig.credited.headerExtra.details = isCfaOrPrincipalView
       ? 'Credited amount: Payment & Credit Note Transaction'
-      : 'Credited amount: Invoice & Debit Note Transaction' ;
+      : 'Credited amount: Invoice & Debit Note Transaction';
     newLedgerConfig.debited.headerExtra.details = isCfaOrPrincipalView
-      ?  'Debited amount: Invoice & Debit Note Transaction'
+      ? 'Debited amount: Invoice & Debit Note Transaction'
       : 'Debited amount: Payment & Credit Note Transaction';
     return newLedgerConfig;
   };
@@ -515,8 +512,17 @@ export const LedgerScreen: React.FC = () => {
               setOpen: setOpenCalender,
             }}
             extraJSXElements={[
-              <TouchableOpacity style={{ justifyContent: 'center' }}>
-                <LedgerDownloadAction downLoadOptions={ledgerDownLoadOptions} />
+              <TouchableOpacity
+                style={{ justifyContent: 'center' }}
+                disabled={isEmpty(response.data?.partyAccountBook)}
+              >
+                <LedgerDownloadAction
+                  downLoadOptions={ledgerDownLoadOptions}
+                  companyName={
+                    summaryResponse?.data?.customers?.[0]?.companyName
+                  }
+                  isDisabled={isEmpty(response.data?.partyAccountBook)}
+                />
               </TouchableOpacity>,
             ]}
           />

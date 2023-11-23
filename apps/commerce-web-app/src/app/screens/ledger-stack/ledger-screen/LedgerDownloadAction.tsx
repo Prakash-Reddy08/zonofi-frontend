@@ -23,8 +23,14 @@ interface Props {
     pageNo: number;
     pageSize: number;
   };
+  companyName?: string;
+  isDisabled?: boolean;
 }
-export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
+export const LedgerDownloadAction: React.FC<Props> = ({
+  downLoadOptions,
+  companyName,
+  isDisabled = false,
+}) => {
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
   const [selectedContentType, setSelectedContentType] = useState(['csv']);
@@ -36,7 +42,7 @@ export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
       const blob = new Blob([downloadLedgerResponse.data], {
         type: '',
       });
-      const filename = `${downLoadOptions.inviteId}.${selectedContentType[0]}`;
+      const filename = `${companyName}.${selectedContentType[0]}`;
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
@@ -52,6 +58,7 @@ export const LedgerDownloadAction: React.FC<Props> = ({ downLoadOptions }) => {
 
   return (
     <TouchableOpacity
+      disabled={isDisabled}
       onPress={() =>
         downloadLedger({
           ...downLoadOptions,
