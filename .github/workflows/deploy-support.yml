@@ -67,9 +67,6 @@ jobs:
 
       - name: ADD project.json files
         run: |
-          touch apps/commerce-web-app/project.json
-          touch apps/support-web-app/project.json
-          touch apps/super-admin-web-app/project.json
           node scripts/run-${{ github.event.inputs.environment }}-project-configuration-script.js
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
@@ -77,8 +74,6 @@ jobs:
       - name: Build Support
         run: |
           yarn nx reset
-          ls apps/commerce-web-app
-          ls
           yarn build-support-web-app-pharma:${{ github.event.inputs.environment }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'

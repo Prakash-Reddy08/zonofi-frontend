@@ -65,12 +65,11 @@ jobs:
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
-       # Commented out the "ADD project.json files" step
-      # - name: ADD project.json files
-      #   run: |
-      #     node scripts/run-${{ github.event.inputs.environment }}-project-configuration-script.js
-      #   env:
-      #     NODE_OPTIONS: '--max_old_space_size=4096'
+      - name: ADD project.json files
+        run: |
+          node scripts/run-${{ github.event.inputs.environment }}-project-configuration-script.js
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: Build Seller
         run: |
