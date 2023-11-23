@@ -25,7 +25,6 @@ jobs:
 
       - name: Build Support
         run: |
-          yarn nx reset
           ls
           echo "File list ends here "
           ls scripts
