@@ -237,6 +237,8 @@ export const ViewReturnDetailsScreen: React.FC<
         vehicleDetails={returnDetails?.vehicleDetails}
         goodsReceivedDate={returnDetails?.goodsReceivedDate}
         setLRError={setLRError}
+        headDivisionId={returnDetails?.headDivisionId}
+        category={returnDetails?.category}
       />
       <ReturnDetailsSummary
         isEdit={isEdit}

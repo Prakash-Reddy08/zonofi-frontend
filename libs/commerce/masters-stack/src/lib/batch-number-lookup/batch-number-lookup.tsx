@@ -305,7 +305,8 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     if (manualBatchMapResponse?.isSuccess && manualBatchMapResponse?.data) {
       onMappingSuccess &&
         onMappingSuccess(manualBatchMapResponse?.data?.returnOrder?.lines);
-    } else {
+    }
+    if (manualBatchMapResponse?.isError) {
       apiErrorHandler(manualBatchMapResponse);
     }
   }, [manualBatchMapResponse]);

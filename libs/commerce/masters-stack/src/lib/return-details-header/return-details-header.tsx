@@ -197,7 +197,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onUpdate = (status: string) => {
-    console.log('category: ', category);
     const lines = returnLines
       ?.filter((x) => (status === 'APPROVED' ? x : x.edited === true))
       ?.map((item) => {
@@ -272,7 +271,6 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   };
 
   const onCreate = () => {
-    console.log('category: ', category);
     const lines = returnLines?.map((item) => {
       let temp: CreateReturnLine = {
         productVariantId: item?.productVariant.id,
@@ -446,7 +444,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         navigate(
           `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
             id
-          )}?customerId=${customerId}`
+          )}?customerId=${customerId || selectedCustomer?.id}`
         );
       }
     } else if (createResponse.isError) {

@@ -13,3 +13,4 @@ export * from './Configurations';
 export * from './AcceptInviteModal';
 export * from './DistributorHome';
 export * from './CompanyHome';
+export * from './MFAEnabledModal';
