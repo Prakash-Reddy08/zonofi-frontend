@@ -674,7 +674,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
   const accordionList = () => {
     const stringArray = getStringInputItem();
-    const listArray = getListInputItem()?.filter((item) => item?.contents !== null);
+    const listArray = getListInputItem()?.filter((item) => !_.isNull(item?.contents));
     const operationArray = getArithmaticInputItem();
     return [...stringArray, ...listArray, ...operationArray].length > 0
       ? [...stringArray, ...listArray, ...operationArray]
