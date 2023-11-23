@@ -148,7 +148,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
     {
       displayText: 'Config Settings',
       permissions: [],
-      icon: SHARED_SVGS.sidebarConfigSettingsIcon,
+      icon: SHARED_SVGS.ConfigIconSVG,
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
     },
     {
