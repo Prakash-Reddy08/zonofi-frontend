@@ -348,26 +348,36 @@ const directoryPath = (mApp) => `../apps/${mApp}-web-app`;
 //   );
 // });
 
-shell.echo(commerceContent).to(directoryPath('commerce'));
-shell.echo(supportContent).to(directoryPath('support'));
-shell.echo(superAdminContent).to(directoryPath('super-admin'));
+// shell.echo(commerceContent).to(directoryPath('commerce'));
+// shell.echo(supportContent).to(directoryPath('support'));
+// shell.echo(superAdminContent).to(directoryPath('super-admin'));
 
-// function updateLineInFile(filePath, lineNumber, newContent) {
-//   // Use sed to replace the content of a specific line in the file
-//   const sedCommand = `sed -i '${lineNumber}s/.*/${newContent}/' ${filePath}`;
+function updateLineInFile(filePath, lineNumber, newContent) {
+  // Escape special characters in the newContent variable
+  const escapedNewContent = shell
+    .echo(newContent)
+    .sed(/[\\"']/g, '\\$&')
+    .toString();
 
-//   // Execute the sed command using shell.exec
-//   const result = shell.exec(sedCommand);
+  console.log('Escaped new content:', escapedNewContent);
 
-//   // Check for errors
-//   if (result.code !== 0) {
-//     console.error(`Error updating line in file: ${result.stderr}`);
-//     shell.exit(1);
-//   }
-// }
+  // Use sed to replace the content of a specific line in the file
+  const sedCommand = `sed -i '${lineNumber}s/.*/${newContent}/' ${filePath}`;
 
-// // Example usage
-// const filePath2 = '../nx.json';
-// const lineNumber = 1;
-// const newContent = 'New content for line 3';
-// updateLineInFile(filePath2, lineNumber, newContent);
+  // Execute the sed command using shell.exec
+  const result = shell.exec(sedCommand);
+
+  // Check for errors
+  if (result.code !== 0) {
+    console.error(`Error updating line in file: ${result.stderr}`);
+    shell.exit(1);
+  }
+}
+
+// Example usage
+const filePath2 = '../apps/support-web-app/project.json';
+const lineNumber1 = 57;
+const lineNumber2 = 91;
+const newContent = `"host": "https://d228ti1llry7i0.cloudfront.net"`;
+updateLineInFile(filePath2, lineNumber1, newContent);
+updateLineInFile(filePath2, lineNumber2, newContent);
