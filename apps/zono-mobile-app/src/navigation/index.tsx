@@ -11,55 +11,49 @@ import { ReturnStack } from './returns-stack';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
+import { SplashScreen } from '../app/SplashScreen';
+import { RootStackParamList } from './stack-param-list';
 
-const Stack = createNativeStackNavigator();
+const RootStack = createNativeStackNavigator<RootStackParamList>();
 
 export const AuthNavigator = () => {
   return (
-    <Stack.Screen
+    <RootStack.Screen
+      options={{ headerShown: false }}
       name={ZONOAPPROUTES.AUTH_STACK}
       component={AuthStack}
-      options={{ headerShown: false }}
     />
   );
 };
 
 export const AppNavigator = () => {
   return (
-    <Stack.Group>
-      <Stack.Screen
+    <RootStack.Group screenOptions={{ headerShown: false }}>
+      <RootStack.Screen
         name={ZONOAPPROUTES.PRINCIPAL_STACK}
         component={PrincipalStack}
-        options={{ headerShown: false }}
       />
-      <Stack.Screen
+      <RootStack.Screen
         name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
         component={BottomNavigationStack}
-        options={{ headerShown: false }}
       />
-      <Stack.Screen
+      <RootStack.Screen
         name={ZONOAPPROUTES.QUICK_LINKS_STACK}
         component={QuickLinksStack}
-        options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name={ZONOAPPROUTES.CART_STACK}
-        component={CartStack}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
+      <RootStack.Screen name={ZONOAPPROUTES.CART_STACK} component={CartStack} />
+      <RootStack.Screen
         name={ZONOAPPROUTES.ORDER_STACK}
         component={OrderStack}
-        options={{ headerShown: false }}
       />
-      <Stack.Screen
+      <RootStack.Screen
         name={ZONOAPPROUTES.RETURNS_STACK}
         component={ReturnStack}
-        options={{ headerShown: false }}
       />
-    </Stack.Group>
+    </RootStack.Group>
   );
 };
+
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
@@ -69,9 +63,17 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
     >
       <BottomSheetModalProvider>
-        <Stack.Navigator>
+        <RootStack.Navigator>
+          <RootStack.Group
+            screenOptions={{ presentation: 'modal', headerShown: false }}
+          >
+            <RootStack.Screen
+              name={ZONOAPPROUTES.SPLASH_SCREEN}
+              component={SplashScreen}
+            />
+          </RootStack.Group>
           {isAuthenticated ? AppNavigator() : AuthNavigator()}
-        </Stack.Navigator>
+        </RootStack.Navigator>
       </BottomSheetModalProvider>
     </NavigationContainer>
   );

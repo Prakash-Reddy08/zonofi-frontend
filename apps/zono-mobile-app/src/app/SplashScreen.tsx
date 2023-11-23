@@ -1,76 +1,118 @@
 import {
+  authenticate,
+  getIsAuthenticated,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AsyncStorageKeys,
   LOTTIE,
   PoweredBy,
+  ZONOAPPROUTES,
   colors,
+  getDataFromAsyncStorage,
   globalStyles,
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
 import React from 'react';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
+import { RootStackNavProps } from '../navigation';
 
-interface SplashScreenProps {}
+export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
+  navigation,
+}) => {
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const [showIntroScreens, setShowIntroScreens] = React.useState(false);
 
-export const SplashScreen: React.FC<SplashScreenProps> = () => {
-  const [isSplashScreenVisible, setIsSplashScreenVisible] =
-    React.useState(true);
-  const closeSplashScreen = () => {
-    setIsSplashScreenVisible(false);
+  React.useEffect(() => {
+    getData();
+  }, []);
+
+  const onAnimationFinish = () => {
+    if (isAuthenticated) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+      });
+    } else {
+      if (showIntroScreens) {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+          screen: ZONOAPPROUTES.ONBOARDING_SCREEN,
+        });
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+          screen: ZONOAPPROUTES.LOGIN_SCREEN,
+        });
+      }
+    }
+  };
+
+  const getData = async () => {
+    try {
+      const value = await getDataFromAsyncStorage(
+        AsyncStorageKeys.HIDEINTROSCREENS
+      );
+      if (value !== null) {
+        setShowIntroScreens(false);
+      } else {
+        setShowIntroScreens(true);
+      }
+    } catch (e) {}
   };
 
   return (
-    <Modal visible={isSplashScreenVisible}>
-      <LinearGradient
-        colors={[
-          colors['lightTheme'].persianBlue,
-          colors['lightTheme'].lavenderBlue,
-          colors['lightTheme'].white,
-        ]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 0.7 }}
-        style={[globalStyles.flex1, globalStyles.alignItemsCenter]}
-      >
-        <View style={[globalStyles.flex80Percent]} />
+    <LinearGradient
+      colors={[
+        colors['lightTheme'].persianBlue,
+        colors['lightTheme'].lavenderBlue,
+        colors['lightTheme'].white,
+      ]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 0, y: 0.7 }}
+      style={[globalStyles.flex1, globalStyles.alignItemsCenter]}
+    >
+      <View style={[globalStyles.flex80Percent]} />
 
-        <View style={[globalStyles.flex1]}>
-          <LottieView
-            source={LOTTIE.PharmLogo}
-            loop={false}
-            autoPlay
-            speed={0.4}
-            onAnimationFinish={closeSplashScreen}
-            style={[
-              {
-                height: ACTUAL_HEIGHT * 0.2,
-                width: ACTUAL_WIDTH * 0.6,
-              },
-              globalStyles.alignSelfCenter,
-            ]}
-          />
-          <View style={[globalStyles.mH24]}>
-            <ProgressBar
-              progress={0.5}
-              indeterminate
-              color={colors['lightTheme'].persianBlue}
-              style={[globalStyles.borderRd8]}
-            />
-          </View>
-        </View>
-        <PoweredBy
-          containerStyle={[
-            globalStyles.flexRowAlCenter,
+      <View style={[globalStyles.flex1]}>
+        <LottieView
+          source={LOTTIE.PharmLogo}
+          loop={false}
+          autoPlay
+          onAnimationFinish={onAnimationFinish}
+          key={`${Math.random() * 123}-${authenticate}`}
+          style={[
+            {
+              height: ACTUAL_HEIGHT * 0.2,
+              width: ACTUAL_WIDTH * 0.6,
+            },
             globalStyles.alignSelfCenter,
           ]}
-          textStyle={[
-            globalStyles.poppinMedium10,
-            globalStyles.mR4,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
         />
-      </LinearGradient>
-    </Modal>
+        <View style={[globalStyles.mH24]}>
+          <ProgressBar
+            progress={0.5}
+            indeterminate
+            color={colors['lightTheme'].persianBlue}
+            style={[globalStyles.borderRd8]}
+          />
+        </View>
+      </View>
+      <PoweredBy
+        containerStyle={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.alignSelfCenter,
+        ]}
+        textStyle={[
+          globalStyles.poppinMedium10,
+          globalStyles.mR4,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      />
+    </LinearGradient>
   );
 };

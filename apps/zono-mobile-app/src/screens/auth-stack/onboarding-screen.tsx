@@ -2,6 +2,7 @@ import React from 'react';
 import { AuthStackNavProps } from '../../navigation';
 import { View, StyleSheet } from 'react-native';
 import {
+  AsyncStorageKeys,
   GradientButton,
   OnboardingSlide,
   PoweredBy,
@@ -10,6 +11,7 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
+  storeDataInAsyncStorage,
 } from '@zonofi/zono-app';
 import Swiper from 'react-native-swiper';
 
@@ -43,6 +45,10 @@ const SliderArray = SLIDER_DATA.map(({ image, heading, details }) => (
 export const OnboardingScreen: React.FC<
   AuthStackNavProps<'OnboardingScreen'>
 > = ({ navigation }) => {
+  const onPress = async () => {
+    await storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
+    navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
+  };
   return (
     <View
       style={[
@@ -67,7 +73,7 @@ export const OnboardingScreen: React.FC<
         style={[globalStyles.alignSelfStretch, globalStyles.alignItemsCenter]}
       >
         <GradientButton
-          onPress={() => navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN)}
+          onPress={onPress}
           text="Login"
           gradientColors={['#183FCD', '#1439BB', '#1231A6']}
         />

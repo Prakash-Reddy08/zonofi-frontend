@@ -28,4 +28,5 @@ export const ZONOAPPROUTES = {
   CUSTOMER_MOBILE_ONBOARDING_SCREEN: 'CustomerMobileOnboardingScreen',
   ADD_AUTH_CHANNEL_SCREEN: 'AddAuthChannelScreen',
   PO_DETAILS_SCREEN: 'PoDetailsScreen',
+  SPLASH_SCREEN: 'SplashScreen',
 } as const;

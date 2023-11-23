@@ -192,3 +192,7 @@ export enum PrincipalListItemType {
   WORKSPACES = 'workspaces',
   INVITES = 'invites',
 }
+
+export enum AsyncStorageKeys {
+  HIDEINTROSCREENS = 'hideIntroScreens',
+}
