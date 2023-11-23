@@ -81,6 +81,7 @@ export interface SchemeDivision {
   isActive: boolean;
   headDivisionId?: string;
   stateId?: string;
+  divisionId?: string;
 }
 
 export interface Scheme {
