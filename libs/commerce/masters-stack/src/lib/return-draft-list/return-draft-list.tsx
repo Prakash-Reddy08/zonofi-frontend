@@ -331,6 +331,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       [ReturnTypeEnum.RejectedByPolicy]: ReturnOrderLineStatusEnum.Rejected,
       [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.NotReceived]: ReturnOrderLineStatusEnum.Rejected,
+      [ReturnTypeEnum.PurchaseReturn]: ReturnOrderLineStatusEnum.Accepted,
       // [ReturnTypeEnum.NonDamaged]: ReturnOrderLineStatusEnum.Accepted,
     },
     [CategoryEnum.Expired]: {

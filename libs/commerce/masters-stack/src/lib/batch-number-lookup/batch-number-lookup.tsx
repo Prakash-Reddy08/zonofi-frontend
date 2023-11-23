@@ -22,6 +22,7 @@ import { Modal } from 'react-bootstrap';
 import {
   CategoryEnum,
   DropDownOptions,
+  ErrorVariants,
   LoadingSpinner,
   ThemeContext,
   textInputValidate,
@@ -31,7 +32,9 @@ import {
   BatchSearchRequest,
   BatchSearchResponse,
   ReturnOrderLine,
+  dispatch,
   getPrincipalWorkspaceDetails,
+  showToast,
   useAppSelector,
   useBatchSearchMutation,
   useCreateReturnMutation,
@@ -104,7 +107,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const [updateReturn, updateReturnResponse] = useCreateReturnMutation();
+  const [manualBatchMap, manualBatchMapResponse] = useCreateReturnMutation();
 
   const [search, responseSearch] = useBatchSearchMutation();
 
@@ -200,7 +203,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
     }
 
     if (isMappingPage && uploadReturnFileLine) {
-      updateReturn({
+      manualBatchMap({
         sellerWorkspace: selectedPrincipal?.sellerId,
         customerId: customerId,
         returnOrderId: returnOrderId,
@@ -212,7 +215,7 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         lines: [
           {
             category:
-              selectedBatch?.category === 'expired'
+              selectedBatch?.category?.toLowerCase() === 'expired'
                 ? CategoryEnum.Expired
                 : CategoryEnum.NotExpired,
             quantity: uploadReturnFileLine?.quantity,
@@ -230,6 +233,28 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
         updateReturnLine(itemRowId, selectedBatchId, selectedBatch);
     }
     toggleDropdown();
+  };
+
+  const apiErrorHandler = (APIResponse: any) => {
+    if (typeof (APIResponse.error as any)?.data?.message?.error === 'string') {
+      dispatch(
+        showToast({
+          message: (APIResponse.error as any)?.data?.message?.error,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    } else {
+      dispatch(
+        showToast({
+          message: 'Something went wrong!',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
   };
 
   useEffect(() => {
@@ -277,10 +302,13 @@ export const BatchNumberLookup: React.FC<BatchNumberLookupProps> = ({
   }, [initialValue]);
 
   useEffect(() => {
-    if (updateReturnResponse?.isSuccess && updateReturnResponse?.data)
+    if (manualBatchMapResponse?.isSuccess && manualBatchMapResponse?.data) {
       onMappingSuccess &&
-        onMappingSuccess(updateReturnResponse?.data?.returnOrder?.lines);
-  }, [updateReturnResponse]);
+        onMappingSuccess(manualBatchMapResponse?.data?.returnOrder?.lines);
+    } else {
+      apiErrorHandler(manualBatchMapResponse);
+    }
+  }, [manualBatchMapResponse]);
 
   const renderItem = (item: BatchFlatList) => {
     const textStyle = {
