@@ -326,7 +326,7 @@ export const ProductsScreen: React.FC = () => {
         includeCFAs: true,
       },
     };
-    if (eventType === 'searchTerm') {
+    if (eventType === 'searchTerm' && searchKey?.length > 2) {
       productSearch(params);
     } else {
       fetchProducts(params);

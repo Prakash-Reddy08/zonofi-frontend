@@ -51,7 +51,7 @@ export const configApi = Api.injectEndpoints({
     getConfigSchema: builder.query<ConfigSchema[], ConfigSchemaRequest>({
       query(arg) {
         return {
-          url: `configsettings/schema`,
+          url: `configsettings/schema/${arg.workspaceId}`,
           params: arg,
           method: 'GET',
         };

@@ -164,7 +164,7 @@ const AppNavigator: React.FC = () => {
           navigate(ALL_ROUTES.HOME_PAGE.path);
         }
       } else {
-        navigate(ALL_ROUTES.HOME_PAGE.path);
+        // navigate(ALL_ROUTES.HOME_PAGE.path);
       }
     }
   }
@@ -265,12 +265,12 @@ const AppNavigator: React.FC = () => {
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
-          configSettingsHeader={[
+          configSettingsHeader={loggedInUserType === 'principal' ? [
             PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
             PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
             PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
             PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
-          ].includes(location.pathname)}
+          ].includes(location.pathname) : false}
           component={<CommerceWebApp />}
         />
       ) : // : shouldCommunicationAppBeRendered ? (
@@ -533,6 +533,7 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
         'products',
         'returns',
         'invoices',
+        'workspace-config'
       ].includes(location.pathname.split('/').slice(-1)[0])
     ) {
       matching = true;

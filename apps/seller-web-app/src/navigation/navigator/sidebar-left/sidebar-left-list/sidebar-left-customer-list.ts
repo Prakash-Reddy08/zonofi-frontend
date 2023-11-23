@@ -80,6 +80,7 @@ export const getSidebarLeftCustomerList = (tourRefs: DtTourSidebarLeftRefs) => {
         ALL_ROUTES.CONFIGURATIONS.path,
         ALL_ROUTES.IMPORTS.path,
         ALL_ROUTES.NOTIFICATIONS.path,
+        ALL_ROUTES.WORKSPACE_SETTINGS.path,
       ],
       key: 'settings',
       path: ALL_ROUTES.FIRM_DETAILS.path,
