@@ -9,6 +9,7 @@ import {
   fontConfig,
   Strings,
   ThemeContext,
+  Button,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useRef, useState, useContext } from 'react';
@@ -44,7 +45,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import LinearGradient from 'react-native-linear-gradient';
-import { Button } from 'react-native-paper';
 
 interface Details {
   id: string;
@@ -356,10 +356,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
         <Text
           style={[
             styles.buttonText2,
-            {
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            },
+            { fontFamily: theme.fontConfig.regular.fontFamily },
           ]}
         >
           {text}
@@ -432,43 +429,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   ]);
   const isSaveActive =
     isUserAllowedToUpdateWorkspaceSettings && !_.isEmpty(updateSettings);
-
-  const renderSaveChangesButton = () => {
-    const gradientColor = isSaveActive
-      ? ['#4481B4', '#22415A']
-      : ['#999', '#999'];
-    return (
-      <LinearGradient
-        colors={gradientColor}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 0.0, x: 1.0 }}
-        style={styles.linearGradient}
-      >
-        <Button
-          uppercase={false}
-          style={{}}
-          disabled={
-            !isUserAllowedToUpdateWorkspaceSettings &&
-            _.isEmpty(updateSettings)
-          }
-          onPress={() => {
-            onSaveChanges();
-          }}
-        >
-          <Text
-            style={[
-              styles.buttonText,
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-              },
-            ]}
-          >
-            Save Changes
-          </Text>
-        </Button>
-      </LinearGradient>
-    );
-  };
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -562,6 +522,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
             }}
           >
             {configSettingsList?.map((x: configSettings) => {
+              const isSearchInput =
+                x.name === 'Rejected By Policy' || x.name === 'Near Expiry Days'
+                  ? true
+                  : false;
               const onOpenSettings = () => {
                 const newConfigSettings = configSettingsList.map((y) =>
                   y.id === x.id
@@ -683,12 +647,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           styles.dropDownContainerStyles,
                           { width: 228.5 },
                         ]}
-                        isSearchDropdown={
-                          x.name === 'Rejected By Policy' ||
-                          x.name === 'Near Expiry Days'
-                            ? true
-                            : false
-                        }
+                        isSearchDropdown={isSearchInput}
                         searchText={(v: string) => {
                           const val = v.match(/\d+/g) || [];
                           let number = val[0] || '';
@@ -702,22 +661,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                             val.toString()
                           );
                         }}
-                        dropDownIconShown={
-                          x.name === 'Rejected By Policy' ||
-                          x.name === 'Near Expiry Days'
-                            ? false
-                            : true
-                        }
+                        dropDownIconShown={!isSearchInput}
                         selectedValue={x.settingValue}
                         changeSelected={(id) =>
                           onSetSettingsValue(id, x.settingsValues, false)
                         }
-                        dropDownShown={
-                          x.name === 'Rejected By Policy' ||
-                          x.name === 'Near Expiry Days'
-                            ? false
-                            : true
-                        }
+                        dropDownShown={!isSearchInput}
                         onOpen={() => {}}
                       />
                       {/* <DropDown
@@ -778,8 +727,26 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
               );
             })}
           </ScrollView>
-
-          <View style={styles.buttonCont}>{renderSaveChangesButton()}</View>
+          <View style={styles.buttonCont}>
+            <Button
+              variant={'gradient'}
+              text={'Save Changes'}
+              onPress={() => {
+                onSaveChanges();
+              }}
+              disabled={
+                !isUserAllowedToUpdateWorkspaceSettings &&
+                _.isEmpty(updateSettings)
+              }
+              gradientColors={
+                isSaveActive ? ['#4481B4', '#22415A'] : ['#999', '#999']
+              }
+              textStyle={[
+                styles.buttonText,
+                { fontFamily: theme.fontConfig.semiBold.fontFamily },
+              ]}
+            />
+          </View>
         </View>
       </Drawer>
     </Modal>
