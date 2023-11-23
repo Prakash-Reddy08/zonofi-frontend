@@ -399,7 +399,7 @@ export const SchemesScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        {!response?.isLoading && (
+        {
           <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
             <CustomHeader
               left={['heading']}
@@ -415,17 +415,19 @@ export const SchemesScreen: React.FC = () => {
                 setPageSize: onSelectPage,
                 pageSize: pageDetails,
               }}
-              filter={{
-                listInputItemOptions: [
-                  ListInputItemOptions.schemeActiveStatus,
-                  ListInputItemOptions.schemeType,
-                  response?.data?.division?.length > 0
-                    ? ListInputItemOptions.divisions
-                    : null,
-                  // ListInputItemOptions.cfa,
-                ],
-                stringInputItemOptions: [StringInputItemOptions.skuCode],
-              }}
+              filter={
+                !response?.isLoading && {
+                  listInputItemOptions: [
+                    ListInputItemOptions.schemeActiveStatus,
+                    ListInputItemOptions.schemeType,
+                    response?.data?.division?.length > 0
+                      ? ListInputItemOptions.divisions
+                      : null,
+                    // ListInputItemOptions.cfa,
+                  ],
+                  stringInputItemOptions: [StringInputItemOptions.skuCode],
+                }
+              }
               calendar={{
                 dateSelectionRange: dateSelectionRange,
                 setDateSelectionRange: setDateSelectionRange,
@@ -445,7 +447,7 @@ export const SchemesScreen: React.FC = () => {
             />
             <AppliedSmartFilterView />
           </View>
-        )}
+        }
         <LinearGradientCard
           cardStyle={{
             flex: 1,
