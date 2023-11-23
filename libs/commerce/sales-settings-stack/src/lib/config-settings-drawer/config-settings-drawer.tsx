@@ -4,7 +4,6 @@ import {
   SelectDynamicDropDown,
 } from '@zonofi/commerce-design-system';
 import {
-  Button,
   colors,
   ErrorVariants,
   fontConfig,
@@ -44,6 +43,8 @@ import {
   showToast,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import LinearGradient from 'react-native-linear-gradient';
+import { Button } from 'react-native-paper';
 
 interface Details {
   id: string;
@@ -118,7 +119,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (open) {
-      getConfigSchema({ module: module as ConfigModule });
+      getConfigSchema({ module: module as ConfigModule, workspaceId });
     }
   }, [module, open]);
 
@@ -429,6 +430,45 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const isUserAllowedToUpdateWorkspaceSettings = useGetIsUserPermitted([
     'workspace_write',
   ]);
+  const isSaveActive =
+    isUserAllowedToUpdateWorkspaceSettings && !_.isEmpty(updateSettings);
+
+  const renderSaveChangesButton = () => {
+    const gradientColor = isSaveActive
+      ? ['#4481B4', '#22415A']
+      : ['#999', '#999'];
+    return (
+      <LinearGradient
+        colors={gradientColor}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 0.0, x: 1.0 }}
+        style={styles.linearGradient}
+      >
+        <Button
+          uppercase={false}
+          style={{}}
+          disabled={
+            !isUserAllowedToUpdateWorkspaceSettings &&
+            _.isEmpty(updateSettings)
+          }
+          onPress={() => {
+            onSaveChanges();
+          }}
+        >
+          <Text
+            style={[
+              styles.buttonText,
+              {
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              },
+            ]}
+          >
+            Save Changes
+          </Text>
+        </Button>
+      </LinearGradient>
+    );
+  };
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -662,6 +702,12 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                             val.toString()
                           );
                         }}
+                        dropDownIconShown={
+                          x.name === 'Rejected By Policy' ||
+                          x.name === 'Near Expiry Days'
+                            ? false
+                            : true
+                        }
                         selectedValue={x.settingValue}
                         changeSelected={(id) =>
                           onSetSettingsValue(id, x.settingsValues, false)
@@ -732,17 +778,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
               );
             })}
           </ScrollView>
-          <View style={styles.buttonCont}>
-            <Button
-              variant={'gradient'}
-              text={'Save Changes'}
-              disabled={!isUserAllowedToUpdateWorkspaceSettings}
-              onPress={onSaveChanges}
-              style={styles.button}
-              gradientColors={['#4481B4', '#22415A']}
-              textStyle={styles.buttonText}
-            />
-          </View>
+
+          <View style={styles.buttonCont}>{renderSaveChangesButton()}</View>
         </View>
       </Drawer>
     </Modal>
@@ -776,7 +813,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.2)',
   },
   buttonText: {
-    ...fontConfig.default.semiBold,
+    // ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 16,
     textAlign: 'center',
@@ -827,7 +864,7 @@ const styles = StyleSheet.create({
   },
   button3: {
     backgroundColor: 'transperent',
-    border: '1.4px dashed #50C9FF',
+    // border: '1.4px dashed #50C9FF',
   },
   settingsContainer: {
     elevation: 4,
@@ -861,6 +898,14 @@ const styles = StyleSheet.create({
     height: 50,
     width: '400rem',
     marginRight: 15,
+  },
+  linearGradient: {
+    paddingVertical: 18,
+    borderRadius: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 56,
+    width: '100%',
   },
 });
 

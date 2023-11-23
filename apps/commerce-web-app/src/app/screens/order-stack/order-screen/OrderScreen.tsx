@@ -245,12 +245,16 @@ export const OrderScreen: React.FC = () => {
           Object.keys(appliedFilters)?.length === 0 ? true : false,
       };
       if (type === 'search') {
-        setShowSearchCard(true);
-        fetchSearch(params);
+        if (searchTerm?.length > 5) {
+          setShowSearchCard(true);
+          fetchSearch(params);
+        }
       } else if (type === 'enter') {
-        setShowSearchCard(false);
-        setIsSearchShow(true);
-        fetchOrdersEnterlist(params);
+        if (searchTerm?.length > 5) {
+          setShowSearchCard(false);
+          setIsSearchShow(true);
+          fetchOrdersEnterlist(params);
+        }
       } else {
         setShowSearchCard(false);
         fetch(params);

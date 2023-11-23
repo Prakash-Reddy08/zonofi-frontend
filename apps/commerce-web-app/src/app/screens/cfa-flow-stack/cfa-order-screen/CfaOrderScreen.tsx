@@ -155,7 +155,10 @@ export const CfaOrderScreen: React.FC = () => {
     };
 
     if (type === 'search') {
-      fetchSearch(commonOptions);
+      if (searchTerm?.length > 5) {
+        fetchSearch(commonOptions);
+      }
+
     } else {
       fetch(commonOptions);
     }
@@ -201,7 +204,10 @@ export const CfaOrderScreen: React.FC = () => {
     };
 
     if (type === 'search') {
-      fetchSearch(commonOptions);
+      if (searchTerm?.length > 5) {
+        fetchSearch(commonOptions);
+      }
+
     } else {
       return fetch(commonOptions);
     }
@@ -385,7 +391,7 @@ export const CfaOrderScreen: React.FC = () => {
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.orderStatus,
+                ListInputItemOptions.orderStatus,  
                 ListInputItemOptions.cfaCustomers,
               ],
               stringInputItemOptions: [],
@@ -412,11 +418,11 @@ export const CfaOrderScreen: React.FC = () => {
               setOpen: setOpenCalender,
             }}
             search={{
-              showSearchCard: searchActive,
+              showSearchCard: searchTerm?.length > 5 && searchActive,
               renderSearchCard: renderSearchCard,
               searchData: filteredData,
-              handleKeyEnter: () =>
-                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders(),
+              handleKeyEnter: () =>  searchTerm?.length > 5 ?
+                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders() : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {
                 dispatch(updateSearchKey(''));
