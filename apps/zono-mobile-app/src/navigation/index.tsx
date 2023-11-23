@@ -2,7 +2,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
-import { PrincipalSideBarStack } from './principal-sidebar-stack';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
@@ -43,12 +42,6 @@ export const AppNavigator = () => {
         component={QuickLinksStack}
         options={{ headerShown: false }}
       />
-
-      {/* <Stack.Screen
-        name={ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK}
-        component={PrincipalSideBarStack}
-        options={{ headerShown: false }}
-      /> */}
       <Stack.Screen
         name={ZONOAPPROUTES.CART_STACK}
         component={CartStack}
@@ -77,10 +70,7 @@ export const RootNavigator = () => {
     >
       <BottomSheetModalProvider>
         <Stack.Navigator>
-          {
-            // AppNavigator()
-            isAuthenticated ? AppNavigator() : AuthNavigator()
-          }
+          {isAuthenticated ? AppNavigator() : AuthNavigator()}
         </Stack.Navigator>
       </BottomSheetModalProvider>
     </NavigationContainer>

@@ -92,5 +92,6 @@ export const colors = {
     deepSaffron: '#FBAA2F',
     davysGrey: '#595959',
     lavenderBlue: '#CED8FF',
+    persianBlue: '#183FCD',
   },
 };
