@@ -159,7 +159,7 @@ const superAdminContent = `
       "options": {
         "buildTarget": "super-admin-web-app:build",
         "hmr": false,
-        "host": "https://d47vuevx6sghq.cloudfront.net",
+        "host": "https://d228ti1llry7i0.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -191,7 +191,7 @@ const superAdminContent = `
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "host": "https://d47vuevx6sghq.cloudfront.net",
+        "host": "https://d228ti1llry7i0.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -265,7 +265,7 @@ const supportContent = `
       "options": {
         "buildTarget": "support-web-app:build",
         "hmr": false,
-        "host": "https://d1aknkgufvdgkp.cloudfront.net",
+        "host": "https://d2ct2suxggqa8s.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -298,7 +298,7 @@ const supportContent = `
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "host": "https://d1aknkgufvdgkp.cloudfront.net",
+        "host": "https://d2ct2suxggqa8s.cloudfront.net",
         "port": 443
       },
       "configurations": {
