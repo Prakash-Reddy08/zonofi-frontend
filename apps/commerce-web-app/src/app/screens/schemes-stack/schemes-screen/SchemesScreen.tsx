@@ -399,23 +399,23 @@ export const SchemesScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        {!response?.isLoading && (
-          <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
-            <CustomHeader
-              left={['heading']}
-              right={headerRight}
-              heading={{ text: 'Schemes' }}
-              pagination={{
-                startRecord: response?.data?.startRecord ?? 0,
-                endRecord: response?.data?.endRecord ?? 0,
-                totalRecords: response.data?.totalRecords ?? 0,
-                setPageNo: setPageNo,
-                pageNo: pageNo,
-                lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
-                setPageSize: onSelectPage,
-                pageSize: pageDetails,
-              }}
-              filter={{
+        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
+          <CustomHeader
+            left={['heading']}
+            right={headerRight}
+            heading={{ text: 'Schemes' }}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
+            }}
+            filter={
+              !response?.isLoading && {
                 listInputItemOptions: [
                   ListInputItemOptions.schemeActiveStatus,
                   ListInputItemOptions.schemeType,
@@ -425,27 +425,27 @@ export const SchemesScreen: React.FC = () => {
                   // ListInputItemOptions.cfa,
                 ],
                 stringInputItemOptions: [StringInputItemOptions.skuCode],
-              }}
-              calendar={{
-                dateSelectionRange: dateSelectionRange,
-                setDateSelectionRange: setDateSelectionRange,
-                open: openCalender,
-                setOpen: setOpenCalender,
-              }}
-              search={{
-                searchData: searchSchemesResponse?.data?.promotions,
-                handleKeyEnter: handleKeyEnter,
-                renderSearchCard: renderSearchCard,
-                showSearchCard: showSearchCard,
-                isLoading: searchSchemesResponse?.isLoading,
-                placeholderText: 'Search by SKU Code, Title',
-                searchKeyboardHandler: true,
-              }}
-              iconViewColor={theme.table.linearGradient.primary}
-            />
-            <AppliedSmartFilterView />
-          </View>
-        )}
+              }
+            }
+            calendar={{
+              dateSelectionRange: dateSelectionRange,
+              setDateSelectionRange: setDateSelectionRange,
+              open: openCalender,
+              setOpen: setOpenCalender,
+            }}
+            search={{
+              searchData: searchSchemesResponse?.data?.promotions,
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              showSearchCard: showSearchCard,
+              isLoading: searchSchemesResponse?.isLoading,
+              placeholderText: 'Search by SKU Code, Title',
+              searchKeyboardHandler: true,
+            }}
+            iconViewColor={theme.table.linearGradient.primary}
+          />
+          <AppliedSmartFilterView />
+        </View>
         <LinearGradientCard
           cardStyle={{
             flex: 1,
