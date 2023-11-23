@@ -263,7 +263,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const addToCartButton = () => {
     const PVIds: any = [];
     checkedProducts?.forEach((element: any) =>
-      PVIds.push(element?.productVariantId)
+      element !== null ? PVIds.push(element?.productVariantId) : null
     );
     if (new Set(PVIds).size !== PVIds.length) {
       setDuplicateCount(PVIds.length - new Set(PVIds).size);

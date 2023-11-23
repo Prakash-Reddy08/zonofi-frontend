@@ -750,5 +750,7 @@
   "ACCEPT_PENDING_INVITE": "Accept the invite and join their distribution network.",
   "MFA_IS_ENABLED": "Your MFA is enabled. We have sent you two codes, one on phone and other on email.",
   "MFA_CHANNEL_NOT_ADDED": "Your X is not registered with us",
-  "MFA_CHANNEL_MANDATORY": "X is a mandatory requirement for 2-step authentication. Enter the x below and verify it"
+  "MFA_CHANNEL_MANDATORY": "X is a mandatory requirement for 2-step authentication. Enter the x below and verify it",
+  "PRINCIPAL_MFA_ENABLED": "Your principal X has activated MFA",
+  "PRINCIPAL_MFA_ENABLED_DESCRIPTION": "Each time you log in, you’ll receive 2 OTP codes to your registered phone and email."
 }
