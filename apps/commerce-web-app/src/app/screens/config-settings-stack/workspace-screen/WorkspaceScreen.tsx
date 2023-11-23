@@ -59,7 +59,7 @@ export const WorkspaceScreen: React.FC = () => {
     setFilters({
       heading: { text: Hierarchy.WORKSPACE },
       left: ['heading'],
-      right: ['search'],
+      right: loggedInUserType === 'principal' ? ['search'] : [],
       search: {
         handleKeyEnter: handleKeyEnter,
       },
@@ -123,7 +123,7 @@ export const WorkspaceScreen: React.FC = () => {
 
   React.useEffect(() => {
     setIsLoading(true);
-    getSchema({workspaceId});
+    getSchema({ workspaceId });
   }, []);
 
   React.useEffect(() => {
@@ -152,9 +152,9 @@ export const WorkspaceScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-              <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
-                <CustomHeader {...filters} />
-              </View>
+            <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
+              <CustomHeader {...filters} />
+            </View>
             <WorkspaceList
               data={filteredData?.length > 0 ? filteredData : data}
               onOpenDrawer={onOpenDrawer}
