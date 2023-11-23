@@ -1,6 +1,5 @@
 const fs = require('fs');
 var shell = require('shelljs');
-const { superAdminApi } = require('../libs/seller/rtk-store/src');
 
 const commerceContent = `
 {
@@ -352,3 +351,23 @@ const directoryPath = (mApp) => `../apps/${mApp}-web-app`;
 shell.echo(commerceContent).to(directoryPath('commerce'));
 shell.echo(supportContent).to(directoryPath('support'));
 shell.echo(superAdminContent).to(directoryPath('super-admin'));
+
+// function updateLineInFile(filePath, lineNumber, newContent) {
+//   // Use sed to replace the content of a specific line in the file
+//   const sedCommand = `sed -i '${lineNumber}s/.*/${newContent}/' ${filePath}`;
+
+//   // Execute the sed command using shell.exec
+//   const result = shell.exec(sedCommand);
+
+//   // Check for errors
+//   if (result.code !== 0) {
+//     console.error(`Error updating line in file: ${result.stderr}`);
+//     shell.exit(1);
+//   }
+// }
+
+// // Example usage
+// const filePath2 = '../nx.json';
+// const lineNumber = 1;
+// const newContent = 'New content for line 3';
+// updateLineInFile(filePath2, lineNumber, newContent);
