@@ -1,3 +1,5 @@
+const fs = require('fs');
+
 fs.writeFile('scripts/example.txt', supportContent, (err) => {
   if (err) {
     console.error(err);
