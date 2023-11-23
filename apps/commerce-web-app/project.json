@@ -50,7 +50,7 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
-        "host": "https://d1ocgw3prj5dp2.cloudfront.net",
+        "host": "$NX_COMMERCE_CLOUDFRONT",
         "port": 443
       },
       "configurations": {
@@ -81,7 +81,7 @@
       "executor": "@nrwl/web:file-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "host": "https://d1ocgw3prj5dp2.cloudfront.net",
+        "host": "$NX_COMMERCE_CLOUDFRONT",
         "port": 443
       },
       "configurations": {

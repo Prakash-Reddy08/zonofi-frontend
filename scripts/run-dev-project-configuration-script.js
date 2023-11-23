@@ -316,8 +316,8 @@ const supportContent = `
 }
 `;
 
-const filePath = (mApp) => `../apps/${mApp}-web-app/project.json`;
-const directoryPath = (mApp) => `../apps/${mApp}-web-app`;
+// const filePath = (mApp) => `../apps/${mApp}-web-app/project.json`;
+// const directoryPath = (mApp) => `../apps/${mApp}-web-app`;
 
 // if (!fs.existsSync(directoryPath('commerce'))) {
 //   fs.mkdirSync(directoryPath('commerce'), { recursive: true });
@@ -352,32 +352,50 @@ const directoryPath = (mApp) => `../apps/${mApp}-web-app`;
 // shell.echo(supportContent).to(directoryPath('support'));
 // shell.echo(superAdminContent).to(directoryPath('super-admin'));
 
-function updateLineInFile(filePath, lineNumber, newContent) {
-  // Escape special characters in the newContent variable
-  const escapedNewContent = shell
-    .echo(newContent)
-    .sed(/[\\"']/g, '\\$&')
-    .toString();
+// fs.readFile(filePath('support'), 'utf8', function (err, data) {
+//   let searchString = 'host';
+//   let re = new RegExp('^.*' + searchString + '.*$', 'gm');
+//   let formatted = data.replace(re, '5633');
+//   fs.writeFile(filePath('support'), formatted, 'utf8', function (err) {
+//     if (err) return console.log(err);
+//   });
+// });
 
-  console.log('Escaped new content:', escapedNewContent);
+// function updateLineInFile(filePath, lineNumber, newContent) {
+//   // Escape special characters in the newContent variable
+//   const escapedNewContent = shell
+//     .echo(newContent)
+//     .sed(/[\\"']/g, '\\$&')
+//     .toString();
 
-  // Use sed to replace the content of a specific line in the file
-  const sedCommand = `sed -i '${lineNumber}s/.*/${newContent}/' ${filePath}`;
+//   console.log('Escaped new content:', escapedNewContent);
 
-  // Execute the sed command using shell.exec
-  const result = shell.exec(sedCommand);
+//   // Use sed to replace the content of a specific line in the file
+//   const sedCommand = `sed -i '${lineNumber}s/.*/${newContent}/' ${filePath}`;
+//   console.log(sedCommand);
 
-  // Check for errors
-  if (result.code !== 0) {
-    console.error(`Error updating line in file: ${result.stderr}`);
-    shell.exit(1);
+//   // Execute the sed command using shell.exec
+//   const result = shell.exec(sedCommand);
+
+//   // Check for errors
+//   if (result.code !== 0) {
+//     console.error(`Error updating line in file: ${result.stderr}`);
+//     shell.exit(1);
+//   }
+// }
+
+// // Example usage
+// const filePath2 = '../apps/support-web-app/project.json';
+// const lineNumber1 = 57;
+// const lineNumber2 = 91;
+// const newContent = `"host": "https://d228ti1llry7i0.cloudfront.net"`;
+// updateLineInFile(filePath2, lineNumber1, newContent);
+// updateLineInFile(filePath2, lineNumber2, newContent);
+
+fs.writeFile('scripts/example.txt', supportContent, (err) => {
+  if (err) {
+    console.error(err);
+    return;
   }
-}
-
-// Example usage
-const filePath2 = '../apps/support-web-app/project.json';
-const lineNumber1 = 57;
-const lineNumber2 = 91;
-const newContent = `"host": "https://d228ti1llry7i0.cloudfront.net"`;
-updateLineInFile(filePath2, lineNumber1, newContent);
-updateLineInFile(filePath2, lineNumber2, newContent);
+  console.log('File has been written successfully.');
+});
