@@ -6,6 +6,7 @@ import {
   LoadingSpinner,
   ThemeContext,
   KeyboardItemMetaData,
+  TableSkeleton,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -581,17 +582,10 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <View style={{ height: '100vh' }}>
-                <View
-                  style={{
-                    borderWidth: 1,
-                    borderColor: theme.table.highlight,
-                    backgroundColor: theme.table.highlight,
-                    marginHorizontal: 10,
-                  }}
-                />
-                <LoadingSpinner size={'large'} />
-              </View>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
             ) : productsData?.length > 0 &&
               productsResponse?.data?.total > 0 ? (
               <ProductsList

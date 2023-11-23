@@ -44,7 +44,7 @@ export const schemesApi = Api.injectEndpoints({
 
               const divisionInputItems = response?.data?.division?.map((x) => {
                 return {
-                  id: x.id,
+                  id: x?.divisionId || x?.id,
                   value: x.name,
                   selected: false,
                 };

@@ -1,0 +1,33 @@
+name: Test FS Write
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: pharmconnect-qa
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v2
+
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16.14.2'
+
+      - name: Running Test scripts
+        run: |
+          node scripts/test-fs.js
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Build Support
+        run: |
+          yarn nx reset
+          ls
+          echo "File list ends here "
+          ls scripts
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'

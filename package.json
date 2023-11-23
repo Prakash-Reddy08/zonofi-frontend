@@ -234,6 +234,7 @@
     "regenerator-runtime": "0.13.7",
     "reselect": "^4.1.7",
     "rn-fetch-blob": "^0.12.0",
+    "shelljs": "^0.8.5",
     "tslib": "^2.3.0",
     "uuid": "^9.0.0",
     "victory": "^36.6.8",

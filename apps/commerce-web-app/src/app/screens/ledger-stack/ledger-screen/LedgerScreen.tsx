@@ -6,6 +6,7 @@ import {
   highlight,
   LinearGradientCard,
   LoadingSpinner,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import React, {
@@ -531,7 +532,10 @@ export const LedgerScreen: React.FC = () => {
         {customersResponse.isFetching ||
         ledgerTransactionResponse.isFetching ||
         response.isLoading ? (
-          <LoadingSpinner size={'large'} />
+          <TableSkeleton
+            // columnCount={Object?.keys(columnConfig)?.length}
+            columnCount={5}
+          />
         ) : !isEmpty(response.data?.partyAccountBook) ? (
           <LedgerList
             ledgers={

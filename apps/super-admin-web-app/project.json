@@ -1,3 +1,4 @@
+
 {
   "name": "super-admin-web-app",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
@@ -55,7 +56,7 @@
       "options": {
         "buildTarget": "super-admin-web-app:build",
         "hmr": false,
-        "host": "https://d228ti1llry7i0.cloudfront.net",
+        "host": "https://d862y2cao4rfl.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -87,7 +88,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "host": "https://d228ti1llry7i0.cloudfront.net",
+        "host": "https://d862y2cao4rfl.cloudfront.net",
         "port": 443
       },
       "configurations": {
