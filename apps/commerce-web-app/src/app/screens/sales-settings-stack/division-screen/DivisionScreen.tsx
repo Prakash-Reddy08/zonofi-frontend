@@ -1,6 +1,7 @@
 import {
   LinearGradientCard,
   LoadingSpinner,
+  TableSkeleton,
   ThemeContext,
   highlight,
 } from '@zonofi/shared';
@@ -214,17 +215,10 @@ export const DivisionScreen: React.FC = () => {
         }}
       >
         {response?.isLoading ? (
-          <View style={{ height: '100vh' }}>
-            <View
-              style={{
-                borderWidth: 1,
-                borderColor: theme.table.highlight,
-                backgroundColor: theme.table.highlight,
-                marginHorizontal: 10,
-              }}
-            />
-            <LoadingSpinner size={'large'} />
-          </View>
+          <TableSkeleton
+            // columnCount={Object?.keys(columnConfig)?.length}
+            columnCount={5}
+          />
         ) : response?.data?.totalRecords > 0 ? (
           <DivisionList
             data={

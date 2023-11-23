@@ -36,6 +36,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   TableKey,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  TableSkeleton,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -290,13 +291,13 @@ export const OrderScreen: React.FC = () => {
 
   useEffect(() => {
     if (!cartModal && selectedTab === 0) {
-    getFilters()
+      getFilters();
     }
-  },[
+  }, [
     selectedTab,
     selectedPrincipal.sellerId,
     appliedFilters.calendarInputItem,
-  ])
+  ]);
 
   useEffect(() => {
     setFilteredData(orderSearchResponse?.data?.order);
@@ -738,9 +739,10 @@ export const OrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <View style={{ flex: 1 }}>
-                <LoadingSpinner size={'large'} />
-              </View>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
             ) : !_.isEmpty(ordersList) ? (
               <OrdersList
                 //@ts-ignore
@@ -765,9 +767,10 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-            <View style={{ flex: 1 }}>
-              <LoadingSpinner size={'large'} />
-            </View>
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
           ) : !_.isEmpty(poList) ? (
             <PoOrdersList
               navigate={navigate}

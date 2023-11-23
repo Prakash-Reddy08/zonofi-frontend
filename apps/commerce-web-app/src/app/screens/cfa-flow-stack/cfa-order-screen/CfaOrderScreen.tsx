@@ -12,6 +12,7 @@ import {
   useComponentDidUpdate,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  TableSkeleton,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
@@ -320,15 +321,13 @@ export const CfaOrderScreen: React.FC = () => {
     fetchOrderFilters(body);
   };
 
-
   useEffect(() => {
-    getFilters()
-  },[
+    getFilters();
+  }, [
     selectedTab,
     selectedPrincipal.sellerId,
     appliedFilters.calendarInputItem,
-  ])
-
+  ]);
 
   useEffect(() => {
     if (selectedTab === 0 && searchTerm?.length > 1) {
@@ -443,7 +442,10 @@ export const CfaOrderScreen: React.FC = () => {
 
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (
-            <LoadingSpinner size={'large'} />
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
               data={response?.data?.order}
