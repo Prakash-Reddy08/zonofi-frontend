@@ -4,30 +4,24 @@ import { ColumnConfig } from '../types';
 import { ThemeContext } from '../contexts/ThemeContext';
 
 export interface TableSkeletonProps {
-  columnConfig: Record<any, ColumnConfig>;
+  columnCount: number;
 }
 
 export const TableSkeleton: React.FC<TableSkeletonProps> = ({
-  columnConfig,
+  columnCount,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const filteredColumnConfig = useMemo(() => {
-    return;
-  }, []);
-
   return (
     <table
       style={{
-        height: '100vh',
-        marginTop: '1rem',
-        marginBottom: '1rem',
-        marginLeft: '1rem',
-        marginRight: '1rem',
+        flex: 1,
         borderSpacing: 0,
-        width: '100%',
+        marginLeft: 12,
+        marginRight: 12,
         borderCollapse: 'collapse',
+        overflow: 'hidden',
       }}
     >
       <thead
@@ -39,24 +33,41 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
         }}
       >
         <tr>
-          {Object?.keys(columnConfig).map((item, index) =>
-            columnConfig[item]?.name?.length ? null : (
-              <th
-                style={{
-                  textAlign: 'left',
-                  paddingLeft: 12,
-                  paddingRight: 20,
-                  borderTop: `2px solid ${theme.table.highlight}`,
-                  borderBottom: `2px solid ${theme.table.highlight}`,
-                  minWidth: 100,
-                  backgroundColor: theme.dropDown.background,
-                }}
-                tabIndex={index}
-              >
-                {columnConfig[item].name}
-              </th>
-            )
-          )}
+          <th
+            style={{
+              borderTop: `2px solid ${theme.table.highlight}`,
+              borderBottom: `2px solid ${theme.table.highlight}`,
+              backgroundColor: theme.dropDown.background,
+              paddingTop: 12,
+              paddingBottom: 12,
+              paddingLeft: 8,
+            }}
+          >
+            <Skeleton
+              animation="wave"
+              variant="rounded"
+              width={20}
+              height={20}
+            />
+          </th>
+          {Array.from(Array(columnCount).keys()).map((item, index) => (
+            <th
+              style={{
+                borderTop: `2px solid ${theme.table.highlight}`,
+                borderBottom: `2px solid ${theme.table.highlight}`,
+                backgroundColor: theme.dropDown.background,
+                paddingTop: 12,
+                paddingBottom: 12,
+              }}
+            >
+              <Skeleton
+                animation="wave"
+                variant="text"
+                sx={{ fontSize: '1rem' }}
+                width={100}
+              />
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -67,13 +78,25 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
                 index % 2 === 0 ? 'transparent' : theme.table.secondRow,
             }}
           >
-            {Object?.keys(columnConfig).map((row, index) => (
+            <td
+              style={{
+                paddingLeft: 8,
+              }}
+            >
+              <Skeleton
+                animation="wave"
+                variant="rounded"
+                width={20}
+                height={20}
+              />
+            </td>
+            {Array.from(Array(columnCount).keys()).map((row, i) => (
               <td>
                 <Skeleton
                   animation="wave"
                   variant="text"
-                  sx={{ fontSize: '2rem' }}
-                  width={140}
+                  sx={{ fontSize: 18 }}
+                  width={index % 2 === 0 ? 180 : 120}
                 />
               </td>
             ))}

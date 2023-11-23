@@ -582,20 +582,12 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-            // true ? (
-              <TableSkeleton columnConfig={columnConfig} />
-            ) : // <View style={{ height: '100vh' }}>
-            //   <View
-            //     style={{
-            //       borderWidth: 1,
-            //       borderColor: theme.table.highlight,
-            //       backgroundColor: theme.table.highlight,
-            //       marginHorizontal: 10,
-            //     }}
-            //   />
-            //   <LoadingSpinner size={'large'} />
-            // </View>
-            productsData?.length > 0 && productsResponse?.data?.total > 0 ? (
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            ) : productsData?.length > 0 &&
+              productsResponse?.data?.total > 0 ? (
               <ProductsList
                 data={productsData ?? []}
                 onOpenDrawer={onOpenDrawer}
