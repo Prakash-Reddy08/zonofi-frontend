@@ -23,6 +23,7 @@ import {
   OrderData,
   getSearchActive,
   ListOrderRequest,
+  useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -95,6 +96,7 @@ export const OrderScreen: React.FC = () => {
     location?.state?.poPageSize ?? 20
   );
   const [fetch, response] = useListOrdersMutation();
+  const [fetchOrderFilters] = useOrdersFiltersMutation();
   const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
@@ -178,6 +180,23 @@ export const OrderScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
+  };
+
+  const getFilters = () => {
+    const body = {
+      workspaceId: selectedPrincipal.sellerId,
+      customerId: selectedPrincipal.inviteId,
+      startDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        : startDate,
+      endDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        : endDate,
+      includeProductInfo: true,
+      includeCFA: true,
+      includeDivision: true,
+    };
+    fetchOrderFilters(body);
   };
 
   const getOrders = (type?: string) => {
@@ -268,6 +287,16 @@ export const OrderScreen: React.FC = () => {
     selectedPrincipal.sellerId,
     ...tabDependencies[selectedTab],
   ]);
+
+  useEffect(() => {
+    if (!cartModal && selectedTab === 0) {
+    getFilters()
+    }
+  },[
+    selectedTab,
+    selectedPrincipal.sellerId,
+    appliedFilters.calendarInputItem,
+  ])
 
   useEffect(() => {
     setFilteredData(orderSearchResponse?.data?.order);
@@ -629,7 +658,7 @@ export const OrderScreen: React.FC = () => {
                       ListInputItemOptions.cfa,
                       ListInputItemOptions.divisions,
                       ListInputItemOptions.orderStatus,
-                      ListInputItemOptions.customers,
+                      ListInputItemOptions.cfaCustomers,
                     ],
               stringInputItemOptions: [],
             }}
