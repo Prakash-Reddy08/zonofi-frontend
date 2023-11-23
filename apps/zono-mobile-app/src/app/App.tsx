@@ -66,11 +66,11 @@ const App = () => {
 
   React.useEffect(() => {
     // Register the device with FCM
-    // onAppBootstrap();
-    messaging()
-      .getToken()
-      .then((val) => console.log(val));
-    messaging().registerDeviceForRemoteMessages();
+    onAppBootstrap();
+    // messaging()
+    //   .getToken()
+    //   .then((val) => console.log(val));
+
     messaging()
       .requestPermission()
       .then((value) => {
