@@ -319,6 +319,7 @@ export const globalStyles = StyleSheet.create({
   mH12: { marginHorizontal: 12 },
   mH10: { marginHorizontal: 10 },
   mH20: { marginHorizontal: 20 },
+  mH24: { marginHorizontal: 24 },
   mH8: { marginHorizontal: 8 },
   mH16: { marginHorizontal: 16 },
   mH18: { marginHorizontal: 18 },
