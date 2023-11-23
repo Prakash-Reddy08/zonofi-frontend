@@ -1,115 +1,26 @@
 {
   "project_info": {
-    "project_number": "747001220431",
-    "project_id": "zono-enterprise-qa",
-    "storage_bucket": "zono-enterprise-qa.appspot.com"
+    "project_number": "279105871671",
+    "project_id": "pharmconnect2",
+    "storage_bucket": "pharmconnect2.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:747001220431:android:c69be882a61044da41493a",
-        "android_client_info": {
-          "package_name": "com.zono"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyA0i6HxlSfYUUPickIaa0vRhU5dNyj-lAI"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "747001220431-36ihatctgjhvltumhl43aapg7p0qkt3t.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.ZonoQa"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:747001220431:android:9f051d59386c4f4141493a",
-        "android_client_info": {
-          "package_name": "com.zono.enterprise.qa"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyA0i6HxlSfYUUPickIaa0vRhU5dNyj-lAI"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "747001220431-36ihatctgjhvltumhl43aapg7p0qkt3t.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.ZonoQa"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:747001220431:android:708a5693e3eb0ba241493a",
+        "mobilesdk_app_id": "1:279105871671:android:6c218df775e7e3067004b2",
         "android_client_info": {
           "package_name": "com.zonomobileapp"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyA0i6HxlSfYUUPickIaa0vRhU5dNyj-lAI"
+          "current_key": "AIzaSyBzJEmU1HJ7LuYy9Dckp3ew1LG8RKrXS1I"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "747001220431-1ij9qmcfaspm48sp27ss6g9m78avuqkg.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "747001220431-36ihatctgjhvltumhl43aapg7p0qkt3t.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.ZonoQa"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
