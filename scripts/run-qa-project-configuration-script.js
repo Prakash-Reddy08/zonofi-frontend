@@ -1,4 +1,8 @@
+const cloudfronts = require('./cloudfronts.json');
 const fs = require('fs');
+var shell = require('shelljs');
+
+const qaCloudfronts = cloudfronts['qaCloudfronts'];
 
 const commerceContent = `
 {
@@ -53,7 +57,7 @@ const commerceContent = `
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
-        "host": "https://d1ocgw3prj5dp2.cloudfront.net",
+        "host": "https://${qaCloudfronts.commerce}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -84,7 +88,7 @@ const commerceContent = `
       "executor": "@nrwl/web:file-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "host": "https://d1ocgw3prj5dp2.cloudfront.net",
+        "host": "https://${qaCloudfronts.commerce}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -159,7 +163,7 @@ const superAdminContent = `
       "options": {
         "buildTarget": "super-admin-web-app:build",
         "hmr": false,
-        "host": "https://d228ti1llry7i0.cloudfront.net",
+        "host": "https://${qaCloudfronts['super-admin']}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -191,7 +195,7 @@ const superAdminContent = `
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "host": "https://d228ti1llry7i0.cloudfront.net",
+        "host": "https://${qaCloudfronts['super-admin']}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -265,7 +269,7 @@ const supportContent = `
       "options": {
         "buildTarget": "support-web-app:build",
         "hmr": false,
-        "host": "https://d2ct2suxggqa8s.cloudfront.net",
+        "host": "https://${qaCloudfronts.support}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -298,7 +302,7 @@ const supportContent = `
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "host": "https://d2ct2suxggqa8s.cloudfront.net",
+        "host": "https://${qaCloudfronts.support}.cloudfront.net",
         "port": 443
       },
       "configurations": {

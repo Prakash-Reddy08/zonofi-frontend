@@ -1,5 +1,8 @@
+const cloudfronts = require('./cloudfronts.json');
 const fs = require('fs');
 var shell = require('shelljs');
+
+const devCloudfronts = cloudfronts['devCloudfronts'];
 
 const commerceContent = `
 {
@@ -54,7 +57,7 @@ const commerceContent = `
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
-        "host": "https://d27mg4ubdh0xu1.cloudfront.net",
+        "host": "https://${devCloudfronts.commerce}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -85,7 +88,7 @@ const commerceContent = `
       "executor": "@nrwl/web:file-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "host": "https://d27mg4ubdh0xu1.cloudfront.net",
+        "host": "https://${devCloudfronts.commerce}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -160,7 +163,7 @@ const superAdminContent = `
       "options": {
         "buildTarget": "super-admin-web-app:build",
         "hmr": false,
-        "host": "https://d228ti1llry7i0.cloudfront.net",
+        "host": "https://${devCloudfronts['super-admin']}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -192,7 +195,7 @@ const superAdminContent = `
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "host": "https://d228ti1llry7i0.cloudfront.net",
+        "host": "https://${devCloudfronts['super-admin']}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -266,7 +269,7 @@ const supportContent = `
       "options": {
         "buildTarget": "support-web-app:build",
         "hmr": false,
-        "host": "https://d2ct2suxggqa8s.cloudfront.net",
+        "host": "https://${devCloudfronts.support}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -299,7 +302,7 @@ const supportContent = `
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "support-web-app:build",
-        "host": "https://d2ct2suxggqa8s.cloudfront.net",
+        "host": "https://${devCloudfronts.support}.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -316,86 +319,34 @@ const supportContent = `
 }
 `;
 
-// const filePath = (mApp) => `../apps/${mApp}-web-app/project.json`;
-// const directoryPath = (mApp) => `../apps/${mApp}-web-app`;
+const filePath = (mApp) => `apps/${mApp}-web-app/project.json`;
+const directoryPath = (mApp) => `apps/${mApp}-web-app`;
 
-// if (!fs.existsSync(directoryPath('commerce'))) {
-//   fs.mkdirSync(directoryPath('commerce'), { recursive: true });
-// }
+if (!fs.existsSync(directoryPath('commerce'))) {
+  fs.mkdirSync(directoryPath('commerce'), { recursive: true });
+}
 
-// fs.writeFile(filePath('commerce'), commerceContent, (err) => {
-//   if (err) throw err;
-//   console.log(`File "${filePath('commerce')}" has been created successfully.`);
-// });
+fs.writeFile(filePath('commerce'), commerceContent, (err) => {
+  if (err) throw err;
+  console.log(`File "${filePath('commerce')}" has been created successfully.`);
+});
 
-// if (!fs.existsSync(directoryPath('support'))) {
-//   fs.mkdirSync(directoryPath('support'), { recursive: true });
-// }
+if (!fs.existsSync(directoryPath('support'))) {
+  fs.mkdirSync(directoryPath('support'), { recursive: true });
+}
 
-// fs.writeFile(filePath('support'), supportContent, (err) => {
-//   if (err) throw err;
-//   console.log(`File "${filePath('support')}" has been created successfully.`);
-// });
+fs.writeFile(filePath('support'), supportContent, (err) => {
+  if (err) throw err;
+  console.log(`File "${filePath('support')}" has been created successfully.`);
+});
 
-// if (!fs.existsSync(directoryPath('super-admin'))) {
-//   fs.mkdirSync(directoryPath('super-admin'), { recursive: true });
-// }
+if (!fs.existsSync(directoryPath('super-admin'))) {
+  fs.mkdirSync(directoryPath('super-admin'), { recursive: true });
+}
 
-// fs.writeFile(filePath('super-admin'), superAdminContent, (err) => {
-//   if (err) throw err;
-//   console.log(
-//     `File "${filePath('super-admin')}" has been created successfully.`
-//   );
-// });
-
-// shell.echo(commerceContent).to(directoryPath('commerce'));
-// shell.echo(supportContent).to(directoryPath('support'));
-// shell.echo(superAdminContent).to(directoryPath('super-admin'));
-
-// fs.readFile(filePath('support'), 'utf8', function (err, data) {
-//   let searchString = 'host';
-//   let re = new RegExp('^.*' + searchString + '.*$', 'gm');
-//   let formatted = data.replace(re, '5633');
-//   fs.writeFile(filePath('support'), formatted, 'utf8', function (err) {
-//     if (err) return console.log(err);
-//   });
-// });
-
-// function updateLineInFile(filePath, lineNumber, newContent) {
-//   // Escape special characters in the newContent variable
-//   const escapedNewContent = shell
-//     .echo(newContent)
-//     .sed(/[\\"']/g, '\\$&')
-//     .toString();
-
-//   console.log('Escaped new content:', escapedNewContent);
-
-//   // Use sed to replace the content of a specific line in the file
-//   const sedCommand = `sed -i '${lineNumber}s/.*/${newContent}/' ${filePath}`;
-//   console.log(sedCommand);
-
-//   // Execute the sed command using shell.exec
-//   const result = shell.exec(sedCommand);
-
-//   // Check for errors
-//   if (result.code !== 0) {
-//     console.error(`Error updating line in file: ${result.stderr}`);
-//     shell.exit(1);
-//   }
-// }
-
-// // Example usage
-// const filePath2 = '../apps/support-web-app/project.json';
-// const lineNumber1 = 57;
-// const lineNumber2 = 91;
-// const newContent = `"host": "https://d228ti1llry7i0.cloudfront.net"`;
-// updateLineInFile(filePath2, lineNumber1, newContent);
-// updateLineInFile(filePath2, lineNumber2, newContent);
-
-fs.writeFile('scripts/example.txt', supportContent, (err) => {
-  if (err) {
-    console.error(err);
-    return;
-  }
-  console.log('File has been written successfully.');
+fs.writeFile(filePath('super-admin'), superAdminContent, (err) => {
+  if (err) throw err;
+  console.log(
+    `File "${filePath('super-admin')}" has been created successfully.`
+  );
 });
