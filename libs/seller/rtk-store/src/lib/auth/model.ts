@@ -68,6 +68,7 @@ export interface VerifyOTPRequest {
   email?: string;
   otp: string;
   mfaStatus: boolean;
+  forPrincipalInvite?: boolean;
 }
 
 export interface SendOTPResponse {
@@ -76,6 +77,7 @@ export interface SendOTPResponse {
   channel: OTPResponseChannel;
   mobile: OTPResponse;
   email: OTPResponse;
+  temptoken: string;
 }
 
 export interface OTPResponseChannel {
@@ -97,6 +99,7 @@ export interface OTPResponse {
   otp: number;
   status: string;
   communicationUp: boolean;
+  tempToken?: string;
 }
 
 export interface UserTokens {
@@ -132,10 +135,11 @@ export interface loginOnBehalfRequest {
 }
 
 export interface UserSendOtpRequest {
-  authChannel: string;
-  mobile: string;
-  userId: string;
+  authChannel?: string;
+  mobile?: string;
+  userId?: string;
   loginType?: string;
+  email?: string;
 }
 
 export interface UserSendOtpResponse {

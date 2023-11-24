@@ -1,5 +1,5 @@
 import { getDefaultHeaderHeight } from '@react-navigation/elements';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
@@ -26,7 +26,8 @@ export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
         globalStyles.flexRowAlCenterJcFlexStart,
         {
           height: headerHeight,
-          backgroundColor: colors['lightTheme'].midnightBlue,
+          backgroundColor: colors['lightTheme'].primary,
+          paddingTop: Platform.OS === 'ios' ? 15 : 0,
         },
       ]}
     >

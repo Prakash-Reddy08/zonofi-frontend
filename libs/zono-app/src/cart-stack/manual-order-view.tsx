@@ -115,6 +115,7 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
             packSize: item?.product?.packSize,
             quantity: item?.quantity || 0,
             modeOfOrder: item?.modeOfOrder,
+            orderId: item?.orderId,
           };
           return (
             <PoDetailsProductListItem

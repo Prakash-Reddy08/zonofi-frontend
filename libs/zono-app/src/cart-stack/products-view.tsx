@@ -107,8 +107,9 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ navigation }) => {
     ({ item }) => (
       <ProductsInfoCard
         onPress={(id) => {
-          navigation.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
-            id: id,
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+            params: { id: id },
           });
         }}
         item={item}

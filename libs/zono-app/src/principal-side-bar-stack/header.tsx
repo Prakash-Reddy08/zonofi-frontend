@@ -37,7 +37,7 @@ export const PrincipalSideBarStackHeader: React.FC<
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH16,
-        { backgroundColor: colors['lightTheme'].midnightBlue },
+        { backgroundColor: colors['lightTheme'].primary },
       ]}
     >
       <TouchableOpacity
@@ -49,15 +49,24 @@ export const PrincipalSideBarStackHeader: React.FC<
           title={selectedPrincipalAccount.spaceName}
         />
         <View style={[globalStyles.flexColumn]}>
-          <Text
-            style={[
-              globalStyles.poppinMedium16,
-              globalStyles.textAlignVerticalBottom,
-              { color: colors['lightTheme'].textTertiary },
-            ]}
-          >
-            {_.startCase(selectedPrincipalAccount?.spaceName)}
-          </Text>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Text
+              style={[
+                globalStyles.poppinMedium16,
+                globalStyles.textAlignVerticalBottom,
+                { color: colors['lightTheme'].textTertiary },
+              ]}
+            >
+              {_.startCase(selectedPrincipalAccount?.spaceName)}
+            </Text>
+            <Icon
+              type="feather"
+              name="chevron-down"
+              color={colors['lightTheme'].textTertiary}
+              size={20}
+              style={globalStyles.mL8}
+            />
+          </View>
           {selectedCustomerSummary?.distributerCode && (
             <Text
               style={[

@@ -17,6 +17,7 @@ import { useEventsPagination } from '../helpers';
 import { FeedsListItem } from './feeds-list-item';
 import moment from 'moment';
 import { Strings } from '../constants';
+import { FlashList } from '@shopify/flash-list/src';
 
 interface FeedsModal {
   entityTypes: EntityType[];
@@ -28,7 +29,7 @@ export const FeedsModal = forwardRef(
     const { notifications, onFetchNewData, markAllAsRead } =
       useEventsPagination(entityTypes);
     const snapPoints = React.useMemo(() => ['75%', '96%'], []);
-    const activeOffsetY = [-250, 250];
+    const activeOffsetY = [-300, 300];
     return (
       //@ts-ignore
       <BottomSheetModal
@@ -84,13 +85,15 @@ export const FeedsModal = forwardRef(
             </View>
           </View>
 
-          <BottomSheetFlatList
+          <FlashList
+            estimatedItemSize={400}
             data={notifications}
             renderItem={({ item }) => (
               <FeedsListItem item={item} key={item.id} />
             )}
             ItemSeparatorComponent={() => <View style={[globalStyles.mT21]} />}
             onEndReached={onFetchNewData}
+            onEndReachedThreshold={0.6}
             extraData={notifications}
           />
         </BottomSheetView>

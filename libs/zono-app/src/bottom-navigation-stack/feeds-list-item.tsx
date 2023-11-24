@@ -31,7 +31,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
     return sub;
   };
   return (
-    <View style={[globalStyles.flexRowAlCenterJcFlexStart, globalStyles.pH24]}>
+    <View style={[globalStyles.flexRowAlFlexStartJcStart, globalStyles.pH24]}>
       <View
         style={[globalStyles.p4, globalStyles.borderRd8, globalStyles.mR16]}
       >
@@ -49,7 +49,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
       <View style={[globalStyles.flex1]}>
         <Text
           style={[
-            globalStyles.poppinSemiBold12,
+            globalStyles.poppinSemiBold14,
             globalStyles.flexWrap,
             globalStyles.flexShrink1,
             {
@@ -61,7 +61,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
         </Text>
         <Text
           style={[
-            globalStyles.poppinRegular10,
+            globalStyles.poppinRegular14,
             { color: colors['lightTheme'].grey },
           ]}
         >
@@ -71,7 +71,7 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
         </Text>
         <Text
           style={[
-            globalStyles.poppinRegular8,
+            globalStyles.poppinRegular10,
             { color: colors['lightTheme'].grey },
           ]}
         >

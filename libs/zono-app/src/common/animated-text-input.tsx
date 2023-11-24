@@ -19,7 +19,7 @@ import { colors, globalStyles } from '../styles';
 import { ValidationRule, useInput } from '../helpers';
 import { AnimatedTextInputRef, InputKeyboardType } from '../types';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
-import _ from 'lodash';
+import _, { values } from 'lodash';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -142,6 +142,30 @@ export const AnimatedTextInput = forwardRef(
       onFocus,
       onClear,
     }));
+
+    const checkTheValue = (text: string) => {
+      checkValue(
+        text,
+        mask,
+        maskType,
+        setText,
+        undefined,
+        validationRules,
+        [],
+        setErrors,
+        validate
+      );
+    };
+
+    React.useEffect(() => {
+      if (value) {
+        setText(value);
+        onFocus();
+        checkTheValue(value);
+        onChangeText(value);
+      }
+    }, [value]);
+
     return (
       <View
         onLayout={(event) => {
@@ -187,17 +211,7 @@ export const AnimatedTextInput = forwardRef(
                 onChangeText(text);
               }
               setInputText && setInputText?.(text);
-              checkValue(
-                text,
-                mask,
-                maskType,
-                setText,
-                undefined,
-                validationRules,
-                [],
-                setErrors,
-                validate
-              );
+              checkTheValue(text);
             }}
             style={[
               globalStyles.poppinRegular16,

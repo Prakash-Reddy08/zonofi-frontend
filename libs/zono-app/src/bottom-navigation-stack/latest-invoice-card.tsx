@@ -82,7 +82,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             >
               {Strings.LATEST_INVOICE}
             </Text>
-            <TouchableOpacity style={[globalStyles.flexRowAlCenterJcCenter]}>
+            {/* <TouchableOpacity style={[globalStyles.flexRowAlCenterJcCenter]}>
               <Text
                 style={[
                   globalStyles.poppinSemiBold12,
@@ -100,7 +100,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 size={12}
                 style={[globalStyles.mL4]}
               />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
           <View
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}

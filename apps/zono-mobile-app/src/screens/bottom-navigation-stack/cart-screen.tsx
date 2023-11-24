@@ -119,7 +119,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         cartData={cartData}
         navigation={navigation}
       />
-      <Toast />
+      <Toast position={{ top: 120 }} />
     </React.Fragment>
   );
 };

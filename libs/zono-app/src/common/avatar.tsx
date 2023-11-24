@@ -8,12 +8,14 @@ export interface AvatarProps {
   profileUrl?: string;
   title: string;
   styles?: StyleProp<ViewStyle>;
+  size?: number;
 }
 
 export const Avatar: React.FC<AvatarProps> = ({
   profileUrl,
   title,
   styles = { marginHorizontal: 12 },
+  size = 40,
 }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
   const bgColor = backGrounds[hash(title, backGrounds.length)];
@@ -23,13 +25,13 @@ export const Avatar: React.FC<AvatarProps> = ({
       source={{
         uri: profileUrl,
       }}
-      size={40}
+      size={size}
       style={[globalStyles.mH12]}
     />
   ) : (
     <RNPAvatar.Text
       label={title?.slice(0, 2) || '#'}
-      size={40}
+      size={size}
       labelStyle={[globalStyles.poppinBold16]}
       style={[styles, { backgroundColor: bgColor }]}
     />

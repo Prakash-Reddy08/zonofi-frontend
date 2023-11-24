@@ -1,8 +1,9 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { AuthStackNavProps } from '../../navigation';
 import {
   AnimatedTextInput,
   AnimatedTextInputRef,
+  GradientButton,
   InputKeyboardType,
   SVGS,
   Strings,
@@ -19,8 +20,6 @@ import {
   useAppSelector,
   useUserSendOtpMutation,
 } from '@zonofi/seller-rtk-store';
-import LinearGradient from 'react-native-linear-gradient';
-import { ActivityIndicator } from 'react-native-paper';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
@@ -57,6 +56,7 @@ export const CustomerMobileOnboardingScreen: React.FC<
         navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
           inputValue: mobileNumber,
           isMobile: true,
+          mfaStatus: false,
         });
       } else if (response.data?.message) {
         setError({
@@ -152,42 +152,12 @@ export const CustomerMobileOnboardingScreen: React.FC<
           {Strings.FOUR_DIGIT_CODE}
         </Text>
       </View>
-
-      <TouchableOpacity
+      <GradientButton
         onPress={onSubmit}
+        text={Strings.GEN_OTP}
         disabled={!isValid && error.disabled}
-        style={[globalStyles.alignSelfStretch, { opacity: isValid ? 1 : 0.6 }]}
-      >
-        <LinearGradient
-          colors={[
-            colors['lightTheme'].steelBlueOpacity20,
-            colors['lightTheme'].japaneseIndigo,
-          ]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 1 }}
-          style={[
-            globalStyles.alignItemsCenter,
-            globalStyles.borderRd8,
-            globalStyles.pV16,
-          ]}
-        >
-          {response.isLoading ? (
-            <ActivityIndicator
-              size={'small'}
-              color={colors['lightTheme'].white}
-            />
-          ) : (
-            <Text
-              style={[
-                globalStyles.poppinBold16,
-                { color: colors['lightTheme'].textTertiary },
-              ]}
-            >
-              {Strings.GEN_OTP}
-            </Text>
-          )}
-        </LinearGradient>
-      </TouchableOpacity>
+        isLoading={response.isLoading}
+      />
     </View>
   );
 };

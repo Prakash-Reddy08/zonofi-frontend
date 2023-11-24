@@ -89,6 +89,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
         globalStyles.borderR42,
         globalStyles.flexRowAlCenterJcSpaceAr,
         globalStyles.mT10,
+        globalStyles.pT3,
         {
           backgroundColor: slideBackgroundColor,
           height: height,
@@ -149,9 +150,8 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
               {
                 color: sliderTextColor,
                 position: 'absolute',
-
                 right: BUTTON_WIDTH / 2 - textDimensions.textA.width / 2,
-                top: height / 2 - textDimensions.textA.height / 2,
+                top: height / 2 - textDimensions.textA.height / 2 + 1,
               },
               globalStyles.poppinSemiBold14,
             ]}
@@ -175,7 +175,7 @@ export const SectionSlider: React.FC<SectionSliderProps> = ({
                 color: sliderTextColor,
                 position: 'absolute',
                 right: BUTTON_WIDTH / 2 - textDimensions.textB.width / 2,
-                top: height / 2 - textDimensions.textB.height / 2,
+                top: height / 2 - textDimensions.textB.height / 2 + 1,
               },
             ]}
           >

@@ -1,6 +1,6 @@
 {
   "name": "zono-mobile-app",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "open:ios": "open ./ios/*.xcworkspace"
@@ -87,6 +87,7 @@
     "react-native-flipper-performance-plugin": "*",
     "@shopify/flash-list": "*",
     "react-native-keyboard-aware-scroll-view": "*",
-    "@react-native/metro-config": "*"
+    "@react-native/metro-config": "*",
+    "react-native-swiper": "*"
   }
 }

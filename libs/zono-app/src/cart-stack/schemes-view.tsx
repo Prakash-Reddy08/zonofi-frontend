@@ -142,8 +142,9 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       renderItem={({ item }) => (
         <SchemesInfoCard
           onPress={(id) => {
-            navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN, {
-              id: id,
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.SCHEME_DETAILS_SCREEN,
+              params: { id: id },
             });
           }}
           schemeItem={item}
