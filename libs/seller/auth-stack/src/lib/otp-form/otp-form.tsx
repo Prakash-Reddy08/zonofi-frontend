@@ -5,7 +5,7 @@ import {
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -346,6 +346,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
     }
   }, [otpFromStore, emailOtpFromStore]);
 
+  const isBtnDisabled = useMemo(() => {
+    return isOTPInputEmpty || locked || verifyUserResponse?.isLoading;
+  }, [isOTPInputEmpty, locked, verifyUserResponse]);
+
   const allowEmailLogin =
     invite &&
     invite.buyer.email &&
@@ -492,19 +496,16 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         </View>
       </View>
       <Button
-        disabled={isOTPInputEmpty || locked}
-        variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
+        disabled={isBtnDisabled}
+        variant={isBtnDisabled ? 'plain' : 'gradient'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text="Verify OTP"
+        text={verifyUserResponse?.isLoading ? 'Verifying...' : 'Verify OTP'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonContainer}
         textStyle={[
           styles.buttonText,
           {
-            color:
-              !isOTPInputEmpty && !locked
-                ? colors.white.color
-                : colors.gray.primary,
+            color: isBtnDisabled ? colors.gray.primary : colors.white.color,
           },
         ]}
         onPress={onSubmit}
