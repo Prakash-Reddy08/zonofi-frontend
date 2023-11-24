@@ -10,7 +10,6 @@ import {
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
-import pkg from '../../../../apps/zono-mobile-app/package.json';
 
 interface PoweredByProps {
   containerStyle?: StyleProp<ViewStyle>;
@@ -34,7 +33,7 @@ export const PoweredBy: React.FC<PoweredByProps> = ({
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {` (app-${Platform.OS}-${pkg.version})`}
+        {` (app-${Platform.OS}-1.0.0)`}
       </Text>
     </View>
   );
