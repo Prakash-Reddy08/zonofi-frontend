@@ -26,12 +26,14 @@ export interface MFAEnabledModalProps {
   showMFAModal: boolean;
   onClose: () => void;
   onEnableMFASuccess: () => void;
+  selectedInviteeName: string;
 }
 
 export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
   showMFAModal,
   onClose,
   onEnableMFASuccess,
+  selectedInviteeName,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -76,7 +78,7 @@ export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
         <View style={styles.container}>
           <img src={PNGS.MFAEnabled} style={styles.img} />
           <Text style={[styles.title, { ...theme.fontConfig.bold }]}>
-            {Strings.PRINCIPAL_MFA_ENABLED.replace('X', 'Sun Pharma')}
+            {Strings.PRINCIPAL_MFA_ENABLED.replace('X', selectedInviteeName)}
           </Text>
           <Text
             style={[

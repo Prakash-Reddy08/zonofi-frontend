@@ -64,12 +64,16 @@ export const DistributorHome: React.FC = () => {
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
 
-  const checkMfa = () => {
-    fetchMFADetails({
-      workspaceId: workspaceId,
-      module: ConfigModule.MFA,
-      rollback: false,
-    });
+  const checkMfa = (selectedInviteObj: PrincipalInvite) => {
+    if (selectedInviteObj?.mfaStatus) {
+      fetchMFADetails({
+        workspaceId: workspaceId,
+        module: ConfigModule.MFA,
+        rollback: false,
+      });
+    } else {
+      setShowAcceptInviteModal(true);
+    }
   };
 
   const onEnableMFASuccess = () => {
@@ -224,7 +228,7 @@ export const DistributorHome: React.FC = () => {
       !showAcceptInviteModal
     ) {
       if (
-        fetchMFADetailsResponse?.data?.config &&
+        selectedInvite?.mfaStatus &&
         fetchMFADetailsResponse?.data?.config?.MFA_workspace
       ) {
         setShowAcceptInviteModal(true);
@@ -286,7 +290,7 @@ export const DistributorHome: React.FC = () => {
                       setSelectedInvite(
                         pendingInvites.find((x) => x.id === id)
                       );
-                      checkMfa();
+                      checkMfa(pendingInvites.find((x) => x.id === id));
                     }}
                   />
                 </View>
@@ -366,6 +370,7 @@ export const DistributorHome: React.FC = () => {
           setShowAcceptInviteModal(false);
         }}
         onEnableMFASuccess={onEnableMFASuccess}
+        selectedInviteeName={selectedInvite?.senderWorkspace?.spaceName}
       />
     </LinearGradient>
   );
