@@ -9,3 +9,4 @@ export * from './stepper-svg-element';
 export * from './po-lines-list';
 export * from './invoice-download-modal';
 export * from '../common/download-item';
+export * from './order-status-history-modal';

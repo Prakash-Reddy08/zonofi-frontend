@@ -117,7 +117,7 @@ export const PrincipalInviteesListItem: React.FC<
               <Text
                 style={[
                   isSelected
-                    ? globalStyles.poppinBold16
+                    ? globalStyles.poppinSemiBold16
                     : globalStyles.poppinMedium16,
                   {
                     color: isSelected

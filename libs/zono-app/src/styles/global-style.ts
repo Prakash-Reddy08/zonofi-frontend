@@ -591,6 +591,10 @@ export const globalStyles = StyleSheet.create({
     borderStyle: 'solid',
     borderWidth: 1,
   },
+  borderSolidBottomWidth1: {
+    borderStyle: 'solid',
+    borderBottomWidth: 1,
+  },
   /*  ---  Fonts --- */
   poppinRegular8: {
     ...fonts.poppinsRegular,
@@ -740,6 +744,9 @@ export const globalStyles = StyleSheet.create({
   },
   posLeft0: {
     left: 0,
+  },
+  posLeft15: {
+    left: 15,
   },
   posBottom0: {
     bottom: 0,

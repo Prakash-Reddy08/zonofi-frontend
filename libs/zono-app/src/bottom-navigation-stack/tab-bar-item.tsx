@@ -44,7 +44,6 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
 }) => {
   const SVG = inactiveIcons[routeName];
   const isVisible = toShow[routeName];
-  console.log(routeName, 'NAME');
   return (
     isVisible && (
       <Pressable

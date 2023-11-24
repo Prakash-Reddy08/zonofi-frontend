@@ -102,5 +102,7 @@ export const colors = {
     spanishGray: '#9E9E9E',
     americanGreen: '#3AA943',
     apple: '#6BBE4E',
+    desertSand: '#edc9af',
+    azureishGreenTingeWhite: '#DAF5EB',
   },
 };
