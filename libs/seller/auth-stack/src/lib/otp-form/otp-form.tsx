@@ -182,15 +182,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
-      if (resendOTPResponse.data.sendOtp) {
-        setOtp(resendOTPResponse?.data?.otp.toString());
+      if (resendOTPResponse?.data?.sendOtp) {
+        setOtp(resendOTPResponse?.data?.otp?.toString());
         //@ts-ignore
         setError(resendOTPResponse?.data?.message);
       } else {
-        const resendAttemptsLeft = resendOTPResponse.data.resendAttemptsLeft;
-        const message = resendOTPResponse.data.message;
-        const timeLeft = resendOTPResponse.data.timeLeft;
-        const uom = resendOTPResponse.data.uom;
+        const resendAttemptsLeft = resendOTPResponse?.data?.resendAttemptsLeft;
+        const message = resendOTPResponse?.data?.message;
+        const timeLeft = resendOTPResponse?.data?.timeLeft;
+        const uom = resendOTPResponse?.data?.uom;
         if (message) {
           setError(message);
           if (resendAttemptsLeft === 0 && timeLeft) {
@@ -217,7 +217,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           : sendOtp({ authChannel: 'email', email: value });
       } else {
         //@ts-ignore
-        setError(resendOTPResponse.error.data.message);
+        setError(resendOTPResponse?.error?.data?.message);
       }
     }
     // handleOTPResponse(resendOTPResponse);
@@ -225,9 +225,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [resendOTPResponse, sendUserOTPResponse]);
 
   useEffect(() => {
-    if (sendOTPResponse.isSuccess && sendOTPResponse.data) {
-      if (sendOTPResponse.data.sendOtp) {
-        setOtp(sendOTPResponse?.data?.otp.toString());
+    if (sendOTPResponse.isSuccess && sendOTPResponse?.data) {
+      if (sendOTPResponse?.data?.sendOtp) {
+        setOtp(sendOTPResponse?.data?.otp?.toString());
         //@ts-ignore
         setError(sendOTPResponse?.data?.message);
       } else {
