@@ -36,6 +36,7 @@ import {
   ErrorVariants,
   Modal,
   Button,
+  CategoryEnum,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -103,6 +104,13 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
     [returnDetails, selectedCustomer, selectedPrincipal?.inviteId]
   );
 
+  let returnCategoryShortForm = returnDetails?.category;
+  Object.entries(CategoryEnum).forEach(([k, v]) => {
+    if (_.startCase(_.camelCase(k)) === returnDetails?.category) {
+      returnCategoryShortForm = v;
+    }
+  });
+
   const payload: BatchSearchRequest = {
     sellerWorkspace: selectedPrincipal?.sellerId,
     batchCodes: [],
@@ -112,7 +120,7 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
     customerId: customerId,
     doPartialSearch: false,
     headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
-    category: returnDetails?.category || selectedReturnCategory.id,
+    category: returnCategoryShortForm || selectedReturnCategory.id,
   };
 
   const loggedInUserType = useGetLoggedInUserType();
