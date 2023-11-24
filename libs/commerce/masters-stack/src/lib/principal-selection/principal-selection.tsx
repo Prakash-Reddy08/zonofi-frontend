@@ -206,14 +206,14 @@ export const PrincipalSelectionScreen = () => {
           })}
         </View>
       </View>
-      {modalActive && selectedInvite && (
+      {/* {modalActive && selectedInvite && (
         <AcceptInviteModal
           setModalActive={setModalActive}
           selectedInvite={selectedInvite}
           fetchPrincipalInvites={fetchPrincipalInvites}
         />
       )}
-      <MFAEnabledModal showMFAModal={false} onClose={() => {}} />
+      <MFAEnabledModal showMFAModal={false} onClose={() => {}} /> */}
     </View>
   );
 };

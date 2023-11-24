@@ -7,13 +7,15 @@ import { PrincipalInvite } from '@zonofi/seller-rtk-store';
 import { redirect, useNavigate } from 'react-router-dom';
 
 interface AcceptInviteModalProps {
-  setModalActive: (value: boolean) => void;
+  showAcceptInviteModal: boolean;
+  onClose: () => void;
   selectedInvite: PrincipalInvite;
   fetchPrincipalInvites: any;
 }
 
 export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
-  setModalActive,
+  showAcceptInviteModal,
+  onClose,
   selectedInvite,
   fetchPrincipalInvites,
 }) => {
@@ -22,14 +24,14 @@ export const AcceptInviteModal: React.FC<AcceptInviteModalProps> = ({
 
   return (
     <Modal
-      open={true}
+      open={showAcceptInviteModal}
       onClickClose={
         connected
           ? () => {
               fetchPrincipalInvites();
-              setModalActive(false);
+              onClose();
             }
-          : () => setModalActive(false)
+          : () => onClose()
       }
       modalContent={
         connected ? (

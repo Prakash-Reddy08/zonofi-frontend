@@ -1,23 +1,55 @@
-import React, { useContext } from 'react';
-import { Button, Modal, Strings, ThemeContext, colors } from '@zonofi/shared';
+import React, { useContext, useEffect } from 'react';
+import {
+  Button,
+  ErrorVariants,
+  Modal,
+  Strings,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'react-native';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { PNGS } from '../../Assets';
+import {
+  ConfigModule,
+  Hierarchy,
+  dispatch,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useCreateConfigSettingsMutation,
+} from '@zonofi/seller-rtk-store';
 
 export interface MFAEnabledModalProps {
   showMFAModal: boolean;
   onClose: () => void;
+  onEnableMFASuccess: () => void;
 }
 
 export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
   showMFAModal,
   onClose,
+  onEnableMFASuccess,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [enableMfaAPI, enableMfaAPIResponse] =
+    useCreateConfigSettingsMutation();
+
+  const enableMFA = () => {
+    enableMfaAPI({
+      config: {
+        MFA_workspace: true,
+      },
+      module: ConfigModule.MFA,
+      hierarchy: Hierarchy.WORKSPACE,
+      workspaceId: workspaceId,
+    });
+  };
 
   const MFAEnabledDetails = () => {
     return (
@@ -57,15 +89,23 @@ export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
         </View>
         <View style={styles.button}>
           <Button
-            variant="gradient"
-            text={'Enable 2-Step Authentication'}
-            onPress={() => {}}
+            variant={enableMfaAPIResponse?.isLoading ? 'plain' : 'gradient'}
+            disabled={enableMfaAPIResponse?.isLoading}
+            plainColor={colors.chineseWhite.primary}
+            text={
+              enableMfaAPIResponse?.isLoading
+                ? 'Enabling MFA...'
+                : 'Enable 2-Step Authentication'
+            }
+            onPress={enableMFA}
             gradientColors={Object.values(theme.gradientButton)}
             textStyle={[
               styles.buttonText,
               {
                 ...theme.fontConfig.bold,
-                color: colors.white.color,
+                color: enableMfaAPIResponse?.isLoading
+                  ? colors.gray.primary
+                  : colors.white.color,
               },
             ]}
           />
@@ -73,6 +113,24 @@ export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
       </View>
     );
   };
+
+  useEffect(() => {
+    if (enableMfaAPIResponse?.isSuccess) {
+      onEnableMFASuccess();
+    } else if (enableMfaAPIResponse?.isError && enableMfaAPIResponse?.error) {
+      dispatch(
+        showToast({
+          message:
+            (enableMfaAPIResponse?.error as any)?.data?.message ||
+            'Something went wrong!',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [enableMfaAPIResponse]);
+
   return (
     <Modal
       open={showMFAModal}
