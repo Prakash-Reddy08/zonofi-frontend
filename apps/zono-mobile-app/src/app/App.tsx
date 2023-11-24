@@ -9,7 +9,12 @@ import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 // import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { store } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  store,
+  useAppSelector,
+  useUpdateFCMTokenMutation,
+} from '@zonofi/seller-rtk-store';
 import { SplashScreen } from './SplashScreen';
 import { colors } from '@zonofi/zono-app';
 import notifee from '@notifee/react-native';
@@ -57,11 +62,6 @@ const App = () => {
     const permission = await messaging().requestPermission();
 
     console.log(permission, 'PERMISSION');
-
-    // Get the token
-    const token = await messaging().getToken();
-
-    console.log(token, 'ROKW');
   }
 
   React.useEffect(() => {

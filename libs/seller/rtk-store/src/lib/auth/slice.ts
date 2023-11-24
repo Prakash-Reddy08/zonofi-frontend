@@ -82,6 +82,9 @@ export const userSlice = createSlice({
         state.otp = action?.payload?.mobile?.otp?.toString();
         state.emailOtp = action?.payload?.email?.otp?.toString();
       }
+      if (action?.payload?.temptoken) {
+        state.token = action?.payload?.temptoken;
+      }
     },
     onResendOTPSuccess(state, action: PayloadAction<OTPResponse>) {
       state.resendOtp = action?.payload?.otp?.toString();

@@ -16,13 +16,18 @@ import {
 import {
   EntityType,
   getBottomTabBarHeight,
+  getUserData,
   useAppSelector,
+  useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import messaging from '@react-native-firebase/messaging';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'PrincipalSideBarStack'>
 > = ({ navigation, route }) => {
+  const [updateToken] = useUpdateFCMTokenMutation();
+  const user = useAppSelector(getUserData);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
@@ -62,6 +67,25 @@ export const HomeScreen: React.FC<
       params: { id: id },
     });
   };
+
+  const tt = async () => {
+    const token = await messaging().getToken();
+
+    console.log(token, 'TOKEN');
+
+    if (token && user.id) {
+      updateToken({
+        appName: 'SELLER',
+        token: token,
+        userId: user.id,
+        devicePlatform: 'ANDROID',
+      });
+    }
+  };
+
+  React.useEffect(() => {
+    tt();
+  }, [user]);
 
   return (
     <LinearGradient

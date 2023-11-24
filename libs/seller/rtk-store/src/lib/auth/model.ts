@@ -76,6 +76,7 @@ export interface SendOTPResponse {
   channel: OTPResponseChannel;
   mobile: OTPResponse;
   email: OTPResponse;
+  temptoken: string;
 }
 
 export interface OTPResponseChannel {
