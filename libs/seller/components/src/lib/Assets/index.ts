@@ -152,6 +152,7 @@ import OrderPlaced from './svgs/orderplaced.svg';
 import CreditNote from './svgs/creditnote.svg';
 import Discount from "./svgs/discount.svg";
 import Hierarchy from './svgs/Hierarchy.svg';
+import MFA from './pngs/mfa.png';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -175,6 +176,7 @@ export const PNGS = {
   ReturnIcon: ReturnIcon,
   HomeBanner: HomeBannerPNG,
   PageNotFound: PageNotFound,
+  MFAEnabled: MFA
 };
 
 export const SVGS = {

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'react-native';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { PNGS } from '../../Assets';
 
 export interface MFAEnabledModalProps {
   showMFAModal: boolean;
@@ -41,8 +42,9 @@ export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
           />
         </View>
         <View style={styles.container}>
+          <img src={PNGS.MFAEnabled} style={styles.img} />
           <Text style={[styles.title, { ...theme.fontConfig.bold }]}>
-            {Strings.PRINCIPAL_MFA_ENABLED}
+            {Strings.PRINCIPAL_MFA_ENABLED.replace('X', 'Sun Pharma')}
           </Text>
           <Text
             style={[
@@ -78,7 +80,9 @@ export const MFAEnabledModal: React.FC<MFAEnabledModalProps> = ({
       modalContent={<MFAEnabledDetails />}
       customModalStyle={{
         width: '30%',
-        padding: 60,
+        paddingVertical: 45,
+        paddingHorizontal: 60,
+        borderRadius: 30,
       }}
       customModalCloseButtonStyle={{
         color: '#9295A5',
@@ -98,16 +102,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
-    marginVertical: '1rem',
+    marginVertical: '2rem',
     justifyContent: 'center',
     alignItems: 'center',
   },
+  img: {
+    width: '100%',
+    maxWidth: 180,
+    height: 'auto',
+    marginBottom: '2rem',
+  },
   title: {
     fontSize: 24,
-    marginBottom: 10,
+    marginBottom: 15,
   },
   details: {
-    fontSize: 14,
+    fontSize: 15,
   },
   button: {
     justifyContent: 'center',
