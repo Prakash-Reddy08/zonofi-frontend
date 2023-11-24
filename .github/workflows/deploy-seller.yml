@@ -20,7 +20,7 @@ jobs:
 
     steps:
       - name: Print Environment
-        run: echo {{ github.event.inputs.environment }}
+        run: echo ${{ github.event.inputs.environment }}
 
       - name: Check out code
         uses: actions/checkout@v2
