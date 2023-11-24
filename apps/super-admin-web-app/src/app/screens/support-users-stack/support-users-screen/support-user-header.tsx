@@ -142,11 +142,13 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   const MASK_PATTERN = '9999999999';
 
-  const rolesList = workspaceRolesData?.map((i) => ({
-    ...i,
-    mainText: i?.title,
-    id: i?.slug,
-  }));
+  const rolesList = workspaceRolesData
+    ?.filter((item) => item.title === 'Member')
+    .map((i) => ({
+      ...i,
+      mainText: i?.title,
+      id: i?.slug,
+    }));
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
