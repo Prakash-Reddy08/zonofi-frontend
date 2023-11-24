@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <meta
+    <!-- <meta
       http-equiv="Content-Security-Policy"
       content="script-src 'self' https://dpdt6ekw8aitz.cloudfront.net https://d862y2cao4rfl.cloudfront.net https://d27mg4ubdh0xu1.cloudfront.net https://d1ocgw3prj5dp2.cloudfront.net https://d2ct2suxggqa8s.cloudfront.net https://d228ti1llry7i0.cloudfront.net https://d29r5ohn6srjgi.cloudfront.net https://d47vuevx6sghq.cloudfront.net  https://d1aknkgufvdgkp.cloudfront.net https://d2huqknrve3k35.cloudfront.net https://d3dqhra0jpi6ov.cloudfront.net https://d1laxede1t746n.cloudfront.net https://d1laxede1t746n.cloudfront.net https://dl0q0x2ypdmdd.cloudfront.net"
-    />
+    /> -->
     <link
       href="https://fonts.googleapis.com/css2?family=Fira+Sans&display=swap"
       rel="stylesheet"
@@ -37,10 +37,17 @@
         border: 4px solid #f3f3f3;
         border-radius: 50%;
         border-top: 4px solid #3498db;
-        width: 40px;
-        height: 40px;
+        width: 100px;
+        height: 100px;
         -webkit-animation: spin 2s linear infinite; /* Safari */
         animation: spin 2s linear infinite;
+      }
+
+      .initial-loader img {
+        height: 100px;
+        width: 100px;
+        animation: spinlogo 2s linear infinite;
+        transform: scale(0.1);
       }
 
       @keyframes spin {
@@ -51,12 +58,79 @@
           transform: rotate(360deg);
         }
       }
+
+      @keyframes spinlogo {
+        0% {
+          transform: rotate(360deg);
+        }
+
+        100% {
+          transform: rotate(0deg);
+        }
+      }
     </style>
+    <!-- <style type="text/css">
+      .loader-root {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .loader {
+        border: 16px solid #f3f3f3;
+        /* Light grey */
+        border-top: 16px solid #048023;
+        /* Dark Green */
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        animation: spinloader 2s linear infinite;
+      }
+
+      .loader img {
+        height: 60px;
+        width: 60px;
+        animation: spinlogo 2s linear infinite;
+      }
+
+      @keyframes spinloader {
+        0% {
+          transform: rotate(0deg);
+        }
+
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes spinlogo {
+        0% {
+          transform: rotate(360deg);
+        }
+
+        100% {
+          transform: rotate(0deg);
+        }
+      }
+    </style> -->
   </head>
   <body>
     <div id="root">
+      <!-- <div class="loder-root">
+        <div class="loader">
+          <img
+            src="https://media.geeksforgeeks.org/wp-content/uploads/20210610212340/gfglogo.png"
+          />
+        </div>
+      </div> -->
+
       <div class="initial-loader-root">
-        <div class="initial-loader"></div>
+        <div class="initial-loader">
+          <img src="./logo_pharma.png" />
+        </div>
       </div>
     </div>
   </body>
