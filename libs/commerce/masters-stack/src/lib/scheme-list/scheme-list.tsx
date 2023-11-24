@@ -6,6 +6,7 @@ import {
   ColumnKey,
   KeyboardItemMetaData,
   scrollToItem,
+  KeyboardAction,
 } from '@zonofi/shared';
 import {
   Scheme,
@@ -18,7 +19,10 @@ import {
   getActiveManualPOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { useGetLoggedInUserType, useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Image } from 'react-native';
 import moment from 'moment';
@@ -55,9 +59,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 }) => {
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
-      keyboardAddToCart: false,
-      keyboardEditQty: false,
-      keyboardDelete: false,
+      keyboardAction: KeyboardAction.null,
       keyboardCallback: () => {},
       keyboardListIndex: -1,
       itemIndex: -1,
@@ -84,9 +86,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             return {
               ...prevState,
               keyboardListIndex: newCurrentIndex,
-              keyboardEditQty: false,
-              keyboardAddToCart: false,
-              keyboardDelete: false,
+              keyboardAction: KeyboardAction.null,
             };
           });
           scrollToItem(containerRef, listItemRefs, newCurrentIndex);
@@ -101,9 +101,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
           return {
             ...prevState,
             keyboardListIndex: newCurrentIndex,
-            keyboardEditQty: false,
-            keyboardAddToCart: false,
-            keyboardDelete: false,
+            keyboardAction: KeyboardAction.null,
           };
         });
         scrollToItem(containerRef, listItemRefs, newCurrentIndex);
@@ -112,9 +110,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         setKeyboardItemMetaData((prevState) => {
           return {
             ...prevState,
-            keyboardAddToCart: true,
-            keyboardEditQty: true,
-            keyboardDelete: false,
+            keyboardAction: KeyboardAction.Enter,
           };
         });
       } else if (event.code === 'Delete') {
@@ -122,9 +118,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         setKeyboardItemMetaData((prevState) => {
           return {
             ...prevState,
-            keyboardAddToCart: false,
-            keyboardEditQty: false,
-            keyboardDelete: true,
+            keyboardAction: KeyboardAction.Delete,
           };
         });
       } else if (event.altKey && event.key === 's') {
@@ -143,11 +137,9 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     setKeyboardItemMetaData((prevState) => {
       let newObj = prevState;
       if (keyCombination === 'escape' || keyCombination === 'delete') {
-        newObj.keyboardEditQty = false;
-        newObj.keyboardAddToCart = false;
+        newObj.keyboardAction = KeyboardAction.null;
       } else if (keyCombination === 'click') {
-        newObj.keyboardEditQty = true;
-        newObj.keyboardAddToCart = false;
+        newObj.keyboardAction = KeyboardAction.Enter;
         newObj.keyboardListIndex = itemIndex;
       }
       return newObj;

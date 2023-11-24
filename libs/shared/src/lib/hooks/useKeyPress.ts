@@ -1,9 +1,13 @@
 import { MutableRefObject, useCallback, useEffect, useRef } from 'react';
 
+export enum KeyboardAction {
+  Enter = 'enter',
+  Delete = 'delete',
+  null = 0,
+}
+
 export interface KeyboardItemMetaData {
-  keyboardAddToCart: boolean;
-  keyboardEditQty: boolean;
-  keyboardDelete: boolean;
+  keyboardAction: KeyboardAction;
   keyboardCallback: (keyCombination: string, itemIndex: number) => void;
   keyboardListIndex: number;
   itemIndex: number;
