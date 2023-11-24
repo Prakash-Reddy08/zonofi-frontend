@@ -17,6 +17,8 @@ import { useEventsPagination } from '../helpers';
 import { FeedsListItem } from './feeds-list-item';
 import moment from 'moment';
 import { Strings } from '../constants';
+import { FlashList } from '@shopify/flash-list/src';
+import { FlatList } from 'react-native-gesture-handler';
 
 interface FeedsModal {
   entityTypes: EntityType[];
@@ -25,10 +27,14 @@ const CLOSE_ICON_SIZE = 23;
 export const FeedsModal = forwardRef(
   (props: FeedsModal, sref: Ref<BottomSheetModal>) => {
     const { entityTypes } = props;
-    const { notifications, onFetchNewData, markAllAsRead } =
-      useEventsPagination(entityTypes);
+    const {
+      notifications,
+      onFetchNewData,
+      markAllAsRead,
+      applyTReadNotification,
+    } = useEventsPagination(entityTypes);
     const snapPoints = React.useMemo(() => ['75%', '96%'], []);
-    const activeOffsetY = [-250, 250];
+    const activeOffsetY = [-300, 300];
     return (
       //@ts-ignore
       <BottomSheetModal
@@ -84,14 +90,23 @@ export const FeedsModal = forwardRef(
             </View>
           </View>
 
-          <BottomSheetFlatList
+          <FlashList
+            estimatedItemSize={400}
             data={notifications}
             renderItem={({ item }) => (
               <FeedsListItem item={item} key={item.id} />
             )}
             ItemSeparatorComponent={() => <View style={[globalStyles.mT21]} />}
-            onEndReached={onFetchNewData}
+            onEndReached={() => {
+              onFetchNewData();
+            }}
             extraData={notifications}
+            onEndReachedThreshold={0.6}
+            onViewableItemsChanged={(info) => {
+              applyTReadNotification(info.viewableItems);
+              console.log(info.viewableItems, 'VIEWABLE');
+              console.log(info.changed, 'CHANGEDDDD');
+            }}
           />
         </BottomSheetView>
       </BottomSheetModal>
