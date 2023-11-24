@@ -21,7 +21,7 @@ import {
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const HomeScreen: React.FC<
-  BottomNavigationStackNavProps<'PrincipalSideBarStack'>
+  BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation, route }) => {
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
@@ -106,10 +106,10 @@ export const HomeScreen: React.FC<
           >
             <IconTextBox
               Icon={<SVGS.ShoppingBag />}
-              text={Strings.PRODUCTS}
+              text={Strings.CATALOG}
               onPress={() => {
-                navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-                  //@ts-ignore
+                //@ts-ignore
+                navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
                   screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
                 });
               }}

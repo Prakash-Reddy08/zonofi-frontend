@@ -24,10 +24,8 @@ interface MoreOptionBottomSheetModalProps {
 
 const MoreOptionsTypes = {
   INVOICES: Strings.INVOICES,
-  SETTINGS: Strings.SETTINGS,
   MYACCOUNT: Strings.MY_ACC,
   HELP: Strings.HELP,
-  RAISE_TICKET: Strings.RAISE_TICKET,
   LOG_OUT: Strings.LOGOUT,
 };
 
@@ -51,7 +49,9 @@ export const MoreOptionBottomSheetModal = forwardRef(
     const Blur = React.useCallback(
       (props: BottomSheetBackdropProps) => {
         return (
-          activeIndex !== -1 && <BlurBackground onPress={() => ref?.current?.close()} />
+          activeIndex !== -1 && (
+            <BlurBackground onPress={() => ref?.current?.close()} />
+          )
         );
       },
       [activeIndex]
@@ -115,7 +115,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
                   ]}
                   onPress={val.onPress}
                 >
-                  {<val.icon />}
+                  {<val.icon height={40} width={40} />}
                   <Text
                     style={[
                       globalStyles.poppinMedium10,

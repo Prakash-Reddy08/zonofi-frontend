@@ -53,17 +53,13 @@ export const LedgerScreen: React.FC<
         { backgroundColor: colors['lightTheme'].tertiary },
       ]}
     >
-      <AppliedFilters
-        openFilters={() => {
-          showFilter();
-        }}
-      />
       <LedgerHeader
         goBack={() => navigation.goBack()}
         showDownloadModal={showDownloadModal}
         showFilter={showFilter}
         showSearchModal={showSearchModal}
       />
+      <AppliedFilters openFilters={showFilter} />
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,

@@ -16,6 +16,7 @@ export const workspaceApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
+      providesTags: ['Workspaces'],
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;

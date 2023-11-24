@@ -10,6 +10,7 @@ import {
   addStringInputItems,
   dispatch,
   updateAppliedFilters,
+  updateInitialSortField,
   updateSortField,
 } from '@zonofi/seller-rtk-store';
 import { SortField } from '../constants';
@@ -144,8 +145,9 @@ export const useSmartFilter = () => {
   };
 
   const initializeSelectedSort = (sortValue: SortField) => {
-    dispatch(updateSortField(sortValue));
-    dispatch(updateAppliedFilters());
+    // dispatch(updateSortField(sortValue));
+    // dispatch(updateAppliedFilters());
+    dispatch(updateInitialSortField(sortValue));
   };
 
   const initalizeAllFilterOptions = (

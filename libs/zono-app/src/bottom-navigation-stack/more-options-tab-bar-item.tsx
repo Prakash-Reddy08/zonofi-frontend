@@ -17,7 +17,11 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
   return (
     <Pressable
       onPress={onPress}
-      style={[globalStyles.flexColumnAlCenter, { marginTop: -27 }]}
+      style={[
+        globalStyles.flexColumnAlCenter,
+        globalStyles.flex1,
+        { marginTop: -27 },
+      ]}
     >
       <View
         style={[
@@ -31,8 +35,8 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
       >
         <LinearGradient
           colors={[
-            colors['lightTheme'].crayolaBlue,
-            colors['lightTheme'].white,
+            colors['lightTheme'].brandiesBlue,
+            colors['lightTheme'].paleLavender,
           ]}
           start={{ x: 0.25, y: 0 }}
           end={{ x: 1, y: 1 }}
@@ -51,8 +55,8 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
           globalStyles.mT2,
           {
             color: isFocused
-              ? colors['lightTheme'].textTertiary
-              : colors['lightTheme'].grey75Opacity,
+              ? colors['lightTheme'].primary
+              : colors['lightTheme'].davysGrey,
           },
         ]}
       >

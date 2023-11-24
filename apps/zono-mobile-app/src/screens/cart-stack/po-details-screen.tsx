@@ -100,7 +100,7 @@ export const PoDetailsScreen: React.FC<
           color={colors['lightTheme'].crayolaBlue}
         />
       ) : (
-        <ScrollView style={[globalStyles.mH12, globalStyles.mV12]}>
+        <ScrollView nestedScrollEnabled style={[globalStyles.mH12]}>
           {!_.isNil(foundPoDetail) && (
             <View
               style={[

@@ -216,17 +216,13 @@ export const ReturnsScreen: React.FC<
     >
       <View
         style={[
-          { backgroundColor: colors['lightTheme'].midnightBlue },
+          { backgroundColor: colors['lightTheme'].primary },
           globalStyles.bottomBorderR12,
-          globalStyles.pT10,
+          globalStyles.pH12,
         ]}
       >
         <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.mH12,
-            globalStyles.mT10,
-          ]}
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
           <Text
             style={[

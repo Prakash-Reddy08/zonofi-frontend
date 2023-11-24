@@ -18,9 +18,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../common';
 import _ from 'lodash';
-import { SVGS } from '../assets';
 import React from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import { PoweredBy } from '../auth-stack';
 
 interface SideDrawerProps {
   props: DrawerContentComponentProps;
@@ -136,17 +135,12 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
           globalStyles.mB8,
         ]}
       >
-        <View style={[globalStyles.flexRowAlCenter]}>
-          <Text
-            style={[
-              globalStyles.poppinMedium10,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {Strings.POWERED_BY}
-          </Text>
-          <SVGS.PharmarackHorizontal />
-        </View>
+        <PoweredBy
+          textStyle={[
+            globalStyles.poppinMedium10,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        />
         <Text
           style={[
             globalStyles.poppinRegular10,

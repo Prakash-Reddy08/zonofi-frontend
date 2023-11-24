@@ -11,6 +11,8 @@ import {
   UserSendOtpRequest,
   OTPResponse,
 } from './model';
+import { onAuthSuccess } from './slice';
+import _ from 'lodash';
 
 export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
@@ -33,12 +35,25 @@ export const userApi = Api.injectEndpoints({
       },
     }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
-      query: (VerifyOTPRequest) => {
+      query: ({ forPrincipalInvite, ...params }) => {
         return {
           url: 'verifyotp',
-          body: VerifyOTPRequest,
+          body: params,
           method: 'POST',
         };
+      },
+      async onQueryStarted(
+        { forPrincipalInvite, ...params },
+        { dispatch, queryFulfilled }
+      ) {
+        try {
+          const { data } = await queryFulfilled;
+          if (_.isNil(forPrincipalInvite) || forPrincipalInvite === false) {
+            dispatch(onAuthSuccess(data));
+          }
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
     getUser: build.query<User, any>({
@@ -89,7 +104,7 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    userSendOtp: build.mutation<SendOTPResponse, UserSendOtpRequest>({
+    userSendOtp: build.mutation<OTPResponse, UserSendOtpRequest>({
       query(arg) {
         return {
           url: 'change/sendOtp',

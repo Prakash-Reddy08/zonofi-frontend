@@ -14,18 +14,26 @@ interface TabBarItemProps {
 }
 
 const activeIcons = {
-  [ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK]: SVGS['Home'],
+  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['Home'],
   [ZONOAPPROUTES.CART_STACK]: SVGS['Cart'],
   [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['Orders'],
   [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['Returns'],
 };
 const inactiveIcons = {
-  [ZONOAPPROUTES.PRINCIPAL_SIDEBAR_STACK]: SVGS['HomeInActive'],
+  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['HomeInActive'],
   [ZONOAPPROUTES.CART_STACK]: SVGS['CartInActive'],
   [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
   [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
 };
 
+const toShow = {
+  [ZONOAPPROUTES.HOME_SCREEN]: true,
+  [ZONOAPPROUTES.CART_STACK]: true,
+  [ZONOAPPROUTES.ORDERS_SCREEN]: true,
+  [ZONOAPPROUTES.RETURNS_SCREEN]: true,
+  [ZONOAPPROUTES.CART_SCREEN]: false,
+  [ZONOAPPROUTES.PRODUCTS_SCREEN]: false,
+};
 export const TabBarItem: React.FC<TabBarItemProps> = ({
   isFocused,
   options,
@@ -34,32 +42,55 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   label,
   routeName,
 }) => {
-  const SVG = isFocused ? activeIcons[routeName] : inactiveIcons[routeName];
+  const SVG = inactiveIcons[routeName];
+  const isVisible = toShow[routeName];
+  console.log(routeName, 'NAME');
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={isFocused ? { selected: true } : {}}
-      accessibilityLabel={options.tabBarAccessibilityLabel}
-      testID={options.tabBarTestID}
-      onPress={onPress}
-      onLongPress={onLongPress}
-    >
-      <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
-        <SVG />
-        <Text
-          style={[
-            globalStyles.poppinMedium10,
-            globalStyles.mT2,
-            {
-              color: isFocused
-                ? colors['lightTheme'].textTertiary
-                : colors['lightTheme'].grey75Opacity,
-            },
-          ]}
-        >
-          {label}
-        </Text>
-      </View>
-    </Pressable>
+    isVisible && (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={isFocused ? { selected: true } : {}}
+        accessibilityLabel={options.tabBarAccessibilityLabel}
+        testID={options.tabBarTestID}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        style={[
+          globalStyles.flex1,
+
+          {
+            borderTopColor: isFocused
+              ? colors['lightTheme'].primary
+              : colors['lightTheme'].secondary,
+            borderTopWidth: 2,
+            borderStyle: 'solid',
+          },
+        ]}
+      >
+        <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
+          <SVG
+            fill={
+              isFocused
+                ? colors['lightTheme'].primary
+                : colors['lightTheme'].davysGrey
+            }
+          />
+          <Text
+            style={[
+              globalStyles.poppinMedium10,
+              routeName === ZONOAPPROUTES.HOME_SCREEN
+                ? globalStyles.mT6
+                : globalStyles.mT2,
+              {
+                color: isFocused
+                  ? colors['lightTheme'].primary
+                  : colors['lightTheme'].davysGrey,
+              },
+            ]}
+          >
+            {label}
+          </Text>
+        </View>
+      </Pressable>
+    )
   );
 };

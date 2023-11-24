@@ -22,7 +22,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({
   return (
     <View
       style={[
-        { backgroundColor: colors['lightTheme'].midnightBlue },
+        { backgroundColor: colors['lightTheme'].primary },
         globalStyles.bottomBorderR12,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH12,

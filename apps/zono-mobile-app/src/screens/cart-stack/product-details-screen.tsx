@@ -75,7 +75,7 @@ export const ProductDetailsScreen: React.FC<
       <View
         style={[
           globalStyles.flexColAlCenterJcSpaceBetn,
-          { height: ACTUAL_HEIGHT * 0.76 },
+          { height: ACTUAL_HEIGHT * 0.78 },
         ]}
       >
         <View style={[globalStyles.flexColumnAlCenter]}>
@@ -113,16 +113,16 @@ export const ProductDetailsScreen: React.FC<
             </View>
           </ScrollCarousel>
         </View>
-        <View
-          style={[
-            globalStyles.width100,
-            globalStyles.p12,
-            globalStyles.topBorderR8,
-            { backgroundColor: colors['lightTheme'].secondary },
-          ]}
-        >
-          <AddToCart selectedOrder={product} variant="details" />
-        </View>
+      </View>
+      <View
+        style={[
+          globalStyles.width100,
+          globalStyles.p12,
+          globalStyles.topBorderR8,
+          { backgroundColor: colors['lightTheme'].secondary },
+        ]}
+      >
+        <AddToCart selectedOrder={product} variant="details" />
       </View>
       <Toast />
     </SafeAreaView>

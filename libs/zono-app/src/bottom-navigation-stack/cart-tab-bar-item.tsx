@@ -33,36 +33,57 @@ export const CartTabBarItem: React.FC<CartTabBarItemProps> = ({
       testID={options.tabBarTestID}
       onPress={onPress}
       onLongPress={onLongPress}
+      style={[
+        globalStyles.flex1,
+        {
+          borderTopColor: isFocused
+            ? colors['lightTheme'].primary
+            : colors['lightTheme'].secondary,
+          borderTopWidth: 2,
+          borderStyle: 'solid',
+        },
+      ]}
     >
       <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
-        {isFocused ? <SVGS.Cart /> : <SVGS.CartInActive />}
+        <SVGS.CartInActive
+          fill={
+            isFocused
+              ? colors['lightTheme'].primary
+              : colors['lightTheme'].davysGrey
+          }
+        />
         <Text
           style={[
             globalStyles.poppinMedium10,
             globalStyles.mT2,
             {
               color: isFocused
-                ? colors['lightTheme'].textTertiary
-                : colors['lightTheme'].grey75Opacity,
+                ? colors['lightTheme'].primary
+                : colors['lightTheme'].davysGrey,
             },
           ]}
         >
           {label}
         </Text>
         {cartCount > 0 && (
-          <Text
+          <View
             style={[
               styles.badge,
-              globalStyles.textAlignCenter,
-              globalStyles.poppinSemiBold10,
-              {
-                color: colors['lightTheme'].white,
-                backgroundColor: colors['lightTheme'].darkRed,
-              },
+              { backgroundColor: colors['lightTheme'].darkRed },
             ]}
           >
-            {cartCount}
-          </Text>
+            <Text
+              style={[
+                globalStyles.textAlignCenter,
+                globalStyles.poppinSemiBold10,
+                {
+                  color: colors['lightTheme'].white,
+                },
+              ]}
+            >
+              {cartCount}
+            </Text>
+          </View>
         )}
       </View>
     </Pressable>
@@ -76,7 +97,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     position: 'absolute',
     top: 10,
-    left: 10,
+    right: 5,
     flexWrap: 'nowrap',
   },
 });

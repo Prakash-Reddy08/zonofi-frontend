@@ -105,7 +105,7 @@ export const TabView: React.FC<TabViewProps> = ({
     >
       <View
         style={[
-          { backgroundColor: colors['lightTheme'].midnightBlue },
+          { backgroundColor: colors['lightTheme'].primary },
           globalStyles.bottomBorderR12,
           globalStyles.pT10,
         ]}

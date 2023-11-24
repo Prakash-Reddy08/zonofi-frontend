@@ -39,7 +39,7 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
             </>
           )}
           <DetailsItem
-            value={item?.batchNumber}
+            value={Strings.BATCH_NUM_X.replace('X', item?.batchNumber)}
             valueColor={colors['lightTheme'].textPrimary}
           />
           {item?.status && (
@@ -84,9 +84,9 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({ item }) => {
         {item?.productVariant?.name && (
           <Text
             style={[
-              globalStyles.poppinSemiBold16,
+              globalStyles.poppinMedium16,
               globalStyles.mV5,
-              { color: colors['lightTheme'].crayolaBlue },
+              { color: colors['lightTheme'].textPrimary },
             ]}
           >
             {item?.productVariant?.name}

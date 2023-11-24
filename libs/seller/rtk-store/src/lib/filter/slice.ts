@@ -294,6 +294,11 @@ export const filtersSlice = createSlice({
     updateSortField(state, action: PayloadAction<SortField>) {
       state.filters.sortField = action.payload;
     },
+    updateInitialSortField(state, action: PayloadAction<SortField>) {
+      const s = { ...state.appliedFilters } as FilterInputs;
+      s.sortField = action.payload;
+      state.appliedFilters = s;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -470,6 +475,7 @@ export const {
   updatePaginationKey,
   updateRecentSearches,
   updateSortField,
+  updateInitialSortField,
 } = filtersSlice.actions;
 
 export const getFiltersSliceState = (rootState: RootState): FiltersState =>

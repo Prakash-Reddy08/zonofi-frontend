@@ -25,6 +25,9 @@ interface OtpCodeFieldProps {
   authState: AuthState;
   setAuthState: (val: AuthState) => void;
   navigation: any;
+  onVerifyOtpSuccessCustomNavigation?: () => void;
+  forPrincipalInvite?: boolean;
+  addNewChannel?: boolean;
 }
 
 const CELL_COUNT = 4;
@@ -34,10 +37,13 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
   authState,
   setAuthState,
   navigation,
+  onVerifyOtpSuccessCustomNavigation,
+  forPrincipalInvite = false,
+  addNewChannel = false,
 }) => {
   const { channel, inputValue, otp } = authState;
   const displayTexts = useMemo(() => {
-    if (mfaStatus) {
+    if (mfaStatus && !addNewChannel) {
       return {
         sent_otp_on: `${Strings.WE_SENT_FOUR_DIGIT} ${
           channel === 'mobile' ? 'phone' : 'email'
@@ -51,6 +57,8 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
       };
     }
   }, [mfaStatus, channel]);
+
+  const [timerKey, setTimerKey] = useState(0);
 
   const [error, setError] = useState<AuthErrorState>({
     errorMessage: '',
@@ -120,6 +128,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
       if (resendOtpResponse.data.sendOtp) {
         setOtp(resendOtpResponse?.data?.otp.toString());
         setError({ ...error, errorMessage: resendOtpResponse?.data?.message });
+        setTimerKey((prev) => prev + 1);
       } else {
         const resendAttemptsLeft = resendOtpResponse.data.resendAttemptsLeft;
         const message = resendOtpResponse.data.message;
@@ -214,6 +223,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             {
               //@ts-ignore
               <CountDown
+                key={timerKey}
                 until={error?.locked?.timeLeft ? 0 : 30}
                 digitStyle={styles.digitStyle}
                 digitTxtStyle={[
@@ -304,12 +314,15 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         error={error}
         setError={setError}
         navigation={navigation}
+        onVerifyOtpSuccessCustomNavigation={onVerifyOtpSuccessCustomNavigation}
+        forPrincipalInvite={forPrincipalInvite}
       />
     </React.Fragment>
   );
 };
 
 const maskText = (value: string, type: string) => {
+  console.log(value, 'VALUE');
   if (type === 'email') {
     const index = value.indexOf('@');
     const maskedPart = '*'.repeat(index - 1);

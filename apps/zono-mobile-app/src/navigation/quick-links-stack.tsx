@@ -17,11 +17,11 @@ type QuickLinkStackProps = {};
 export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
   return (
     <Stack.Navigator>
-      <Stack.Screen
+      {/* <Stack.Screen
         name={ZONOAPPROUTES.PRODUCTS_SCREEN}
         component={ProductsScreen}
         options={{ headerShown: false }}
-      />
+      /> */}
       <Stack.Screen
         name={ZONOAPPROUTES.LEDGER_SCREEN}
         component={LedgerScreen}

@@ -180,7 +180,7 @@ export const ProductsScreen: React.FC<
         ref={productsScreenSearchFilterBottomSheetModalRef}
         navigation={navigation}
       />
-      <Toast />
+      <Toast position={{ top: 140 }} />
     </React.Fragment>
   );
 };

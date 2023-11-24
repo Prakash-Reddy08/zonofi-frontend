@@ -42,12 +42,12 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
         }}
         style={[
           globalStyles.flexRowAlCenterJcSpaceAr,
-          globalStyles.pH12,
+
           globalStyles.posAbsolute,
           globalStyles.posBottom0,
           globalStyles.posLeft0,
           globalStyles.posRight0,
-          { backgroundColor: colors['lightTheme'].midnightBlue },
+          { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
         {state.routes.map((route, index) => {
@@ -85,7 +85,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               label={label}
               isFocused={bottomSheetIndex !== -1}
             />
-          ) : route.name === ZONOAPPROUTES.CART_STACK ? (
+          ) : route.name === ZONOAPPROUTES.CART_SCREEN ? (
             <CartTabBarItem
               isFocused={isFocused && bottomSheetIndex === -1}
               label={label}
