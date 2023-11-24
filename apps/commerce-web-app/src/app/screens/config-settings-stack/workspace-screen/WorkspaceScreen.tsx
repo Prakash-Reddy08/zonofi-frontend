@@ -24,6 +24,7 @@ import moment from 'moment';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface workspaceData {
   id: string;
@@ -52,12 +53,13 @@ export const WorkspaceScreen: React.FC = () => {
   const [getConigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
   const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
   const [filters, setFilters] = useState<CustomHeaderProps>();
+  const loggedInUserType = useGetLoggedInUserType();
 
   React.useEffect(() => {
     setFilters({
       heading: { text: Hierarchy.WORKSPACE },
       left: ['heading'],
-      right: ['search'],
+      right: loggedInUserType === 'principal' ? ['search'] : [],
       search: {
         handleKeyEnter: handleKeyEnter,
       },
@@ -121,7 +123,7 @@ export const WorkspaceScreen: React.FC = () => {
 
   React.useEffect(() => {
     setIsLoading(true);
-    getSchema({});
+    getSchema({ workspaceId });
   }, []);
 
   React.useEffect(() => {
@@ -150,7 +152,7 @@ export const WorkspaceScreen: React.FC = () => {
       ) : (
         <>
           <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ paddingHorizontal: 20 }}>
+            <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
               <CustomHeader {...filters} />
             </View>
             <WorkspaceList

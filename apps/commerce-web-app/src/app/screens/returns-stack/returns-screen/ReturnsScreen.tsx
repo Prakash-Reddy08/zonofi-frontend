@@ -15,6 +15,7 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  TableSkeleton,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -274,7 +275,7 @@ export const ReturnsScreen: React.FC = () => {
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
-      if (eventType === 'searchTerm') {
+      if (eventType === 'searchTerm' && searchTerm?.length > 2) {
         setSearchReturns(response?.data);
       } else {
         setAllReturns(response?.data);
@@ -300,7 +301,7 @@ export const ReturnsScreen: React.FC = () => {
 
   useEffect(() => {
     setShowSearchCard(true);
-    if (searchTerm) {
+    if (searchTerm?.length  > 2) {
       setEventType('searchTerm');
     }
     setIsSearchShow(false);
@@ -590,9 +591,10 @@ export const ReturnsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {isLoading ? (
-            <View style={{ flex: 1 }}>
-              <LoadingSpinner size={'large'} />
-            </View>
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
           ) : !_.isEmpty(allReturns?.returnOrders) ? (
             <ReturnsAllList
               data={allReturns?.returnOrders}

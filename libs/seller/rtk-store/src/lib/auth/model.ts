@@ -165,6 +165,7 @@ export interface SendOTPResponse {
   resendAttemptsLeft?: number;
   loginAttemptsLeftMessage?: string;
   otp: number;
+  temptoken: string;
 }
 
 export interface OTPResponseChannel {

@@ -446,6 +446,10 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
         .join('-')}/invoices/details?id=${id}&inviteId=${inviteId}`,
     permissions: ['invoice_read'],
   },
+  WORKSPACE_SETTINGS: {
+    path: '/admin/workspace-config',
+    permissions: ['settings_write'],
+  },
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };
 

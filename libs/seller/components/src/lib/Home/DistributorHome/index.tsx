@@ -31,6 +31,7 @@ import DistributorDashboard from '../DistributorDashboard/DistributorDashboard';
 import './style.css';
 import PendingInvite from '../../PendingInvite/PendingInvite';
 import { AcceptInviteModal } from '../AcceptInviteModal';
+import MFAEnabledModal from '../MFAEnabledModal';
 
 const defaultDateRange = {
   startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -346,6 +347,7 @@ export const DistributorHome: React.FC = () => {
             fetchPrincipalInvites={fetchPrincipalInvites}
           />
         )}
+        <MFAEnabledModal showMFAModal={false} onClose={() => {}} />
       </LinearGradient>
     </Animated.View>
   );

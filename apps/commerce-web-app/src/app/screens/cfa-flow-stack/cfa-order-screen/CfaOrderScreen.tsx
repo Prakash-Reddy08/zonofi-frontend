@@ -12,6 +12,7 @@ import {
   useComponentDidUpdate,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  TableSkeleton,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
@@ -30,6 +31,7 @@ import {
   OrderData,
   getSearchActive,
   ListOrderRequest,
+  useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -58,6 +60,7 @@ export const CfaOrderScreen: React.FC = () => {
   const [fetchSearch, responseSearch] = useListOrdersMutation();
 
   const [filteredData, setFilteredData] = useState<OrderData[]>([]);
+  const [fetchOrderFilters] = useOrdersFiltersMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const columnConfig = UseTableConfigSelector('Orders');
@@ -152,7 +155,10 @@ export const CfaOrderScreen: React.FC = () => {
     };
 
     if (type === 'search') {
-      fetchSearch(commonOptions);
+      if (searchTerm?.length > 5) {
+        fetchSearch(commonOptions);
+      }
+
     } else {
       fetch(commonOptions);
     }
@@ -198,7 +204,10 @@ export const CfaOrderScreen: React.FC = () => {
     };
 
     if (type === 'search') {
-      fetchSearch(commonOptions);
+      if (searchTerm?.length > 5) {
+        fetchSearch(commonOptions);
+      }
+
     } else {
       return fetch(commonOptions);
     }
@@ -301,6 +310,31 @@ export const CfaOrderScreen: React.FC = () => {
     selectedPrincipal.sellerId,
   ]);
 
+  const getFilters = () => {
+    const body = {
+      workspaceId: selectedPrincipal.sellerId,
+      customerId: selectedPrincipal.inviteId,
+      startDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        : startDate,
+      endDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        : endDate,
+      includeProductInfo: true,
+      includeCFA: true,
+      includeDivision: true,
+    };
+    fetchOrderFilters(body);
+  };
+
+  useEffect(() => {
+    getFilters();
+  }, [
+    selectedTab,
+    selectedPrincipal.sellerId,
+    appliedFilters.calendarInputItem,
+  ]);
+
   useEffect(() => {
     if (selectedTab === 0 && searchTerm?.length > 1) {
       fetchCfaOrdersList('search');
@@ -357,7 +391,7 @@ export const CfaOrderScreen: React.FC = () => {
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.orderStatus,
+                ListInputItemOptions.orderStatus,  
                 ListInputItemOptions.cfaCustomers,
               ],
               stringInputItemOptions: [],
@@ -384,11 +418,11 @@ export const CfaOrderScreen: React.FC = () => {
               setOpen: setOpenCalender,
             }}
             search={{
-              showSearchCard: searchActive,
+              showSearchCard: searchTerm?.length > 5 && searchActive,
               renderSearchCard: renderSearchCard,
               searchData: filteredData,
-              handleKeyEnter: () =>
-                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders(),
+              handleKeyEnter: () =>  searchTerm?.length > 5 ?
+                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders() : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {
                 dispatch(updateSearchKey(''));
@@ -414,7 +448,10 @@ export const CfaOrderScreen: React.FC = () => {
 
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (
-            <LoadingSpinner size={'large'} />
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
               data={response?.data?.order}

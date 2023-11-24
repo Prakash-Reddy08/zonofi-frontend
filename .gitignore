@@ -11,6 +11,13 @@
 /apps/field-collection-native-app/node_modules
 /apps/seller-native-app/node_modules
 
+# project json 
+
+# /apps/commerce-web-app/project.json
+# /apps/support-web-app/project.json
+# /apps/super-admin-web-app/project.json
+
+
 # IDEs and editors
 /.idea
 .project

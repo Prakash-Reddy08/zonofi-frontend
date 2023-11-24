@@ -23,6 +23,7 @@ import {
   OrderData,
   getSearchActive,
   ListOrderRequest,
+  useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -35,6 +36,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   TableKey,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  TableSkeleton,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -95,6 +97,7 @@ export const OrderScreen: React.FC = () => {
     location?.state?.poPageSize ?? 20
   );
   const [fetch, response] = useListOrdersMutation();
+  const [fetchOrderFilters] = useOrdersFiltersMutation();
   const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
@@ -180,6 +183,23 @@ export const OrderScreen: React.FC = () => {
     dispatch(updateHeaderVisible(false));
   };
 
+  const getFilters = () => {
+    const body = {
+      workspaceId: selectedPrincipal.sellerId,
+      customerId: selectedPrincipal.inviteId,
+      startDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        : startDate,
+      endDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        : endDate,
+      includeProductInfo: true,
+      includeCFA: true,
+      includeDivision: true,
+    };
+    fetchOrderFilters(body);
+  };
+
   const getOrders = (type?: string) => {
     if (selectedPrincipal.sellerId && pageNo && pageSize) {
       const params: ListOrderRequest = {
@@ -225,12 +245,16 @@ export const OrderScreen: React.FC = () => {
           Object.keys(appliedFilters)?.length === 0 ? true : false,
       };
       if (type === 'search') {
-        setShowSearchCard(true);
-        fetchSearch(params);
+        if (searchTerm?.length > 5) {
+          setShowSearchCard(true);
+          fetchSearch(params);
+        }
       } else if (type === 'enter') {
-        setShowSearchCard(false);
-        setIsSearchShow(true);
-        fetchOrdersEnterlist(params);
+        if (searchTerm?.length > 5) {
+          setShowSearchCard(false);
+          setIsSearchShow(true);
+          fetchOrdersEnterlist(params);
+        }
       } else {
         setShowSearchCard(false);
         fetch(params);
@@ -267,6 +291,16 @@ export const OrderScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     selectedPrincipal.sellerId,
     ...tabDependencies[selectedTab],
+  ]);
+
+  useEffect(() => {
+    if (!cartModal && selectedTab === 0) {
+      getFilters();
+    }
+  }, [
+    selectedTab,
+    selectedPrincipal.sellerId,
+    appliedFilters.calendarInputItem,
   ]);
 
   useEffect(() => {
@@ -629,7 +663,7 @@ export const OrderScreen: React.FC = () => {
                       ListInputItemOptions.cfa,
                       ListInputItemOptions.divisions,
                       ListInputItemOptions.orderStatus,
-                      ListInputItemOptions.customers,
+                      ListInputItemOptions.cfaCustomers,
                     ],
               stringInputItemOptions: [],
             }}
@@ -709,9 +743,10 @@ export const OrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <View style={{ flex: 1 }}>
-                <LoadingSpinner size={'large'} />
-              </View>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
             ) : !_.isEmpty(ordersList) ? (
               <OrdersList
                 //@ts-ignore
@@ -736,9 +771,10 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-            <View style={{ flex: 1 }}>
-              <LoadingSpinner size={'large'} />
-            </View>
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
           ) : !_.isEmpty(poList) ? (
             <PoOrdersList
               navigate={navigate}
