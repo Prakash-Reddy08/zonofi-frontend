@@ -342,7 +342,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
           workspaceId: selectedTeamMember?.workspace?.id
             ? selectedTeamMember?.workspace?.id
             : '',
-          roles: [role?.slug],
+          roles: ['member'],
         },
       ],
     };
@@ -753,7 +753,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               }
               onOpen={() => {}}
             />
-            <SelectDynamicDropDown
+            {/* <SelectDynamicDropDown
               data={rolesList}
               title="Role*"
               labelStyles={[
@@ -768,7 +768,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               selectedValue={role}
               changeSelected={(v) => onChangeText(v, setRole, rolesList)}
               onOpen={() => {}}
-            />
+            /> */}
             {/* <SelectDynamicDropDown
               data={cfaList}
               title="Select CFA Location"
