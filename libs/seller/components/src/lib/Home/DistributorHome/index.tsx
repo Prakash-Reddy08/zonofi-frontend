@@ -1,4 +1,5 @@
 import {
+  ConfigModule,
   PrincipalInvite,
   dispatch,
   getLinkedWorkspaces,
@@ -10,6 +11,7 @@ import {
   useAppSelector,
   useGetCumulativeOrdersMutation,
   useGetCumulativeReturnsMutation,
+  useLazyGetConfigDetailsQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -49,14 +51,31 @@ export const DistributorHome: React.FC = () => {
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
-  const [modalActive, setModalActive] = useState(false);
 
+  const [showAcceptInviteModal, setShowAcceptInviteModal] = useState(false);
+  const [showMFAModal, setShowMFAModal] = useState(false);
+
+  const [fetchMFADetails, fetchMFADetailsResponse] =
+    useLazyGetConfigDetailsQuery();
   const [fetchCumulativeOrders, cumulativeOrdersResponse] =
     useGetCumulativeOrdersMutation();
   const [fetCumulativeReturns, cumulativeReturnsResponse] =
     useGetCumulativeReturnsMutation();
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
+
+  const checkMfa = () => {
+    fetchMFADetails({
+      workspaceId: workspaceId,
+      module: ConfigModule.MFA,
+      rollback: false,
+    });
+  };
+
+  const onEnableMFASuccess = () => {
+    setShowMFAModal(false);
+    setShowAcceptInviteModal(true);
+  };
 
   useEffect(() => {
     fetchPrincipalInvites();
@@ -198,6 +217,23 @@ export const DistributorHome: React.FC = () => {
     }
   }, [fetchPrincipalInvitesResponse]);
 
+  useEffect(() => {
+    if (
+      fetchMFADetailsResponse?.isSuccess &&
+      !showMFAModal &&
+      !showAcceptInviteModal
+    ) {
+      if (
+        fetchMFADetailsResponse?.data?.config &&
+        fetchMFADetailsResponse?.data?.config?.MFA_workspace
+      ) {
+        setShowAcceptInviteModal(true);
+      } else {
+        setShowMFAModal(true);
+      }
+    }
+  }, [fetchMFADetailsResponse]);
+
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -250,7 +286,7 @@ export const DistributorHome: React.FC = () => {
                       setSelectedInvite(
                         pendingInvites.find((x) => x.id === id)
                       );
-                      setModalActive(true);
+                      checkMfa();
                     }}
                   />
                 </View>
@@ -314,14 +350,23 @@ export const DistributorHome: React.FC = () => {
           </View>
         )}
       </Animated.ScrollView>
-      {modalActive && selectedInvite && (
-        <AcceptInviteModal
-          setModalActive={setModalActive}
-          selectedInvite={selectedInvite}
-          fetchPrincipalInvites={fetchPrincipalInvites}
-        />
-      )}
-      <MFAEnabledModal showMFAModal={false} onClose={() => {}} />
+      <AcceptInviteModal
+        showAcceptInviteModal={showAcceptInviteModal}
+        onClose={() => {
+          setShowAcceptInviteModal(false);
+          setShowMFAModal(false);
+        }}
+        selectedInvite={selectedInvite}
+        fetchPrincipalInvites={fetchPrincipalInvites}
+      />
+      <MFAEnabledModal
+        showMFAModal={showMFAModal}
+        onClose={() => {
+          setShowMFAModal(false);
+          setShowAcceptInviteModal(false);
+        }}
+        onEnableMFASuccess={onEnableMFASuccess}
+      />
     </LinearGradient>
   );
 };
