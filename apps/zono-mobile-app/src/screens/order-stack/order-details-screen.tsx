@@ -1,5 +1,4 @@
 import {
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -295,11 +294,11 @@ export const OrderDetailsScreen: React.FC<
 
   return (
     <React.Fragment>
-      {/* <AppliedFilters
+      <AppliedFilters
         openFilters={() => {
           showFilterModal();
         }}
-      /> */}
+      />
       <ScrollView
         style={[
           globalStyles.flex1,

@@ -5,7 +5,6 @@ import {
   HomeScreen,
   MoreOptionsScreen,
   OrdersScreen,
-  PoDetailsScreen,
   ProductsScreen,
   ReturnsScreen,
 } from '../screens';
@@ -17,16 +16,13 @@ import {
   ZONOAPPROUTES,
   colors,
   globalStyles,
-  Header,
 } from '@zonofi/zono-app';
-import { PrincipalSideBarStack } from './principal-sidebar-stack';
 import { StyleSheet } from 'react-native';
 import {
   getBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { CartStack } from './cart-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type TabProps = {};
@@ -76,7 +72,6 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
                   navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
                     screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
                   });
-                  // navigation.openDrawer();
                 }}
               />
             );
@@ -87,17 +82,11 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
         name={ZONOAPPROUTES.CART_SCREEN}
         component={CartScreen}
         initialParams={{ bottomInsets: bottomInsets }}
-        options={{ headerShown: false }}
-      />
-      {/* <Tab.Screen
-        name={ZONOAPPROUTES.CART_STACK}
-        component={CartStack}
         options={{
           headerShown: false,
           tabBarLabel: Strings.CART,
-          tabBarIcon: ({ focused }) => <SVGS.Cart />,
         }}
-      /> */}
+      />
       <Tab.Screen
         name={ZONOAPPROUTES.MORE_OPTIONS_SCREEN}
         component={MoreOptionsScreen}

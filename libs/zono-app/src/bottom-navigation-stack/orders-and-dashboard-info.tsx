@@ -73,8 +73,10 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       pageSize: 1,
       sortBy: 'date',
       sortDirection: 'DESC',
-      customerId: selectedPrincipal?.inviteId,
+      searchKeyword: '',
+      customerId: selectedPrincipal.inviteId,
       userType: 'C',
+      filters: {},
       startDate: moment().subtract(90, 'days').format('YYYY-MM-DD'),
       endDate: moment().format('YYYY-MM-DD'),
     };
@@ -89,7 +91,9 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       pageSize: 1,
       sortBy: 'invoiceDate',
       sortDirection: SortDirection.DESCENDING,
-      startDate: `${moment().subtract(30).format('YYYY-MM-DD')} 00:00:00`,
+      startDate: `${moment()
+        .subtract(30, 'days')
+        .format('YYYY-MM-DD')} 00:00:00`,
       endDate: `${moment().format('YYYY-MM-DD')} 23:59:59`,
     });
   }, [selectedPrincipal]);

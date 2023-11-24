@@ -222,12 +222,7 @@ export const ReturnsScreen: React.FC<
         ]}
       >
         <View
-          style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
-
-            globalStyles.mT4,
-            globalStyles.flex1,
-          ]}
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
           <Text
             style={[

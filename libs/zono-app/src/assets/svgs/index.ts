@@ -65,6 +65,8 @@ import SliderImage1 from './slider_1.svg';
 import SliderImage2 from './slider_2.svg';
 import SliderImage3 from './slider_3.svg';
 import SliderImage4 from './slider_4.svg';
+import TickWhite from './tick_white.svg';
+import WarningWhite from './warning_white.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -137,4 +139,6 @@ export const SVGS = {
   SliderImage2: SliderImage2,
   SliderImage3: SliderImage3,
   SliderImage4: SliderImage4,
+  TickWhite: TickWhite,
+  WarningWhite: WarningWhite,
 };

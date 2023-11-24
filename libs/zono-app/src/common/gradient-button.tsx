@@ -1,5 +1,13 @@
 import React from 'react';
-import { TouchableOpacity, Text, ActivityIndicator } from 'react-native';
+import {
+  TouchableOpacity,
+  Text,
+  ActivityIndicator,
+  StyleProp,
+  ViewStyle,
+  TextStyle,
+  View,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 
@@ -8,7 +16,10 @@ interface GradientButtonProps {
   disabled?: boolean;
   isLoading?: boolean;
   text: string;
-  gradientColors?: string[];
+  icon?: JSX.Element;
+  gradientColor?: string[];
+  containerStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export const GradientButton: React.FC<GradientButtonProps> = ({
@@ -16,9 +27,16 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   disabled = false,
   isLoading = false,
   text,
-  gradientColors = [
-    colors['lightTheme'].steelBlue,
-    colors['lightTheme'].japaneseIndigo,
+  icon,
+  gradientColor = Object.values(colors['lightTheme'].darkBlueGradient),
+  containerStyle = [
+    globalStyles.alignItemsCenter,
+    globalStyles.borderRd6,
+    globalStyles.pV16,
+  ],
+  textStyle = [
+    globalStyles.poppinBold16,
+    { color: colors['lightTheme'].textTertiary },
   ],
 }) => {
   return (
@@ -28,14 +46,10 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
       style={[globalStyles.alignSelfStretch, { opacity: disabled ? 0.6 : 1 }]}
     >
       <LinearGradient
-        colors={gradientColors}
+        colors={gradientColor}
         start={{ x: 0, y: 1 }}
         end={{ x: 1, y: 1 }}
-        style={[
-          globalStyles.alignItemsCenter,
-          globalStyles.borderRd8,
-          globalStyles.pV16,
-        ]}
+        style={containerStyle}
       >
         {isLoading ? (
           <ActivityIndicator
@@ -43,14 +57,10 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
             color={colors['lightTheme'].white}
           />
         ) : (
-          <Text
-            style={[
-              globalStyles.poppinBold16,
-              { color: colors['lightTheme'].textTertiary },
-            ]}
-          >
-            {text}
-          </Text>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            {icon}
+            <Text style={textStyle}>{text}</Text>
+          </View>
         )}
       </LinearGradient>
     </TouchableOpacity>

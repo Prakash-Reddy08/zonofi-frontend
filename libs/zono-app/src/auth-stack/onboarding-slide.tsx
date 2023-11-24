@@ -17,7 +17,8 @@ export const OnboardingSlide: React.FC<OnboardingSlideProps> = ({
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mV60,
+        globalStyles.mT20,
+        globalStyles.mB60,
         globalStyles.flexColAlCenterJcSpaceBetn,
       ]}
     >

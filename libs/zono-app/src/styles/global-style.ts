@@ -220,6 +220,12 @@ export const globalStyles = StyleSheet.create({
   mB30: {
     marginBottom: 30,
   },
+  mB40: {
+    marginBottom: 40,
+  },
+  mB60: {
+    marginBottom: 60,
+  },
   m8: {
     margin: 8,
   },
@@ -448,6 +454,9 @@ export const globalStyles = StyleSheet.create({
   pV16: {
     paddingVertical: 16,
   },
+  pT3: {
+    paddingTop: 3,
+  },
   pT4: {
     paddingTop: 4,
   },
@@ -528,8 +537,14 @@ export const globalStyles = StyleSheet.create({
   borderRd4: {
     borderRadius: 4,
   },
+  borderRd6: {
+    borderRadius: 6,
+  },
   borderRd8: {
     borderRadius: 8,
+  },
+  borderRd10: {
+    borderRadius: 10,
   },
   borderRd15: {
     borderRadius: 15,
@@ -559,6 +574,10 @@ export const globalStyles = StyleSheet.create({
   bottomBorderR12: {
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
+  },
+  bottomBorderR32: {
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
   },
   topBorderR8: {
     borderTopLeftRadius: 8,
@@ -697,6 +716,7 @@ export const globalStyles = StyleSheet.create({
     fontSize: 8,
     ...fonts.segoeUIBold,
   },
+  montserratAlternatesMedium20: { fontSize: 20, ...fonts.montserratAlternates },
   /* --- Divider --- */
   divider: {
     backgroundColor: colors['lightTheme'].chineseWhite,

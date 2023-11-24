@@ -36,6 +36,7 @@ export const SearchModal = forwardRef(
           <View
             style={[
               globalStyles.borderRd8,
+              globalStyles.mH12,
               { backgroundColor: colors['lightTheme'].secondary },
             ]}
           >

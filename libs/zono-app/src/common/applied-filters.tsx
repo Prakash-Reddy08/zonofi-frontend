@@ -129,7 +129,7 @@ const SortFilterChip = (props: {
     const sortText = `Sort ${_.startCase(_.camelCase(temp?.name))} : ${
       sortValue.direction === SortDirection.ASCENDING
         ? temp?.ascText
-        : temp.descText
+        : temp?.descText
     }`;
     return (
       temp && (
@@ -183,7 +183,7 @@ const ListFilterChip = (props: {
 
   if (listFilter) {
     const listFilterValues = Object.entries(listFilter).filter(([_, v]) =>
-      v.some((s) => s.selected)
+      v?.some((s) => s.selected)
     );
 
     if (listFilterValues.length) {

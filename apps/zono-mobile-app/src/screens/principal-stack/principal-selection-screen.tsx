@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   Avatar,
@@ -11,15 +11,9 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import {
-  dispatch,
-  getUserData,
-  logOut,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
-import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 const inititalInviteDetails = {
@@ -55,7 +49,11 @@ export const PrincipalSelectionScreen: React.FC<
         start={{ x: 0, y: 1 }}
         end={{ x: 0, y: 0 }}
         locations={[0.8, 1]}
-        style={[globalStyles.flex1, globalStyles.justifyContentFlexEnd]}
+        style={[
+          globalStyles.flex1,
+          globalStyles.justifyContentFlexEnd,
+          globalStyles.bottomBorderR32,
+        ]}
       >
         <View
           style={[
@@ -80,7 +78,13 @@ export const PrincipalSelectionScreen: React.FC<
               size={80}
               styles={[globalStyles.posAbsolute, styles.avatar]}
             />
-            <Text style={[globalStyles.poppinMedium16, globalStyles.mT30]}>
+            <Text
+              style={[
+                globalStyles.montserratAlternatesMedium20,
+                globalStyles.mT30,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
               {Strings.WELCOME_X.replace('X', user?.firstName)}
             </Text>
           </View>
@@ -88,20 +92,19 @@ export const PrincipalSelectionScreen: React.FC<
             navigation={navigation}
             onPressInvite={onPressInvite}
           />
-          <PoweredBy
-            containerStyle={[
-              globalStyles.flexRowAlCenter,
-              globalStyles.alignSelfCenter,
-              globalStyles.mV12,
-            ]}
-            textStyle={[
-              globalStyles.poppinMedium10,
-              globalStyles.mR4,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          />
         </View>
       </LinearGradient>
+      <PoweredBy
+        containerStyle={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.alignSelfCenter,
+        ]}
+        textStyle={[
+          globalStyles.poppinMedium10,
+          globalStyles.mR4,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      />
       <PrincipalInviteModal
         selectedInviteDetails={selectedInviteDetails}
         ref={ref}

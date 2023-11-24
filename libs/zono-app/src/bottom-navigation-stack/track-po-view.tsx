@@ -1,19 +1,15 @@
-import { useFocusEffect } from '@react-navigation/native';
 import {
   ListInputItemOptions,
   OrderInvoice,
   PoFile,
-  SortDirection,
-  dispatch,
   getAppliedFilters,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
-  updateSortField,
   useAppSelector,
   useListPoOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getSelectedFilterIds, usePagination } from '../helpers';
 import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -42,20 +38,13 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
   const [fetchPo, poResponse] = useListPoOrdersMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const sortField = appliedFilters?.sortField;
 
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
+
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
-  const sortField = appliedFilters?.sortField;
-  const initialSortField = useMemo(
-    () => ({
-      field: 'orderDate',
-      direction: SortDirection.DESCENDING,
-    }),
-    []
-  );
   const pageSize = 20;
   const dateSelectionRange = {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -73,12 +62,6 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
   const showInvoiceDownloadModal = React.useCallback(() => {
     downloadInvoiceModalRef?.current?.present();
   }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      dispatch(updateSortField(initialSortField));
-    }, [])
-  );
 
   useEffect(() => {
     if (!config.loading && !config.paginatedLoading && poResponse?.data) {
@@ -124,45 +107,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
     showInvoiceDownloadModal();
   };
 
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     if (!_.isEmpty(sortField.field) && currentTabIndex === 1) {
-  //       const filter = [
-  //         ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),
-  //         ...getSelectedFilterIds(
-  //           appliedFilters,
-  //           ListInputItemOptions.divisions
-  //         ),
-  //       ];
-  //       fetchPo({
-  //         workspaceId: selectedPrincipal?.principalWorkspaceId,
-  //         body: {
-  //           customerId: selectedPrincipal?.inviteId,
-  //           pageNo: pageNo,
-  //           pageSize: pageSize,
-  //           sortDirection: sortField.direction,
-  //           sortBy: sortField.field,
-  //           includeSummary: true,
-  //           startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-  //             'YYYY-MM-DD'
-  //           ),
-  //           endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-  //             'YYYY-MM-DD'
-  //           ),
-  //           orderStates: getSelectedFilterIds(
-  //             appliedFilters,
-  //             ListInputItemOptions.orderStatus
-  //           ),
-  //           filterParams: filter,
-  //         },
-  //         dispatchFilters: filter.length === 0,
-  //       });
-  //     }
-  //   }, [appliedFilters, selectedPrincipal, pageNo, currentTabIndex])
-  // );
-
   useEffect(() => {
-    console.log(sortField.field, 'FIPER');
     if (currentTabIndex === 1) {
       const filter = [
         ...getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa),

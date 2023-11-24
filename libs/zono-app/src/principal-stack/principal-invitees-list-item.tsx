@@ -9,11 +9,14 @@ import {
   PrincipalListItemType,
   PrincipalsModalListDetails,
 } from '../types';
-import { ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar } from '../common';
+import { Avatar, Tag } from '../common';
 import _ from 'lodash';
+import React, { useMemo } from 'react';
+import { Divider } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
 
 interface PrincipalInviteesListItemProps {
   item: string | PrincipalsModalListDetails;
@@ -23,6 +26,7 @@ interface PrincipalInviteesListItemProps {
   onPressInvite: (details: InviteModalDetails) => void;
   customerSummaryData: CustomerSummaryResponse[];
   customerSummaryResponseSuccess: boolean;
+  isLast?: boolean;
 }
 export const PrincipalInviteesListItem: React.FC<
   PrincipalInviteesListItemProps
@@ -34,6 +38,7 @@ export const PrincipalInviteesListItem: React.FC<
   onPressInvite,
   customerSummaryResponseSuccess,
   customerSummaryData,
+  isLast = false,
 }) => {
   const onPressWorkspace = (workspace: PrincipalsModalListDetails) => {
     if (workspace.id !== selectedPrincipalAccount?.id) {
@@ -54,12 +59,38 @@ export const PrincipalInviteesListItem: React.FC<
     });
   };
 
+  const onItemPress = (item: PrincipalsModalListDetails) => {
+    item.type === PrincipalListItemType.WORKSPACES
+      ? onPressWorkspace(item)
+      : onPressInvite({
+          customerCode: item?.customerDetails?.distributorCode,
+          emailId: item?.customerDetails?.email,
+          firmName: item?.customerDetails?.companyName,
+          gstNumber: item?.customerDetails?.gstin,
+          id: item?.id,
+          mobileNumber: item?.mobileNumber,
+          profilePic: item?.profilePic,
+          spaceName: item?.spaceName,
+          numberVerified: item?.numberVerified,
+        });
+  };
+
+  const isSelected = useMemo(
+    () =>
+      !_.isString(item) &&
+      item?.principalWorkspaceId ===
+        selectedPrincipalAccount?.principalWorkspaceId,
+
+    [selectedPrincipalAccount, item]
+  );
+
   if (typeof item === 'string') {
     // Rendering header
     return (
       <Text
         style={[
           globalStyles.poppinMedium14,
+          globalStyles.mT12,
           {
             color: colors['lightTheme'].charcoal,
           },
@@ -70,58 +101,74 @@ export const PrincipalInviteesListItem: React.FC<
     );
   } else {
     return (
-      <TouchableOpacity
-        key={index}
-        style={[
-          globalStyles.flexRowAlCenter,
-          globalStyles.mV12,
-          globalStyles.pV12,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
-        ]}
-        onPress={() => {
-          item.type === PrincipalListItemType.WORKSPACES
-            ? onPressWorkspace(item)
-            : onPressInvite({
-                customerCode: item?.customerDetails?.distributorCode,
-                emailId: item?.customerDetails?.email,
-                firmName: item?.customerDetails?.companyName,
-                gstNumber: item?.customerDetails?.gstin,
-                id: item?.id,
-                mobileNumber: item?.mobileNumber,
-                profilePic: item?.profilePic,
-                spaceName: item?.spaceName,
-                numberVerified: item?.numberVerified,
-              });
-        }}
-      >
-        <Avatar profileUrl={item?.profilePic} title={item?.spaceName} />
-        <View style={[globalStyles.flexColumn]}>
-          <Text
-            style={[
-              globalStyles.poppinMedium16,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {_.startCase(item.spaceName)}
-          </Text>
-          {customerSummaryResponseSuccess && (
-            <Text
-              style={[
-                globalStyles.poppinMedium12,
-                { color: colors['lightTheme'].grey87Opacity },
-              ]}
-            >
-              {item.type === PrincipalListItemType.WORKSPACES
-                ? customerSummaryData?.find(
-                    (x) => x?.workspaceId === item?.principalWorkspaceId
-                  )?.distributerCode ?? ''
-                : item?.customerDetails?.distributorCode}
-            </Text>
-          )}
-        </View>
-      </TouchableOpacity>
+      <View key={index}>
+        <TouchableOpacity
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.flex1,
+            globalStyles.pV6,
+            globalStyles.mV6,
+          ]}
+          onPress={() => onItemPress(item)}
+        >
+          <View style={[globalStyles.flexRowAlCenter]}>
+            <Avatar profileUrl={item?.profilePic} title={item?.spaceName} />
+            <View style={[globalStyles.flexColumn]}>
+              <Text
+                style={[
+                  isSelected
+                    ? globalStyles.poppinBold16
+                    : globalStyles.poppinMedium16,
+                  {
+                    color: isSelected
+                      ? colors['lightTheme'].primary
+                      : colors['lightTheme'].textPrimary,
+                  },
+                ]}
+              >
+                {_.startCase(item.spaceName)}
+              </Text>
+              {customerSummaryResponseSuccess && (
+                <Text
+                  style={[
+                    globalStyles.poppinMedium12,
+                    { color: colors['lightTheme'].grey87Opacity },
+                  ]}
+                >
+                  {item.type === PrincipalListItemType.WORKSPACES
+                    ? customerSummaryData?.find(
+                        (x) => x?.workspaceId === item?.principalWorkspaceId
+                      )?.distributerCode ?? ''
+                    : item?.customerDetails?.distributorCode}
+                </Text>
+              )}
+            </View>
+          </View>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            {item?.type === PrincipalListItemType?.INVITES && (
+              <Tag
+                backgroundColor={colors['lightTheme'].apple}
+                textColor={colors['lightTheme'].textTertiary}
+                text={_.capitalize(Strings.NEW)}
+                containerStyle={[
+                  globalStyles.borderRd10,
+                  globalStyles.pV4,
+                  globalStyles.pH8,
+                ]}
+                variant="small"
+              />
+            )}
+            <Icon
+              type="simple-line-icon"
+              name="arrow-right"
+              color={colors['lightTheme'].textSecondary}
+              size={22}
+              style={globalStyles.mL8}
+            />
+          </View>
+        </TouchableOpacity>
+        {!isLast && <Divider style={[globalStyles.divider]} />}
+      </View>
     );
   }
 };

@@ -109,7 +109,9 @@ export type BottomNavigationStackParamList = {
     onPressFeeds?: () => void;
     onPressPrincipalItem?: () => void;
   };
-  CartStack: undefined;
+  CartScreen: {
+    bottomInsets: number;
+  };
   OrdersScreen: {
     bottomInsets: number;
   };

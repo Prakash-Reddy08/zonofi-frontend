@@ -58,6 +58,8 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
     }
   }, [mfaStatus, channel]);
 
+  const [timerKey, setTimerKey] = useState(0);
+
   const [error, setError] = useState<AuthErrorState>({
     errorMessage: '',
     disabled: false,
@@ -126,6 +128,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
       if (resendOtpResponse.data.sendOtp) {
         setOtp(resendOtpResponse?.data?.otp.toString());
         setError({ ...error, errorMessage: resendOtpResponse?.data?.message });
+        setTimerKey((prev) => prev + 1);
       } else {
         const resendAttemptsLeft = resendOtpResponse.data.resendAttemptsLeft;
         const message = resendOtpResponse.data.message;
@@ -220,6 +223,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             {
               //@ts-ignore
               <CountDown
+                key={timerKey}
                 until={error?.locked?.timeLeft ? 0 : 30}
                 digitStyle={styles.digitStyle}
                 digitTxtStyle={[

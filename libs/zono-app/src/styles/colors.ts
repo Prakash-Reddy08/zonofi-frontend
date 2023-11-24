@@ -93,5 +93,14 @@ export const colors = {
     davysGrey: '#595959',
     lavenderBlue: '#CED8FF',
     persianBlue: '#183FCD',
+    mistyRose: '#FFE4E4',
+    darkBlueGradient: {
+      firstColor: '#183FCD',
+      secondColor: '#1439BB',
+      thirdColor: '#1231A6',
+    },
+    spanishGray: '#9E9E9E',
+    americanGreen: '#3AA943',
+    apple: '#6BBE4E',
   },
 };

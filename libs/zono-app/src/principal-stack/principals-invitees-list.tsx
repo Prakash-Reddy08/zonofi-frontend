@@ -94,16 +94,6 @@ export const PrincipalsInviteesList: React.FC<PrincipalsInviteesListProps> = ({
       ]
     : [Strings.INVITES, ...parsedInvitesData];
 
-  const stickyHeaderIndices = principals
-    .map((item, index) => {
-      if (typeof item === 'string') {
-        return index;
-      } else {
-        return null;
-      }
-    })
-    .filter((item) => item !== null) as number[];
-
   return (
     <FlashList
       data={principals}
@@ -117,9 +107,9 @@ export const PrincipalsInviteesList: React.FC<PrincipalsInviteesListProps> = ({
           navigation={navigation}
           onPressInvite={onPressInvite}
           selectedPrincipalAccount={selectedPrincipalAccount}
+          isLast={index === principals?.length - 1}
         />
       )}
-      stickyHeaderIndices={stickyHeaderIndices}
       getItemType={(item) => {
         // To achieve better performance, specify the type based on the item
         return typeof item === 'string' ? 'sectionHeader' : 'row';

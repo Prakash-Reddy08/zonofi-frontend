@@ -25,7 +25,6 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
 }) => {
   const filterState = useAppSelector(getFilters);
   const sortField = filterState.sortField;
-  const appliedFilters = getAppliedFilters(store.getState());
 
   const isFiltersActive = React.useMemo(() => {
     const isListFiltersActive = Object.values(
@@ -42,17 +41,9 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
   }, [filterState]);
 
   const isDisableAppliedFilters = React.useMemo(
-    () => !isFiltersActive && !sortField.field,
-    [isFiltersActive, sortField]
+    () => !isFiltersActive && !_.isEmpty(sortField.field),
+    [filterState]
   );
-
-  // React.useEffect(() => {
-  //   if (!_.isEmpty(appliedFilters)) {
-  //     if (isDisableAppliedFilters) {
-  //       dispatch(clearAppliedFilter());
-  //     }
-  //   }
-  // }, [filterState, sortField]);
 
   return (
     <View

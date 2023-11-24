@@ -1,8 +1,10 @@
 import React from 'react';
 import { AuthStackNavProps } from '../../navigation';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import {
   AsyncStorageKeys,
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
   GradientButton,
   OnboardingSlide,
   PoweredBy,
@@ -15,31 +17,38 @@ import {
 } from '@zonofi/zono-app';
 import Swiper from 'react-native-swiper';
 
+const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.5;
+const IMAGE_WIDTH = ACTUAL_WIDTH * 0.7;
 const SLIDER_DATA = [
   {
-    image: <SVGS.SliderImage1 />,
+    image: <SVGS.SliderImage1 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.SEC_ODR_MNGMT,
     details: Strings.SEC_ODR_MNGMT_DETAIL,
   },
   {
-    image: <SVGS.SliderImage2 />,
+    image: <SVGS.SliderImage2 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.ODR_PLACEMENT,
     details: Strings.ODR_PLACEMENT_DETAIL,
   },
   {
-    image: <SVGS.SliderImage3 />,
+    image: <SVGS.SliderImage3 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.EXC_SCHMES,
     details: Strings.EXC_SCHMES_DETAILS,
   },
   {
-    image: <SVGS.SliderImage4 />,
+    image: <SVGS.SliderImage4 height={IMAGE_WIDTH} width={IMAGE_WIDTH} />,
     heading: Strings.TOP_WTH_INV,
     details: Strings.TOP_WTH_INV_DETAILS,
   },
 ];
 
-const SliderArray = SLIDER_DATA.map(({ image, heading, details }) => (
-  <OnboardingSlide image={image} heading={heading} details={details} />
+const SliderArray = SLIDER_DATA.map(({ image, heading, details }, index) => (
+  <OnboardingSlide
+    image={image}
+    heading={heading}
+    details={details}
+    key={index}
+  />
 ));
 
 export const OnboardingScreen: React.FC<
@@ -59,39 +68,22 @@ export const OnboardingScreen: React.FC<
       ]}
     >
       <Swiper
-        dot={<View style={styles.dot} />}
         horizontal={true}
         loop={false}
         index={0}
         showsButtons={false}
         autoplay={false}
-        activeDotColor="#183FCD"
+        activeDotColor={colors['lightTheme'].persianBlue}
+        dotColor={colors['lightTheme'].spanishGray}
       >
         {SliderArray}
       </Swiper>
       <View
         style={[globalStyles.alignSelfStretch, globalStyles.alignItemsCenter]}
       >
-        <GradientButton
-          onPress={onPress}
-          text="Login"
-          gradientColors={['#183FCD', '#1439BB', '#1231A6']}
-        />
+        <GradientButton onPress={onPress} text={Strings.LOGIN} />
         <PoweredBy />
       </View>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  dot: {
-    backgroundColor: '#9E9E9E',
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginLeft: 3,
-    marginRight: 3,
-    marginTop: 3,
-    marginBottom: 3,
-  },
-});

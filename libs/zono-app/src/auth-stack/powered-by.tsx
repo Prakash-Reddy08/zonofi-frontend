@@ -12,14 +12,14 @@ interface PoweredByProps {
 export const PoweredBy: React.FC<PoweredByProps> = ({
   containerStyle = globalStyles.flexRowAlCenter,
   textStyle = [
-    globalStyles.poppinRegular10,
+    globalStyles.poppinRegular12,
     { color: colors['lightTheme'].textPrimary },
   ],
 }) => {
   return (
     <View style={containerStyle}>
       <Text style={textStyle}>{Strings.POWERED_BY} </Text>
-      <SVGS.PharmarackHorizontal height={80} width={80} />
+      <SVGS.PharmarackHorizontal height={100} width={100} />
     </View>
   );
 };
