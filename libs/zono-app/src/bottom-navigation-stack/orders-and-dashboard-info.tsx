@@ -168,6 +168,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             <LatestInvoiceCard
               invoiceItem={invoiceResponse?.data?.invoices[0]}
               isLoading={invoiceResponse?.isFetching}
+              onLatestPress={navigateToInvoices}
             />
           </View>
 
