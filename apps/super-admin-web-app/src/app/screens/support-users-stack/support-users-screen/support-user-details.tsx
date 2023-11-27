@@ -682,7 +682,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {/* {isMobileEdit ? (
+            {isMobileEdit ? (
               getEditStyles(updateMobileNumber)
             ) : (
               <TouchableOpacity
@@ -694,9 +694,9 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               >
                 <Z_SVGS.PencilIcon />
               </TouchableOpacity>
-            )} */}
+            )}
           </View>
-          {/* {!_.isEmpty(phoneStatus.message) && (
+          {!_.isEmpty(phoneStatus.message) && (
             <Text
               style={[
                 styles.errorMessage,
@@ -712,7 +712,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
             >
               {phoneStatus.message}
             </Text>
-          )} */}
+          )}
         </View>
         <View style={styles.flexColumn}>
           <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>
@@ -753,7 +753,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {/* {isEmailEdit ? (
+            {isEmailEdit ? (
               getEditStyles(updateEmailId)
             ) : (
               <TouchableOpacity
@@ -765,7 +765,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               >
                 <Z_SVGS.PencilIcon />
               </TouchableOpacity>
-            )} */}
+            )}
           </View>
           {/* <Text
             style={[
