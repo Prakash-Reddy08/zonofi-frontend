@@ -28,7 +28,11 @@ export const OnboardingSlide: React.FC<OnboardingSlideProps> = ({
         <Text
           style={[
             globalStyles.poppinMedium20,
-            { color: colors['lightTheme'].textPrimary },
+            globalStyles.mB20,
+            {
+              color: colors['lightTheme'].textPrimary,
+              maxWidth: '85%',
+            },
             globalStyles.textAlignCenter,
           ]}
         >

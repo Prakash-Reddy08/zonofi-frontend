@@ -23,22 +23,17 @@ const SLIDER_DATA = [
   {
     image: <SVGS.SliderImage1 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.SEC_ODR_MNGMT,
-    details: Strings.SEC_ODR_MNGMT_DETAIL,
-  },
-  {
-    image: <SVGS.SliderImage2 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
-    heading: Strings.ODR_PLACEMENT,
-    details: Strings.ODR_PLACEMENT_DETAIL,
+    details: '',
   },
   {
     image: <SVGS.SliderImage3 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.EXC_SCHMES,
-    details: Strings.EXC_SCHMES_DETAILS,
+    details: '',
   },
   {
-    image: <SVGS.SliderImage4 height={IMAGE_WIDTH} width={IMAGE_WIDTH} />,
-    heading: Strings.TOP_WTH_INV,
-    details: Strings.TOP_WTH_INV_DETAILS,
+    image: <SVGS.SliderImage2 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
+    heading: Strings.ODR_PLACEMENT,
+    details: '',
   },
 ];
 

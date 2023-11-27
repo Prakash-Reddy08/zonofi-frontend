@@ -42,8 +42,9 @@ export const ProductsScreenSearchView: React.FC<
           onPress={(id) => {
             closeSearch();
             if (!fromCart)
-              navigation?.navigate(ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN, {
-                id: id,
+              navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+                params: { id: id },
               });
           }}
           item={item}

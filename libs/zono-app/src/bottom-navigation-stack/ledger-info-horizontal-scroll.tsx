@@ -65,9 +65,9 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       <IconInfoBox
-        Icon={<SVGS.SpeedoMeter />}
-        headerText={Strings.CREDIT_LIMIT}
-        subText={getFormattedString(data?.creditLimit)}
+        Icon={<SVGS.OpeningBalance />}
+        headerText={Strings.OPEN_BALN}
+        subText={getFormattedString(data?.openingBalance)}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={summaryResponse?.isLoading}
       />
@@ -78,13 +78,6 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         }
         subText={getFormattedString(data?.closingBalance)}
         subTextColor={colors['lightTheme'].cherryRed}
-        isLoading={summaryResponse?.isLoading}
-      />
-      <IconInfoBox
-        Icon={<SVGS.OpeningBalance />}
-        headerText={Strings.OPEN_BALN}
-        subText={getFormattedString(data?.openingBalance)}
-        subTextColor={colors['lightTheme'].textPrimary}
         isLoading={summaryResponse?.isLoading}
       />
       <IconInfoBox
@@ -99,6 +92,13 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         headerText={Strings.DEBIT_AMT}
         subText={getFormattedString(data?.debitAmount)}
         subTextColor={colors['lightTheme'].cashyGreen}
+        isLoading={summaryResponse?.isLoading}
+      />
+      <IconInfoBox
+        Icon={<SVGS.SpeedoMeter />}
+        headerText={Strings.CREDIT_LIMIT}
+        subText={getFormattedString(data?.creditLimit)}
+        subTextColor={colors['lightTheme'].textPrimary}
         isLoading={summaryResponse?.isLoading}
       />
     </ScrollView>
