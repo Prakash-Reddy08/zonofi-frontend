@@ -1,6 +1,5 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import Popup from 'reactjs-popup';
 import DateRangePicker from '../DateFilter/DateRangePicker/index';
 import DateFilterPickerModal from '../DateFilter/DateFilterPickerModal/index';
 import { HomeDateFilterOption } from '../types/enum';

@@ -63,7 +63,6 @@ export const DivisionsScreen: React.FC = () => {
   const [fetchDivisions, divisionRes] = useLazyGetDivisionsQuery();
   const [fetchConfigSummary, configSummaryRes] = useConfigSummaryMutation();
   const [data, setData] = useState<DivisionData[]>([]);
-  const [searchData, setSearchData] = useState<DivisionData[]>([]);
   const [selectedData, setSelectedData] = useState<Selected>();
   const workspaceId = useAppSelector(getWorkspaceId);
 

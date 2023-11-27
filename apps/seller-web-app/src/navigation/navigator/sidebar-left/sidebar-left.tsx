@@ -1,9 +1,7 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import { rotate, transformOrigin } from '@shopify/react-native-skia';
 import {
   CustomAvatar,
   ProtectedTouchableOpacity,
-  Tooltip,
 } from '@zonofi/seller-components';
 import {
   clearAppliedFilter,
@@ -23,8 +21,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { colors, imageTitle, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { truncate } from 'fs/promises';
-import React, { MutableRefObject, useContext, useState } from 'react';
+import React, { MutableRefObject, useContext} from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -53,7 +50,6 @@ const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
   const user = useAppSelector(getUserData);
-  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   return (
     <>
       {workspaces?.map((workspace, key) => {
@@ -266,7 +262,6 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                 // ]}
               > */}
                   {displayText}
-                  {/* </Text> */}
                 </div>
               )}
             </View>

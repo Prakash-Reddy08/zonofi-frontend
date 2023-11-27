@@ -18,7 +18,6 @@ import {
   Button,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  LoadingSpinner,
   TableSkeleton,
 } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';

@@ -1,6 +1,6 @@
 /* eslint-disable-next-line */
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import {
@@ -25,7 +25,6 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 import {
   CustomHeader,
-  AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 
 export interface InvoiceDetailsProps {}

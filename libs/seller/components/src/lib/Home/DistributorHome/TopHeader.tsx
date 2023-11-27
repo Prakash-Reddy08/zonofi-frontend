@@ -1,23 +1,14 @@
 import React, { useContext, useState } from 'react';
 import {
   Animated,
-  Image,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { ThemeContext, colors } from '@zonofi/shared';
 import {
-  dispatch,
-  getUserData,
-  updateHomePageLastRefreshedDateTime,
   useAppSelector,
   getWorkspace,
 } from '@zonofi/seller-rtk-store';
-import { FeedDrawer } from '../../Feeds/FeedDrawer';
-import moment from 'moment';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import { SVGS } from '../../Assets';
 import { LogoutMenu } from './LogoutMenu';
 import _ from 'lodash';
 import { HelpMenu } from '../../HelpMenu';
@@ -29,13 +20,8 @@ interface Props {
 
 export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
   const { theme } = useContext(ThemeContext);
-  const userData = useAppSelector(getUserData);
   const workspaceDetails = useAppSelector(getWorkspace);
-  const [isOpen, setIsOpen] = useState(false);
-  const onOpenFeed = () => {
-    dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
-    setIsOpen(true);
-  };
+
   const minHeaderHeight = 56;
   const maxHeaderHeight = 70;
 

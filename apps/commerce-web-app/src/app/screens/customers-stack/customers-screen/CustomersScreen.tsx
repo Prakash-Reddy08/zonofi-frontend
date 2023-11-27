@@ -67,7 +67,6 @@ const Customers: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [search, setSearch] = useState(false);
   const searchText = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
@@ -82,7 +81,7 @@ const Customers: React.FC = () => {
     useLazyGetCustomerListSearchQuery();
   const [isEmptyView, setIsEmptyView] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
+  const [divisionFetch] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));

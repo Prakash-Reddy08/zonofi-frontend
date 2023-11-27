@@ -6,7 +6,7 @@ import {
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SideBarLeft } from '../sidebar-left/sidebar-left';
 import { SidebarRight } from '../sidebar-right/sidebar-right';
-import { Image, StyleSheet, View } from 'react-native';
+import {StyleSheet, View } from 'react-native';
 import { SHARED_SVGS, colors } from '@zonofi/shared';
 
 interface PrimarySideBarProps {
@@ -20,17 +20,6 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
 }) => {
   const loggedInUserType = useGetLoggedInUserType();
 
-  // const LazySideBarLeft = lazy(() =>
-  //   import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
-  //     default: SideBarLeft,
-  //   }))
-  // );
-
-  // const LazySideBarRight = lazy(() =>
-  //   import('../sidebar-right/sidebar-right').then(({ SidebarRight }) => ({
-  //     default: SidebarRight,
-  //   }))
-  // );
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <View style={styles.root}>

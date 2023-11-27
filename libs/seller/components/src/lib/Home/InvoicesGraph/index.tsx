@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
@@ -24,7 +24,7 @@ interface InvoicesGraphProps {
 }
 const InvoicesGraph: React.FC<InvoicesGraphProps> = ({ workspaceID, date }) => {
   const theme1 = useTheme() as any;
-  const { fonts, fontSize, colors } = theme1;
+  const {fontSize} = theme1;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [data, setData] = useState([]);

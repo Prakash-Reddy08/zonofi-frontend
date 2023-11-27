@@ -5,7 +5,6 @@ import {
   Navigate,
   useLocation,
   matchRoutes,
-  Outlet,
   useNavigate,
 } from 'react-router-dom';
 import {
@@ -571,12 +570,6 @@ function determineShouldSuperAdminAppBeRendered(
   loggedInUserType: loggedInUserType,
   location
 ) {
-  // console.log(
-  //   loggedInUserType,
-  //   location,
-  //   ALL_ROUTES.LOGIN.path,
-  //   'locationlocationlocation'
-  // );
   if (
     loggedInUserType === 'super-admin' &&
     location.pathname !== ALL_ROUTES.LOGIN.path &&

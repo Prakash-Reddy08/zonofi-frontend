@@ -51,7 +51,6 @@ import ReactPlayer from 'react-player';
 import Joyride, { Step } from 'react-joyride';
 import { Z_PNGS } from '@zonofi/seller-design-system';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { AppHeader } from '../AppHeader/AppHeader';
 
 const Home = () => {
   const currentTheme = useContext(ThemeContext);
@@ -384,15 +383,9 @@ const Home = () => {
               primaryColor: '#22415A',
             },
           }}
-          // callback={(data) => {
-          //   if (data.action === 'reset') {
-          //     dispatch(updateRunTour(false));
-          //   }
-          // }}
         />
       ) : null}
       <View style={styles.container}>
-        {/* <AppHeader selectedSidebarKey={'sales'} /> */}
         <DropdownHeader
           linkedWorkSpaces={linkedWorkSpaces}
           selectedLinkedWorkSpace={selectedLinkedWorkSpace}
@@ -674,13 +667,7 @@ const styles = EStyleSheet.create({
     marginTop: '1.5%',
   },
   timeline: {
-    // display: 'flex',
     width: '36%',
-    // height: '100%',
-    // marginHorizontal: '1%',
-    // position: 'absolute',
-    // right: '0.5%',
-    // zIndex: 9999,
     marginHorizontal: 10,
     marginBottom: 10,
   },
@@ -690,7 +677,6 @@ const styles = EStyleSheet.create({
   },
   highLight: {
     height: 'auto',
-    // backgroundColor: '#292933',
     width: '100%',
     marginBottom: '10px',
   },
@@ -699,10 +685,8 @@ const styles = EStyleSheet.create({
     zIndex: 9999,
   },
   zonoMoneyText: {
-    // fontFamily: 'Fira Sans, SemiBold',
     fontSize: 14,
     lineHeight: 30,
-    // color: '#FFFFFF',
   },
   zonoView: {
     marginTop: '3.5%',

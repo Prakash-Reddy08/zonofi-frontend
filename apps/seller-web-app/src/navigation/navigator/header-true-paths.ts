@@ -1,7 +1,5 @@
 import {
   CFA_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
-  ROUTES,
 } from '@zonofi/shared';
 
 export const HEADER_TRUE_PATHS = [

@@ -1,11 +1,9 @@
 import {
   checkRouteType,
   colors,
-  getFormattedAmount,
   getSelectedFilterIds,
   highlight,
   LinearGradientCard,
-  LoadingSpinner,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -48,12 +46,10 @@ import {
 } from '@zonofi/seller-utilities';
 import { View } from 'react-native';
 import { SummaryCardHeader } from '@zonofi/commerce-masters-stack';
-import { SummaryDetailCard } from './ledgerSummaryDetailCard';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { LedgerActionHeader } from './LedgerActionHeader';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { LedgerSearchCard } from './LedgerSearchCard';
@@ -105,7 +101,7 @@ export const LedgerScreen: React.FC = () => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [summaryData, setSummaryData] = useState<PrincipalLedgerResponse>();
 
-  const [selectedFilter, setSelectedFilter] = React.useState<
+  const [selectedFilter] = React.useState<
     Map<string, string>
   >(new Map());
 
@@ -116,7 +112,7 @@ export const LedgerScreen: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const params = useParams();
-  const [openModal, setOpenModal] = useState(false);
+  const [modal, setOpenModal] = useState(false);
   const [pageSize, setPageSize] = useState(location.state?.pageSize ?? 20);
   const [pageNo, setPageNo] = useState(location.state?.pageNo ?? 1);
   const [sortBy, setSortBy] = useState('transactionDate');

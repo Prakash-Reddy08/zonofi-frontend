@@ -6,8 +6,6 @@ import {
   getAllWorkspaces,
   getBrowseProductsStatus,
   getCurrentWorkspaceId,
-  getLinkedWorkspaces,
-  getUser,
   getUserData,
   removeEvents,
   selectWorkspace,
@@ -35,7 +33,7 @@ import {
   ProtectedTouchableOpacity,
   SalesSettingsHeader,
   Tooltip,
-  SalesHeader,
+
 } from '@zonofi/seller-components';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -100,7 +98,6 @@ const WorkspaceList = () => {
 };
 
 const RenderAppSidebar = (navigate) => {
-  const user = getUser();
   const loggedInUser = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
   // const isCfa = user?.inviteUserType === 'CFA';
@@ -117,7 +114,6 @@ const RenderAppSidebar = (navigate) => {
   }
 
   const [currentPath, setCurrentPath] = useState(currPath);
-  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const loggedInUserType = useGetLoggedInUserType();
 
   const renderSideBarButton = (
@@ -309,30 +305,6 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
             />
           </TouchableOpacity>
         )}
-
-        {/* Non native approach/web approach */}
-        {/* <div
-          style={{
-            height: '70%',
-            width: '100%',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'stretch',
-              position: 'relative',
-              height: '100%',
-              width: '100%',
-              overflow: 'overlay',
-              paddingRight: 10
-            }}
-          >
-            {RenderAppSidebar(navigate)}
-          </div>
-        </div> */}
         <View style={styles.sideBarBottom}>
           <Tooltip disabled={false} />
           <WorkspaceList />

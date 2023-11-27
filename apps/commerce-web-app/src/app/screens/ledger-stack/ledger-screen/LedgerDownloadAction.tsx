@@ -1,12 +1,9 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
-  Button,
-  CheckListItem,
-  CustomPopUp,
   ThemeContext,
-  colors,
+
 } from '@zonofi/shared';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity } from 'react-native';
 import { useLazyDownloadLedgerQuery } from '@zonofi/seller-rtk-store';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -31,8 +28,6 @@ export const LedgerDownloadAction: React.FC<Props> = ({
   companyName,
   isDisabled = false,
 }) => {
-  const { theme } = useContext(ThemeContext);
-  const [highlight, setHighlight] = useState(false);
   const [selectedContentType, setSelectedContentType] = useState(['csv']);
   const [downloadLedger, downloadLedgerResponse] = useLazyDownloadLedgerQuery();
   const popupRef = useRef<PopupActions>();
