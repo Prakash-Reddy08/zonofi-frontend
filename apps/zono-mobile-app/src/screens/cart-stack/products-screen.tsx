@@ -128,16 +128,16 @@ export const ProductsScreen: React.FC<
   const renderScene = SceneMap({
     first: FirstRoute,
     second: SecondRoute,
-    third: ThirdRoute,
+    // third: ThirdRoute,
   });
 
   const sceneList: Route[] = [
     { key: 'first', title: Strings.PRODUCTS },
     { key: 'second', title: Strings.SCHEMES },
-    {
-      key: 'third',
-      title: Strings.RECOMMEND,
-    },
+    // {
+    //   key: 'third',
+    //   title: Strings.RECOMMEND,
+    // },
   ];
 
   useFocusEffect(

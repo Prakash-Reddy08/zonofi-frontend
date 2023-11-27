@@ -1,13 +1,9 @@
 import {
   InputItem,
   ListInputItem,
-  clearAppliedFilter,
   dispatch,
-  getAppliedFilters,
   getFilters,
-  store,
   updateAppliedFilters,
-  updateSortField,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -41,7 +37,7 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
   }, [filterState]);
 
   const isDisableAppliedFilters = React.useMemo(
-    () => !isFiltersActive && !_.isEmpty(sortField.field),
+    () => !isFiltersActive && _.isEmpty(sortField.field),
     [filterState]
   );
 
@@ -55,7 +51,6 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
       <TouchableOpacity
         onPress={() => {
           dispatch(updateAppliedFilters());
-          dispatch(updateSortField(sortField));
           handleCloseModalPress();
         }}
         disabled={isDisableAppliedFilters}

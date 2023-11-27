@@ -285,6 +285,7 @@ export const ReturnsScreen: React.FC<
               item={item}
               key={item.id}
               onPress={(id) => {
+                dispatch(clearAppliedFilter());
                 // @ts-ignore
                 navigation.navigate(ZONOAPPROUTES.RETURNS_STACK, {
                   screen: ZONOAPPROUTES.RETURN_DETAILS_SCREEN,

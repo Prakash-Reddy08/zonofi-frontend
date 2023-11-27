@@ -165,9 +165,8 @@ export const ReturnDetailsScreen: React.FC<
   return (
     <View style={[globalStyles.flex1]}>
       <AppliedFilters
-        openFilters={() => {
-          showFilterModal();
-        }}
+        openFilters={showFilterModal}
+        initialSortValue={InitialSortValues.initialReturnDetailsSort}
       />
       <ScrollView
         style={[
