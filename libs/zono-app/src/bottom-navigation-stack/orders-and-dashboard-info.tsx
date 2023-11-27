@@ -12,7 +12,7 @@ import {
   useAppSelector,
   useGetReturnsMutation,
   useLazyGetInvoiceListQuery,
-  useLazyGetLatestOrderQuery,
+  useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { SalesBarChart } from './sales-bar-chart';
@@ -41,8 +41,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   navigateToReturnDetails,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetchLatestOrder, fetchLatestOrderResponse] =
-    useLazyGetLatestOrderQuery();
+  const [fetchLatestOrder, fetchLatestOrderResponse] = useListOrdersMutation();
   const [fetchLatestReturn, fetchLatestReturnResponse] =
     useGetReturnsMutation();
   const [fetchInvoice, invoiceResponse] = useLazyGetInvoiceListQuery();
@@ -58,9 +57,27 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
 
   useEffect(() => {
     fetchLatestOrder({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      customerId: selectedPrincipal?.inviteId,
-      workspaceId: '1',
+      params: {
+        customerWorkspaceId: selectedPrincipal.workspaceId,
+        workspaceId: selectedPrincipal.principalWorkspaceId,
+      },
+      body: {
+        workspaceId: selectedPrincipal.principalWorkspaceId,
+        customerId: selectedPrincipal.inviteId,
+        pageNo: 1,
+        pageSize: 10,
+        skip: 1,
+        sortBy: 'orderDate',
+        sortDirection: 'DESC',
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+        includeStatus: true,
+        startDate: moment().subtract(90, 'days').format('YYYY-MM-DD'),
+        endDate: moment().format('YYYY-MM-DD'),
+      },
     });
 
     const body = {
@@ -121,7 +138,10 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         >
           <View style={{ width: ACTUAL_WIDTH - 20, ...globalStyles.pB100 }}>
             <LatestOrderCard
-              latestOrderItem={fetchLatestOrderResponse?.data}
+              orderItem={
+                fetchLatestOrderResponse?.data?.order &&
+                fetchLatestOrderResponse?.data?.order[0]
+              }
               isLatest={true}
               isLoading={fetchLatestOrderResponse?.isLoading}
               onLatestPress={navigateToOrders}
