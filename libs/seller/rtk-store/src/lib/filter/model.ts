@@ -28,6 +28,7 @@ export enum ListInputItemOptions {
   batchCategory = 'Category',
   returnLineStatus = 'Order Status',
   ledgerTransactionType = 'Transaction Type',
+  invoiceStatus = 'Invoice Status',
 }
 
 export enum StringInputItemOptions {
@@ -290,6 +291,7 @@ export enum RecentSearchTypes {
   CART = 'cart',
   RETURNS = 'returns',
   LEDGER = 'ledger',
+  Invoice = 'invoice',
 }
 
 export enum SortDirection {

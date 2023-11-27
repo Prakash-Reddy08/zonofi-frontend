@@ -10,12 +10,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import { LedgerSearchView } from './ledger-search-view';
+import { DateRange } from '../types';
 
 interface LedgerSearchModalProps {
-  dateRange: {
-    startDate: string;
-    endDate: string;
-  };
+  dateRange: DateRange;
 }
 
 export const LedgerSearchModal = forwardRef(
@@ -37,7 +35,7 @@ export const LedgerSearchModal = forwardRef(
       >
         <View
           style={[
-            { backgroundColor: colors['lightTheme'].midnightBlue },
+            { backgroundColor: colors['lightTheme'].primary },
             globalStyles.bottomBorderR12,
             globalStyles.pT10,
           ]}

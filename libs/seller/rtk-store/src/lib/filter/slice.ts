@@ -29,6 +29,7 @@ export interface FiltersState {
     cart: string[];
     returns: string[];
     ledger: string[];
+    invoice: string[];
   };
 }
 
@@ -53,6 +54,7 @@ const initialState: FiltersState = {
     cart: [],
     returns: [],
     ledger: [],
+    invoice: [],
   },
   appliedFilters: {
     sortField: {

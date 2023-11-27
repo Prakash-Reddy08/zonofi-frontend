@@ -35,6 +35,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
         }}
         activeIndex={bottomSheetIndex}
         ref={bottomSheetModalRef}
+        navigation={navigation}
       />
       <View
         onLayout={(event) => {

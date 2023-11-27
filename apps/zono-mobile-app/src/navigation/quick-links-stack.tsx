@@ -3,9 +3,9 @@ import { QuickLinksStackParamList } from './stack-param-list';
 import React from 'react';
 import {
   ChannelsScreen,
+  InvoiceScreen,
   LedgerScreen,
   ProductDetailsScreen,
-  ProductsScreen,
   SchemeDetailsScreen,
   ZonoMoneyScreen,
 } from '../screens';
@@ -17,11 +17,11 @@ type QuickLinkStackProps = {};
 export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
   return (
     <Stack.Navigator>
-      {/* <Stack.Screen
-        name={ZONOAPPROUTES.PRODUCTS_SCREEN}
-        component={ProductsScreen}
+      <Stack.Screen
+        name={ZONOAPPROUTES.INVOICE_SCREEN}
+        component={InvoiceScreen}
         options={{ headerShown: false }}
-      /> */}
+      />
       <Stack.Screen
         name={ZONOAPPROUTES.LEDGER_SCREEN}
         component={LedgerScreen}
