@@ -152,13 +152,11 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   const MASK_PATTERN = '9999999999';
 
-  const rolesList = workspaceRolesData
-    ?.filter((item) => item.title === 'Member')
-    .map((i) => ({
-      ...i,
-      mainText: i?.title,
-      id: i?.slug,
-    }));
+  const rolesList = workspaceRolesData.map((i) => ({
+    ...i,
+    mainText: i?.title,
+    id: i?.slug,
+  }));
 
   useEffect(() => {
     if (rolesResponse?.data?.roles) {
@@ -686,12 +684,12 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                           if (rli.id === 'sales') {
                             return false;
                           }
-                          if (rli.mainText !== 'CFA') {
-                            return true;
-                          } else if (crmItem.isSeller) {
-                            return true;
-                          }
-                          return false;
+                          // if (!crmItem.isSeller && rli.mainText !== 'CFA') {
+                          //   return true;
+                          // } else if (crmItem.isSeller) {
+                          //   return true;
+                          // }
+                          return true;
                         })}
                         arrowSize={12}
                         inputHeight={50}
