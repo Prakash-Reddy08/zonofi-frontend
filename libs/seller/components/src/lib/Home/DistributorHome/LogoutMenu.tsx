@@ -30,9 +30,14 @@ import { AccountIcon } from '../../Icons';
 interface Props {
   showBorder?: boolean;
   isHome?: boolean;
+  toggleKeyboardShortcutsModal?: () => void;
 }
 
-export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
+export const LogoutMenu: React.FC<Props> = ({
+  showBorder = false,
+  isHome,
+  toggleKeyboardShortcutsModal,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme, toggleTheme } = currentTheme;
   const navigate = useNavigate();
@@ -217,6 +222,13 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
               </View>
             </View>
             <Divider style={styles.divider} />
+            {loggedInUserType === 'distributor' && (
+              <Item
+                icon={<Image source={{}} style={{ marginRight: 5 }} />}
+                text={'Accessibility'}
+                onPress={() => toggleKeyboardShortcutsModal()}
+              />
+            )}
             <Item
               icon={
                 <Icon
