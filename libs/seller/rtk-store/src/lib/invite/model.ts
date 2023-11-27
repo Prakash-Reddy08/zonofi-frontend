@@ -48,6 +48,7 @@ export interface PrincipalInvite {
   inviteeUser: InviteeUser;
   senderWorkspace: InviteSenderWorkspace;
   isConflict?: boolean;
+  mfaStatus: boolean;
 }
 
 export interface InviteDetails {
