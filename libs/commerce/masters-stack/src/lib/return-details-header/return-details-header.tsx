@@ -386,6 +386,8 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           })
         );
         goBack();
+      } else if (updateResponse?.data?.returnOrder?.status === 'REJECTED') {
+        goBack();
       } else {
         getReturnDetails && getReturnDetails();
       }

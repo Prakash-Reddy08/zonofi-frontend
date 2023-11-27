@@ -25,9 +25,13 @@ import { FeedsButton } from '../../Feeds';
 
 interface Props {
   scrollPosition: Animated.Value;
+  toggleKeyboardShortcutsModal?: () => void;
 }
 
-export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
+export const TopHeader: React.FC<Props> = ({
+  scrollPosition,
+  toggleKeyboardShortcutsModal,
+}) => {
   const { theme } = useContext(ThemeContext);
   const userData = useAppSelector(getUserData);
   const workspaceDetails = useAppSelector(getWorkspace);
@@ -129,7 +133,11 @@ export const TopHeader: React.FC<Props> = ({ scrollPosition }) => {
         <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
           <HelpMenu showBorder={scrollValue === 0} />
           <FeedsButton showBorder={scrollValue === 0} nativeId="dt-tour-feed" />
-          <LogoutMenu isHome showBorder={scrollValue === 0} />
+          <LogoutMenu
+            isHome
+            showBorder={scrollValue === 0}
+            toggleKeyboardShortcutsModal={toggleKeyboardShortcutsModal}
+          />
         </View>
       </Animated.View>
     </Animated.View>

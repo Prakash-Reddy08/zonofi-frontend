@@ -13,6 +13,7 @@ import {
   Tag,
   KeyboardItemMetaData,
   scrollToItem,
+  KeyboardAction,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -22,7 +23,6 @@ import {
   getSearchActive,
   dispatch,
   updateSearchActive,
-  updateActiveKeyboardHandler,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -62,11 +62,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
-      keyboardAddToCart: false,
-      keyboardEditQty: false,
-      keyboardDelete: false,
+      keyboardAction: KeyboardAction.null,
       keyboardCallback: () => {},
-      keyboardListIndex: -1,
+      keyboardActiveIndex: -1,
       itemIndex: -1,
     });
   const containerRef = useRef<any>(null);
@@ -79,21 +77,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     const container = containerRef.current;
 
     if (container) {
-      let newCurrentIndex = keyboardItemMetaData.keyboardListIndex;
+      let newCurrentIndex = keyboardItemMetaData.keyboardActiveIndex;
       if (event.shiftKey && event.code === 'Tab') {
         event.preventDefault();
-        if (keyboardItemMetaData.keyboardListIndex !== 0) {
+        if (keyboardItemMetaData.keyboardActiveIndex !== 0) {
           newCurrentIndex = Math.max(
-            keyboardItemMetaData.keyboardListIndex - 1,
+            keyboardItemMetaData.keyboardActiveIndex - 1,
             -1
           );
           setKeyboardItemMetaData((prevState) => {
             return {
               ...prevState,
-              keyboardListIndex: newCurrentIndex,
-              keyboardEditQty: false,
-              keyboardAddToCart: false,
-              keyboardDelete: false,
+              keyboardActiveIndex: newCurrentIndex,
+              keyboardAction: KeyboardAction.null,
             };
           });
           scrollToItem(containerRef, listItemRefs, newCurrentIndex);
@@ -101,16 +97,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       } else if (event.key === 'Tab') {
         event.preventDefault();
         newCurrentIndex = Math.min(
-          keyboardItemMetaData.keyboardListIndex + 1,
+          keyboardItemMetaData.keyboardActiveIndex + 1,
           (data?.length ?? 0) - 1
         );
         setKeyboardItemMetaData((prevState) => {
           return {
             ...prevState,
-            keyboardListIndex: newCurrentIndex,
-            keyboardEditQty: false,
-            keyboardAddToCart: false,
-            keyboardDelete: false,
+            keyboardActiveIndex: newCurrentIndex,
+            keyboardAction: KeyboardAction.null,
           };
         });
         scrollToItem(containerRef, listItemRefs, newCurrentIndex);
@@ -119,9 +113,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         setKeyboardItemMetaData((prevState) => {
           return {
             ...prevState,
-            keyboardAddToCart: true,
-            keyboardEditQty: true,
-            keyboardDelete: false,
+            keyboardAction: KeyboardAction.Enter,
           };
         });
       } else if (event.code === 'Delete') {
@@ -129,9 +121,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         setKeyboardItemMetaData((prevState) => {
           return {
             ...prevState,
-            keyboardAddToCart: false,
-            keyboardEditQty: false,
-            keyboardDelete: true,
+            keyboardAction: KeyboardAction.Delete,
           };
         });
       } else if (event.altKey && event.key === 's') {
@@ -142,29 +132,26 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 
   useEffect(() => {
     if (!isSearchActive && loggedInUserType !== 'principal') {
-      dispatch(updateActiveKeyboardHandler(handleKeyDown));
+      document.addEventListener('keydown', handleKeyDown);
     }
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [data, keyboardItemMetaData, isSearchActive]);
 
   const keyboardCallback = (keyCombination: string, itemIndex: number) => {
-    setKeyboardItemMetaData((prevState) => {
-      let newObj = prevState;
-      if (keyCombination === 'escape' || keyCombination === 'delete') {
-        newObj.keyboardEditQty = false;
-        newObj.keyboardAddToCart = false;
-        newObj.keyboardDelete = false;
-      } else if (keyCombination === 'click') {
-        newObj.keyboardEditQty = true;
-        newObj.keyboardAddToCart = false;
-        newObj.keyboardDelete = false;
-        newObj.keyboardListIndex = itemIndex;
-      }
-      return newObj;
-    });
+    if (keyCombination === 'escape' || keyCombination === 'delete') {
+      setKeyboardItemMetaData((prevState) => {
+        return {
+          ...prevState,
+          keyboardAction: KeyboardAction.null,
+        };
+      });
+    }
     scrollToItem(
       containerRef,
       listItemRefs,
-      keyboardItemMetaData.keyboardListIndex
+      keyboardItemMetaData.keyboardActiveIndex
     );
   };
 
@@ -173,7 +160,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       return {
         ...prevState,
         keyboardCallback: keyboardCallback,
-        keyboardListIndex: 0,
+        keyboardActiveIndex: 0,
       };
     });
   }, []);
@@ -537,7 +524,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     }
     return {
       containerRef: containerRef,
-      currentActiveIndex: keyboardItemMetaData.keyboardListIndex,
+      currentActiveIndex: keyboardItemMetaData.keyboardActiveIndex,
       listItemRefs: listItemRefs,
     };
   }, [containerRef, keyboardItemMetaData, listItemRefs, loggedInUserType]);

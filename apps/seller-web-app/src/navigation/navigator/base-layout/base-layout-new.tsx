@@ -15,6 +15,7 @@ import {
   ConfigSettingsHeader,
   SalesSettingsHeader,
   AppHeader,
+  KeyboardShortcutInfo,
 } from '@zonofi/seller-components';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -61,6 +62,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const selectedSidebarKey = useGetSelectedSidebarKey();
   const workspace = useAppSelector(getWorkspace);
+  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
 
   const location = useLocation();
   const runTour = useMemo(() => {
@@ -125,9 +127,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
                 textAlign: 'left',
               }}
             >
-             Welcome, {_.startCase(
-              _.camelCase(workspace?.spaceName)
-            )}
+              Welcome, {_.startCase(_.camelCase(workspace?.spaceName))}
             </Text>
             <Text
               style={{
@@ -272,7 +272,10 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
 
       <View style={{ flex: 1 }}>
         {header && !configSettingsHeader && (
-          <AppHeader selectedSidebarKey={selectedSidebarKey} />
+          <AppHeader
+            selectedSidebarKey={selectedSidebarKey}
+            toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
+          />
         )}
         {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
         {configSettingsHeader && <ConfigSettingsHeader />}
@@ -300,6 +303,13 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           // }}
         />
       ) : null}
+
+      {loggedInUserType === 'distributor' && (
+        <KeyboardShortcutInfo
+          showKeyboardShortcuts={showKeyboardShortcuts}
+          onClickClose={() => setShowKeyboardShortcuts(false)}
+        />
+      )}
     </LinearGradient>
   );
 };

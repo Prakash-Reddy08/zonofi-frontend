@@ -345,7 +345,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
           workspaceId: selectedTeamMember?.workspace?.id
             ? selectedTeamMember?.workspace?.id
             : '',
-          roles: [role?.slug],
+          roles: ['member'],
         },
       ],
     };
@@ -786,7 +786,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               selectedValue={role}
               changeSelected={(v) => onChangeText(v, setRole, rolesList)}
               onOpen={() => {}}
-            />
+            /> */}
             {/* <SelectDynamicDropDown
               data={[]}
               title="Type*"
@@ -1288,7 +1288,7 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.6,
     shadowRadius: 6,
-    borderWidth: 1,
+    borderWidth: 1,s
     borderStyle: 'solid',
     height: 144,
     width: 191,

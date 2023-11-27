@@ -77,7 +77,10 @@ const renderHeaderTitle = (
   );
 };
 
-export const AppHeader = ({ selectedSidebarKey }) => {
+export const AppHeader = ({
+  selectedSidebarKey,
+  toggleKeyboardShortcutsModal = () => {},
+}) => {
   const location = useLocation();
 
   const currentTheme = useContext(ThemeContext);
@@ -119,7 +122,9 @@ export const AppHeader = ({ selectedSidebarKey }) => {
           </>
         )}
 
-        <LogoutMenu />
+        <LogoutMenu
+          toggleKeyboardShortcutsModal={toggleKeyboardShortcutsModal}
+        />
       </View>
     );
   };

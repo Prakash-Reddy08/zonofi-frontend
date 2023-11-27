@@ -90,10 +90,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const cfaView = useGetLoggedInUserType() === 'cfa';
 
   const mappedProducts = useMemo(
-    () =>
-      mappedResponse?.filter(
-        (product) => product.isMapped && product.unitQuantity
-      ),
+    () => mappedResponse?.filter((product) => product.isMapped),
     [mappedResponse]
   );
 

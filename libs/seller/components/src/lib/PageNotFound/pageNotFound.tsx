@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     width: '140%',
     height: '68%',
+    minHeight: 530,
     boxShadow: 'rgba(0, 0, 0, 0.01) 0px 0px 10px 10px',
   },
   svg: {
