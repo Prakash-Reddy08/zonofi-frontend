@@ -158,6 +158,10 @@ export const ReturnDetailsScreen: React.FC<
     },
   ]);
 
+  const returnDetailsData = useMemo(() => {
+    return isFilterApplied ? filteredData : response?.data?.lines ?? [];
+  }, [filteredData, response?.data?.lines, isFilterApplied]);
+
   return (
     <View style={[globalStyles.flex1]}>
       <AppliedFilters
@@ -225,14 +229,13 @@ export const ReturnDetailsScreen: React.FC<
           </View>
           <Divider style={[globalStyles.divider, globalStyles.mT10]} />
           <FlashList
-            data={isFilterApplied ? filteredData : response?.data?.lines ?? []}
+            data={returnDetailsData}
             estimatedItemSize={180}
             contentContainerStyle={{ paddingHorizontal: 12 }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (
               <ReturnBatchItem key={index} item={item} />
             )}
-            onEndReachedThreshold={0.0001}
           />
         </View>
         <InvoiceDownloadModal
