@@ -9,7 +9,7 @@ export enum KeyboardAction {
 export interface KeyboardItemMetaData {
   keyboardAction: KeyboardAction;
   keyboardCallback: (keyCombination: string, itemIndex: number) => void;
-  keyboardListIndex: number;
+  keyboardActiveIndex: number;
   itemIndex: number;
 }
 

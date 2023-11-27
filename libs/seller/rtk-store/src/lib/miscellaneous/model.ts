@@ -45,7 +45,6 @@ export interface Miscellaneous {
   version?: string;
   selectedCartTab: OrderImportSourceEnum;
   isZonoMoney: boolean;
-  activeKeyboardHandler: (keyboardEvent: KeyboardEvent) => void;
   navigateFunctions: NavigateFunctions;
 }
 

@@ -77,8 +77,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const [moqError, setMoqError] = useState(false);
 
   const inputRef = useRef(null) as any;
-  
-  const keyboardItemMetaDataMemoized = useMemo(() => keyboardItemMetaData, [keyboardItemMetaData]);
 
   const product = useMemo(() => {
     const selectedOrderId = selectedOrder.id || selectedOrder.product?.sku;
@@ -170,14 +168,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const isKeyboardActiveRow = useMemo(() => {
-    if (keyboardItemMetaDataMemoized) {
+    if (keyboardItemMetaData) {
       return (
-        keyboardItemMetaDataMemoized?.keyboardListIndex ===
-        keyboardItemMetaDataMemoized?.itemIndex
+        keyboardItemMetaData?.keyboardActiveIndex ===
+        keyboardItemMetaData?.itemIndex
       );
     }
     return false;
-  }, [keyboardItemMetaDataMemoized]);
+  }, [keyboardItemMetaData]);
 
   const sendPostRequest = useCallback(
     (quantity: number, isDispatchPOFile = false) => {
@@ -269,9 +267,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       e.nativeEvent.preventDefault();
       updateQuantity(Number(quantity));
       inputRef.current?.blur();
-      keyboardItemMetaDataMemoized?.keyboardCallback(
+      keyboardItemMetaData?.keyboardCallback(
         'escape',
-        keyboardItemMetaDataMemoized?.itemIndex
+        keyboardItemMetaData?.itemIndex
       );
     } else if (e.nativeEvent.key === 'ArrowUp') {
       e.nativeEvent.preventDefault();
@@ -286,40 +284,32 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     } else if (e.nativeEvent.key === 'Escape') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaDataMemoized?.keyboardCallback(
+      keyboardItemMetaData?.keyboardCallback(
         'escape',
-        keyboardItemMetaDataMemoized?.itemIndex
+        keyboardItemMetaData?.itemIndex
       );
     } else if (e.shiftKey && e.nativeEvent.key === 'Tab') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaDataMemoized?.keyboardCallback(
+      keyboardItemMetaData?.keyboardCallback(
         'escape',
-        keyboardItemMetaDataMemoized?.itemIndex
+        keyboardItemMetaData?.itemIndex
       );
     } else if (e.nativeEvent.key === 'Tab') {
       e.nativeEvent.preventDefault();
       inputRef.current?.blur();
-      keyboardItemMetaDataMemoized?.keyboardCallback(
+      keyboardItemMetaData?.keyboardCallback(
         'escape',
-        keyboardItemMetaDataMemoized?.itemIndex
+        keyboardItemMetaData?.itemIndex
       );
     } else if (e.nativeEvent.key === 'Delete') {
       e.nativeEvent.preventDefault();
       changeQuantityToCart(Action.remove);
-      keyboardItemMetaDataMemoized?.keyboardCallback(
+      keyboardItemMetaData?.keyboardCallback(
         'delete',
-        keyboardItemMetaDataMemoized?.itemIndex
+        keyboardItemMetaData?.itemIndex
       );
     }
-  };
-
-  const handleClick = () => {
-    keyboardItemMetaDataMemoized?.keyboardCallback(
-      'click',
-      keyboardItemMetaDataMemoized?.itemIndex
-    );
-    setIsEdit(true);
   };
 
   const dispatchToast = (
@@ -380,9 +370,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           'SUCCESS',
           ErrorVariants.SUCCESS
         );
-        keyboardItemMetaDataMemoized?.keyboardCallback(
+        keyboardItemMetaData?.keyboardCallback(
           'delete',
-          keyboardItemMetaDataMemoized?.itemIndex
+          keyboardItemMetaData?.itemIndex
         );
       }
     } else if (deleteResponse?.isError) {
@@ -394,26 +384,24 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
     setOpenWarningModal(false);
   }, [deleteResponse]);
-  
+
   useEffect(() => {
     if (isKeyboardActiveRow) {
-      if (keyboardItemMetaDataMemoized?.keyboardAction === KeyboardAction.Enter) {
+      if (keyboardItemMetaData?.keyboardAction === KeyboardAction.Enter) {
         if (product.quantity === 0) {
-          console.log('adding to cart');
           sendPostRequest(minOrderQty);
         } else {
           inputRef.current?.focus();
           setIsEdit(true);
         }
       }
-      if (keyboardItemMetaDataMemoized?.keyboardAction === KeyboardAction.Delete) {
+      if (keyboardItemMetaData?.keyboardAction === KeyboardAction.Delete) {
         if (product.quantity !== 0) {
-          console.log('deleting item');
           changeQuantityToCart(Action.remove);
         }
       }
     }
-  }, [keyboardItemMetaDataMemoized]);
+  }, [keyboardItemMetaData]);
 
   useEffect(() => {
     if (product.quantity !== quantity) setQuantity(product.quantity);
@@ -538,7 +526,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             }}
             editable={!isLoading}
             onKeyPress={handleKeyPress}
-            onFocus={handleClick}
+            onFocus={() => setIsEdit(true)}
             value={isEdit ? quantity : product.quantity.toString()}
             style={[
               styles.inputBox,

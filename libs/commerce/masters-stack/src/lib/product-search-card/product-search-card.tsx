@@ -66,7 +66,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
 
   const isKeyboardActiveRow = useMemo(() => {
     return (
-      keyboardItemMetaData?.keyboardListIndex ===
+      keyboardItemMetaData?.keyboardActiveIndex ===
       keyboardItemMetaData?.itemIndex
     );
   }, [keyboardItemMetaData]);
