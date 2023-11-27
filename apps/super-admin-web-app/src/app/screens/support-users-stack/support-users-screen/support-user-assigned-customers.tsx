@@ -786,7 +786,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               selectedValue={role}
               changeSelected={(v) => onChangeText(v, setRole, rolesList)}
               onOpen={() => {}}
-            /> */}
+            />
             {/* <SelectDynamicDropDown
               data={[]}
               title="Type*"
