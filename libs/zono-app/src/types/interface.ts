@@ -135,10 +135,10 @@ export interface CartScreenModalGroupRefObject {
   onDeletePoFile: (id: string) => void;
 }
 
-export interface LedgerScreenModalGroupRefObject {
-  showSearchModal: () => void;
-  showFilterModal: () => void;
-  showDownloadModal: () => void;
+export interface ScreenHeaderModalGroupRefObject {
+  showSearchModal?: () => void;
+  showFilterModal?: () => void;
+  showDownloadModal?: () => void;
 }
 
 export interface AuthErrorState {
@@ -183,4 +183,9 @@ export interface PrincipalsModalListDetails {
   emailId?: string;
   numberVerified?: boolean;
   type: string;
+}
+
+export interface DateRange {
+  startDate: string;
+  endDate: string;
 }

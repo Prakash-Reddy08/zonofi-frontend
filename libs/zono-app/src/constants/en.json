@@ -278,7 +278,7 @@
   "NOT_APPLIED": "Not Applied",
   "POWERED_BY": "Powered by",
   "SETTINGS": "Settings",
-  "MY_ACC": "MyAccount",
+  "MY_ACC": "My Account",
   "HELP": "Help",
   "RAISE_TICKET": "RaiseTicket",
   "LOGOUT": "LogOut",
@@ -344,5 +344,9 @@
   "EXC_SCHMES": "Exclusive Schemes for You",
   "EXC_SCHMES_DETAILS": "Discover customised schemes tailored for your business. Maximise savings and boost your profitability with exclusive offers designed just for you.",
   "TOP_WTH_INV": "Stay On Top with Invoices",
-  "TOP_WTH_INV_DETAILS": "Access and keep track of your invoices effortlessly. Stay organised, monitor transactions, and maintain a clear financial overview for your B2B operations."
+  "TOP_WTH_INV_DETAILS": "Access and keep track of your invoices effortlessly. Stay organised, monitor transactions, and maintain a clear financial overview for your B2B operations.",
+  "TOTAL": "Total",
+  "OVERDUE": "Over due",
+  "UNPAID": "Unpaid",
+  "INVOICE_ON_X": "Invoice on X"
 }

@@ -1,0 +1,120 @@
+import React, { useEffect, useState } from 'react';
+import { DateRange, ListInputItemOptions } from '../types';
+import { getSelectedFilterIds, usePagination } from '../helpers';
+import {
+  Invoice,
+  getAppliedFilters,
+  getSelectedPrincipalAccount,
+  store,
+  useAppSelector,
+  useLazyGetInvoiceListQuery,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import _ from 'lodash';
+import { globalStyles } from '../styles';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
+import { InvoiceInfoCard } from './invoice-info-card';
+import { EmptyStateView } from '../common';
+import { SVGS } from '../assets';
+import { FlashList } from '@shopify/flash-list/src';
+
+interface InvoiceViewProps {
+  dateRange: DateRange;
+}
+
+export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
+
+  const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
+
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const [fetch, response] = useLazyGetInvoiceListQuery();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const sortField = appliedFilters?.sortField;
+
+  const [invoiceList, setInvoiceList] = useState<Invoice[]>();
+
+  useEffect(() => {
+    const invoiceStatusFilter = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.invoiceStatus
+    );
+    fetch({
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      inviteId: selectedPrincipal?.inviteId,
+      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+      invoiceStatus: invoiceStatusFilter?.length ? invoiceStatusFilter[0] : '',
+      pageNo: pageNo,
+      pageSize: 20,
+      sortBy: sortField?.field,
+      sortDirection: sortField?.direction,
+    });
+  }, [dateRange, appliedFilters, pageNo]);
+
+  useEffect(() => {
+    resetPageNo();
+  }, [dateRange, appliedFilters]);
+
+  useEffect(() => {
+    paginate(response, response?.data?.invoices, () => {});
+  }, [response]);
+
+  const handleEndReached = () => {
+    if (!_.isEmpty(response?.data?.invoices)) {
+      nextPage();
+    }
+  };
+
+  useEffect(() => {
+    if (!config.loading && !config.paginatedLoading && response?.data) {
+      if (pageNo === 1) {
+        setInvoiceList(response?.data?.invoices);
+      } else {
+        setInvoiceList((prevData) => [
+          ...prevData,
+          ...(response?.data?.invoices || []),
+        ]);
+      }
+    }
+  }, [response, config]);
+
+  const renderItem = React.useCallback(({ item }) => {
+    return <InvoiceInfoCard item={item} />;
+  }, []);
+
+  return invoiceList?.length === 0 && config.loading ? (
+    <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
+      <ActivityIndicator size={'large'} />
+    </View>
+  ) : (
+    <FlashList
+      data={invoiceList}
+      estimatedItemSize={90}
+      renderItem={renderItem}
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.2}
+      ListFooterComponent={
+        config.paginatedLoading && <ActivityIndicator size={'large'} />
+      }
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={globalStyles.pH12}
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText="No Invoices Found"
+        />
+      )}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    />
+  );
+};

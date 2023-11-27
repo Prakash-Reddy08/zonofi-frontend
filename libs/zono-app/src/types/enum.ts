@@ -25,6 +25,7 @@ export enum ListInputItemOptions {
   returnStatus = 'Order Status',
   returnType = 'Order Type',
   ledgerTransactionType = 'Transaction Type',
+  invoiceStatus = 'Invoice Status',
 }
 
 export enum StringInputItemOptions {

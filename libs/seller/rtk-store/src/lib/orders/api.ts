@@ -1,4 +1,3 @@
-import _ from 'lodash';
 import { Api, ListInputItemOptions, addListInputItems } from '../../lib';
 import {
   CreateOrderRequest,
@@ -33,6 +32,8 @@ import {
   DownloadOrderRequest,
   DeleteLinesRequest,
   CartSummary,
+  OrderFilterResponse,
+  OrderFilterRequest,
 } from './model';
 import { updatePOFile, updatePOFileLine } from './slice';
 
@@ -74,67 +75,92 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
         params: args.params,
       }),
+    }),
+    ordersFilters: builder.mutation<OrderFilterResponse, OrderFilterRequest>({
+      query: (args) => ({
+        url: 'commerce-v2/order-filter',
+        method: 'POST',
+        body: args,
+      }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
-            if (request?.dispatchFilters) {
-              const mapDataToInputItems = (
-                data: any,
-                idKey: any,
-                valueKey: any
-              ) =>
-                data?.map((x: any) => ({
-                  id: x[idKey],
-                  value: x[valueKey],
-                  selected: false,
-                }));
-
-              const cfaInputItems = mapDataToInputItems(
-                response?.data?.fulfillments,
-                'cfaIds',
-                'cfaName'
-              )?.filter((x: any) => x.value);
-              dispatch(
-                addListInputItems({
-                  inputItems: cfaInputItems,
-                  key: ListInputItemOptions.cfa,
-                })
-              );
-              const divisionInputItems = mapDataToInputItems(
-                response?.data?.divisions,
-                'divisionId',
-                'divisionName'
-              )?.filter((x: any) => x.value);
-              dispatch(
-                addListInputItems({
-                  inputItems: divisionInputItems,
-                  key: ListInputItemOptions.divisions,
-                })
-              );
-              const customerInputItems = mapDataToInputItems(
-                response?.data?.customers,
-                'customerId',
-                'customerName'
-              )?.filter((x: any) => x.value);
-              dispatch(
-                addListInputItems({
-                  inputItems: customerInputItems,
-                  key: ListInputItemOptions.cfaCustomers,
-                })
-              );
-              const statusObject = response.data.status;
-              const statusInputItems = statusObject.map((value) => ({
-                id: value.status,
-                value: _.startCase(_.camelCase(value.status)),
+            const mapDataToInputItems = (
+              data: any,
+              idKey: any,
+              valueKey: any
+            ) =>
+              data?.map((x: any) => ({
+                id: x[idKey],
+                value: x[valueKey],
                 selected: false,
               }));
-              dispatch(
-                addListInputItems({
-                  inputItems: statusInputItems,
-                  key: ListInputItemOptions.orderStatus,
-                })
+
+            const cfaInputItems = mapDataToInputItems(
+              response?.data?.fulfillments,
+              'cfaIds',
+              'cfaName'
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: cfaInputItems,
+                key: ListInputItemOptions.cfa,
+              })
+            );
+            const divisionInputItems = mapDataToInputItems(
+              response?.data?.divisions,
+              'divisionId',
+              'divisionName'
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: divisionInputItems,
+                key: ListInputItemOptions.divisions,
+              })
+            );
+            const customerInputItems = mapDataToInputItems(
+              response?.data?.customers,
+              'customerId',
+              'customerName'
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: customerInputItems,
+                key: ListInputItemOptions.cfaCustomers,
+              })
+            );
+
+            const getStatus = (status: string) => {
+              switch (status) {
+                case 'SubmittedByCustomer':
+                  return 'Submitted';
+                case 'Approved':
+                  return 'Acknowledged by CFA';
+                case 'WaitingForCNF':
+                  return 'Waiting For CNF';
+                default:
+                  return status;
+              }
+            };
+
+            const statuses = response.data.status;
+            const statusInputItems = statuses
+              .map((value) => {
+                return {
+                  id: value?.status,
+                  value: getStatus(value?.status),
+                  selected: false,
+                };
+              })
+              .filter(
+                (x) => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED')
               );
-            }
+            dispatch(
+              addListInputItems({
+                inputItems: statusInputItems,
+                key: ListInputItemOptions.orderStatus,
+              })
+            );
           })
           .catch((error) => console.log(error));
       },
@@ -711,4 +737,5 @@ export const {
   useDownloadOrderInvoiceMutation,
   useLazyDownloadOrderDataQuery,
   useDeleteFromActiveOrderMutation,
+  useOrdersFiltersMutation,
 } = ordersApi;

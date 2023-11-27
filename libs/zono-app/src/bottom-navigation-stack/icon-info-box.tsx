@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 16,
     marginLeft: 10,
+    minWidth: 180,
   },
   header: {
     fontSize: 14,
