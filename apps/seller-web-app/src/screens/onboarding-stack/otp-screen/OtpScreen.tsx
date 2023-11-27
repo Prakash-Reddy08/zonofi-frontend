@@ -12,7 +12,7 @@ export const OtpScreen: React.FC = () => {
   const navigateWithAnimation = (url, state = {}) => {
     setAnimationClass('fade-out-left');
     setTimeout(() => {
-      navigateToFunction(url, { replace: true, state });
+      navigateToFunction(url, state);
     }, 400);
   };
 
