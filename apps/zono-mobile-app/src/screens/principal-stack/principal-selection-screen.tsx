@@ -2,19 +2,28 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
+  AsyncStorageKeys,
   Avatar,
+  EmitterKeys,
+  ForwardedModalMethods,
+  GuidedTourStartModal,
   InviteModalDetails,
   PoweredBy,
   PrincipalInviteModal,
   PrincipalsInviteesList,
   Strings,
+  TourGuideConfig,
+  ZONOAPPROUTES,
   colors,
+  getDataFromAsyncStorage,
   globalStyles,
 } from '@zonofi/zono-app';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { CopilotStep, walkthroughable } from 'react-native-copilot';
+import { emitter } from '../../app/App';
 
 const inititalInviteDetails = {
   id: '',
@@ -28,18 +37,57 @@ const inititalInviteDetails = {
   numberVerified: true,
 };
 
+const CoPilotView = walkthroughable(View);
+
 export const PrincipalSelectionScreen: React.FC<
   PrincipalStackNavProps<'PrincipalSelectionScreen'>
 > = ({ navigation, route }) => {
   const [selectedInviteDetails, setSelectedInviteDetails] = React.useState(
     inititalInviteDetails
   );
+  const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
+
   const ref = React.useRef<BottomSheetModal>();
+  const guidedTourModalRef = React.useRef<ForwardedModalMethods>();
   const user = useAppSelector(getUserData);
 
   const onPressInvite = (details: InviteModalDetails) => {
     setSelectedInviteDetails({ ...details });
     ref?.current?.present();
+  };
+
+  React.useEffect(() => {
+    getData();
+    const listener = () => {
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.HOME_SCREEN,
+      });
+    };
+
+    emitter.on(EmitterKeys.PAGECHANGED, listener);
+
+    return () => {
+      emitter.off(EmitterKeys.PAGECHANGED, listener);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (!guidedTourComplete) {
+      guidedTourModalRef?.current?.open();
+    }
+  }, [guidedTourComplete]);
+
+  const getData = async () => {
+    try {
+      const value = await getDataFromAsyncStorage(
+        AsyncStorageKeys.GUDIDEDTOURCOMPLETE
+      );
+      if (value !== null) {
+        setGuidedTourComplete(true);
+      } else {
+        setGuidedTourComplete(false);
+      }
+    } catch (e) {}
   };
 
   return (
@@ -88,10 +136,18 @@ export const PrincipalSelectionScreen: React.FC<
               {Strings.WELCOME_X.replace('X', user?.firstName)}
             </Text>
           </View>
-          <PrincipalsInviteesList
-            navigation={navigation}
-            onPressInvite={onPressInvite}
-          />
+          <CopilotStep
+            text={TourGuideConfig.one.text}
+            order={TourGuideConfig.one.order}
+            name={TourGuideConfig.one.name}
+          >
+            <CoPilotView style={[globalStyles.flex1]}>
+              <PrincipalsInviteesList
+                navigation={navigation}
+                onPressInvite={onPressInvite}
+              />
+            </CoPilotView>
+          </CopilotStep>
         </View>
       </LinearGradient>
       <PoweredBy
@@ -110,6 +166,7 @@ export const PrincipalSelectionScreen: React.FC<
         ref={ref}
         navigation={navigation}
       />
+      <GuidedTourStartModal ref={guidedTourModalRef} />
     </SafeAreaView>
   );
 };

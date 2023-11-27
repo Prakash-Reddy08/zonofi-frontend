@@ -7,6 +7,7 @@ import {
 } from './enum';
 import { PagerViewProps } from 'react-native-pager-view';
 import { InviteDetails, POLineData } from '@zonofi/seller-rtk-store';
+import { NativeMethods } from 'react-native';
 
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
@@ -183,4 +184,14 @@ export interface PrincipalsModalListDetails {
   emailId?: string;
   numberVerified?: boolean;
   type: string;
+}
+
+export interface Copilot {
+  ref?: React.RefObject<NativeMethods>;
+  onLayout?: () => void;
+}
+
+export interface ForwardedModalMethods {
+  open: () => void;
+  close: () => void;
 }

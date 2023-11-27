@@ -134,7 +134,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
         filterModel: { cfaIds, divisionIds, status },
       },
       dispatchFilters:
-        cfaIds.length === 0 && divisionIds.length === 0 && status.length === 0,
+        cfaIds?.length === 0 &&
+        divisionIds?.length === 0 &&
+        status?.length === 0,
     });
   }, [appliedFilters, pageNo]);
 
