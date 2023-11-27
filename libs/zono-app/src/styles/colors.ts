@@ -6,6 +6,7 @@ export const colors = {
     tertiary: '#EAEAEA',
     black: '#000000',
     lightBlack: '#1D1D22',
+    lightBlack80Opacity: '#1D1D22CC',
     white: '#FFFFFF',
     white60Opacity: 'rgba(255, 255, 255, 0.6)',
     textPrimary: '#000000',
