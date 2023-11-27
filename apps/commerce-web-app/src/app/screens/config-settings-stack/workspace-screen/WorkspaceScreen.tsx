@@ -148,19 +148,18 @@ export const WorkspaceScreen: React.FC = () => {
     });
   }, [response]);
 
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1 }}
     >
-      {isLoading ? (
-        <View style={{ height: '100vh' }}>
-          <LoadingSpinner size={'large'} />
-        </View>
-      ) : (
-        <>
-          <LinearGradientCard cardStyle={styles.cardStyle}>
+      <LinearGradientCard cardStyle={styles.cardStyle}>
+        {isLoading ? (
+          <View style={{ height: '100%' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : (
+          <>
             <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
               <CustomHeader {...filters} />
             </View>
@@ -168,16 +167,16 @@ export const WorkspaceScreen: React.FC = () => {
               data={filteredData?.length > 0 ? filteredData : data}
               onOpenDrawer={onOpenDrawer}
             />
-          </LinearGradientCard>
-          <ConfigSettingsDrawer
-            open={open}
-            onClose={onCloseDrawer}
-            selectedId={selectedId}
-            details={selectedData}
-            hierarchy={Hierarchy.WORKSPACE}
-          />
-        </>
-      )}
+            <ConfigSettingsDrawer
+              open={open}
+              onClose={onCloseDrawer}
+              selectedId={selectedId}
+              details={selectedData}
+              hierarchy={Hierarchy.WORKSPACE}
+            />
+          </>
+        )}
+      </LinearGradientCard>
     </LinearGradient>
   );
 };
