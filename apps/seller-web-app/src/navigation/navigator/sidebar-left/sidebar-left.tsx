@@ -127,7 +127,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
   useLayoutEffect(() => {
     Animated.timing(paddingVertical, {
       toValue: 20,
-      duration: 80,
+      duration: 20,
       useNativeDriver: false,
     }).start();
   }, [location?.pathname]);

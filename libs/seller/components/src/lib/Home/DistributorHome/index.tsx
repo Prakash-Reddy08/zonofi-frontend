@@ -55,7 +55,7 @@ export const DistributorHome: React.FC = () => {
 
   useEffect(() => {
     Animated.timing(slideAnim, {
-      toValue: 0, // Slide to the right by 70 units
+      toValue: 0, 
       duration: 250,
       useNativeDriver: true,
     }).start();
@@ -208,14 +208,6 @@ export const DistributorHome: React.FC = () => {
     }
   }, [fetchPrincipalInvitesResponse]);
 
-  useEffect(() => {
-    Animated.timing(slideAnim, {
-      toValue: -70, // Slide to the left by 70 units
-      duration: 300,
-      useNativeDriver: true,
-    }).start();
-  }, []);
-
   return (
     <Animated.View
       style={{
@@ -230,7 +222,7 @@ export const DistributorHome: React.FC = () => {
           flex: 1,
           paddingHorizontal: 15,
           paddingVertical: 8,
-          width: '105%'
+          width: '100%'
         }}
       >
         <TopHeader scrollPosition={scrollPosition} />
