@@ -1288,7 +1288,7 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.6,
     shadowRadius: 6,
-    borderWidth: 1,s
+    borderWidth: 1,
     borderStyle: 'solid',
     height: 144,
     width: 191,
