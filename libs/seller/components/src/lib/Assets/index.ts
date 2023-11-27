@@ -16,7 +16,7 @@ import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ZonoLogo from './pngs/ZonoLogo.png';
 import ReturnIcon from './pngs/ReturnIcon.png';
 import HomeBannerPNG from './pngs/homeBannerImage.png';
-import PageNotFound  from './pngs/pageNotFound.png';
+import PageNotFound from './pngs/pageNotFound.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrowLT from './svgs/backArrowlight.svg';
 import BackArrowDT from './svgs/backArrowdark.svg';
@@ -150,9 +150,16 @@ import Dashboard from './svgs/dashboard.svg';
 import Cfa from './svgs/Cfa.svg';
 import OrderPlaced from './svgs/orderplaced.svg';
 import CreditNote from './svgs/creditnote.svg';
-import Discount from "./svgs/discount.svg";
+import Discount from './svgs/discount.svg';
 import Hierarchy from './svgs/Hierarchy.svg';
 import MFA from './pngs/mfa.png';
+import AltKeyIcon from './pngs/alt.png';
+import DeleteKeyIcon from './pngs/delete.png';
+import DownKeyIcon from './pngs/down.png';
+import EnterKeyIcon from './pngs/enter.png';
+import EscKeyIcon from './pngs/esc.png';
+import TabKeyIcon from './pngs/tab.png';
+import UpKeyIcon from './pngs/up.png';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -176,7 +183,14 @@ export const PNGS = {
   ReturnIcon: ReturnIcon,
   HomeBanner: HomeBannerPNG,
   PageNotFound: PageNotFound,
-  MFAEnabled: MFA
+  MFAEnabled: MFA,
+  AltKeyIcon: AltKeyIcon,
+  DeleteKeyIcon: DeleteKeyIcon,
+  DownKeyIcon: DownKeyIcon,
+  EnterKeyIcon: EnterKeyIcon,
+  EscKeyIcon: EscKeyIcon,
+  TabKeyIcon: TabKeyIcon,
+  UpKeyIcon: UpKeyIcon,
 };
 
 export const SVGS = {

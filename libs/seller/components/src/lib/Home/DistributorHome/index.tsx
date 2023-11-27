@@ -34,6 +34,7 @@ import './style.css';
 import PendingInvite from '../../PendingInvite/PendingInvite';
 import { AcceptInviteModal } from '../AcceptInviteModal';
 import MFAEnabledModal from '../MFAEnabledModal';
+import { KeyboardShortcutInfo } from '../../KeyboardShortcutInfo';
 
 const defaultDateRange = {
   startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -54,6 +55,7 @@ export const DistributorHome: React.FC = () => {
 
   const [showAcceptInviteModal, setShowAcceptInviteModal] = useState(false);
   const [showMFAModal, setShowMFAModal] = useState(false);
+  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
 
   const [fetchMFADetails, fetchMFADetailsResponse] =
     useLazyGetConfigDetailsQuery();
@@ -249,7 +251,10 @@ export const DistributorHome: React.FC = () => {
         paddingVertical: 8,
       }}
     >
-      <TopHeader scrollPosition={scrollPosition} />
+      <TopHeader
+        scrollPosition={scrollPosition}
+        toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
+      />
       <Animated.ScrollView
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
@@ -371,6 +376,10 @@ export const DistributorHome: React.FC = () => {
         }}
         onEnableMFASuccess={onEnableMFASuccess}
         selectedInviteeName={selectedInvite?.senderWorkspace?.spaceName}
+      />
+      <KeyboardShortcutInfo
+        showKeyboardShortcuts={showKeyboardShortcuts}
+        onClickClose={() => setShowKeyboardShortcuts(false)}
       />
     </LinearGradient>
   );
