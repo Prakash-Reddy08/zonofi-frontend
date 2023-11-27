@@ -9,8 +9,9 @@ import {
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import {
-  getActiveKeyboardHandler,
+  dispatch,
   getWorkspace,
+  updateSearchActive,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -20,27 +21,25 @@ function Routes() {
   const loggedInUserType = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
 
-
   const AppNavigator = React.lazy(() => import('../navigator/app-navigator'));
-  const AppNavigatorOld = React.lazy(() => import('../navigator/app-navigator-old'));
-
+  const AppNavigatorOld = React.lazy(
+    () => import('../navigator/app-navigator-old')
+  );
 
   useReduxDevToolsExtension(navigatorRef);
 
-  const activeHandler = useAppSelector(getActiveKeyboardHandler);
-  const activeHandlerRef = useRef(activeHandler); // Create a ref to hold the latest value
-  activeHandlerRef.current = activeHandler; // Update the ref with the latest value
-
-  const customKeydownHandler = (event: KeyboardEvent) => {
-    if (activeHandlerRef.current) {
-      activeHandlerRef.current(event);
+  const globalKeydownHandler = (event: KeyboardEvent) => {
+    if (loggedInUserType === 'distributor') {
+      if (event.altKey && event.key === 's') {
+        dispatch(updateSearchActive(true));
+      }
     }
   };
 
   useEffect(() => {
-    document.addEventListener('keydown', customKeydownHandler);
+    document.addEventListener('keydown', globalKeydownHandler);
     return () => {
-      document.removeEventListener('keydown', customKeydownHandler);
+      document.removeEventListener('keydown', globalKeydownHandler);
     };
   }, []);
 
@@ -54,11 +53,13 @@ function Routes() {
     }
   }, [workspaceData?.id]);
 
-  console.log(loggedInUserType, 'I am the logged in user type');
-
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      {connectedPOD.pod === 'pharmConnect' ? <AppNavigator /> : <AppNavigatorOld />}
+      {connectedPOD.pod === 'pharmConnect' ? (
+        <AppNavigator />
+      ) : (
+        <AppNavigatorOld />
+      )}
     </Suspense>
   );
 }

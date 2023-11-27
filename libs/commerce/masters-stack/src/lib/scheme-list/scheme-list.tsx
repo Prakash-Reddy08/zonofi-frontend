@@ -15,8 +15,6 @@ import {
   getSearchActive,
   dispatch,
   updateSearchActive,
-  updateActiveKeyboardHandler,
-  getActiveManualPOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -61,7 +59,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     useState<KeyboardItemMetaData>({
       keyboardAction: KeyboardAction.null,
       keyboardCallback: () => {},
-      keyboardListIndex: -1,
+      keyboardActiveIndex: -1,
       itemIndex: -1,
     });
   const containerRef = useRef<any>(null);
@@ -74,18 +72,18 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     const container = containerRef.current;
 
     if (container) {
-      let newCurrentIndex = keyboardItemMetaData.keyboardListIndex;
+      let newCurrentIndex = keyboardItemMetaData.keyboardActiveIndex;
       if (event.shiftKey && event.code === 'Tab') {
         event.preventDefault();
-        if (keyboardItemMetaData.keyboardListIndex !== 0) {
+        if (keyboardItemMetaData.keyboardActiveIndex !== 0) {
           newCurrentIndex = Math.max(
-            keyboardItemMetaData.keyboardListIndex - 1,
+            keyboardItemMetaData.keyboardActiveIndex - 1,
             -1
           );
           setKeyboardItemMetaData((prevState) => {
             return {
               ...prevState,
-              keyboardListIndex: newCurrentIndex,
+              keyboardActiveIndex: newCurrentIndex,
               keyboardAction: KeyboardAction.null,
             };
           });
@@ -94,13 +92,13 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       } else if (event.key === 'Tab') {
         event.preventDefault();
         newCurrentIndex = Math.min(
-          keyboardItemMetaData.keyboardListIndex + 1,
+          keyboardItemMetaData.keyboardActiveIndex + 1,
           (schemes?.length ?? 0) - 1
         );
         setKeyboardItemMetaData((prevState) => {
           return {
             ...prevState,
-            keyboardListIndex: newCurrentIndex,
+            keyboardActiveIndex: newCurrentIndex,
             keyboardAction: KeyboardAction.null,
           };
         });
@@ -129,25 +127,26 @@ export const SchemesList: React.FC<SchemeListProps> = ({
 
   useEffect(() => {
     if (!isSearchActive && loggedInUserType !== 'principal') {
-      dispatch(updateActiveKeyboardHandler(handleKeyDown));
+      document.addEventListener('keydown', handleKeyDown);
     }
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [schemes, keyboardItemMetaData, isSearchActive]);
 
   const keyboardCallback = (keyCombination: string, itemIndex: number) => {
-    setKeyboardItemMetaData((prevState) => {
-      let newObj = prevState;
-      if (keyCombination === 'escape' || keyCombination === 'delete') {
-        newObj.keyboardAction = KeyboardAction.null;
-      } else if (keyCombination === 'click') {
-        newObj.keyboardAction = KeyboardAction.Enter;
-        newObj.keyboardListIndex = itemIndex;
-      }
-      return newObj;
-    });
+    if (keyCombination === 'escape' || keyCombination === 'delete') {
+      setKeyboardItemMetaData((prevState) => {
+        return {
+          ...prevState,
+          keyboardAction: KeyboardAction.null,
+        };
+      });
+    }
     scrollToItem(
       containerRef,
       listItemRefs,
-      keyboardItemMetaData.keyboardListIndex
+      keyboardItemMetaData.keyboardActiveIndex
     );
   };
 
@@ -156,7 +155,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       return {
         ...prevState,
         keyboardCallback: keyboardCallback,
-        keyboardListIndex: 0,
+        keyboardActiveIndex: 0,
       };
     });
   }, []);
@@ -317,7 +316,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
     }
     return {
       containerRef: containerRef,
-      currentActiveIndex: keyboardItemMetaData.keyboardListIndex,
+      currentActiveIndex: keyboardItemMetaData.keyboardActiveIndex,
       listItemRefs: listItemRefs,
     };
   }, [containerRef, keyboardItemMetaData, listItemRefs, loggedInUserType]);
