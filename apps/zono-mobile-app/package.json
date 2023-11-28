@@ -89,6 +89,7 @@
     "react-native-keyboard-aware-scroll-view": "*",
     "@react-native/metro-config": "*",
     "react-native-swiper": "*",
-    "react-native-copilot": "*"
+    "react-native-copilot": "*",
+    "mitt": "*"
   }
 }
