@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense} from 'react';
 import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
@@ -6,7 +6,7 @@ import {
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SideBarLeft } from '../sidebar-left/sidebar-left';
 import { SidebarRight } from '../sidebar-right/sidebar-right';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SHARED_SVGS, colors } from '@zonofi/shared';
 
 interface PrimarySideBarProps {

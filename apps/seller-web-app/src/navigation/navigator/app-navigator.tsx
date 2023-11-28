@@ -5,7 +5,6 @@ import {
   Navigate,
   useLocation,
   matchRoutes,
-  Outlet,
   useNavigate,
 } from 'react-router-dom';
 import {

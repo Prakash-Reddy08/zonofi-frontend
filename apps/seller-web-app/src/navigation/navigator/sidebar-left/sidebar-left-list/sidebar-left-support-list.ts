@@ -1,7 +1,6 @@
 import { ALL_ROUTES, SHARED_SVGS, SUPPORT_USER_ROUTES } from '@zonofi/shared';
 import { SupportLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
 import { MutableRefObject } from 'react';
-import { DtTourSidebarLeftRefs } from '../../base-layout/base-layout-new';
 
 interface SidebarItem {
   displayText: string;

@@ -3,7 +3,6 @@ import {
   HomeLayout,
   PrincipalSelectionLayout,
   ReportsLayout,
-  AppsSubscriptionLayout,
 } from '../../../screens';
 
 const miscSellerAppRoutes = [

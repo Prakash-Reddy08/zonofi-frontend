@@ -1,9 +1,7 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import { rotate, transformOrigin } from '@shopify/react-native-skia';
 import {
   CustomAvatar,
   ProtectedTouchableOpacity,
-  Tooltip,
 } from '@zonofi/seller-components';
 import {
   clearAppliedFilter,

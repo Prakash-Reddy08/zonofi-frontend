@@ -1,14 +1,8 @@
 import { ALL_ROUTES } from '@zonofi/shared';
 import {
-  CreateGroupsLayout,
-  CreateHierarchyLayout,
-  HierarchyGroupLayout,
-  HierarchyListLayout,
-  HierarchySegmentationLayout,
   ImportLayout,
   SentTeamInviteListLayout,
   SettingsLayout,
-  AppsSubscriptionLayout,
 } from '../../../screens';
 
 const settingsRoutes = [

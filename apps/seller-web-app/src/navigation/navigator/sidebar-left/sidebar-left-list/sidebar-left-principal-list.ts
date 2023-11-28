@@ -1,8 +1,6 @@
 import {
   ALL_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
-  CUSTOMER_COMMERCE_APP_ROUTES,
-  getZonoMoneyRoute,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';

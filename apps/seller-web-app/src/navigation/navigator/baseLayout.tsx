@@ -310,29 +310,6 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           </TouchableOpacity>
         )}
 
-        {/* Non native approach/web approach */}
-        {/* <div
-          style={{
-            height: '70%',
-            width: '100%',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'stretch',
-              position: 'relative',
-              height: '100%',
-              width: '100%',
-              overflow: 'overlay',
-              paddingRight: 10
-            }}
-          >
-            {RenderAppSidebar(navigate)}
-          </div>
-        </div> */}
         <View style={styles.sideBarBottom}>
           <Tooltip disabled={false} />
           <WorkspaceList />

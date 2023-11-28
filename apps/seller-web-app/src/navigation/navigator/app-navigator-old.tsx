@@ -6,7 +6,6 @@ import {
   useLocation,
   matchRoutes,
   Outlet,
-  useNavigate,
 } from 'react-router-dom';
 import {
   CommerceWebApp,
@@ -58,7 +57,6 @@ const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
   const location = useLocation();
-  const navigate = useNavigate();
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -276,22 +274,6 @@ const AppNavigator: React.FC = () => {
   );
 };
 
-const RequireAuth = () => {
-  const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const location = useLocation();
-
-  if (!isAuthenticated) {
-    return (
-      <Navigate
-        to={'/login'}
-        replace
-        state={{ refUrl: location?.state?.from?.pathname }}
-      />
-    );
-  }
-
-  return <Outlet />;
-};
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
