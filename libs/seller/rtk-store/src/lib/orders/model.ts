@@ -936,6 +936,7 @@ export interface UploadOrderFileRequest {
 }
 
 export interface UploadOrderFileResponse {
+  quantity?: number;
   sequence?: number;
   poFileId?: string;
   distributorErpSku?: string;
