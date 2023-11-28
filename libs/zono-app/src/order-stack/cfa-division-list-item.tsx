@@ -4,6 +4,8 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Animated, {
   Easing,
+  measure,
+  runOnUI,
   useAnimatedRef,
   useAnimatedStyle,
   useDerivedValue,
@@ -16,6 +18,8 @@ import React, { useMemo } from 'react';
 import { mix } from '@shopify/react-native-skia';
 import { getOrderStatus, getOrderStyle } from '../helpers';
 import { Divider } from 'react-native-paper';
+import { POLines } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 interface CfaDivisionListItemProps {
   list: any[];
@@ -45,6 +49,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   orderedProductCount,
 }) => {
   const animatedRef = useAnimatedRef<View>();
+  const listTyped: POLines[] = list;
   const open = useSharedValue(false);
   const [more, setMore] = React.useState(true);
   const progress = useDerivedValue(() =>
@@ -75,6 +80,42 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
       return `${splitId}: `;
     }
   }, [activeOrder, splitId]);
+
+  const [currPage, setCurrPage] = React.useState(1);
+  const [data, setData] = React.useState<POLines[]>([]);
+  const itemsPerPage = 5;
+
+  const handleEndReached = () => {
+    // Calculate the maximum number of pages
+    const maxPage = Math.ceil(listTyped?.length / itemsPerPage);
+
+    // If the current page is less than the maximum page, increment the page
+    if (currPage < maxPage) {
+      setCurrPage(currPage + 1);
+    }
+  };
+
+  React.useEffect(() => {
+    if (!_.isNil(listTyped) && !_.isEmpty(listTyped) && currPage >= 1) {
+      // Calculate the start and end indices for the current page
+      const startIndex = (currPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const d = listTyped?.slice(startIndex, endIndex); // Get the items for the current page
+
+      setData((prevData) => [...prevData, ...d]);
+    }
+  }, [currPage]);
+
+  // React.useEffect(() => {
+  //   if (data.length > 0) {
+  //     console.log('LOGGGGG');
+  //     runOnUI(() => {
+  //       'worklet';
+  //       const measurement = measure(animatedRef);
+  //       height.value = measurement?.height;
+  //     })();
+  //   }
+  // }, [data]);
 
   return (
     <>
@@ -184,12 +225,22 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         <View style={[globalStyles.pH12]}>
           <FlatList
-            data={list}
+            data={data}
             renderItem={renderListItem}
             ItemSeparatorComponent={() => (
               <View style={[globalStyles.divider]} />
             )}
           />
+          <TouchableOpacity onPress={handleEndReached}>
+            <Text
+              style={[
+                globalStyles.poppinMedium20,
+                { color: colors['lightTheme'].persianBlue },
+              ]}
+            >
+              Load More
+            </Text>
+          </TouchableOpacity>
         </View>
       </AccordionT>
     </>

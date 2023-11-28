@@ -32,7 +32,7 @@ export const AccordionT: React.FC<AccordionTProps> = ({
         height: 1 + height.value * progress.value,
         opacity: progress.value,
       };
-    }),
+    }, [height]),
   };
   return (
     <Animated.View
