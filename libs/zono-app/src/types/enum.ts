@@ -196,6 +196,11 @@ export enum PrincipalListItemType {
 
 export enum AsyncStorageKeys {
   HIDEINTROSCREENS = 'hideIntroScreens',
+  GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
+}
+
+export enum EmitterKeys {
+  PAGECHANGED = 'pageChange',
 }
 
 export enum AddToCartVariant {
