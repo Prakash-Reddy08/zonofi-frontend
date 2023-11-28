@@ -7,6 +7,7 @@ import {
   PoweredBy,
   PrincipalInviteModal,
   PrincipalsInviteesList,
+  SVGS,
   Strings,
   colors,
   globalStyles,
@@ -72,12 +73,18 @@ export const PrincipalSelectionScreen: React.FC<
               globalStyles.mT16,
             ]}
           >
-            <Avatar
-              profileUrl={user?.profilePic}
-              title={user?.firstName}
-              size={80}
-              styles={[globalStyles.posAbsolute, styles.avatar]}
-            />
+            {user?.profilePic ? (
+              <Avatar
+                profileUrl={user?.profilePic}
+                title={user?.firstName}
+                size={80}
+                styles={[globalStyles.posAbsolute, styles.avatar]}
+              />
+            ) : (
+              <View style={[styles?.profilePic]}>
+                <SVGS.ProfilePic />
+              </View>
+            )}
             <Text
               style={[
                 globalStyles.montserratAlternatesMedium20,
@@ -100,7 +107,7 @@ export const PrincipalSelectionScreen: React.FC<
           globalStyles.alignSelfCenter,
         ]}
         textStyle={[
-          globalStyles.poppinMedium10,
+          globalStyles.poppinMedium14,
           globalStyles.mR4,
           { color: colors['lightTheme'].textPrimary },
         ]}
@@ -116,4 +123,8 @@ export const PrincipalSelectionScreen: React.FC<
 
 const styles = StyleSheet.create({
   avatar: { top: -55 },
+  profilePic: {
+    position: 'absolute',
+    top: -65,
+  },
 });
