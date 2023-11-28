@@ -9,6 +9,7 @@ import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '../helpers';
 import React from 'react';
+import { AddToCartVariant } from '../types';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
@@ -80,7 +81,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {item.stock}
+              {getFormattedAmount(item?.PTR / 100)}
             </Text>
           </View>
           <Icon name="dot-single" type="entypo" color="black" />
@@ -106,11 +107,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           </View>
           <Icon name="dot-single" type="entypo" color="black" />
           <View style={[globalStyles.flexRowAlCenter]}>
-            <Icon
-              name="percent"
-              type="feather"
-              color={colors['lightTheme'].grey}
-            />
+            <SVGS.MarginPercent />
             <Text
               style={[
                 globalStyles.poppinMedium12,
@@ -155,7 +152,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               {getFormattedAmount((item.price ?? 0) / 100)}
             </Text>
           </View>
-          <AddToCart selectedOrder={item} variant="list" />
+          <AddToCart selectedOrder={item} variant={AddToCartVariant.LIST} />
         </View>
       }
     />

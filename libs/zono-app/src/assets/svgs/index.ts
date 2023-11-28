@@ -11,7 +11,6 @@ import Pack from './pack.svg';
 import SchemeCode from './scheme-code.svg';
 import MinQty from './min-qty.svg';
 import Calendar from './calendar.svg';
-import Home from './home.svg';
 import Cart from './cart.svg';
 import Bell from './bell.svg';
 import Orders from './orders.svg';
@@ -41,7 +40,6 @@ import Invoice from './notifications/invoice.svg';
 import InReview from './notifications/in-review.svg';
 import Search from './search.svg';
 import New from './new.svg';
-import HomeInActive from './home_inactive.svg';
 import ReturnInActive from './return_inactive.svg';
 import CartInActive from './cart_inactive.svg';
 import OrderInActive from './order_inactive.svg';
@@ -67,6 +65,7 @@ import SliderImage3 from './slider_3.svg';
 import SliderImage4 from './slider_4.svg';
 import TickWhite from './tick_white.svg';
 import WarningWhite from './warning_white.svg';
+import MarginPercent from './margin_percent.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -141,4 +140,5 @@ export const SVGS = {
   SliderImage4: SliderImage4,
   TickWhite: TickWhite,
   WarningWhite: WarningWhite,
+  MarginPercent: MarginPercent,
 };

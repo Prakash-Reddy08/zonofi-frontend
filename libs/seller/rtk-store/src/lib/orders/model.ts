@@ -865,6 +865,7 @@ export interface Line {
   productVariantId: number;
   quantity: number;
   poFileLineId?: string;
+  operator: string;
 }
 
 export interface AddItemToActiveOrderResponse {
