@@ -42,6 +42,8 @@ jobs:
             echo "::set-output name=mapped::pharma.qa"
           elif [ "${{ github.event.inputs.podenv }}" == "uat" ]; then
             echo "::set-output name=mapped::pharma.uat"
+          elif [ "${{ github.event.inputs.podenv }}" == "prod" ]; then
+            echo "::set-output name=mapped::pharma.prod"
           else
             echo "::set-output name=mapped::pharma.qa"
           fi
@@ -94,3 +96,7 @@ jobs:
         if: github.event.inputs.podenv == 'uat'
         run: |
           yarn publish-seller-web-app-pharma:uat
+      - name: Publish PharmConnect PROD
+        if: github.event.inputs.podenv == 'prod'
+        run: |
+          yarn publish-seller-web-app-pharma:prod
