@@ -118,14 +118,6 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   return (
     <React.Fragment>
       <View style={{ marginHorizontal: 10 }}>
-        {/* <SectionSlider
-          sideEffects={onNextClick}
-          sharedValue={x}
-          firstSectionText="Track Orders"
-          secondSectionText="Dashboards"
-          safeMargins={20}
-        /> */}
-
         <ScrollCarousel
           ref={sliderRef}
           onScroll={(index) => {
@@ -171,15 +163,6 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
               onLatestPress={navigateToInvoices}
             />
           </View>
-
-          {/* <View
-            style={{
-              width: ACTUAL_WIDTH - 20,
-            }}
-          >
-            <ProductsPieChart />
-            <SalesBarChart />
-          </View> */}
         </ScrollCarousel>
       </View>
       <InvoiceDownloadModal

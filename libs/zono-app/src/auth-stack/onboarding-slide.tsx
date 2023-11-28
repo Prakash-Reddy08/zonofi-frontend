@@ -22,14 +22,15 @@ export const OnboardingSlide: React.FC<OnboardingSlideProps> = ({
     >
       <View />
       {image}
-      <View>
+      <View style={{ flexDirection: 'row' }}>
         <Text
           style={[
             globalStyles.poppinMedium20,
             globalStyles.mB20,
             {
               color: colors['lightTheme'].textPrimary,
-              maxWidth: '85%',
+              flexShrink: 1,
+              flexWrap: 'wrap',
             },
             globalStyles.textAlignCenter,
           ]}
