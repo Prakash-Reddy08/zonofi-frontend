@@ -9,6 +9,7 @@ import {
   ProductDetailsScreen,
   SchemeDetailsScreen,
   ZonoMoneyScreen,
+  AccountScreen,
 } from '../screens';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 
@@ -73,6 +74,21 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
           header: (props) => (
             <Header
               title={Strings.SCHEME_DETAILS}
+              onPress={() => {
+                const nav = props.navigation;
+                nav.canGoBack() && nav.goBack();
+              }}
+            />
+          ),
+        }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ACCOUNT_SCREEN}
+        component={AccountScreen}
+        options={{
+          header: (props) => (
+            <Header
+              title={Strings.MY_ACC}
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();

@@ -685,6 +685,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 18,
     ...fonts.poppinsSemiBold,
   },
+  poppinSemiBold20: {
+    fontSize: 20,
+    ...fonts.poppinsSemiBold,
+  },
   poppinBold10: {
     fontSize: 10,
     ...fonts.poppinsBold,

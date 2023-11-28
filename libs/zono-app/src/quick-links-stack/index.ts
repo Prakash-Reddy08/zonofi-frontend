@@ -11,3 +11,4 @@ export * from './invoice-summary';
 export * from './invoice-view';
 export * from './invoice-search-modal';
 export * from './invoice-screen-modal-group';
+export * from './avatar-view';

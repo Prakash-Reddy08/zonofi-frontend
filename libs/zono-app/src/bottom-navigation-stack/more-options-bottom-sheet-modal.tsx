@@ -63,7 +63,11 @@ export const MoreOptionBottomSheetModal = forwardRef(
       MYACCOUNT: {
         icon: SVGS.MyAccount,
         label: Strings.MY_ACC,
-        onPress: () => {},
+        onPress: () => {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.ACCOUNT_SCREEN,
+          });
+        },
       },
       HELP: {
         icon: SVGS.Help,

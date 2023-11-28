@@ -69,6 +69,12 @@ import FAQ from './faq.svg';
 import CALL from './call.svg';
 import MAIL from './mail.svg';
 import MarginPercent from './margin_percent.svg';
+import EmptyAvatar from './empty_avatar.svg';
+import FirmIcon from './firm.svg';
+import GreyLeftArrow from './grey-left-array.svg';
+import CameraIcon from './camera.svg';
+import BlueAvatarIcon from './avatar-blue.svg';
+import BellStraight from './bell_straight.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -147,4 +153,10 @@ export const SVGS = {
   CALL: CALL,
   MAIL: MAIL,
   MarginPercent: MarginPercent,
+  EmptyAvatar: EmptyAvatar,
+  FirmIcon: FirmIcon,
+  GreyLeftArrow: GreyLeftArrow,
+  CameraIcon: CameraIcon,
+  BlueAvatarIcon: BlueAvatarIcon,
+  BellStraight: BellStraight,
 };
