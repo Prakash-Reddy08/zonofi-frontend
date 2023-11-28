@@ -11,6 +11,7 @@ interface PoProductsListProps {
   poFileId: string;
   freshDeskTicketId?: number;
   onDeletePress: (val: POLines[]) => void;
+  importSource: string;
 }
 
 export const PoProductsList: React.FC<PoProductsListProps> = ({
@@ -18,8 +19,9 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
   poFileId,
   freshDeskTicketId,
   onDeletePress,
+  importSource,
 }) => {
-  const { polines } = useGroupPoData<POLines>(data);
+  const { polines } = useGroupPoData<POLines>(data, importSource);
 
   return polines.map((val, index) => {
     return (
@@ -34,13 +36,13 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
             orderLineId: item?.orderLineId,
             poFileLineId: item?.poFileLineId,
             poFileId: poFileId || item?.poFileId,
-            minOrderQty: item?.product?.MOQ,
+            minOrderQty: item?.MOQ,
             packSize: item?.product?.packSize,
             quantity:
               item?.status === PoFileTemplateStatus.ORDER_CREATED
                 ? item?.quantity
                 : 0,
-            modeOfOrder: item?.modeOfOrder,
+            modeOfOrder: importSource,
           };
           return (
             <PoDetailsProductListItem
