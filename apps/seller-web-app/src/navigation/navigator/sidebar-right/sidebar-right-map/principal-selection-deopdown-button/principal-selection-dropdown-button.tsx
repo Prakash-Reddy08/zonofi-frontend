@@ -146,26 +146,6 @@ const PrincipalSelectionDropDownButton = ({
     </ScrollView>
   );
 
-  // const popupTriggerContent = (
-  //   <Hoverable>
-  //     {({ hovered }) => (
-  //       <div>
-  //         <Popup
-  //           arrow={false}
-  //           position="right center"
-  //           trigger={<></>}
-  //           open={popupOpen}
-  //           offsetX={68}
-  //           offsetY={-54}
-  //           on={['hover', 'click']}
-  //           closeOnDocumentClick
-  //         >
-  //           {popupContent}
-  //         </Popup>
-  //       </div>
-  //     )}
-  //   </Hoverable>
-  // );
 
   return (
     <CustomPopUp
