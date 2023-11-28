@@ -34,6 +34,7 @@ export interface CartSummaryProps {
   selectedProducts?: RecommendedProducts[];
   resetDataHandler?: () => void;
   isUserPermitted?: boolean;
+  postCheckout?: () => void;
 }
 
 export const CartSummary: React.FC<CartSummaryProps> = ({
@@ -46,6 +47,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
   selectedProducts,
   resetDataHandler,
   isUserPermitted,
+  postCheckout,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -305,6 +307,7 @@ export const CartSummary: React.FC<CartSummaryProps> = ({
       {cartType === 'unified' && (
         <CheckoutButton
           selectedIds={selectedIds ?? []}
+          postCheckout={postCheckout}
           orderType={orderType}
           orderData={orderData ?? []}
         />

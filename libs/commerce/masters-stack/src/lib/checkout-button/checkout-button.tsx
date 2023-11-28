@@ -27,12 +27,14 @@ import { Text } from 'react-native';
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {
   selectedIds: string[];
+  postCheckout?: () => void;
   orderType?: OrderImportSourceEnum;
   orderData?: PoFile[];
 }
 
 export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   selectedIds,
+  postCheckout,
   orderType,
   orderData,
 }) => {
@@ -122,6 +124,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     if (response.isSuccess && response.data) {
       setOpenConfirmationModal(false);
       setOpenSuccessModal(true);
+      postCheckout && postCheckout();
     }
   }, [response]);
 

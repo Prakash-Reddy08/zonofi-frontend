@@ -14,6 +14,10 @@ import {
   PoFile,
   getActivePOOrder,
   getCartSummary,
+  toggleCartModal,
+  getCartModalState,
+  getExtendedCartState,
+  toggleExtendedCartModal,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -42,6 +46,9 @@ export const OrdersCart: React.FC = () => {
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const activePOOrder = useAppSelector(getActivePOOrder);
   const cartSummary = useAppSelector(getCartSummary);
+
+  const miniCartState = useAppSelector(getCartModalState);
+  const extendedCartState = useAppSelector(getExtendedCartState);
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
@@ -439,6 +446,20 @@ export const OrdersCart: React.FC = () => {
     },
     [getRowCellDataMap]
   );
+
+  const keyboardHandler = (event: KeyboardEvent) => {
+    if (event.code === 'Escape') {
+      dispatch(toggleCartModal());
+      dispatch(toggleExtendedCartModal());
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener('keydown', keyboardHandler);
+    return () => {
+      document.removeEventListener('keydown', keyboardHandler);
+    };
+  }, [miniCartState, extendedCartState]);
 
   return (
     <>
