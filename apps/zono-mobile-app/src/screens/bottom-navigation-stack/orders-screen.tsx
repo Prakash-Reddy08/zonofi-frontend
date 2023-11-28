@@ -25,8 +25,6 @@ import {
   dispatch,
   updateSortField,
   updateSearchKey,
-  useAppSelector,
-  getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -71,6 +69,7 @@ export const OrdersScreen: React.FC<
   );
 
   const navigateToOrderDetails = (id: number) => {
+    dispatch(clearAppliedFilter());
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
@@ -79,6 +78,7 @@ export const OrdersScreen: React.FC<
   };
 
   const navigateToPODetails = (id: string) => {
+    dispatch(clearAppliedFilter());
     // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN,

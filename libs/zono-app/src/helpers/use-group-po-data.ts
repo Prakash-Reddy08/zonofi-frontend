@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import React from 'react';
 
-interface POLines<T> {
+export interface POLinesGroup<T> {
   id: string;
   name: string;
   subRows: T[];
@@ -12,7 +12,7 @@ interface POLines<T> {
 }
 
 export const useGroupPoData = <T>(data: T[]) => {
-  const [polines, setPolines] = React.useState<POLines<T>[]>([]);
+  const [polines, setPolines] = React.useState<POLinesGroup<T>[]>([]);
 
   const getGroupedPoFileData = (lines: T[], seg: string) => {
     let key: string, id: string | number, name: string;
@@ -37,7 +37,7 @@ export const useGroupPoData = <T>(data: T[]) => {
     }
 
     const temp = lines.reduce<{
-      [key: string]: POLines<T>;
+      [key: string]: POLinesGroup<T>;
     }>((acc, x, currentIndex) => {
       if (!acc[x[key]]) {
         acc[x[key]] = {

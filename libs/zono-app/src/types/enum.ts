@@ -197,3 +197,9 @@ export enum PrincipalListItemType {
 export enum AsyncStorageKeys {
   HIDEINTROSCREENS = 'hideIntroScreens',
 }
+
+export enum AddToCartVariant {
+  CART = 'cart',
+  LIST = 'list',
+  DETAILS = 'details',
+}

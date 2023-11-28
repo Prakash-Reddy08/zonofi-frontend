@@ -3,6 +3,7 @@ import { OrderStackParamList } from './stack-param-list';
 import React from 'react';
 import { OrderDetailsScreen, TrackPODetailsScreen } from '../screens';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
+import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 
 const Stack = createNativeStackNavigator<OrderStackParamList>();
 type OrderStackProps = {};
@@ -20,6 +21,7 @@ export const OrderStack: React.FC<OrderStackProps> = () => {
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();
+                dispatch(clearAppliedFilter());
               }}
             />
           ),
@@ -35,6 +37,7 @@ export const OrderStack: React.FC<OrderStackProps> = () => {
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();
+                dispatch(clearAppliedFilter());
               }}
             />
           ),

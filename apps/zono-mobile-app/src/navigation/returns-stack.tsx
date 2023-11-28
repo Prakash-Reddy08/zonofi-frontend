@@ -3,6 +3,7 @@ import { ReturnStackParamList } from './stack-param-list';
 import React from 'react';
 import { ReturnDetailsScreen } from '../screens';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
+import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
 
 const Stack = createNativeStackNavigator<ReturnStackParamList>();
 type ReturnStackProps = {};
@@ -20,6 +21,7 @@ export const ReturnStack: React.FC<ReturnStackProps> = () => {
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();
+                dispatch(clearAppliedFilter());
               }}
             />
           ),
