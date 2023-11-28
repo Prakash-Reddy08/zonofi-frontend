@@ -10,14 +10,21 @@ export const usePagination = () => {
   const [page, setPage] = React.useState(1);
 
   const paginate = <
-    T extends { isLoading: boolean; isSuccess: boolean; isError: boolean }
+    T extends {
+      isLoading: boolean;
+      isSuccess: boolean;
+      isUninitialized: boolean;
+      isError: boolean;
+    }
   >(
     response: T,
     data: any,
     parseData: () => void
   ) => {
     if (response) {
-      if (response.isLoading) {
+      if (response.isUninitialized) {
+        setConfig({ ...config, loading: true });
+      } else if (response.isLoading) {
         if (page === 1) {
           setConfig({ ...config, loading: true });
         } else {

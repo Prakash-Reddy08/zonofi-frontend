@@ -108,7 +108,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.alignSelfCenter,
         ]}
         textStyle={[
-          globalStyles.poppinMedium10,
+          globalStyles.poppinMedium14,
           globalStyles.mR4,
           { color: colors['lightTheme'].textPrimary },
         ]}

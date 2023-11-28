@@ -197,6 +197,9 @@ export const globalStyles = StyleSheet.create({
   mB5: {
     marginBottom: 5,
   },
+  mB6: {
+    marginBottom: 6,
+  },
   mB8: {
     marginBottom: 8,
   },
@@ -229,6 +232,9 @@ export const globalStyles = StyleSheet.create({
   },
   m8: {
     margin: 8,
+  },
+  m16: {
+    margin: 16,
   },
   mL3: {
     marginLeft: 3,
@@ -519,6 +525,9 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 24,
   },
   /* --- Gap --- */
+  gap6: {
+    gap: 6,
+  },
   gap12: {
     gap: 12,
   },

@@ -14,12 +14,10 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { DateRange } from '../types';
 
 interface LedgerSummaryProps {
-  dateRange: {
-    startDate: string;
-    endDate: string;
-  };
+  dateRange: DateRange;
 }
 
 export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {

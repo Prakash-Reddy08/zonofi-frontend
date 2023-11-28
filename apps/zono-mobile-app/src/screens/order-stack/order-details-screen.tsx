@@ -1,10 +1,4 @@
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -12,7 +6,6 @@ import {
   InvoiceDownloadModal,
   ListInputItemOptions,
   OrderInformationDetailsCard,
-  OrderStatus,
   OrderStatusHistoryModal,
   OrderedProductsListItem,
   RNSmartFilter,
@@ -29,7 +22,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import React, { useCallback, useMemo } from 'react';
 import _ from 'lodash';
-import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   clearAppliedFilter,
   dispatch,
@@ -143,11 +136,7 @@ export const OrderDetailsScreen: React.FC<
 
   return (
     <React.Fragment>
-      <AppliedFilters
-        openFilters={() => {
-          showFilterModal();
-        }}
-      />
+      <AppliedFilters openFilters={showFilterModal} />
       <ScrollView
         style={[
           globalStyles.flex1,
@@ -290,13 +279,3 @@ export const OrderDetailsScreen: React.FC<
     </React.Fragment>
   );
 };
-
-const styles = StyleSheet.create({
-  absolute: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-  },
-});

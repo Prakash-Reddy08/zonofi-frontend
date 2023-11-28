@@ -17,23 +17,27 @@ interface PoweredByProps {
 }
 
 export const PoweredBy: React.FC<PoweredByProps> = ({
-  containerStyle = globalStyles.flexRowAlCenter,
+  containerStyle = globalStyles.flexColumnAlCenter,
   textStyle = [
-    globalStyles.poppinRegular12,
+    globalStyles.poppinRegular14,
     { color: colors['lightTheme'].textPrimary },
   ],
 }) => {
   return (
-    <View style={containerStyle}>
-      <Text style={textStyle}>{Strings.POWERED_BY} </Text>
-      <SVGS.PharmarackHorizontal height={100} width={100} />
+    <View style={[containerStyle, globalStyles.mV4]}>
+      <View style={[globalStyles.flexRowAlCenter]}>
+        <Text style={textStyle}>{Strings.POWERED_BY} </Text>
+        <SVGS.PharmarackHorizontal />
+      </View>
+
       <Text
         style={[
-          globalStyles.poppinRegular8,
+          globalStyles.poppinRegular14,
+
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {` (app-${Platform.OS}-1.0.0)`}
+        {` (app-${Platform.OS}-1.0.1-uat)`}
       </Text>
     </View>
   );

@@ -35,6 +35,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list/src';
 
 export const ReturnDetailsScreen: React.FC<
   ReturnStackNavProps<'ReturnDetailsScreen'>
@@ -157,12 +158,15 @@ export const ReturnDetailsScreen: React.FC<
     },
   ]);
 
+  const returnDetailsData = useMemo(() => {
+    return isFilterApplied ? filteredData : response?.data?.lines ?? [];
+  }, [filteredData, response?.data?.lines, isFilterApplied]);
+
   return (
     <View style={[globalStyles.flex1]}>
       <AppliedFilters
-        openFilters={() => {
-          showFilterModal();
-        }}
+        openFilters={showFilterModal}
+        initialSortValue={InitialSortValues.initialReturnDetailsSort}
       />
       <ScrollView
         style={[
@@ -223,13 +227,15 @@ export const ReturnDetailsScreen: React.FC<
             </View>
           </View>
           <Divider style={[globalStyles.divider, globalStyles.mT10]} />
-          <View style={[globalStyles.pH12]}>
-            {(isFilterApplied ? filteredData : response?.data?.lines)?.map(
-              (item) => (
-                <ReturnBatchItem item={item} />
-              )
+          <FlashList
+            data={returnDetailsData}
+            estimatedItemSize={180}
+            contentContainerStyle={{ paddingHorizontal: 12 }}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item, index }) => (
+              <ReturnBatchItem key={index} item={item} />
             )}
-          </View>
+          />
         </View>
         <InvoiceDownloadModal
           ref={downloadInvoiceModalRef}

@@ -865,6 +865,7 @@ export interface Line {
   productVariantId: number;
   quantity: number;
   poFileLineId?: string;
+  operator: string;
 }
 
 export interface AddItemToActiveOrderResponse {
@@ -1349,4 +1350,36 @@ export interface CartSummary {
   totalItemsCount: number;
   totalOrderValue: number;
   grossOrderNumber: number;
+}
+
+export interface OrderFilterRequest {
+  workspaceId: string;
+  customerId: string;
+  includeSummary?: boolean;
+  includeInvoice?: boolean;
+  includeProductInfo?: boolean;
+  includeCustomer?: boolean;
+  includeStatus?: boolean;
+  includeCFA?: boolean;
+  includeDivision?: boolean;
+  startDate: string;
+  endDate: string;
+}
+
+export interface OrderFilterResponse {
+  status: {
+    status: string;
+  }[];
+  divisions: {
+    divisionId: string;
+    divisionName: string;
+  }[];
+  fulfillments: {
+    cfaIds: string;
+    cfaName: string;
+  }[];
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
 }

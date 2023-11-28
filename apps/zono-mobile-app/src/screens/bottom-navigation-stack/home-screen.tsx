@@ -59,6 +59,12 @@ export const HomeScreen: React.FC<
   const navigateToReturns = () => {
     navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
   };
+  const navigateToInvoice = () => {
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      //@ts-ignore
+      screen: ZONOAPPROUTES.INVOICE_SCREEN,
+    });
+  };
   const navigateToOrderDetails = (id: number) => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
@@ -166,7 +172,7 @@ export const HomeScreen: React.FC<
           navigateToOrderDetails={navigateToOrderDetails}
           navigateToReturns={navigateToReturns}
           navigateToReturnDetails={navigateToReturnDetails}
-          navigateToInvoices={() => {}}
+          navigateToInvoices={navigateToInvoice}
         />
         <FeedsModal
           ref={bottomSheetModalRef}

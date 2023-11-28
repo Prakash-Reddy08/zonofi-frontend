@@ -25,6 +25,7 @@ export enum ListInputItemOptions {
   returnStatus = 'Order Status',
   returnType = 'Order Type',
   ledgerTransactionType = 'Transaction Type',
+  invoiceStatus = 'Invoice Status',
 }
 
 export enum StringInputItemOptions {
@@ -200,4 +201,10 @@ export enum AsyncStorageKeys {
 
 export enum EmitterKeys {
   PAGECHANGED = 'pageChange',
+}
+
+export enum AddToCartVariant {
+  CART = 'cart',
+  LIST = 'list',
+  DETAILS = 'details',
 }

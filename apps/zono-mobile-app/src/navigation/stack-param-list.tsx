@@ -248,6 +248,8 @@ export type QuickLinksStackParamList = {
   ProductsScreen: undefined;
   ProductDetailsScreen: { id: number };
   SchemeDetailsScreen: { id: number };
+  InvoiceScreen: undefined;
+  HelpScreen: undefined;
 };
 
 /**

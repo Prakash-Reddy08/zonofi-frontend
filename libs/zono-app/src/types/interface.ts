@@ -136,10 +136,10 @@ export interface CartScreenModalGroupRefObject {
   onDeletePoFile: (id: string) => void;
 }
 
-export interface LedgerScreenModalGroupRefObject {
-  showSearchModal: () => void;
-  showFilterModal: () => void;
-  showDownloadModal: () => void;
+export interface ScreenHeaderModalGroupRefObject {
+  showSearchModal?: () => void;
+  showFilterModal?: () => void;
+  showDownloadModal?: () => void;
 }
 
 export interface AuthErrorState {
@@ -194,4 +194,8 @@ export interface Copilot {
 export interface ForwardedModalMethods {
   open: () => void;
   close: () => void;
+}
+export interface DateRange {
+  startDate: string;
+  endDate: string;
 }

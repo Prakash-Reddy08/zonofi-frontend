@@ -7,6 +7,7 @@ import {
   store,
   useAppSelector,
   useListOrdersMutation,
+  useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
@@ -36,6 +37,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
   }, []);
 
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
+  const [fetchOrderFilters] = useOrdersFiltersMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -92,20 +94,33 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
     }
   }, [appliedFilters]);
 
-  React.useEffect(() => {
-    const divisionIds = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.divisions
-    );
-    const cfaIds = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.cfa
-    );
-    const status = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.orderStatus
-    );
+  const divisionIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.divisions
+  );
+  const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
+  const status = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.orderStatus
+  );
 
+  React.useEffect(() => {
+    fetchOrderFilters({
+      workspaceId: selectedPrincipal?.principalWorkspaceId,
+      customerId: selectedPrincipal?.inviteId,
+      includeCFA: true,
+      includeDivision: true,
+      includeProductInfo: true,
+      startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+        'YYYY-MM-DD'
+      ),
+      endDate: moment(dateSelectionRange?.endDate?.toString()).format(
+        'YYYY-MM-DD'
+      ),
+    });
+  }, []);
+
+  React.useEffect(() => {
     fetchOrders({
       params: {
         customerWorkspaceId: selectedPrincipal.workspaceId,
@@ -133,10 +148,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
         ),
         filterModel: { cfaIds, divisionIds, status },
       },
-      dispatchFilters:
-        cfaIds?.length === 0 &&
-        divisionIds?.length === 0 &&
-        status?.length === 0,
     });
   }, [appliedFilters, pageNo]);
 

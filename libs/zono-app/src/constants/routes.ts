@@ -29,4 +29,6 @@ export const ZONOAPPROUTES = {
   ADD_AUTH_CHANNEL_SCREEN: 'AddAuthChannelScreen',
   PO_DETAILS_SCREEN: 'PoDetailsScreen',
   SPLASH_SCREEN: 'SplashScreen',
+  INVOICE_SCREEN: 'InvoiceScreen',
+  HELP_SCREEN: 'HelpScreen',
 } as const;
