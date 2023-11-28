@@ -35,7 +35,7 @@ import {
   OrderFilterResponse,
   OrderFilterRequest,
 } from './model';
-import { updatePOFile, updatePOFileLine } from './slice';
+import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -415,6 +415,7 @@ export const ordersApi = Api.injectEndpoints({
                   workspaceId: request.sellerWorkspaceId ?? '',
                   body: {
                     pofileId: request.body.poFileId ?? '',
+                    includeInCartItemsOnly: true,
                   },
                 })
               )
@@ -422,6 +423,7 @@ export const ordersApi = Api.injectEndpoints({
                 .then((response) => {
                   if (response) {
                     dispatch(updatePOFile({ response }));
+                    dispatch(updateCurrentPoFile(response));
                   }
                 });
               dispatch(

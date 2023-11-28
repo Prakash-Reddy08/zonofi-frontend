@@ -37,6 +37,7 @@ interface OrderData {
   };
   deletePOFileId: string | null;
   cartSummary: CartSummary;
+  currentPOFile?: PoOrderDetailsResponse;
 }
 
 export const initialOrderState: OrderData = {
@@ -299,6 +300,9 @@ export const ordersSlice = createSlice({
 
       state.activePOOrder = activeOrder;
     },
+    updateCurrentPoFile(state, action: PayloadAction<PoOrderDetailsResponse>) {
+      state.currentPOFile = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -354,6 +358,7 @@ export const {
   updateActivePOOrderFiles,
   updatePOFileLine,
   updatePOFile,
+  updateCurrentPoFile,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -435,4 +440,9 @@ export const getDeletePOFileId = createSelector(
 export const getCartSummary = createSelector(
   getOrdersSliceState,
   (state) => state?.cartSummary
+);
+
+export const getCurrentPOFile = createSelector(
+  getOrdersSliceState,
+  (state) => state.currentPOFile
 );

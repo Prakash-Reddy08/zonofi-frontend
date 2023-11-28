@@ -4,9 +4,11 @@ import {
   PoFile,
   dispatch,
   getActivePoOrderFiles,
+  getCurrentPOFile,
   getSelectedPrincipalAccount,
   showToast,
   store,
+  updateCurrentPoFile,
   useAppSelector,
   useDeletePoFileMutation,
   useGetTrackPODetailsMutation,
@@ -41,8 +43,8 @@ export const PoDetailsScreen: React.FC<
   }
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const poFile = useAppSelector(getCurrentPOFile);
   const [fetch, response] = useGetTrackPODetailsMutation();
-
   const [deletePo, poDeleteResponse] = useDeletePoFileMutation();
   const [deleteLines, setDeleteLines] = React.useState<POLines[]>([]);
   const checkoutModalRef = React.useRef<BottomSheetModal>(null);
@@ -53,6 +55,16 @@ export const PoDetailsScreen: React.FC<
       body: { pofileId: poFileId, includeInCartItemsOnly: true },
     });
   }, [poFileId]);
+
+  useEffect(() => {
+    if (
+      response?.isSuccess &&
+      response?.data &&
+      poFile?.pofileId !== poFileId
+    ) {
+      dispatch(updateCurrentPoFile(response?.data));
+    }
+  }, [response]);
 
   const onDeletePress = (data: POLines[]) => {
     setDeleteLines(data);
@@ -113,7 +125,7 @@ export const PoDetailsScreen: React.FC<
                 <PoDetailsPrimaryInfo item={foundPoDetail} />
               </View>
               <PoProductsList
-                data={response?.data?.lines}
+                data={poFile?.lines}
                 poFileId={foundPoDetail?.id}
                 freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
                 onDeletePress={onDeletePress}
