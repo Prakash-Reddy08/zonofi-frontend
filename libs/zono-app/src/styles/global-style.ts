@@ -827,7 +827,6 @@ export const globalStyles = StyleSheet.create({
   tooltip: {
     borderRadius: 12,
     width: ACTUAL_WIDTH * 0.6,
-    height: ACTUAL_HEIGHT * 0.15,
   },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */

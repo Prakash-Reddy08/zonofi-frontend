@@ -51,13 +51,20 @@ export const TourTooltip: React.FC<TourTooltipProps> = ({ emit }) => {
         style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB12]}
       >
         <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-          <Text style={[globalStyles.poppinBold12]}>{currentStep.order}</Text>
           <Text
             style={[
               globalStyles.poppinRegular12,
               { color: colors['lightTheme'].spanishGray },
             ]}
           >
+            <Text
+              style={[
+                globalStyles.poppinBold12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {currentStep.order}
+            </Text>
             {Strings.OUT_OF_X_STEPS.replace('X', '6')}
           </Text>
         </View>

@@ -3,7 +3,6 @@ import { Provider } from 'react-redux';
 import { RootNavigator } from '../navigation';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
-import _ from 'lodash';
 import { store } from '@zonofi/seller-rtk-store';
 import {
   EmitterKeys,
@@ -14,7 +13,7 @@ import {
 } from '@zonofi/zono-app';
 import { CopilotProvider } from 'react-native-copilot';
 import mitt from 'mitt';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 const theme = {
   ...DefaultTheme,
@@ -46,6 +45,7 @@ const App = () => {
           tooltipComponent={TooltipComponent}
           stepNumberComponent={StepNumberComponent}
           tooltipStyle={globalStyles.tooltip}
+          androidStatusBarVisible={Platform.OS === 'android'}
         >
           <ThemeProvider theme={theme}>
             <RootNavigator />
