@@ -244,9 +244,7 @@ export const ReturnDetailsScreen: React.FC<
             ListEmptyComponent={() => (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
-                headerText={
-                  'No matching Return Order Details for the applied filter.'
-                }
+                headerText={Strings.NO_RETURN_DETAILS}
               />
             )}
           />
