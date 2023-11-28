@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Modal, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect } from 'react-redux';
 import {
   ForwardLayout,
   NewChatLayout,
@@ -20,8 +19,6 @@ const RootModal = () => {
   const sessionData = getAllSessionData();
   const isModalVisible = sessionData?.session?.rootModal?.visible ?? false;
   const url = sessionData?.session?.rootModal?.url ?? '';
-  // const { isModalVisible, oncloseModal, url } = props;
-  // console.log('props in Root modal', props);
   const onClose = () => {
     dispatch(
       writeSessionData({
