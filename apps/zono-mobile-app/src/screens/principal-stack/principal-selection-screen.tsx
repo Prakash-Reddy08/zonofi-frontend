@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   AsyncStorageKeys,
@@ -164,6 +164,15 @@ export const PrincipalSelectionScreen: React.FC<
           { color: colors['lightTheme'].textPrimary },
         ]}
       />
+      <Text
+        style={[
+          globalStyles.poppinRegular14,
+          globalStyles.textAlignCenter,
+          { color: colors['lightTheme'].textPrimary },
+        ]}
+      >
+        {` (app-${Platform.OS}-1.0.2-uat)`}
+      </Text>
       <PrincipalInviteModal
         selectedInviteDetails={selectedInviteDetails}
         ref={ref}

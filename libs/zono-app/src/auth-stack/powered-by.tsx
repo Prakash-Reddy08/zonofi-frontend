@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  StyleProp,
-  TextStyle,
-  View,
-  ViewStyle,
-  Text,
-  Platform,
-} from 'react-native';
+import { StyleProp, TextStyle, View, ViewStyle, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
@@ -29,16 +22,6 @@ export const PoweredBy: React.FC<PoweredByProps> = ({
         <Text style={textStyle}>{Strings.POWERED_BY} </Text>
         <SVGS.PharmarackHorizontal />
       </View>
-
-      <Text
-        style={[
-          globalStyles.poppinRegular14,
-
-          { color: colors['lightTheme'].textPrimary },
-        ]}
-      >
-        {` (app-${Platform.OS}-1.0.1-uat)`}
-      </Text>
     </View>
   );
 };
