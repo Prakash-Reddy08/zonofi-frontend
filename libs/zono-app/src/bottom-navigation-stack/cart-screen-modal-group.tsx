@@ -55,11 +55,11 @@ export const CartScreenModalGroup = forwardRef(
     const searchModalRef = React.useRef<BottomSheetModal>(null);
 
     const showCheckOutModal = () => {
-      checkoutModalRef.current.present();
+      checkoutModalRef?.current?.present();
     };
 
     const hideCheckOutModal = () => {
-      checkoutModalRef.current.dismiss();
+      checkoutModalRef?.current?.dismiss();
     };
 
     const hideOrderDetailsCheckOutModal = () => {

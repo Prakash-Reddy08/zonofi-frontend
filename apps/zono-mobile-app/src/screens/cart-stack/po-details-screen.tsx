@@ -61,16 +61,6 @@ export const PoDetailsScreen: React.FC<
   }, [poFileId]);
 
   useEffect(() => {
-    if (
-      response?.isSuccess &&
-      response?.data &&
-      poFile?.pofileId !== poFileId
-    ) {
-      dispatch(updateCurrentPoFile(response?.data));
-    }
-  }, [response]);
-
-  useEffect(() => {
     const T = poFile?.lines?.some(
       (val) => val.status === PoFileTemplateStatus.ORDER_CREATED
     );
@@ -94,6 +84,7 @@ export const PoDetailsScreen: React.FC<
     <SafeAreaView
       style={[
         globalStyles.flex1,
+        globalStyles.flexColJcSpaceBetn,
         globalStyles.mB8,
         {
           backgroundColor: colors['lightTheme'].tertiary,

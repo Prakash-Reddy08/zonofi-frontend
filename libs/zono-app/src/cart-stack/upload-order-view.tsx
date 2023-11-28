@@ -20,13 +20,11 @@ import { FlashList } from '@shopify/flash-list/src';
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
   cartData: PoFile[];
-  // onDeletePress: (id: string) => void;
 }
 
 export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   onPressNavigation,
   cartData,
-  // onDeletePress,
 }) => {
   const [currPage, setCurrPage] = React.useState(1);
   const [data, setData] = React.useState<PoFile[]>([]);
@@ -61,11 +59,7 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
 
   const renderItem = React.useCallback(
     ({ item }) => (
-      <UploadOrderItemMemo
-        onPressNavigation={onPressNavigation}
-        item={item}
-        // onDeletePress={onDeletePress}
-      />
+      <UploadOrderItemMemo onPressNavigation={onPressNavigation} item={item} />
     ),
     []
   );
@@ -97,13 +91,11 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
 interface UploadOrderItemProps {
   item: PoFile;
   onPressNavigation: (id: string) => void;
-  // onDeletePress: (id: string) => void;
 }
 
 const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
   item,
   onPressNavigation,
-  // onDeletePress,
 }) => {
   const lastItemId = React.useRef(item.id);
   const [selected, setSelected] = React.useState(false);
@@ -130,32 +122,7 @@ const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
         globalStyles.shadowLight,
       ]}
     >
-      {/* <CheckBox
-        disabled={
-          !item.lines?.some(
-            (x) => x.status === PoFileTemplateStatus.ORDER_CREATED
-          )
-        }
-        isSelected={selected}
-        onPress={() => {
-          setSelected(!selected);
-          onItemPress(item.id);
-        }}
-      /> */}
-
       <PoDetailsPrimaryInfo item={item} />
-      {/* <TouchableOpacity
-        onPress={() => onDeletePress(item.id)}
-        style={[globalStyles.alignSelfCenter]}
-      >
-        <Icon
-          name="trash"
-          type="evilicon"
-          color={colors['lightTheme'].grey}
-          size={25}
-          style={[globalStyles.mR16]}
-        />
-      </TouchableOpacity> */}
 
       <TouchableOpacity
         onPress={() => {

@@ -4,12 +4,12 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import React, { Ref, forwardRef, useMemo } from 'react';
-import { ImportSourceEnum } from '../types';
+import { ImportSourceEnum, PoFileTemplateStatus } from '../types';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BlurBackground } from '../common';
 import {
-  PoFile,
   getActivePoOrderFiles,
+  getCurrentPOFile,
   getSelectedPos,
   getTabsCurrentIndex,
   useAppSelector,
@@ -37,7 +37,6 @@ const orderType = {
 export const CheckoutModal = forwardRef(
   (props: CheckoutModalProps, ref: Ref<BottomSheetModal>) => {
     const {
-      // cartData,
       variant = 'success',
       cancelButtonOnPress,
       primaryButtonOnPress,
@@ -127,6 +126,7 @@ const CheckoutModalBottomSheetView: React.FC<
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
 
   const selectedPos = useAppSelector(getSelectedPos);
+  const currPoFile = useAppSelector(getCurrentPOFile);
 
   const importSource = Object.keys(orderType)[currentTabIndex];
 
@@ -137,15 +137,13 @@ const CheckoutModalBottomSheetView: React.FC<
         ?.map((val) => val.lines.length)
         .reduce((prev, curr) => prev + curr, 0);
     } else {
-      return cartData
-        ?.filter((x) => selectedPos.includes(x.id))
-        ?.reduce(
-          (count, item) =>
-            count + item?.lines?.filter((line) => line.quantity > 0)?.length,
-          0
-        );
+      return currPoFile?.lines?.filter(
+        (line) =>
+          line.quantity > 0 &&
+          line.status === PoFileTemplateStatus.ORDER_CREATED
+      )?.length;
     }
-  }, [cartData, selectedPos, currentTabIndex]);
+  }, [cartData, selectedPos, currentTabIndex, currPoFile]);
 
   const subTexts = useMemo(() => {
     if (variant === 'success') {

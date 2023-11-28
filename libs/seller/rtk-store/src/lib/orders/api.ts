@@ -372,6 +372,15 @@ export const ordersApi = Api.injectEndpoints({
                 workspaceId: request?.workspaceId,
               })
             );
+            dispatch(
+              ordersApi.endpoints.getTrackPODetails.initiate({
+                body: {
+                  pofileId: request.poFileId,
+                  includeInCartItemsOnly: true,
+                },
+                workspaceId: request?.workspaceId,
+              })
+            );
             //dispatch(closeCartModal());
           })
           .catch((x) => {
@@ -642,6 +651,10 @@ export const ordersApi = Api.injectEndpoints({
                   key: ListInputItemOptions.orderStatus,
                 })
               );
+            }
+
+            if (request.body.includeInCartItemsOnly) {
+              dispatch(updateCurrentPoFile(response?.data));
             }
           })
           .catch((error) => console.log(error));
