@@ -196,7 +196,7 @@
   "EXPIRY_DATE": "Expiry Date",
   "CFA_TYPE": "CFA Type",
   "CFA_COMMENT": "CFA Comment: ",
-  "INTIAL_CHARACTER_INPUT_PROMPT_X": "Please input the initial 5 characters of the X to filter X s with matching serial numbers.",
+  "INTIAL_CHARACTER_INPUT_PROMPT_X": "Please input the X to filter with matching serial numbers.",
   "APPLY_FILTER": "Apply Filter",
   "FILTERS": "Filters",
   "SORT": "Sort",

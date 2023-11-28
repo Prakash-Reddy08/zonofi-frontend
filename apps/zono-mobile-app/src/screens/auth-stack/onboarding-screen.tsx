@@ -17,7 +17,7 @@ import {
 } from '@zonofi/zono-app';
 import Swiper from 'react-native-swiper';
 
-const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.5;
+const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.4;
 const IMAGE_WIDTH = ACTUAL_WIDTH * 0.7;
 const SLIDER_DATA = [
   {
@@ -29,7 +29,7 @@ const SLIDER_DATA = [
     heading: Strings.EXC_SCHMES,
   },
   {
-    image: <SVGS.SliderImage2 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
+    image: <SVGS.SliderImage5 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.ODR_PLACEMENT,
   },
 ];
@@ -62,6 +62,8 @@ export const OnboardingScreen: React.FC<
         autoplay={false}
         activeDotColor={colors['lightTheme'].persianBlue}
         dotColor={colors['lightTheme'].spanishGray}
+        dotStyle={globalStyles.mB160}
+        activeDotStyle={globalStyles.mB160}
       >
         {SliderArray}
       </Swiper>

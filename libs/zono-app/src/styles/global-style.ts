@@ -226,6 +226,12 @@ export const globalStyles = StyleSheet.create({
   mB40: {
     marginBottom: 40,
   },
+  mB160: {
+    marginBottom: 160,
+  },
+  pB160: {
+    paddingBottom: 160,
+  },
   mB60: {
     marginBottom: 60,
   },
