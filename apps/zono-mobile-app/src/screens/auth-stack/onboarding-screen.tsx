@@ -23,27 +23,19 @@ const SLIDER_DATA = [
   {
     image: <SVGS.SliderImage1 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.SEC_ODR_MNGMT,
-    details: '',
   },
   {
     image: <SVGS.SliderImage3 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.EXC_SCHMES,
-    details: '',
   },
   {
     image: <SVGS.SliderImage2 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.ODR_PLACEMENT,
-    details: '',
   },
 ];
 
-const SliderArray = SLIDER_DATA.map(({ image, heading, details }, index) => (
-  <OnboardingSlide
-    image={image}
-    heading={heading}
-    details={details}
-    key={index}
-  />
+const SliderArray = SLIDER_DATA.map(({ image, heading }, index) => (
+  <OnboardingSlide image={image} heading={heading} key={index} />
 ));
 
 export const OnboardingScreen: React.FC<

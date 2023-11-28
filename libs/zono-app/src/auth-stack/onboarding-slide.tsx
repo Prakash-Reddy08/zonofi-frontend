@@ -5,13 +5,11 @@ import { colors, globalStyles } from '../styles';
 interface OnboardingSlideProps {
   image: JSX.Element;
   heading: string;
-  details: string;
 }
 
 export const OnboardingSlide: React.FC<OnboardingSlideProps> = ({
   image,
   heading,
-  details,
 }) => {
   return (
     <View
@@ -37,15 +35,6 @@ export const OnboardingSlide: React.FC<OnboardingSlideProps> = ({
           ]}
         >
           {heading}
-        </Text>
-        <Text
-          style={[
-            globalStyles.poppinRegular14,
-            { color: colors['lightTheme'].textSecondary },
-            globalStyles.textAlignCenter,
-          ]}
-        >
-          {details}
         </Text>
       </View>
     </View>

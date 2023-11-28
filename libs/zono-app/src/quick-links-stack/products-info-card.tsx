@@ -80,7 +80,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {item.stock}
+              {item?.PTR ? item.PTR / 100 : 0}
             </Text>
           </View>
           <Icon name="dot-single" type="entypo" color="black" />
