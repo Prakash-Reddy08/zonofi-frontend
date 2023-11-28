@@ -1,0 +1,104 @@
+import {
+  ACTUAL_WIDTH,
+  SVGS,
+  Strings,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
+import {
+  Linking,
+  SafeAreaView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { QuickLinksStackNavProps } from '../../navigation';
+
+interface HelpCard {
+  onPress: () => void;
+  Icon: React.ReactElement;
+  text: string;
+}
+const HelpCard: React.FC<HelpCard> = ({ onPress, Icon, text }) => {
+  return (
+    <TouchableOpacity
+      style={[
+        globalStyles.flexColAlCenterJcCenter,
+        globalStyles.pV20,
+        globalStyles.borderRd8,
+        globalStyles.borderSolid,
+        {
+          borderColor: colors['lightTheme'].grey25Opacity,
+          width: ACTUAL_WIDTH * 0.4,
+        },
+      ]}
+      onPress={onPress}
+    >
+      {Icon}
+      <Text
+        style={[
+          globalStyles.poppinMedium16,
+          { color: colors['lightTheme'].lightBlack80Opacity },
+        ]}
+      >
+        {text}
+      </Text>
+    </TouchableOpacity>
+  );
+};
+
+export const HelpScreen: React.FC<
+  QuickLinksStackNavProps<'HelpScreen'>
+> = () => {
+  return (
+    <SafeAreaView
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].tertiary },
+      ]}
+    >
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.m16,
+          globalStyles.p16,
+          globalStyles.borderRd6,
+          { backgroundColor: colors['lightTheme'].secondary },
+        ]}
+      >
+        <Text
+          style={[
+            globalStyles.poppinSemiBold16,
+            { color: colors['lightTheme'].black },
+          ]}
+        >
+          {Strings.HELP_QUERY}
+        </Text>
+        <Text
+          style={[
+            globalStyles.poppinRegular12,
+            globalStyles.mB4,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+        >
+          {Strings.HELP_QUERY_DETAILS}
+        </Text>
+        <View
+          style={[globalStyles.flexRow, globalStyles.gap6, globalStyles.mB6]}
+        >
+          <HelpCard
+            onPress={() => Linking.openURL(`tel: #`)}
+            Icon={<SVGS.CALL />}
+            text={Strings.CALL_SUPPORT}
+          />
+          <HelpCard
+            onPress={() => Linking.openURL('mailto:')}
+            Icon={<SVGS.MAIL />}
+            text={Strings.EMAIL_US}
+          />
+        </View>
+        <HelpCard onPress={() => {}} Icon={<SVGS.FAQ />} text={Strings.FAQ} />
+      </View>
+    </SafeAreaView>
+  );
+};

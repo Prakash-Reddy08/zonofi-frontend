@@ -66,6 +66,9 @@ import SliderImage4 from './slider_4.svg';
 import TickWhite from './tick_white.svg';
 import WarningWhite from './warning_white.svg';
 import ProfilePic from './profilePic.svg';
+import FAQ from './faq.svg';
+import CALL from './call.svg';
+import MAIL from './mail.svg';
 import MarginPercent from './margin_percent.svg';
 
 export const SVGS = {
@@ -142,5 +145,8 @@ export const SVGS = {
   TickWhite: TickWhite,
   WarningWhite: WarningWhite,
   ProfilePic: ProfilePic,
+  FAQ: FAQ,
+  CALL: CALL,
+  MAIL: MAIL,
   MarginPercent: MarginPercent,
 };
