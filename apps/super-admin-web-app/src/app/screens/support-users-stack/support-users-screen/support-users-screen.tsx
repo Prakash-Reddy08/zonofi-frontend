@@ -3,6 +3,7 @@ import {
   LinearGradientCard,
   ListingPageBaseLayout,
   ListingPageBodyBaseLayout,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import { useContext } from 'react';
@@ -137,18 +138,9 @@ export const SupportUserScreen: React.FC = () => {
             }}
             searchInput={searchInput}
           />
-          {supportList?.isLoading ? (
+          {userSupportListResponse?.isLoading ? (
             <View style={{ flex: 1, height: '100vh' }}>
-              {/* <ActivityIndicator
-              color={'#9295A5'}
-              animating
-              size={'large'}
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            /> */}
+              <TableSkeleton columnCount={Object?.keys(columnConfig)?.length} />
             </View>
           ) : (
             <View>
