@@ -102,10 +102,6 @@ export const PrincipalSelectionScreen: React.FC<
         </View>
       </LinearGradient>
       <PoweredBy
-        containerStyle={[
-          globalStyles.flexRowAlCenter,
-          globalStyles.alignSelfCenter,
-        ]}
         textStyle={[
           globalStyles.poppinMedium14,
           globalStyles.mR4,
