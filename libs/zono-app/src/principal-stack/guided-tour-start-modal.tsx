@@ -89,7 +89,12 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
               </Text>
             </View>
 
-            <Text style={[globalStyles.poppinMedium24]}>
+            <Text
+              style={[
+                globalStyles.poppinMedium24,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
               {Strings.STARTED_PHARMCONNECT_2}
             </Text>
           </View>

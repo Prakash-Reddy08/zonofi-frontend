@@ -2,6 +2,8 @@ import React from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
+  ACTUAL_HEIGHT,
+  ACTUAL_WIDTH,
   AsyncStorageKeys,
   Avatar,
   EmitterKeys,
@@ -106,8 +108,23 @@ export const PrincipalSelectionScreen: React.FC<
       >
         <View
           style={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft0,
+            globalStyles.posRight0,
+            globalStyles.posTopMin20,
+            globalStyles.width100,
+            globalStyles.height100,
+          ]}
+        >
+          <SVGS.ConnectedDots
+            width={ACTUAL_WIDTH}
+            height={ACTUAL_HEIGHT}
+            viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
+          />
+        </View>
+        <View
+          style={[
             globalStyles.flex90Percent,
-            globalStyles.pH24,
             globalStyles.borderRd32,
             {
               backgroundColor: colors['lightTheme'].white,
@@ -171,7 +188,7 @@ export const PrincipalSelectionScreen: React.FC<
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {` (app-${Platform.OS}-1.0.2-uat)`}
+        {` (app-${Platform.OS}-${Strings.APP_VERSION}-uat)`}
       </Text>
       <PrincipalInviteModal
         selectedInviteDetails={selectedInviteDetails}

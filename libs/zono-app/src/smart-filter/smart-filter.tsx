@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useSmartFilter } from './use-smart-filter';
 import { FilterContainer } from './filter-container';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface RNSmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -47,15 +48,17 @@ export const RNSmartFilter = forwardRef(
 
     const { initalizeAllFilterOptions } = useSmartFilter();
 
-    React.useEffect(() => {
-      initalizeAllFilterOptions(
-        listInputItemOptions,
-        stringInputItemOptions,
-        arithmeticInputItemOptions,
-        booleanInputItemOptions,
-        initialSortField
-      );
-    }, []);
+    useFocusEffect(
+      useCallback(() => {
+        initalizeAllFilterOptions(
+          listInputItemOptions,
+          stringInputItemOptions,
+          arithmeticInputItemOptions,
+          booleanInputItemOptions,
+          initialSortField
+        );
+      }, [])
+    );
 
     return (
       //@ts-ignore

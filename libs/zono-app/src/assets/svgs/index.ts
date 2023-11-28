@@ -72,6 +72,7 @@ import FAQ from './faq.svg';
 import CALL from './call.svg';
 import MAIL from './mail.svg';
 import MarginPercent from './margin_percent.svg';
+import ConnectedDots from './connected-dots.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -153,4 +154,5 @@ export const SVGS = {
   CALL: CALL,
   MAIL: MAIL,
   MarginPercent: MarginPercent,
+  ConnectedDots: ConnectedDots,
 };
