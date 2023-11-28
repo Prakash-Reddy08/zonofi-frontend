@@ -38,10 +38,6 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
   const onCancel = () => {
     setText('');
   };
-  useEffect(() => {
-    // Focus on the input field when the component mounts
-    filterRef.current?.focus();
-  }, []);
 
   React.useEffect(() => {
     getSearch && getSearch(text ?? '');
