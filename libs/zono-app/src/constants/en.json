@@ -364,5 +364,6 @@
   "HELP_QUERY_DETAILS": "In case our Customer Service agents are not responding right away, just leave us a email.",
   "CALL_SUPPORT": "Call Support",
   "EMAIL_US": "Email Us",
-  "FAQ": "FAQ's"
+  "FAQ": "FAQ's",
+  "NO_RETURN_DETAILS": "No matching Return Order Details for the applied filter."
 }
