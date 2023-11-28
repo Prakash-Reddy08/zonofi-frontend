@@ -1,8 +1,8 @@
-const cloudfronts = require('./cloudfronts.json');
+const allCloudfronts = require('./cloudfronts.json');
 const fs = require('fs');
 var shell = require('shelljs');
 
-const cloudfronts = cloudfronts['prodCloudfronts'];
+const cloudfronts = allCloudfronts['prodCloudfronts'];
 
 const commerceContent = `
 {
