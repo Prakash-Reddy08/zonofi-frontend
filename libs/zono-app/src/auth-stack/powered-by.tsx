@@ -33,7 +33,7 @@ export const PoweredBy: React.FC<PoweredByProps> = ({
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {` (app-${Platform.OS}-1.0.0)`}
+        {` (app-${Platform.OS}-1.0.1-uat)`}
       </Text>
     </View>
   );
