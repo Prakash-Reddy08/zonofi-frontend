@@ -3,12 +3,14 @@ import { ReturnStackNavProps } from '../../navigation';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import {
   AppliedFilters,
+  EmptyStateView,
   IconButtonGroup,
   InitialSortValues,
   InvoiceDownloadModal,
   RNSmartFilter,
   ReturnBatchItem,
   ReturnDetailsSummary,
+  SVGS,
   SearchModal,
   SortFilters,
   Strings,
@@ -233,7 +235,17 @@ export const ReturnDetailsScreen: React.FC<
             contentContainerStyle={{ paddingHorizontal: 12 }}
             showsVerticalScrollIndicator={false}
             renderItem={({ item, index }) => (
-              <ReturnBatchItem key={index} item={item} />
+              <ReturnBatchItem
+                key={index}
+                item={item}
+                summaryData={response?.data}
+              />
+            )}
+            ListEmptyComponent={() => (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.NO_RETURN_DETAILS}
+              />
             )}
           />
         </View>

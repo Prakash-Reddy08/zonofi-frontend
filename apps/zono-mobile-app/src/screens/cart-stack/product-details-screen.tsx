@@ -90,7 +90,7 @@ export const ProductDetailsScreen: React.FC<
               slideTextColor={colors['lightTheme'].grey}
               sliderTextColor={colors['lightTheme'].textTertiary}
               slideBackgroundColor={colors['lightTheme'].secondary}
-              sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
+              sliderBackgroundColor={colors['lightTheme'].persianBlue}
             />
           </View>
           <ScrollCarousel
