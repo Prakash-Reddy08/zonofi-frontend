@@ -91,6 +91,7 @@ export const PrincipalInviteesListItem: React.FC<
         style={[
           globalStyles.poppinMedium14,
           globalStyles.mT12,
+          globalStyles.mH20,
           {
             color: colors['lightTheme'].charcoal,
           },
@@ -104,70 +105,88 @@ export const PrincipalInviteesListItem: React.FC<
       <View key={index}>
         <TouchableOpacity
           style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
             globalStyles.flex1,
-            globalStyles.pV6,
-            globalStyles.mV6,
+
+            {
+              backgroundColor: isSelected
+                ? colors['lightTheme'].aliceBlue
+                : colors['lightTheme'].transparent,
+              borderRadius: isSelected ? 60 : 0,
+            },
           ]}
           onPress={() => onItemPress(item)}
         >
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <Avatar profileUrl={item?.profilePic} title={item?.spaceName} />
-            <View style={[globalStyles.flexColumn]}>
-              <Text
-                style={[
-                  isSelected
-                    ? globalStyles.poppinSemiBold16
-                    : globalStyles.poppinMedium16,
-                  {
-                    color: isSelected
-                      ? colors['lightTheme'].primary
-                      : colors['lightTheme'].textPrimary,
-                  },
-                ]}
-              >
-                {_.startCase(item.spaceName)}
-              </Text>
-              {customerSummaryResponseSuccess && (
+          <View
+            style={[
+              globalStyles.flex1,
+              globalStyles.flexRowAlCenter,
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.mH20,
+              globalStyles.pV6,
+              globalStyles.mV6,
+            ]}
+          >
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Avatar
+                profileUrl={item?.profilePic}
+                title={item?.spaceName}
+                styles={{ marginLeft: 0, marginRight: 12 }}
+              />
+              <View style={[globalStyles.flexColumn]}>
                 <Text
                   style={[
-                    globalStyles.poppinMedium12,
-                    { color: colors['lightTheme'].grey87Opacity },
+                    globalStyles.poppinSemiBold16,
+
+                    {
+                      color: colors['lightTheme'].textPrimary,
+                    },
                   ]}
                 >
-                  {item.type === PrincipalListItemType.WORKSPACES
-                    ? customerSummaryData?.find(
-                        (x) => x?.workspaceId === item?.principalWorkspaceId
-                      )?.distributerCode ?? ''
-                    : item?.customerDetails?.distributorCode}
+                  {_.startCase(item.spaceName)}
                 </Text>
+                {customerSummaryResponseSuccess && (
+                  <Text
+                    style={[
+                      globalStyles.poppinMedium12,
+                      { color: colors['lightTheme'].grey87Opacity },
+                    ]}
+                  >
+                    {item.type === PrincipalListItemType.WORKSPACES
+                      ? customerSummaryData?.find(
+                          (x) => x?.workspaceId === item?.principalWorkspaceId
+                        )?.distributerCode ?? ''
+                      : item?.customerDetails?.distributorCode}
+                  </Text>
+                )}
+              </View>
+            </View>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              {item?.type === PrincipalListItemType?.INVITES && (
+                <Tag
+                  backgroundColor={colors['lightTheme'].apple}
+                  textColor={colors['lightTheme'].textTertiary}
+                  text={_.capitalize(Strings.NEW)}
+                  containerStyle={[
+                    globalStyles.borderRd10,
+                    globalStyles.pV4,
+                    globalStyles.pH8,
+                  ]}
+                  variant="small"
+                />
               )}
+              <Icon
+                type="simple-line-icon"
+                name="arrow-right"
+                color={colors['lightTheme'].textSecondary}
+                size={22}
+                style={globalStyles.mL8}
+              />
             </View>
           </View>
-          <View style={[globalStyles.flexRowAlCenter]}>
-            {item?.type === PrincipalListItemType?.INVITES && (
-              <Tag
-                backgroundColor={colors['lightTheme'].apple}
-                textColor={colors['lightTheme'].textTertiary}
-                text={_.capitalize(Strings.NEW)}
-                containerStyle={[
-                  globalStyles.borderRd10,
-                  globalStyles.pV4,
-                  globalStyles.pH8,
-                ]}
-                variant="small"
-              />
-            )}
-            <Icon
-              type="simple-line-icon"
-              name="arrow-right"
-              color={colors['lightTheme'].textSecondary}
-              size={22}
-              style={globalStyles.mL8}
-            />
-          </View>
         </TouchableOpacity>
-        {!isLast && <Divider style={[globalStyles.divider]} />}
+        {!isLast && (
+          <Divider style={[globalStyles.divider, globalStyles.mH20]} />
+        )}
       </View>
     );
   }
