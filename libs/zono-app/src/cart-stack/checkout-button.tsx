@@ -4,7 +4,7 @@ import {
   getTabsCurrentIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import React from 'react';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
@@ -37,14 +37,14 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
       onPress={onPress}
       style={[
         globalStyles.pV20,
-        globalStyles.mL4,
+        globalStyles.mH4,
         globalStyles.borderRd8,
         globalStyles.alignItemsCenter,
+        globalStyles.alignSelfStretch,
         {
           backgroundColor: disableCheckout
             ? colors['lightTheme'].grey25Opacity
             : colors['lightTheme'].crayolaBlue,
-          width: ACTUAL_WIDTH / 2.5,
         },
       ]}
       disabled={disableCheckout}

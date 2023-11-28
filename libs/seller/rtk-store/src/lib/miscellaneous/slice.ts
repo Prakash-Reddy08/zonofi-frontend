@@ -144,13 +144,7 @@ export const miscellaneousSlice = createSlice({
       if (_.isArray(action.payload)) {
         state.selectedPos = action.payload;
       } else {
-        if (state.selectedPos.includes(action.payload)) {
-          state.selectedPos = state.selectedPos.filter(
-            (val) => val !== action.payload
-          );
-        } else {
-          state.selectedPos = [...state.selectedPos, action.payload];
-        }
+        state.selectedPos = [action.payload];
       }
     },
     clearSelectedPos(state) {

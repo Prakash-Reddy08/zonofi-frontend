@@ -94,9 +94,9 @@ export const PoDetailsScreen: React.FC<
     <SafeAreaView
       style={[
         globalStyles.flex1,
+        globalStyles.mB8,
         {
           backgroundColor: colors['lightTheme'].tertiary,
-          marginBottom: bottomInsets,
         },
       ]}
     >
