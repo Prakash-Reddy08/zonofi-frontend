@@ -935,8 +935,8 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             })}
           </div>
           <div style={{ display: 'flex' }}>
-            <span style={{ flex: 0.8 }}></span>
-            <span style={{ flex: 0.2, marginRight: 30 }}>
+            <span style={{ flex: 0.72 }}></span>
+            <span style={{ flex: 0.28, marginRight: 30 }}>
               <Button
                 variant={'plain'}
                 text={' + Add New Access'}

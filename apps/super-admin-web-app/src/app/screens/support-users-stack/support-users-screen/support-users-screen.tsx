@@ -165,7 +165,7 @@ export const SupportUserScreen: React.FC = () => {
               ) : (
                 <View style={{ height: '80vh' }}>
                   <SupportUserList
-                    teamInvitesList={teamsList}
+                    teamInvitesList={[...teamsList?.filter(item => item.role === 'support')]}
                     columnConfig={columnConfig}
                   />
                 </View>
