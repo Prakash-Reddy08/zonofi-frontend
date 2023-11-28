@@ -364,5 +364,8 @@
   "HELP_QUERY_DETAILS": "In case our Customer Service agents are not responding right away, just leave us a email.",
   "CALL_SUPPORT": "Call Support",
   "EMAIL_US": "Email Us",
-  "FAQ": "FAQ's"
+  "FAQ": "FAQ's",
+  "SUPPORT_PHONE_LINK": "tel: 020-67660000",
+  "SUPPORT_MAIL_LINK": "mailto:support.pharmconnect@pharmarack.com",
+  "SUPPORT_FAQ_LINK": "https://pharmconnecttes.freshdesk.com/support/home"
 }
