@@ -141,6 +141,7 @@ export const PoDetailsScreen: React.FC<
                 poFileId={foundPoDetail?.id}
                 freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
                 onDeletePress={onDeletePress}
+                importSource={foundPoDetail?.importSource}
               />
             </View>
           )}

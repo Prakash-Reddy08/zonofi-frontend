@@ -1,0 +1,98 @@
+import React from 'react';
+import { Text, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import { useCopilot } from 'react-native-copilot';
+import { Strings } from '../constants';
+import { TouchableOpacity } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { storeDataInAsyncStorage } from '../helpers';
+import { AsyncStorageKeys } from '../types';
+
+interface TourTooltipProps {
+  emit: () => void;
+}
+export const TourTooltip: React.FC<TourTooltipProps> = ({ emit }) => {
+  const { goToNext, stop, currentStep, currentStepNumber } = useCopilot();
+
+  const isLastStep = currentStepNumber === 6;
+
+  const onPress = async () => {
+    if (isLastStep) {
+      stop();
+      await storeDataInAsyncStorage(
+        'true',
+        AsyncStorageKeys.GUDIDEDTOURCOMPLETE
+      );
+    } else {
+      if (currentStepNumber === 1) {
+        emit();
+      } else {
+        goToNext();
+      }
+    }
+  };
+  return (
+    <View style={[globalStyles.flex1]}>
+      <View style={[globalStyles.flexRow]}>
+        <Text
+          style={[
+            globalStyles.poppinSemiBold16,
+            globalStyles.mB16,
+            globalStyles.flex1,
+            globalStyles.flexWrap,
+            globalStyles.flexShrink1,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {currentStep.text}
+        </Text>
+      </View>
+
+      <View
+        style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mB12]}
+      >
+        <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+          <Text
+            style={[
+              globalStyles.poppinRegular12,
+              { color: colors['lightTheme'].spanishGray },
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.poppinBold12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {currentStep.order}
+            </Text>
+            {Strings.OUT_OF_X_STEPS.replace('X', '6')}
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          onPress={onPress}
+          style={[globalStyles.flexRowAlCenterJcCenter]}
+        >
+          <Text
+            style={[
+              globalStyles.poppinSemiBold16,
+              { color: colors['lightTheme'].persianBlue },
+              globalStyles.mR6,
+            ]}
+          >
+            {isLastStep ? Strings.DONE : Strings.NEXT}
+          </Text>
+          {!isLastStep && (
+            <Icon
+              type="fontisto"
+              name="arrow-right-l"
+              size={22}
+              color={colors['lightTheme'].persianBlue}
+            />
+          )}
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};

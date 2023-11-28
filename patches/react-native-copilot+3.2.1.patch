@@ -1,0 +1,14 @@
+diff --git a/node_modules/react-native-copilot/dist/index.js b/node_modules/react-native-copilot/dist/index.js
+index 79c8cbe..567b486 100644
+--- a/node_modules/react-native-copilot/dist/index.js
++++ b/node_modules/react-native-copilot/dist/index.js
+@@ -289,7 +289,8 @@ var init_SvgMask = __esm({
+         ref={maskRef}
+         fill={backdropColor}
+         fillRule="evenodd"
+-        strokeWidth={1}
++        strokeWidth={2}
++        stroke="#6BBE4D"
+         d={svgMaskPath({
+           size: sizeValue,
+           position: positionValue,

@@ -106,7 +106,7 @@ export const OrderDetailsScreen: React.FC<
     fetch({
       workspaceId,
       orderId,
-      dispatchFilters: divisionIds.length === 0,
+      dispatchFilters: divisionIds?.length === 0,
       body,
     });
   }, [appliedFilters, orderId]);

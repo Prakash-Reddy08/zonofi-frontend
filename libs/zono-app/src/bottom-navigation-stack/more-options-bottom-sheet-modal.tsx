@@ -68,7 +68,11 @@ export const MoreOptionBottomSheetModal = forwardRef(
       HELP: {
         icon: SVGS.Help,
         label: Strings.HELP,
-        onPress: () => {},
+        onPress: () => {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.HELP_SCREEN,
+          });
+        },
       },
       LOGOUT: {
         icon: SVGS.LogOut,
@@ -112,8 +116,9 @@ export const MoreOptionBottomSheetModal = forwardRef(
                     globalStyles.alignItemsCenter,
                     globalStyles.justifyContentCenter,
                   ]}
-                  onPress={() => {
-                    ref?.current?.close();
+                  onPress={async () => {
+                    // @ts-ignore
+                    await ref?.current?.close();
                     val.onPress();
                   }}
                 >

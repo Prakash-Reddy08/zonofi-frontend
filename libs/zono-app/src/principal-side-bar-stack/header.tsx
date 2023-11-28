@@ -11,16 +11,20 @@ import {
   useAppSelector,
   useLazyListCartQuery,
   getHomePageLastRefreshedDateTime,
-  store,
 } from '@zonofi/seller-rtk-store';
+import { CopilotStep, walkthroughable } from 'react-native-copilot';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
+import { Copilot } from '../types';
+import { TourGuideConfig } from '../constants';
 
 interface PrincipalSideBarStackHeaderProps {
   openDrawer: () => void;
   navigateToFeeds: () => void;
 }
+
+const CopilotTouchableOpacity = walkthroughable(TouchableOpacity);
 export const PrincipalSideBarStackHeader: React.FC<
   PrincipalSideBarStackHeaderProps
 > = ({ openDrawer, navigateToFeeds }) => {
@@ -40,49 +44,62 @@ export const PrincipalSideBarStackHeader: React.FC<
         { backgroundColor: colors['lightTheme'].primary },
       ]}
     >
-      <TouchableOpacity
-        style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
-        onPress={openDrawer}
+      <CopilotStep
+        text={TourGuideConfig.two.text}
+        order={TourGuideConfig.two.order}
+        name={TourGuideConfig.two.name}
       >
-        <Avatar
-          profileUrl={selectedPrincipalAccount.profilePic}
-          title={selectedPrincipalAccount.spaceName}
-        />
-        <View style={[globalStyles.flexColumn]}>
-          <View style={[globalStyles.flexRowAlCenter]}>
-            <Text
-              style={[
-                globalStyles.poppinMedium16,
-                globalStyles.textAlignVerticalBottom,
-                { color: colors['lightTheme'].textTertiary },
-              ]}
-            >
-              {_.startCase(selectedPrincipalAccount?.spaceName)}
-            </Text>
-            <Icon
-              type="feather"
-              name="chevron-down"
-              color={colors['lightTheme'].textTertiary}
-              size={20}
-              style={globalStyles.mL8}
-            />
+        <CopilotTouchableOpacity
+          style={[globalStyles.flexRowAlCenter, globalStyles.mV12]}
+          onPress={openDrawer}
+        >
+          <Avatar
+            profileUrl={selectedPrincipalAccount.profilePic}
+            title={selectedPrincipalAccount.spaceName}
+          />
+          <View style={[globalStyles.flexColumn]}>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text
+                style={[
+                  globalStyles.poppinMedium16,
+                  globalStyles.textAlignVerticalBottom,
+                  { color: colors['lightTheme'].textTertiary },
+                ]}
+              >
+                {_.startCase(selectedPrincipalAccount?.spaceName)}
+              </Text>
+              <Icon
+                type="feather"
+                name="chevron-down"
+                color={colors['lightTheme'].textTertiary}
+                size={20}
+                style={globalStyles.mL8}
+              />
+            </View>
+            {selectedCustomerSummary?.distributerCode && (
+              <Text
+                style={[
+                  globalStyles.poppinMedium12,
+                  { color: colors['lightTheme'].white60Opacity },
+                ]}
+              >
+                {selectedCustomerSummary?.distributerCode}
+              </Text>
+            )}
           </View>
-          {selectedCustomerSummary?.distributerCode && (
-            <Text
-              style={[
-                globalStyles.poppinMedium12,
-                { color: colors['lightTheme'].white60Opacity },
-              ]}
-            >
-              {selectedCustomerSummary?.distributerCode}
-            </Text>
-          )}
-        </View>
-      </TouchableOpacity>
-      <NofiticationBell
-        onPress={navigateToFeeds}
-        selectedPrincipalAccount={selectedPrincipalAccount}
-      />
+        </CopilotTouchableOpacity>
+      </CopilotStep>
+
+      <CopilotStep
+        text={TourGuideConfig.three.text}
+        order={TourGuideConfig.three.order}
+        name={TourGuideConfig.three.name}
+      >
+        <NofiticationBell
+          onPress={navigateToFeeds}
+          selectedPrincipalAccount={selectedPrincipalAccount}
+        />
+      </CopilotStep>
     </SafeAreaView>
   );
 };
@@ -90,11 +107,13 @@ export const PrincipalSideBarStackHeader: React.FC<
 interface NofiticationBell {
   onPress: () => void;
   selectedPrincipalAccount: SelectedPrincipal;
+  copilot?: Copilot;
 }
 
 const NofiticationBell: React.FC<NofiticationBell> = ({
   onPress,
   selectedPrincipalAccount,
+  copilot,
 }) => {
   const [fetch] = useLazyListCartQuery();
 
@@ -120,6 +139,7 @@ const NofiticationBell: React.FC<NofiticationBell> = ({
 
   return (
     <TouchableOpacity
+      {...copilot}
       onPress={onPress}
       style={[
         globalStyles.p8,

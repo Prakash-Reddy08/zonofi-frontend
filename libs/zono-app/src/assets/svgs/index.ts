@@ -65,7 +65,13 @@ import SliderImage3 from './slider_3.svg';
 import SliderImage4 from './slider_4.svg';
 import TickWhite from './tick_white.svg';
 import WarningWhite from './warning_white.svg';
+import GuidedTourGirl from './guided-tour-girl.svg';
+import ProfilePic from './profilePic.svg';
+import FAQ from './faq.svg';
+import CALL from './call.svg';
+import MAIL from './mail.svg';
 import MarginPercent from './margin_percent.svg';
+import ConnectedDots from './connected-dots.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -140,5 +146,11 @@ export const SVGS = {
   SliderImage4: SliderImage4,
   TickWhite: TickWhite,
   WarningWhite: WarningWhite,
+  GuidedTourGirl: GuidedTourGirl,
+  ProfilePic: ProfilePic,
+  FAQ: FAQ,
+  CALL: CALL,
+  MAIL: MAIL,
   MarginPercent: MarginPercent,
+  ConnectedDots: ConnectedDots,
 };

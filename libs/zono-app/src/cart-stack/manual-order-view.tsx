@@ -96,7 +96,10 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
   manualOrder,
   onDeletePress,
 }) => {
-  const { polines } = useGroupPoData<POLineData>(manualOrder);
+  const { polines } = useGroupPoData<POLineData>(
+    manualOrder,
+    ImportSourceEnum.MANUAL
+  );
 
   return polines.map((val, index) => {
     return (
