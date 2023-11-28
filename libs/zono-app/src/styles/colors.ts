@@ -105,5 +105,7 @@ export const colors = {
     apple: '#6BBE4E',
     desertSand: '#edc9af',
     azureishGreenTingeWhite: '#DAF5EB',
+    transparent: 'transparent',
+    aliceBlue: '#EDF1FF',
   },
 };

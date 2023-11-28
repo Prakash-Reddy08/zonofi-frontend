@@ -9,6 +9,7 @@ import {
   AsyncStorageKeys,
   LOTTIE,
   PoweredBy,
+  SVGS,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
@@ -76,6 +77,22 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       end={{ x: 0, y: 0.7 }}
       style={[globalStyles.flex1, globalStyles.alignItemsCenter]}
     >
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posLeft0,
+          globalStyles.posRight0,
+          globalStyles.posTop0,
+          globalStyles.width100,
+          globalStyles.height100,
+        ]}
+      >
+        <SVGS.ConnectedDots
+          width={ACTUAL_WIDTH}
+          height={ACTUAL_HEIGHT}
+          viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
+        />
+      </View>
       <View style={[globalStyles.flex80Percent]} />
 
       <View style={[globalStyles.flex1]}>

@@ -778,6 +778,9 @@ export const globalStyles = StyleSheet.create({
   posRight0: {
     right: 0,
   },
+  posTopMin20: {
+    top: -20,
+  },
   width100: {
     width: '100%',
   },
