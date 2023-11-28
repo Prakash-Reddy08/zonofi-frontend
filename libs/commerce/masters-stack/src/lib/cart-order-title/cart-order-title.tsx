@@ -333,6 +333,17 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     [item]
   );
 
+  const totalWithTax = useMemo(() => {
+    if (item?.lines && item?.lines?.length !== 0) {
+      let amount: number = 0;
+      item?.lines?.forEach((x) => {
+        amount = amount + Number(x?.proratedLinePriceWithTax);
+      });
+      return amount;
+    }
+    return item?.totalWithTax;
+  }, [item]);
+
   return (
     <>
       <View
@@ -444,10 +455,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               <DetailsItem
                 heading="Total Amount"
                 value={
-                  item?.totalWithTax
+                  totalWithTax
                     ? Strings.AMOUNT_RUPPES.replace(
                         'X',
-                        item?.totalWithTax?.toLocaleString()
+                        totalWithTax?.toLocaleString()
                       )
                     : '-'
                 }
