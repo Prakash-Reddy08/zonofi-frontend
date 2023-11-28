@@ -48,7 +48,6 @@ export default ({
       </Text>
       <TouchableOpacity
         onPress={() => {
-          // dispatch(deleteAllProgressInvoices());
           handleUpload();
         }}
         disabled={!isGSTCredentialProvided}

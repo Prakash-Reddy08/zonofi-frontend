@@ -7,8 +7,6 @@ import {
   ScrollView,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { connect } from 'react-redux';
-import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   getWorkspaceId,
@@ -16,13 +14,6 @@ import {
   useCreateGroupHierarchyMutation,
 } from '@zonofi/seller-rtk-store';
 
-// removed seller store
-
-// import {
-//   hierarchyOperations,
-//   userOperations,
-//   workspacesOperations,
-// } from '@zonofi/seller-store';
 import { useTheme, Button } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import Header from '../header';
@@ -45,7 +36,6 @@ const CreateGroups = (props) => {
   const { colors, fonts, fontSize } = theme2;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  // const { workspaceData, createGroupsForHierarchy, route } = props;
   const { route } = props;
   const [data, setData] = useState(new Map());
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -118,9 +108,6 @@ const CreateGroups = (props) => {
     //   workspaceId: workspaceData.id,
     //   hierarchyObj: obj,
     // });
-
-    // linkTo(`/admin/hierarchy/group?groupId=${response?.data[0].id}`);
-    // props.navigation.goBack();
 
     const response = await post({
       workspaceId: workspaceId,
@@ -297,7 +284,6 @@ const styles = EStyleSheet.create({
     marginHorizontal: '29rem',
     height: '70rem',
     borderRadius: '6rem',
-    // borderColor: '#34353e',
     borderWidth: 2,
     marginVertical: '6rem',
     alignItems: 'center',
@@ -349,17 +335,5 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  // let user = userOperations.getUser();
-  // //@ts-ignore
-  // let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  // return {
-  //   workspaceData,
-  // };
-};
 
-const mapDispatchToProps = {
-  // createGroupsForHierarchy: hierarchyOperations.createGroupsForHierarchy,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(CreateGroups);
+export default CreateGroups;

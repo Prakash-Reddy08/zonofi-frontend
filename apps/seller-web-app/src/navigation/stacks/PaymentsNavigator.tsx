@@ -7,7 +7,6 @@ import {
   EkycDetailsLayout,
   PaymentsStartLayout,
   PaymentsLayout,
-  DashboardHomeLayout,
   DaybookLayout,
   ZonoMoneyCustomersLayout,
   CustomerProfileLayout,

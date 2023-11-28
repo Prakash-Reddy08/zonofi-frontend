@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import CustomAvatar from '../../Web/Avtar';
+import CustomAvatar from '../../../CustomAvatar';
 import { isWeb, imageTitle } from '@zonofi/shared';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';

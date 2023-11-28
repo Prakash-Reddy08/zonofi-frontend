@@ -12,7 +12,6 @@ import {
   CommerceWebApp,
   CommunicationWebAppScreen,
   OrdersAppWebView,
-  ChequeBookPartyListLayout,
   ClaimsAppWebView,
   LoginLayout,
   SalesInvoicesLayout,
@@ -229,7 +228,7 @@ const AppNavigator: React.FC = () => {
             element={
               <BaseLayout
                 header={true}
-                component={<ChequeBookPartyListLayout />}
+                component={null}
               />
             }
           />

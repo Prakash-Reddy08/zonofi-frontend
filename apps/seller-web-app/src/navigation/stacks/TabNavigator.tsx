@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { StackActions } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { HomeLayout, ChatsLayout } from '../../screens';
+import { HomeLayout,  } from '../../screens';
 import _isEmpty from 'lodash/isEmpty';
 import {
   ChannelIcon,
@@ -66,7 +66,7 @@ const TabNavigator = (props: any) => {
       />
       <Tab.Screen
         name="Channels"
-        component={ChatsLayout}
+        component={null}
         listeners={{
           tabPress: (e) => {
             props.navigation.navigate('Drawer', { screen: '' });

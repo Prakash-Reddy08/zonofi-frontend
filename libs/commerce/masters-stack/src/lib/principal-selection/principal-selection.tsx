@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { View, Text, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate} from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
 import {
@@ -29,7 +29,6 @@ import {
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 
 export const PrincipalSelectionScreen = () => {
-  const location = useLocation();
   const navigate = useNavigate();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [principalData, setPrincipalData] =

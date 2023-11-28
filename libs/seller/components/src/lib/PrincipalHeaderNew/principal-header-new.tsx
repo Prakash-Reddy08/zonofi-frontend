@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useRef } from 'react';
+import React, { useState, useContext, useEffect, useRef,  } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -27,7 +27,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
-import { CartButton } from '@zonofi/seller-design-system';
+import { CartButton, ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 import PrincipalDropDown from '../PrincipalHeader/PrincipalDropdown';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { customerHeaderNavigationMap } from './customer-header-navigation-map';
@@ -37,7 +37,6 @@ import {
 } from '@zonofi/seller-utilities';
 import { principalHeaderNavigationMap } from './principal-header-navigation-map';
 import Popup from 'reactjs-popup';
-import ProtectedTouchableOpacity from '../../../../design-system/src/lib/ProtectedTouchableOpacity/protected-touchable-opacity';
 
 const PrincipalHeaderNew = ({ disable = false }) => {
   const theme1 = useTheme() as any;
@@ -85,11 +84,10 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     selectedColor = theme.highlight.text,
     permissions,
   }) => (
-    <ProtectedTouchableOpacity
+    <TouchableOpacity
       style={{ marginHorizontal: 20 }}
       disabled={disabled}
       onPress={onPress}
-      permissions={permissions}
     >
       <Text
         style={[
@@ -112,7 +110,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
       >
         {text}
       </Text>
-    </ProtectedTouchableOpacity>
+    </TouchableOpacity>
   );
 
   const clearAllFilters = () => {
@@ -122,6 +120,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     dispatch(clearAppliedFilter());
   };
   const loggedInUserType = useGetLoggedInUserType();
+  
 
   const navigationMap =
     loggedInUserType === 'distributor'
@@ -129,6 +128,8 @@ const PrincipalHeaderNew = ({ disable = false }) => {
       : principalHeaderNavigationMap;
 
   const ref = useRef();
+
+  console.log('navigationMap', navigationMap)
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -165,8 +166,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
           )}
           <View style={styles.tabView}>
             {navigationMap.map((item) => {
-              const mapValue = item;
-              const { navigationProps, text } = mapValue;
+              const { navigationProps, text } = item;
               let path = '';
               if (
                 loggedInUserType === 'distributor' &&
@@ -270,6 +270,7 @@ const styles = EStyleSheet.create({
   tabView: {
     flexDirection: 'row',
     alignItems: 'center',
+    width: '100%',
     // marginLeft: '15rem',
   },
   tab: {

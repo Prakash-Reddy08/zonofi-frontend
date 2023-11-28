@@ -1,25 +1,15 @@
-// @ts-nocheck
+//@ts-nocheck
 import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import CustomAvatar from './Avtar';
+import CustomAvatar from '../../CustomAvatar'; 
 import moment from 'moment-timezone';
 import { imageTitle } from '@zonofi/shared';
 
 const ThreadsItem = (props) => {
-  const theme = useTheme();
-  //@ts-ignore
-  const { fontSize } = theme;
-  const { onChannelPress, threadObj, channelID } = props;
-  //@ts-ignore
-  // const threadInfo = threadOperations.getThreadsById(threadObj.id);
-  // let usersInChannel = threadInfo
-  //   ? //@ts-ignore
-  //     threadInfo?.members?.map((el) => el?.user?.firstName)
-  //   : [];
-  //@ts-ignore
-  let titleFontstyle = theme.fontSize.h4;
+  const theme = useTheme()
+  const { threadObj, channelID } = props;
 
   const renderThreadName = () => {
     return (
@@ -29,8 +19,9 @@ const ThreadsItem = (props) => {
         style={[
           theme.fonts.semiBold,
           styles.threadNameTextStyle,
-          fontSize.p1,
+
           {
+            fontSize: 16,
             color: theme.colors.white,
           },
         ]}
@@ -78,7 +69,7 @@ const ThreadsItem = (props) => {
           userName={threadObj?.channelName ?? 'N'}
           title={imageTitle(threadObj?.channelName ?? 'N', 1)}
           source={''}
-          titleStyle={[titleFontstyle, theme.fonts.semiBold]}
+          titleStyle={[theme.fonts.semiBold]}
         />
       </View>
 
@@ -100,9 +91,10 @@ const ThreadsItem = (props) => {
             numberOfLines={1}
             ellipsizeMode="tail"
             style={[
-              fontSize.p1,
+              
               styles.textDescriptionStyle,
               {
+                fontSize: 16,
                 color: theme.colors.textColor2,
               },
             ]}

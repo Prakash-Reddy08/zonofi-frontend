@@ -3,7 +3,6 @@ import { createStackNavigator } from '@react-navigation/stack';
 import { StackNavigationProp } from '@react-navigation/stack';
 import React from 'react';
 import {
-  OnBoardingLayout,
   CreateFirmLayout,
   OTPFormLayout,
   SuccessScreen,
@@ -45,10 +44,6 @@ export const CreateOnBoardingStackNavigator = ({
         };
       }}
     >
-      <CreateOnBoardingStack.Screen
-        name="OnBoarding"
-        component={OnBoardingLayout}
-      />
       <CreateOnBoardingStack.Screen
         name="CreateFirm"
         component={CreateFirmLayout}

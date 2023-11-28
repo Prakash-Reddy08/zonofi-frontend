@@ -93,11 +93,6 @@ const AppNavigator: React.FC = () => {
       default: OrdersAppWebView,
     }))
   );
-  const ChequeBookPartyListLayout = lazy(() =>
-    import('../../screens').then(({ ChequeBookPartyListLayout }) => ({
-      default: ChequeBookPartyListLayout,
-    }))
-  );
 
   const PageNotFoundLayout = lazy(() =>
     import('../../screens').then(({ PageNotFoundLayout }) => ({
@@ -437,7 +432,7 @@ const AppNavigator: React.FC = () => {
                 header={true}
                 component={permissionWrapper(
                   ALL_ROUTES.CHEQUE_BOOK.permissions,
-                  ChequeBookPartyListLayout
+                  null
                 )}
               />
             }

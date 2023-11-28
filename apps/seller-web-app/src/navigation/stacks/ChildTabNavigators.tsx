@@ -1,10 +1,7 @@
 import { createStackNavigator } from '@react-navigation/stack';
 import {
-  ChequeBookPartyListLayout,
   CustomerListLayout,
-  LedgerPartyListLayout,
   PaymentsStartLayout,
-  ThreadsLayout,
 } from '../../screens';
 
 const LedgerTab = createStackNavigator();
@@ -24,7 +21,7 @@ export const ThreadTabNavigator = () => {
           headerShown: false,
         }}
       >
-        <ThreadTab.Screen name="threads" component={ThreadsLayout} />
+        <ThreadTab.Screen name="threads" component={null} />
       </ThreadTab.Navigator>
     </>
   );
@@ -38,10 +35,10 @@ export const LedgerTabNavigator = () => {
           headerShown: false,
         }}
       >
-        <LedgerTab.Screen name="ledger" component={LedgerPartyListLayout} />
+        <LedgerTab.Screen name="ledger" component={null} />
         <LedgerTab.Screen
           name="ChequeBookPartyList"
-          component={ChequeBookPartyListLayout}
+          component={null}
         />
       </LedgerTab.Navigator>
     </>

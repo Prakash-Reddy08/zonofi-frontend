@@ -7,5 +7,4 @@ export { default as DashboardDayPickerModal } from './DayPickerModal/DayPickerMo
 export { default as DashboardDaybookHeader } from './Header';
 export { default as TableData } from './Table/Table';
 export * from './TodayDetails';
-export { default as DashboardDaybook } from './Daybook';
 export * from './ViewAllTableData';
