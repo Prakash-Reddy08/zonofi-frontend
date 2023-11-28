@@ -73,7 +73,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
     return orderData.map((item, index) => {
       return {
         disabled:
-          item.totalItemsCount === 0 ||
+          item.skuCount === 0 ||
           ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(item.status),
         title: (
           <CartOrderTitle
