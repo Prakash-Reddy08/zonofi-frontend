@@ -37,6 +37,7 @@ const HelpCard: React.FC<HelpCard> = ({ onPress, Icon, text }) => {
       {Icon}
       <Text
         style={[
+          globalStyles.mT6,
           globalStyles.poppinMedium16,
           { color: colors['lightTheme'].lightBlack80Opacity },
         ]}
@@ -87,17 +88,17 @@ export const HelpScreen: React.FC<
           style={[globalStyles.flexRow, globalStyles.gap6, globalStyles.mB6]}
         >
           <HelpCard
-            onPress={() => Linking.openURL(`tel: #`)}
+            onPress={() => Linking.openURL(Strings.SUPPORT_PHONE_LINK)}
             Icon={<SVGS.CALL />}
             text={Strings.CALL_SUPPORT}
           />
           <HelpCard
-            onPress={() => Linking.openURL('mailto:')}
+            onPress={() => Linking.openURL(Strings.SUPPORT_MAIL_LINK)}
             Icon={<SVGS.MAIL />}
             text={Strings.EMAIL_US}
           />
         </View>
-        <HelpCard onPress={() => {}} Icon={<SVGS.FAQ />} text={Strings.FAQ} />
+        <HelpCard onPress={() => Linking.openURL(Strings.SUPPORT_FAQ_LINK)} Icon={<SVGS.FAQ />} text={Strings.FAQ} />
       </View>
     </SafeAreaView>
   );

@@ -124,7 +124,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               ]}
             >
               {getFormattedAmount((item?.PTR - item?.price) / 100)}
-              <Text style={styles.percentText}>(5%)</Text>
+              <Text style={styles.percentText}>{`(${item?.margin})`}</Text>
             </Text>
           </View>
         </View>
