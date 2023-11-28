@@ -1,39 +1,46 @@
-import { TouchableOpacity, View } from 'react-native';
+import { RefreshControl, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { CheckBox, EmptyStateView } from '../common';
+import { EmptyStateView } from '../common';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
 import {
   PoFile,
   dispatch,
+  getActivePoOrderFiles,
   getSelectedPos,
   store,
   updateSelectedPos,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { PoFileTemplateStatus } from '../types';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { useFocusEffect } from '@react-navigation/native';
 
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
-  cartData: PoFile[];
-  onDeletePress: (id: string) => void;
+  getCartList: () => void;
 }
 
 export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   onPressNavigation,
-  cartData,
-  onDeletePress,
+  getCartList,
 }) => {
+  const cartData = getActivePoOrderFiles(store.getState());
   const [currPage, setCurrPage] = React.useState(1);
   const [data, setData] = React.useState<PoFile[]>([]);
   const itemsPerPage = 20;
+
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    getCartList();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
 
   const handleEndReached = () => {
     // Calculate the maximum number of pages
@@ -50,6 +57,7 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
       const uploadData = cartData?.filter(
         (x) => x.importSource === ImportSourceEnum.UPLOAD
       );
+
       // Calculate the start and end indices for the current page
       const startIndex = (currPage - 1) * itemsPerPage;
       const endIndex = startIndex + itemsPerPage;
@@ -63,11 +71,7 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
 
   const renderItem = React.useCallback(
     ({ item }) => (
-      <UploadOrderItemMemo
-        onPressNavigation={onPressNavigation}
-        item={item}
-        onDeletePress={onDeletePress}
-      />
+      <UploadOrderItemMemo onPressNavigation={onPressNavigation} item={item} />
     ),
     []
   );
@@ -92,6 +96,9 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
       renderItem={renderItem}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.2}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
     />
   );
 };
@@ -99,13 +106,11 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
 interface UploadOrderItemProps {
   item: PoFile;
   onPressNavigation: (id: string) => void;
-  onDeletePress: (id: string) => void;
 }
 
 const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
   item,
   onPressNavigation,
-  onDeletePress,
 }) => {
   const lastItemId = React.useRef(item.id);
   const [selected, setSelected] = React.useState(false);
@@ -132,32 +137,7 @@ const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
         globalStyles.shadowLight,
       ]}
     >
-      <CheckBox
-        disabled={
-          !item.lines?.some(
-            (x) => x.status === PoFileTemplateStatus.ORDER_CREATED
-          )
-        }
-        isSelected={selected}
-        onPress={() => {
-          setSelected(!selected);
-          onItemPress(item.id);
-        }}
-      />
-
       <PoDetailsPrimaryInfo item={item} />
-      <TouchableOpacity
-        onPress={() => onDeletePress(item.id)}
-        style={[globalStyles.alignSelfCenter]}
-      >
-        <Icon
-          name="trash"
-          type="evilicon"
-          color={colors['lightTheme'].grey}
-          size={25}
-          style={[globalStyles.mR16]}
-        />
-      </TouchableOpacity>
 
       <TouchableOpacity
         onPress={() => {

@@ -35,7 +35,12 @@ import {
   OrderFilterResponse,
   OrderFilterRequest,
 } from './model';
-import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
+import {
+  updateCurrentPoFile,
+  updateLatestOrder,
+  updatePOFile,
+  updatePOFileLine,
+} from './slice';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -75,6 +80,18 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
         params: args.params,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (
+              request.body?.sortBy === 'orderDate' &&
+              request.body?.sortDirection === 'DESC'
+            ) {
+              dispatch(updateLatestOrder(response?.data?.order[0]));
+            }
+          })
+          .catch((error) => console.log(error));
+      },
     }),
     ordersFilters: builder.mutation<OrderFilterResponse, OrderFilterRequest>({
       query: (args) => ({
@@ -372,6 +389,15 @@ export const ordersApi = Api.injectEndpoints({
                 workspaceId: request?.workspaceId,
               })
             );
+            dispatch(
+              ordersApi.endpoints.getTrackPODetails.initiate({
+                body: {
+                  pofileId: request.poFileId,
+                  includeInCartItemsOnly: true,
+                },
+                workspaceId: request?.workspaceId,
+              })
+            );
             //dispatch(closeCartModal());
           })
           .catch((x) => {
@@ -642,6 +668,10 @@ export const ordersApi = Api.injectEndpoints({
                   key: ListInputItemOptions.orderStatus,
                 })
               );
+            }
+
+            if (request.body.includeInCartItemsOnly) {
+              dispatch(updateCurrentPoFile(response?.data));
             }
           })
           .catch((error) => console.log(error));

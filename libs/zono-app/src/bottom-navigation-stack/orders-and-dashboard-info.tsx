@@ -1,5 +1,4 @@
 import { Dimensions, View } from 'react-native';
-import { SectionSlider } from './section-slider';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import React, { useEffect, useRef, useState } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
@@ -8,6 +7,8 @@ import { ScrollCarousel, Toast } from '../common';
 import { ACTUAL_WIDTH, SortDirection } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
 import {
+  getLatestOrder,
+  getLatestReturn,
   getSelectedPrincipalAccount,
   useAppSelector,
   useGetReturnsMutation,
@@ -15,8 +16,6 @@ import {
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { SalesBarChart } from './sales-bar-chart';
-import { ProductsPieChart } from './products-pie-chart';
 import { globalStyles } from '../styles';
 import { ScrollCarouselRef } from '../types';
 import { InvoiceDownloadModal } from '../order-stack';
@@ -41,6 +40,9 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   navigateToReturnDetails,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const latestOrder = useAppSelector(getLatestOrder);
+  const latestReturn = useAppSelector(getLatestReturn);
+
   const [fetchLatestOrder, fetchLatestOrderResponse] = useListOrdersMutation();
   const [fetchLatestReturn, fetchLatestReturnResponse] =
     useGetReturnsMutation();
@@ -130,10 +132,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         >
           <View style={{ width: ACTUAL_WIDTH - 20, ...globalStyles.pB100 }}>
             <LatestOrderCard
-              orderItem={
-                fetchLatestOrderResponse?.data?.order &&
-                fetchLatestOrderResponse?.data?.order[0]
-              }
+              orderItem={latestOrder && latestOrder}
               isLatest={true}
               isLoading={fetchLatestOrderResponse?.isLoading}
               onLatestPress={navigateToOrders}
@@ -145,10 +144,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             />
             <LatestReturnCard
               isLatest={true}
-              item={
-                fetchLatestReturnResponse?.data?.returnOrders &&
-                fetchLatestReturnResponse?.data?.returnOrders[0]
-              }
+              item={latestReturn && latestReturn}
               onLatestPress={navigateToReturns}
               isLoading={fetchLatestReturnResponse?.isLoading}
               onPress={navigateToReturnDetails}
@@ -169,8 +165,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         ref={downloadRef}
         orderNo={
           downloadType === 'order'
-            ? fetchLatestOrderResponse?.data?.refOrderNumber
-            : fetchLatestReturnResponse?.data?.returnOrders[0]?.refOrderNumber
+            ? latestOrder?.orderMetaData?.refOrderNumber
+            : latestReturn?.refOrderNumber
         }
         invoices={[]}
         summaryFileName={
@@ -179,8 +175,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         variant={downloadType}
         selectedId={
           downloadType === 'order'
-            ? fetchLatestOrderResponse?.data?.id?.toString()
-            : fetchLatestReturnResponse?.data?.returnOrders[0]?.id?.toString()
+            ? latestOrder?.id?.toString()
+            : latestReturn?.id?.toString()
         }
       />
       <Toast />

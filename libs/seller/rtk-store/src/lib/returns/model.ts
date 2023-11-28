@@ -67,6 +67,8 @@ export interface GetReturnsRequest {
   includeProduct: boolean;
   pageNo: number;
   pageSize: number;
+  sortBy: string;
+  sortDirection: string;
   customerId: string;
   includeSummary?: boolean;
   userType: string;
