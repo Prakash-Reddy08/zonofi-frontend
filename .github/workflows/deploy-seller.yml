@@ -17,7 +17,7 @@ on:
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-    environment: pharmconnect-prod
+    environment: pharmconnect-${{ github.event.inputs.podenv == 'prod' && 'prod' || 'qa' }}
 
     steps:
       - name: Print Environment
