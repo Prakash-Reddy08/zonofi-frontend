@@ -188,7 +188,7 @@ export const PrincipalSelectionScreen: React.FC<
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {` (app-${Platform.OS}-1.0.2-uat)`}
+        {` (app-${Platform.OS}-${Strings.APP_VERSION}-uat)`}
       </Text>
       <PrincipalInviteModal
         selectedInviteDetails={selectedInviteDetails}
