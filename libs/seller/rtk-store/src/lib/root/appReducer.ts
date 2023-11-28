@@ -32,6 +32,7 @@ import { filtersSlice } from '../filter';
 import { hierarchySlice } from '../hierarchy';
 import { importsSlice } from '../imports';
 import { tableConfigSlice } from '../table-config';
+import { returnsSlice } from '../returns';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -64,6 +65,7 @@ const appReducer = combineReducers({
   [kycSlice.name]: kycSlice.reducer,
   [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [ordersSlice.name]: ordersSlice.reducer,
+  [returnsSlice.name]: returnsSlice.reducer,
   [schemesSlice.name]: schemesSlice.reducer,
   [productsSlice.name]: productsSlice.reducer,
   [threadsSlice.name]: threadsSlice.reducer,

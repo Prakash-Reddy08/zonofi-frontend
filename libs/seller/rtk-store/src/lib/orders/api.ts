@@ -35,7 +35,12 @@ import {
   OrderFilterResponse,
   OrderFilterRequest,
 } from './model';
-import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
+import {
+  updateCurrentPoFile,
+  updateLatestOrder,
+  updatePOFile,
+  updatePOFileLine,
+} from './slice';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -75,6 +80,18 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
         params: args.params,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (
+              request.body?.sortBy === 'orderDate' &&
+              request.body?.sortDirection === 'DESC'
+            ) {
+              dispatch(updateLatestOrder(response?.data?.order[0]));
+            }
+          })
+          .catch((error) => console.log(error));
+      },
     }),
     ordersFilters: builder.mutation<OrderFilterResponse, OrderFilterRequest>({
       query: (args) => ({
