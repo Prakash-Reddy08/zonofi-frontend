@@ -241,9 +241,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
-        disabled={
-          !item.lines?.some((x) => x.status === OrderStatusEnum.ORDER_CREATED)
-        }
+        disabled={item?.mappedLineCount === 0}
       >
         <Image
           source={{
@@ -348,11 +346,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : [
                 { borderRadius: 8 },
                 { backgroundColor: theme.accordian.closeTitleBackground },
-                selectedIds.includes(item.id) && {
-                  borderColor: theme.filterButton.selected.borderColor,
-                  borderWidth: 1,
-                },
               ],
+          selectedIds.includes(item.id) && {
+            borderColor: theme.filterButton.selected.borderColor,
+          },
         ]}
       >
         {renderSelection()}

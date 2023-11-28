@@ -49,7 +49,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
   const selectedTab = useAppSelector(getSelectedCartTab);
   const displayData: AccordionItem[] = orderData.map((item, index) => {
     return {
-      disabled: item.totalItemsCount === 0 || ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
+      disabled: item.skuCount === 0 || ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
         item.status
       ),
       title: (
