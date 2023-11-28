@@ -682,7 +682,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isMobileEdit ? (
+            {/* {isMobileEdit ? (
               getEditStyles(updateMobileNumber)
             ) : (
               <TouchableOpacity
@@ -694,7 +694,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               >
                 <Z_SVGS.PencilIcon />
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
           {!_.isEmpty(phoneStatus.message) && (
             <Text
@@ -753,7 +753,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               titleActiveSize={14}
               titleInActiveSize={18}
             />
-            {isEmailEdit ? (
+            {/* {isEmailEdit ? (
               getEditStyles(updateEmailId)
             ) : (
               <TouchableOpacity
@@ -765,7 +765,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               >
                 <Z_SVGS.PencilIcon />
               </TouchableOpacity>
-            )}
+            )} */}
           </View>
           {/* <Text
             style={[

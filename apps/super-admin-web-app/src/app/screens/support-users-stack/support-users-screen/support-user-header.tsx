@@ -35,6 +35,8 @@ import {
   getRolesList,
   useLazyGetCustomersQuery,
   useLazyGetUserSupportListQuery,
+  useLazyGetAllCfaLocationsQuery,
+  useGetAllCfaLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -107,13 +109,15 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedDivision, setSelectedDivision] = useState('');
   const [selectedCFA, setSelectedCFA] = useState('');
   const [divisionsList, setDivisionsList] = useState<string[]>([]);
-  const [CFAList, setCFAList] = useState<string[]>([]);
+  const [CFAList, setCFAList] = useState([]);
   const [divisions, setDivisions] = useState([]);
   const [CFA, SetCFA] = useState([]);
   const [divisionSearchInput, setDivisionSearchInput] = useState('');
   const [CFASearchInput, setCFASearchInput] = useState('');
   const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
-  const [fetchCFA, CFAResponse] = useLazyGetAllLocationsQuery();
+  const [fetchCFA, CFAResponse] = useLazyGetAllCfaLocationsQuery();
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
+  const [worspaceCFALocationMap, setWorkspaceCFALocationMap] = useState({});
   const [emailError, setEmailError] = useState('');
   const [phoneError, setPhoneError] = useState('');
 
@@ -173,14 +177,18 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   useEffect(() => {
     if (CFAResponse?.data?.cfas) {
-      setRoles(
-        CFAResponse?.data?.cfas?.map((cfa) => {
+      console.log(CFAResponse);
+      console.log(CFAResponse);
+      const tempWorkspaceCFALocations = worspaceCFALocationMap;
+      tempWorkspaceCFALocations[selectedWorkspaceId] =
+        CFAResponse?.data?.cfas?.cfas?.map((cfa) => {
           return {
-            mainText: cfa?.fulfillmentLocationCode,
+            mainText: cfa?.supplierName,
             id: cfa?.id,
           };
-        })
-      );
+        });
+
+      setWorkspaceCFALocationMap({ ...tempWorkspaceCFALocations });
     }
   }, [CFAResponse]);
 
@@ -309,7 +317,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       workspaceId: item.workspaceId,
       roles: [item.role],
       userType: item.role === 'cfa' ? 'CFA' : 'Member',
-      CFAIds: [item.cfaLocationId],
+      CFAId: item.cfaLocationId,
       startDate: new Date(),
       endDate: item?.expiryDate ? item?.expiryDate : '',
     }));
@@ -321,7 +329,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         : '',
       role: 'support',
       email: userDetails?.emailAdress ? userDetails?.emailAdress : '',
-      userType: '',
       workspaceRoles,
     };
     createUser(body);
@@ -658,9 +665,11 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                         );
                         handleCustomerRoleMappingChange(
                           index,
-                          customerData.isSeller || true,
+                          customerData.isSeller,
                           'isSeller'
                         );
+                        fetchCFA({ workspaceId: customerData.id });
+                        setSelectedWorkspaceId(customerData.id);
                       }}
                     />
                     <div
@@ -684,12 +693,15 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                           if (rli.id === 'sales') {
                             return false;
                           }
-                          // if (!crmItem.isSeller && rli.mainText !== 'CFA') {
-                          //   return true;
-                          // } else if (crmItem.isSeller) {
-                          //   return true;
-                          // }
-                          return true;
+                          if (!crmItem.isSeller && rli.mainText === 'CFA') {
+                            return false;
+                          }
+                          if (
+                            ['Admin', 'CFA', 'Member'].includes(rli.mainText)
+                          ) {
+                            return true;
+                          }
+                          return false;
                         })}
                         arrowSize={12}
                         inputHeight={50}
@@ -841,6 +853,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                     }}
                   >
                     <SelectDropDown
+                      enableSearch
                       title={'CFA Location*'}
                       containerStyle={{
                         flex: 1,
@@ -851,7 +864,9 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                         borderRadius: 6,
                         fontSize: 14,
                       }}
-                      optionList={[]}
+                      optionList={
+                        worspaceCFALocationMap[crmItem.workspaceId] ?? []
+                      }
                       arrowSize={12}
                       inputHeight={50}
                       onSelect={(item) => {
@@ -935,8 +950,8 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             })}
           </div>
           <div style={{ display: 'flex' }}>
-            <span style={{ flex: 0.8 }}></span>
-            <span style={{ flex: 0.2, marginRight: 30 }}>
+            <span style={{ flex: 0.72 }}></span>
+            <span style={{ flex: 0.28, marginRight: 30 }}>
               <Button
                 variant={'plain'}
                 text={' + Add New Access'}
