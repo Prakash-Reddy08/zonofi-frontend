@@ -18,13 +18,13 @@ import {
 } from '@zonofi/zono-app';
 import {
   POLineData,
-  getActivePoOrderFiles,
+  getSelectedPrincipalAccount,
   getTabsCurrentIndex,
   store,
-  updateTabsCurrentIndex,
-  useAppSelector,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
+import _ from 'lodash';
 
 const SAFE_MARGINS = 24;
 
@@ -32,7 +32,24 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
   route,
 }) => {
-  const cartData = getActivePoOrderFiles(store.getState());
+  const [fetchCart] = useLazyListCartQuery();
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+
+  const getCartList = () => {
+    if (
+      !_.isNull(selectedPrincipal?.inviteId) &&
+      !_.isEmpty(selectedPrincipal?.inviteId)
+    ) {
+      fetchCart({
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipal?.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  };
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
   const currentTabConfig = getTabsCurrentIndex(store.getState());
@@ -65,25 +82,19 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     cartScreenModalGroupRef?.current?.onDeletePress(data);
   };
 
-  const onDeletePoFile = (id: string) => {
-    cartScreenModalGroupRef?.current?.onDeletePoFile(id);
-  };
-
   const FirstRoute = () => <ManualOrderView onDeletePress={onDeletePress} />;
 
   const SecondRoute = () => (
     <UploadOrderView
-      cartData={cartData}
+      getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
-      // onDeletePress={onDeletePoFile}
     />
   );
 
   const ThirdRoute = () => (
     <EmailOrderView
-      cartData={cartData}
+      getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
-      // onDeletePress={onDeletePoFile}
     />
   );
 

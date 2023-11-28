@@ -1,4 +1,4 @@
-import { TouchableOpacity, View } from 'react-native';
+import { RefreshControl, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { EmptyStateView } from '../common';
 import React from 'react';
@@ -7,6 +7,7 @@ import { PoDetailsPrimaryInfo } from './po-details-primary-info';
 import {
   PoFile,
   dispatch,
+  getActivePoOrderFiles,
   getSelectedPos,
   store,
   updateSelectedPos,
@@ -19,16 +20,27 @@ import { FlashList } from '@shopify/flash-list/src';
 
 interface UploadOrderViewProps {
   onPressNavigation: (id: string) => void;
-  cartData: PoFile[];
+  getCartList: () => void;
 }
 
 export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   onPressNavigation,
-  cartData,
+  getCartList,
 }) => {
+  const cartData = getActivePoOrderFiles(store.getState());
   const [currPage, setCurrPage] = React.useState(1);
   const [data, setData] = React.useState<PoFile[]>([]);
   const itemsPerPage = 20;
+
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    getCartList();
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 2000);
+  }, []);
 
   const handleEndReached = () => {
     // Calculate the maximum number of pages
@@ -84,6 +96,9 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
       renderItem={renderItem}
       onEndReached={handleEndReached}
       onEndReachedThreshold={0.2}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
     />
   );
 };
