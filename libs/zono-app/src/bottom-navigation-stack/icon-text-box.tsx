@@ -13,9 +13,11 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   Icon,
   text,
   onPress,
+  copilot,
 }) => {
   return (
     <TouchableOpacity
+      {...copilot}
       onPress={onPress}
       style={[
         globalStyles.flexRowAlCenter,

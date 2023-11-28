@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { fonts } from './fonts';
 import { colors } from './colors';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */
@@ -466,6 +467,9 @@ export const globalStyles = StyleSheet.create({
   pV16: {
     paddingVertical: 16,
   },
+  pV30: {
+    paddingVertical: 30,
+  },
   pT3: {
     paddingTop: 3,
   },
@@ -598,6 +602,10 @@ export const globalStyles = StyleSheet.create({
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
   },
+  topBorderR16: {
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
   topBorderR24: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
@@ -662,6 +670,10 @@ export const globalStyles = StyleSheet.create({
   poppinMedium20: {
     ...fonts.poppinsMedium,
     fontSize: 20,
+  },
+  poppinMedium24: {
+    ...fonts.poppinsMedium,
+    fontSize: 24,
   },
   poppinSemiBold13: {
     fontSize: 13,
@@ -826,6 +838,10 @@ export const globalStyles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 15,
     elevation: 1,
+  },
+  tooltip: {
+    borderRadius: 12,
+    width: ACTUAL_WIDTH * 0.6,
   },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */

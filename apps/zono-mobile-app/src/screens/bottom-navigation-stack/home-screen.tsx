@@ -3,14 +3,17 @@ import { BottomNavigationStackNavProps } from '../../navigation';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
+  AsyncStorageKeys,
   FeedsModal,
   IconTextBox,
   LedgerInfoScroll,
   OrdersAndDashboardInfo,
   SVGS,
   Strings,
+  TourGuideConfig,
   ZONOAPPROUTES,
   colors,
+  getDataFromAsyncStorage,
   globalStyles,
 } from '@zonofi/zono-app';
 import {
@@ -19,10 +22,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { CopilotStep, useCopilot } from 'react-native-copilot';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation, route }) => {
+  const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
@@ -31,6 +36,12 @@ export const HomeScreen: React.FC<
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
+  }, []);
+
+  const { goToNth } = useCopilot();
+
+  React.useEffect(() => {
+    getData();
   }, []);
 
   React.useLayoutEffect(() => {
@@ -69,6 +80,19 @@ export const HomeScreen: React.FC<
     });
   };
 
+  const getData = async () => {
+    try {
+      const value = await getDataFromAsyncStorage(
+        AsyncStorageKeys.GUDIDEDTOURCOMPLETE
+      );
+      if (value !== null) {
+        setGuidedTourComplete(true);
+      } else {
+        setGuidedTourComplete(false);
+      }
+    } catch (e) {}
+  };
+
   return (
     <LinearGradient
       colors={[
@@ -76,6 +100,11 @@ export const HomeScreen: React.FC<
         colors['lightTheme'].primaryOpacity80,
         colors['lightTheme'].tertiary,
       ]}
+      onLayout={() => {
+        if (!guidedTourComplete) {
+          goToNth(2);
+        }
+      }}
       locations={[0, 0.4, 1]}
       style={{ marginBottom: bottomInsets }}
     >
@@ -110,16 +139,22 @@ export const HomeScreen: React.FC<
               globalStyles.mR8,
             ]}
           >
-            <IconTextBox
-              Icon={<SVGS.ShoppingBag />}
-              text={Strings.CATALOG}
-              onPress={() => {
-                //@ts-ignore
-                navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-                  screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
-                });
-              }}
-            />
+            <CopilotStep
+              text={TourGuideConfig.four.text}
+              order={TourGuideConfig.four.order}
+              name={TourGuideConfig.four.name}
+            >
+              <IconTextBox
+                Icon={<SVGS.ShoppingBag />}
+                text={Strings.CATALOG}
+                onPress={() => {
+                  //@ts-ignore
+                  navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+                    screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+                  });
+                }}
+              />
+            </CopilotStep>
             <IconTextBox
               Icon={<SVGS.LedgerBook />}
               text={Strings.LEDGER}

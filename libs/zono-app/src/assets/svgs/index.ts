@@ -66,6 +66,7 @@ import SliderImage4 from './slider_4.svg';
 import SliderImage5 from './slider_5.svg';
 import TickWhite from './tick_white.svg';
 import WarningWhite from './warning_white.svg';
+import GuidedTourGirl from './guided-tour-girl.svg';
 import ProfilePic from './profilePic.svg';
 import FAQ from './faq.svg';
 import CALL from './call.svg';
@@ -146,6 +147,7 @@ export const SVGS = {
   SliderImage5: SliderImage5,
   TickWhite: TickWhite,
   WarningWhite: WarningWhite,
+  GuidedTourGirl: GuidedTourGirl,
   ProfilePic: ProfilePic,
   FAQ: FAQ,
   CALL: CALL,

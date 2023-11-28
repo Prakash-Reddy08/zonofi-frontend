@@ -1,6 +1,6 @@
 {
   "name": "zono-mobile-app",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "scripts": {
     "open:ios": "open ./ios/*.xcworkspace"
@@ -88,6 +88,8 @@
     "@shopify/flash-list": "*",
     "react-native-keyboard-aware-scroll-view": "*",
     "@react-native/metro-config": "*",
-    "react-native-swiper": "*"
+    "react-native-swiper": "*",
+    "react-native-copilot": "*",
+    "mitt": "*"
   }
 }

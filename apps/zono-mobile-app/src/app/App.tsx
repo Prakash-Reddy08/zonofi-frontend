@@ -1,17 +1,19 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { PersistGate } from 'redux-persist/integration/react';
 import { RootNavigator } from '../navigation';
-// import { persistor, store } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
-// import { ToastComponent } from '@zonofi/seller-design-system';
-// import { getConfigValue } from '@zonofi/shared';
-import _ from 'lodash';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { store } from '@zonofi/seller-rtk-store';
-import { SplashScreen } from './SplashScreen';
-import { colors } from '@zonofi/zono-app';
+import {
+  EmitterKeys,
+  TourTooltip,
+  colors,
+  getSvgMaskPath,
+  globalStyles,
+} from '@zonofi/zono-app';
+import { CopilotProvider } from 'react-native-copilot';
+import mitt from 'mitt';
+import { Platform, View } from 'react-native';
 
 const theme = {
   ...DefaultTheme,
@@ -21,13 +23,34 @@ const theme = {
   },
 };
 
+export const emitter = mitt();
+
 const App = () => {
+  const TooltipComponent = React.useCallback(
+    () => (
+      <TourTooltip
+        emit={() => {
+          emitter.emit(EmitterKeys.PAGECHANGED);
+        }}
+      />
+    ),
+    []
+  );
+  const StepNumberComponent = React.useCallback(() => <View />, []);
   return (
     <Provider store={store}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <ThemeProvider theme={theme}>
-          <RootNavigator />
-        </ThemeProvider>
+      <GestureHandlerRootView style={[globalStyles.flex1]}>
+        <CopilotProvider
+          svgMaskPath={getSvgMaskPath}
+          tooltipComponent={TooltipComponent}
+          stepNumberComponent={StepNumberComponent}
+          tooltipStyle={globalStyles.tooltip}
+          androidStatusBarVisible={Platform.OS === 'android'}
+        >
+          <ThemeProvider theme={theme}>
+            <RootNavigator />
+          </ThemeProvider>
+        </CopilotProvider>
       </GestureHandlerRootView>
     </Provider>
   );
