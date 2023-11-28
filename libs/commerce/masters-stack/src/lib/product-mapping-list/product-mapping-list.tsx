@@ -191,7 +191,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             ? item?.currentStock
             : '-'
           : '-',
-        orderedQty: item.unitQuantity ? item.unitQuantity : '-',
+        orderedQty:
+          item.status === 'mapped'
+            ? item.unitQuantity
+            : item.quantity
+            ? item.quantity
+            : '-',
         packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item, index),
       };

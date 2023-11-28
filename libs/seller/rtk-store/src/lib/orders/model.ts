@@ -1326,6 +1326,7 @@ export interface MappingData {
   productVariantId?: number;
   unitQuantity?: number;
   freeQty?: number;
+  quantity?: number;
   pts: number;
   currentStock: number | string;
   minQty?: number;
