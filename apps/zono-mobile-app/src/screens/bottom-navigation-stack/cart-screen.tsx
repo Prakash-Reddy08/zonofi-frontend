@@ -35,10 +35,15 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const cartData = getActivePoOrderFiles(store.getState());
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
+  const currentTabConfig = getTabsCurrentIndex(store.getState());
+
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
   useFocusEffect(
     React.useCallback(() => {
-      cartScreenModalGroupRef?.current?.showOrderDetailsCheckOutModal();
-    }, [])
+      if (currentTabIndex === 0) {
+        cartScreenModalGroupRef?.current?.showOrderDetailsCheckOutModal();
+      }
+    }, [currentTabIndex])
   );
 
   const onNavigationToPoDetails = (id: string) => {
@@ -70,7 +75,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     <UploadOrderView
       cartData={cartData}
       onPressNavigation={onNavigationToPoDetails}
-      onDeletePress={onDeletePoFile}
+      // onDeletePress={onDeletePoFile}
     />
   );
 
@@ -78,7 +83,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     <EmailOrderView
       cartData={cartData}
       onPressNavigation={onNavigationToPoDetails}
-      onDeletePress={onDeletePoFile}
+      // onDeletePress={onDeletePoFile}
     />
   );
 
@@ -112,11 +117,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           belowTabBarComponent,
           tabContainerStyle: [globalStyles.mV12],
         }}
-        bottomInsets={route?.params?.bottomInsets + 100}
+        bottomInsets={route?.params?.bottomInsets}
       />
       <CartScreenModalGroup
         ref={cartScreenModalGroupRef}
-        cartData={cartData}
         navigation={navigation}
       />
       <Toast position={{ top: 120 }} />

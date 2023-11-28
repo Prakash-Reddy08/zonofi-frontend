@@ -26,7 +26,7 @@ export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
   // baseUrl: getConfigValue('API_ENDPOINT'),
-  baseUrl: 'https://api-qa.beta.pharmconnect.com/',
+  baseUrl: 'https://api-uat.beta.pharmconnect.com/',
   prepareHeaders: (headers, { getState, endpoint }) => {
     const accessToken = getToken(store.getState());
     if (endpoint !== 'sendOTP') {

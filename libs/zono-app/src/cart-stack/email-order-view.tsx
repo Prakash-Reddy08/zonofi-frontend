@@ -21,18 +21,12 @@ import { FlashList } from '@shopify/flash-list/src';
 interface EmailOrderViewProps {
   onPressNavigation: (id: string) => void;
   cartData: PoFile[];
-  onDeletePress: (id: string) => void;
 }
 
 export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
   cartData,
   onPressNavigation,
-  onDeletePress,
 }) => {
-  // const selectedPos = useAppSelector(getSelectedPos);
-  // const setSelectedPos = (poId: string) => {
-  //   dispatch(updateSelectedPos(poId));
-  // };
   const [currPage, setCurrPage] = React.useState(1);
   const [data, setData] = React.useState<PoFile[]>([]);
   const itemsPerPage = 20;
@@ -64,13 +58,7 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
 
   const renderItem = React.useCallback(
     ({ item }) => (
-      <EmailOrderItemMemo
-        // onItemPress={setSelectedPos}
-        onPressNavigation={onPressNavigation}
-        item={item}
-        // selectedPos={selectedPos}
-        onDeletePress={onDeletePress}
-      />
+      <EmailOrderItemMemo onPressNavigation={onPressNavigation} item={item} />
     ),
     []
   );
@@ -101,18 +89,12 @@ export const EmailOrderView: React.FC<EmailOrderViewProps> = ({
 
 interface EmailOrderItemProps {
   item: PoFile;
-  // selectedPos: string[];
-  // onItemPress: (id: string) => void;
   onPressNavigation: (id: string) => void;
-  onDeletePress: (id: string) => void;
 }
 
 const EmailOrderItem: React.FC<EmailOrderItemProps> = ({
   item,
-  // selectedPos,
-  // onItemPress,
   onPressNavigation,
-  onDeletePress,
 }) => {
   const lastItemId = React.useRef(item.id);
   const [selected, setSelected] = React.useState(false);
@@ -151,18 +133,6 @@ const EmailOrderItem: React.FC<EmailOrderItemProps> = ({
       />
 
       <PoDetailsPrimaryInfo item={item} />
-      <TouchableOpacity
-        onPress={() => onDeletePress(item.id)}
-        style={[globalStyles.alignSelfCenter]}
-      >
-        <Icon
-          name="trash"
-          type="evilicon"
-          color={colors['lightTheme'].grey}
-          size={25}
-          style={[globalStyles.mR16]}
-        />
-      </TouchableOpacity>
 
       <TouchableOpacity
         onPress={() => {

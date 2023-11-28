@@ -24,3 +24,4 @@ export * from './suggested-products-view';
 export * from './zins-tooltip-content';
 export * from './products-screen-filter-modal';
 export * from './products-screen-search-modal';
+export * from './checkout-button';
