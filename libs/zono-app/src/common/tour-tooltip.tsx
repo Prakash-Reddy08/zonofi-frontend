@@ -41,6 +41,7 @@ export const TourTooltip: React.FC<TourTooltipProps> = ({ emit }) => {
             globalStyles.flex1,
             globalStyles.flexWrap,
             globalStyles.flexShrink1,
+            { color: colors['lightTheme'].textPrimary },
           ]}
         >
           {currentStep.text}

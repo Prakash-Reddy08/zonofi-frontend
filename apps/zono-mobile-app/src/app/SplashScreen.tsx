@@ -83,6 +83,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           source={LOTTIE.PharmLogo}
           loop={false}
           autoPlay
+          speed={0.6}
           onAnimationFinish={onAnimationFinish}
           key={`${Math.random() * 123}-${authenticate}`}
           style={[
