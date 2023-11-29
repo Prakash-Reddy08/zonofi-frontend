@@ -251,6 +251,9 @@ export type QuickLinksStackParamList = {
   InvoiceScreen: undefined;
   HelpScreen: undefined;
   AccountScreen: undefined;
+  PersonalDetailsScreen: undefined;
+  FirmDetailsScreen: undefined;
+  NotificationSettingScreen: undefined;
 };
 
 /**

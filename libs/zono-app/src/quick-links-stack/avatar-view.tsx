@@ -1,38 +1,25 @@
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
+import React from 'react';
 
-// interface AvatarProps {
+interface AvatarProps {
+  name: string;
+  mobile: string;
+  email: string;
+}
 
-// }
-export const AvatarView = () => {
+export const AvatarView: React.FC<AvatarProps> = ({ name, mobile, email }) => {
   return (
-    <View style={[globalStyles.alignItemsCenter]}>
+    <View style={[globalStyles.alignItemsCenter, globalStyles.mT4]}>
       <SVGS.EmptyAvatar />
-      <TouchableOpacity
-        style={[
-          globalStyles.posAbsolute,
-          {
-            left: '58%',
-            top: 50,
-            backgroundColor: colors['lightTheme'].secondary,
-            borderStyle: 'solid',
-            borderWidth: 3,
-            borderColor: colors['lightTheme'].grey97Opacity,
-          },
-          globalStyles.p5,
-          globalStyles.borderRd50,
-        ]}
-      >
-        <SVGS.CameraIcon />
-      </TouchableOpacity>
       <Text
         style={[
           globalStyles.poppinSemiBold20,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        Sudarshan Kalla
+        {name}
       </Text>
       <Text
         style={[
@@ -40,7 +27,7 @@ export const AvatarView = () => {
           { color: colors['lightTheme'].textSecondary },
         ]}
       >
-        +91 8765432190
+        {mobile}
       </Text>
       <Text
         style={[
@@ -48,7 +35,7 @@ export const AvatarView = () => {
           { color: colors['lightTheme'].textSecondary },
         ]}
       >
-        Sridhar.enterprises1@gmail.com
+        {email}
       </Text>
     </View>
   );

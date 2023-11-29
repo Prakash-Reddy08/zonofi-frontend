@@ -35,11 +35,36 @@ export interface User {
   workspaceRoles?: string[];
   inviteUserType?: string;
   customerCFADivisions?: ICfaDivision[];
-  inviteDetails?: any;
+  inviteDetails?: InviteDetails;
+  inviteId?: string;
   temptoken?: string;
   isOtpValid?: boolean;
   authChannel?: string;
   mfaAuthChannel?: string;
+}
+export interface InviteDetails {
+  id: string;
+  phone: string;
+  phone2: string;
+  inviteType: string;
+  userType?: string;
+  isActive: boolean;
+  isArchive: boolean;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  inviteDetails: InviteDetaills;
+}
+
+export interface InviteDetaills {
+  id: string;
+  distributorCode: string;
+  stateId: string;
+  state: { stateCode: string };
 }
 export interface ICfaDivision {
   id: string;

@@ -32,4 +32,7 @@ export const ZONOAPPROUTES = {
   INVOICE_SCREEN: 'InvoiceScreen',
   HELP_SCREEN: 'HelpScreen',
   ACCOUNT_SCREEN: 'AccountScreen',
+  PERSONAL_DETAILS_SCREEN: 'PersonalDetailsScreen',
+  FIRM_DETAILS_SCREEN: 'FirmDetailsScreen',
+  NOTIFICATION_SETTING_SCREEN: 'NotificationSettingScreen',
 } as const;

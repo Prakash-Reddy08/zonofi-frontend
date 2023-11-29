@@ -1,49 +1,152 @@
 import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
-import { colors, globalStyles, AvatarView, SVGS } from '@zonofi/zono-app';
+import {
+  colors,
+  globalStyles,
+  AvatarView,
+  SVGS,
+  PoweredBy,
+  Strings,
+  ZONOAPPROUTES,
+} from '@zonofi/zono-app';
 import React from 'react';
+import {
+  dispatch,
+  getSelectedPrincipal,
+  logOut,
+  useAppSelector,
+  useLazyGetUserV2Query,
+  useLogoutMutation,
+} from '@zonofi/seller-rtk-store';
 
-interface TopTab {
-  Icon: React.ReactElement;
+interface TabView {
+  Icon?: React.ReactElement;
   text: string;
   onPress: () => void;
+  isArrow?: boolean;
+  isArrowDiagonal?: boolean;
+  textBackgroundColor?: string;
 }
-const TopTab: React.FC<TopTab> = ({ Icon, text, onPress }) => {
+const TabView: React.FC<TabView> = ({
+  Icon,
+  text,
+  onPress,
+  isArrow = true,
+  textBackgroundColor,
+}) => {
   return (
-    <TouchableOpacity style={[globalStyles.flexRow]} onPress={() => {}}>
+    <TouchableOpacity
+      style={[globalStyles.flexRow, globalStyles.mV8]}
+      onPress={onPress}
+    >
       <View style={[globalStyles.flexRow, globalStyles.flex90Percent]}>
-        <View style={[globalStyles.mH16]}>
-          {Icon}
-        </View>
+        {Icon && <View style={[globalStyles.mL16]}>{Icon}</View>}
         <Text
           style={[
-            globalStyles.poppinRegular16,
-            { color: colors['lightTheme'].lightBlack80Opacity },
+            globalStyles.poppinMedium16,
+            globalStyles.mL16,
+            {
+              color:
+                textBackgroundColor ?? colors['lightTheme'].lightBlack80Opacity,
+            },
           ]}
         >
           {text}
         </Text>
       </View>
-      <SVGS.GreyLeftArrow />
+      {isArrow && <SVGS.GreyLeftArrow />}
     </TouchableOpacity>
   );
 };
+
 export const AccountScreen: React.FC<
   QuickLinksStackNavProps<'AccountScreen'>
-> = () => {
+> = ({ navigation }) => {
+  const [fetchUser, userDetails] = useLazyGetUserV2Query();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const [logout] = useLogoutMutation();
+
+  React.useEffect(() => {
+    fetchUser({
+      includeCFA: true,
+      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
+    });
+  }, []);
+
   return (
     <SafeAreaView
       style={[
         globalStyles.flex1,
-        // globalStyles.alignItemsCenter,
-        { backgroundColor: colors['lightTheme'].tertiary },
+        { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-      <AvatarView />
-      <View style={globalStyles.mT24}>
-        <TopTab Icon={<SVGS.BlueAvatarIcon />} text={'Personal Details'} onPress={() => {}} />
-        <TopTab Icon={<SVGS.FirmIcon />} text={'Firm Details'} onPress={() => {}} />
-        <TopTab Icon={<SVGS.BellStraight />} text={'Notification Settings'} onPress={() => {}} />
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.mT24,
+          globalStyles.flexColJcSpaceBetn,
+        ]}
+      >
+        <AvatarView
+          name={userDetails.data?.firstName ?? ''}
+          mobile={
+            userDetails.data?.inviteDetails?.phone
+              ? `+${userDetails.data?.inviteDetails?.phone.slice(1)}`
+              : ''
+          }
+          email={userDetails?.data?.email ?? ''}
+        />
+
+        <TabView
+          Icon={<SVGS.BlueAvatarIcon />}
+          text={Strings.PERSONAL_DETAILS}
+          onPress={() => {
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
+            });
+          }}
+        />
+        <TabView
+          Icon={<SVGS.FirmIcon />}
+          text={Strings.FIRM_DETAILS}
+          onPress={() => {
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
+            });
+          }}
+        />
+        <TabView
+          Icon={<SVGS.BellStraight />}
+          text={Strings.NOTIFICATION_SETTINGS}
+          onPress={() => {
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
+            });
+          }}
+        />
+      </View>
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.flexColJcSpaceBetn,
+          { backgroundColor: colors['lightTheme'].grey97Opacity },
+        ]}
+      >
+        <View>
+          <TabView text={Strings.ABOUT} onPress={() => {}} />
+          <TabView
+            isArrow={false}
+            text={Strings.LOGOUT}
+            textBackgroundColor={colors['lightTheme'].cherryRed}
+            onPress={async () => {
+              await logout();
+              dispatch(logOut());
+            }}
+          />
+        </View>
+        <PoweredBy
+          containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
+        />
       </View>
     </SafeAreaView>
   );

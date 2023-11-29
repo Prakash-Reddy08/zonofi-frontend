@@ -119,6 +119,8 @@ export interface Principal {
   updatedDate: string;
   channels: Channel[];
   inviteId: string;
+  dlNumber: string;
+  dlExpiry: string;
 }
 
 export interface Channel2 {
