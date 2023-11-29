@@ -202,7 +202,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.REAL_TIME_INFO}
+          {Strings.DIGITAL_SUPPLY_CHAIN}
         </Text>
       </View>
       <View style={[globalStyles.flexColAlCenterJcCenter]}>

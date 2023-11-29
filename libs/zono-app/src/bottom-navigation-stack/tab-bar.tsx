@@ -19,13 +19,20 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const { descriptors, navigation, state } = bottomTabBarProps;
   const bottomSheetModalRef = React.useRef<BottomSheet>(null);
   const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
+  const [backdrop, setBackdrop] = React.useState(false);
 
   const toggleBottomSheetModal = () => {
     if (bottomSheetIndex === -1) {
+      setBackdrop(true);
       bottomSheetModalRef.current.expand();
     } else {
+      setBackdrop(false);
       bottomSheetModalRef.current.close();
     }
+  };
+
+  const onBackDropClick = () => {
+    setBackdrop(!backdrop);
   };
 
   return (
@@ -37,6 +44,8 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
         activeIndex={bottomSheetIndex}
         ref={bottomSheetModalRef}
         navigation={navigation}
+        backdrop={backdrop}
+        onBackDropClick={onBackDropClick}
       />
       <View
         onLayout={(event) => {
