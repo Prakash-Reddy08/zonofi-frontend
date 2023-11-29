@@ -233,7 +233,6 @@ export const OrderScreen: React.FC = () => {
             type === 'enter' || type === 'search' ? searchTerm : '',
           filterModel: {
             headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
-            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             customerIds: getSelectedIds(ListInputItemOptions.customers),
