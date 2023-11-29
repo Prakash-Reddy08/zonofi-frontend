@@ -232,6 +232,7 @@ export const OrderScreen: React.FC = () => {
           searchKeyword:
             type === 'enter' || type === 'search' ? searchTerm : '',
           filterModel: {
+            headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
             divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
@@ -656,12 +657,12 @@ export const OrderScreen: React.FC = () => {
                 loggedInUserType === 'distributor'
                   ? [
                       ListInputItemOptions.cfa,
-                      ListInputItemOptions.divisions,
+                      ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
                     ]
                   : [
                       ListInputItemOptions.cfa,
-                      ListInputItemOptions.divisions,
+                      ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
                       ListInputItemOptions.cfaCustomers,
                     ],

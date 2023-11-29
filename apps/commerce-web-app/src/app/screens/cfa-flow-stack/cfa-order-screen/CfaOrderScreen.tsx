@@ -144,6 +144,7 @@ export const CfaOrderScreen: React.FC = () => {
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
         filterModel: {
+          headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: getSelectedIds(ListInputItemOptions.orderStatus),
@@ -390,7 +391,7 @@ export const CfaOrderScreen: React.FC = () => {
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
-                ListInputItemOptions.divisions,
+                ListInputItemOptions.headDivision,
                 ListInputItemOptions.orderStatus,  
                 ListInputItemOptions.cfaCustomers,
               ],
