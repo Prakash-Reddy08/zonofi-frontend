@@ -273,7 +273,7 @@ export const LedgerScreen: React.FC = () => {
 
     return {
       heading,
-      value: Math.abs(ledgerSummaryData?.closingBalance ?? 0),
+      value: Math.abs(ledgerSummaryData?.outStandingBalance ?? 0),
       color,
     };
   }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
