@@ -267,13 +267,8 @@ export const LedgerScreen: React.FC = () => {
   };
 
   const firstCardConfig = useMemo(() => {
-    const heading = isCfaOrPrincipalView
-      ? ledgerSummaryData?.closingBalance > 0
-        ? 'To Receive'
-        : 'To Pay'
-      : ledgerSummaryData?.closingBalance < 0
-      ? 'To Receive'
-      : 'To Pay';
+    const heading =
+      ledgerSummaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
 
     const color =
       heading === 'To Receive'
@@ -282,7 +277,7 @@ export const LedgerScreen: React.FC = () => {
 
     return {
       heading,
-      value: Math.abs(ledgerSummaryData?.closingBalance ?? 0),
+      value: Math.abs(ledgerSummaryData?.outStandingBalance ?? 0),
       color,
     };
   }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
