@@ -50,7 +50,8 @@ export const WorkspaceScreen: React.FC = () => {
   const [selectedData, setSelectedData] = useState<Selected>();
   const [filteredData, setFilteredData] = useState<workspaceData[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [getConigDetails] = useLazyGetConfigDetailsQuery();
+  const [getConigDetails, conigDetailsResponse] =
+    useLazyGetConfigDetailsQuery();
   const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
   const [filters, setFilters] = useState<CustomHeaderProps>();
   const loggedInUserType = useGetLoggedInUserType();
@@ -76,13 +77,14 @@ export const WorkspaceScreen: React.FC = () => {
   };
 
   const onOpenDrawer = (data: workspaceData) => {
+    setSelectedData({ id: data?.id, title: data?.moduleName });
     setSelectedId(data.id);
     setOpen(true);
-    setSelectedData({ id: data?.id, title: data?.moduleName });
   };
 
   const onCloseDrawer = () => {
     setOpen(false);
+    setSelectedData({id: '', title: ''})
   };
 
   const handleKeyEnter = () => {
@@ -137,7 +139,9 @@ export const WorkspaceScreen: React.FC = () => {
       setIsLoading(false);
       return resolvedData;
     } else {
-      setIsLoading(false);
+      if (schemaResonse?.isError || conigDetailsResponse?.isError) {
+        setIsLoading(false);
+      }
       return [];
     }
   }, [schemaResonse]);
@@ -167,13 +171,15 @@ export const WorkspaceScreen: React.FC = () => {
               data={filteredData?.length > 0 ? filteredData : data}
               onOpenDrawer={onOpenDrawer}
             />
-            <ConfigSettingsDrawer
-              open={open}
-              onClose={onCloseDrawer}
-              selectedId={selectedId}
-              details={selectedData}
-              hierarchy={Hierarchy.WORKSPACE}
-            />
+            {open && (
+              <ConfigSettingsDrawer
+                open={open}
+                onClose={onCloseDrawer}
+                selectedId={selectedId}
+                details={selectedData}
+                hierarchy={Hierarchy.WORKSPACE}
+              />
+            )}
           </>
         )}
       </LinearGradientCard>
