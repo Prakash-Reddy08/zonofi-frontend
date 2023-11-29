@@ -225,7 +225,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
         CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
         teamMemberDetails: {
-          employeeName: teamDetails?.fullName,
+          employeeName: teamDetails?.fullName.trim(),
           employeeCode: teamDetails?.employeeCode,
         },
       });
