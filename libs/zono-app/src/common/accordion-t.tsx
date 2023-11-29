@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { LayoutChangeEvent, View } from 'react-native';
 import Animated, {
   Easing,
   SharedValue,
@@ -26,18 +26,24 @@ export const AccordionT: React.FC<AccordionTProps> = ({
       ? withSpring(1)
       : withTiming(0, { duration: 400, easing: Easing.linear })
   );
-  const animatedStyle = {
-    collapse: useAnimatedStyle(() => {
-      return {
-        height: 1 + height.value * progress.value,
-        opacity: progress.value,
-      };
-    }),
+
+  const collapse = useAnimatedStyle(() => {
+    return {
+      height: 1 + height.value * progress.value,
+      opacity: progress.value,
+    };
+  }, [height.value]);
+
+  const handleLayout = (event: LayoutChangeEvent) => {
+    const newHeight = event.nativeEvent.layout.height;
+    if (height.value !== newHeight) {
+      height.value = newHeight;
+    }
   };
   return (
     <Animated.View
       style={[
-        animatedStyle.collapse,
+        collapse,
         {
           overflow: 'hidden',
         },
@@ -47,6 +53,7 @@ export const AccordionT: React.FC<AccordionTProps> = ({
         ref={animatedRef}
         collapsable={false}
         style={[globalStyles.posAbsolute, globalStyles.width100]}
+        onLayout={handleLayout}
       >
         {children}
       </View>

@@ -9,6 +9,7 @@ import {
   getTabsCurrentIndex,
   showToast,
   store,
+  updateSelectedPos,
   useAppSelector,
   useCheckoutOrdersMutation,
   useDeleteFromActiveOrderMutation,
@@ -24,6 +25,7 @@ import {
   OrderDetailsCheckoutModal,
 } from '../cart-stack';
 import { SearchBottomSheetModal } from './search-modal';
+import _ from 'lodash';
 
 interface CartScreenModalGroupProps {
   navigation: any;
@@ -218,6 +220,15 @@ export const CartScreenModalGroup = forwardRef(
           })
         );
         hideCheckOutModal();
+        if (
+          _.isNil(deletePoResponse.originalArgs.poFileLineIds) ||
+          _.isEmpty(deletePoResponse.originalArgs.poFileLineIds)
+        ) {
+          updateSelectedPos([]);
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+            screen: ZONOAPPROUTES.CART_SCREEN,
+          });
+        }
       }
       setDeletePoId('');
     }, [deletePoResponse]);
