@@ -43,7 +43,7 @@ jobs:
         run: |
           rm -rf apps/zono-mobile-app/node_modules
           yarn nx reset
-          yarn nx run-android zono-mobile-app
+          yarn nx bundle-android zono-mobile-app
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
