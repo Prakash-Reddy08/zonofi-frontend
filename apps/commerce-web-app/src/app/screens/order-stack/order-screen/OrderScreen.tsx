@@ -282,6 +282,12 @@ export const OrderScreen: React.FC = () => {
       }
     }
   };
+  
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
+
+
   useEffect(() => {
     fetchOrders();
   }, [

@@ -176,6 +176,10 @@ export const InvoicesScreen: React.FC = () => {
 
     getPaymentInvoiceRecords(requestObject);
   };
+  
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
 
   useEffect(() => {
     fetchInvoices();

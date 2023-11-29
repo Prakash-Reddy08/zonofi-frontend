@@ -110,6 +110,10 @@ const Customers: React.FC = () => {
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length])
+
   const getCustDivisions = () => {
     divisionFetch({
       workspaceId: workspaceId,

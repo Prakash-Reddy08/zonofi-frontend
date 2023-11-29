@@ -156,6 +156,10 @@ export const LedgerScreen: React.FC = () => {
     [ledgerBalanceResponse, summaryData]
   );
 
+  useEffect(() => {
+    setPageNo(1)
+   },[Object.keys(appliedFilters)?.length && appliedFilters])
+
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const commonPayload = useMemo(() => {
     const formattedStartDate = !_.isEmpty(selectedDateFilters)
