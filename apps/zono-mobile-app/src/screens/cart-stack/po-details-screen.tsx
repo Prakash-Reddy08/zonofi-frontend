@@ -22,7 +22,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartStackNavProps } from '../../navigation';
@@ -33,7 +33,6 @@ import Icon from 'react-native-easy-icon';
 export const PoDetailsScreen: React.FC<
   CartStackNavProps<'PoDetailsScreen'>
 > = ({ route, navigation }) => {
-  const bottomInsets = route?.params?.bottomInsets;
   const poFileId = route?.params?.id;
 
   const allPoFiles = getActivePoOrderFiles(store.getState());
@@ -80,12 +79,24 @@ export const PoDetailsScreen: React.FC<
     cartScreenModalGroupRef?.current?.showCheckOutModal();
   };
 
+  const mappedLineCount = useMemo(
+    () =>
+      poFile?.lines?.filter((x) =>
+        (
+          [
+            PoFileTemplateStatus.ORDER_CREATED,
+            PoFileTemplateStatus.MAPPED,
+          ] as string[]
+        ).includes(x?.status)
+      )?.length,
+    [poFile]
+  );
+
   return (
     <SafeAreaView
       style={[
         globalStyles.flex1,
         globalStyles.flexColJcSpaceBetn,
-        globalStyles.mB8,
         {
           backgroundColor: colors['lightTheme'].tertiary,
         },
@@ -112,7 +123,14 @@ export const PoDetailsScreen: React.FC<
                   globalStyles.flexRowAlCenterJcSpaceAr,
                 ]}
               >
-                <PoDetailsPrimaryInfo item={foundPoDetail} />
+                <PoDetailsPrimaryInfo
+                  skuCount={poFile?.lines?.length || 0}
+                  mappedLineCount={mappedLineCount || 0}
+                  poNumber={poFile?.poNumber || '-'}
+                  uploadedDate={poFile?.uploadedDate}
+                  totalAmt={Number(poFile?.totalWithTax) || 0}
+                  status={poFile?.status}
+                />
                 <TouchableOpacity
                   onPress={() => {
                     onDeletePoFile(poFileId);

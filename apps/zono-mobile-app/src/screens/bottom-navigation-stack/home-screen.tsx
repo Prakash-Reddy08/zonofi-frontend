@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   AsyncStorageKeys,
+  EmitterKeys,
   FeedsModal,
   IconTextBox,
   LedgerInfoScroll,
@@ -23,6 +24,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CopilotStep, useCopilot } from 'react-native-copilot';
+import { emitter } from '../../app/App';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
@@ -42,6 +44,22 @@ export const HomeScreen: React.FC<
 
   React.useEffect(() => {
     getData();
+  }, []);
+
+  React.useEffect(() => {
+    getData();
+    const listener = () => {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+      });
+    };
+
+    emitter.on(EmitterKeys.ONLASTPAGECHANGE, listener);
+
+    return () => {
+      emitter.off(EmitterKeys.ONLASTPAGECHANGE, listener);
+    };
   }, []);
 
   React.useLayoutEffect(() => {

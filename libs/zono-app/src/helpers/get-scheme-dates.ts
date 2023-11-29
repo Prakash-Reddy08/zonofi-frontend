@@ -6,11 +6,11 @@ import _ from 'lodash';
 export const getSchemeStartEndDates = (startsAt: string, endsAt: string) => {
   const now = moment();
   const dommmyyyyf = 'Do MMMM, YYYY';
-  const doMMMM = 'Do MMMM';
-  const getSelectedDay = (date: string, format: string) => {
+
+  const getSelectedDay = (date: string) => {
     const DATE = date?.split('T')[0];
     if (!_.isUndefined(DATE)) {
-      return `${moment(date, 'YYYY-MM-DD').format(format)}`;
+      return `${moment(date, 'YYYY-MM-DD').format(dommmyyyyf)}`;
     } else {
       return '';
     }
@@ -34,13 +34,10 @@ export const getSchemeStartEndDates = (startsAt: string, endsAt: string) => {
     : colors['lightTheme'].cashyGreen;
 
   const dates = isComingSoon
-    ? `Starts on ${getSelectedDay(startsAt, dommmyyyyf)}`
+    ? `Starts on ${getSelectedDay(startsAt)}`
     : isExpired
-    ? `Expired on ${getSelectedDay(endsAt, dommmyyyyf)}`
-    : `${getSelectedDay(startsAt, doMMMM)} - ${getSelectedDay(
-        endsAt,
-        dommmyyyyf
-      )}`;
+    ? `Expired on ${getSelectedDay(endsAt)}`
+    : `${getSelectedDay(startsAt)} - ${getSelectedDay(endsAt)}`;
 
   return { status, color, dates };
 };

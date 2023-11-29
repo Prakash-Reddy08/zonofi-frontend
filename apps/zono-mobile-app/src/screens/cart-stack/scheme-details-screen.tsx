@@ -32,7 +32,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
-import moment from 'moment';
 
 export const SchemeDetailsScreen: React.FC<
   QuickLinksStackNavProps<'SchemeDetailsScreen'>

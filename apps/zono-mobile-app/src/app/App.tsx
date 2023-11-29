@@ -32,6 +32,9 @@ const App = () => {
         emit={() => {
           emitter.emit(EmitterKeys.PAGECHANGED);
         }}
+        onLastStepEmit={() => {
+          emitter.emit(EmitterKeys.ONLASTPAGECHANGE);
+        }}
       />
     ),
     []

@@ -201,6 +201,7 @@ export enum AsyncStorageKeys {
 
 export enum EmitterKeys {
   PAGECHANGED = 'pageChange',
+  ONLASTPAGECHANGE = 'onLastPageChange',
 }
 
 export enum AddToCartVariant {

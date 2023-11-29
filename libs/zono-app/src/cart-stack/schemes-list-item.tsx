@@ -84,7 +84,7 @@ export const SchemesListItem: React.FC<SchemesListItemProps> = ({ item }) => {
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
-            {`${Strings.SCHEME_CODE} ${item?.promotionCode}`}
+            {`${Strings.SCHEME_CODE} ${item?.id}`}
           </Text>
         </View>
         <Text

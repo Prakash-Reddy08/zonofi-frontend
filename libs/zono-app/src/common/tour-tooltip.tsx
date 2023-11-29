@@ -10,8 +10,12 @@ import { AsyncStorageKeys } from '../types';
 
 interface TourTooltipProps {
   emit: () => void;
+  onLastStepEmit: () => void;
 }
-export const TourTooltip: React.FC<TourTooltipProps> = ({ emit }) => {
+export const TourTooltip: React.FC<TourTooltipProps> = ({
+  emit,
+  onLastStepEmit,
+}) => {
   const { goToNext, stop, currentStep, currentStepNumber } = useCopilot();
 
   const isLastStep = currentStepNumber === 6;
@@ -19,6 +23,7 @@ export const TourTooltip: React.FC<TourTooltipProps> = ({ emit }) => {
   const onPress = async () => {
     if (isLastStep) {
       stop();
+      onLastStepEmit();
       await storeDataInAsyncStorage(
         'true',
         AsyncStorageKeys.GUDIDEDTOURCOMPLETE

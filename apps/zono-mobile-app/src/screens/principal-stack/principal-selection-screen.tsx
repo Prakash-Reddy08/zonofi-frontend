@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Platform, StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
@@ -62,6 +62,7 @@ export const PrincipalSelectionScreen: React.FC<
   React.useEffect(() => {
     getData();
     const listener = () => {
+      // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
         screen: ZONOAPPROUTES.HOME_SCREEN,
       });
@@ -92,6 +93,19 @@ export const PrincipalSelectionScreen: React.FC<
       }
     } catch (e) {}
   };
+
+  React.useEffect(() => {
+    const backAction = () => {
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   return (
     <SafeAreaView style={[globalStyles.flex1]}>

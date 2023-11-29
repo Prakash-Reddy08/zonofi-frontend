@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { TourGuideConfig, ZONOAPPROUTES } from '../constants';
 import BottomSheet from '@gorhom/bottom-sheet';
@@ -27,6 +27,20 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
       bottomSheetModalRef.current.close();
     }
   };
+
+  React.useEffect(() => {
+    const backAction = () => {
+      bottomSheetModalRef.current.close();
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   return (
     <React.Fragment>

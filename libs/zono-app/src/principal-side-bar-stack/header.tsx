@@ -5,7 +5,6 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import {
-  getCustomerSummary,
   SelectedPrincipal,
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -29,12 +28,6 @@ export const PrincipalSideBarStackHeader: React.FC<
   PrincipalSideBarStackHeaderProps
 > = ({ openDrawer, navigateToFeeds }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const customerSummary = useAppSelector(getCustomerSummary);
-  const selectedCustomerSummary = React.useMemo(() => {
-    return customerSummary?.find(
-      (x) => x?.workspaceId === selectedPrincipalAccount?.principalWorkspaceId
-    );
-  }, [customerSummary, selectedPrincipalAccount]);
 
   return (
     <SafeAreaView
@@ -76,16 +69,14 @@ export const PrincipalSideBarStackHeader: React.FC<
                 style={globalStyles.mL8}
               />
             </View>
-            {selectedCustomerSummary?.distributerCode && (
-              <Text
-                style={[
-                  globalStyles.poppinMedium12,
-                  { color: colors['lightTheme'].white60Opacity },
-                ]}
-              >
-                {selectedCustomerSummary?.distributerCode}
-              </Text>
-            )}
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                { color: colors['lightTheme'].white60Opacity },
+              ]}
+            >
+              {selectedPrincipalAccount?.customerCode}
+            </Text>
           </View>
         </CopilotTouchableOpacity>
       </CopilotStep>

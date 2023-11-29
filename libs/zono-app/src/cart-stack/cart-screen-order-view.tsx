@@ -129,7 +129,15 @@ const CartScreenOrderItem: React.FC<CartScreenOrderItemProps> = ({
         globalStyles.shadowLight,
       ]}
     >
-      <PoDetailsPrimaryInfo item={item} />
+      <PoDetailsPrimaryInfo
+        skuCount={item?.skuCount || 0}
+        mappedLineCount={item?.mappedLineCount || 0}
+        poNumber={item.number || '-'}
+        uploadedDate={item?.uploadedDate}
+        totalAmt={Number(item?.totalWithTax) || 0}
+        status={item?.status}
+        freshdeskTicketId={item?.freshdeskTicketId}
+      />
 
       <TouchableOpacity
         onPress={() => {
