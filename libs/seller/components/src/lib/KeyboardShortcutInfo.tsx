@@ -19,22 +19,54 @@ export const KeyboardShortcutInfo = ({
   const iconHeight = window.innerWidth < 1700 ? 35 : 45;
   const fontSize = window.innerWidth < 1700 ? 12 : 15;
 
-  const IconMap = {
-    tab: PNGS.TabKeyIcon,
-    enter: PNGS.EnterKeyIcon,
-    esc: PNGS.EscKeyIcon,
-    up: PNGS.UpKeyIcon,
-    down: PNGS.DownKeyIcon,
-    del: PNGS.DeleteKeyIcon,
-    alt: PNGS.AltKeyIcon,
-    shift: SVGS.ShiftKeyIcon,
-    s: SVGS.SKeyIcon,
-  };
+  const IconMap = useMemo(() => {
+    return {
+      tab: PNGS.TabKeyIcon,
+      enter: PNGS.EnterKeyIcon,
+      esc: PNGS.EscKeyIcon,
+      up: PNGS.UpKeyIcon,
+      down: PNGS.DownKeyIcon,
+      del: PNGS.DeleteKeyIcon,
+      alt: PNGS.AltKeyIcon,
+      shift: SVGS.ShiftKeyIcon,
+      s: SVGS.SKeyIcon,
+    };
+  }, []);
 
   const infoList = useMemo(() => {
     let sections = {};
     if (loggedInUserType === 'distributor') {
       sections = {
+        Global: [
+          {
+            name: 'Home',
+            keyComb: 'alt + h',
+          },
+          {
+            name: 'Products',
+            keyComb: 'alt + p',
+          },
+          {
+            name: 'Schemes',
+            keyComb: 'alt + c',
+          },
+          {
+            name: 'Orders',
+            keyComb: 'alt + o',
+          },
+          {
+            name: 'Returns',
+            keyComb: 'alt + r',
+          },
+          {
+            name: 'Invoices',
+            keyComb: 'alt + i',
+          },
+          {
+            name: 'Ledger',
+            keyComb: 'alt + l',
+          },
+        ],
         Functional: [
           {
             name: 'Jump to next row',
@@ -75,6 +107,7 @@ export const KeyboardShortcutInfo = ({
     }
     return sections;
   }, []);
+
   const InfoList = ({ keysArray }) => {
     return (
       <View
@@ -107,22 +140,40 @@ export const KeyboardShortcutInfo = ({
                       src={IconMap[e.keyComb.split('+')[0].trim()]}
                       style={{ height: iconHeight, width: 'max-content' }}
                     />
-                    <Text
-                      style={[
-                        {
-                          fontSize: 12,
-                          textAlign: 'left',
-                          alignItems: 'center',
-                          ...theme.fontConfig.regular,
-                        },
-                      ]}
-                    >
-                      {` + `}
-                    </Text>
-                    <img
-                      src={IconMap[e.keyComb.split('+')[1].trim()]}
-                      style={{ height: iconHeight, width: 'max-content' }}
-                    />
+
+                    {IconMap[e.keyComb.split('+')[1].trim()] ? (
+                      <>
+                        <Text
+                          style={[
+                            {
+                              fontSize: 13,
+                              textAlign: 'left',
+                              alignItems: 'center',
+                              ...theme.fontConfig.regular,
+                            },
+                          ]}
+                        >
+                          {` + `}
+                        </Text>
+                        <img
+                          src={IconMap[e.keyComb.split('+')[1].trim()]}
+                          style={{ height: iconHeight, width: 'max-content' }}
+                        />
+                      </>
+                    ) : (
+                      <Text
+                        style={[
+                          {
+                            fontSize: 13,
+                            textAlign: 'left',
+                            alignItems: 'center',
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                      >
+                        {` +   ${e.keyComb.split('+')[1].trim().toUpperCase()}`}
+                      </Text>
+                    )}
                   </>
                 ) : (
                   <img
@@ -155,6 +206,7 @@ export const KeyboardShortcutInfo = ({
       </View>
     );
   };
+
   const InfoSection = ({ title, keysArray }) => {
     return (
       <View
@@ -178,10 +230,10 @@ export const KeyboardShortcutInfo = ({
       </View>
     );
   };
+
   return (
     <Modal
-      open={true}
-      // open={showKeyboardShortcuts}
+      open={showKeyboardShortcuts}
       onClickClose={onClickClose}
       modalContent={
         <View>

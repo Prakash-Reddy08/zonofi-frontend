@@ -124,8 +124,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             keyboardAction: KeyboardAction.Delete,
           };
         });
-      } else if (event.altKey && event.key === 's') {
-        dispatch(updateSearchActive(true));
       }
     }
   };

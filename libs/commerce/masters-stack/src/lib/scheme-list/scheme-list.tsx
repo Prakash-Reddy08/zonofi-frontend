@@ -119,8 +119,6 @@ export const SchemesList: React.FC<SchemeListProps> = ({
             keyboardAction: KeyboardAction.Delete,
           };
         });
-      } else if (event.altKey && event.key === 's') {
-        dispatch(updateSearchActive(true));
       }
     }
   };
