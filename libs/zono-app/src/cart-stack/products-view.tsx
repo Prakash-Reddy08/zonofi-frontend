@@ -16,6 +16,7 @@ import {
 import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
+import { globalStyles } from '../styles';
 
 interface ProductsViewProps {
   navigation: any;
@@ -124,7 +125,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ navigation }) => {
     <FlashList
       data={productsList}
       estimatedItemSize={180}
-      contentContainerStyle={{ paddingHorizontal: 12 }}
+      contentContainerStyle={{
+        paddingHorizontal: 12,
+        paddingBottom: globalStyles.pB100.paddingBottom,
+      }}
       showsVerticalScrollIndicator={false}
       renderItem={renderItem}
       onEndReached={handleEndReached}

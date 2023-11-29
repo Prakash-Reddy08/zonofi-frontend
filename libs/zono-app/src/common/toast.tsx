@@ -24,6 +24,10 @@ const ToastVariantConfig = {
     backgroundColor: colors['lightTheme'].cherryRed,
     icon: <SVGS.WarningWhite />,
   },
+  [ErrorVariants.WARNING]: {
+    backgroundColor: colors['lightTheme'].tangerine,
+    icon: <SVGS.WarningWhite />,
+  },
 };
 
 interface ToastProps {

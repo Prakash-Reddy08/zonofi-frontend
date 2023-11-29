@@ -138,6 +138,9 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     <FlatList
       data={schemesList}
       style={[globalStyles.mH12]}
+      contentContainerStyle={{
+        paddingBottom: globalStyles.pB100.paddingBottom,
+      }}
       showsVerticalScrollIndicator={false}
       renderItem={({ item }) => (
         <SchemesInfoCard

@@ -1,5 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
+import { ReturnOrder } from './model';
 
 export const RETURNS_FEATURE_KEY = 'returnsData';
 
@@ -8,6 +9,7 @@ interface ReturnsState {
     id: string;
     name: string;
   };
+  latestReturn?: ReturnOrder;
 }
 
 const initialReturnState: ReturnsState = {
@@ -24,12 +26,15 @@ export const returnsSlice = createSlice({
     ) {
       state.selectedCfa = action.payload;
     },
+    updateLatestReturn(state, action: PayloadAction<ReturnOrder>) {
+      state.latestReturn = action.payload;
+    },
   },
 });
 
 export const returnsReducer = returnsSlice.reducer;
 
-export const { updateSelectedCfa } = returnsSlice.actions;
+export const { updateSelectedCfa, updateLatestReturn } = returnsSlice.actions;
 
 export const getReturnsSliceState = (rootState: RootState): ReturnsState =>
   rootState[RETURNS_FEATURE_KEY];
@@ -37,4 +42,9 @@ export const getReturnsSliceState = (rootState: RootState): ReturnsState =>
 export const getSelectedCfa = createSelector(
   getReturnsSliceState,
   (state) => state.selectedCfa
+);
+
+export const getLatestReturn = createSelector(
+  getReturnsSliceState,
+  (state) => state?.latestReturn
 );

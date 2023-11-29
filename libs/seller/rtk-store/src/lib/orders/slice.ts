@@ -16,6 +16,7 @@ import {
   AddItemToActiveOrderRequest,
   POLineData,
   CartSummary,
+  OrderData as OrderData1,
 } from './model';
 import _ from 'lodash';
 
@@ -38,6 +39,7 @@ interface OrderData {
   deletePOFileId: string | null;
   cartSummary: CartSummary;
   currentPOFile?: PoOrderDetailsResponse;
+  latestOrder?: OrderData1;
 }
 
 export const initialOrderState: OrderData = {
@@ -303,6 +305,9 @@ export const ordersSlice = createSlice({
     updateCurrentPoFile(state, action: PayloadAction<PoOrderDetailsResponse>) {
       state.currentPOFile = action.payload;
     },
+    updateLatestOrder(state, action: PayloadAction<OrderData1>) {
+      state.latestOrder = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -359,6 +364,7 @@ export const {
   updatePOFileLine,
   updatePOFile,
   updateCurrentPoFile,
+  updateLatestOrder,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -445,4 +451,9 @@ export const getCartSummary = createSelector(
 export const getCurrentPOFile = createSelector(
   getOrdersSliceState,
   (state) => state.currentPOFile
+);
+
+export const getLatestOrder = createSelector(
+  getOrdersSliceState,
+  (state) => state?.latestOrder
 );

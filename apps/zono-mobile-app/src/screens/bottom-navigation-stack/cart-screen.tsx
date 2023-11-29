@@ -9,22 +9,23 @@ import {
   Strings,
   Toast,
   TabView,
-  UploadOrderView,
+  CartScreenOrderView,
   ZONOAPPROUTES,
   colors,
   globalStyles,
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
+  ImportSourceEnum,
 } from '@zonofi/zono-app';
 import {
   POLineData,
-  getActivePoOrderFiles,
+  getSelectedPrincipalAccount,
   getTabsCurrentIndex,
   store,
-  updateTabsCurrentIndex,
-  useAppSelector,
+  useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
+import _ from 'lodash';
 
 const SAFE_MARGINS = 24;
 
@@ -32,13 +33,35 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
   route,
 }) => {
-  const cartData = getActivePoOrderFiles(store.getState());
+  const [fetchCart] = useLazyListCartQuery();
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+
+  const getCartList = () => {
+    if (
+      !_.isNull(selectedPrincipal?.inviteId) &&
+      !_.isEmpty(selectedPrincipal?.inviteId)
+    ) {
+      fetchCart({
+        workspaceId: selectedPrincipal?.principalWorkspaceId,
+        body: {
+          customerId: selectedPrincipal?.inviteId,
+          includeActiveOrders: true,
+          includeSummary: true,
+        },
+      });
+    }
+  };
   const cartScreenModalGroupRef =
     React.useRef<CartScreenModalGroupRefObject>(null);
+  const currentTabConfig = getTabsCurrentIndex(store.getState());
+
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
   useFocusEffect(
     React.useCallback(() => {
-      cartScreenModalGroupRef?.current?.showOrderDetailsCheckOutModal();
-    }, [])
+      if (currentTabIndex === 0) {
+        cartScreenModalGroupRef?.current?.showOrderDetailsCheckOutModal();
+      }
+    }, [currentTabIndex])
   );
 
   const onNavigationToPoDetails = (id: string) => {
@@ -60,25 +83,21 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     cartScreenModalGroupRef?.current?.onDeletePress(data);
   };
 
-  const onDeletePoFile = (id: string) => {
-    cartScreenModalGroupRef?.current?.onDeletePoFile(id);
-  };
-
   const FirstRoute = () => <ManualOrderView onDeletePress={onDeletePress} />;
 
   const SecondRoute = () => (
-    <UploadOrderView
-      cartData={cartData}
+    <CartScreenOrderView
+      getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
-      onDeletePress={onDeletePoFile}
+      importSource={ImportSourceEnum.UPLOAD}
     />
   );
 
   const ThirdRoute = () => (
-    <EmailOrderView
-      cartData={cartData}
+    <CartScreenOrderView
+      getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
-      onDeletePress={onDeletePoFile}
+      importSource={ImportSourceEnum.EMAIL}
     />
   );
 
@@ -112,11 +131,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           belowTabBarComponent,
           tabContainerStyle: [globalStyles.mV12],
         }}
-        bottomInsets={route?.params?.bottomInsets + 100}
+        bottomInsets={route?.params?.bottomInsets}
       />
       <CartScreenModalGroup
         ref={cartScreenModalGroupRef}
-        cartData={cartData}
         navigation={navigation}
       />
       <Toast position={{ top: 120 }} />

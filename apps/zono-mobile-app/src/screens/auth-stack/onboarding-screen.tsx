@@ -17,38 +17,25 @@ import {
 } from '@zonofi/zono-app';
 import Swiper from 'react-native-swiper';
 
-const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.5;
+const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.4;
 const IMAGE_WIDTH = ACTUAL_WIDTH * 0.7;
 const SLIDER_DATA = [
   {
     image: <SVGS.SliderImage1 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.SEC_ODR_MNGMT,
-    details: Strings.SEC_ODR_MNGMT_DETAIL,
-  },
-  {
-    image: <SVGS.SliderImage2 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
-    heading: Strings.ODR_PLACEMENT,
-    details: Strings.ODR_PLACEMENT_DETAIL,
   },
   {
     image: <SVGS.SliderImage3 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
     heading: Strings.EXC_SCHMES,
-    details: Strings.EXC_SCHMES_DETAILS,
   },
   {
-    image: <SVGS.SliderImage4 height={IMAGE_WIDTH} width={IMAGE_WIDTH} />,
-    heading: Strings.TOP_WTH_INV,
-    details: Strings.TOP_WTH_INV_DETAILS,
+    image: <SVGS.SliderImage5 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
+    heading: Strings.ODR_PLACEMENT,
   },
 ];
 
-const SliderArray = SLIDER_DATA.map(({ image, heading, details }, index) => (
-  <OnboardingSlide
-    image={image}
-    heading={heading}
-    details={details}
-    key={index}
-  />
+const SliderArray = SLIDER_DATA.map(({ image, heading }, index) => (
+  <OnboardingSlide image={image} heading={heading} key={index} />
 ));
 
 export const OnboardingScreen: React.FC<
@@ -75,6 +62,8 @@ export const OnboardingScreen: React.FC<
         autoplay={false}
         activeDotColor={colors['lightTheme'].persianBlue}
         dotColor={colors['lightTheme'].spanishGray}
+        dotStyle={globalStyles.mB160}
+        activeDotStyle={globalStyles.mB160}
       >
         {SliderArray}
       </Swiper>

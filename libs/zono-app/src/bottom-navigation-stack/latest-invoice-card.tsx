@@ -21,6 +21,7 @@ import {
 interface LatestInvoiceCardProps {
   invoiceItem?: Invoice;
   isLoading?: boolean;
+  onLatestPress?: () => void;
 }
 
 const ICON_SIZE = 8;
@@ -28,6 +29,7 @@ const ICON_SIZE = 8;
 export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
   invoiceItem,
   isLoading,
+  onLatestPress,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [downloadInvoice, downloadInvoiceReponse] =
@@ -82,7 +84,10 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             >
               {Strings.LATEST_INVOICE}
             </Text>
-            {/* <TouchableOpacity style={[globalStyles.flexRowAlCenterJcCenter]}>
+            <TouchableOpacity
+              style={[globalStyles.flexRowAlCenterJcCenter]}
+              onPress={onLatestPress}
+            >
               <Text
                 style={[
                   globalStyles.poppinSemiBold12,
@@ -100,7 +105,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 size={12}
                 style={[globalStyles.mL4]}
               />
-            </TouchableOpacity> */}
+            </TouchableOpacity>
           </View>
           <View
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}

@@ -1,13 +1,10 @@
 import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
-import {
-  getActivePOOrderLines,
-  getCartSummary,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getCartSummary, useAppSelector } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Pressable, View, Text, StyleSheet } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
+import { Copilot } from '../types';
 
 interface CartTabBarItemProps {
   onPress?: () => void;
@@ -15,6 +12,7 @@ interface CartTabBarItemProps {
   isFocused: boolean;
   options: BottomTabNavigationOptions;
   onLongPress: () => void;
+  copilot?: Copilot;
 }
 
 export const CartTabBarItem: React.FC<CartTabBarItemProps> = ({
@@ -23,10 +21,12 @@ export const CartTabBarItem: React.FC<CartTabBarItemProps> = ({
   label,
   options,
   onLongPress,
+  copilot,
 }) => {
   const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
   return (
     <Pressable
+      {...copilot}
       accessibilityRole="button"
       accessibilityState={isFocused ? { selected: true } : {}}
       accessibilityLabel={options.tabBarAccessibilityLabel}
