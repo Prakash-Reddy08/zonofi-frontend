@@ -115,6 +115,10 @@ export const CfaOrderScreen: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
+
   const fetchCfaOrdersList = (type?: string) => {
     const commonOptions: ListOrderRequest = {
       params: {

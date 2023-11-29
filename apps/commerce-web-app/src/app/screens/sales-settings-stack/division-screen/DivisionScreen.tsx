@@ -125,7 +125,8 @@ export const DivisionScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchTerm, appliedFilters]);
+  }, [searchTerm, Object.keys(appliedFilters)?.length]);
+
 
   useEffect(() => {
     const selectedFilters =

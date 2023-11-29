@@ -129,6 +129,10 @@ export const CfaScreen: React.FC = () => {
     }
   }, [response]);
 
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length])
+
   React.useEffect(() => {
     if (searchTerm.length === 0) {
       setIsSearchShow(false);
