@@ -707,6 +707,7 @@ export interface ListOrderRequest {
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
+      headDivisionIds?:  string[],
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
