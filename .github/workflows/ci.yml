@@ -3,8 +3,10 @@ name: CI
 on:
   push:
     branches:
-      - dev
+      - zono-mobile-app-dev
   pull_request:
+    branches:
+      - zono-mobile-app-dev
 
 jobs:
   install-and-build:
@@ -39,6 +41,7 @@ jobs:
 
       - name: Build Files
         run: |
+          rm -rf apps/zono-mobile-app/node_modules
           yarn nx reset
           yarn nx run-android zono-mobile-app
         env:
