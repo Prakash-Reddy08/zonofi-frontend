@@ -4,28 +4,23 @@ import { EmptyStateView } from '../common';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 import { PoDetailsPrimaryInfo } from './po-details-primary-info';
-import {
-  PoFile,
-  dispatch,
-  getActivePoOrderFiles,
-  getSelectedPos,
-  store,
-  updateSelectedPos,
-} from '@zonofi/seller-rtk-store';
+import { PoFile, getActivePoOrderFiles, store } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ImportSourceEnum } from '../types';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
 
-interface UploadOrderViewProps {
+interface CartScreenOrderViewProps {
   onPressNavigation: (id: string) => void;
   getCartList: () => void;
+  importSource: ImportSourceEnum;
 }
 
-export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
+export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
   onPressNavigation,
   getCartList,
+  importSource,
 }) => {
   const cartData = getActivePoOrderFiles(store.getState());
   const [currPage, setCurrPage] = React.useState(1);
@@ -55,7 +50,7 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   React.useEffect(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData) && currPage >= 1) {
       const uploadData = cartData?.filter(
-        (x) => x.importSource === ImportSourceEnum.UPLOAD
+        (x) => x.importSource === importSource
       );
 
       // Calculate the start and end indices for the current page
@@ -71,7 +66,10 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
 
   const renderItem = React.useCallback(
     ({ item }) => (
-      <UploadOrderItemMemo onPressNavigation={onPressNavigation} item={item} />
+      <CartScreenOrderItemMemo
+        onPressNavigation={onPressNavigation}
+        item={item}
+      />
     ),
     []
   );
@@ -103,25 +101,19 @@ export const UploadOrderView: React.FC<UploadOrderViewProps> = ({
   );
 };
 
-interface UploadOrderItemProps {
+interface CartScreenOrderItemProps {
   item: PoFile;
   onPressNavigation: (id: string) => void;
 }
 
-const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
+const CartScreenOrderItem: React.FC<CartScreenOrderItemProps> = ({
   item,
   onPressNavigation,
 }) => {
   const lastItemId = React.useRef(item.id);
-  const [selected, setSelected] = React.useState(false);
-  const selectedPos = getSelectedPos(store.getState());
-  const onItemPress = (poId: string) => {
-    dispatch(updateSelectedPos(poId));
-  };
+
   if (item.id !== lastItemId.current) {
     lastItemId.current = item.id;
-    const selectedPosSelected = selectedPos.includes(item.id);
-    setSelected(selectedPosSelected);
   }
 
   return (
@@ -157,4 +149,4 @@ const UploadOrderItem: React.FC<UploadOrderItemProps> = ({
   );
 };
 
-const UploadOrderItemMemo = React.memo(UploadOrderItem);
+const CartScreenOrderItemMemo = React.memo(CartScreenOrderItem);
