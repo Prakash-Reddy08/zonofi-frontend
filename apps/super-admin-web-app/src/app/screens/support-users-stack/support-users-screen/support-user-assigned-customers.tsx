@@ -249,6 +249,9 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
 
   const [setError, errorMessage] = useState(null);
   const [expiryDate, setExpiryDate] = useState(null);
+  const [type, setType] = useState(null);
+  const [typeList, setTypeList] = useState([]);
+
   const [showExpiryDate, setShowExpiryDate] = useState(false);
   const [cfaListOpen, setCfaListOpen] = useState(false);
   const [selectedCfas, setSelectedCfas] = useState([]);
@@ -342,7 +345,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
           workspaceId: selectedTeamMember?.workspace?.id
             ? selectedTeamMember?.workspace?.id
             : '',
-          roles: [role?.slug],
+          roles: ['member'],
         },
       ],
     };
@@ -504,11 +507,16 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               },
             ]}
             onPress={() => {
-              setActionType(ActionType.EDIT_DETAILS);
-              setSelectedMember(item);
-              setOpenOptionsId('');
-              setModal(true);
-              setIsEdit(true);
+              // setActionType(ActionType.EDIT_DETAILS);
+              // setSelectedMember(item);
+              // setOpenOptionsId('');
+              // setRole({
+              //   mainText: item?.workspaceRole?.title,
+              //   id: item?.workspaceRole?.slug,
+              // });
+              // setExpiryDate(item?.workspaceRole?.endDate || '');
+              // setModal(true);
+              // setIsEdit(true);
             }}
           >
             <Text
@@ -754,7 +762,17 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               onOpen={() => {}}
             />
             <SelectDynamicDropDown
-              data={rolesList}
+              data={rolesList.filter((rli) => {
+                if (rli.slug === 'sales') {
+                  return false;
+                }
+                if (rli.mainText !== 'CFA') {
+                  return true;
+                } else if (selectedTeamMember?.workspace?.isSeller) {
+                  return true;
+                }
+                return false;
+              })}
               title="Role*"
               labelStyles={[
                 {
@@ -770,24 +788,44 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               onOpen={() => {}}
             />
             {/* <SelectDynamicDropDown
-              data={cfaList}
-              title="Select CFA Location"
+              data={[]}
+              title="Type*"
               labelStyles={[
                 {
                   fontWeight: '800',
                   fontFamily: theme.fontConfig.bold.fontFamily,
                   fontSize: 12,
-                  color: role?.mainText?.toLowerCase() === 'cfa' && '#29346280',
                 },
               ]}
-              multiSelect={true}
-              disabled={role?.mainText?.toLowerCase() === 'cfa'}
               containerStyles={[styles.selectContainerStyle]}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
-              selectedValue={cfa}
-              changeSelected={(v) => onChangeText(v, setCfa, cfaList)}
+              selectedValue={role}
+              changeSelected={(v) => onChangeText(v, setRole, rolesList)}
               onOpen={() => {}}
             /> */}
+            {role.mainText === 'CFA' && (
+              <SelectDynamicDropDown
+                data={cfaList}
+                title="Select CFA Location"
+                labelStyles={[
+                  {
+                    fontWeight: '800',
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    fontSize: 12,
+                    color:
+                      role?.mainText?.toLowerCase() === 'cfa' && '#29346280',
+                  },
+                ]}
+                multiSelect={true}
+                disabled={role?.mainText?.toLowerCase() === 'cfa'}
+                containerStyles={[styles.selectContainerStyle]}
+                dropDownContainerStyles={[styles.dropDownContainerStyles]}
+                selectedValue={cfa}
+                changeSelected={(v) => onChangeText(v, setCfa, cfaList)}
+                onOpen={() => {}}
+              />
+            )}
+
             {/* <SelectDropDown
               data={[
                 'sjknxdfghj',

@@ -32,6 +32,7 @@ import {
   getSearchActive,
   ListOrderRequest,
   useOrdersFiltersMutation,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -115,6 +116,10 @@ export const CfaOrderScreen: React.FC = () => {
     );
   };
 
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
+
   const fetchCfaOrdersList = (type?: string) => {
     const commonOptions: ListOrderRequest = {
       params: {
@@ -144,6 +149,7 @@ export const CfaOrderScreen: React.FC = () => {
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
         filterModel: {
+          headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: getSelectedIds(ListInputItemOptions.orderStatus),
@@ -193,7 +199,6 @@ export const CfaOrderScreen: React.FC = () => {
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
         filterModel: {
-          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: ['SubmittedByCustomer'],
           customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
@@ -347,6 +352,12 @@ export const CfaOrderScreen: React.FC = () => {
     setFilteredData(responseSearch?.data?.order);
   }, [responseSearch]);
 
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+    };
+  }, [selectedTab]);
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <View
@@ -390,7 +401,7 @@ export const CfaOrderScreen: React.FC = () => {
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
-                ListInputItemOptions.divisions,
+                ListInputItemOptions.headDivision,
                 ListInputItemOptions.orderStatus,  
                 ListInputItemOptions.cfaCustomers,
               ],

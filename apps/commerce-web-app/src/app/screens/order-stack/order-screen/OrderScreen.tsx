@@ -232,7 +232,7 @@ export const OrderScreen: React.FC = () => {
           searchKeyword:
             type === 'enter' || type === 'search' ? searchTerm : '',
           filterModel: {
-            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             customerIds: getSelectedIds(ListInputItemOptions.customers),
@@ -282,6 +282,12 @@ export const OrderScreen: React.FC = () => {
       }
     }
   };
+  
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
+
+
   useEffect(() => {
     fetchOrders();
   }, [
@@ -656,12 +662,12 @@ export const OrderScreen: React.FC = () => {
                 loggedInUserType === 'distributor'
                   ? [
                       ListInputItemOptions.cfa,
-                      ListInputItemOptions.divisions,
+                      ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
                     ]
                   : [
                       ListInputItemOptions.cfa,
-                      ListInputItemOptions.divisions,
+                      ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
                       ListInputItemOptions.cfaCustomers,
                     ],

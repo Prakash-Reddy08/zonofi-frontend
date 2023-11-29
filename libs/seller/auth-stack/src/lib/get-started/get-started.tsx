@@ -1,5 +1,5 @@
 import { Button, Z_SVGS } from '@zonofi/seller-design-system';
-import { colors, fontConfig } from '@zonofi/shared';
+import { SHARED_SVGS, colors, fontConfig } from '@zonofi/shared';
 import React from 'react';
 import { View, StyleSheet, Text, Image, ScrollView } from 'react-native';
 import {
@@ -26,9 +26,10 @@ export const GetStarted: React.FC<GetStartedProps> = ({ navigate }) => {
           </Text>
           <Text style={styles.regular18}>A Digital Supply Chain Network.</Text>
         </View>
-        <Image
+        {/* <Image
           source={{ uri: Z_SVGS.PharmarackVertical, height: 70, width: 140 }}
-        />
+        /> */}
+        <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
       </View>
       <View style={styles.cardsContainer}>
         <View style={[styles.cardsRow, { marginBottom: 8 }]}>
@@ -141,6 +142,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.chineseWhite.color,
+  },
+  brandLogo: {
+    height: 70,
+    width: 140,
   },
 });
 

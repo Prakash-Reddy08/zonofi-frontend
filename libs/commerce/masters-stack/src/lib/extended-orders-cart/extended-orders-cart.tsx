@@ -209,7 +209,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           body: {
             pofileId: selectedTabCartData[values[0]]?.id,
             includeInCartItemsOnly: true,
-            includePromotion: true
+            includePromotion: true,
           },
         });
       }
@@ -259,6 +259,10 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           selectedIds={selectedIds}
           orderType={selectedTab}
           orderData={getOrderData()}
+          postCheckout={() => {
+            setSelectedIds([]);
+            setExpandedId([]);
+          }}
         />
         <CartFilters
           filterRef={filterRef}

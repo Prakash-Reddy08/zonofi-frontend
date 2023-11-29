@@ -35,6 +35,8 @@ import {
   getRolesList,
   useLazyGetCustomersQuery,
   useLazyGetUserSupportListQuery,
+  useLazyGetAllCfaLocationsQuery,
+  useGetAllCfaLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
@@ -107,13 +109,15 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [selectedDivision, setSelectedDivision] = useState('');
   const [selectedCFA, setSelectedCFA] = useState('');
   const [divisionsList, setDivisionsList] = useState<string[]>([]);
-  const [CFAList, setCFAList] = useState<string[]>([]);
+  const [CFAList, setCFAList] = useState([]);
   const [divisions, setDivisions] = useState([]);
   const [CFA, SetCFA] = useState([]);
   const [divisionSearchInput, setDivisionSearchInput] = useState('');
   const [CFASearchInput, setCFASearchInput] = useState('');
   const [fetchDivisions, divisionsResponse] = useLazyGetDivisionsQuery();
-  const [fetchCFA, CFAResponse] = useLazyGetAllLocationsQuery();
+  const [fetchCFA, CFAResponse] = useLazyGetAllCfaLocationsQuery();
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
+  const [worspaceCFALocationMap, setWorkspaceCFALocationMap] = useState({});
   const [emailError, setEmailError] = useState('');
   const [phoneError, setPhoneError] = useState('');
 
@@ -132,8 +136,18 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
   const [fetchsupportList, userSupportListResponse] =
     useLazyGetUserSupportListQuery();
   const [customersList, setCustomersList] = useState([]);
+  const [typeList, setTypeList] = useState([
+    { mainText: 'Member', id: 'member' },
+  ]);
   const [customerRoleMapping, setCustomerRoleMapping] = useState([
-    { workspaceId: null, role: null },
+    {
+      workspaceId: null,
+      role: null,
+      isBuyer: null,
+      isSeller: null,
+      cfaLocationId: null,
+      expiryDate: null,
+    },
   ]);
 
   const workspaceRolesData = useAppSelector(getRolesList).roles;
@@ -142,7 +156,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   const MASK_PATTERN = '9999999999';
 
-  const rolesList = workspaceRolesData?.map((i) => ({
+  const rolesList = workspaceRolesData.map((i) => ({
     ...i,
     mainText: i?.title,
     id: i?.slug,
@@ -160,6 +174,23 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       );
     }
   }, [rolesResponse]);
+
+  useEffect(() => {
+    if (CFAResponse?.data?.cfas) {
+      console.log(CFAResponse);
+      console.log(CFAResponse);
+      const tempWorkspaceCFALocations = worspaceCFALocationMap;
+      tempWorkspaceCFALocations[selectedWorkspaceId] =
+        CFAResponse?.data?.cfas?.cfas?.map((cfa) => {
+          return {
+            mainText: cfa?.supplierName,
+            id: cfa?.id,
+          };
+        });
+
+      setWorkspaceCFALocationMap({ ...tempWorkspaceCFALocations });
+    }
+  }, [CFAResponse]);
 
   useEffect(() => {
     // Focus on the input field when the component mounts
@@ -185,8 +216,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       customersResponse?.data?.workspaces?.map((i) => {
         return {
           mainText: i?.spaceName,
-          id: i?.id,
-          workspaceId: i?.id,
+          id: { id: i?.id, isSeller: i?.isSeller, isBuyer: i?.isBuyer },
         };
       })
     );
@@ -214,7 +244,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       userDetails?.fullName?.length > 2 &&
       userDetails?.emailAdress?.length > 0 &&
       userDetails.mobileNumber?.length === 10 &&
-      userDetails?.expiryDate &&
       handleEmailValidation() &&
       customerRoleMapping.length > 0
       // validateCFA() &&
@@ -223,10 +252,18 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       let validateCustomerRoleMapping = true;
       customerRoleMapping.forEach((item) => {
         console.log(item);
-        if (item.workspaceId === null || item.role === null) {
+        if (
+          item.workspaceId === null ||
+          item.role === null ||
+          !item.expiryDate
+        ) {
+          validateCustomerRoleMapping = false;
+        }
+        if (item.role === 'cfa' && !item.cfaLocationId) {
           validateCustomerRoleMapping = false;
         }
       });
+      console.log(customerRoleMapping);
       if (validateCustomerRoleMapping) setSaveActive(true);
       else setSaveActive(false);
     } else {
@@ -279,7 +316,10 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     const workspaceRoles = customerRoleMapping.map((item) => ({
       workspaceId: item.workspaceId,
       roles: [item.role],
-      userType: item.role === 'cfa' ? 'CFA' : '',
+      userType: item.role === 'cfa' ? 'CFA' : 'Member',
+      CFAId: item.cfaLocationId,
+      startDate: new Date(),
+      endDate: item?.expiryDate ? item?.expiryDate : '',
     }));
 
     const body = {
@@ -289,9 +329,6 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
         : '',
       role: 'support',
       email: userDetails?.emailAdress ? userDetails?.emailAdress : '',
-      startDate: new Date(),
-      endDate: userDetails?.expiryDate ? userDetails?.expiryDate : '',
-      userType: '',
       workspaceRoles,
     };
     createUser(body);
@@ -429,6 +466,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
     const prevCustomerRoleMap = customerRoleMapping;
     prevCustomerRoleMap[index] = { ...prevCustomerRoleMap[index], [key]: item };
     setCustomerRoleMapping([...prevCustomerRoleMap]);
+    console.log(prevCustomerRoleMap);
   };
 
   const renderCreateUser = () => {
@@ -503,7 +541,14 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
             }}
           />
         </View>
-        <View style={{ flexDirection: 'row' }}>
+        <div
+          style={{
+            flexDirection: 'row',
+            display: 'flex',
+            paddingBottom: 5,
+            borderBottom: `1px solid ${theme.communication.userChatBubbleBg}`,
+          }}
+        >
           <View
             style={{
               display: 'flex',
@@ -546,7 +591,17 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               </Text>
             </View>
           </View>
-        </View>
+        </div>
+        <Text
+          style={{
+            marginBottom: 5,
+            marginTop: 15,
+            fontSize: 18,
+            ...theme.fontConfig.bold,
+          }}
+        >
+          Add Access
+        </Text>
 
         <div
           style={{
@@ -560,94 +615,364 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               maxHeight: 240,
             }}
           >
-            {customerRoleMapping.map((item, index) => {
+            {customerRoleMapping.map((crmItem, index) => {
               const isLastItem = index === customerRoleMapping.length - 1;
               return (
                 <div
                   style={{
                     display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
+                    flexDirection: 'column',
+                    paddingBottom: 16,
+                    paddingTop: 16,
+                    borderBottom: isLastItem
+                      ? 'none'
+                      : `1px solid ${theme.communication.userChatBubbleBg}`,
                   }}
-                  ref={isLastItem ? mappingLastItemRef : null}
                 >
-                  <SelectDropDown
-                    enableSearch={true}
-                    title={'Customer*'}
-                    containerStyle={{
-                      flex: 1,
-                      paddingRight: 6,
-                      paddingVertical: 6,
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
                     }}
-                    textStyle={{
-                      borderRadius: 6,
-                      fontSize: 14,
-                    }}
-                    optionList={customersList}
-                    arrowSize={12}
-                    inputHeight={50}
-                    onSelect={(item) =>
-                      handleCustomerRoleMappingChange(
-                        index,
-                        item,
-                        'workspaceId'
-                      )
-                    }
-                  />
-                  <SelectDropDown
-                    title={'Role*'}
-                    containerStyle={{
-                      flex: 1,
-                      // marginRight: 10,
-                      paddingLeft: 6,
-                      paddingVertical: 6,
-                    }}
-                    textStyle={{
-                      borderRadius: 6,
-                      fontSize: 14,
-                    }}
-                    optionList={rolesList}
-                    arrowSize={12}
-                    inputHeight={50}
-                    onSelect={(item) => {
-                      handleCustomerRoleMappingChange(index, item, 'role');
-                    }}
-                  />
-                  <TouchableOpacity
-                    onPress={() => {
-                      const newMapping = customerRoleMapping;
-                      newMapping.splice(index, 1);
-                      setCustomerRoleMapping([...newMapping]);
-                    }}
+                    ref={isLastItem ? mappingLastItemRef : null}
                   >
-                    <CustomSvg
-                      svg={SVGS.DeleteIcon}
-                      colors={{
-                        fill: theme.text.primary,
+                    <SelectDropDown
+                      enableSearch={true}
+                      title={'Customer*'}
+                      containerStyle={{
+                        flex: 1,
+                        paddingRight: 6,
+                        paddingVertical: 6,
+                      }}
+                      textStyle={{
+                        borderRadius: 6,
+                        fontSize: 14,
+                      }}
+                      optionList={customersList}
+                      arrowSize={12}
+                      inputHeight={50}
+                      onSelect={(customerData: any) => {
+                        handleCustomerRoleMappingChange(
+                          index,
+                          customerData.id,
+                          'workspaceId'
+                        );
+                        handleCustomerRoleMappingChange(
+                          index,
+                          customerData.isBuyer,
+                          'isBuyer'
+                        );
+                        handleCustomerRoleMappingChange(
+                          index,
+                          customerData.isSeller,
+                          'isSeller'
+                        );
+                        fetchCFA({ workspaceId: customerData.id });
+                        setSelectedWorkspaceId(customerData.id);
                       }}
                     />
-                  </TouchableOpacity>
+                    <div
+                      style={{
+                        flex: 1,
+                        // marginRight: 10,
+                        paddingLeft: 6,
+                        paddingTop: 6,
+                        paddingBottom: 6,
+                        // visibility: crmItem.workspaceId ? 'visible' : 'hidden',
+                      }}
+                    >
+                      <SelectDropDown
+                        title={'Role*'}
+                        containerStyle={{}}
+                        textStyle={{
+                          borderRadius: 6,
+                          fontSize: 14,
+                        }}
+                        optionList={rolesList.filter((rli) => {
+                          if (rli.id === 'sales') {
+                            return false;
+                          }
+                          if (!crmItem.isSeller && rli.mainText === 'CFA') {
+                            return false;
+                          }
+                          if (
+                            ['Admin', 'CFA', 'Member'].includes(rli.mainText)
+                          ) {
+                            return true;
+                          }
+                          return false;
+                        })}
+                        arrowSize={12}
+                        inputHeight={50}
+                        onSelect={(item) => {
+                          if (item !== 'cfa') {
+                            if (crmItem.role === 'cfa') {
+                              handleCustomerRoleMappingChange(
+                                index,
+                                'member',
+                                'type'
+                              );
+                            }
+                            // handleCustomerRoleMappingChange(
+                            //   index,
+                            //   'member',
+                            //   'type'
+                            // );
+                            setTypeList([
+                              {
+                                id: 'member',
+                                mainText: 'Member',
+                              },
+                            ]);
+                          } else {
+                            fetchCFA({ workspaceId: crmItem.workspaceId });
+                            setTypeList([{ id: 'cfa', mainText: 'CFA' }]);
+                            handleCustomerRoleMappingChange(
+                              index,
+                              'cfa',
+                              'type'
+                            );
+                          }
+                          handleCustomerRoleMappingChange(index, item, 'role');
+                        }}
+                      />
+                    </div>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        const newMapping = customerRoleMapping;
+                        newMapping.splice(index, 1);
+                        setCustomerRoleMapping([...newMapping]);
+                      }}
+                      style={{ paddingLeft: 6 }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.DeleteIcon}
+                        colors={{
+                          fill: theme.text.primary,
+                        }}
+                      />
+                    </TouchableOpacity>
+                  </div>
+                  <div
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      display: crmItem.role ? 'flex' : 'none',
+                    }}
+                    ref={isLastItem ? mappingLastItemRef : null}
+                  >
+                    <SelectDropDown
+                      disabled
+                      title={'Type*'}
+                      //@ts-ignore
+                      initialValue={typeList}
+                      containerStyle={{
+                        flex: 1,
+                        paddingRight: 6,
+                        paddingVertical: 6,
+                      }}
+                      textStyle={{
+                        borderRadius: 6,
+                        fontSize: 14,
+                      }}
+                      optionList={typeList}
+                      arrowSize={12}
+                      inputHeight={50}
+                      onSelect={(item) =>
+                        handleCustomerRoleMappingChange(index, item, 'type')
+                      }
+                    />
+                    <div style={{ flex: 1, paddingLeft: 6 }}>
+                      <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <DatePicker
+                          label={'Expiry Date*'}
+                          value={null ? dayjs(null) : null}
+                          // maxDate={dayjs(new Date())}
+                          // onError={(newError) => setError(newError)}
+                          // slotProps={{
+                          //   textField: {
+                          //     helperText: errorMessage,
+                          //   },
+                          // }}
+                          slots={{
+                            popper: (props) => (
+                              <Popper
+                                {...props}
+                                sx={{ ...props.sx, zIndex: 14000 }}
+                              />
+                            ),
+                          }}
+                          onChange={(newValue) => {
+                            handleCustomerRoleMappingChange(
+                              index,
+                              newValue,
+                              'expiryDate'
+                            );
+                          }}
+                          format="DD/MM/YYYY"
+                          sx={{
+                            width: '100%',
+                            '& .MuiInputLabel-root.Mui-focused': {
+                              color: colors.indigo.opacity50,
+                            }, //styles the label
+                            '& .MuiOutlinedInput-root': {
+                              '&:hover > fieldset': {
+                                borderColor: colors.indigo.opacity50,
+                              },
+                              borderRadius: '8px',
+                              borderWidth: '1px',
+                              fontSize: 14,
+                            },
+                          }}
+                        />
+                      </LocalizationProvider>
+                    </div>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        const newMapping = customerRoleMapping;
+                        newMapping.splice(index, 1);
+                        setCustomerRoleMapping([...newMapping]);
+                      }}
+                      style={{ paddingLeft: 6 }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.DeleteIcon}
+                        colors={{
+                          fill: 'transparent',
+                        }}
+                      />
+                    </TouchableOpacity>
+                  </div>
+                  <div
+                    style={{
+                      display: crmItem.role === 'cfa' ? 'flex' : 'none',
+                      flexDirection: 'row',
+                    }}
+                  >
+                    <SelectDropDown
+                      enableSearch
+                      title={'CFA Location*'}
+                      containerStyle={{
+                        flex: 1,
+                        paddingRight: 6,
+                        paddingVertical: 6,
+                      }}
+                      textStyle={{
+                        borderRadius: 6,
+                        fontSize: 14,
+                      }}
+                      optionList={
+                        worspaceCFALocationMap[crmItem.workspaceId] ?? []
+                      }
+                      arrowSize={12}
+                      inputHeight={50}
+                      onSelect={(item) => {
+                        handleCustomerRoleMappingChange(
+                          index,
+                          item,
+                          'cfaLocationId'
+                        );
+                      }}
+                    />
+                    <div style={{ flex: 1, visibility: 'hidden' }}>
+                      <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <DatePicker
+                          label={'Expiry Date'}
+                          value={null ? dayjs(null) : null}
+                          // maxDate={dayjs(new Date())}
+                          // onError={(newError) => setError(newError)}
+                          // slotProps={{
+                          //   textField: {
+                          //     helperText: errorMessage,
+                          //   },
+                          // }}
+                          slots={{
+                            popper: (props) => (
+                              <Popper
+                                {...props}
+                                sx={{ ...props.sx, zIndex: 14000 }}
+                              />
+                            ),
+                          }}
+                          onChange={(newValue) => {
+                            setuserDetails((prevState) => ({
+                              ...prevState,
+                              expiryDate: newValue,
+                            }));
+
+                            // setLRDetails((prevState) => {
+                            //   return {
+                            //     ...prevState,
+                            //     [type]: newValue,
+                            //   };
+                            // });
+                          }}
+                          format="DD/MM/YYYY"
+                          sx={{
+                            width: '100%',
+                            '& .MuiInputLabel-root.Mui-focused': {
+                              color: colors.indigo.opacity50,
+                            }, //styles the label
+                            '& .MuiOutlinedInput-root': {
+                              '&:hover > fieldset': {
+                                borderColor: colors.indigo.opacity50,
+                              },
+                              borderRadius: '8px',
+                              borderWidth: '1px',
+                              fontSize: 14,
+                            },
+                          }}
+                        />
+                      </LocalizationProvider>
+                    </div>
+
+                    <TouchableOpacity
+                      onPress={() => {
+                        const newMapping = customerRoleMapping;
+                        newMapping.splice(index, 1);
+                        setCustomerRoleMapping([...newMapping]);
+                      }}
+                      style={{ paddingLeft: 6 }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.DeleteIcon}
+                        colors={{
+                          fill: 'transparent',
+                        }}
+                      />
+                    </TouchableOpacity>
+                  </div>
                 </div>
               );
             })}
           </div>
           <div style={{ display: 'flex' }}>
-            <span style={{ flex: 0.8 }}></span>
-            <span style={{ flex: 0.2, marginRight: 30 }}>
+            <span style={{ flex: 0.72 }}></span>
+            <span style={{ flex: 0.28, marginRight: 30 }}>
               <Button
-                variant={'gradient'}
-                text={' + Add'}
+                variant={'plain'}
+                text={' + Add New Access'}
                 onPress={() =>
                   setCustomerRoleMapping([
                     ...customerRoleMapping,
-                    { workspaceId: null, role: null },
+                    {
+                      workspaceId: null,
+                      role: null,
+                      isSeller: null,
+                      isBuyer: null,
+                      expiryDate: null,
+                      cfaLocationId: null,
+                    },
                   ])
                 }
-                gradientColors={Object.values(theme.gradientButton)}
-                plainColor={theme.disabledButton.background}
+                // gradientColors={Object.values(theme.gradientButton)}
+                plainColor={colors.white.color}
                 textStyle={{
                   ...theme.fontConfig.regular,
-                  color: colors.white.color,
+                  color: '#4481B4',
                   fontSize: 16,
                   textAlign: 'center',
                   alignItems: 'center',
@@ -685,54 +1010,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
               flex: 1,
               paddingVertical: 6,
             }}
-          >
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DatePicker
-                label={'Expiry Date'}
-                value={null ? dayjs(null) : null}
-                // maxDate={dayjs(new Date())}
-                // onError={(newError) => setError(newError)}
-                // slotProps={{
-                //   textField: {
-                //     helperText: errorMessage,
-                //   },
-                // }}
-                slots={{
-                  popper: (props) => (
-                    <Popper {...props} sx={{ ...props.sx, zIndex: 14000 }} />
-                  ),
-                }}
-                onChange={(newValue) => {
-                  setuserDetails((prevState) => ({
-                    ...prevState,
-                    expiryDate: newValue,
-                  }));
-
-                  // setLRDetails((prevState) => {
-                  //   return {
-                  //     ...prevState,
-                  //     [type]: newValue,
-                  //   };
-                  // });
-                }}
-                format="DD/MM/YYYY"
-                sx={{
-                  width: '100%',
-                  '& .MuiInputLabel-root.Mui-focused': {
-                    color: colors.indigo.opacity50,
-                  }, //styles the label
-                  '& .MuiOutlinedInput-root': {
-                    '&:hover > fieldset': {
-                      borderColor: colors.indigo.opacity50,
-                    },
-                    borderRadius: '8px',
-                    borderWidth: '1px',
-                    fontSize: 14,
-                  },
-                }}
-              />
-            </LocalizationProvider>
-          </View>
+          ></View>
         </View>
         <View>
           <Button
@@ -848,10 +1126,10 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
           <TouchableOpacity>
             <MuiModal
               sx={{
-                width: '31%',
-                height: '40vh',
+                width: '45vw',
+                height: '70vh',
                 top: '17%',
-                left: '67%',
+                left: 'calc(100vw - 40px - 45vw)',
                 // zIndex: 10000,
               }}
               open={openModal}
@@ -979,7 +1257,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dropDownContainerStyles: {
-    width: 198,
+    width: 300,
     borderColor: '#29346280',
     zIndex: 420000000,
   },

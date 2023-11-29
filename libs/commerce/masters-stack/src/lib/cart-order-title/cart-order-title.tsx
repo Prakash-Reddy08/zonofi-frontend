@@ -241,9 +241,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
-        disabled={
-          !item.lines?.some((x) => x.status === OrderStatusEnum.ORDER_CREATED)
-        }
+        disabled={totalWithTax === 0}
       >
         <Image
           source={{
@@ -335,6 +333,17 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     [item]
   );
 
+  const totalWithTax = useMemo(() => {
+    if (item?.lines && item?.lines?.length !== 0) {
+      let amount: number = 0;
+      item?.lines?.forEach((x) => {
+        amount = amount + Number(x?.proratedLinePriceWithTax);
+      });
+      return amount;
+    }
+    return item?.totalWithTax;
+  }, [item]);
+
   return (
     <>
       <View
@@ -348,11 +357,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : [
                 { borderRadius: 8 },
                 { backgroundColor: theme.accordian.closeTitleBackground },
-                selectedIds.includes(item.id) && {
-                  borderColor: theme.filterButton.selected.borderColor,
-                  borderWidth: 1,
-                },
               ],
+          selectedIds.includes(item.id) && {
+            borderColor: theme.filterButton.selected.borderColor,
+          },
         ]}
       >
         {renderSelection()}
@@ -447,10 +455,10 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
               <DetailsItem
                 heading="Total Amount"
                 value={
-                  item?.totalWithTax
+                  totalWithTax
                     ? Strings.AMOUNT_RUPPES.replace(
                         'X',
-                        item?.totalWithTax?.toLocaleString()
+                        totalWithTax?.toLocaleString()
                       )
                     : '-'
                 }

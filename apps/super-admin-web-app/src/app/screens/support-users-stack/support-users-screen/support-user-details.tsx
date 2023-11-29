@@ -696,7 +696,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
               </TouchableOpacity>
             )} */}
           </View>
-          {/* {!_.isEmpty(phoneStatus.message) && (
+          {!_.isEmpty(phoneStatus.message) && (
             <Text
               style={[
                 styles.errorMessage,
@@ -712,7 +712,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
             >
               {phoneStatus.message}
             </Text>
-          )} */}
+          )}
         </View>
         <View style={styles.flexColumn}>
           <View style={[styles.flexRow, { justifyContent: 'space-between' }]}>

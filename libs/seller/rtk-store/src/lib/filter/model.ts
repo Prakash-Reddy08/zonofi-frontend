@@ -1,5 +1,5 @@
 export enum ListInputItemOptions {
-  customers = 'Customers ',
+  customers = 'Customers',
   status = 'status',
   routes = 'Routes',
   products = 'products',
@@ -7,6 +7,7 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
+  headDivision = 'Head Divisions',
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
@@ -409,6 +410,10 @@ export interface OrderFilterResponse {
     cfaIds: string;
     cfaName: string;
   }[];
+  headDivisions: {
+    headDivisionId: string;
+    headDivisionName: string;
+  }
   customers: {
     customerId: string;
     customerName: string;

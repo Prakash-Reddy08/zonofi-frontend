@@ -156,6 +156,10 @@ export const LedgerScreen: React.FC = () => {
     [ledgerBalanceResponse, summaryData]
   );
 
+  useEffect(() => {
+    setPageNo(1)
+   },[Object.keys(appliedFilters)?.length && appliedFilters])
+
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const commonPayload = useMemo(() => {
     const formattedStartDate = !_.isEmpty(selectedDateFilters)
@@ -263,13 +267,8 @@ export const LedgerScreen: React.FC = () => {
   };
 
   const firstCardConfig = useMemo(() => {
-    const heading = isCfaOrPrincipalView
-      ? ledgerSummaryData?.closingBalance > 0
-        ? 'To Receive'
-        : 'To Pay'
-      : ledgerSummaryData?.closingBalance < 0
-      ? 'To Receive'
-      : 'To Pay';
+    const heading =
+      ledgerSummaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
 
     const color =
       heading === 'To Receive'
@@ -278,7 +277,7 @@ export const LedgerScreen: React.FC = () => {
 
     return {
       heading,
-      value: Math.abs(ledgerSummaryData?.closingBalance ?? 0),
+      value: Math.abs(ledgerSummaryData?.outStandingBalance ?? 0),
       color,
     };
   }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);

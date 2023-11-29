@@ -20,6 +20,7 @@ import SelectDropDown from '../Settings/selectDropDown';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj, getTag } from './TeamInviteList';
+import { getConfigValue } from '@zonofi/shared';
 import {
   useLazyGetRolesAndPermissionsQuery,
   useUpdateTeamMemberInviteMutation,
@@ -225,7 +226,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         divisionIds: teamDetails?.type === 'Sales' ? selectedDivisions : [],
         CFAIds: teamDetails?.type === 'CFA' ? selectedCFAS : [],
         teamMemberDetails: {
-          employeeName: teamDetails?.fullName,
+          employeeName: teamDetails?.fullName.trim(),
           employeeCode: teamDetails?.employeeCode,
         },
       });
@@ -500,7 +501,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
         </Text>
         {renderContent(
           'Login URL',
-          'https://app-qa.beta.pharmconnect.com',
+          getConfigValue('APP_ENDPOINT'),
           true
         )}
         {renderContent(

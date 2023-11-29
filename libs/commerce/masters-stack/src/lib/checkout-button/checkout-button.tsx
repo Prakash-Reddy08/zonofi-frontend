@@ -27,12 +27,14 @@ import { Text } from 'react-native';
 /* eslint-disable-next-line */
 export interface CheckoutButtonProps {
   selectedIds: string[];
+  postCheckout?: () => void;
   orderType?: OrderImportSourceEnum;
   orderData?: PoFile[];
 }
 
 export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   selectedIds,
+  postCheckout,
   orderType,
   orderData,
 }) => {
@@ -57,26 +59,6 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     [orderData, orderType]
   );
 
-  // this is calculating selected order lines for  email or upload order
-  const selectedOrderCount = useMemo(() => {
-    let cnt = 0;
-    orderType !== OrderImportSourceEnum.MANUAL &&
-      orderData &&
-      orderData.forEach((order) => {
-        selectedIds.forEach((id) => {
-          if (id === order.id) {
-            order?.lines?.forEach((orderLine) => {
-              if (orderLine.status === OrderStatusEnum.ORDER_CREATED) {
-                cnt += 1;
-              }
-            });
-          }
-        });
-      });
-
-    return cnt;
-  }, [orderData, selectedIds, orderType]);
-
   const confirmMessage = useMemo(() => {
     if (orderType === OrderImportSourceEnum.MANUAL) {
       return (
@@ -91,13 +73,12 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     return (
       <div>
         <strong>
-          {' '}
-          selected {`${selectedIds.length} ${orderType}`} order PO{' '}
-        </strong>{' '}
-        with {`${selectedOrderCount}`} products will be checked out
+          Selected {`${selectedIds.length} ${orderType}`} order PO{' '}
+        </strong>
+        will be checked out
       </div>
     );
-  }, [orderType, selectedIds, manualOrderCount, selectedOrderCount]);
+  }, [orderType, selectedIds, manualOrderCount]);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -122,6 +103,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     if (response.isSuccess && response.data) {
       setOpenConfirmationModal(false);
       setOpenSuccessModal(true);
+      postCheckout && postCheckout();
     }
   }, [response]);
 

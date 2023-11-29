@@ -19,8 +19,6 @@ export const useGetSelectedSidebarKey = () => {
     getSelectedPrincipalAccount
   ).spaceName;
 
-  console.log(location.pathname.split('/'), 'I am the location');
-
   const splitLocation = location.pathname.split('/');
 
   if (splitLocation[2] === 'principal') {

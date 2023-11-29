@@ -32,7 +32,6 @@ export const initialMiscellaneousState: Miscellaneous = {
   headerVisible: true,
   selectedCartTab: OrderImportSourceEnum.MANUAL,
   isZonoMoney: false,
-  activeKeyboardHandler: () => {},
   navigateFunctions: {
     navigateToOrders: () => {},
     navigateToManualOrderFromCreateOrderDropdown: () => {},
@@ -132,9 +131,6 @@ export const miscellaneousSlice = createSlice({
     updateIsZonoMoneyState(state, action: PayloadAction<boolean>) {
       state.isZonoMoney = action.payload;
     },
-    updateActiveKeyboardHandler(state, action: PayloadAction<any>) {
-      state.activeKeyboardHandler = action.payload;
-    },
     updateNavigateFunctions(state, action: PayloadAction<any>) {
       state.navigateFunctions = action.payload;
     },
@@ -160,7 +156,6 @@ export const {
   updateHeaderVisible,
   updateCartTab,
   updateIsZonoMoneyState,
-  updateActiveKeyboardHandler,
   updateNavigateFunctions,
 } = miscellaneousSlice.actions;
 
@@ -232,10 +227,6 @@ export const getSelectedCartTab = createSelector(
 export const getIsZonoMoneyState = createSelector(
   getMiscellaneousSliceState,
   (state) => state.isZonoMoney
-);
-export const getActiveKeyboardHandler = createSelector(
-  getMiscellaneousSliceState,
-  (state) => state.activeKeyboardHandler
 );
 
 export const getNavigateFunctions = createSelector(

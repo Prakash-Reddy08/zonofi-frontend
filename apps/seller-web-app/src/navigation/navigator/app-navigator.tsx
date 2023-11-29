@@ -48,6 +48,7 @@ import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
   loggedInUserType,
+  useGlobalKeyboardEvents,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
@@ -67,6 +68,7 @@ const AppNavigator: React.FC = () => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
+  const globalKeydownHandler = useGlobalKeyboardEvents();
 
   const CommerceWebApp = lazy(() =>
     import('../../screens').then(({ CommerceWebApp }) => ({
@@ -131,7 +133,6 @@ const AppNavigator: React.FC = () => {
         const foundPrincipal = linkedWorkSpaces?.find((item) => {
           return item?.spaceName === name;
         });
-        console.log('foundPrincipal: ', foundPrincipal);
         if (foundPrincipal) {
           if (
             selectedPrincipalAccount.spaceName === '' ||
@@ -161,7 +162,7 @@ const AppNavigator: React.FC = () => {
             );
           }
         } else {
-          navigate(ALL_ROUTES.HOME_PAGE.path);
+          // navigate(ALL_ROUTES.HOME_PAGE.path);
         }
       } else {
         // navigate(ALL_ROUTES.HOME_PAGE.path);
@@ -185,23 +186,18 @@ const AppNavigator: React.FC = () => {
   useUpdateNavigateMethodsInStore();
   const userRoles = useAppSelector(getUserRoles);
   useEffect(() => {
-    console.log(location, ' i am the path');
     if (location.pathname === '/') {
       navigate(ALL_ROUTES.HOME_PAGE.path);
     }
   }, []);
 
   useEffect(() => {
-    console.log(token, location.pathname, 'token is updating');
-
     if (
       token &&
       !_.isEmpty(token) &&
       userData?.isVerified &&
       !['support', 'super-admin'].includes(loggedInUserType)
     ) {
-      console.log(token, 'token is dispatching');
-
       dispatch(
         userApi.endpoints.getUserPermissions.initiate({
           roleSlugs: userRoles || [],
@@ -217,6 +213,13 @@ const AppNavigator: React.FC = () => {
       navigate(ALL_ROUTES.HOME_PAGE.path);
     }
   }, [isLoggedInOnBehalf]);
+
+  useEffect(() => {
+    document.addEventListener('keydown', globalKeydownHandler);
+    return () => {
+      document.removeEventListener('keydown', globalKeydownHandler);
+    };
+  }, [selectedPrincipalAccount]);
 
   if (
     !isAuthenticated &&
@@ -236,7 +239,6 @@ const AppNavigator: React.FC = () => {
     Children: React.FC,
     isSellerPath?: boolean
   ) => {
-    console.log('I AM HERE =================================>');
     const hasPermission =
       userPermissions &&
       permissions.some((item) => userPermissions.includes(item));
@@ -504,7 +506,6 @@ function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
         }));
 
   const matches = matchRoutes(allRoutes, location.pathname);
-  console.log(matches);
 
   return !_.isEmpty(matches);
 }
@@ -579,12 +580,12 @@ function determineShouldSuperAdminAppBeRendered(
   loggedInUserType: loggedInUserType,
   location
 ) {
-  console.log(
-    loggedInUserType,
-    location,
-    ALL_ROUTES.LOGIN.path,
-    'locationlocationlocation'
-  );
+  // console.log(
+  //   loggedInUserType,
+  //   location,
+  //   ALL_ROUTES.LOGIN.path,
+  //   'locationlocationlocation'
+  // );
   if (
     loggedInUserType === 'super-admin' &&
     location.pathname !== ALL_ROUTES.LOGIN.path &&
