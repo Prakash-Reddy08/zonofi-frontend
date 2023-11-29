@@ -167,12 +167,17 @@ export enum OrderStatus {
 }
 
 export enum ClaimStatus {
-  APPROVED = 'Approved',
+  APPROVED = 'APPROVED',
   CONFIRMED = 'Confirmed',
   INVOICE = 'Invoice',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
-  REJECTED = 'Rejected',
-  IN_REVIEW = 'InReview',
+  REJECTED = 'REJECTED',
+  IN_REVIEW = 'IN_REVIEW',
+  DRAFT = 'DRAFT',
+  SUBMITTED = 'SUBMITTED',
+  CREDIT_NOTE_GENERATED = 'CREDIT_NOTE_GENERATED',
+  ACKNOWLEDGED_BY_COMPANY = 'ACKNOWLEDGED_BY_COMPANY',
+  ACKNOWLEDGED_BY_CFA = 'ACKNOWLEDGED_BY_CFA',
 }
 
 export enum InvoiceStatusEnum {

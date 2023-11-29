@@ -1,17 +1,19 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { BlurBackground } from '../common';
-import _ from 'lodash';
-import { OrderStatusHistoryModalView } from './order-status-history-modal-view';
+import { StatusHistoryModalView } from './status-history-modal-view';
 
-interface OrderStatusHistoryModalProps {
+interface StatusHistoryModalProps {
   bottomSheetModalRef: React.MutableRefObject<BottomSheetModal>;
   status: string;
+  type?: 'order' | 'returns';
 }
 
-export const OrderStatusHistoryModal: React.FC<
-  OrderStatusHistoryModalProps
-> = ({ bottomSheetModalRef, status }) => {
+export const StatusHistoryModal: React.FC<StatusHistoryModalProps> = ({
+  bottomSheetModalRef,
+  status,
+  type = 'order',
+}) => {
   const backdropComponent = React.useCallback(() => <BlurBackground />, []);
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
@@ -26,9 +28,10 @@ export const OrderStatusHistoryModal: React.FC<
       snapPoints={snapPoints}
       backdropComponent={backdropComponent}
     >
-      <OrderStatusHistoryModalView
+      <StatusHistoryModalView
         onPress={handleCloseModalPress}
         status={status}
+        type={type}
       />
     </BottomSheetModal>
   );
