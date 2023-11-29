@@ -190,7 +190,7 @@ export const AppHeader = ({
                         )
                       )
                     }
-                    summary={response?.data}
+                    // summary={response?.data}
                     isLoading={response?.isLoading}
                   />
                 </View>
