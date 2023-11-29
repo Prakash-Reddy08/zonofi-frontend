@@ -258,8 +258,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
     return settingsObj;
   };
 
-  console.log('configSettingsList', configSchemaRes?.data)
-
   useEffect(() => {
     if (createConfigSettingsRes?.isSuccess && createConfigSettingsRes?.data) {
       dispatch(
