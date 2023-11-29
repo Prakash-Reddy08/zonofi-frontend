@@ -21,6 +21,8 @@ interface MoreOptionBottomSheetModalProps {
   onChange: (index: number) => void;
   activeIndex: number;
   navigation: any;
+  backdrop?: boolean;
+  onBackDropClick?: () => void;
 }
 
 export const MoreOptionBottomSheetModal = forwardRef(
@@ -31,7 +33,8 @@ export const MoreOptionBottomSheetModal = forwardRef(
       () => bottomTabBarHeight,
       [bottomTabBarHeight]
     );
-    const { onChange, activeIndex, navigation } = props;
+    const { onChange, activeIndex, navigation, backdrop, onBackDropClick } =
+      props;
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -43,12 +46,17 @@ export const MoreOptionBottomSheetModal = forwardRef(
     const Blur = React.useCallback(
       (props: BottomSheetBackdropProps) => {
         return (
-          activeIndex !== -1 && (
-            <BlurBackground onPress={() => ref?.current?.close()} />
+          backdrop && (
+            <BlurBackground
+              onPress={() => {
+                onBackDropClick();
+                ref?.current?.close();
+              }}
+            />
           )
         );
       },
-      [activeIndex]
+      [backdrop]
     );
 
     const MoreOptionsConfig = {
@@ -119,6 +127,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
                   onPress={async () => {
                     // @ts-ignore
                     await ref?.current?.close();
+                    onBackDropClick();
                     val.onPress();
                   }}
                 >
