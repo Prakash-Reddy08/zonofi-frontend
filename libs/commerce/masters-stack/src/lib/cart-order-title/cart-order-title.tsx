@@ -241,7 +241,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             : setSelectedIds([...selectedIds, item.id]);
         }}
         style={{ marginLeft: 24 }}
-        disabled={item?.mappedLineCount === 0}
+        disabled={totalWithTax === 0}
       >
         <Image
           source={{

@@ -1006,7 +1006,7 @@ export interface PoFile {
   taxAmount: string;
   discount: string;
   total: string;
-  totalWithTax: string;
+  totalWithTax: number;
   proratedPrice: string;
   proratedPriceWithTax: number;
   status: string;
