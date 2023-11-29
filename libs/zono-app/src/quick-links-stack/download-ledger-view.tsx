@@ -14,14 +14,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { downloadFile } from '../helpers';
-import { ErrorVariants } from '../types';
+import { DateRange, ErrorVariants } from '../types';
 
 interface DownloadLedgerViewProps {
   onClose: () => void;
-  dateRange: {
-    startDate: string;
-    endDate: string;
-  };
+  dateRange: DateRange;
 }
 
 export const DownloadLedgerView: React.FC<DownloadLedgerViewProps> = ({
@@ -34,6 +31,9 @@ export const DownloadLedgerView: React.FC<DownloadLedgerViewProps> = ({
   const fileName = `ledger_${moment(dateRange.startDate).format(
     'DDMMYY'
   )}_${moment(dateRange.endDate).format('DDMMYY')}`;
+  const subText = `${Strings.STATEMEMT_FROM} ${moment(
+    dateRange.startDate
+  ).format('DD MMMM')} - ${moment(dateRange.endDate).format('DD MMMM')}`;
 
   const onDownload = (type: string) => {
     downloadLedger({
@@ -92,28 +92,15 @@ export const DownloadLedgerView: React.FC<DownloadLedgerViewProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.DOWNLOAD_LEDGER}
+          {Strings.DOWNLOAD_STATEMEMTS}
         </Text>
         <View />
       </View>
       <Divider style={[globalStyles.divider, globalStyles.mV10]} />
       <View style={[globalStyles.pH24, globalStyles.pV12]}>
         <DownloadItem
-          displayText="as PDF"
-          fileName={fileName}
-          onDownload={() => {
-            setIsDownloadComplete(false);
-            onDownload('pdf');
-          }}
-          isLoading={
-            downloadResponse?.isLoading &&
-            downloadResponse?.originalArgs?.downloadContentType === 'pdf'
-          }
-          format="pdf"
-          isDownloadComplete={isDownloadComplete}
-        />
-        <DownloadItem
-          displayText="as CSV"
+          displayText={Strings.X_FILE.replace('X', 'CSV')}
+          subText={subText}
           fileName={fileName}
           onDownload={() => {
             setIsDownloadComplete(false);

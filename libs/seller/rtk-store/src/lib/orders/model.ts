@@ -1334,6 +1334,7 @@ export interface DeleteLinesRequest {
   customerId: string;
   sellerWorkspaceId: string;
   lines: DeletedLine[];
+  poFileId?: string;
 }
 
 export interface DeletedLine {

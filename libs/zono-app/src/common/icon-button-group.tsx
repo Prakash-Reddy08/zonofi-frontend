@@ -9,12 +9,14 @@ interface IconButtonGroupProps {
   firstItemDisabled?: boolean;
   onSecondItemPress?: () => void;
   secondItemDisabled?: boolean;
+  type?: 'invoices' | 'returns';
 }
 export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
   onFirstItemPress,
   firstItemDisabled = false,
   onSecondItemPress,
   secondItemDisabled = false,
+  type = 'invoices',
 }) => {
   return (
     <View
@@ -50,7 +52,7 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
       <IconWithTextButton
         onPress={onSecondItemPress}
         textColor={colors['lightTheme'].palmLeaf}
-        text={Strings.SAVE_INV}
+        text={type === 'invoices' ? Strings.SAVE_INV : Strings.SAVE_RETURNS}
         disabled={secondItemDisabled}
         icon={
           <Icon

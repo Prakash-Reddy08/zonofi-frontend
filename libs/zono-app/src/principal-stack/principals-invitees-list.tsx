@@ -4,7 +4,6 @@ import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetCustomerSummaryQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
@@ -29,19 +28,12 @@ export const PrincipalsInviteesList: React.FC<PrincipalsInviteesListProps> = ({
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchCustomerSummary, customerSummaryResponse] =
-    useLazyGetCustomerSummaryQuery();
 
   const [fetchPrincipalInvites, principalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
 
   React.useEffect(() => {
     if (workspaceId) {
-      fetchCustomerSummary({
-        customerWorkspaceId: workspaceId,
-        principalWorkspaceId:
-          selectedPrincipalAccount?.principalWorkspaceId ?? '',
-      });
       fetchPrincipalInvites();
     }
   }, [workspaceId]);
@@ -57,6 +49,7 @@ export const PrincipalsInviteesList: React.FC<PrincipalsInviteesListProps> = ({
         principalWorkspaceId: val?.principalWorkspaceId,
         workspaceId: val?.clientWorkspaceId,
         inviteId: val?.inviteId,
+        customerCode: val?.customerCode,
         type: PrincipalListItemType.WORKSPACES,
       };
     });
@@ -100,8 +93,6 @@ export const PrincipalsInviteesList: React.FC<PrincipalsInviteesListProps> = ({
       showsVerticalScrollIndicator={false}
       renderItem={({ item, index }) => (
         <PrincipalInviteesListItem
-          customerSummaryData={customerSummaryResponse?.data}
-          customerSummaryResponseSuccess={customerSummaryResponse?.isSuccess}
           index={index}
           item={item}
           navigation={navigation}

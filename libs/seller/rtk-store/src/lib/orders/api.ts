@@ -491,7 +491,6 @@ export const ordersApi = Api.injectEndpoints({
         });
       },
     }),
-
     deleteFromActiveOrder: builder.mutation<
       { error: string[]; msg: string },
       DeleteLinesRequest
@@ -505,6 +504,26 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
       invalidatesTags: ['ActiveOrder'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            if (request.poFileId) {
+              dispatch(
+                ordersApi.endpoints.getTrackPODetails.initiate({
+                  body: {
+                    pofileId: request.poFileId,
+                    includeInCartItemsOnly: true,
+                  },
+                  workspaceId: request?.sellerWorkspaceId,
+                })
+              );
+            }
+            //dispatch(closeCartModal());
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     getLatestOrdersDetails: builder.query<
       LatestOrderDetailsResponse,

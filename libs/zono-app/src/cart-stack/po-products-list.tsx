@@ -33,6 +33,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
         renderListItem={({ item, isLastItem }) => {
           const selectedOrder = {
             id: item?.productVariantId,
+            orderId: item?.orderId,
             orderLineId: item?.orderLineId,
             poFileLineId: item?.poFileLineId,
             poFileId: poFileId || item?.poFileId,

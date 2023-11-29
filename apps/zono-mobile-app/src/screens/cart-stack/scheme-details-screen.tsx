@@ -10,9 +10,7 @@ import {
   SalesTag,
   getFormattedAmount,
   HeaderWithInfo,
-  ACTUAL_WIDTH,
   PromotionTag,
-  ACTUAL_HEIGHT,
   AddToCart,
   SchemeTypes,
   NewTag,
@@ -20,6 +18,7 @@ import {
   Tag,
   getSchemeStatusConfig,
   getSchemeStartEndDates,
+  AddToCartVariant,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
@@ -32,7 +31,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
-import moment from 'moment';
 
 export const SchemeDetailsScreen: React.FC<
   QuickLinksStackNavProps<'SchemeDetailsScreen'>
@@ -120,17 +118,14 @@ export const SchemeDetailsScreen: React.FC<
   return (
     <SafeAreaView
       style={[
+        globalStyles.flex1,
+        globalStyles.flexColJcSpaceBetn,
         {
           backgroundColor: colors['lightTheme'].tertiary,
         },
       ]}
     >
-      <ScrollView
-        style={[
-          { width: ACTUAL_WIDTH, height: ACTUAL_HEIGHT * 0.78 },
-          globalStyles.pH12,
-        ]}
-      >
+      <ScrollView style={[globalStyles.pH12]}>
         <View
           style={[
             globalStyles.flexColumn,
@@ -417,7 +412,7 @@ export const SchemeDetailsScreen: React.FC<
         <AddToCart
           selectedOrder={cartProduct}
           isDisabled={status !== Strings.ACTIVE}
-          variant="details"
+          variant={AddToCartVariant.DETAILS}
         />
       </View>
       <Toast />

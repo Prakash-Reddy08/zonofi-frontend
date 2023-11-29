@@ -36,6 +36,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
     <TouchableOpacity
       onPress={onPress}
       style={[
+        globalStyles.mV8,
         globalStyles.pV20,
         globalStyles.mH4,
         globalStyles.borderRd8,

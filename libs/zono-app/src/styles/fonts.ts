@@ -43,4 +43,8 @@ export const fonts = {
     fontFamily: 'MontserratAlternates-Medium',
     fontWeight: '500' as const,
   },
+  calibriBoldItalic: {
+    fontFamily: 'Calibri-BoldItalic',
+    fontWeight: '700' as const,
+  },
 };

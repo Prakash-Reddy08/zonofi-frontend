@@ -119,6 +119,7 @@ export interface Principal {
   updatedDate: string;
   channels: Channel[];
   inviteId: string;
+  customerCode?: string;
 }
 
 export interface Channel2 {

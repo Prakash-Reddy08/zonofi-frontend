@@ -6,7 +6,7 @@ import {
   InvoiceDownloadModal,
   ListInputItemOptions,
   OrderInformationDetailsCard,
-  OrderStatusHistoryModal,
+  StatusHistoryModal,
   OrderedProductsListItem,
   RNSmartFilter,
   SearchModal,
@@ -224,7 +224,7 @@ export const OrderDetailsScreen: React.FC<
           </View>
         </View>
       </ScrollView>
-      <OrderStatusHistoryModal
+      <StatusHistoryModal
         bottomSheetModalRef={bottomSheetModalRef}
         status={response?.data?.status}
       />

@@ -184,6 +184,7 @@ export interface PrincipalsModalListDetails {
   customerDetails?: InviteDetails;
   mobileNumber?: string;
   emailId?: string;
+  customerCode?: string;
   numberVerified?: boolean;
   type: string;
 }

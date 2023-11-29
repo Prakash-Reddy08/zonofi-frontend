@@ -7,6 +7,7 @@ import {
   IconButtonGroup,
   InitialSortValues,
   InvoiceDownloadModal,
+  StatusHistoryModal,
   RNSmartFilter,
   ReturnBatchItem,
   ReturnDetailsSummary,
@@ -46,6 +47,7 @@ export const ReturnDetailsScreen: React.FC<
   const searchKey = useAppSelector(getSearchKey);
 
   // ref
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const searchModalRef = React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
@@ -178,9 +180,12 @@ export const ReturnDetailsScreen: React.FC<
       >
         <ReturnDetailsSummary summary={response?.data} />
         <IconButtonGroup
-          firstItemDisabled={true}
+          onFirstItemPress={() => {
+            bottomSheetModalRef?.current?.present();
+          }}
           onSecondItemPress={showInvoiceDownloadModal}
           secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
+          type="returns"
         />
         <View
           style={[
@@ -249,6 +254,11 @@ export const ReturnDetailsScreen: React.FC<
             )}
           />
         </View>
+        <StatusHistoryModal
+          bottomSheetModalRef={bottomSheetModalRef}
+          status={response?.data?.status}
+          type="returns"
+        />
         <InvoiceDownloadModal
           ref={downloadInvoiceModalRef}
           invoices={[]}

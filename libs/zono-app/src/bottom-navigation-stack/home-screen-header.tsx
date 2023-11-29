@@ -5,7 +5,6 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Avatar } from '../common';
 import { SVGS } from '../assets';
 import {
-  getCustomerSummary,
   SelectedPrincipal,
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -19,28 +18,23 @@ import moment from 'moment';
 import { Copilot } from '../types';
 import { TourGuideConfig } from '../constants';
 
-interface PrincipalSideBarStackHeaderProps {
+interface HomeScreenHeaderProps {
   openDrawer: () => void;
   navigateToFeeds: () => void;
 }
 
 const CopilotTouchableOpacity = walkthroughable(TouchableOpacity);
-export const PrincipalSideBarStackHeader: React.FC<
-  PrincipalSideBarStackHeaderProps
-> = ({ openDrawer, navigateToFeeds }) => {
+export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
+  openDrawer,
+  navigateToFeeds,
+}) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const customerSummary = useAppSelector(getCustomerSummary);
-  const selectedCustomerSummary = React.useMemo(() => {
-    return customerSummary?.find(
-      (x) => x?.workspaceId === selectedPrincipalAccount?.principalWorkspaceId
-    );
-  }, [customerSummary, selectedPrincipalAccount]);
 
   return (
     <SafeAreaView
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pR16,
         { backgroundColor: colors['lightTheme'].primary },
       ]}
     >
@@ -76,16 +70,14 @@ export const PrincipalSideBarStackHeader: React.FC<
                 style={globalStyles.mL8}
               />
             </View>
-            {selectedCustomerSummary?.distributerCode && (
-              <Text
-                style={[
-                  globalStyles.poppinMedium12,
-                  { color: colors['lightTheme'].white60Opacity },
-                ]}
-              >
-                {selectedCustomerSummary?.distributerCode}
-              </Text>
-            )}
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                { color: colors['lightTheme'].white60Opacity },
+              ]}
+            >
+              {selectedPrincipalAccount?.customerCode}
+            </Text>
           </View>
         </CopilotTouchableOpacity>
       </CopilotStep>

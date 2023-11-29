@@ -1,5 +1,4 @@
 import {
-  CustomerSummaryResponse,
   SelectedPrincipal,
   dispatch,
   updateSelectedPrincipal,
@@ -24,8 +23,6 @@ interface PrincipalInviteesListItemProps {
   selectedPrincipalAccount: SelectedPrincipal;
   navigation: any;
   onPressInvite: (details: InviteModalDetails) => void;
-  customerSummaryData: CustomerSummaryResponse[];
-  customerSummaryResponseSuccess: boolean;
   isLast?: boolean;
 }
 export const PrincipalInviteesListItem: React.FC<
@@ -36,8 +33,6 @@ export const PrincipalInviteesListItem: React.FC<
   selectedPrincipalAccount,
   navigation,
   onPressInvite,
-  customerSummaryResponseSuccess,
-  customerSummaryData,
   isLast = false,
 }) => {
   const onPressWorkspace = (workspace: PrincipalsModalListDetails) => {
@@ -51,6 +46,7 @@ export const PrincipalInviteesListItem: React.FC<
           spaceName: workspace?.spaceName,
           workspaceId: workspace?.workspaceId,
           profilePic: workspace?.profilePic,
+          customerCode: workspace?.customerCode,
         })
       );
     }
@@ -144,20 +140,16 @@ export const PrincipalInviteesListItem: React.FC<
                 >
                   {_.startCase(item.spaceName)}
                 </Text>
-                {customerSummaryResponseSuccess && (
-                  <Text
-                    style={[
-                      globalStyles.poppinMedium12,
-                      { color: colors['lightTheme'].grey87Opacity },
-                    ]}
-                  >
-                    {item.type === PrincipalListItemType.WORKSPACES
-                      ? customerSummaryData?.find(
-                          (x) => x?.workspaceId === item?.principalWorkspaceId
-                        )?.distributerCode ?? ''
-                      : item?.customerDetails?.distributorCode}
-                  </Text>
-                )}
+                <Text
+                  style={[
+                    globalStyles.poppinMedium12,
+                    { color: colors['lightTheme'].grey87Opacity },
+                  ]}
+                >
+                  {(item.type === PrincipalListItemType.WORKSPACES
+                    ? item?.customerCode
+                    : item?.customerDetails?.distributorCode) || ''}
+                </Text>
               </View>
             </View>
             <View style={[globalStyles.flexRowAlCenter]}>

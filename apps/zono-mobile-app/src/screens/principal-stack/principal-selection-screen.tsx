@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Platform, StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
@@ -21,7 +21,13 @@ import {
   getDataFromAsyncStorage,
   globalStyles,
 } from '@zonofi/zono-app';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getLinkedWorkspaces,
+  getUserData,
+  updateSelectedPrincipal,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -49,6 +55,7 @@ export const PrincipalSelectionScreen: React.FC<
     inititalInviteDetails
   );
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
 
   const ref = React.useRef<BottomSheetModal>();
   const guidedTourModalRef = React.useRef<ForwardedModalMethods>();
@@ -62,6 +69,7 @@ export const PrincipalSelectionScreen: React.FC<
   React.useEffect(() => {
     getData();
     const listener = () => {
+      // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
         screen: ZONOAPPROUTES.HOME_SCREEN,
       });
@@ -92,6 +100,35 @@ export const PrincipalSelectionScreen: React.FC<
       }
     } catch (e) {}
   };
+
+  React.useEffect(() => {
+    const backAction = () => {
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
+
+  React.useEffect(() => {
+    dispatch(
+      updateSelectedPrincipal({
+        customerName: linkedWorkSpaces[0].spaceName,
+        id: linkedWorkSpaces[0].id,
+        inviteId: linkedWorkSpaces[0].inviteId,
+        principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
+        spaceName: linkedWorkSpaces[0].spaceName,
+        workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
+        referenceNumber: 0,
+        profilePic: linkedWorkSpaces[0].profilePic,
+        customerCode: linkedWorkSpaces[0].customerCode,
+      })
+    );
+  }, []);
 
   return (
     <SafeAreaView style={[globalStyles.flex1]}>

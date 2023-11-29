@@ -231,7 +231,10 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.SAVE_INV}
+          {Strings.SAVE_X.replace(
+            'X',
+            invoices.length > 0 ? Strings.INVOICES : _.startCase(variant)
+          )}
         </Text>
         <TouchableOpacity
           onPress={() => {
@@ -311,7 +314,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.ORDER_FILE}
+          {Strings.X_FILE.replace('X', _.startCase(variant))}
         </Text>
         <DownloadItem
           fileName={summaryFileName}

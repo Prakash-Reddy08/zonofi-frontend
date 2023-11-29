@@ -138,27 +138,9 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
     if (workspaces.isSuccess && workspaces.data) {
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
-        const linkedWorkSpaces = workspace?.principal?.filter(
-          (x) => x.clientWorkspaceId === workspace.id
-        );
         const isCfa = verifyUserResponse.data.inviteUserType === 'CFA';
         const isPrincipal =
           _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
-
-        if (!_.isEmpty(linkedWorkSpaces)) {
-          dispatch(
-            updateSelectedPrincipal({
-              customerName: linkedWorkSpaces[0].spaceName,
-              id: linkedWorkSpaces[0].id,
-              inviteId: linkedWorkSpaces[0].inviteId,
-              principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
-              spaceName: linkedWorkSpaces[0].spaceName,
-              workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
-              referenceNumber: 0,
-              profilePic: linkedWorkSpaces[0].profilePic,
-            })
-          );
-        }
 
         if (isCfa || isPrincipal) {
           navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
