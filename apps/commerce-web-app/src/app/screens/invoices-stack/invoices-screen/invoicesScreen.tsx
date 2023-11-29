@@ -5,7 +5,6 @@ import {
   InvoicesList,
   InvoiceSummaryCardGroup,
   InvoicesSearchCard,
-  InvoiceSummaryCardType,
   InvoicePaymentSummaryStatus,
 } from '@zonofi/commerce-masters-stack';
 
@@ -64,14 +63,12 @@ export const InvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
-  const [summaryCardGroupData, setSummaryCardGroupData] =
-    useState<InvoiceSummaryCardType>();
   const [paymentAggregationGroupLoading, setPaymentAggregationGroupLoading] =
     useState({
       loading: false,
       error: '',
     });
-  const [getPaymentAggregationResults] = useLazyGetDaybookSummaryQuery();
+  const [fetchInvoiceSummary, invoiceSummary] = useLazyGetDaybookSummaryQuery();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -176,10 +173,10 @@ export const InvoicesScreen: React.FC = () => {
 
     getPaymentInvoiceRecords(requestObject);
   };
-  
+
   useEffect(() => {
-    setPageNo(1)
-  },[Object.keys(appliedFilters)?.length && appliedFilters])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     fetchInvoices();
@@ -192,8 +189,8 @@ export const InvoicesScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
-  const getPaymentAggregationResultsFromServer = async () => {
-    const response = await getPaymentAggregationResults({
+  const getInvoiceSummary = () => {
+    fetchInvoiceSummary({
       daybookSummaryRequest: {
         endDate: `${moment(dateSelectionRange.endDate, 'DD/MM/YYYY').format(
           'YYYY-MM-DD'
@@ -204,47 +201,26 @@ export const InvoicesScreen: React.FC = () => {
       },
       workspaceId: selectedPrincipal.sellerId,
     });
-    if (response) {
-      if (response.isSuccess) {
-        if (response.data) {
-          setSummaryCardGroupData({
-            summaryCard: [
-              {
-                id: InvoicePaymentSummaryStatus.All_Payments,
-                amount: response.data.total?.toString(),
-              },
-              {
-                id: InvoicePaymentSummaryStatus.Paid,
-                amount: response.data.paid.toString(),
-              },
-              {
-                id: InvoicePaymentSummaryStatus.UnPaid,
-                amount: response.data.unpaid.toString(),
-              },
-              {
-                id: InvoicePaymentSummaryStatus.OverDue,
-                amount: response.data.overdue.toString(),
-              },
-            ],
-          });
-          setPaymentAggregationGroupLoading({
-            error: '',
-            loading: false,
-          });
-        }
-      } else {
-        setPaymentAggregationGroupLoading({
-          error: 'We are facing some problem to fetch some data',
-          loading: false,
-        });
-      }
-    } else {
-      setPaymentAggregationGroupLoading({
-        loading: false,
-        error: 'There seems to  be some problem',
-      });
-    }
   };
+
+  const summaryData = [
+    {
+      id: InvoicePaymentSummaryStatus.All_Payments,
+      amount: invoiceSummary?.data?.total?.toString() ?? '0',
+    },
+    {
+      id: InvoicePaymentSummaryStatus.Paid,
+      amount: invoiceSummary?.data?.paid.toString() ?? '0',
+    },
+    {
+      id: InvoicePaymentSummaryStatus.UnPaid,
+      amount: invoiceSummary?.data?.unpaid.toString() ?? '0',
+    },
+    {
+      id: InvoicePaymentSummaryStatus.OverDue,
+      amount: invoiceSummary?.data?.overdue.toString() ?? '0',
+    },
+  ];
 
   const handleDownload = async (id: string, docNumber: string) => {
     setLoaders((loaders) => ({
@@ -342,7 +318,7 @@ export const InvoicesScreen: React.FC = () => {
       loading: true,
     });
     setTimeout(() => {
-      getPaymentAggregationResultsFromServer();
+      getInvoiceSummary();
     }, 200);
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
@@ -403,14 +379,12 @@ export const InvoicesScreen: React.FC = () => {
             fontSize: 20,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
+            marginLeft: 10
           }}
         >
           Invoices
         </Text>
-        <InvoiceSummaryCardGroup
-          LoadingStatus={paymentAggregationGroupLoading}
-          SummaryCards={summaryCardGroupData}
-        />
+        <InvoiceSummaryCardGroup summaryData={summaryData} />
       </View>
       <LinearGradient
         colors={[
