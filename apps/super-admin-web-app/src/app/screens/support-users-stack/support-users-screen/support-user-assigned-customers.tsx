@@ -507,16 +507,16 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               },
             ]}
             onPress={() => {
-              setActionType(ActionType.EDIT_DETAILS);
-              setSelectedMember(item);
-              setOpenOptionsId('');
-              setRole({
-                mainText: item?.workspaceRole?.title,
-                id: item?.workspaceRole?.slug,
-              });
-              setExpiryDate(item?.workspaceRole?.endDate || '');
-              setModal(true);
-              setIsEdit(true);
+              // setActionType(ActionType.EDIT_DETAILS);
+              // setSelectedMember(item);
+              // setOpenOptionsId('');
+              // setRole({
+              //   mainText: item?.workspaceRole?.title,
+              //   id: item?.workspaceRole?.slug,
+              // });
+              // setExpiryDate(item?.workspaceRole?.endDate || '');
+              // setModal(true);
+              // setIsEdit(true);
             }}
           >
             <Text

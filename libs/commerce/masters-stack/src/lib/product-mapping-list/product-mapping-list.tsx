@@ -124,6 +124,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             mappingErrorMessage: x?.errorMessage,
             packing: x?.packing,
             sequence: x?.sequence,
+            quantity: x?.quantity,
           };
         })
       );
@@ -191,7 +192,12 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             ? item?.currentStock
             : '-'
           : '-',
-        orderedQty: item.unitQuantity ? item.unitQuantity : '-',
+        orderedQty:
+          item.status === 'MAPPED'
+            ? item.unitQuantity
+            : item.quantity
+            ? item.quantity
+            : '-',
         packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item, index),
       };
@@ -332,6 +338,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           unitQuantity: manualMappingResponse.unitQuantity,
           packSize: selectedProduct?.packSize.toString() ?? '',
           packing: manualMappingResponse?.packing ?? '0',
+          //@ts-ignore
+          quantity: manualMappingResponse.quantity,
         };
       } else {
         return x;

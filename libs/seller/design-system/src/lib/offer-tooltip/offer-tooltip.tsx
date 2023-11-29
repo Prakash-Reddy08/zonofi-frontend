@@ -17,6 +17,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Button } from '../button/button';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OfferTooltipProps {
@@ -113,7 +114,12 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
           />
           <DetailsItem
             heading="Min Qty"
-            value={schemeResponse.data?.minimumQty ?? 0}
+            value={
+              schemeResponse.data?.minimumQty ??
+              !_.isEmpty(schemeResponse.data?.slabs)
+                ? schemeResponse.data?.slabs[0]?.args[0].value
+                : '-'
+            }
             headingColor={theme.text.primary}
             headingFontSize={10}
             valueFontSize={12}

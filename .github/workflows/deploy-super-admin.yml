@@ -3,7 +3,7 @@ name: Build and Publish Super Admin Web App
 on:
   workflow_dispatch:
     inputs:
-      environment:
+      podenv:
         type: choice
         description: 'Environment for deployment'
         required: true
@@ -11,16 +11,18 @@ on:
           - dev
           - qa
           - uat
+          - prod
         default: qa
 
 jobs:
   build-and-publish:
+    name: Super-Admin-Web-App-${{inputs.podenv}}
     runs-on: ubuntu-latest
-    environment: pharmconnect-qa
+    environment: pharmconnect-${{ github.event.inputs.podenv == 'prod' && 'prod' || 'qa' }}
 
     steps:
       - name: Print Environment
-        run: echo ${{ github.event.inputs.environment }}
+        run: echo ${{ github.event.inputs.podenv }}
 
       - name: Check out code
         uses: actions/checkout@v2
@@ -35,12 +37,14 @@ jobs:
       - name: Map environment to correct value
         id: map_environment
         run: |
-          if [ "${{ github.event.inputs.environment }}" == "dev" ]; then
+          if [ "${{ github.event.inputs.podenv }}" == "dev" ]; then
             echo "::set-output name=mapped::pharma.dev"
-          elif [ "${{ github.event.inputs.environment }}" == "qa" ]; then
+          elif [ "${{ github.event.inputs.podenv }}" == "qa" ]; then
             echo "::set-output name=mapped::pharma.qa"
-          elif [ "${{ github.event.inputs.environment }}" == "uat" ]; then
+          elif [ "${{ github.event.inputs.podenv }}" == "uat" ]; then
             echo "::set-output name=mapped::pharma.uat"
+          elif [ "${{ github.event.inputs.podenv }}" == "prod" ]; then
+            echo "::set-output name=mapped::pharma.prod"
           else
             echo "::set-output name=mapped::pharma.qa"
           fi
@@ -70,26 +74,30 @@ jobs:
 
       - name: ADD project.json files
         run: |
-          node scripts/run-${{ github.event.inputs.environment }}-project-configuration-script.js
+          node scripts/run-${{ github.event.inputs.podenv }}-project-configuration-script.js
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: Build Super Admin
         run: |
           yarn nx reset
-          yarn build-super-admin-web-app-pharma:${{ github.event.inputs.environment }}
+          yarn build-super-admin-web-app-pharma:${{ github.event.inputs.podenv }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: Publish PharmConnect DEV
-        if: github.event.inputs.environment == 'dev'
+        if: github.event.inputs.podenv == 'dev'
         run: |
           yarn publish-super-admin-web-app-pharma:dev
       - name: Publish PharmConnect QA
-        if: github.event.inputs.environment == 'qa'
+        if: github.event.inputs.podenv == 'qa'
         run: |
           yarn publish-super-admin-web-app-pharma:qa
       - name: Publish PharmConnect UAT
-        if: github.event.inputs.environment == 'uat'
+        if: github.event.inputs.podenv == 'uat'
         run: |
           yarn publish-super-admin-web-app-pharma:uat
+      - name: Publish PharmConnect PROD
+        if: github.event.inputs.podenv == 'prod'
+        run: |
+          yarn publish-super-admin-web-app-pharma:prod

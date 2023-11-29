@@ -49,6 +49,34 @@ export const cfaApi = Api.injectEndpoints({
         };
       },
     }),
+    getAllCfaLocations: builder.query<any, any>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        const queryParams = getQueryParams(params);
+        return {
+          url: `admin/cfa-locations/all/${workspaceId}?${queryParams}`,
+          method: 'GET',
+        };
+      },
+      // async onQueryStarted(request, { dispatch, queryFulfilled }) {
+      //   queryFulfilled.then((response) => {
+      //     const inputItems = response?.data?.cfas?.map((x) => {
+      //       return {
+      //         id: x.id,
+      //         value: x.supplierName,
+      //         selected: false,
+      //         eitherOr: true,
+      //       };
+      //     });
+      //     dispatch(
+      //       addListInputItems({
+      //         inputItems: inputItems,
+      //         key: ListInputItemOptions.cfa,
+      //       })
+      //     );
+      //   });
+      // },
+    }),
     getAllLocations: builder.query<CfaResponse, CfaRequest>({
       query(arg) {
         const { workspaceId, ...params } = arg;
@@ -65,7 +93,7 @@ export const cfaApi = Api.injectEndpoints({
               id: x.id,
               value: x.supplierName,
               selected: false,
-              eitherOr: true
+              eitherOr: true,
             };
           });
           dispatch(
@@ -144,6 +172,8 @@ export const cfaApi = Api.injectEndpoints({
 });
 
 export const {
+  useLazyGetAllCfaLocationsQuery,
+  useGetAllCfaLocationsQuery,
   useLazyGetAllLocationsQuery,
   useLazyGetCfaAndDivisionCustomersQuery,
   useUpdateCfaMutation,

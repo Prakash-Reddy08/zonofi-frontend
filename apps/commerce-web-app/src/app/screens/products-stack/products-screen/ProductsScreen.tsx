@@ -334,6 +334,10 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
+
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     dispatch(updateSearchActive(false));

@@ -207,6 +207,10 @@ export const SchemesScreen: React.FC = () => {
     setSkuCode(skuCode);
   };
 
+  useEffect(() => {
+   setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
+
   useEffect(
     () => {
       if (searchTerm?.length > 2) {

@@ -5,8 +5,8 @@ import {
   useAppSelector,
   useLazyGetUserV2Query,
   getLinkedWorkspaces,
-  getPrincipalWorkspaceDetails,
   getWorkspace,
+  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
@@ -14,7 +14,7 @@ const Container = (props) => {
   const [isSaveActive, setIsSaveActive] = useState(false);
   const userData = useAppSelector(getUserData);
   const [fetchUser, userDetails] = useLazyGetUserV2Query();
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceData = useAppSelector(getWorkspace);
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -25,7 +25,6 @@ const Container = (props) => {
   const sellerId = ['principal', 'cfa'].includes(loggedInUserType)
     ? workspaceData?.id
     : linkedWorkspace?.principalWorkspaceId;
-
 
   const {
     setIsLoading,
@@ -47,7 +46,11 @@ const Container = (props) => {
 
   React.useEffect(() => {
     setUsername(userDetails?.data?.firstName ?? '');
-    setEmailId(userDetails?.data?.email ?? userDetails?.data?.inviteDetails?.inviteDetails?.email ?? '');
+    setEmailId(
+      userDetails?.data?.email ??
+        userDetails?.data?.inviteDetails?.inviteDetails?.email ??
+        ''
+    );
   }, [userDetails]);
 
   useEffect(() => {

@@ -170,6 +170,7 @@ export const ReturnsScreen: React.FC = () => {
       }
     }
   };
+  
 
   const handleNavigate = (id: number, customerId?: string) => {
     if (loggedInUserType === 'distributor') {
@@ -306,6 +307,10 @@ export const ReturnsScreen: React.FC = () => {
     }
     setIsSearchShow(false);
   }, [searchTerm]);
+
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
 
   useEffect(() => {
     const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);

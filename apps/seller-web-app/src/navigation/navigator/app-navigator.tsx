@@ -162,7 +162,7 @@ const AppNavigator: React.FC = () => {
             );
           }
         } else {
-          navigate(ALL_ROUTES.HOME_PAGE.path);
+          // navigate(ALL_ROUTES.HOME_PAGE.path);
         }
       } else {
         // navigate(ALL_ROUTES.HOME_PAGE.path);
