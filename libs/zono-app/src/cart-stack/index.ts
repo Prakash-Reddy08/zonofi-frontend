@@ -6,7 +6,7 @@ export * from './products-screen-header';
 export * from './promotion-tag';
 export * from './header-with-info';
 export * from './order-details-accordion';
-export * from './upload-order-view';
+export * from './cart-screen-order-view';
 export * from './checkout-modal';
 export * from './po-details-primary-info';
 export * from './po-details-product-list-item';

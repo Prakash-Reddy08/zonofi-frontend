@@ -9,12 +9,13 @@ import {
   Strings,
   Toast,
   TabView,
-  UploadOrderView,
+  CartScreenOrderView,
   ZONOAPPROUTES,
   colors,
   globalStyles,
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
+  ImportSourceEnum,
 } from '@zonofi/zono-app';
 import {
   POLineData,
@@ -85,16 +86,18 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const FirstRoute = () => <ManualOrderView onDeletePress={onDeletePress} />;
 
   const SecondRoute = () => (
-    <UploadOrderView
+    <CartScreenOrderView
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
+      importSource={ImportSourceEnum.UPLOAD}
     />
   );
 
   const ThirdRoute = () => (
-    <EmailOrderView
+    <CartScreenOrderView
       getCartList={getCartList}
       onPressNavigation={onNavigationToPoDetails}
+      importSource={ImportSourceEnum.EMAIL}
     />
   );
 
