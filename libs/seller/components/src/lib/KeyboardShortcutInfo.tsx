@@ -1,8 +1,8 @@
 import React, { useContext, useMemo } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Modal, ThemeContext } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { PNGS } from './Assets';
+import { PNGS, SVGS } from './Assets';
 
 interface KeyboardShortcutInfoProps {
   showKeyboardShortcuts: boolean;
@@ -16,6 +16,9 @@ export const KeyboardShortcutInfo = ({
   const { theme } = useContext(ThemeContext);
   const loggedInUserType = useGetLoggedInUserType();
 
+  const iconHeight = window.innerWidth < 1700 ? 35 : 45;
+  const fontSize = window.innerWidth < 1700 ? 12 : 15;
+
   const IconMap = {
     tab: PNGS.TabKeyIcon,
     enter: PNGS.EnterKeyIcon,
@@ -24,7 +27,8 @@ export const KeyboardShortcutInfo = ({
     down: PNGS.DownKeyIcon,
     del: PNGS.DeleteKeyIcon,
     alt: PNGS.AltKeyIcon,
-    s: ''
+    shift: SVGS.ShiftKeyIcon,
+    s: SVGS.SKeyIcon,
   };
 
   const infoList = useMemo(() => {
@@ -37,24 +41,28 @@ export const KeyboardShortcutInfo = ({
             keyComb: 'tab',
           },
           {
-            name: 'Increase Qty',
-            keyComb: 'up',
-          },
-          {
             name: 'Add, Select, Accept',
             keyComb: 'enter',
           },
           {
-            name: 'Decrease Qty',
-            keyComb: 'down',
+            name: 'Jump to previous row',
+            keyComb: 'shift + tab',
           },
           {
             name: 'Cancel/Close',
             keyComb: 'esc',
           },
           {
+            name: 'Increase Qty',
+            keyComb: 'up',
+          },
+          {
             name: 'Remove Items',
             keyComb: 'del',
+          },
+          {
+            name: 'Decrease Qty',
+            keyComb: 'down',
           },
         ],
         Other: [
@@ -73,67 +81,67 @@ export const KeyboardShortcutInfo = ({
         style={{
           flexDirection: 'row',
           flexWrap: 'wrap',
-          justifyContent: 'space-between',
+          // justifyContent: 'space-between',
         }}
       >
         {keysArray?.map((e) => {
           return (
             <View
               style={{
-                width: '40%',
                 flexDirection: 'row',
                 marginBottom: 8,
                 alignItems: 'center',
+                width: '50%',
               }}
             >
               <View
                 style={{
-                  flex: 1,
                   alignItems: 'center',
                   flexDirection: 'row',
+                  width: '50%',
                 }}
               >
                 {e.keyComb.includes('+') ? (
                   <>
                     <img
                       src={IconMap[e.keyComb.split('+')[0].trim()]}
-                      style={{ height: 50, width: 'max-content' }}
+                      style={{ height: iconHeight, width: 'max-content' }}
                     />
                     <Text
                       style={[
                         {
-                          flex: 1,
-                          fontSize: 16,
+                          fontSize: 12,
                           textAlign: 'left',
+                          alignItems: 'center',
                           ...theme.fontConfig.regular,
                         },
                       ]}
                     >
-                      {` +  S`}
+                      {` + `}
                     </Text>
-                    {/* <img
+                    <img
                       src={IconMap[e.keyComb.split('+')[1].trim()]}
-                      style={{ height: 50, width: 'max-content' }}
-                    /> */}
+                      style={{ height: iconHeight, width: 'max-content' }}
+                    />
                   </>
                 ) : (
                   <img
                     src={IconMap[e.keyComb]}
-                    style={{ height: 50, width: 'max-content' }}
+                    style={{ height: iconHeight, width: 'max-content' }}
                   />
                 )}
               </View>
               <View
                 style={{
-                  flex: 1,
+                  width: '50%',
                 }}
               >
                 <Text
                   style={[
                     {
-                      flex: 1,
-                      fontSize: 16,
+                      fontSize: fontSize,
                       textAlign: 'left',
+                      marginLeft: 5,
                       ...theme.fontConfig.regular,
                     },
                   ]}
@@ -159,7 +167,7 @@ export const KeyboardShortcutInfo = ({
             {
               fontSize: 20,
               textAlign: 'left',
-              marginBottom: 15,
+              marginBottom: 12,
               ...theme.fontConfig.semiBold,
             },
           ]}
@@ -172,7 +180,8 @@ export const KeyboardShortcutInfo = ({
   };
   return (
     <Modal
-      open={showKeyboardShortcuts}
+      open={true}
+      // open={showKeyboardShortcuts}
       onClickClose={onClickClose}
       modalContent={
         <View>
@@ -182,7 +191,7 @@ export const KeyboardShortcutInfo = ({
         </View>
       }
       customModalStyle={{
-        width: '40%',
+        width: '45%',
         paddingVertical: 35,
         paddingHorizontal: 40,
         borderRadius: 20,

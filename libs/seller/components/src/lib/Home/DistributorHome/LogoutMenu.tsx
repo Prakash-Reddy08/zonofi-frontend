@@ -228,8 +228,8 @@ export const LogoutMenu: React.FC<Props> = ({
                   <Image
                     source={{
                       uri: Z_SVGS.Accessibility,
-                      height: 16,
-                      width: 16,
+                      height: 14,
+                      width: 14,
                     }}
                     style={{ marginRight: 5 }}
                   />
