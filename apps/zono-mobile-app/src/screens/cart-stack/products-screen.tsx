@@ -97,8 +97,8 @@ export const ProductsScreen: React.FC<
               ]}
             >
               {tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] === 1
-                ? Strings.SCHEMES
-                : Strings.PRODUCTS}
+                ? Strings.SEARCH_SCHEMES
+                : Strings.SEARCH_PRODUCTS}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={handlePresentModalPress}>

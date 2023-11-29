@@ -1,10 +1,9 @@
-import { Dimensions, View } from 'react-native';
-import { useSharedValue, withSpring } from 'react-native-reanimated';
+import { View } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
 import { LatestReturnCard } from './latest-return-card';
-import { ScrollCarousel, Toast } from '../common';
-import { ACTUAL_WIDTH, SortDirection } from '../constants';
+import { Toast } from '../common';
+import { SortDirection } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
 import {
   getLatestOrder,
@@ -17,13 +16,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { globalStyles } from '../styles';
-import { ScrollCarouselRef } from '../types';
 import { InvoiceDownloadModal } from '../order-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-const SAFE_MARGINS = 20;
-const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
-const BUTTON_WIDTH = WIDTH / 2;
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
   navigateToOrderDetails: (id: number) => void;
@@ -50,12 +45,6 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
 
   const [downloadType, setDownloadType] = useState<'order' | 'return'>();
   const downloadRef = useRef<BottomSheetModal>(null);
-
-  const x = useSharedValue(0);
-  const sliderRef = React.useRef<ScrollCarouselRef>(null);
-  const onNextClick = (index: number) => {
-    sliderRef?.current?.scrollToIndex(index);
-  };
 
   useEffect(() => {
     fetchLatestOrder({
@@ -119,47 +108,34 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
 
   return (
     <React.Fragment>
-      <View style={{ marginHorizontal: 10 }}>
-        <ScrollCarousel
-          ref={sliderRef}
-          onScroll={(index) => {
-            if (index === 0) {
-              x.value = withSpring(0);
-            } else {
-              x.value = withSpring(BUTTON_WIDTH);
-            }
+      <View style={[globalStyles.mH10, globalStyles.pB100]}>
+        <LatestOrderCard
+          orderItem={latestOrder && latestOrder}
+          isLatest={true}
+          isLoading={fetchLatestOrderResponse?.isLoading}
+          onLatestPress={navigateToOrders}
+          onPress={navigateToOrderDetails}
+          onDownloadPress={() => {
+            setDownloadType('order');
+            downloadRef?.current?.present();
           }}
-        >
-          <View style={{ width: ACTUAL_WIDTH - 20, ...globalStyles.pB100 }}>
-            <LatestOrderCard
-              orderItem={latestOrder && latestOrder}
-              isLatest={true}
-              isLoading={fetchLatestOrderResponse?.isLoading}
-              onLatestPress={navigateToOrders}
-              onPress={navigateToOrderDetails}
-              onDownloadPress={() => {
-                setDownloadType('order');
-                downloadRef?.current?.present();
-              }}
-            />
-            <LatestReturnCard
-              isLatest={true}
-              item={latestReturn && latestReturn}
-              onLatestPress={navigateToReturns}
-              isLoading={fetchLatestReturnResponse?.isLoading}
-              onPress={navigateToReturnDetails}
-              onDownloadPress={() => {
-                setDownloadType('return');
-                downloadRef?.current?.present();
-              }}
-            />
-            <LatestInvoiceCard
-              invoiceItem={invoiceResponse?.data?.invoices[0]}
-              isLoading={invoiceResponse?.isFetching}
-              onLatestPress={navigateToInvoices}
-            />
-          </View>
-        </ScrollCarousel>
+        />
+        <LatestReturnCard
+          isLatest={true}
+          item={latestReturn && latestReturn}
+          onLatestPress={navigateToReturns}
+          isLoading={fetchLatestReturnResponse?.isLoading}
+          onPress={navigateToReturnDetails}
+          onDownloadPress={() => {
+            setDownloadType('return');
+            downloadRef?.current?.present();
+          }}
+        />
+        <LatestInvoiceCard
+          invoiceItem={invoiceResponse?.data?.invoices[0]}
+          isLoading={invoiceResponse?.isFetching}
+          onLatestPress={navigateToInvoices}
+        />
       </View>
       <InvoiceDownloadModal
         ref={downloadRef}

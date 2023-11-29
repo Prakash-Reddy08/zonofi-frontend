@@ -107,5 +107,10 @@ export const colors = {
     azureishGreenTingeWhite: '#DAF5EB',
     transparent: 'transparent',
     aliceBlue: '#EDF1FF',
+    pinkPeachGradient: {
+      firstColor: '#FFF7EF',
+      secondColor: '#FFF1E2',
+      thirdColor: '#FCF4FF',
+    },
   },
 };

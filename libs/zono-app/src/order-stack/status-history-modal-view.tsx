@@ -142,7 +142,7 @@ const returnSvgPaths = [
   {
     title: Strings.APPROVED,
     status: ClaimStatus.APPROVED,
-    sub: getStatements(ClaimStatus.APPROVED, 'return'),
+    sub: getStatements(ClaimStatus.APPROVED, 'Return'),
     d: 'M12,4a8.027,8.027,0,1,0,7.149,4.43l-.9.9a6.855,6.855,0,1,1-1.645-2.315l.848-.848A7.961,7.961,0,0,0,12,4Zm6.188,2.795a.6.6,0,0,0-.413.181L11,13.752,9.424,12.176a.6.6,0,1,0-.849.849l2,2a.6.6,0,0,0,.848,0l7.2-7.2a.6.6,0,0,0-.436-1.03Z',
     enabledColor: colors['lightTheme'].tangerine,
     enabledBackgroundColor: colors['lightTheme'].desertSand,
@@ -151,7 +151,7 @@ const returnSvgPaths = [
   {
     title: Strings.CREDIT_NOTE_GENERATED,
     status: ClaimStatus.CREDIT_NOTE_GENERATED,
-    sub: getStatements(ClaimStatus.CREDIT_NOTE_GENERATED, 'return'),
+    sub: getStatements(ClaimStatus.CREDIT_NOTE_GENERATED, 'Return'),
     d: 'M11.513,5a.624.624,0,0,0-.23.043L9.474,5.73,7.865,5.049a.649.649,0,0,0-.587.043A.585.585,0,0,0,7,5.583v12.1a2.207,2.207,0,0,0,2.256,2.146h8.615a1.409,1.409,0,0,0,.184-.008,2.488,2.488,0,0,1-.266-.554,1.24,1.24,0,0,1-.05-.609H9.256a1,1,0,0,1-1.026-.976V6.485l.981.413a.638.638,0,0,0,.48.008l1.821-.691,1.821.691a.624.624,0,0,0,.46,0l1.821-.691,1.821.691a.638.638,0,0,0,.48-.008l.981-.413v7.153a2.255,2.255,0,0,1,.234-.137,1.39,1.39,0,0,1,1-1.03V5.583a.585.585,0,0,0-.279-.492.649.649,0,0,0-.587-.043l-1.608.678-1.809-.687a.624.624,0,0,0-.46,0l-1.821.691-1.821-.691A.624.624,0,0,0,11.513,5ZM10.077,9.681a.586.586,0,1,0,0,1.171h6.974a.586.586,0,1,0,0-1.171Zm0,3.512a.586.586,0,1,0,0,1.171h3.692a.586.586,0,1,0,0-1.171Zm6.154,0a.586.586,0,1,0,0,1.171h.821a.586.586,0,1,0,0-1.171Zm4.308,0a.6.6,0,0,0-.615.585v.257a1.883,1.883,0,0,0-1.436,1.786,1.912,1.912,0,0,0,1.955,1.86h.6a.689.689,0,1,1,.006,1.377l-.755.007a.575.575,0,0,1-.552-.384.622.622,0,0,0-.772-.383.58.58,0,0,0-.4.734,1.768,1.768,0,0,0,1.353,1.161v.218a.616.616,0,0,0,1.231,0v-.193a1.856,1.856,0,1,0-.11-3.709h-.6a.69.69,0,1,1-.01-1.379l.337-.005a.572.572,0,0,1,.553.388.622.622,0,0,0,.768.389.581.581,0,0,0,.409-.731A1.762,1.762,0,0,0,21.154,14v-.221a.6.6,0,0,0-.616-.586ZM10.077,15.534a.586.586,0,1,0,0,1.171h3.692a.586.586,0,1,0,0-1.171Zm6.154,0a.586.586,0,1,0,0,1.171h.821a.586.586,0,1,0,0-1.171Z',
     enabledColor: colors['lightTheme'].tangerine,
     enabledBackgroundColor: colors['lightTheme'].desertSand,
@@ -189,7 +189,9 @@ export const StatusHistoryModalView: React.FC<StatusHistoryModalViewProps> = ({
 }) => {
   const newSvgs = React.useMemo(() => {
     const paths = type === 'order' ? orderSvgPaths : returnSvgPaths;
-    const findIndex = paths.findIndex((val) => val.status === status);
+    const findIndex = paths.findIndex((val) => {
+      return val.status === status;
+    });
     if (findIndex !== -1) {
       for (let index = 0; index <= findIndex; index++) {
         paths[index].stepped = true;

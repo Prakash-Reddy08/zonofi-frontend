@@ -18,22 +18,23 @@ import moment from 'moment';
 import { Copilot } from '../types';
 import { TourGuideConfig } from '../constants';
 
-interface PrincipalSideBarStackHeaderProps {
+interface HomeScreenHeaderProps {
   openDrawer: () => void;
   navigateToFeeds: () => void;
 }
 
 const CopilotTouchableOpacity = walkthroughable(TouchableOpacity);
-export const PrincipalSideBarStackHeader: React.FC<
-  PrincipalSideBarStackHeaderProps
-> = ({ openDrawer, navigateToFeeds }) => {
+export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
+  openDrawer,
+  navigateToFeeds,
+}) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   return (
     <SafeAreaView
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
-        globalStyles.pH16,
+        globalStyles.pR16,
         { backgroundColor: colors['lightTheme'].primary },
       ]}
     >
