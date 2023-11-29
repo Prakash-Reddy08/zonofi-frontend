@@ -10,6 +10,7 @@ export const DualOtpScreen: React.FC = () => {
   const [animationClass, setAnimationClass] = useState('fade-in-right');
 
   const navigateWithAnimation = (url, state = {}) => {
+    sessionStorage.removeItem('pageVisited');
     setAnimationClass('fade-out-left');
     setTimeout(() => {
       navigateToFunction(url, { replace: true, state });
@@ -39,27 +40,14 @@ export const DualOtpScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    const handleBeforeUnload = (e) => {
-      e.preventDefault();
-      // Set a flag in localStorage to indicate that a refresh is happening
-      localStorage.setItem('refreshing', 'true');
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, []);
-
-  useEffect(() => {
-    // Check if a refresh has occurred
-    const refreshing = localStorage.getItem('refreshing');
-    if (refreshing) {
-      // Remove the flag from localStorage
-      localStorage.removeItem('refreshing');
+    if (sessionStorage.getItem('pageVisited')) {
+      console.log('navigating due to reload');
       // Redirect to the login screen
       navigateToLogin();
+    } else {
+      sessionStorage.setItem('pageVisited', 'true');
     }
-  }, [location]);
+  }, []);
 
   return (
     <PatternedBackdrop showFooter={true}>

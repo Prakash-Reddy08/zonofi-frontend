@@ -224,7 +224,16 @@ export const LogoutMenu: React.FC<Props> = ({
             <Divider style={styles.divider} />
             {loggedInUserType === 'distributor' && (
               <Item
-                icon={<Image source={{}} style={{ marginRight: 5 }} />}
+                icon={
+                  <Image
+                    source={{
+                      uri: Z_SVGS.Accessibility,
+                      height: 16,
+                      width: 16,
+                    }}
+                    style={{ marginRight: 5 }}
+                  />
+                }
                 text={'Accessibility'}
                 onPress={() => toggleKeyboardShortcutsModal()}
               />

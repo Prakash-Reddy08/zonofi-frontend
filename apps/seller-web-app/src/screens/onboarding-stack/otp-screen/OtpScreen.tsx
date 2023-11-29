@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { OtpForm } from '@zonofi/seller-auth-stack';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { TeamInvite } from '@zonofi/seller-rtk-store';
 
 export const OtpScreen: React.FC = () => {
@@ -10,6 +10,7 @@ export const OtpScreen: React.FC = () => {
   const [animationClass, setAnimationClass] = useState('fade-in-right');
 
   const navigateWithAnimation = (url, state = {}) => {
+    sessionStorage.removeItem('pageVisited');
     setAnimationClass('fade-out-left');
     setTimeout(() => {
       navigateToFunction(url, state);
@@ -37,28 +38,15 @@ export const OtpScreen: React.FC = () => {
     navigateWithAnimation('/get-started');
   };
 
-  React.useEffect(() => {
-    const handleBeforeUnload = (e) => {
-      e.preventDefault();
-      // Set a flag in localStorage to indicate that a refresh is happening
-      localStorage.setItem('refreshing', 'true');
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, []);
-
-  React.useEffect(() => {
-    // Check if a refresh has occurred
-    const refreshing = localStorage.getItem('refreshing');
-    if (refreshing) {
-      // Remove the flag from localStorage
-      localStorage.removeItem('refreshing');
+  useEffect(() => {
+    if (sessionStorage.getItem('pageVisited')) {
+      console.log('navigating due to reload');
       // Redirect to the login screen
       navigateToLogin();
+    } else {
+      sessionStorage.setItem('pageVisited', 'true');
     }
-  }, [location]);
+  }, []);
 
   return (
     <PatternedBackdrop showFooter={true}>

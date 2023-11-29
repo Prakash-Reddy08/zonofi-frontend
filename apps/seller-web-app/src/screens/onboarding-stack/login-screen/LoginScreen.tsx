@@ -25,7 +25,9 @@ export const LoginScreen: React.FC = () => {
   const emailOtpFromStore = useAppSelector(getEmailOtp);
 
   const [animationClass, setAnimationClass] = useState('fade-in-right');
+
   useEffect(() => {
+    sessionStorage.removeItem('pageVisited');
     if (
       !isAuthenticated &&
       (mobileOtpFromStore !== '' || emailOtpFromStore !== '')

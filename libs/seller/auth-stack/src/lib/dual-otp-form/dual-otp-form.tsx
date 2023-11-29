@@ -107,7 +107,6 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   };
 
   const resendOTPInput = () => {
-    setOtp('');
     if (firstContactVerified) {
       if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'phone') {
         resendOtp({
@@ -127,6 +126,9 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         resendOtp({ authChannel: 'email', email: value });
       }
     }
+    setOtp('');
+    setError('');
+    setKey(key + 1);
   };
 
   const onSubmit = () => {
@@ -423,7 +425,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 isMobile={isMobile}
               />
               <EditCodeField
-                key={567}
+                key={key}
                 codeFieldProps={props}
                 isMobile={
                   verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
@@ -456,7 +458,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
           ) : (
             <>
               <EditCodeField
-                key={123}
+                key={key}
                 codeFieldProps={props}
                 ref={ref}
                 isMobile={isMobile}
