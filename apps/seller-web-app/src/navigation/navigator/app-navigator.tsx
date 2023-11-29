@@ -48,6 +48,7 @@ import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
   loggedInUserType,
+  useGlobalKeyboardEvents,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { useUpdateNavigateMethodsInStore } from './update-navigate-methods-in-store';
@@ -67,6 +68,7 @@ const AppNavigator: React.FC = () => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
+  const globalKeydownHandler = useGlobalKeyboardEvents();
 
   const CommerceWebApp = lazy(() =>
     import('../../screens').then(({ CommerceWebApp }) => ({
@@ -211,6 +213,13 @@ const AppNavigator: React.FC = () => {
       navigate(ALL_ROUTES.HOME_PAGE.path);
     }
   }, [isLoggedInOnBehalf]);
+
+  useEffect(() => {
+    document.addEventListener('keydown', globalKeydownHandler);
+    return () => {
+      document.removeEventListener('keydown', globalKeydownHandler);
+    };
+  }, [selectedPrincipalAccount]);
 
   if (
     !isAuthenticated &&

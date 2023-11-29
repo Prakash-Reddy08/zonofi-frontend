@@ -176,7 +176,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           isHyperLink: true,
         },
         productTitle:
-          item.principalProductName && item.isMapped
+          item?.principalProductName && item?.isMapped
             ? item?.principalProductName
             : '-',
         dtProductTitle: item?.distributorProductName
@@ -192,12 +192,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             ? item?.currentStock
             : '-'
           : '-',
-        orderedQty:
-          item.status === 'MAPPED'
-            ? item.unitQuantity
-            : item.quantity
-            ? item.quantity
-            : '-',
+        orderedQty: item?.isMapped ? item?.unitQuantity : item?.quantity || '-',
         packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item, index),
       };

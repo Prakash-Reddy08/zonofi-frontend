@@ -6,6 +6,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
+  SHARED_SVGS,
   Strings,
   checkWebConnectivity,
   colors,
@@ -198,7 +199,7 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
       <View style={styles.outerContainer}>
         <View style={styles.container}>
           <View style={styles.center}>
-            <img src={Z_SVGS.PharmarackVertical} alt="" />
+            <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
           </View>
           <View style={styles.center}>
             <View style={styles.rowCenter}>
@@ -408,6 +409,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     width: 'auto',
     height: 16,
+  },
+  brandLogo: {
+    // maxWidth: 180,
+    height: 'auto',
+    width: '15vw',
   },
 });
 

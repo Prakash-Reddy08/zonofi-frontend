@@ -14,10 +14,10 @@ import {
   PoFile,
   getActivePOOrder,
   getCartSummary,
-  toggleCartModal,
   getCartModalState,
   getExtendedCartState,
-  toggleExtendedCartModal,
+  closeCartModal,
+  closeExtendedCartModal,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -449,13 +449,15 @@ export const OrdersCart: React.FC = () => {
 
   const keyboardHandler = (event: KeyboardEvent) => {
     if (event.code === 'Escape') {
-      dispatch(toggleCartModal());
-      dispatch(toggleExtendedCartModal());
+      dispatch(closeCartModal());
+      dispatch(closeExtendedCartModal());
     }
   };
 
   useEffect(() => {
-    document.addEventListener('keydown', keyboardHandler);
+    if (miniCartState || extendedCartState) {
+      document.addEventListener('keydown', keyboardHandler);
+    }
     return () => {
       document.removeEventListener('keydown', keyboardHandler);
     };

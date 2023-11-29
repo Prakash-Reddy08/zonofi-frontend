@@ -32,6 +32,7 @@ import {
   getSearchActive,
   ListOrderRequest,
   useOrdersFiltersMutation,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -350,6 +351,12 @@ export const CfaOrderScreen: React.FC = () => {
   useEffect(() => {
     setFilteredData(responseSearch?.data?.order);
   }, [responseSearch]);
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+    };
+  }, [selectedTab]);
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>

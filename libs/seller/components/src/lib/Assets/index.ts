@@ -160,6 +160,8 @@ import EnterKeyIcon from './pngs/enter.png';
 import EscKeyIcon from './pngs/esc.png';
 import TabKeyIcon from './pngs/tab.png';
 import UpKeyIcon from './pngs/up.png';
+import ShiftKeyIcon from './svgs/shift.svg';
+import SKeyIcon from './svgs/s.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -328,4 +330,6 @@ export const SVGS = {
   CreditNote: CreditNote,
   Discount: Discount,
   Hierarchy: Hierarchy,
+  ShiftKeyIcon: ShiftKeyIcon,
+  SKeyIcon: SKeyIcon,
 };

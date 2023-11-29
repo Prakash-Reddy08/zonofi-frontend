@@ -243,7 +243,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           };
         });
       } else if (event.altKey && event.key === 's') {
-        dispatch(updateSearchActive(true));
+        dispatch(updateSearchActive(false));
       }
     }
   };
