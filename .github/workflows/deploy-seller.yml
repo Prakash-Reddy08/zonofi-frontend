@@ -16,6 +16,7 @@ on:
 
 jobs:
   build-and-publish:
+    name: Seller-Web-App-${{inputs.podenv}}
     runs-on: ubuntu-latest
     environment: pharmconnect-${{ github.event.inputs.podenv == 'prod' && 'prod' || 'qa' }}
 
