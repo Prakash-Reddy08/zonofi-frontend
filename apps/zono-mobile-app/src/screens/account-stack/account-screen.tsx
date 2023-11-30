@@ -134,7 +134,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
           { backgroundColor: colors['lightTheme'].grey97Opacity },
         ]}
       >
-        <View>
+        <View style={[globalStyles.mL8]}>
           <TabView
             isArrowDiagonal={true}
             text={Strings.ABOUT}
