@@ -99,7 +99,7 @@ export const ReturnBatchItem: React.FC<ReturnBatchItemProps> = ({
               { color: colors['lightTheme'].textPrimary },
             ]}
           >
-            {item?.productVariant?.name}
+            {_.startCase(_.camelCase(item?.productVariant?.name))}
           </Text>
         )}
         <ReturnLineDetails

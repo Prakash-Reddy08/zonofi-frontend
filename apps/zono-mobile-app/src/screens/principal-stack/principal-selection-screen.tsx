@@ -1,5 +1,12 @@
 import React from 'react';
-import { BackHandler, Platform, StyleSheet, Text, View } from 'react-native';
+import {
+  BackHandler,
+  Platform,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
@@ -131,7 +138,8 @@ export const PrincipalSelectionScreen: React.FC<
   }, []);
 
   return (
-    <SafeAreaView style={[globalStyles.flex1]}>
+    <View style={[globalStyles.flex1]}>
+      <StatusBar backgroundColor={colors['lightTheme'].deepSaffron} />
       <LinearGradient
         colors={[colors['lightTheme'].white, colors['lightTheme'].deepSaffron]}
         start={{ x: 0, y: 1 }}
@@ -233,7 +241,7 @@ export const PrincipalSelectionScreen: React.FC<
         navigation={navigation}
       />
       <GuidedTourStartModal ref={guidedTourModalRef} />
-    </SafeAreaView>
+    </View>
   );
 };
 

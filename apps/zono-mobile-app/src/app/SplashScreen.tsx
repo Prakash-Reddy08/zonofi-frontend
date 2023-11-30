@@ -17,7 +17,7 @@ import {
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
 import React from 'react';
-import { View } from 'react-native';
+import { StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
@@ -77,6 +77,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       end={{ x: 0, y: 0.7 }}
       style={[globalStyles.flex1, globalStyles.alignItemsCenter]}
     >
+      <StatusBar backgroundColor={colors['lightTheme'].persianBlue} />
       <View
         style={[
           globalStyles.posAbsolute,

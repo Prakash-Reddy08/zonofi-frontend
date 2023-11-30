@@ -73,7 +73,7 @@ import CALL from './call.svg';
 import MAIL from './mail.svg';
 import MarginPercent from './margin_percent.svg';
 import ConnectedDots from './connected-dots.svg';
-import YellowSearch from './search_yellow.svg';
+import HomeBanner from './home-banner.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -156,5 +156,5 @@ export const SVGS = {
   MAIL: MAIL,
   MarginPercent: MarginPercent,
   ConnectedDots: ConnectedDots,
-  YellowSearch: YellowSearch,
+  HomeBanner: HomeBanner,
 };

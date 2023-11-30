@@ -6,6 +6,8 @@ import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   ProductVariants,
+  clearAppliedFilter,
+  dispatch,
   getSelectedPrincipalAccount,
   store,
   useGetProductsList,
@@ -17,6 +19,7 @@ import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
 import { globalStyles } from '../styles';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface ProductsViewProps {
   navigation: any;
@@ -117,6 +120,14 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ navigation }) => {
       />
     ),
     []
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
   );
 
   return config.loading ? (

@@ -10,6 +10,7 @@ import { MoreOptionBottomSheetModal } from './more-options-bottom-sheet-modal';
 import { dispatch, updateBottomTabBarHeight } from '@zonofi/seller-rtk-store';
 import { CartTabBarItem } from './cart-tab-bar-item';
 import { CopilotStep } from 'react-native-copilot';
+import { ReturnTabBarItem } from './return-tab-bar-item';
 
 interface TabBarProps {
   bottomTabBarProps: BottomTabBarProps;
@@ -124,6 +125,13 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
                 onLongPress={onTabItemLongPress}
               />
             </CopilotStep>
+          ) : ZONOAPPROUTES.RETURNS_SCREEN === route.name ? (
+            <ReturnTabBarItem
+              label={label}
+              isFocused={isFocused && bottomSheetIndex === -1}
+              options={options}
+              onLongPress={onTabItemLongPress}
+            />
           ) : ZONOAPPROUTES.ORDERS_SCREEN === route.name ? (
             <CopilotStep
               name={TourGuideConfig.six.name}

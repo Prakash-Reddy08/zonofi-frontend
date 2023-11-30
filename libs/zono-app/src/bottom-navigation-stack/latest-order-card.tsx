@@ -60,6 +60,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
+      border={isLatest}
       onPress={() => onPress(orderItem?.id)}
       firstSection={
         <>

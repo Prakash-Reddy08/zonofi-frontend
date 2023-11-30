@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   AsyncStorageKeys,
@@ -109,7 +109,8 @@ export const HomeScreen: React.FC<
   };
 
   return (
-    <View style={[globalStyles.flex1, { marginBottom: bottomInsets }]}>
+    <View style={[globalStyles.flex1]}>
+      <StatusBar backgroundColor={colors['lightTheme'].primary} />
       <HomeScreenHeader
         navigateToFeeds={() => {
           handlePresentModalPress();
@@ -120,21 +121,20 @@ export const HomeScreen: React.FC<
           });
         }}
       />
-      <LinearGradient
-        colors={[
-          colors['lightTheme'].primary,
-          colors['lightTheme'].primaryOpacity80,
-          colors['lightTheme'].tertiary,
-        ]}
-        onLayout={() => {
-          if (!guidedTourComplete) {
-            goToNth(2);
-          }
-        }}
-        locations={[0, 0.2, 1]}
-        style={{ marginBottom: bottomInsets }}
-      >
-        <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <LinearGradient
+          colors={[
+            colors['lightTheme'].primary,
+            colors['lightTheme'].secondary,
+          ]}
+          onLayout={() => {
+            if (!guidedTourComplete) {
+              goToNth(2);
+            }
+          }}
+          locations={[0, 0.4]}
+          style={{ marginBottom: bottomInsets }}
+        >
           <View style={[globalStyles.mT12]}>
             <Text
               style={[
@@ -163,6 +163,7 @@ export const HomeScreen: React.FC<
                 globalStyles.flexRowAlCenterJcSpaceEve,
                 globalStyles.mL4,
                 globalStyles.mR8,
+                globalStyles.gap8,
               ]}
             >
               <CopilotStep
@@ -184,12 +185,7 @@ export const HomeScreen: React.FC<
               <IconTextBox
                 Icon={<SVGS.LedgerBook />}
                 text={Strings.LEDGER}
-                onPress={() => {
-                  navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-                    // @ts-ignore
-                    screen: ZONOAPPROUTES.LEDGER_SCREEN,
-                  });
-                }}
+                comingSoon={true}
               />
             </View>
           </View>
@@ -222,8 +218,8 @@ export const HomeScreen: React.FC<
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
           />
-        </ScrollView>
-      </LinearGradient>
+        </LinearGradient>
+      </ScrollView>
     </View>
   );
 };

@@ -26,6 +26,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.borderRd10,
           globalStyles.mT12,
+          globalStyles.mB4,
           globalStyles.mH10,
         ]}
       >
@@ -55,7 +56,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
           />
         </View>
         <View style={[globalStyles.mH60]}>
-          <SVGS.YellowSearch />
+          <SVGS.HomeBanner />
         </View>
       </LinearGradient>
     )

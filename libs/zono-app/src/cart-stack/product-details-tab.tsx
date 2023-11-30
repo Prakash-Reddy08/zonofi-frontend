@@ -69,7 +69,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             { color: colors['lightTheme'].crayolaBlue },
           ]}
         >
-          {productDetails?.name}
+          {_.startCase(_.camelCase(productDetails?.name))}
         </Text>
         {!_.isEmpty(productDetails?.shortDescription) && (
           <ExpandableText text={productDetails?.shortDescription} />

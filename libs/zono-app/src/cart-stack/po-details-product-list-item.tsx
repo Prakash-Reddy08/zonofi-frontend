@@ -98,7 +98,7 @@ export const PoDetailsProductListItem: React.FC<
               { color: colors['lightTheme'].crayolaBlue },
             ]}
           >
-            {titleTruncate(name, 20)}
+            {titleTruncate(_.startCase(_.camelCase(name)), 20)}
           </Text>
           <View
             style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT4]}

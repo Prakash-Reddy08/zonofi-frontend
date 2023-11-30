@@ -10,6 +10,7 @@ import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '../helpers';
 import React from 'react';
 import { AddToCartVariant } from '../types';
+import _ from 'lodash';
 
 interface ProductsInfoCardProps {
   item: ProductVariants;
@@ -56,7 +57,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               { color: colors['lightTheme'].crayolaBlue },
             ]}
           >
-            {item.name}
+            {_.startCase(_.camelCase(item.name))}
           </Text>
         </View>
       }
