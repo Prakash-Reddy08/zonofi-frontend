@@ -80,6 +80,7 @@ import BlueAvatarIcon from './avatar-blue.svg';
 import BellStraight from './bell_straight.svg';
 import ConnectedDots from './connected-dots.svg';
 import YellowSearch from './search_yellow.svg';
+import ArrowDiagonalUp from './arrow_diagonal_up.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -169,4 +170,5 @@ export const SVGS = {
   BellStraight: BellStraight,
   ConnectedDots: ConnectedDots,
   YellowSearch: YellowSearch,
+  ArrowDiagonalUp: ArrowDiagonalUp,
 };

@@ -2,10 +2,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AccountStackParamList } from './stack-param-list';
 import React from 'react';
 import {
+  AboutScreen,
   AccountScreen,
-  PersonalDetailsScreen,
   FirmDetailsScreen,
   NotificationSettingScreen,
+  PersonalDetailsScreen,
 } from '../screens';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 
@@ -40,13 +41,28 @@ export const AccountStack: React.FC<AccountStackProps> = () => {
         component={FirmDetailsScreen}
         options={{ headerShown: false }}
       />
-       <Stack.Screen
+      <Stack.Screen
         name={ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN}
         component={NotificationSettingScreen}
         options={{
           header: (props) => (
             <Header
               title={Strings.NOTIFICATION_SETTINGS}
+              onPress={() => {
+                const nav = props.navigation;
+                nav.canGoBack() && nav.goBack();
+              }}
+            />
+          ),
+        }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ABOUT_SCREEN}
+        component={AboutScreen}
+        options={{
+          header: (props) => (
+            <Header
+              title={Strings.ABOUT}
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();
