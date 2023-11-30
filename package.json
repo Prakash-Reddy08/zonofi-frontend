@@ -27,6 +27,7 @@
     "open:android": "open -a '/Applications/Android Studio.app'",
     "seller:android": "nx run-android seller-native-app",
     "zono-mobile-app:ios:clean": "cd apps/zono-mobile-app/ios && rm -rf ~/Library/Caches/CocoaPods && rm -rf Pods && rm -rf ~/Library/Developer/Xcode/DerivedData/* && pod cache clean --all && pod deintegrate && pod setup && pod install && cd ../../../",
+    "zma-android-release": "nx run-android zono-mobile-app --mode=\"release\"",
     "start-seller-android:qa": "nx run-android seller-native-app --variant=qadebug",
     "build-seller-android:qa": "nx run-android seller-native-app --variant=qarelease",
     "start-seller-android:prod": "nx run-android seller-native-app --variant=productiondebug",

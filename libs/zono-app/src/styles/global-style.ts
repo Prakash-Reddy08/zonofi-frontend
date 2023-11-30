@@ -166,6 +166,9 @@ export const globalStyles = StyleSheet.create({
   alignSelfCenter: {
     alignSelf: 'center',
   },
+  alignSelfFlexStart: {
+    alignSelf: 'flex-start',
+  },
   alignSelfFlexEnd: {
     alignSelf: 'flex-end',
   },
@@ -386,6 +389,9 @@ export const globalStyles = StyleSheet.create({
   },
   pR12: {
     paddingRight: 12,
+  },
+  pR16: {
+    paddingRight: 16,
   },
   pR20: {
     paddingRight: 20,
@@ -753,6 +759,11 @@ export const globalStyles = StyleSheet.create({
     ...fonts.segoeUIBold,
   },
   montserratAlternatesMedium20: { fontSize: 20, ...fonts.montserratAlternates },
+  calibriBoldItalic50: {
+    fontSize: 50,
+    ...fonts.calibriBoldItalic,
+    fontStyle: 'italic',
+  },
   /* --- Divider --- */
   divider: {
     backgroundColor: colors['lightTheme'].chineseWhite,

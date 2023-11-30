@@ -9,6 +9,9 @@ import {
   IconTextBox,
   LedgerInfoScroll,
   OrdersAndDashboardInfo,
+  PlaceOrderBanner,
+  PoweredBy,
+  HomeScreenHeader,
   SVGS,
   Strings,
   TourGuideConfig,
@@ -28,7 +31,7 @@ import { emitter } from '../../app/App';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
@@ -62,15 +65,9 @@ export const HomeScreen: React.FC<
     };
   }, []);
 
-  React.useLayoutEffect(() => {
-    //@ts-ignore
-    navigation.setParams({
-      onPressFeeds: () => {
-        handlePresentModalPress();
-      },
-    });
-  }, [navigation]);
-
+  const navigateToProducts = () => {
+    navigation.navigate(ZONOAPPROUTES.PRODUCTS_SCREEN);
+  };
   const navigateToOrders = () => {
     navigation.navigate(ZONOAPPROUTES.ORDERS_SCREEN);
   };
@@ -112,92 +109,122 @@ export const HomeScreen: React.FC<
   };
 
   return (
-    <LinearGradient
-      colors={[
-        colors['lightTheme'].primary,
-        colors['lightTheme'].primaryOpacity80,
-        colors['lightTheme'].tertiary,
-      ]}
-      onLayout={() => {
-        if (!guidedTourComplete) {
-          goToNth(2);
-        }
-      }}
-      locations={[0, 0.4, 1]}
-      style={{ marginBottom: bottomInsets }}
-    >
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={[globalStyles.mT12]}>
-          <Text
-            style={[
-              globalStyles.poppinSemiBold14,
-              { color: colors['lightTheme'].textTertiary },
-              styles.scrollHeader,
-            ]}
-          >
-            {Strings.LEDGER}
-          </Text>
-          <LedgerInfoScroll />
-        </View>
-        <View style={[globalStyles.mT12]}>
-          <Text
-            style={[
-              globalStyles.poppinSemiBold14,
-              { color: colors['lightTheme'].textTertiary },
-              styles.scrollHeader,
-            ]}
-          >
-            {Strings.QUICK_LINKS}
-          </Text>
-          <View
-            style={[
-              globalStyles.flex1,
-              globalStyles.flexRowAlCenterJcSpaceEve,
-              globalStyles.mL4,
-              globalStyles.mR8,
-            ]}
-          >
-            <CopilotStep
-              text={TourGuideConfig.four.text}
-              order={TourGuideConfig.four.order}
-              name={TourGuideConfig.four.name}
+    <View style={[globalStyles.flex1, { marginBottom: bottomInsets }]}>
+      <HomeScreenHeader
+        navigateToFeeds={() => {
+          handlePresentModalPress();
+        }}
+        openDrawer={() => {
+          navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+            screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+          });
+        }}
+      />
+      <LinearGradient
+        colors={[
+          colors['lightTheme'].primary,
+          colors['lightTheme'].primaryOpacity80,
+          colors['lightTheme'].tertiary,
+        ]}
+        onLayout={() => {
+          if (!guidedTourComplete) {
+            goToNth(2);
+          }
+        }}
+        locations={[0, 0.2, 1]}
+        style={{ marginBottom: bottomInsets }}
+      >
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View style={[globalStyles.mT12]}>
+            <Text
+              style={[
+                globalStyles.poppinSemiBold14,
+                { color: colors['lightTheme'].textTertiary },
+                styles.scrollHeader,
+              ]}
             >
+              {Strings.LEDGER}
+            </Text>
+            <LedgerInfoScroll />
+          </View>
+          <View style={[globalStyles.mT12]}>
+            <Text
+              style={[
+                globalStyles.poppinSemiBold14,
+                { color: colors['lightTheme'].textTertiary },
+                styles.scrollHeader,
+              ]}
+            >
+              {Strings.QUICK_LINKS}
+            </Text>
+            <View
+              style={[
+                globalStyles.flex1,
+                globalStyles.flexRowAlCenterJcSpaceEve,
+                globalStyles.mL4,
+                globalStyles.mR8,
+              ]}
+            >
+              <CopilotStep
+                text={TourGuideConfig.four.text}
+                order={TourGuideConfig.four.order}
+                name={TourGuideConfig.four.name}
+              >
+                <IconTextBox
+                  Icon={<SVGS.ShoppingBag />}
+                  text={Strings.CATALOG}
+                  onPress={() => {
+                    //@ts-ignore
+                    navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+                      screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+                    });
+                  }}
+                />
+              </CopilotStep>
               <IconTextBox
-                Icon={<SVGS.ShoppingBag />}
-                text={Strings.CATALOG}
+                Icon={<SVGS.LedgerBook />}
+                text={Strings.LEDGER}
                 onPress={() => {
-                  //@ts-ignore
-                  navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-                    screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+                  navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                    // @ts-ignore
+                    screen: ZONOAPPROUTES.LEDGER_SCREEN,
                   });
                 }}
               />
-            </CopilotStep>
-            <IconTextBox
-              Icon={<SVGS.LedgerBook />}
-              text={Strings.LEDGER}
-              onPress={() => {
-                navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-                  // @ts-ignore
-                  screen: ZONOAPPROUTES.LEDGER_SCREEN,
-                });
-              }}
-            />
+            </View>
           </View>
-        </View>
-        <OrdersAndDashboardInfo
-          navigateToOrders={navigateToOrders}
-          navigateToOrderDetails={navigateToOrderDetails}
-          navigateToReturns={navigateToReturns}
-          navigateToReturnDetails={navigateToReturnDetails}
-          navigateToInvoices={navigateToInvoice}
-        />
-        <FeedsModal
-          ref={bottomSheetModalRef}
-          entityTypes={[EntityType.Order, EntityType.Claim]}
-        />
-      </ScrollView>
-    </LinearGradient>
+          <PlaceOrderBanner navigateToProducts={navigateToProducts} />
+          <OrdersAndDashboardInfo
+            navigateToOrders={navigateToOrders}
+            navigateToOrderDetails={navigateToOrderDetails}
+            navigateToReturns={navigateToReturns}
+            navigateToReturnDetails={navigateToReturnDetails}
+            navigateToInvoices={navigateToInvoice}
+          />
+          <View
+            style={[
+              globalStyles.flexColAlFlexStartJcCenter,
+              globalStyles.mB20,
+              globalStyles.mH10,
+            ]}
+          >
+            <Text
+              style={[
+                globalStyles.calibriBoldItalic50,
+                { color: colors['lightTheme'].textSecondary },
+              ]}
+            >
+              {Strings.EMPOWER_DIST}
+            </Text>
+            <PoweredBy />
+          </View>
+          <FeedsModal
+            ref={bottomSheetModalRef}
+            entityTypes={[EntityType.Order, EntityType.Claim]}
+          />
+        </ScrollView>
+      </LinearGradient>
+    </View>
   );
 };
 

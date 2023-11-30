@@ -79,6 +79,7 @@ import CameraIcon from './camera.svg';
 import BlueAvatarIcon from './avatar-blue.svg';
 import BellStraight from './bell_straight.svg';
 import ConnectedDots from './connected-dots.svg';
+import YellowSearch from './search_yellow.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -167,4 +168,5 @@ export const SVGS = {
   BlueAvatarIcon: BlueAvatarIcon,
   BellStraight: BellStraight,
   ConnectedDots: ConnectedDots,
+  YellowSearch: YellowSearch,
 };

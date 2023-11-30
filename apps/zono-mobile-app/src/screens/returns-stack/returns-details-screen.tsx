@@ -185,6 +185,7 @@ export const ReturnDetailsScreen: React.FC<
           }}
           onSecondItemPress={showInvoiceDownloadModal}
           secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
+          type="returns"
         />
         <View
           style={[
