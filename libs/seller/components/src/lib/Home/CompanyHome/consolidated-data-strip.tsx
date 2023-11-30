@@ -20,12 +20,12 @@ export const ConsolidatedDataStrip: React.FC = () => {
     { heading: 'Billed Orders', icon: Z_SVGS.BilledOrders, value: 10 },
     { heading: 'Shipped Orders', icon: Z_SVGS.ShippedOrders, value: 32 },
     { heading: 'Delivered Orders', icon: Z_SVGS.DeliveredOrders, value: 12 },
-    { heading: 'New Returns', icon: Z_SVGS.NewReturns, value: 4 },
-    {
-      heading: 'Waiting for Credit Note',
-      icon: Z_SVGS.ReturnsCreditNote,
-      value: 7,
-    },
+    // { heading: 'New Returns', icon: Z_SVGS.NewReturns, value: 4 },
+    // {
+    //   heading: 'Waiting for Credit Note',
+    //   icon: Z_SVGS.ReturnsCreditNote,
+    //   value: 7,
+    // },
   ];
 
   const Card = ({ item }) => {
@@ -83,7 +83,7 @@ export const ConsolidatedDataStrip: React.FC = () => {
           { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
         ]}
       >
-        Consolidated Orders / Returns
+        Consolidated Orders
       </Text>
       <FlatList
         horizontal={true}
