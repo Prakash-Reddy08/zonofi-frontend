@@ -117,8 +117,8 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setPageNo(1)
-  },[Object.keys(appliedFilters)?.length && appliedFilters])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const fetchCfaOrdersList = (type?: string) => {
     const commonOptions: ListOrderRequest = {
@@ -164,7 +164,6 @@ export const CfaOrderScreen: React.FC = () => {
       if (searchTerm?.length > 5) {
         fetchSearch(commonOptions);
       }
-
     } else {
       fetch(commonOptions);
     }
@@ -212,7 +211,6 @@ export const CfaOrderScreen: React.FC = () => {
       if (searchTerm?.length > 5) {
         fetchSearch(commonOptions);
       }
-
     } else {
       return fetch(commonOptions);
     }
@@ -232,8 +230,8 @@ export const CfaOrderScreen: React.FC = () => {
         coNo={item?.erpOrderNumber ?? '-'}
         skuCount={item?.skucount}
         orderedAmt={item?.subTotalWithTaxAmount ?? '0'}
-        invoiceNo={'-'}
-        invoiceAmt={'0'}
+        invoiceNo={item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-'}
+        invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
         handleNavigate={() =>
           handleNavigate(item?.id?.toString(), item?.customerId)
@@ -402,7 +400,7 @@ export const CfaOrderScreen: React.FC = () => {
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.headDivision,
-                ListInputItemOptions.orderStatus,  
+                ListInputItemOptions.orderStatus,
                 ListInputItemOptions.cfaCustomers,
               ],
               stringInputItemOptions: [],
@@ -432,8 +430,12 @@ export const CfaOrderScreen: React.FC = () => {
               showSearchCard: searchTerm?.length > 5 && searchActive,
               renderSearchCard: renderSearchCard,
               searchData: filteredData,
-              handleKeyEnter: () =>  searchTerm?.length > 5 ?
-                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders() : () => {},
+              handleKeyEnter: () =>
+                searchTerm?.length > 5
+                  ? selectedTab === 0
+                    ? fetchCfaOrdersList()
+                    : getWFCOrders()
+                  : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {
                 dispatch(updateSearchKey(''));
