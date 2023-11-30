@@ -61,6 +61,7 @@ import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
 import _ from 'lodash';
 import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
+import { ComingSoon } from '@zonofi/seller-components';
 
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -485,7 +486,7 @@ export const LedgerScreen: React.FC = () => {
           zIndex: -1,
         }}
       >
-        <PaymentsHelpSection />
+        <ComingSoon featureName="Ledger" />
         {/* <View style={{ paddingHorizontal: 12 }}>
           <CustomHeader
             heading={{ text: '' }}

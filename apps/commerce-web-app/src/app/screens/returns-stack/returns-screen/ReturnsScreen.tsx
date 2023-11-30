@@ -56,6 +56,7 @@ import {
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
 import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
+import { ComingSoon } from '@zonofi/seller-components';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
@@ -533,7 +534,7 @@ export const ReturnsScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <PaymentsHelpSection />
+        <ComingSoon featureName="Returns" />
         {/* <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={principalView ? [] : ['tabs']}
