@@ -8,8 +8,35 @@ interface UpdateCard {
   label: string;
   infoMessage: string;
 }
+interface CheckBoxWithLabel {
+  label: string;
+  isSelected: boolean;
+  onPress: () => void;
+}
 
-const UpdateCard = ({ label, infoMessage }) => {
+const CheckBoxWithLabel: React.FC<CheckBoxWithLabel> = ({
+  label,
+  isSelected,
+  onPress,
+}) => {
+  return (
+    <View
+      style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
+    >
+      <CheckBox disabled={true} isSelected={isSelected} onPress={onPress} />
+      <Text
+        style={[
+          globalStyles.poppinMedium16,
+          { color: colors['lightTheme'].textSecondary },
+        ]}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+};
+
+const UpdateCard: React.FC<UpdateCard> = ({ label, infoMessage }) => {
   const [isSwitchOn, setIsSwitchOn] = React.useState(true);
   const [isEmailSelected, setIsEmailSelected] = React.useState(true);
   const [isWebSelected, setIsWebSelected] = React.useState(false);
@@ -57,84 +84,28 @@ const UpdateCard = ({ label, infoMessage }) => {
         {infoMessage}
       </Text>
       <View style={[globalStyles.flexRow, globalStyles.mV16]}>
-        <View
-          style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
-        >
-          <CheckBox
-            disabled={true}
-            isSelected={isEmailSelected}
-            onPress={() => {
-              setIsEmailSelected((prevState) => !prevState);
-            }}
-          />
-          <Text
-            style={[
-              globalStyles.poppinMedium16,
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {Strings.EMAIL}
-          </Text>
-        </View>
-        <View
-          style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
-        >
-          <CheckBox
-            disabled={true}
-            isSelected={isWebSelected}
-            onPress={() => {
-              setIsWebSelected((prevState) => !prevState);
-            }}
-          />
-          <Text
-            style={[
-              globalStyles.poppinMedium16,
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {Strings.WEB}
-          </Text>
-        </View>
+        <CheckBoxWithLabel
+          label={Strings.EMAIL}
+          isSelected={isEmailSelected}
+          onPress={() => setIsEmailSelected((prevState) => !prevState)}
+        />
+        <CheckBoxWithLabel
+          label={Strings.WEB}
+          isSelected={isWebSelected}
+          onPress={() => setIsWebSelected((prevState) => !prevState)}
+        />
       </View>
       <View style={[globalStyles.flexRow]}>
-        <View
-          style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
-        >
-          <CheckBox
-            disabled={true}
-            isSelected={isAppSelected}
-            onPress={() => {
-              setIsAppSelected((prevState) => !prevState);
-            }}
-          />
-          <Text
-            style={[
-              globalStyles.poppinMedium16,
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {Strings.APP}
-          </Text>
-        </View>
-        <View
-          style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
-        >
-          <CheckBox
-            disabled={true}
-            isSelected={isSmsSelected}
-            onPress={() => {
-              setIsSmsSelected((prevState) => !prevState);
-            }}
-          />
-          <Text
-            style={[
-              globalStyles.poppinMedium16,
-              { color: colors['lightTheme'].textSecondary },
-            ]}
-          >
-            {Strings.SMS}
-          </Text>
-        </View>
+        <CheckBoxWithLabel
+          label={Strings.APP}
+          isSelected={isAppSelected}
+          onPress={() => setIsAppSelected((prevState) => !prevState)}
+        />
+        <CheckBoxWithLabel
+          label={Strings.SMS}
+          isSelected={isSmsSelected}
+          onPress={() => setIsSmsSelected((prevState) => !prevState)}
+        />
       </View>
     </View>
   );

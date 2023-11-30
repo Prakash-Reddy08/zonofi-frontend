@@ -10,14 +10,16 @@ import { QuickLinksStackNavProps } from '../../navigation';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import moment from 'moment';
-import { isEmpty } from 'lodash';
 
 export const FirmDetailsScreen: React.FC<
   QuickLinksStackNavProps<'FirmDetailsScreen'>
 > = ({ navigation }) => {
   const workSpaceDetails = useAppSelector(getWorkspace);
-  console.log('workSpaceDetails => ', workSpaceDetails);
-  const firmAddress = Object.values(workSpaceDetails?.businessDetails?.physicalAddress).filter(value => value).join(', ');
+  const firmAddress = Object.values(
+    workSpaceDetails?.businessDetails?.physicalAddress
+  )
+    .filter((value) => value)
+    .join(', ');
 
   const firmDetails = [
     {
@@ -41,6 +43,7 @@ export const FirmDetailsScreen: React.FC<
       value: firmAddress,
     },
   ];
+
   const firmLicenseDetails = [
     {
       label: Strings.DRUG_LICENSE_NO,
@@ -51,12 +54,12 @@ export const FirmDetailsScreen: React.FC<
     },
     {
       label: Strings.EXPIRY_DATE,
-      value:
-      workSpaceDetails?.principal?.[0]?.dlExpiry 
-          ? moment(workSpaceDetails?.principal[0]?.dlExpiry).format('DD/MM/YYYY')
-          : '',
+      value: workSpaceDetails?.principal?.[0]?.dlExpiry
+        ? moment(workSpaceDetails?.principal[0]?.dlExpiry).format('DD/MM/YYYY')
+        : '',
     },
   ];
+  
   return (
     <SafeAreaView
       style={[
