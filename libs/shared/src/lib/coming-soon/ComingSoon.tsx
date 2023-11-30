@@ -1,5 +1,7 @@
-import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import * as React from 'react';
+import { SHARED_SVGS } from '../assets';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
 
 export interface IComingSoonProps {
   featureName: string;

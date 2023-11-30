@@ -87,4 +87,3 @@ export * from './lib/AppHeader/AppHeader';
 export * from './lib/Dashboards';
 export * from './lib/PageNotFound/pageNotFound';
 export * from './lib/KeyboardShortcutInfo';
-export * from './lib/ComingSoon/ComingSoon';

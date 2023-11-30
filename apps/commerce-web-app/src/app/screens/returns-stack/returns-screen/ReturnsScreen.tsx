@@ -16,6 +16,7 @@ import {
   getSelectedFilterValues,
   CUSTOMER_COMMERCE_APP_ROUTES,
   TableSkeleton,
+  ComingSoon,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -56,7 +57,6 @@ import {
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
 import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
-import { ComingSoon } from '@zonofi/seller-components';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
