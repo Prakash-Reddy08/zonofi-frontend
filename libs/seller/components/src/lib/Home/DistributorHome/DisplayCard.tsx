@@ -91,7 +91,87 @@ export const DisplayCard: React.FC<DisplayCard> = ({ cardInfo, key }) => {
       </View>
       {/* left section */}
       <View>
-        <TouchableOpacity
+        {cardInfo.heading === 'Cumulative Claims' ? (
+          <span
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              flexDirection: 'row',
+            }}
+          >
+            <span></span>
+            <span
+              style={{
+                padding: 8,
+                borderRadius: 4,
+                width: 100,
+                textAlign: 'center',
+                backgroundColor: '#F9E9D4',
+                display: 'inline-block',
+                ...{
+                  fontSize: 12,
+                  ...theme.fontConfig.bold,
+                  color: '#A37151',
+                },
+              }}
+            >
+              COMING SOON
+            </span>
+          </span>
+        ) : (
+          <TouchableOpacity
+            style={[styles.flexRow, styles.alignCenter, styles.justifyBetween]}
+          >
+            <CustomPopUp
+              popupRef={popupRef}
+              icon={
+                <View
+                  style={[
+                    styles.flexRow,
+                    styles.justifyBetween,
+                    { paddingHorizontal: 10, alignItems: 'center' },
+                  ]}
+                >
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontSize: fontSize?.md,
+                      textAlign: 'right',
+                      ...theme.fontConfig.semiBold,
+                    }}
+                  >
+                    {calenderTextContent}
+                  </Text>
+                  <View style={{ marginLeft: 4 }}>
+                    <Icon
+                      type={'entypo'}
+                      name={open ? 'chevron-thin-up' : 'chevron-thin-down'}
+                      size={fontSize?.md}
+                      color={colors.manatee.color}
+                    />
+                  </View>
+                </View>
+              }
+              event="click"
+              arrow={false}
+              content={
+                <DateRangeCalendar
+                  closeDialog={() => {
+                    setOpen(false);
+                    popupRef.current?.close();
+                  }}
+                  startDate={cardInfo.dateRange?.startDate}
+                  endDate={cardInfo.dateRange?.endDate}
+                  setDateSelectionRange={cardInfo.setDateRange}
+                  isGlobal={false}
+                  defaultDateRange={defaultDateRange}
+                  maxDate={new Date()}
+                />
+              }
+            />
+          </TouchableOpacity>
+        )}
+        {/* <TouchableOpacity
           style={[styles.flexRow, styles.alignCenter, styles.justifyBetween]}
         >
           <CustomPopUp
@@ -141,7 +221,7 @@ export const DisplayCard: React.FC<DisplayCard> = ({ cardInfo, key }) => {
               />
             }
           />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
         <DetailsItem
           key={cardInfo.details[1].key}
           heading={cardInfo.details[1].heading}
