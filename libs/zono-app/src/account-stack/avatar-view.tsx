@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
