@@ -19,6 +19,7 @@ import {
   getActivePOOrderLines,
   POLineData,
   useCartSummaryMutation,
+  getCartSummary,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -88,6 +89,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
   const [fetch, response] = useCartSummaryMutation();
   const [toast, setToast] = useState(false);
   const orderLines = useAppSelector(getActivePOOrderLines);
+  const cartSummary = useAppSelector(getCartSummary);
 
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
@@ -422,7 +424,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
         </TouchableOpacity>
         <View style={{ paddingHorizontal: 10 }}>
           <CartButton
-            summary={response?.data}
+            summary={cartSummary}
             isLoading={response?.isLoading}
           />
         </View>
