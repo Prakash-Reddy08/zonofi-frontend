@@ -8,6 +8,7 @@ import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
+import { AccountStack } from './account-stack';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
@@ -49,6 +50,10 @@ export const AppNavigator = () => {
       <RootStack.Screen
         name={ZONOAPPROUTES.RETURNS_STACK}
         component={ReturnStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.ACCOUNT_STACK}
+        component={AccountStack}
       />
     </RootStack.Group>
   );

@@ -9,10 +9,6 @@ import {
   ProductDetailsScreen,
   SchemeDetailsScreen,
   ZonoMoneyScreen,
-  AccountScreen,
-  PersonalDetailsScreen,
-  FirmDetailsScreen,
-  NotificationSettingScreen,
 } from '../screens';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 
@@ -77,46 +73,6 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
           header: (props) => (
             <Header
               title={Strings.SCHEME_DETAILS}
-              onPress={() => {
-                const nav = props.navigation;
-                nav.canGoBack() && nav.goBack();
-              }}
-            />
-          ),
-        }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.ACCOUNT_SCREEN}
-        component={AccountScreen}
-        options={{
-          header: (props) => (
-            <Header
-              title={Strings.MY_ACC}
-              onPress={() => {
-                const nav = props.navigation;
-                nav.canGoBack() && nav.goBack();
-              }}
-            />
-          ),
-        }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN}
-        component={PersonalDetailsScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.FIRM_DETAILS_SCREEN}
-        component={FirmDetailsScreen}
-        options={{ headerShown: false }}
-      />
-       <Stack.Screen
-        name={ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN}
-        component={NotificationSettingScreen}
-        options={{
-          header: (props) => (
-            <Header
-              title={Strings.NOTIFICATION_SETTINGS}
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();

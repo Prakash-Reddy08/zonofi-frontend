@@ -101,7 +101,7 @@ export const AccountScreen: React.FC<
           Icon={<SVGS.BlueAvatarIcon />}
           text={Strings.PERSONAL_DETAILS}
           onPress={() => {
-            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
               screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
             });
           }}
@@ -110,7 +110,7 @@ export const AccountScreen: React.FC<
           Icon={<SVGS.FirmIcon />}
           text={Strings.FIRM_DETAILS}
           onPress={() => {
-            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
               screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
             });
           }}
@@ -119,7 +119,7 @@ export const AccountScreen: React.FC<
           Icon={<SVGS.BellStraight />}
           text={Strings.NOTIFICATION_SETTINGS}
           onPress={() => {
-            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
               screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
             });
           }}
