@@ -23,7 +23,7 @@ const CheckBoxWithLabel: React.FC<CheckBoxWithLabel> = ({
     <View
       style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
     >
-      <CheckBox disabled={false} isSelected={isSelected} onPress={onPress} />
+      <CheckBox disabled={true} isSelected={isSelected} onPress={onPress} />
       <Text
         style={[
           globalStyles.poppinMedium16,
@@ -133,8 +133,9 @@ const UpdateCard: React.FC<UpdateCard> = ({ label, infoMessage }) => {
       <View style={[globalStyles.gap12, globalStyles.m16]}>
         {notificationOptions.map((notification) => (
           <View style={[globalStyles.flexRow]}>
-            {notification.map((item) => (
+            {notification.map((item, index) => (
               <CheckBoxWithLabel
+                key={index}
                 label={item.label}
                 isSelected={item.isSelected}
                 onPress={item.onPress}
