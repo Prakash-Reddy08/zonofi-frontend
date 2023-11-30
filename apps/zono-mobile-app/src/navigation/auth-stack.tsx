@@ -18,11 +18,6 @@ export const AuthStack: React.FC<AuthStackProps> = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
-        name={ZONOAPPROUTES.ONBOARDING_SCREEN}
-        component={OnboardingScreen}
-        options={{ headerShown: false, gestureEnabled: false }}
-      />
-      <Stack.Screen
         name={ZONOAPPROUTES.LOGIN_SCREEN}
         component={LoginScreen}
         options={{ headerShown: false, gestureEnabled: false }}
@@ -40,6 +35,11 @@ export const AuthStack: React.FC<AuthStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.ADD_AUTH_CHANNEL_SCREEN}
         component={AddAuthChannelScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ONBOARDING_SCREEN}
+        component={OnboardingScreen}
         options={{ headerShown: false, gestureEnabled: false }}
       />
     </Stack.Navigator>

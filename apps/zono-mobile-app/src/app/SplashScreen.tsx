@@ -27,30 +27,37 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 }) => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
+  const [animationFinished, setAnimationFinished] = React.useState(false);
 
   React.useEffect(() => {
     getData();
   }, []);
 
-  const onAnimationFinish = () => {
-    if (isAuthenticated) {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-      });
-    } else {
-      if (showIntroScreens) {
+  React.useEffect(() => {
+    if (animationFinished) {
+      if (isAuthenticated) {
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-          screen: ZONOAPPROUTES.ONBOARDING_SCREEN,
+        navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+          screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
         });
       } else {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-          screen: ZONOAPPROUTES.LOGIN_SCREEN,
-        });
+        if (showIntroScreens) {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+            screen: ZONOAPPROUTES.ONBOARDING_SCREEN,
+          });
+        } else {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+            screen: ZONOAPPROUTES.LOGIN_SCREEN,
+          });
+        }
       }
     }
+  }, [animationFinished, showIntroScreens]);
+
+  const onAnimationFinish = () => {
+    setAnimationFinished(!animationFinished);
   };
 
   const getData = async () => {
@@ -58,6 +65,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       const value = await getDataFromAsyncStorage(
         AsyncStorageKeys.HIDEINTROSCREENS
       );
+
       if (value !== null) {
         setShowIntroScreens(false);
       } else {
