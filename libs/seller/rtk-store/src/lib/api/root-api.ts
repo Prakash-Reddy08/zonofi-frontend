@@ -27,7 +27,7 @@ const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
-    if (!headers.has("authorization") && accessToken) {
+    if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
     return headers;
@@ -77,5 +77,14 @@ export const Api = createApi({
   reducerPath: REDUCER_PATH_ZONO_SELLER_API,
   baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),
-  tagTypes: ['User', 'Payment', 'ActiveOrder', 'TeamInvites', 'Notifications', 'CartSummary'],
+  tagTypes: [
+    'User',
+    'Payment',
+    'ActiveOrder',
+    'TeamInvites',
+    'Notifications',
+    'CartSummary',
+    'workspace',
+    'userData',
+  ],
 });

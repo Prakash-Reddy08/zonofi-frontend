@@ -3,39 +3,24 @@ import { Image, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
 import { PNGS } from '../Assets';
-import FirmDetails from './FirmDetails/Container';
 import GSTProfile from './GSTProfile/Container';
 import NotificationSettings from './CustomSettings/Container';
 import { PaymentSettingsWeb } from './CustomSettings/PaymentSettingsWeb';
 import { useLocation } from 'react-router-dom';
-import { NOTIFICATION_SETTINGS } from './constants';
-import SidebarWeb from './sidebar.web';
-import { SettingHeaderWeb } from './header.web';
 import { Environment, getConfigValue, ALL_ROUTES } from '@zonofi/shared';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { MyAccount } from '../MyAccount';
 
 export default (props) => {
   const {
-    isSaveActive,
-    onSaveClick,
-    onCancelClick,
-    activeTab,
-    onSetActiveTab,
     isLoading,
     workspaceData,
-    hierarchyList,
     workspaceId,
     getWorkspace,
     throwError,
-    updateWorkspaceDetails,
     setIsLoading,
-    userData,
-    updateUserToServer,
     updateWorkspaceCredentials,
   } = props;
   const env = getConfigValue('ENV');
-
-  const loggedInUserType = useGetLoggedInUserType();
 
   const path = useLocation();
 
@@ -44,27 +29,9 @@ export default (props) => {
   );
 
   return (
-    <>
-      {/* <SettingHeaderWeb
-          isSaveActive={isSaveActive}
-          onSaveClick={onSaveClick}
-          onCancelClick={onCancelClick}
-          show={activeTab === NOTIFICATION_SETTINGS}
-        /> */}
       <View style={{ flexDirection: 'row', height: '100%' }}>
-        {/* <SidebarWeb activeTab={activeTab} setActiveTab={onSetActiveTab} /> */}
         {path?.pathname === ALL_ROUTES.FIRM_DETAILS.path && (
-          <FirmDetails
-            setIsLoading={setIsLoading}
-            workspaceData={workspaceData}
-            workspaceId={workspaceId}
-            getWorkspace={getWorkspace}
-            updateWorkspaceDetails={updateWorkspaceDetails}
-            throwError={throwError}
-            hierarchyList={hierarchyList}
-            userData={userData}
-            updateUserToServer={updateUserToServer}
-          />
+          <MyAccount />
         )}
         {path?.pathname === ALL_ROUTES.PAYMENTS.path && <PaymentSettingsWeb />}
         {path?.pathname === ALL_ROUTES.CREDENTIALS.path && (
@@ -83,7 +50,6 @@ export default (props) => {
         {isLoading && <LoadingOverlay />}
         {env !== Environment.PHARM_CONNECT && renderLogo()}
       </View>
-    </>
   );
 };
 
