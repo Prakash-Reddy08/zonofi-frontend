@@ -660,43 +660,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
 };
 
 const styles = EStyleSheet.create({
-  cardStyle: {
-    marginLeft: 10,
-    marginRight: 'auto',
-    marginTop: 10,
-    paddingHorizontal: 20,
-    width: '98.6%',
-    height: '99%',
-    borderRadius: 4,
-    position: 'relative',
-    zIndex: 0,
-  },
-  labelView: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: '54rem',
-  },
-  label: {
-    color: '#dee6e9',
-    fontSize: '12rem',
-    marginTop: isWeb() ? '10rem' : '20rem',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontWeight: 'bold',
-    marginLeft: '5rem',
-  },
-  number: {
-    fontSize: '72rem',
-    lineHeight: '112rem',
-    color: '#34343c',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  container: {
-    width: '100%',
-    marginBottom: '40rem',
-    paddingTop: 20,
-  },
   container2: {
     flexDirection: 'row',
     width: '100%',
@@ -730,25 +693,6 @@ const styles = EStyleSheet.create({
     fontSize: '16rem',
     marginBottom: '10rem',
     color: '#ffffff',
-  },
-  loginButton: {
-    width: isWeb() ? '511rem' : '360rem',
-    height: '56rem',
-    borderRadius: '6rem',
-    justifyContent: 'center',
-  },
-  linearGradient: {
-    borderRadius: '5rem',
-    marginVertical: '30rem',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: 56,
-    width: 281,
-  },
-  saveView: {
-    marginTop: 'auto',
-    height: 96,
-    backgroundColor: '#21222b',
   },
   button: {
     height: '56rem',
