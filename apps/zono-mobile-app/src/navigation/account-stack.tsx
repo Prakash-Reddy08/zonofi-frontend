@@ -7,6 +7,8 @@ import {
   FirmDetailsScreen,
   NotificationSettingScreen,
   PersonalDetailsScreen,
+  PrivacyPolicyScreen,
+  TermsAndConditionsScreen,
 } from '../screens';
 import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
 
@@ -63,6 +65,36 @@ export const AccountStack: React.FC<AccountStackProps> = () => {
           header: (props) => (
             <Header
               title={Strings.ABOUT}
+              onPress={() => {
+                const nav = props.navigation;
+                nav.canGoBack() && nav.goBack();
+              }}
+            />
+          ),
+        }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.PRIVACY_POLICY_SCREEN}
+        component={PrivacyPolicyScreen}
+        options={{
+          header: (props) => (
+            <Header
+              title={Strings.PRIVACY_POLICY}
+              onPress={() => {
+                const nav = props.navigation;
+                nav.canGoBack() && nav.goBack();
+              }}
+            />
+          ),
+        }}
+      />
+       <Stack.Screen
+        name={ZONOAPPROUTES.TERMS_AND_CONDITIONS_SCREEN}
+        component={TermsAndConditionsScreen}
+        options={{
+          header: (props) => (
+            <Header
+              title={Strings.TERMS_AND_CONDITIONS}
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();

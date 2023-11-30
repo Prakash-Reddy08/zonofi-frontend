@@ -2,15 +2,16 @@ import {
   PoweredBy,
   SVGS,
   Strings,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
 import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 
-export const AboutScreen: React.FC<
-  AccountStackNavProps<'AboutScreen'>
-> = () => {
+export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
+  navigation,
+}) => {
   return (
     <SafeAreaView
       style={[
@@ -45,10 +46,15 @@ export const AboutScreen: React.FC<
               { color: colors['lightTheme'].lightBlack },
             ]}
           >
-            LEGAL
+            {Strings.LEGAL}
           </Text>
           <TouchableOpacity
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.p16]}
+            onPress={() => {
+              navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+                screen: ZONOAPPROUTES.TERMS_AND_CONDITIONS_SCREEN,
+              });
+            }}
           >
             <Text
               style={[
@@ -56,12 +62,17 @@ export const AboutScreen: React.FC<
                 { color: colors['lightTheme'].lightBlack },
               ]}
             >
-              Terms and Conditions
+              {Strings.TERMS_AND_CONDITIONS}
             </Text>
             <SVGS.ArrowDiagonalUp />
           </TouchableOpacity>
           <TouchableOpacity
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.p16]}
+            onPress={() => {
+              navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+                screen: ZONOAPPROUTES.PRIVACY_POLICY_SCREEN,
+              });
+            }}
           >
             <Text
               style={[
@@ -69,7 +80,7 @@ export const AboutScreen: React.FC<
                 { color: colors['lightTheme'].lightBlack },
               ]}
             >
-              Privacy Policy
+              {Strings.PRIVACY_POLICY}
             </Text>
             <SVGS.ArrowDiagonalUp />
           </TouchableOpacity>
@@ -92,7 +103,7 @@ export const AboutScreen: React.FC<
         >
           {Strings.RIGHTS_RESERVED}
         </Text>
-         </View>
+      </View>
     </SafeAreaView>
   );
 };

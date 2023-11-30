@@ -251,10 +251,6 @@ export type QuickLinksStackParamList = {
   SchemeDetailsScreen: { id: number };
   InvoiceScreen: undefined;
   HelpScreen: undefined;
-  AccountScreen: undefined;
-  PersonalDetailsScreen: undefined;
-  FirmDetailsScreen: undefined;
-  NotificationSettingScreen: undefined;
 };
 
 /**
@@ -380,6 +376,9 @@ export type AccountStackParamList = {
   PersonalDetailsScreen: undefined;
   FirmDetailsScreen: undefined;
   NotificationSettingScreen: undefined;
+  AboutScreen: undefined;
+  PrivacyPolicyScreen: undefined;
+  TermsAndConditionsScreen: undefined;
 };
 
 /**
@@ -400,8 +399,7 @@ export type AccountStackParamList = {
  * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
  *   - The type of the route prop corresponds to the navigation parameters defined in AccountStackParamList for the given screen.
  */
-export type AccountStackNavProps<T extends keyof AccountStackParamList> =
-  {
-    navigation: NativeStackNavigationProp<AccountStackParamList, T>;
-    route: RouteProp<AccountStackParamList, T>;
-  };
+export type AccountStackNavProps<T extends keyof AccountStackParamList> = {
+  navigation: NativeStackNavigationProp<AccountStackParamList, T>;
+  route: RouteProp<AccountStackParamList, T>;
+};

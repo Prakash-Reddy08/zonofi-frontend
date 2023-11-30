@@ -90,6 +90,7 @@
     "@react-native/metro-config": "*",
     "react-native-swiper": "*",
     "react-native-copilot": "*",
-    "mitt": "*"
+    "mitt": "*",
+    "react-native-render-html": "*"
   }
 }
