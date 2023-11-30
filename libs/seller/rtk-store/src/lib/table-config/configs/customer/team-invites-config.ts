@@ -13,5 +13,6 @@ export const customerTeamInvitesConfig: Record<CustomerTeamInvitesColumnKey, Col
   status: {
     name: 'Invite Status',
     isComponent: true
-  }
+  },
+  actions: { name: '', alignment: 'flex-end' },
 };

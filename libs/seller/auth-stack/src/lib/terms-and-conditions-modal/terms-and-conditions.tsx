@@ -175,7 +175,7 @@ export const TermsAndConditions: React.FC<TermsAndConditionsProps> = () => {
       />
       <DisplayText text={`Contact Us`} heading={true} />
       <DisplayText
-        text={`If you have any questions about these Terms, please contact us at support.pharmconnect@pharmarack.com.`}
+        text={`If you have any questions about these Terms, please contact us at pconnect@pharmarack.com.`}
       />
     </ScrollView>
   );

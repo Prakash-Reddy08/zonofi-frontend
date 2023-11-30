@@ -323,7 +323,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         <View
           style={[
             {
-              marginHorizontal: 20,
+              marginRight: 20,
               borderRadius: 4,
               height: 32,
               width: 32,
@@ -354,7 +354,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       onClose={() => setOpenOptionsId('')}
       arrow={false}
       color={theme.primary}
-      position={['bottom left']}
+      position={['bottom right']}
       content={
         <View
           style={[
@@ -551,7 +551,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                       maxWidth: 440,
                     }}
                   >
-                    {itemsList?.slice(0, maxLimit)
+                    {itemsList
+                      ?.slice(0, maxLimit)
                       .map((item) =>
                         getTag(
                           item[key],
@@ -776,12 +777,14 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               {item?.inviteType !== 'teamowner' &&
                 renderMemberStatus(item?.inviteStatus)}
             </View>
-            {isUserAllowedToUpdateTeamMember &&
-              item?.inviteType !== 'teamowner' &&
-              userId !== item?.userId &&
-              renderCustomPopup(item, item?.userType === 'CFA')}
+            {}
           </>
         ),
+        actions:
+          isUserAllowedToUpdateTeamMember &&
+          item?.inviteType !== 'teamowner' &&
+          userId !== item?.userId &&
+          renderCustomPopup(item, item?.userType === 'CFA'),
       };
     });
   };
@@ -978,4 +981,3 @@ const styles = StyleSheet.create({
     marginLeft: 30,
   },
 });
-

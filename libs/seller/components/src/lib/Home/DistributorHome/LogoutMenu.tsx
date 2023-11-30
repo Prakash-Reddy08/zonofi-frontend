@@ -238,7 +238,7 @@ export const LogoutMenu: React.FC<Props> = ({
                 onPress={() => toggleKeyboardShortcutsModal()}
               />
             )}
-            <Item
+            {/* <Item
               icon={
                 <Icon
                   name={theme.enableEdit ? 'sunny' : 'moon'}
@@ -250,7 +250,7 @@ export const LogoutMenu: React.FC<Props> = ({
               }
               text={theme.enableEdit ? 'Light Theme' : 'Dark Theme'}
               onPress={toggleTheme}
-            />
+            /> */}
             <Item
               icon={
                 <Image

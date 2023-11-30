@@ -1,6 +1,7 @@
 import {
   checkRouteType,
   colors,
+  ComingSoon,
   getFormattedAmount,
   getSelectedFilterIds,
   highlight,
@@ -46,7 +47,7 @@ import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { SummaryCardHeader } from '@zonofi/commerce-masters-stack';
 import { SummaryDetailCard } from './ledgerSummaryDetailCard';
 import {
@@ -60,6 +61,7 @@ import { LedgerSearchCard } from './LedgerSearchCard';
 import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
 import _ from 'lodash';
+import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
 
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -267,13 +269,8 @@ export const LedgerScreen: React.FC = () => {
   };
 
   const firstCardConfig = useMemo(() => {
-    const heading = isCfaOrPrincipalView
-      ? ledgerSummaryData?.closingBalance > 0
-        ? 'To Receive'
-        : 'To Pay'
-      : ledgerSummaryData?.closingBalance < 0
-      ? 'To Receive'
-      : 'To Pay';
+    const heading =
+      ledgerSummaryData?.outStandingBalance > 0 ? 'To Receive' : 'To Pay';
 
     const color =
       heading === 'To Receive'
@@ -282,7 +279,7 @@ export const LedgerScreen: React.FC = () => {
 
     return {
       heading,
-      value: Math.abs(ledgerSummaryData?.closingBalance ?? 0),
+      value: Math.abs(ledgerSummaryData?.outStandingBalance ?? 0),
       color,
     };
   }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
@@ -460,7 +457,27 @@ export const LedgerScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      <SummaryCardHeader heading={'Ledger'} cards={cards} />
+      {/* <SummaryCardHeader heading={'Ledger'} cards={cards} /> */}
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          // marginVertical: 10,
+          marginVertical: '3vh',
+        }}
+      >
+        <Text
+          style={{
+            ...theme.fontConfig.bold,
+            fontSize: 20,
+            color: theme.text.primary,
+            paddingLeft: 12,
+          }}
+        >
+          Ledgers
+        </Text>
+      </View>
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -469,7 +486,8 @@ export const LedgerScreen: React.FC = () => {
           zIndex: -1,
         }}
       >
-        <View style={{ paddingHorizontal: 12 }}>
+        <ComingSoon featureName="Ledger" />
+        {/* <View style={{ paddingHorizontal: 12 }}>
           <CustomHeader
             heading={{ text: '' }}
             left={['heading']}
@@ -559,7 +577,7 @@ export const LedgerScreen: React.FC = () => {
             header={'No Transaction Found'}
             subHeader={''}
           />
-        )}
+        )} */}
       </LinearGradientCard>
     </View>
   );
