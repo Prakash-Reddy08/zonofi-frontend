@@ -75,6 +75,56 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
     });
   }, []);
 
+  const firstTabSection = [
+    {
+      Icon: <SVGS.BlueAvatarIcon />,
+      text: Strings.PERSONAL_DETAILS,
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
+        });
+      },
+    },
+    {
+      Icon: <SVGS.FirmIcon />,
+      text: Strings.FIRM_DETAILS,
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
+        });
+      },
+    },
+    {
+      Icon: <SVGS.BellStraight />,
+      text: Strings.NOTIFICATION_SETTINGS,
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
+        });
+      },
+    },
+  ];
+
+  const secondTabSection = [
+    {
+      isArrowDiagonal: true,
+      text: Strings.ABOUT,
+      onPres: () => {
+        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.ABOUT_SCREEN,
+        });
+      },
+    },
+    {
+      isArrow: false,
+      text: Strings.LOGOUT,
+      textBackgroundColor: colors['lightTheme'].cherryRed,
+      onPress: async () => {
+        await logout();
+        dispatch(logOut());
+      },
+    },
+  ];
   return (
     <SafeAreaView
       style={[
@@ -99,33 +149,9 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
           email={userDetails?.data?.email ?? ''}
         />
 
-        <TabView
-          Icon={<SVGS.BlueAvatarIcon />}
-          text={Strings.PERSONAL_DETAILS}
-          onPress={() => {
-            navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-              screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
-            });
-          }}
-        />
-        <TabView
-          Icon={<SVGS.FirmIcon />}
-          text={Strings.FIRM_DETAILS}
-          onPress={() => {
-            navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-              screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
-            });
-          }}
-        />
-        <TabView
-          Icon={<SVGS.BellStraight />}
-          text={Strings.NOTIFICATION_SETTINGS}
-          onPress={() => {
-            navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-              screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
-            });
-          }}
-        />
+        {firstTabSection.map((tab) => (
+          <TabView {...tab} />
+        ))}
       </View>
       <View
         style={[
@@ -135,24 +161,10 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         ]}
       >
         <View style={[globalStyles.mL8]}>
-          <TabView
-            isArrowDiagonal={true}
-            text={Strings.ABOUT}
-            onPress={() => {
-              navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-                screen: ZONOAPPROUTES.ABOUT_SCREEN,
-              });
-            }}
-          />
-          <TabView
-            isArrow={false}
-            text={Strings.LOGOUT}
-            textBackgroundColor={colors['lightTheme'].cherryRed}
-            onPress={async () => {
-              await logout();
-              dispatch(logOut());
-            }}
-          />
+          {secondTabSection.map((tab, index) => (
+            // @ts-ignore
+            <TabView {...tab} />
+          ))}
         </View>
         <PoweredBy
           containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
