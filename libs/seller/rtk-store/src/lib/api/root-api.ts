@@ -13,6 +13,9 @@ import {
   getToken,
   logOut,
   onRefreshToken,
+  useAppSelector,
+  getIsLoggedInOnBehalf,
+  getLoggedInOnBehalfWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/shared';
 
@@ -27,7 +30,7 @@ const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
-    if (!headers.has("authorization") && accessToken) {
+    if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
     return headers;
@@ -47,15 +50,22 @@ export const baseQueryWithReauth: BaseQueryFn<
   const isInvite = getIsInvite(store.getState());
   // const refreshToken = store.getState().userAuth.refreshToken;
   // const accessToken = store.getState().userAuth.token;
+  const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
+  const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(
+    store.getState()
+  );
 
   if (!isInvite && result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(
       {
-        url: 'regenerate/token',
+        url: isLoggedInOnBehalf
+          ? 'regenerate/supportToken'
+          : 'regenerate/token',
         method: 'POST',
         body: {
           refreshToken: refreshToken,
           token: accessToken,
+          workspaceId: loggedInOnBehalfWorkspaceId,
         },
       },
       api,

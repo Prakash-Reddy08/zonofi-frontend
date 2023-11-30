@@ -13,7 +13,7 @@ export const DualOtpScreen: React.FC = () => {
     sessionStorage.removeItem('pageVisited');
     setAnimationClass('fade-out-left');
     setTimeout(() => {
-      navigateToFunction(url, { replace: true, state });
+      navigateToFunction(url, state);
     }, 500);
   };
 
