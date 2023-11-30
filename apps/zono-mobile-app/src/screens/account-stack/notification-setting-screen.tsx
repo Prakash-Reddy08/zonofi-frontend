@@ -23,7 +23,7 @@ const CheckBoxWithLabel: React.FC<CheckBoxWithLabel> = ({
     <View
       style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
     >
-      <CheckBox disabled={true} isSelected={isSelected} onPress={onPress} />
+      <CheckBox disabled={false} isSelected={isSelected} onPress={onPress} />
       <Text
         style={[
           globalStyles.poppinMedium16,
@@ -37,12 +37,59 @@ const CheckBoxWithLabel: React.FC<CheckBoxWithLabel> = ({
 };
 
 const UpdateCard: React.FC<UpdateCard> = ({ label, infoMessage }) => {
+  const initialNotifificationSelection = {
+    isEmailSelected: true,
+    isWebSelected: false,
+    isAppSelected: false,
+    isSmsSelected: false,
+  };
   const [isSwitchOn, setIsSwitchOn] = React.useState(true);
-  const [isEmailSelected, setIsEmailSelected] = React.useState(true);
-  const [isWebSelected, setIsWebSelected] = React.useState(false);
-  const [isSmsSelected, setIsSmsSelected] = React.useState(false);
-  const [isAppSelected, setIsAppSelected] = React.useState(false);
+  const [notificationSelection, setNotificationSelection] = React.useState(
+    initialNotifificationSelection
+  );
   const onToggleSwitch = () => setIsSwitchOn(!isSwitchOn);
+  const notificationOptions = [
+    [
+      {
+        label: Strings.EMAIL,
+        isSelected: notificationSelection.isEmailSelected,
+        onPress: () =>
+          setNotificationSelection((prevState) => ({
+            ...prevState,
+            isEmailSelected: !prevState.isEmailSelected,
+          })),
+      },
+      {
+        label: Strings.WEB,
+        isSelected: notificationSelection.isWebSelected,
+        onPress: () =>
+          setNotificationSelection((prevState) => ({
+            ...prevState,
+            isWebSelected: !prevState.isWebSelected,
+          })),
+      },
+    ],
+    [
+      {
+        label: Strings.APP,
+        isSelected: notificationSelection.isAppSelected,
+        onPress: () =>
+          setNotificationSelection((prevState) => ({
+            ...prevState,
+            isAppSelected: !prevState.isAppSelected,
+          })),
+      },
+      {
+        label: Strings.SMS,
+        isSelected: notificationSelection.isSmsSelected,
+        onPress: () =>
+          setNotificationSelection((prevState) => ({
+            ...prevState,
+            isSmsSelected: !prevState.isSmsSelected,
+          })),
+      },
+    ],
+  ];
 
   return (
     <View
@@ -83,36 +130,25 @@ const UpdateCard: React.FC<UpdateCard> = ({ label, infoMessage }) => {
       >
         {infoMessage}
       </Text>
-      <View style={[globalStyles.flexRow, globalStyles.mV16]}>
-        <CheckBoxWithLabel
-          label={Strings.EMAIL}
-          isSelected={isEmailSelected}
-          onPress={() => setIsEmailSelected((prevState) => !prevState)}
-        />
-        <CheckBoxWithLabel
-          label={Strings.WEB}
-          isSelected={isWebSelected}
-          onPress={() => setIsWebSelected((prevState) => !prevState)}
-        />
-      </View>
-      <View style={[globalStyles.flexRow]}>
-        <CheckBoxWithLabel
-          label={Strings.APP}
-          isSelected={isAppSelected}
-          onPress={() => setIsAppSelected((prevState) => !prevState)}
-        />
-        <CheckBoxWithLabel
-          label={Strings.SMS}
-          isSelected={isSmsSelected}
-          onPress={() => setIsSmsSelected((prevState) => !prevState)}
-        />
+      <View style={[globalStyles.gap12, globalStyles.m16]}>
+        {notificationOptions.map((notification) => (
+          <View style={[globalStyles.flexRow]}>
+            {notification.map((item) => (
+              <CheckBoxWithLabel
+                label={item.label}
+                isSelected={item.isSelected}
+                onPress={item.onPress}
+              />
+            ))}
+          </View>
+        ))}
       </View>
     </View>
   );
 };
 
 export const NotificationSettingScreen: React.FC<
-AccountStackNavProps<'NotificationSettingScreen'>
+  AccountStackNavProps<'NotificationSettingScreen'>
 > = () => {
   return (
     <SafeAreaView
