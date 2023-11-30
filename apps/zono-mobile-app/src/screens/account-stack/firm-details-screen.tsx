@@ -6,13 +6,13 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { SafeAreaView, Text, View } from 'react-native';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { AccountStackNavProps } from '../../navigation';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import moment from 'moment';
 
 export const FirmDetailsScreen: React.FC<
-  QuickLinksStackNavProps<'FirmDetailsScreen'>
+AccountStackNavProps<'FirmDetailsScreen'>
 > = ({ navigation }) => {
   const workSpaceDetails = useAppSelector(getWorkspace);
   const firmAddress = Object.values(

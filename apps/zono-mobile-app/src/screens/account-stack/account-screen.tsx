@@ -1,5 +1,5 @@
 import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { AccountStackNavProps } from '../../navigation';
 import {
   colors,
   globalStyles,
@@ -33,6 +33,7 @@ const TabView: React.FC<TabView> = ({
   onPress,
   isArrow = true,
   textBackgroundColor,
+  isArrowDiagonal = false,
 }) => {
   return (
     <TouchableOpacity
@@ -54,14 +55,15 @@ const TabView: React.FC<TabView> = ({
           {text}
         </Text>
       </View>
-      {isArrow && <SVGS.GreyLeftArrow />}
+      {isArrow &&
+        (isArrowDiagonal ? <SVGS.ArrowDiagonalUp /> : <SVGS.GreyLeftArrow />)}
     </TouchableOpacity>
   );
 };
 
-export const AccountScreen: React.FC<
-  QuickLinksStackNavProps<'AccountScreen'>
-> = ({ navigation }) => {
+export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
+  navigation,
+}) => {
   const [fetchUser, userDetails] = useLazyGetUserV2Query();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [logout] = useLogoutMutation();
@@ -133,7 +135,15 @@ export const AccountScreen: React.FC<
         ]}
       >
         <View>
-          <TabView text={Strings.ABOUT} onPress={() => {}} />
+          <TabView
+            isArrowDiagonal={true}
+            text={Strings.ABOUT}
+            onPress={() => {
+              navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+                screen: ZONOAPPROUTES.ABOUT_SCREEN,
+              });
+            }}
+          />
           <TabView
             isArrow={false}
             text={Strings.LOGOUT}

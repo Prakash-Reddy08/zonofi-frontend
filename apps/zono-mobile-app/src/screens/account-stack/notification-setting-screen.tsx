@@ -1,5 +1,5 @@
 import { SafeAreaView, Text, View } from 'react-native';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { AccountStackNavProps } from '../../navigation';
 import { CheckBox, Strings, colors, globalStyles } from '@zonofi/zono-app';
 import { Switch } from 'react-native-paper';
 import React from 'react';
@@ -112,7 +112,7 @@ const UpdateCard: React.FC<UpdateCard> = ({ label, infoMessage }) => {
 };
 
 export const NotificationSettingScreen: React.FC<
-  QuickLinksStackNavProps<'NotificationSettingScreen'>
+AccountStackNavProps<'NotificationSettingScreen'>
 > = () => {
   return (
     <SafeAreaView

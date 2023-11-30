@@ -7,7 +7,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { QuickLinksStackNavProps } from '../../navigation';
+import { AccountStackNavProps } from '../../navigation';
 import {
   getSelectedPrincipal,
   useAppSelector,
@@ -15,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 export const PersonalDetailsScreen: React.FC<
-  QuickLinksStackNavProps<'PersonalDetailsScreen'>
+  AccountStackNavProps<'PersonalDetailsScreen'>
 > = ({ navigation }) => {
   const [fetchUser, userDetails] = useLazyGetUserV2Query();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
