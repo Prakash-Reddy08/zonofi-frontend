@@ -99,13 +99,20 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
 
   React.useEffect(() => {
     const codearr = otp?.split('');
-    if (codearr?.length === 4) {
+    if (
+      codearr?.length === 4 &&
+      !error?.errorMessage?.toLowerCase()?.includes('attempts')
+    ) {
       setError({
         ...error,
         errorMessage: '',
         disabled: false,
       });
-    } else if (!error.locked && codearr?.length < 4) {
+    } else if (
+      !error.locked &&
+      codearr?.length < 4 &&
+      !error?.errorMessage?.toLowerCase()?.includes('invalid')
+    ) {
       setError({
         ...error,
         errorMessage: Strings.OTP_VALIDATION,
@@ -127,7 +134,12 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
     if (resendOtpResponse.isSuccess && resendOtpResponse.data) {
       if (resendOtpResponse.data.sendOtp) {
         setOtp(resendOtpResponse?.data?.otp.toString());
-        setError({ ...error, errorMessage: resendOtpResponse?.data?.message });
+        setError({
+          ...error,
+          errorMessage: resendOtpResponse?.data?.message,
+          disabled: false,
+          resendCode: false,
+        });
         setTimerKey((prev) => prev + 1);
       } else {
         const resendAttemptsLeft = resendOtpResponse.data.resendAttemptsLeft;
