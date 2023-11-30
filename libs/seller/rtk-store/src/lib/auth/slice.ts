@@ -52,6 +52,7 @@ export const initialUserAuthState: UserAuthState = {
       supportUserToken: '',
       supportUserRefereshToken: '',
       isLoggedInOnBehalf: false,
+      workspaceId: '',
     },
   },
   isAuthenticated: false,
@@ -92,6 +93,7 @@ export const initialUserAuthState: UserAuthState = {
       supportUserToken: '',
       supportUserRefereshToken: '',
       isLoggedInOnBehalf: false,
+      workspaceId: '',
     },
   },
 };
@@ -213,13 +215,14 @@ export const userSlice = createSlice({
     updateLoginTime(state, action: PayloadAction<number>) {
       state.loginTime = action.payload;
     },
-    storeSupportUserTokens(state) {
+    storeSupportUserTokens(state, action: PayloadAction<string>) {
       state.userData = {
         ...state.userData,
         loggedInOnBehalfData: {
           supportUserToken: state.userData.token,
           supportUserRefereshToken: state.userData.refreshToken,
           isLoggedInOnBehalf: true,
+          workspaceId: action.payload,
         },
       };
       state.tempSupportUserData = {
@@ -228,6 +231,7 @@ export const userSlice = createSlice({
           supportUserToken: state.userData.token,
           supportUserRefereshToken: state.userData.refreshToken,
           isLoggedInOnBehalf: false,
+          workspaceId: action.payload,
         },
       };
     },
@@ -388,4 +392,9 @@ export const getLoginTime = createSelector(
 export const getIsLoggedInOnBehalf = createSelector(
   getUserAuthState,
   (state) => state.userData?.loggedInOnBehalfData?.isLoggedInOnBehalf || false
+);
+
+export const getLoggedInOnBehalfWorkspaceId = createSelector(
+  getUserAuthState,
+  (state) => state.userData?.loggedInOnBehalfData?.workspaceId
 );
