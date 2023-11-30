@@ -1,6 +1,7 @@
 import {
   checkRouteType,
   colors,
+  ComingSoon,
   getFormattedAmount,
   getSelectedFilterIds,
   highlight,
@@ -61,7 +62,6 @@ import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
 import _ from 'lodash';
 import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
-import { ComingSoon } from '@zonofi/seller-components';
 
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),

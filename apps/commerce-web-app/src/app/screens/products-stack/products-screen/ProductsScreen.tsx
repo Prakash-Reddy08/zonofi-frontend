@@ -7,6 +7,7 @@ import {
   ThemeContext,
   KeyboardItemMetaData,
   TableSkeleton,
+  ComingSoon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -50,7 +51,6 @@ import {
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
-import { ComingSoon } from '@zonofi/seller-components';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
