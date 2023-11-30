@@ -17,5 +17,6 @@ export const principalTeamInvitesConfig: Record<PrincipalTeamInvitesColumnKey, C
   status: {
     name: 'Invite Status',
     isComponent: true
-  }
+  },
+  actions: { name: '', alignment: 'flex-end' }
 };

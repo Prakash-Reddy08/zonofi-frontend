@@ -117,19 +117,21 @@ export type TrackPOColumnKey =
   | 'invoicedValue'
   | 'orderedBy';
 
-export type CustomerTeamInvitesColumnKey = 'user' | 'role' | 'status';
+export type CustomerTeamInvitesColumnKey = 'user' | 'role' | 'status' | 'actions';
 
 export type CFATeamInvitesColumnKey =
   | 'user'
   | 'role'
   | 'divisionsCFALocation'
-  | 'status';
+  | 'status'
+  | 'actions';
 
 export type PrincipalTeamInvitesColumnKey =
   | 'user'
   | 'role'
   | 'divisionsCFALocation'
-  | 'status';
+  | 'status'
+  | 'actions';
 
 export type SupportUserColumnKey =
   | 'user'
