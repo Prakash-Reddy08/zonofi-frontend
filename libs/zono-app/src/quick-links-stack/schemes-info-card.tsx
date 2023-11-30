@@ -10,6 +10,7 @@ import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
 import { AddToCart, Tag } from '../common';
 import moment from 'moment';
 import { PromotionTag } from '../cart-stack';
+import _ from 'lodash';
 
 interface SchemesInfoCardProps {
   schemeItem: Scheme;
@@ -90,7 +91,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
               { color: colors['lightTheme'].crayolaBlue },
             ]}
           >
-            {schemeItem?.title}
+            {_.startCase(_.camelCase(schemeItem?.title))}
           </Text>
         </View>
       }

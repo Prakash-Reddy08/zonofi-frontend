@@ -81,6 +81,7 @@ import BellStraight from './bell_straight.svg';
 import ConnectedDots from './connected-dots.svg';
 import YellowSearch from './search_yellow.svg';
 import ArrowDiagonalUp from './arrow_diagonal_up.svg';
+import HomeBanner from './home-banner.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -171,4 +172,5 @@ export const SVGS = {
   ConnectedDots: ConnectedDots,
   YellowSearch: YellowSearch,
   ArrowDiagonalUp: ArrowDiagonalUp,
+  HomeBanner: HomeBanner,
 };

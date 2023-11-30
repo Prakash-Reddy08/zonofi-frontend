@@ -109,7 +109,7 @@ export const OrderedProductsListItem: React.FC<
             { color: colors['lightTheme'].crayolaBlue },
           ]}
         >
-          {name}
+          {_.startCase(_.camelCase(name))}
         </Text>
         <View
           style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT4]}

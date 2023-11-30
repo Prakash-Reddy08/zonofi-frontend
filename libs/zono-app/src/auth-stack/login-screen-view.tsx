@@ -255,6 +255,8 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           style={[
             globalStyles.poppinMedium12,
             globalStyles.pT10,
+            globalStyles.textAlignCenter,
+            globalStyles.mH20,
             { color: colors['lightTheme'].grey },
           ]}
         >

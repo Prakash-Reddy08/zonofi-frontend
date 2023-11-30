@@ -71,6 +71,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
+      border={true}
       firstSection={
         <>
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>

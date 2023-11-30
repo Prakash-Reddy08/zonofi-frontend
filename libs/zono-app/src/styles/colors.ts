@@ -23,6 +23,7 @@ export const colors = {
     tangerineOpacity10: '#F089431A',
     tangerine15Opacity: 'rgba(240, 137, 67, 0.15)',
     cashyGreen: '#6BBE4D',
+    cashyGreenOpacity20: '#6BBE4D33',
     lightGreen: 'rgba(77, 207, 156, 0.2)',
     metallicSunburst: '#9C8743',
     metallicSunburstOpacity20: '#9C874333',
@@ -114,5 +115,6 @@ export const colors = {
       secondColor: '#FFF1E2',
       thirdColor: '#FCF4FF',
     },
+    gainsboro: '#DDDDDD',
   },
 };

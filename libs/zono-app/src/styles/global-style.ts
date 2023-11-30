@@ -477,6 +477,9 @@ export const globalStyles = StyleSheet.create({
   pV30: {
     paddingVertical: 30,
   },
+  pV3: {
+    paddingVertical: 3,
+  },
   pT3: {
     paddingTop: 3,
   },
@@ -522,6 +525,9 @@ export const globalStyles = StyleSheet.create({
   pT12: {
     paddingTop: 12,
   },
+  pT14: {
+    paddingTop: 14,
+  },
   pT16: {
     paddingTop: 16,
   },
@@ -540,6 +546,9 @@ export const globalStyles = StyleSheet.create({
   /* --- Gap --- */
   gap6: {
     gap: 6,
+  },
+  gap8: {
+    gap: 8,
   },
   gap12: {
     gap: 12,
@@ -688,6 +697,10 @@ export const globalStyles = StyleSheet.create({
   },
   poppinSemiBold14: {
     fontSize: 14,
+    ...fonts.poppinsSemiBold,
+  },
+  poppinSemiBold6: {
+    fontSize: 6,
     ...fonts.poppinsSemiBold,
   },
   poppinSemiBold8: {

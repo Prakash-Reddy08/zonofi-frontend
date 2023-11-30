@@ -171,7 +171,7 @@ export const SchemeDetailsScreen: React.FC<
               { color: colors['lightTheme'].crayolaBlue },
             ]}
           >
-            {schemeDetails?.name}
+            {_.startCase(_.camelCase(schemeDetails?.name))}
           </Text>
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
             <HeaderWithInfo
