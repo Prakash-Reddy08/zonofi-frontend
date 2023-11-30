@@ -456,7 +456,7 @@ export const SearchAndAddProductsScreen: React.FC = () => {
               listInputItemOptions: [
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.collections,
+                // ListInputItemOptions.collections,
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.cfaInventory,
                 ListInputItemOptions.stockLevel,

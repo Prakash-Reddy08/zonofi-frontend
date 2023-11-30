@@ -269,13 +269,13 @@ const Menu: React.FC<MenuProps> = ({ disabled }) => {
             },
           ]}
         />
-        <TabItem
+        {/* <TabItem
           iconName={theme.enableEdit ? 'sunny' : 'moon'}
           iconType="ionicon"
           text={theme.enableEdit ? 'Light Theme' : 'Dark Theme'}
           onPress={() => toggleTheme()}
           disabled={disabled}
-        />
+        /> */}
 
         <TabItem
           iconName="help-with-circle"

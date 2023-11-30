@@ -49,6 +49,8 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
+import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
+import { ComingSoon } from '@zonofi/seller-components';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -555,7 +557,7 @@ export const ProductsScreen: React.FC = () => {
               listInputItemOptions: [
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.collections,
+                // ListInputItemOptions.collections,
                 // ListInputItemOptions.cfaInventory,
                 // ListInputItemOptions.stockLevel,
                 ListInputItemOptions.cfa,
@@ -622,14 +624,7 @@ export const ProductsScreen: React.FC = () => {
               />
             )
           ) : (
-            <RecommendedProducts
-              pageNo={recPageNo}
-              pageSize={recPageSize}
-              setEndRecord={setEndRecordRecProducts}
-              setStartRecord={setStartRecordRecProducts}
-              setTotalRecord={setTotalRecordsRecProducts}
-              onOpenDrawer={onOpenDrawer}
-            />
+            <ComingSoon featureName="Recommended order" />
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (
