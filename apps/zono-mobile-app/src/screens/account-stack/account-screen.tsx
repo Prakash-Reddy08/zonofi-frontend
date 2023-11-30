@@ -109,7 +109,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
     {
       isArrowDiagonal: true,
       text: Strings.ABOUT,
-      onPres: () => {
+      onPress: () => {
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
           screen: ZONOAPPROUTES.ABOUT_SCREEN,
         });
@@ -161,8 +161,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         ]}
       >
         <View style={[globalStyles.mL8]}>
-          {secondTabSection.map((tab, index) => (
-            // @ts-ignore
+          {secondTabSection.map((tab) => (
             <TabView {...tab} />
           ))}
         </View>
