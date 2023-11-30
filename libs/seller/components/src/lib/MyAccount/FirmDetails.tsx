@@ -31,7 +31,6 @@ enum DocumentSubType {
   GST = 'gst',
   DRUG_LICENSE = 'drugLicense',
 }
-
 interface FirmDetails {
   gstin: string;
   firmEmail: string;
@@ -563,6 +562,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 styles.placeholderTextstyle,
                 { color: '#BFC0C2' },
               ]}
+              overflow
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"
               textInputStyles={[
