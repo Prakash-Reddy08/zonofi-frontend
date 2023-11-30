@@ -99,7 +99,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = () => {
         heading={true}
       />
       <DisplayText
-        text={`We will retain User Provided data for as long as you use the Application and for a reasonable time thereafter. We will retain Automatically Collected information for up to 24 months and thereafter may store it in aggregate. If you’d like us to delete User Provided Data that you have provided via the Application, please contact us at info@pharmarack.com and we will respond in a reasonable time. Please note that some or all of the User Provided Data may be required in order for the Application to function properly, In the case you withdraw consent, Pharmarack shall have the option not to provide services for which the said information was sought. You further authorize us to share the secondary sales and stock data with the respective company and on such company making a written request for the said data. The data so disclosed will be at a consolidated level, and shall not personally identify any of your customer.`}
+        text={`We will retain User Provided data for as long as you use the Application and for a reasonable time thereafter. We will retain Automatically Collected information for up to 24 months and thereafter may store it in aggregate. If you’d like us to delete User Provided Data that you have provided via the Application, please contact us at pconnect@pharmarack.com and we will respond in a reasonable time. Please note that some or all of the User Provided Data may be required in order for the Application to function properly, In the case you withdraw consent, Pharmarack shall have the option not to provide services for which the said information was sought. You further authorize us to share the secondary sales and stock data with the respective company and on such company making a written request for the said data. The data so disclosed will be at a consolidated level, and shall not personally identify any of your customer.`}
       />
       <DisplayText text={`Links To Other Sites `} heading={true} />
       <DisplayText
@@ -122,7 +122,7 @@ export const PrivacyPolicy: React.FC<PrivacyPolicyProps> = () => {
       />
       <DisplayText text={`Contact Us `} heading={true} />
       <DisplayText
-        text={`If you have any questions regarding privacy while using the Application, or have questions about our practices, please contact us via email at info@pharmarack.com. `}
+        text={`If you have any questions regarding privacy while using the Application, or have questions about our practices, please contact us via email at pconnect@pharmarack.com. `}
       />
       <DisplayText text={`Governing Law and Jurisdiction `} heading={true} />
       <DisplayText

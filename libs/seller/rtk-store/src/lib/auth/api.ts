@@ -210,7 +210,7 @@ export const userApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
-          dispatch(storeSupportUserTokens());
+          dispatch(storeSupportUserTokens(request.workspaceId));
           dispatch(updateToken(response.data.token));
           dispatch(updateRefreshToken(response.data.refreshToken));
           dispatch(updateInviteUserType(response.data.inviteUserType));

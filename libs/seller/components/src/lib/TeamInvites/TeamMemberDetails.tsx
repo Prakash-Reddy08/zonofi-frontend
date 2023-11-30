@@ -217,7 +217,8 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
       style={{
         flexDirection: 'column',
         alignItems: 'center',
-        marginTop: 5,
+        marginTop: 8,
+        marginLeft: 20
       }}
     >
       <Icon

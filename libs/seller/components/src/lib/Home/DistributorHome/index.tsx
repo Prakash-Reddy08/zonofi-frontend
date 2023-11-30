@@ -161,16 +161,20 @@ export const DistributorHome: React.FC = () => {
           {
             key: '0',
             heading: 'Total Returns',
-            value: cumulativeReturnsResponse.data?.totalReturns ?? 0,
+            value:
+              // cumulativeReturnsResponse.data?.totalReturns ??
+              0,
           },
           {
             key: '1',
             heading: 'Total Returns Amount',
             value: getCalculatedAmount(
-              cumulativeReturnsResponse?.data?.totalReturnAmount ?? '0'
+              // cumulativeReturnsResponse?.data?.totalReturnAmount ??
+              '0'
             ),
             fullAmount: getFormattedAmount(
-              Number(cumulativeReturnsResponse.data?.totalReturnAmount) ?? 0
+              // Number(cumulativeReturnsResponse.data?.totalReturnAmount) ??
+              0
             ),
           },
         ],

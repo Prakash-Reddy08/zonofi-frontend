@@ -46,6 +46,7 @@ export interface User {
     isLoggedInOnBehalf: boolean;
     supportUserToken: string;
     supportUserRefereshToken: string;
+    workspaceId: string;
   };
 }
 export interface ICfaDivision {
@@ -238,7 +239,7 @@ export interface FCMTokenResponse {
 
 export interface loginOnBehalfRequest {
   mobile?: string;
-  workspaceId?: string;
+  workspaceId: string;
 }
 
 export interface UserSendOtpRequest {

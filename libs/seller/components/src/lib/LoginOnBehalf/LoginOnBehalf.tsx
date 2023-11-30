@@ -70,7 +70,7 @@ const LoginOnBehalf = () => {
   };
 
   const onLoginSubmit = async (mobile) => {
-    await onLoginOnBehalf({ mobile: mobile });
+    // await onLoginOnBehalf({ mobile: mobile });
   };
 
   useEffect(() => {
