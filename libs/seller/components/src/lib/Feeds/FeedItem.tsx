@@ -120,8 +120,8 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({ item }) => {
                 <Text style={[styles.nameText, { color: theme.text.primary }]}>
                   {titleTruncate(
                     `Order #${
-                      addInfo?.erpOrderNumber ||
                       addInfo?.refOrderNumber ||
+                      addInfo?.erpOrderNumber ||
                       addInfo?.billingRefNumber
                     } - ${toTitleCase(
                       getOrderVariant(addInfo?.status || 'Billed')
