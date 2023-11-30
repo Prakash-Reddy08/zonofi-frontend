@@ -17,5 +17,6 @@ export const cfaTeamInvitesConfig: Record<CFATeamInvitesColumnKey, ColumnConfig>
   status: {
     name: 'Invite Status',
     isComponent: true
-  }
+  },
+  actions: { name: '', alignment: 'flex-end' },
 };
