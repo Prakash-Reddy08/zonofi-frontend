@@ -433,7 +433,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 ...firmDetails,
                 physicalAddress: {
                   ...firmDetails.physicalAddress,
-                  apartment: v,
+                  postcode: v,
                 },
               });
             }}
@@ -465,7 +465,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 ...firmDetails,
                 physicalAddress: {
                   ...firmDetails.physicalAddress,
-                  apartment: v,
+                  city: v,
                 },
               });
             }}
