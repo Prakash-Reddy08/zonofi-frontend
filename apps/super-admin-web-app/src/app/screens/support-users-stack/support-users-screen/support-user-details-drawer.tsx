@@ -1,6 +1,6 @@
-import { Strings, ThemeContext } from '@zonofi/shared';
+import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import 'react-modern-drawer/dist/index.css';
 import { Modal, ScrollView } from 'react-native';
@@ -54,6 +54,7 @@ export const SupportUserDetailsDrawer: React.FC<
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const userType = useGetLoggedInUserType();
+  const [addNewCustomerModalOpen, setAddNewCustomerModalOpen] = useState(false);
 
   const closeDrawer = () => {
     setSelectedTab(0);
@@ -72,10 +73,7 @@ export const SupportUserDetailsDrawer: React.FC<
         />
       ),
       tabView: (
-        <ScrollView
-          style={{ height: '84vh' }}
-          contentContainerStyle={{ justifyContent: 'space-between' }}
-        >
+        <ScrollView contentContainerStyle={{ justifyContent: 'space-between' }}>
           <SupportUserDetails
             teamMember={teamMember}
             setToastMessage={setToastMessage}
@@ -97,17 +95,58 @@ export const SupportUserDetailsDrawer: React.FC<
         />
       ),
       tabView: (
-        <ScrollView
-          style={{ height: '84vh' }}
-          contentContainerStyle={{ justifyContent: 'space-between' }}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
         >
-          <SupportUserAssignedCustomers
-            teamInvitesList={teamInvitesList}
-            teamMember={teamMember}
-            columnConfig={columnConfig}
-            onClose={onClose}
-          />
-        </ScrollView>
+          <ScrollView style={{ height: '84vh' }} contentContainerStyle={{}}>
+            <div>
+              <SupportUserAssignedCustomers
+                teamInvitesList={teamInvitesList}
+                teamMember={teamMember}
+                columnConfig={columnConfig}
+                onClose={onClose}
+                addNewCustomerModalOpen={addNewCustomerModalOpen}
+                setAddNewCustomerModalOpen={(val) =>
+                  setAddNewCustomerModalOpen(val)
+                }
+              />
+            </div>
+          </ScrollView>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              alignItems: 'center',
+              marginBottom: 16,
+            }}
+          >
+            <Button
+              variant={'plain'}
+              text={' + Add New Customer'}
+              onPress={() => {
+                setAddNewCustomerModalOpen(true);
+              }}
+              // gradientColors={Object.values(theme.gradientButton)}
+              plainColor={colors.white.color}
+              textStyle={{
+                ...theme.fontConfig.regular,
+                color: '#4481B4',
+                fontSize: 16,
+                textAlign: 'center',
+                alignItems: 'center',
+              }}
+              style={{
+                borderRadius: 6,
+                paddingVertical: 4,
+                paddingHorizontal: 4,
+              }}
+            />
+          </div>
+        </div>
       ),
     },
   ];

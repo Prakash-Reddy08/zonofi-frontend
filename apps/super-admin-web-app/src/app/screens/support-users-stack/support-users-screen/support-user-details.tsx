@@ -209,34 +209,37 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
       setToastMessage({
         title: ToastType.ERROR,
         //@ts-ignore
-        message: userCreatedResponse?.error?.data?.message,
+        message: userEditedResponse?.error?.data?.message,
       });
       //@ts-ignore
-      if (userCreatedResponse?.error?.data?.message?.includes('phone')) {
+      if (userEditedResponse?.error?.data?.message?.includes('phone')) {
         // setPhoneError('phone number already exist');
       } else if (
         //@ts-ignore
-        userCreatedResponse?.error?.data?.message?.includes('email')
+        userEditedResponse?.error?.data?.message?.includes('email')
       )
         setEmailError('email ID already exist');
     }
   }, [userEditedResponse]);
 
   const onEdit = () => {
+    const newWorkspaceRolesList = teamMember?.workspaceRoles.map((item) => {
+      return {
+        workspaceId: item.workspace?.id,
+        endDate: item.endDate,
+        roles: [item.workspaceRole?.slug],
+        startDate: item.startDate,
+        userType: item.userType,
+        CFAId: item.CFAId,
+      };
+    });
     const body = {
       firstName: teamDetails?.fullName,
       mobile: teamMember?.mobile,
       role: 'support',
       email: teamMember?.email ? teamMember?.email : '',
-      startDate: teamMember?.workspaceRoles?.[0]?.startDate,
-      endDate: teamMember?.workspaceRoles?.[0]?.endDate,
-      userType: '',
-      workspaceRoles: [
-        {
-          workspaceId: teamMember?.workspaceRoles?.[0]?.workspace?.id,
-          roles: [teamMember?.workspaceRoles?.[0]?.workspaceRole?.slug],
-        },
-      ],
+      userId: teamMember?.id ? teamMember?.id : '',
+      workspaceRoles: newWorkspaceRolesList,
     };
     editUser(body);
   };

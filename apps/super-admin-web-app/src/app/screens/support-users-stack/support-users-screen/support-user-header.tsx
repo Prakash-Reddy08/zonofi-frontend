@@ -317,7 +317,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       workspaceId: item.workspaceId,
       roles: [item.role],
       userType: item.role === 'cfa' ? 'CFA' : 'Member',
-      CFAId: item.cfaLocationId,
+      cfaId: item.cfaLocationId,
       startDate: new Date(),
       endDate: item?.expiryDate ? item?.expiryDate : '',
     }));
