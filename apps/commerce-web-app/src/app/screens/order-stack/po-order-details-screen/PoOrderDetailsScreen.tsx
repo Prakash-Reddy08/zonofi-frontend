@@ -41,7 +41,7 @@ import {
   ProductDetailsDrawer,
 } from '@zonofi/commerce-masters-stack';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { isEmpty } from 'lodash';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -183,6 +183,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
     if (!_.isEmpty(response?.data?.lines)) {
       setFilteredData(response?.data?.lines);
       setFilterEmpty(false);
+    } else if (response.isSuccess && isEmpty(response?.data?.lines)) {
+      setFilteredData([]);
     } else {
       setFilterEmpty(true);
     }
