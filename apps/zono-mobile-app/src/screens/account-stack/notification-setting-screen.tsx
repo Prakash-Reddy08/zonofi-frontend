@@ -1,6 +1,11 @@
 import { SafeAreaView, Text, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
-import { CheckBox, Strings, colors, globalStyles } from '@zonofi/zono-app';
+import {
+  CheckBoxWithLabel,
+  Strings,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
 import { Switch } from 'react-native-paper';
 import React from 'react';
 
@@ -8,33 +13,6 @@ interface UpdateCard {
   label: string;
   infoMessage: string;
 }
-interface CheckBoxWithLabel {
-  label: string;
-  isSelected: boolean;
-  onPress: () => void;
-}
-
-const CheckBoxWithLabel: React.FC<CheckBoxWithLabel> = ({
-  label,
-  isSelected,
-  onPress,
-}) => {
-  return (
-    <View
-      style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
-    >
-      <CheckBox disabled={true} isSelected={isSelected} onPress={onPress} />
-      <Text
-        style={[
-          globalStyles.poppinMedium16,
-          { color: colors['lightTheme'].textSecondary },
-        ]}
-      >
-        {label}
-      </Text>
-    </View>
-  );
-};
 
 const UpdateCard: React.FC<UpdateCard> = ({ label, infoMessage }) => {
   const initialNotifificationSelection = {
@@ -151,6 +129,17 @@ const UpdateCard: React.FC<UpdateCard> = ({ label, infoMessage }) => {
 export const NotificationSettingScreen: React.FC<
   AccountStackNavProps<'NotificationSettingScreen'>
 > = () => {
+  const cardOptions = [
+    {
+      label: Strings.ORDER_UPDATES,
+      infoMessage: Strings.ORDER_UPDATES_INFO,
+    },
+    {
+      label: Strings.RETURNS_UPDATES,
+      infoMessage: Strings.RETURNS_UPDATES_INFO,
+    },
+  ];
+
   return (
     <SafeAreaView
       style={[
@@ -158,16 +147,13 @@ export const NotificationSettingScreen: React.FC<
         { backgroundColor: colors['lightTheme'].grey97Opacity },
       ]}
     >
-      <UpdateCard
-        key={Strings.ORDER_UPDATES}
-        label={Strings.ORDER_UPDATES}
-        infoMessage={Strings.ORDER_UPDATES_INFO}
-      />
-      <UpdateCard
-        key={Strings.RETURNS_UPDATES}
-        label={Strings.RETURNS_UPDATES}
-        infoMessage={Strings.RETURNS_UPDATES_INFO}
-      />
+      {cardOptions.map((option) => (
+        <UpdateCard
+          key={option.label}
+          label={option.label}
+          infoMessage={option.infoMessage}
+        />
+      ))}
     </SafeAreaView>
   );
 };

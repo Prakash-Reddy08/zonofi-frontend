@@ -82,8 +82,8 @@ AccountStackNavProps<'FirmDetailsScreen'>
         {Strings.FIRM_DETAILS}
       </Text>
       <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
-        {firmDetails.map((option) => (
-          <InputField label={option.label} value={option.value} />
+        {firmDetails.map((option, index) => (
+          <InputField key={index} label={option.label} value={option.value} />
         ))}
       </View>
       <Text

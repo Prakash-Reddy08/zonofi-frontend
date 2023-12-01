@@ -8,6 +8,7 @@ import {
   PoweredBy,
   Strings,
   ZONOAPPROUTES,
+  OptionView,
 } from '@zonofi/zono-app';
 import React from 'react';
 import {
@@ -18,48 +19,6 @@ import {
   useLazyGetUserV2Query,
   useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
-
-interface TabView {
-  Icon?: React.ReactElement;
-  text: string;
-  onPress: () => void;
-  isArrow?: boolean;
-  isArrowDiagonal?: boolean;
-  textBackgroundColor?: string;
-}
-const TabView: React.FC<TabView> = ({
-  Icon,
-  text,
-  onPress,
-  isArrow = true,
-  textBackgroundColor,
-  isArrowDiagonal = false,
-}) => {
-  return (
-    <TouchableOpacity
-      style={[globalStyles.flexRow, globalStyles.mV8]}
-      onPress={onPress}
-    >
-      <View style={[globalStyles.flexRow, globalStyles.flex90Percent]}>
-        {Icon && <View style={[globalStyles.mL16]}>{Icon}</View>}
-        <Text
-          style={[
-            globalStyles.poppinMedium16,
-            globalStyles.mL16,
-            {
-              color:
-                textBackgroundColor ?? colors['lightTheme'].lightBlack80Opacity,
-            },
-          ]}
-        >
-          {text}
-        </Text>
-      </View>
-      {isArrow &&
-        (isArrowDiagonal ? <SVGS.ArrowDiagonalUp /> : <SVGS.GreyLeftArrow />)}
-    </TouchableOpacity>
-  );
-};
 
 export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   navigation,
@@ -150,7 +109,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         />
 
         {firstTabSection.map((tab) => (
-          <TabView {...tab} />
+          <OptionView {...tab} />
         ))}
       </View>
       <View
@@ -162,7 +121,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       >
         <View style={[globalStyles.mL8]}>
           {secondTabSection.map((tab) => (
-            <TabView {...tab} />
+            <OptionView {...tab} />
           ))}
         </View>
         <PoweredBy

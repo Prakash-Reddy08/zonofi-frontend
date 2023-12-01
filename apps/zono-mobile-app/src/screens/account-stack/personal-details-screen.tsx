@@ -27,6 +27,16 @@ export const PersonalDetailsScreen: React.FC<
     });
   }, []);
 
+  const inputOptions = [
+    { label: Strings.FULL_NAME, value: userDetails.data?.firstName ?? '' },
+    {
+      label: Strings.MOBILE_NUM,
+      value: userDetails.data?.inviteDetails?.phone
+        ? `+${userDetails.data?.inviteDetails?.phone.slice(1)}`
+        : '',
+    },
+    { label: Strings.EMAIL_ID, value: userDetails?.data?.email ?? '' },
+  ];
   return (
     <SafeAreaView
       style={[
@@ -39,22 +49,9 @@ export const PersonalDetailsScreen: React.FC<
         goBack={() => navigation.goBack()}
       />
       <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
-        <InputField
-          label={Strings.FULL_NAME}
-          value={userDetails.data?.firstName ?? ''}
-        />
-        <InputField
-          label={Strings.MOBILE_NUM}
-          value={
-            userDetails.data?.inviteDetails?.phone
-              ? `+${userDetails.data?.inviteDetails?.phone.slice(1)}`
-              : ''
-          }
-        />
-        <InputField
-          label={Strings.EMAIL_ID}
-          value={userDetails?.data?.email ?? ''}
-        />
+        {inputOptions.map((option, index) => (
+          <InputField key={index} label={option.label} value={option.value} />
+        ))}
       </View>
     </SafeAreaView>
   );

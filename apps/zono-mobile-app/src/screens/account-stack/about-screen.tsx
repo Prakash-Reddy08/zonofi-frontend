@@ -12,6 +12,24 @@ import { AccountStackNavProps } from '../../navigation';
 export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
   navigation,
 }) => {
+  const legalOptions = [
+    {
+      text: Strings.TERMS_AND_CONDITIONS,
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.TERMS_AND_CONDITIONS_SCREEN,
+        });
+      },
+    },
+    {
+      text: Strings.PRIVACY_POLICY,
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.PRIVACY_POLICY_SCREEN,
+        });
+      },
+    },
+  ];
   return (
     <SafeAreaView
       style={[
@@ -48,61 +66,38 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
           >
             {Strings.LEGAL}
           </Text>
-          <TouchableOpacity
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.p16]}
-            onPress={() => {
-              navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-                screen: ZONOAPPROUTES.TERMS_AND_CONDITIONS_SCREEN,
-              });
-            }}
-          >
-            <Text
+          {legalOptions.map((option) => (
+            <TouchableOpacity
               style={[
-                globalStyles.poppinMedium16,
-                { color: colors['lightTheme'].lightBlack },
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.p16,
               ]}
+              onPress={option.onPress}
             >
-              {Strings.TERMS_AND_CONDITIONS}
-            </Text>
-            <SVGS.ArrowDiagonalUp />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.p16]}
-            onPress={() => {
-              navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-                screen: ZONOAPPROUTES.PRIVACY_POLICY_SCREEN,
-              });
-            }}
-          >
-            <Text
-              style={[
-                globalStyles.poppinMedium16,
-                { color: colors['lightTheme'].lightBlack },
-              ]}
-            >
-              {Strings.PRIVACY_POLICY}
-            </Text>
-            <SVGS.ArrowDiagonalUp />
-          </TouchableOpacity>
+              <Text
+                style={[
+                  globalStyles.poppinMedium16,
+                  { color: colors['lightTheme'].lightBlack },
+                ]}
+              >
+                {option.text}
+              </Text>
+              <SVGS.ArrowDiagonalUp />
+            </TouchableOpacity>
+          ))}
         </View>
       </View>
       <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mB16]}>
-        <Text
-          style={[
-            globalStyles.poppinRegular12,
-            { color: colors['lightTheme'].spanishGray },
-          ]}
-        >
-          {Strings.PHARM_TECH_PVT_LTD}
-        </Text>
-        <Text
-          style={[
-            globalStyles.poppinRegular12,
-            { color: colors['lightTheme'].spanishGray },
-          ]}
-        >
-          {Strings.RIGHTS_RESERVED}
-        </Text>
+        {[Strings.PHARM_TECH_PVT_LTD, Strings.RIGHTS_RESERVED].map((text) => (
+          <Text
+            style={[
+              globalStyles.poppinRegular12,
+              { color: colors['lightTheme'].spanishGray },
+            ]}
+          >
+            {text}
+          </Text>
+        ))}
       </View>
     </SafeAreaView>
   );
