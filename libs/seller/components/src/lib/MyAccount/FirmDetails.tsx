@@ -13,6 +13,7 @@ import FloatingTextInput from '../FloatingTextInput';
 import { useTheme } from 'react-native-paper';
 import { View, Text } from 'react-native';
 import { SelectDropDown } from './selectDropDown';
+import { ErrorMessage } from './ErrroMessage';
 import {
   fontConfig,
   isWeb,
@@ -75,7 +76,12 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const user = useAppSelector(getUserData);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
-
+  const [addressErrorMsg, setAdressErrorMsg] = useState({
+    adress: false,
+    pincode: false,
+    city: false,
+    state: false,
+  });
   const userType = useGetLoggedInUserType();
 
   const [upload] = useUploadWorkspaceDocumentsMutation();
@@ -86,7 +92,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     [DocumentSubType.GST]: false,
   });
   const [selectedDoc, setSelectedDoc] = useState<DocumentSubType>();
-  
 
   const renderWarningMessage = (
     <Text>
@@ -373,6 +378,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           {FirmDetailsConstants.ADDRESS_DETAILS}
         </Text>
         <View style={styles.container2}>
+          <View style={{flexDirection: 'column'}}>
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
@@ -405,6 +411,14 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               });
             }}
           />
+          {
+            <ErrorMessage
+              message={"Address can't be empty"}
+              isShow={addressErrorMsg?.adress}
+            />
+          }
+          </View>
+
           <FloatingTextInput
             maxLength={6}
             containerStyle={[
@@ -433,11 +447,17 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 ...firmDetails,
                 physicalAddress: {
                   ...firmDetails.physicalAddress,
-                  apartment: v,
+                  postcode: v,
                 },
               });
             }}
           />
+          {
+            <ErrorMessage
+              message={"Pincode can't be empty"}
+              isShow={addressErrorMsg?.pincode}
+            />
+          }
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
@@ -470,7 +490,12 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               });
             }}
           />
-
+          {
+            <ErrorMessage
+              message={"City can't be empty"}
+              isShow={addressErrorMsg?.pincode}
+            />
+          }
           <View style={{ flexDirection: 'row', width: '400rem' }}>
             <SelectDropDown
               data={stateOptions}
@@ -508,6 +533,12 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 });
               }}
             />
+            {
+              <ErrorMessage
+                message={"State can't be empty"}
+                isShow={addressErrorMsg?.pincode}
+              />
+            }
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
