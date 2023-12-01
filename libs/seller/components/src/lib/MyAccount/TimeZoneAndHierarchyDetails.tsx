@@ -244,6 +244,11 @@ const styles = EStyleSheet.create({
   textInputStyle: {
     fontSize: '16rem',
   },
+  container2: {
+    flexDirection: 'row',
+    width: '100%',
+    flexWrap: 'wrap',
+  },
   sectionTitle: {
     fontSize: '16rem',
     marginBottom: '10rem',

@@ -20,7 +20,6 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
         {
           color: colors.redLinearGradient.firstColor,
           fontFamily: theme.fontConfig.regular.fontFamily,
-          marginTop: -5,
         },
       ]}
     >
@@ -32,5 +31,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
 const styles = StyleSheet.create({
   errorMessage: {
     fontSize: 12,
+    marginLeft: 2,
+    marginTop: 0
   },
 });
