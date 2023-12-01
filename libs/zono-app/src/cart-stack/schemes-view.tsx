@@ -138,12 +138,16 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
     <FlatList
       data={schemesList}
       style={[globalStyles.mH12]}
+      contentContainerStyle={{
+        paddingBottom: globalStyles.pB100.paddingBottom,
+      }}
       showsVerticalScrollIndicator={false}
       renderItem={({ item }) => (
         <SchemesInfoCard
           onPress={(id) => {
-            navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN, {
-              id: id,
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.SCHEME_DETAILS_SCREEN,
+              params: { id: id },
             });
           }}
           schemeItem={item}

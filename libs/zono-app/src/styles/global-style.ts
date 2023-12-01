@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { fonts } from './fonts';
 import { colors } from './colors';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */
@@ -13,11 +14,21 @@ export const globalStyles = StyleSheet.create({
   flex60Percent: {
     flex: 0.6,
   },
+  flex80Percent: {
+    flex: 0.8,
+  },
+  flex90Percent: {
+    flex: 0.9,
+  },
   flexRow: {
     flexDirection: 'row',
   },
   flexColumn: {
     flexDirection: 'column',
+  },
+  flexColumnJcSpaceArnd: {
+    flexDirection: 'column',
+    justifyContent: 'space-around',
   },
   flexColumnAlCenter: {
     flexDirection: 'column',
@@ -96,6 +107,11 @@ export const globalStyles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'center',
   },
+  flexColAlCenterJcFlexEnd: {
+    flexDirection: 'column',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
   flexColAlFlexStartJcCenter: {
     flexDirection: 'column',
     justifyContent: 'center',
@@ -136,6 +152,11 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'flex-end',
     flexDirection: 'row',
   },
+  flexRowAlFlexStartJcStart: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+  },
   flexWrap: {
     flexWrap: 'wrap',
   },
@@ -144,6 +165,9 @@ export const globalStyles = StyleSheet.create({
   },
   alignSelfCenter: {
     alignSelf: 'center',
+  },
+  alignSelfFlexStart: {
+    alignSelf: 'flex-start',
   },
   alignSelfFlexEnd: {
     alignSelf: 'flex-end',
@@ -156,6 +180,9 @@ export const globalStyles = StyleSheet.create({
   },
   justifyContentCenter: {
     justifyContent: 'center',
+  },
+  justifyContentFlexEnd: {
+    justifyContent: 'flex-end',
   },
   /*  ---  Margins --- */
   mB18: {
@@ -173,8 +200,14 @@ export const globalStyles = StyleSheet.create({
   mB5: {
     marginBottom: 5,
   },
+  mB6: {
+    marginBottom: 6,
+  },
   mB8: {
     marginBottom: 8,
+  },
+  mB10: {
+    marginBottom: 10,
   },
   mB12: {
     marginBottom: 12,
@@ -194,8 +227,23 @@ export const globalStyles = StyleSheet.create({
   mB30: {
     marginBottom: 30,
   },
+  mB40: {
+    marginBottom: 40,
+  },
+  mB160: {
+    marginBottom: 160,
+  },
+  pB160: {
+    paddingBottom: 160,
+  },
+  mB60: {
+    marginBottom: 60,
+  },
   m8: {
     margin: 8,
+  },
+  m16: {
+    margin: 16,
   },
   mL3: {
     marginLeft: 3,
@@ -208,6 +256,9 @@ export const globalStyles = StyleSheet.create({
   },
   mL10: {
     marginLeft: 10,
+  },
+  mL24: {
+    marginLeft: 24,
   },
   mR6: {
     marginRight: 6,
@@ -240,6 +291,9 @@ export const globalStyles = StyleSheet.create({
   mV5: {
     marginVertical: 5,
   },
+  mV60: {
+    marginVertical: 60,
+  },
   mV6: {
     marginVertical: 6,
   },
@@ -255,18 +309,24 @@ export const globalStyles = StyleSheet.create({
   mV8: {
     marginVertical: 8,
   },
+  mV30: {
+    marginVertical: 30,
+  },
   mT12: { marginTop: 12 },
   mT14: { marginTop: 14 },
   mT16: { marginTop: 16 },
   mT20: { marginTop: 20 },
   mT24: { marginTop: 24 },
   mT40: { marginTop: 40 },
+  mT60: { marginTop: 60 },
   mT100: { marginTop: 100 },
   mT2: { marginTop: 2 },
   mT8: {
     marginTop: 8,
   },
   mT4: { marginTop: 4 },
+  mT5: { marginTop: 5 },
+  mT6: { marginTop: 6 },
   mT21: { marginTop: 21 },
   mL12: { marginLeft: 12 },
   mL2: { marginLeft: 2 },
@@ -280,6 +340,8 @@ export const globalStyles = StyleSheet.create({
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
   mH10: { marginHorizontal: 10 },
+  mH20: { marginHorizontal: 20 },
+  mH24: { marginHorizontal: 24 },
   mH8: { marginHorizontal: 8 },
   mH16: { marginHorizontal: 16 },
   mH18: { marginHorizontal: 18 },
@@ -326,6 +388,9 @@ export const globalStyles = StyleSheet.create({
   },
   pR12: {
     paddingRight: 12,
+  },
+  pR16: {
+    paddingRight: 16,
   },
   pR20: {
     paddingRight: 20,
@@ -408,6 +473,15 @@ export const globalStyles = StyleSheet.create({
   pV16: {
     paddingVertical: 16,
   },
+  pV30: {
+    paddingVertical: 30,
+  },
+  pV3: {
+    paddingVertical: 3,
+  },
+  pT3: {
+    paddingTop: 3,
+  },
   pT4: {
     paddingTop: 4,
   },
@@ -450,6 +524,9 @@ export const globalStyles = StyleSheet.create({
   pT12: {
     paddingTop: 12,
   },
+  pT14: {
+    paddingTop: 14,
+  },
   pT16: {
     paddingTop: 16,
   },
@@ -466,6 +543,12 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 24,
   },
   /* --- Gap --- */
+  gap6: {
+    gap: 6,
+  },
+  gap8: {
+    gap: 8,
+  },
   gap12: {
     gap: 12,
   },
@@ -488,8 +571,14 @@ export const globalStyles = StyleSheet.create({
   borderRd4: {
     borderRadius: 4,
   },
+  borderRd6: {
+    borderRadius: 6,
+  },
   borderRd8: {
     borderRadius: 8,
+  },
+  borderRd10: {
+    borderRadius: 10,
   },
   borderRd15: {
     borderRadius: 15,
@@ -509,6 +598,9 @@ export const globalStyles = StyleSheet.create({
   borderRd50: {
     borderRadius: 50,
   },
+  borderRd32: {
+    borderRadius: 32,
+  },
   bottomBorderR8: {
     borderBottomLeftRadius: 8,
     borderBottomRightRadius: 8,
@@ -517,9 +609,17 @@ export const globalStyles = StyleSheet.create({
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
   },
+  bottomBorderR32: {
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+  },
   topBorderR8: {
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
+  },
+  topBorderR16: {
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
   },
   topBorderR24: {
     borderTopLeftRadius: 24,
@@ -528,6 +628,10 @@ export const globalStyles = StyleSheet.create({
   borderSolid: {
     borderStyle: 'solid',
     borderWidth: 1,
+  },
+  borderSolidBottomWidth1: {
+    borderStyle: 'solid',
+    borderBottomWidth: 1,
   },
   /*  ---  Fonts --- */
   poppinRegular8: {
@@ -549,6 +653,10 @@ export const globalStyles = StyleSheet.create({
   poppinRegular16: {
     ...fonts.poppinsRegular,
     fontSize: 16,
+  },
+  poppinRegular18: {
+    ...fonts.poppinsRegular,
+    fontSize: 18,
   },
   poppinRegular24: {
     ...fonts.poppinsRegular,
@@ -574,12 +682,24 @@ export const globalStyles = StyleSheet.create({
     ...fonts.poppinsMedium,
     fontSize: 16,
   },
+  poppinMedium20: {
+    ...fonts.poppinsMedium,
+    fontSize: 20,
+  },
+  poppinMedium24: {
+    ...fonts.poppinsMedium,
+    fontSize: 24,
+  },
   poppinSemiBold13: {
     fontSize: 13,
     ...fonts.poppinsSemiBold,
   },
   poppinSemiBold14: {
     fontSize: 14,
+    ...fonts.poppinsSemiBold,
+  },
+  poppinSemiBold6: {
+    fontSize: 6,
     ...fonts.poppinsSemiBold,
   },
   poppinSemiBold8: {
@@ -646,6 +766,12 @@ export const globalStyles = StyleSheet.create({
     fontSize: 8,
     ...fonts.segoeUIBold,
   },
+  montserratAlternatesMedium20: { fontSize: 20, ...fonts.montserratAlternates },
+  calibriBoldItalic50: {
+    fontSize: 50,
+    ...fonts.calibriBoldItalic,
+    fontStyle: 'italic',
+  },
   /* --- Divider --- */
   divider: {
     backgroundColor: colors['lightTheme'].chineseWhite,
@@ -670,6 +796,9 @@ export const globalStyles = StyleSheet.create({
   posLeft0: {
     left: 0,
   },
+  posLeft15: {
+    left: 15,
+  },
   posBottom0: {
     bottom: 0,
   },
@@ -678,6 +807,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight0: {
     right: 0,
+  },
+  posTopMin20: {
+    top: -20,
   },
   width100: {
     width: '100%',
@@ -733,6 +865,10 @@ export const globalStyles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 15,
     elevation: 1,
+  },
+  tooltip: {
+    borderRadius: 12,
+    width: ACTUAL_WIDTH * 0.6,
   },
   textUnderline: { textDecorationLine: 'underline' },
   /* --- Letter Spacing --- */

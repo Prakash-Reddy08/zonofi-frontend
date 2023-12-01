@@ -6,7 +6,8 @@ import {
   StringInputItemOptions,
 } from './enum';
 import { PagerViewProps } from 'react-native-pager-view';
-import { POLineData } from '@zonofi/seller-rtk-store';
+import { InviteDetails, POLineData } from '@zonofi/seller-rtk-store';
+import { NativeMethods } from 'react-native';
 
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
@@ -133,12 +134,14 @@ export interface CartScreenModalGroupRefObject {
   showOrderDetailsCheckOutModal: () => void;
   showSearchModal: () => void;
   onDeletePoFile: (id: string) => void;
+  deletePoFileLineIdsInThePoFile: <T>(data: T[], poFileId: string) => void;
+  showCheckOutModal: () => void;
 }
 
-export interface LedgerScreenModalGroupRefObject {
-  showSearchModal: () => void;
-  showFilterModal: () => void;
-  showDownloadModal: () => void;
+export interface ScreenHeaderModalGroupRefObject {
+  showSearchModal?: () => void;
+  showFilterModal?: () => void;
+  showDownloadModal?: () => void;
 }
 
 export interface AuthErrorState {
@@ -156,4 +159,46 @@ export interface AuthState {
   firstVerified: boolean;
   inputValue: string;
   otp: string;
+  channelNotAvailable: 'mobile' | 'email' | 'none';
+}
+
+export interface InviteModalDetails {
+  id: string;
+  profilePic: string;
+  spaceName: string;
+  customerCode: string;
+  gstNumber: string;
+  firmName: string;
+  mobileNumber: string;
+  emailId: string;
+  numberVerified: boolean;
+}
+
+export interface PrincipalsModalListDetails {
+  id: string;
+  profilePic: string;
+  spaceName: string;
+  principalWorkspaceId?: string;
+  inviteId: string;
+  workspaceId?: string;
+  customerDetails?: InviteDetails;
+  mobileNumber?: string;
+  emailId?: string;
+  customerCode?: string;
+  numberVerified?: boolean;
+  type: string;
+}
+
+export interface Copilot {
+  ref?: React.RefObject<NativeMethods>;
+  onLayout?: () => void;
+}
+
+export interface ForwardedModalMethods {
+  open: () => void;
+  close: () => void;
+}
+export interface DateRange {
+  startDate: string;
+  endDate: string;
 }

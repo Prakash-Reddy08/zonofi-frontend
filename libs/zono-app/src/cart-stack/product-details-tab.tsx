@@ -69,7 +69,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
             { color: colors['lightTheme'].crayolaBlue },
           ]}
         >
-          {productDetails?.name}
+          {_.startCase(_.camelCase(productDetails?.name))}
         </Text>
         {!_.isEmpty(productDetails?.shortDescription) && (
           <ExpandableText text={productDetails?.shortDescription} />
@@ -134,22 +134,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               headerFontStyle={globalStyles.poppinMedium10}
               subFontStyle={globalStyles.poppinRegular14}
             />
-            <HeaderWithSub
-              header={Strings.CATEGORY}
-              sub={'-'}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
-            />
-          </View>
-          <View
-            style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
-          >
-            <HeaderWithSub
-              header={Strings.HSN_CODE}
-              sub={productDetails?.hsnCode || '-'}
-              headerFontStyle={globalStyles.poppinMedium10}
-              subFontStyle={globalStyles.poppinRegular14}
-            />
             <View>
               <Text
                 style={[
@@ -165,6 +149,16 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
                 ))}
               </View>
             </View>
+          </View>
+          <View
+            style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
+          >
+            <HeaderWithSub
+              header={Strings.HSN_CODE}
+              sub={productDetails?.hsnCode || '-'}
+              headerFontStyle={globalStyles.poppinMedium10}
+              subFontStyle={globalStyles.poppinRegular14}
+            />
           </View>
           <View
             style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}

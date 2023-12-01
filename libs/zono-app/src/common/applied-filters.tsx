@@ -6,6 +6,7 @@ import {
   dispatch,
   getAppliedFilters,
   updateAppliedFilters,
+  updateInitialSortField,
   updateListInputItem,
   updateSortField,
   updateStringInputItems,
@@ -124,20 +125,26 @@ const SortFilterChip = (props: {
     const temp = Object.values(SortFilters).find(
       (sort) => sort.sortField === sortValue.field
     );
-    if (temp) {
-      const sortText = `Sort ${_.startCase(_.camelCase(temp.name))} : ${
-        sortValue.direction === SortDirection.ASCENDING
-          ? temp.ascText
-          : temp.descText
-      }`;
-      return (
+
+    const sortText = `Sort ${_.startCase(_.camelCase(temp?.name))} : ${
+      sortValue.direction === SortDirection.ASCENDING
+        ? temp?.ascText
+        : temp?.descText
+    }`;
+    return (
+      temp && (
         <FilterChip
           filterText={sortText}
-          onClear={() => dispatch(updateSortField(initialSort))}
+          onClear={() => {
+            dispatch(updateSortField(initialSort));
+            dispatch(updateInitialSortField(initialSort));
+          }}
         />
-      );
-    }
-  } else return null;
+      )
+    );
+  } else {
+    return null;
+  }
 };
 
 const StringFilterChip = (props: { stringFilter: StringInputItem }) => {
@@ -176,7 +183,7 @@ const ListFilterChip = (props: {
 
   if (listFilter) {
     const listFilterValues = Object.entries(listFilter).filter(([_, v]) =>
-      v.some((s) => s.selected)
+      v?.some((s) => s.selected)
     );
 
     if (listFilterValues.length) {

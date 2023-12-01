@@ -1,6 +1,6 @@
 {
   "name": "zono-mobile-app",
-  "version": "0.0.1",
+  "version": "1.0.8",
   "private": true,
   "scripts": {
     "open:ios": "open ./ios/*.xcworkspace"
@@ -90,6 +90,8 @@
     "@react-native/metro-config": "*",
     "@react-native-firebase/app": "*",
     "@react-native-firebase/messaging": "*",
-    "react-native-swiper": "*"
+    "react-native-swiper": "*",
+    "react-native-copilot": "*",
+    "mitt": "*"
   }
 }

@@ -11,7 +11,6 @@ import Pack from './pack.svg';
 import SchemeCode from './scheme-code.svg';
 import MinQty from './min-qty.svg';
 import Calendar from './calendar.svg';
-import Home from './home.svg';
 import Cart from './cart.svg';
 import Bell from './bell.svg';
 import Orders from './orders.svg';
@@ -23,8 +22,8 @@ import AcceptTick from './accept_tick.svg';
 import RejectCross from './reject.svg';
 import Comment from './comment.svg';
 import PharmarackLogo from './pharmarackLogo.svg';
-import PharmarackHorizontal from './pharmarackHorizontal.svg';
-import PharmarackVertical from './pharmarackVertical.svg';
+import PharmarackHorizontal from './pharmarack_horizontal_logo.svg';
+import PharmarackVertical from './pharmack_vertical_logo.svg';
 import Verified from './verified.svg';
 import CheckMark from './checkmark.svg';
 import Warning from './warning.svg';
@@ -41,7 +40,6 @@ import Invoice from './notifications/invoice.svg';
 import InReview from './notifications/in-review.svg';
 import Search from './search.svg';
 import New from './new.svg';
-import HomeInActive from './home_inactive.svg';
 import ReturnInActive from './return_inactive.svg';
 import CartInActive from './cart_inactive.svg';
 import OrderInActive from './order_inactive.svg';
@@ -58,6 +56,24 @@ import ZonoMoneyIcon from './zono_money.svg';
 import LeftArrow from './leftArrow.svg';
 import TopArrow from './topArrow.svg';
 import Payments from './payments.svg';
+import PharmConnectLogo from './pharmconnect_logo.svg';
+import PharmConnectLogoWithName from './pharmconnect_logo_with_name.svg';
+import PharmConnectName from './pharmconnect_name_logo.svg';
+import SliderImage1 from './slider_1.svg';
+import SliderImage2 from './slider_2.svg';
+import SliderImage3 from './slider_3.svg';
+import SliderImage4 from './slider_4.svg';
+import SliderImage5 from './slider_5.svg';
+import TickWhite from './tick_white.svg';
+import WarningWhite from './warning_white.svg';
+import GuidedTourGirl from './guided-tour-girl.svg';
+import ProfilePic from './profilePic.svg';
+import FAQ from './faq.svg';
+import CALL from './call.svg';
+import MAIL from './mail.svg';
+import MarginPercent from './margin_percent.svg';
+import ConnectedDots from './connected-dots.svg';
+import HomeBanner from './home-banner.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -73,7 +89,7 @@ export const SVGS = {
   SchemeCode: SchemeCode,
   MinQty: MinQty,
   Calendar: Calendar,
-  Home: Home,
+  Home: PharmConnectLogo,
   Cart: Cart,
   Bell: Bell,
   Orders: Orders,
@@ -106,7 +122,7 @@ export const SVGS = {
   New: New,
   Warning: Warning,
   EmptyCart: EmptyCart,
-  HomeInActive: HomeInActive,
+  HomeInActive: PharmConnectLogo,
   CartInActive: CartInActive,
   ReturnInActive: ReturnInActive,
   OrderInActive: OrderInActive,
@@ -123,4 +139,22 @@ export const SVGS = {
   LeftArrow: LeftArrow,
   TopArrow: TopArrow,
   Payments: Payments,
+  PharmConnectLogo: PharmConnectLogo,
+  PharmConnectLogoWithName: PharmConnectLogoWithName,
+  PharmConnectName: PharmConnectName,
+  SliderImage1: SliderImage1,
+  SliderImage2: SliderImage2,
+  SliderImage3: SliderImage3,
+  SliderImage4: SliderImage4,
+  SliderImage5: SliderImage5,
+  TickWhite: TickWhite,
+  WarningWhite: WarningWhite,
+  GuidedTourGirl: GuidedTourGirl,
+  ProfilePic: ProfilePic,
+  FAQ: FAQ,
+  CALL: CALL,
+  MAIL: MAIL,
+  MarginPercent: MarginPercent,
+  ConnectedDots: ConnectedDots,
+  HomeBanner: HomeBanner,
 };

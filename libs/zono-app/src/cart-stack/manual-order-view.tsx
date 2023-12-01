@@ -96,7 +96,10 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
   manualOrder,
   onDeletePress,
 }) => {
-  const { polines } = useGroupPoData<POLineData>(manualOrder);
+  const { polines } = useGroupPoData<POLineData>(
+    manualOrder,
+    ImportSourceEnum.MANUAL
+  );
 
   return polines.map((val, index) => {
     return (
@@ -115,6 +118,7 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
             packSize: item?.product?.packSize,
             quantity: item?.quantity || 0,
             modeOfOrder: item?.modeOfOrder,
+            orderId: item?.orderId,
           };
           return (
             <PoDetailsProductListItem
@@ -129,7 +133,7 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
                 Number(item?.linePriceWithTax) - Number(item?.linePrice)
               }
               orderedAmt={Number(item?.proratedLinePriceWithTax)}
-              pts={Number(item?.unitPrice)}
+              pts={Number(item?.unitPrice) / 100}
               tag={item?.divisionName}
               promotionId={item?.promotionId}
               promotionPrice={Number(item?.discountedLinePrice)}

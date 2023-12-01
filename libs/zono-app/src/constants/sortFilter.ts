@@ -132,6 +132,11 @@ const initialReturnDetailsSort: SortField = {
   direction: SortDirection.DESCENDING,
 };
 
+const initialLedgerSort: SortField = {
+  field: 'transactionDate',
+  direction: SortDirection.DESCENDING,
+};
+
 const defaultInitialSort: SortField = {
   field: '',
   direction: SortDirection.ASCENDING,
@@ -141,5 +146,6 @@ export const InitialSortValues = {
   initialOrderSort,
   initialReturnSort,
   initialReturnDetailsSort,
+  initialLedgerSort,
   defaultInitialSort,
 };

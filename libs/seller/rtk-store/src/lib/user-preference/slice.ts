@@ -201,7 +201,6 @@ export const userPreferenceSlice = createSlice({
       state.selectedPreferences = action.payload;
     },
     updatePaymentPreferences(state, action: PayloadAction<PaymentPreferences>) {
-      console.log('updatePaymentPreferences', action);
       state.paymentPreferences = action.payload;
     },
     updateBankDetails(state, action: PayloadAction<CustomerBankDetails[]>) {

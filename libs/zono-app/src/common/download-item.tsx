@@ -4,6 +4,7 @@ import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator } from 'react-native-paper';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import _ from 'lodash';
 
 interface DownloadItemProps {
   displayText?: string;
@@ -13,6 +14,7 @@ interface DownloadItemProps {
   disabled?: boolean;
   format: string;
   isDownloadComplete?: boolean;
+  subText?: string;
 }
 
 const mimeMap = {
@@ -28,6 +30,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   disabled = false,
   format,
   isDownloadComplete,
+  subText = '',
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const filename = `${fileName.replace(/\//g, '_')}.${format}`;
@@ -53,18 +56,32 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
 
   return (
     <View style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pV6]}>
-      <Text
-        style={[
-          globalStyles.poppinMedium16,
-          {
-            color: disabled
-              ? colors['lightTheme'].textSecondary
-              : colors['lightTheme'].textPrimary,
-          },
-        ]}
-      >
-        {displayText || fileName}
-      </Text>
+      <View style={[globalStyles.flexColumn]}>
+        <Text
+          style={[
+            globalStyles.poppinMedium16,
+            {
+              color: disabled
+                ? colors['lightTheme'].textSecondary
+                : colors['lightTheme'].textPrimary,
+            },
+          ]}
+        >
+          {displayText || fileName}
+        </Text>
+        {!_.isEmpty(subText) && (
+          <Text
+            style={[
+              globalStyles.poppinMedium12,
+              {
+                color: colors['lightTheme'].textSecondary,
+              },
+            ]}
+          >
+            {subText}
+          </Text>
+        )}
+      </View>
       <TouchableOpacity
         onPress={onPressViewDocument}
         disabled={disabled || isLoading}

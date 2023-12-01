@@ -39,4 +39,12 @@ export const fonts = {
     fontFamily: 'Segoe-UI-Bold',
     fontWeight: '700' as const,
   },
+  montserratAlternates: {
+    fontFamily: 'MontserratAlternates-Medium',
+    fontWeight: '500' as const,
+  },
+  calibriBoldItalic: {
+    fontFamily: 'Calibri-BoldItalic',
+    fontWeight: '700' as const,
+  },
 };

@@ -10,6 +10,7 @@ interface ThreeVerticalSectionsCardProps {
   thirdSection: React.ReactNode;
   onPress?: () => void;
   disabled?: boolean;
+  border?: boolean;
 }
 
 export const ThreeVerticalSectionsCard: React.FC<
@@ -20,6 +21,7 @@ export const ThreeVerticalSectionsCard: React.FC<
   thirdSection,
   onPress,
   disabled = false,
+  border = false,
 }) => {
   return (
     <Pressable
@@ -34,6 +36,8 @@ export const ThreeVerticalSectionsCard: React.FC<
           backgroundColor: colors['lightTheme'].secondary,
         },
         globalStyles.shadowLight,
+        border && globalStyles.borderSolid,
+        { borderColor: colors['lightTheme'].gainsboro },
       ]}
     >
       {firstSection}

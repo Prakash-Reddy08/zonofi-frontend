@@ -34,24 +34,10 @@ export const homeApi = Api.injectEndpoints({
         return responseData[0];
       },
     }),
-    getLatestOrder: builder.query<OrderResponse, OrderRequest>({
-      query(params: OrderRequest) {
-        const {workspaceId, ...otherParams}= params
-        return {
-          url: `commerce-v2/orders/view/latest/${otherParams.sellerWorkspaceId}`,
-          method: 'GET',
-          params: otherParams,
-        };
-      },
-      transformResponse: (responseData: OrderResponse[]) => {
-        return responseData[0];
-      },
-    }),
   }),
 });
 
 export const {
   useLazyGetPrincipalLedgerBalanceQuery,
   useLazyGetLatestClaimQuery,
-  useLazyGetLatestOrderQuery,
 } = homeApi;

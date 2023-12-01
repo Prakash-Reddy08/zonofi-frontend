@@ -15,7 +15,7 @@ export const DetailsItemList: React.FC<DetailsItemListProps> = ({
   showAtLast = false,
 }) => {
   return (
-    <View style={[globalStyles.flexRowAlCenter]}>
+    <View style={[globalStyles.flexRowAlCenter, globalStyles.mV2]}>
       {list.map(({ header, value, headerColor, valueColor }, index) => (
         <>
           <DetailsItem

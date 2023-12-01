@@ -1,25 +1,25 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { PersistGate } from 'redux-persist/integration/react';
 import { RootNavigator } from '../navigation';
-// import { persistor, store } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
-// import { ToastComponent } from '@zonofi/seller-design-system';
-// import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import {
-  getUserData,
   store,
-  useAppSelector,
-  useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
-import { SplashScreen } from './SplashScreen';
-import { colors } from '@zonofi/zono-app';
 import notifee from '@notifee/react-native';
 import messaging from '@react-native-firebase/messaging';
 import { Alert } from 'react-native';
+import {
+  EmitterKeys,
+  TourTooltip,
+  colors,
+  getSvgMaskPath,
+  globalStyles,
+} from '@zonofi/zono-app';
+import { CopilotProvider } from 'react-native-copilot';
+import mitt from 'mitt';
+import { Platform, View } from 'react-native';
 
 const theme = {
   ...DefaultTheme,
@@ -54,7 +54,26 @@ async function onDisplayNotification() {
   });
 }
 
+
+
+export const emitter = mitt();
+
 const App = () => {
+  const TooltipComponent = React.useCallback(
+    () => (
+      <TourTooltip
+        emit={() => {
+          emitter.emit(EmitterKeys.PAGECHANGED);
+        }}
+        onLastStepEmit={() => {
+          emitter.emit(EmitterKeys.ONLASTPAGECHANGE);
+        }}
+      />
+    ),
+    []
+  );
+  const StepNumberComponent = React.useCallback(() => <View />, []);
+  
   async function onAppBootstrap() {
     // Register the device with FCM
     await messaging().registerDeviceForRemoteMessages();
@@ -87,17 +106,19 @@ const App = () => {
 
   return (
     <Provider store={store}>
-      {/* <PersistGate loading={null} persistor={persistor}> */}
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <ThemeProvider theme={theme}>
-          {/* <PubNubProvider client={pubNubClient}> */}
-          <SplashScreen />
-          <RootNavigator />
-
-          {/* </PubNubProvider> */}
-        </ThemeProvider>
+      <GestureHandlerRootView style={[globalStyles.flex1]}>
+        <CopilotProvider
+          svgMaskPath={getSvgMaskPath}
+          tooltipComponent={TooltipComponent}
+          stepNumberComponent={StepNumberComponent}
+          tooltipStyle={globalStyles.tooltip}
+          androidStatusBarVisible={Platform.OS === 'android'}
+        >
+          <ThemeProvider theme={theme}>
+            <RootNavigator />
+          </ThemeProvider>
+        </CopilotProvider>
       </GestureHandlerRootView>
-      {/* </PersistGate> */}
     </Provider>
   );
 };

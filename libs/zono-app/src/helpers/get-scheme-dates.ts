@@ -1,9 +1,20 @@
 import moment from 'moment';
 import { Strings } from '../constants';
 import { colors } from '../styles';
+import _ from 'lodash';
 
 export const getSchemeStartEndDates = (startsAt: string, endsAt: string) => {
   const now = moment();
+  const dommmyyyyf = 'Do MMMM, YYYY';
+
+  const getSelectedDay = (date: string) => {
+    const DATE = date?.split('T')[0];
+    if (!_.isUndefined(DATE)) {
+      return `${moment(date, 'YYYY-MM-DD').format(dommmyyyyf)}`;
+    } else {
+      return '';
+    }
+  };
   const startMoment = moment(startsAt);
   const endMoment = moment(endsAt);
 
@@ -23,12 +34,10 @@ export const getSchemeStartEndDates = (startsAt: string, endsAt: string) => {
     : colors['lightTheme'].cashyGreen;
 
   const dates = isComingSoon
-    ? `Starts on ${startMoment?.format('Do MMMM YYYY')}`
+    ? `Starts on ${getSelectedDay(startsAt)}`
     : isExpired
-    ? `Expired on ${endMoment?.format('Do MMMM YYYY')}`
-    : `${startMoment?.format('Do MMMM')} - ${endMoment?.format(
-        'Do MMMM YYYY'
-      )}`;
+    ? `Expired on ${getSelectedDay(endsAt)}`
+    : `${getSelectedDay(startsAt)} - ${getSelectedDay(endsAt)}`;
 
   return { status, color, dates };
 };

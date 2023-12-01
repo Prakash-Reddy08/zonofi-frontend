@@ -10,11 +10,12 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
+import { OrderStatus } from '../types';
 
 export const useEventsPagination = (entityTypes: EntityType[]) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = selectedPrincipal.workspaceId;
-
+  const orderStatusTypes = Object.values(OrderStatus);
   const events = useAppSelector(getEvents);
   const lastRefreshedDateTime = useAppSelector(
     getHomePageLastRefreshedDateTime
@@ -34,10 +35,14 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
 
   React.useEffect(() => {
     if (!_.isUndefined(events) && !_.isEmpty(events)) {
-      const eventValues: any = _.flatten(Object.values(events));
+      const eventValues: Event[] = _.flatten(Object.values(events));
       const appliedNotifications: Event[] = applyReadNotification(
         !_.isUndefined(entityTypes)
-          ? eventValues?.filter((x) => entityTypes.includes(x.entity))
+          ? eventValues?.filter(
+              (x) =>
+                entityTypes.includes(x.entity) &&
+                orderStatusTypes.includes(x?.addInfo?.status)
+            )
           : eventValues
       );
       setNotifications(appliedNotifications);
@@ -55,7 +60,7 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
   };
 
   React.useEffect(() => {
-    if (_.isEmpty(response.data)) {
+    if (_.isArray(response.data) && _.isEmpty(response.data)) {
       setStopFetching(true);
     }
   }, [response]);

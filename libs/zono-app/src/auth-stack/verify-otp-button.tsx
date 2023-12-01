@@ -1,8 +1,4 @@
 import React from 'react';
-import { TouchableOpacity, Text } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import LinearGradient from 'react-native-linear-gradient';
-import { ActivityIndicator } from 'react-native-paper';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import {
   authenticate,
@@ -18,6 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, AuthState } from '../types';
 import _ from 'lodash';
+import { GradientButton } from '../common';
 
 interface VerifyOtpButtonProps {
   mfaStatus: boolean;
@@ -26,6 +23,8 @@ interface VerifyOtpButtonProps {
   navigation: any;
   authState: AuthState;
   setAuthState: (val: AuthState) => void;
+  onVerifyOtpSuccessCustomNavigation?: () => void;
+  forPrincipalInvite: boolean;
 }
 
 export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
@@ -35,6 +34,8 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   navigation,
   authState,
   setAuthState,
+  onVerifyOtpSuccessCustomNavigation,
+  forPrincipalInvite,
 }) => {
   const { channel, inputValue, firstVerified, otp } = authState;
 
@@ -54,9 +55,9 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       authChannel: channel,
     };
     if (channel === 'mobile') {
-      verifyOtp({ ...payload, mobile: `091${inputValue}` });
+      verifyOtp({ ...payload, mobile: `091${inputValue}`, forPrincipalInvite });
     } else {
-      verifyOtp({ ...payload, email: inputValue });
+      verifyOtp({ ...payload, email: inputValue, forPrincipalInvite });
     }
   };
 
@@ -95,6 +96,14 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           });
         } else if (firstVerified || !mfaStatus) {
           fetchWorkspaces();
+        } else if (authState.channelNotAvailable !== 'none') {
+          navigation.navigate(ZONOAPPROUTES.ADD_AUTH_CHANNEL_SCREEN, {
+            channel: authState.channelNotAvailable,
+            existingContact:
+              authState.channel === 'email'
+                ? verifyUserResponse?.data?.email
+                : verifyUserResponse?.data?.mobile,
+          });
         } else {
           if (authState.channel === 'email') {
             setAuthState({
@@ -102,6 +111,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
               channel: 'mobile',
               inputValue: verifyUserResponse?.data?.mobile,
               otp: getOtp(store.getState()),
+              channelNotAvailable: authState.channelNotAvailable,
             });
           } else {
             setAuthState({
@@ -109,6 +119,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
               channel: 'email',
               inputValue: verifyUserResponse?.data?.email,
               otp: getEmailOtp(store.getState()),
+              channelNotAvailable: authState.channelNotAvailable,
             });
           }
         }
@@ -127,27 +138,9 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
     if (workspaces.isSuccess && workspaces.data) {
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
-        const linkedWorkSpaces = workspace?.principal?.filter(
-          (x) => x.clientWorkspaceId === workspace.id
-        );
         const isCfa = verifyUserResponse.data.inviteUserType === 'CFA';
         const isPrincipal =
           _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
-
-        if (!_.isEmpty(linkedWorkSpaces)) {
-          dispatch(
-            updateSelectedPrincipal({
-              customerName: linkedWorkSpaces[0].spaceName,
-              id: linkedWorkSpaces[0].id,
-              inviteId: linkedWorkSpaces[0].inviteId,
-              principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
-              spaceName: linkedWorkSpaces[0].spaceName,
-              workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
-              referenceNumber: 0,
-              profilePic: linkedWorkSpaces[0].profilePic,
-            })
-          );
-        }
 
         if (isCfa || isPrincipal) {
           navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
@@ -156,54 +149,28 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
             },
           });
         } else {
-          dispatch(authenticate());
+          if (!_.isUndefined(onVerifyOtpSuccessCustomNavigation)) {
+            onVerifyOtpSuccessCustomNavigation();
+          } else {
+            dispatch(authenticate());
+          }
         }
       }
     }
   }, [workspaces]);
 
   return (
-    <TouchableOpacity
+    <GradientButton
       onPress={onSubmit}
+      text={
+        mfaStatus
+          ? firstVerified
+            ? Strings.LOG_IN
+            : Strings.CONTINUE
+          : Strings.VERIFY_OTP
+      }
+      isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
       disabled={error?.disabled}
-      style={[
-        globalStyles.alignSelfStretch,
-        { opacity: error?.disabled ? 0.6 : 1 },
-      ]}
-    >
-      <LinearGradient
-        colors={[
-          colors['lightTheme'].steelBlue,
-          colors['lightTheme'].japaneseIndigo,
-        ]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 1 }}
-        style={[
-          globalStyles.alignItemsCenter,
-          globalStyles.borderRd8,
-          globalStyles.pV16,
-        ]}
-      >
-        {verifyUserResponse.isLoading || workspaces.isFetching ? (
-          <ActivityIndicator
-            size={'small'}
-            color={colors['lightTheme'].white}
-          />
-        ) : (
-          <Text
-            style={[
-              globalStyles.poppinBold16,
-              { color: colors['lightTheme'].textTertiary },
-            ]}
-          >
-            {mfaStatus
-              ? firstVerified
-                ? Strings.LOG_IN
-                : Strings.CONTINUE
-              : Strings.VERIFY_OTP}
-          </Text>
-        )}
-      </LinearGradient>
-    </TouchableOpacity>
+    />
   );
 };

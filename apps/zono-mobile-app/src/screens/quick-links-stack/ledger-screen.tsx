@@ -2,9 +2,9 @@ import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
-  LedgerHeader,
+  ActionsHeader,
   LedgerScreenModalGroup,
-  LedgerScreenModalGroupRefObject,
+  ScreenHeaderModalGroupRefObject,
   LedgerSummary,
   LedgerView,
   Strings,
@@ -19,7 +19,7 @@ import { DatePickerModal } from 'react-native-paper-dates';
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
 > = ({ navigation }) => {
-  const ref = React.useRef<LedgerScreenModalGroupRefObject>(null);
+  const ref = React.useRef<ScreenHeaderModalGroupRefObject>(null);
 
   const showSearchModal = () => ref?.current?.showSearchModal();
   const showFilter = () => ref?.current?.showFilterModal();
@@ -53,17 +53,14 @@ export const LedgerScreen: React.FC<
         { backgroundColor: colors['lightTheme'].tertiary },
       ]}
     >
-      <AppliedFilters
-        openFilters={() => {
-          showFilter();
-        }}
-      />
-      <LedgerHeader
+      <ActionsHeader
+        title={Strings.LEDGER}
         goBack={() => navigation.goBack()}
         showDownloadModal={showDownloadModal}
         showFilter={showFilter}
         showSearchModal={showSearchModal}
       />
+      <AppliedFilters openFilters={showFilter} />
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,

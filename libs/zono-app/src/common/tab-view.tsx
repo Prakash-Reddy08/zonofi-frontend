@@ -40,6 +40,7 @@ interface TabViewProps {
   renderScene: (route: Route) => React.ReactNode;
   bottomInsets?: number;
   currScreenName: string;
+  tabBarBackgroundColor?: string;
 }
 
 interface TabBarRefObject {
@@ -54,6 +55,7 @@ export const TabView: React.FC<TabViewProps> = ({
   renderScene,
   bottomInsets = 0,
   currScreenName,
+  tabBarBackgroundColor = colors['lightTheme'].primary,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(0);
   const navigation = useNavigation();
@@ -105,7 +107,7 @@ export const TabView: React.FC<TabViewProps> = ({
     >
       <View
         style={[
-          { backgroundColor: colors['lightTheme'].midnightBlue },
+          { backgroundColor: tabBarBackgroundColor },
           globalStyles.bottomBorderR12,
           globalStyles.pT10,
         ]}

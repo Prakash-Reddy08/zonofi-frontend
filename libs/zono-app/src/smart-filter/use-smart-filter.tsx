@@ -10,6 +10,7 @@ import {
   addStringInputItems,
   dispatch,
   updateAppliedFilters,
+  updateInitialSortField,
   updateSortField,
 } from '@zonofi/seller-rtk-store';
 import { SortField } from '../constants';
@@ -94,6 +95,39 @@ export const useSmartFilter = () => {
           value: 'Debit Note',
         },
       ],
+      [ListInputItemOptions.invoiceStatus]: [
+        { id: 'PD', value: 'Paid', selected: false, eitherOr: true },
+        {
+          id: 'P',
+          value: 'Pending',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'PP',
+          value: 'Partially paid',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'C',
+          value: 'Cancelled',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'OD',
+          value: 'Over due',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'UD',
+          value: 'Un Paid',
+          selected: false,
+          eitherOr: true,
+        },
+      ],
     };
 
     listInputItemOptions?.forEach((option) => {
@@ -144,8 +178,9 @@ export const useSmartFilter = () => {
   };
 
   const initializeSelectedSort = (sortValue: SortField) => {
-    dispatch(updateSortField(sortValue));
-    dispatch(updateAppliedFilters());
+    // dispatch(updateSortField(sortValue));
+    // dispatch(updateAppliedFilters());
+    dispatch(updateInitialSortField(sortValue));
   };
 
   const initalizeAllFilterOptions = (

@@ -7,7 +7,7 @@ import { Strings } from '../constants';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
 import _ from 'lodash';
-import { OrderData, OrderResponse } from '@zonofi/seller-rtk-store';
+import { OrderData } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
   getFormattedAmount,
@@ -19,7 +19,6 @@ import { OrderStatus } from '../types';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
-  latestOrderItem?: OrderResponse;
   isLatest: boolean;
   onPress?: (id: number) => void;
   onLatestPress?: () => void;
@@ -31,7 +30,6 @@ interface LatestOrderCardProps {
 const ICON_SIZE = 8;
 const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   orderItem,
-  latestOrderItem,
   isLatest = true,
   onPress,
   onLatestPress,
@@ -44,9 +42,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     FileTypeEnum.ORDER
   );
 
-  const showDownload =
-    latestOrderItem?.status === OrderStatus.BILLED ||
-    orderItem?.status === OrderStatus.BILLED;
+  const showDownload = orderItem?.status === OrderStatus.BILLED;
 
   return isLoading ? (
     <View
@@ -64,7 +60,8 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
-      onPress={() => onPress(isLatest ? latestOrderItem?.id : orderItem?.id)}
+      border={isLatest}
+      onPress={() => onPress(orderItem?.id)}
       firstSection={
         <>
           {isLatest && (
@@ -117,9 +114,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               >
                 {Strings.ORDER_DATE_X.replace(
                   'X',
-                  isLatest
-                    ? moment(latestOrderItem?.documentDate).format('DD/MM/YYYY')
-                    : moment(orderItem?.createdAt).format('DD/MM/YYYY')
+                  moment(orderItem?.createdAt).format('DD/MM/YYYY')
                 )}
               </Text>
               <Text
@@ -131,10 +126,8 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   },
                 ]}
               >
-                {isLatest
-                  ? latestOrderItem?.refOrderNumber
-                  : orderItem?.orderMetaData?.refOrderNumber ||
-                    Strings.NOT_AVAILABLE}
+                {orderItem?.orderMetaData?.refOrderNumber ||
+                  Strings.NOT_AVAILABLE}
               </Text>
             </View>
             <HeaderWithSub
@@ -162,20 +155,12 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           />
           <HeaderWithSub
             header={Strings.SKU_COUNT}
-            sub={
-              isLatest
-                ? latestOrderItem?.lineCount?.total.toString()
-                : orderItem?.skucount?.toString()
-            }
+            sub={orderItem?.skucount?.toString()}
             alignContents="center"
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
-            sub={
-              isLatest
-                ? getFormattedAmount(parseFloat(latestOrderItem?.totalWithTax))
-                : getFormattedAmount(parseFloat(orderItem?.totalWithTax))
-            }
+            sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
             alignContents="flex-end"
             isAmount={true}
           />
@@ -218,9 +203,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 { color: colors['lightTheme'].persianIndigo },
               ]}
             >
-              {getOrderStatus(
-                isLatest ? latestOrderItem?.status : orderItem?.status
-              )}
+              {getOrderStatus(orderItem?.status)}
             </Text>
           </View>
           {showDownload && showDownloadButton && (

@@ -81,6 +81,10 @@ export const userSlice = createSlice({
       if (action?.payload?.mobile || action?.payload?.email) {
         state.otp = action?.payload?.mobile?.otp?.toString();
         state.emailOtp = action?.payload?.email?.otp?.toString();
+
+        if (action?.payload?.temptoken) {
+          state.token = action.payload.temptoken;
+        }
       }
       if (action?.payload?.temptoken) {
         state.token = action?.payload?.temptoken;
@@ -89,9 +93,9 @@ export const userSlice = createSlice({
     onResendOTPSuccess(state, action: PayloadAction<OTPResponse>) {
       state.resendOtp = action?.payload?.otp?.toString();
     },
-    onUserSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
-      state.otp = action?.payload?.mobile?.otp?.toString();
-      state.emailOtp = action?.payload?.email?.otp?.toString();
+    onUserSendOTPSuccess(state, action: PayloadAction<OTPResponse>) {
+      state.otp = action?.payload?.otp?.toString();
+      state.token = action?.payload?.tempToken;
     },
     authenticate(state) {
       state.isAuthenticated = true;
@@ -124,12 +128,6 @@ export const userSlice = createSlice({
       userApi.endpoints.resendOTP.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.onResendOTPSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
-      userApi.endpoints.verifyOTP.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
     builder.addMatcher(

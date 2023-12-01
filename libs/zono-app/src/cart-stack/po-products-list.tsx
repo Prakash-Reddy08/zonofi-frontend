@@ -11,6 +11,7 @@ interface PoProductsListProps {
   poFileId: string;
   freshDeskTicketId?: number;
   onDeletePress: (val: POLines[]) => void;
+  importSource: string;
 }
 
 export const PoProductsList: React.FC<PoProductsListProps> = ({
@@ -18,8 +19,9 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
   poFileId,
   freshDeskTicketId,
   onDeletePress,
+  importSource,
 }) => {
-  const { polines } = useGroupPoData<POLines>(data);
+  const { polines } = useGroupPoData<POLines>(data, importSource);
 
   return polines.map((val, index) => {
     return (
@@ -28,19 +30,20 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
         activeOrder={true}
         splitId={val.splitBy}
         list={val.subRows}
-        renderListItem={({ item }) => {
+        renderListItem={({ item, isLastItem }) => {
           const selectedOrder = {
             id: item?.productVariantId,
+            orderId: item?.orderId,
             orderLineId: item?.orderLineId,
             poFileLineId: item?.poFileLineId,
             poFileId: poFileId || item?.poFileId,
-            minOrderQty: item?.product?.MOQ,
+            minOrderQty: item?.MOQ,
             packSize: item?.product?.packSize,
             quantity:
               item?.status === PoFileTemplateStatus.ORDER_CREATED
                 ? item?.quantity
                 : 0,
-            modeOfOrder: item?.modeOfOrder,
+            modeOfOrder: importSource,
           };
           return (
             <PoDetailsProductListItem
@@ -48,14 +51,16 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
                 item?.productVariant?.translations[0]?.name ?? '-',
                 20
               )}
-              code={item.productVariant?.sku}
+              code={item?.productVariant?.sku}
               gstPercent={
-                item.taxLines && !_.isEmpty(item.taxLines)
-                  ? `${Number(item.taxLines[0]?.taxCategory.split('-')[1])}% `
+                item?.taxLines && !_.isEmpty(item?.taxLines)
+                  ? `${Number(item?.taxLines[0]?.taxCategory.split('-')[1])}% `
                   : ''
               }
-              gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
-              orderedAmt={Number(item.proratedLinePriceWithTax)}
+              gstPrice={
+                Number(item?.linePriceWithTax) - Number(item?.linePrice)
+              }
+              orderedAmt={Number(item?.proratedLinePriceWithTax)}
               pts={Number(item?.unitPrice)}
               tag={item?.divisionName}
               promotionId={item?.promotionId}
@@ -63,6 +68,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
               selectedOrder={selectedOrder}
               freshDeskTicketId={freshDeskTicketId}
               lineStatus={item?.status}
+              isLastItem={isLastItem}
             />
           );
         }}

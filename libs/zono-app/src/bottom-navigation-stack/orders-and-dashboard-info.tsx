@@ -1,30 +1,24 @@
-import { Dimensions, View } from 'react-native';
-import { SectionSlider } from './section-slider';
-import { useSharedValue, withSpring } from 'react-native-reanimated';
+import { View } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
 import { LatestReturnCard } from './latest-return-card';
-import { ScrollCarousel, Toast } from '../common';
-import { ACTUAL_WIDTH, SortDirection } from '../constants';
+import { Toast } from '../common';
+import { SortDirection } from '../constants';
 import { LatestOrderCard } from './latest-order-card';
 import {
+  getLatestOrder,
+  getLatestReturn,
   getSelectedPrincipalAccount,
   useAppSelector,
   useGetReturnsMutation,
   useLazyGetInvoiceListQuery,
-  useLazyGetLatestOrderQuery,
+  useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { SalesBarChart } from './sales-bar-chart';
-import { ProductsPieChart } from './products-pie-chart';
 import { globalStyles } from '../styles';
-import { ScrollCarouselRef } from '../types';
 import { InvoiceDownloadModal } from '../order-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-const SAFE_MARGINS = 20;
-const WIDTH = Dimensions.get('screen').width - SAFE_MARGINS;
-const BUTTON_WIDTH = WIDTH / 2;
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
   navigateToOrderDetails: (id: number) => void;
@@ -41,8 +35,10 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   navigateToReturnDetails,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetchLatestOrder, fetchLatestOrderResponse] =
-    useLazyGetLatestOrderQuery();
+  const latestOrder = useAppSelector(getLatestOrder);
+  const latestReturn = useAppSelector(getLatestReturn);
+
+  const [fetchLatestOrder, fetchLatestOrderResponse] = useListOrdersMutation();
   const [fetchLatestReturn, fetchLatestReturnResponse] =
     useGetReturnsMutation();
   const [fetchInvoice, invoiceResponse] = useLazyGetInvoiceListQuery();
@@ -50,17 +46,29 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   const [downloadType, setDownloadType] = useState<'order' | 'return'>();
   const downloadRef = useRef<BottomSheetModal>(null);
 
-  const x = useSharedValue(0);
-  const sliderRef = React.useRef<ScrollCarouselRef>(null);
-  const onNextClick = (index: number) => {
-    sliderRef?.current?.scrollToIndex(index);
-  };
-
   useEffect(() => {
     fetchLatestOrder({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      customerId: selectedPrincipal?.inviteId,
-      workspaceId: '1',
+      params: {
+        customerWorkspaceId: selectedPrincipal.workspaceId,
+        workspaceId: selectedPrincipal.principalWorkspaceId,
+      },
+      body: {
+        workspaceId: selectedPrincipal.principalWorkspaceId,
+        customerId: selectedPrincipal.inviteId,
+        pageNo: 1,
+        pageSize: 10,
+        skip: 1,
+        sortBy: 'orderDate',
+        sortDirection: 'DESC',
+        includeSummary: true,
+        includeInvoice: true,
+        includeProductInfo: true,
+        includeCFA: true,
+        includeDivision: true,
+        includeStatus: true,
+        startDate: moment().subtract(90, 'days').format('YYYY-MM-DD'),
+        endDate: moment().format('YYYY-MM-DD'),
+      },
     });
 
     const body = {
@@ -73,8 +81,10 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       pageSize: 1,
       sortBy: 'date',
       sortDirection: 'DESC',
-      customerId: selectedPrincipal?.inviteId,
+      searchKeyword: '',
+      customerId: selectedPrincipal.inviteId,
       userType: 'C',
+      filters: {},
       startDate: moment().subtract(90, 'days').format('YYYY-MM-DD'),
       endDate: moment().format('YYYY-MM-DD'),
     };
@@ -89,80 +99,50 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       pageSize: 1,
       sortBy: 'invoiceDate',
       sortDirection: SortDirection.DESCENDING,
-      startDate: `${moment().subtract(30).format('YYYY-MM-DD')} 00:00:00`,
+      startDate: `${moment()
+        .subtract(30, 'days')
+        .format('YYYY-MM-DD')} 00:00:00`,
       endDate: `${moment().format('YYYY-MM-DD')} 23:59:59`,
     });
   }, [selectedPrincipal]);
 
   return (
     <React.Fragment>
-      <View style={{ marginHorizontal: 10 }}>
-        <SectionSlider
-          sideEffects={onNextClick}
-          sharedValue={x}
-          firstSectionText="Track Orders"
-          secondSectionText="Dashboards"
-          safeMargins={20}
-        />
-
-        <ScrollCarousel
-          ref={sliderRef}
-          onScroll={(index) => {
-            if (index === 0) {
-              x.value = withSpring(0);
-            } else {
-              x.value = withSpring(BUTTON_WIDTH);
-            }
+      <View style={[globalStyles.mH10, globalStyles.pB100]}>
+        <LatestOrderCard
+          orderItem={latestOrder && latestOrder}
+          isLatest={true}
+          isLoading={fetchLatestOrderResponse?.isLoading}
+          onLatestPress={navigateToOrders}
+          onPress={navigateToOrderDetails}
+          onDownloadPress={() => {
+            setDownloadType('order');
+            downloadRef?.current?.present();
           }}
-        >
-          <View style={{ width: ACTUAL_WIDTH - 20, ...globalStyles.pB100 }}>
-            <LatestOrderCard
-              latestOrderItem={fetchLatestOrderResponse?.data}
-              isLatest={true}
-              isLoading={fetchLatestOrderResponse?.isLoading}
-              onLatestPress={navigateToOrders}
-              onPress={navigateToOrderDetails}
-              onDownloadPress={() => {
-                setDownloadType('order');
-                downloadRef?.current?.present();
-              }}
-            />
-            <LatestReturnCard
-              isLatest={true}
-              item={
-                fetchLatestReturnResponse?.data?.returnOrders &&
-                fetchLatestReturnResponse?.data?.returnOrders[0]
-              }
-              onLatestPress={navigateToReturns}
-              isLoading={fetchLatestReturnResponse?.isLoading}
-              onPress={navigateToReturnDetails}
-              onDownloadPress={() => {
-                setDownloadType('return');
-                downloadRef?.current?.present();
-              }}
-            />
-            <LatestInvoiceCard
-              invoiceItem={invoiceResponse?.data?.invoices[0]}
-              isLoading={invoiceResponse?.isFetching}
-            />
-          </View>
-
-          <View
-            style={{
-              width: ACTUAL_WIDTH - 20,
-            }}
-          >
-            <ProductsPieChart />
-            <SalesBarChart />
-          </View>
-        </ScrollCarousel>
+        />
+        <LatestReturnCard
+          isLatest={true}
+          item={latestReturn && latestReturn}
+          onLatestPress={navigateToReturns}
+          isLoading={fetchLatestReturnResponse?.isLoading}
+          onPress={navigateToReturnDetails}
+          onDownloadPress={() => {
+            setDownloadType('return');
+            downloadRef?.current?.present();
+          }}
+        />
+        <LatestInvoiceCard
+          invoiceItem={invoiceResponse?.data?.invoices[0]}
+          isLoading={invoiceResponse?.isFetching}
+          onLatestPress={navigateToInvoices}
+        />
       </View>
       <InvoiceDownloadModal
         ref={downloadRef}
         orderNo={
           downloadType === 'order'
-            ? fetchLatestOrderResponse?.data?.refOrderNumber
-            : fetchLatestReturnResponse?.data?.returnOrders[0]?.refOrderNumber
+            ? latestOrder?.orderMetaData?.refOrderNumber
+            : latestReturn?.refOrderNumber
         }
         invoices={[]}
         summaryFileName={
@@ -171,8 +151,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         variant={downloadType}
         selectedId={
           downloadType === 'order'
-            ? fetchLatestOrderResponse?.data?.id?.toString()
-            : fetchLatestReturnResponse?.data?.returnOrders[0]?.id?.toString()
+            ? latestOrder?.id?.toString()
+            : latestReturn?.id?.toString()
         }
       />
       <Toast />

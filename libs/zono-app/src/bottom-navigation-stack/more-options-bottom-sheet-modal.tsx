@@ -8,7 +8,7 @@ import { colors, globalStyles } from '../styles';
 import { BlurBackground } from '../common';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import {
   dispatch,
   getBottomTabBarHeight,
@@ -20,16 +20,10 @@ import {
 interface MoreOptionBottomSheetModalProps {
   onChange: (index: number) => void;
   activeIndex: number;
+  navigation: any;
+  backdrop?: boolean;
+  onBackDropClick?: () => void;
 }
-
-const MoreOptionsTypes = {
-  INVOICES: Strings.INVOICES,
-  SETTINGS: Strings.SETTINGS,
-  MYACCOUNT: Strings.MY_ACC,
-  HELP: Strings.HELP,
-  RAISE_TICKET: Strings.RAISE_TICKET,
-  LOG_OUT: Strings.LOGOUT,
-};
 
 export const MoreOptionBottomSheetModal = forwardRef(
   (props: MoreOptionBottomSheetModalProps, ref: Ref<BottomSheet>) => {
@@ -39,7 +33,8 @@ export const MoreOptionBottomSheetModal = forwardRef(
       () => bottomTabBarHeight,
       [bottomTabBarHeight]
     );
-    const { onChange, activeIndex } = props;
+    const { onChange, activeIndex, navigation, backdrop, onBackDropClick } =
+      props;
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -51,35 +46,51 @@ export const MoreOptionBottomSheetModal = forwardRef(
     const Blur = React.useCallback(
       (props: BottomSheetBackdropProps) => {
         return (
-          activeIndex !== -1 && <BlurBackground onPress={() => ref?.current?.close()} />
+          backdrop && (
+            <BlurBackground
+              onPress={() => {
+                onBackDropClick();
+                ref?.current?.close();
+              }}
+            />
+          )
         );
       },
-      [activeIndex]
+      [backdrop]
     );
 
-    const logOutHandler = async () => {
-      // @ts-ignore
-      ref?.current?.close();
-      await logout();
-      dispatch(logOut());
-    };
-
-    const moreOptionsConfig = Object.values(MoreOptionsTypes).map((val) => {
-      return {
-        icon: SVGS[val],
-        label: val.replace(/([A-Z])/g, ' $1').trim(),
+    const MoreOptionsConfig = {
+      INVOICES: {
+        icon: SVGS.Invoices,
+        label: Strings.INVOICES,
+        onPress: () =>
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.INVOICE_SCREEN,
+          }),
+      },
+      MYACCOUNT: {
+        icon: SVGS.MyAccount,
+        label: Strings.MY_ACC,
+        onPress: () => {},
+      },
+      HELP: {
+        icon: SVGS.Help,
+        label: Strings.HELP,
         onPress: () => {
-          switch (val) {
-            case Strings.LOGOUT: {
-              logOutHandler();
-              break;
-            }
-            default:
-              break;
-          }
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+            screen: ZONOAPPROUTES.HELP_SCREEN,
+          });
         },
-      };
-    });
+      },
+      LOGOUT: {
+        icon: SVGS.LogOut,
+        label: Strings.LOGOUT,
+        onPress: async () => {
+          await logout();
+          dispatch(logOut());
+        },
+      },
+    };
 
     return (
       <BottomSheet
@@ -107,15 +118,20 @@ export const MoreOptionBottomSheetModal = forwardRef(
               {Strings.MORE_OPTIONS}
             </Text>
             <View style={[globalStyles.flexRowAlCenterJcSpaceAr]}>
-              {moreOptionsConfig.map((val) => (
+              {Object.values(MoreOptionsConfig).map((val) => (
                 <TouchableOpacity
                   style={[
                     globalStyles.alignItemsCenter,
                     globalStyles.justifyContentCenter,
                   ]}
-                  onPress={val.onPress}
+                  onPress={async () => {
+                    // @ts-ignore
+                    await ref?.current?.close();
+                    onBackDropClick();
+                    val.onPress();
+                  }}
                 >
-                  {<val.icon />}
+                  {<val.icon height={40} width={40} />}
                   <Text
                     style={[
                       globalStyles.poppinMedium10,
