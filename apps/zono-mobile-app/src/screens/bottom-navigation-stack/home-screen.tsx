@@ -32,7 +32,6 @@ import messaging from '@react-native-firebase/messaging';
 import { CopilotStep, useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 
-
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
@@ -103,8 +102,6 @@ export const HomeScreen: React.FC<
 
   const tt = async () => {
     const token = await messaging().getToken();
-
-    console.log(token, 'TOKEN');
 
     if (token && user.id) {
       updateToken({

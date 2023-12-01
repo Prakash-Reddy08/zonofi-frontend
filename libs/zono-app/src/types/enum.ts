@@ -164,6 +164,7 @@ export enum OrderStatus {
   SUBMITTED_BY_SALES = 'SubmittedBySales',
   APPROVED = 'Approved',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  DRAFT = 'Draft',
 }
 
 export enum ClaimStatus {

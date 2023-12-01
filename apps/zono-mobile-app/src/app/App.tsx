@@ -4,9 +4,7 @@ import { RootNavigator } from '../navigation';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import _ from 'lodash';
-import {
-  store,
-} from '@zonofi/seller-rtk-store';
+import { store } from '@zonofi/seller-rtk-store';
 import notifee from '@notifee/react-native';
 import messaging from '@react-native-firebase/messaging';
 import { Alert } from 'react-native';
@@ -29,7 +27,7 @@ const theme = {
   },
 };
 
-async function onDisplayNotification() {
+async function onDisplayNotification(title: string, body: string) {
   // Request permissions (required for iOS)
   await notifee.requestPermission();
 
@@ -41,11 +39,11 @@ async function onDisplayNotification() {
 
   // Display a notification
   await notifee.displayNotification({
-    title: 'Notification Title',
-    body: 'Main body content of the notification',
+    title: title,
+    body: body,
     android: {
       channelId,
-      smallIcon: 'name-of-a-small-icon', // optional, defaults to 'ic_launcher'.
+      smallIcon: 'ic_launcher_round', // optional, defaults to 'ic_launcher'.
       // pressAction is needed if you want the notification to open the app when pressed
       pressAction: {
         id: 'default',
@@ -53,8 +51,6 @@ async function onDisplayNotification() {
     },
   });
 }
-
-
 
 export const emitter = mitt();
 
@@ -73,7 +69,7 @@ const App = () => {
     []
   );
   const StepNumberComponent = React.useCallback(() => <View />, []);
-  
+
   async function onAppBootstrap() {
     // Register the device with FCM
     await messaging().registerDeviceForRemoteMessages();
@@ -86,9 +82,6 @@ const App = () => {
   React.useEffect(() => {
     // Register the device with FCM
     onAppBootstrap();
-    // messaging()
-    //   .getToken()
-    //   .then((val) => console.log(val));
 
     messaging()
       .requestPermission()
@@ -97,8 +90,10 @@ const App = () => {
       });
 
     const unsubscribe = messaging().onMessage(async (remoteMessage) => {
-      console.log('THERE IS A MESSAGE');
-      Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
+      await onDisplayNotification(
+        remoteMessage.notification.title,
+        remoteMessage.notification.body
+      );
     });
 
     return unsubscribe;
