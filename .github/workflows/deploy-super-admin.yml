@@ -24,6 +24,10 @@ jobs:
       - name: Print Environment
         run: echo ${{ github.event.inputs.podenv }}
 
+      - name: Check Branch for PROD Deployment
+        if: github.event.inputs.podenv == 'prod' && github.ref != 'refs/heads/pc-main'
+        run: exit 1
+
       - name: Check out code
         uses: actions/checkout@v2
 
