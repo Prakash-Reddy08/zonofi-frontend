@@ -266,12 +266,19 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 setIsSaveActive(true);
               }}
             />
-            <View style={{ flexDirection: 'column' }}>
+            <View
+              style={{
+                flexDirection: 'column',
+              }}
+            >
               <FloatingTextInput
                 containerStyle={[
                   styles.inputContainerStyle,
                   theme2.fonts.regular,
-                  { borderColor: theme.input.border, marginBottom: 0 },
+                  {
+                    borderColor: theme.input.border,
+                    marginBottom: addressErrorMsg.firmEmail.isShow ? 0 : 25,
+                  },
                 ]}
                 placeholderTextstyle={[
                   theme2.fonts.regular,
@@ -314,7 +321,10 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 containerStyle={[
                   styles.inputContainerStyle,
                   theme2.fonts.regular,
-                  { borderColor: theme.input.border, marginBottom: 0 },
+                  {
+                    borderColor: theme.input.border,
+                    marginBottom: addressErrorMsg.firmName.isShow ? 0 : 25,
+                  },
                 ]}
                 placeholderTextstyle={[
                   theme2.fonts.regular,
@@ -385,7 +395,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                     mimeType
                   )
                 }
-                docIcon={Z_SVGS.Document}
                 isFileUploded={fileUploaded.gst}
                 checkUpload={(value) =>
                   setFileUploaded({
@@ -530,7 +539,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 {
                   borderColor: theme.input.border,
                   maxWidth: 192.5,
-                  marginBottom: 0,
+                  marginBottom: addressErrorMsg.city.isShow ? 0 : 25,
                 },
               ]}
               placeholderTextstyle={[
@@ -726,7 +735,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   mimeType
                 )
               }
-              docIcon={Z_SVGS.Document}
               isFileUploded={fileUploaded.drugLicense}
               checkUpload={(value) =>
                 setFileUploaded({
@@ -773,6 +781,11 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     flexWrap: 'wrap',
+  },
+  container: {
+    width: '100%',
+    marginBottom: '40rem',
+    paddingTop: 20,
   },
   dropDownContainerStyles: {
     width: '400rem',

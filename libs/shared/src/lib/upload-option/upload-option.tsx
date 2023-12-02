@@ -28,6 +28,7 @@ import { ProgressBar } from 'react-native-paper';
 import _ from 'lodash';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { SHARED_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -35,7 +36,6 @@ export interface UploadOptionProps {
   getPresignedUrl: (mimeType: string) => Promise<string>;
   checkUpload?: (state: boolean) => void;
   input?: boolean;
-  docIcon?: any;
   onDownload?: () => void;
   isFileUploded?: boolean;
   docType?: string;
@@ -61,7 +61,6 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   getPresignedUrl,
   checkUpload,
   input,
-  docIcon,
   onDownload,
   isFileUploded,
   docType,
@@ -135,45 +134,36 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
 
   const fileSize = getFileSize(output ? output.file.size : 0);
 
-  const _returnAnimatedTitleStyles = () => {
-    return {
-      top: position.interpolate({
-        inputRange: [0, 1],
-        outputRange: [34, 10],
-      }),
-      fontSize: 12,
-      color: '#9295a5',
-      backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-    };
-  };
+  const renderLabel = () => {
+    return (
+      <Text style={[styles.regularText, { color: theme.input.label }]}>
+      {`${Strings.UPLOAD} ${label}`}
+    </Text>
+    )
+  }
 
   const renderFileUpload = (containerStyles: StyleProp<ViewStyle>) => (
     <TouchableOpacity style={containerStyles} onPress={upload}>
-      <View
-        style={[
-          styles.row,
-          {
-            justifyContent: 'center',
-          },
-        ]}
-      >
-        <Icon
-          type="feather"
-          name="upload"
-          size={14}
-          color={colors.eerieBlack.teritiary}
+      <View style={[styles.row]}>
+        <Image
+          source={{ uri: SHARED_SVGS.UploadIcon }}
+          style={{
+            height: 32,
+            width: 32,
+            marginHorizontal: 9,
+          }}
         />
-        <Text style={[styles.regularText, { color: theme.input.label }]}>
-          {Strings.UPLOAD}
-        </Text>
+        <View style={styles.column}>
+          {renderLabel()}
+          <Text style={styles.italicText}>
+            {_.isUndefined(success)
+              ? customDownload
+                ? Strings.UPLOAD_PDF_FORMAT
+                : Strings.UPLOAD_FORMAT_LIMIT
+              : status} 
+          </Text>
+        </View>
       </View>
-      <Text style={styles.italicText}>
-        {_.isUndefined(success)
-          ? customDownload
-            ? Strings.UPLOAD_PDF_FORMAT
-            : Strings.UPLOAD_FORMAT_LIMIT
-          : status}
-      </Text>
     </TouchableOpacity>
   );
 
@@ -230,24 +220,17 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             {
               backgroundColor: theme.enableEdit ? 'transparent' : '#F7F9FD',
               borderColor: theme.input.border,
+              borderStyle: 'dashed',
             },
           ]}
         >
-          <Animated.Text
-            style={[
-              { color: theme.input.placeHolder, marginLeft: 10 },
-              _returnAnimatedTitleStyles(),
-              styles.titleStyles,
-            ]}
-          >
-            {label}
-          </Animated.Text>
           {fileUploaded ? (
             <View
               style={{
                 flexDirection: 'row',
-                marginTop: -6,
+                height: '100%',
                 alignItems: 'center',
+                width: '100%',
                 justifyContent: 'space-between',
                 zIndex: 1000,
               }}
@@ -260,14 +243,29 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 }}
               >
                 <Image
-                  source={{ uri: docIcon }}
+                  source={{ uri: SHARED_SVGS.DocIcon }}
                   style={{
-                    height: 15,
-                    width: 15,
-                    marginHorizontal: 6,
+                    height: 26,
+                    width: 19.81,
+                    marginRight: 10,
+                    marginLeft: 13,
                   }}
                 />
-                {renderTitle()}
+                <View style={{ flexDirection: 'column'}}>
+                  {docType}
+                  <Text
+                    style={[
+                      styles.italicText,
+                      {
+                        color: success || _.isUndefined(success)
+                          ? colors.apple.color
+                          : colors.venetianRed.color,
+                      },
+                    ]}
+                  >
+                    {status}
+                  </Text>
+                </View>
               </View>
               <View
                 style={{
@@ -278,13 +276,13 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 }}
               >
                 <TouchableOpacity
-                  style={{ marginRight: 6 }}
+                  style={{ marginRight: 10 }}
                   onPress={() => onDownload && onDownload()}
                 >
                   <Icon
                     type={'antdesign'}
                     name={'download'}
-                    size={15}
+                    size={16}
                     color={
                       theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
                     }
@@ -295,6 +293,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                     onPress={() => {
                       onDelete && onDelete();
                     }}
+                    style={{ marginRight: 5 }}
                   >
                     <Icon
                       type={'material'}
@@ -309,7 +308,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               </View>
             </View>
           ) : (
-            renderFileUpload({ marginTop: -18 })
+            renderFileUpload({ marginTop: 0 })
           )}
         </View>
       ) : (
@@ -449,12 +448,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  column: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+  },
   regularText: {
     ...fontConfig.default.segoeRegular,
     fontSize: 16,
     lineHeight: 20,
     color: colors.eerieBlack.teritiary,
-    textAlign: 'center',
   },
   regularTextWhite: {
     ...fontConfig.default.segoeRegular,
@@ -464,10 +466,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   italicText: {
-    ...fontConfig.default.segoeItalic,
-    fontSize: 12,
+    ...fontConfig.default.segoeRegular,
+    fontSize: 11,
     lineHeight: 16,
-    color: colors.manatee.color,
+    color: '#808285',
     textAlign: 'center',
   },
   titleStyles: {
@@ -481,7 +483,8 @@ const styles = StyleSheet.create({
   inputContainer: {
     borderStyle: 'solid',
     marginVertical: 4,
-    paddingTop: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
     borderColor: '#29346280',
     borderWidth: 1,
     height: 50,

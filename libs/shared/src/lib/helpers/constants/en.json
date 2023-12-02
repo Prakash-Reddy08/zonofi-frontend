@@ -670,7 +670,7 @@
   "FIRM_DETAILS_EDIT_NOTE": "Please Note: Any changes made by you will only be used by Pharmarack Internal Team and does not edit the Company Master Records.",
   "UPLOAD": "Upload",
   "UPLOAD_FORMAT_LIMIT": "xls, xlsx, csv, txt & pdf file of maximum 5 mb size is supported.",
-  "UPLOAD_PDF_FORMAT": "pdf* file of maximum 5 mb size is supported",
+  "UPLOAD_PDF_FORMAT": "Upload only PDF format and max file size is 2 MB.",
   "ERP_NAME": "ERP Name",
   "ERP_VERSION": "ERP Version",
   "VERIFY_MOBILE_SEAMLESS_LOGIN": "For a seamless login experience and to stay updated, kindly verify your mobile number.",
