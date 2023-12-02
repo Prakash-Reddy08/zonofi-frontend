@@ -273,6 +273,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const [customersList, setCustomersList] = useState([]);
   const [worspaceCFALocationMap, setWorkspaceCFALocationMap] = useState({});
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
+  const [selectedWorkspaceRoleId, setSelectedWorkspaceRoleId] = useState('');
 
   const rolesList = workspaceRolesData?.map((i) => ({
     ...i,
@@ -685,6 +686,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               setWarningMessage(`Do you want to remove  customer access`);
               setOpenOptionsId('');
               setOpenWarningModal(true);
+              setSelectedWorkspaceRoleId(item?.workspaceRole?.id);
               setSelectedTeamMemberIndex(index);
             }}
           >
@@ -1281,7 +1283,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
         buttonBackground="transparent linear-gradient(90deg, #4481B4 0%, #22415A 100%) 0% 0% no-repeat padding-box"
         onClose={() => setOpenWarningModal(false)}
         deleteHandler={() => {
-          saveChanges('delete');
+          deleteCustomer({ id: selectedWorkspaceRoleId });
         }}
       />
       <Toast
