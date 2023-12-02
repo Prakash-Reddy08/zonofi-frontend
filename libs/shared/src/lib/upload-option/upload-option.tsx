@@ -137,10 +137,10 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   const renderLabel = () => {
     return (
       <Text style={[styles.regularText, { color: theme.input.label }]}>
-      {`${Strings.UPLOAD} ${label}`}
-    </Text>
-    )
-  }
+        {`${Strings.UPLOAD} ${label}`}
+      </Text>
+    );
+  };
 
   const renderFileUpload = (containerStyles: StyleProp<ViewStyle>) => (
     <TouchableOpacity style={containerStyles} onPress={upload}>
@@ -160,7 +160,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               ? customDownload
                 ? Strings.UPLOAD_PDF_FORMAT
                 : Strings.UPLOAD_FORMAT_LIMIT
-              : status} 
+              : status}
           </Text>
         </View>
       </View>
@@ -243,23 +243,26 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 }}
               >
                 <Image
-                  source={{ uri: SHARED_SVGS.DocIcon }}
+                  source={{
+                    uri: success ? SHARED_SVGS.DocIcon : SHARED_SVGS.UploadIcon,
+                  }}
                   style={{
-                    height: 26,
-                    width: 19.81,
+                    height: success ? 26 : 32,
+                    width: success ? 19.81 : 32,
                     marginRight: 10,
                     marginLeft: 13,
                   }}
                 />
-                <View style={{ flexDirection: 'column'}}>
+                <View style={{ flexDirection: 'column' }}>
                   {docType}
                   <Text
                     style={[
                       styles.italicText,
                       {
-                        color: success || _.isUndefined(success)
-                          ? colors.apple.color
-                          : colors.venetianRed.color,
+                        color:
+                          success || _.isUndefined(success)
+                            ? colors.apple.color
+                            : colors.venetianRed.color,
                       },
                     ]}
                   >
