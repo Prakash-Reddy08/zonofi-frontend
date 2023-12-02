@@ -31,6 +31,7 @@ import {
   updateLoginTime,
   updateInviteUserType,
   storeSupportUserTokens,
+  updateUser,
 } from './slice';
 import moment from 'moment';
 
@@ -172,6 +173,12 @@ export const userApi = Api.injectEndpoints({
           params: args,
         };
       },
+      providesTags: ['userData'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(updateUser(response.data));
+        });
+      },
     }),
     getUserPermissions: build.mutation<
       UserPermissionsResponse[],
@@ -219,6 +226,7 @@ export const userApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['userData'],
     }),
     regenerateToken: build.mutation<
       UserTokens,

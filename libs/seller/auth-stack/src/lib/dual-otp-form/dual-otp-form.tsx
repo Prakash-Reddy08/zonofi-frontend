@@ -108,10 +108,10 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
 
   const resendOTPInput = () => {
     if (firstContactVerified) {
-      if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'phone') {
+      if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile') {
         resendOtp({
           authChannel: 'mobile',
-          mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
+          mobile: `${verifyFirstContactResponse?.data?.mobile}`,
         });
       } else {
         resendOtp({
@@ -224,6 +224,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         setError('');
         setTimeLeft({ time: 0, uom: 'minutes' });
         setResendCodeEnabled(false);
+        setKey(key + 1);
         setFirstContactVerified(true);
       }
     } else if (

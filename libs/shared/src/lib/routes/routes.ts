@@ -152,7 +152,7 @@ export const ALL_ROUTES: any = {
   IMPORTS: { path: '/admin/imports', permissions: ['settings_write'] },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
-    permissions: ['workspace_write'],
+    permissions: ['workspace_read'],
   },
   CREDENTIALS: {
     path: '/admin/myAccount/credentials',
@@ -167,7 +167,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/myAccount/payments',
     permissions: ['payments_write'],
   },
-  NOTIFICATIONS: { path: '/admin/myAccount/notifications', permissions: [] },
+  NOTIFICATIONS: {
+    path: '/admin/myAccount/notifications',
+    permissions: ['workspace_read'],
+  },
 
   ZONO_MONEY_BASE_ROUTE: {
     path: '/admin/payments',

@@ -20,6 +20,7 @@ export const workspaceApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
+      providesTags: ['workspace'],
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
@@ -65,6 +66,7 @@ export const workspaceApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['workspace'],
     }),
     updateWorkspaceCredentials: builder.mutation<any, any>({
       query(arg) {
