@@ -22,6 +22,9 @@ import {
   Button,
   Modal as RNModal,
   DropDownOptions,
+  AssignedCustomersColumnKey,
+  SelectDropDown,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import dayjs from 'dayjs';
 import Icon from 'react-native-easy-icon';
@@ -63,7 +66,6 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SupportUserDetailsDrawer } from './support-user-details-drawer';
 import { TextInput } from 'react-native';
 import { timeZoneOptions } from 'libs/seller/components/src/lib/FirmDetails/constants';
-import SelectDropDown from 'libs/seller/components/src/lib/Settings/selectDropDown';
 import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
 import MuiModal from '@mui/material/Modal';
 import WarningModal from 'libs/seller/components/src/lib/Settings/warningModal';
@@ -212,10 +214,9 @@ interface ToastObj {
 export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   teamMember,
-  columnConfig,
   onClose,
-  addNewCustomerModalOpen,
-  setAddNewCustomerModalOpen,
+  // addNewCustomerModalOpen,
+  // setAddNewCustomerModalOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -274,6 +275,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   const [worspaceCFALocationMap, setWorkspaceCFALocationMap] = useState({});
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
   const [selectedWorkspaceRoleId, setSelectedWorkspaceRoleId] = useState('');
+  const [addNewCustomerModalOpen, setAddNewCustomerModalOpen] = useState(false);
 
   const rolesList = workspaceRolesData?.map((i) => ({
     ...i,
@@ -326,7 +328,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
       setCfa({
         mainText: CFAResponse?.data?.cfas?.cfas?.find(
           (item) => item?.id === selectedCfaId
-        )?.mainText,
+        )?.supplierName,
         id: selectedCfaId,
       });
       setWorkspaceCFALocationMap({ ...tempWorkspaceCFALocations });
@@ -686,7 +688,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               setWarningMessage(`Do you want to remove  customer access`);
               setOpenOptionsId('');
               setOpenWarningModal(true);
-              setSelectedWorkspaceRoleId(item?.workspaceRole?.id);
+              setSelectedWorkspaceRoleId(item?.id);
               setSelectedTeamMemberIndex(index);
             }}
           >
@@ -878,9 +880,18 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               labelStyles={[
                 {
                   fontWeight: '800',
-                  // color: '#29346280',
+                  color: !addNewCustomerModalOpen
+                    ? '#29346280'
+                    : 'rgb(36, 43, 53)',
                   fontFamily: theme.fontConfig.bold.fontFamily,
                   fontSize: 12,
+                },
+              ]}
+              textStyles={[
+                {
+                  color: !addNewCustomerModalOpen
+                    ? '#29346280'
+                    : 'rgb(36, 43, 53)',
                 },
               ]}
               // selectedValue={
@@ -946,32 +957,84 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
               onOpen={() => {}}
             /> */}
             {role?.mainText === 'CFA' && (
-              <SelectDynamicDropDown
-                data={worspaceCFALocationMap[selectedWorkspaceId] ?? []}
-                title="Select CFA Location"
-                labelStyles={[
-                  {
-                    fontWeight: '800',
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontSize: 12,
-                    // color:
-                    //   role?.mainText?.toLowerCase() === 'cfa' && '#29346280',
-                  },
-                ]}
-                containerStyles={[styles.selectContainerStyle]}
-                dropDownContainerStyles={[styles.dropDownContainerStyles]}
-                selectedValue={cfa}
-                changeSelected={(v: any) => {
+              <SelectDropDown
+                // enableSearch
+                // initialValue={}
+                title={
+                  CFAResponse.isLoading ? (
+                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                      Loading CFA locations
+                      <LoadingSpinner
+                        containerStyle={{ marginLeft: 12 }}
+                        size={'small'}
+                      />
+                    </div>
+                  ) : !addNewCustomerModalOpen ? (
+                    `Update CFA Location* [ ${cfa.mainText} ] `
+                  ) : (
+                    'Select CFA Location'
+                  )
+                }
+                containerStyle={{
+                  flex: 1,
+                  paddingRight: 6,
+                  paddingVertical: 6,
+                  marginBottom: 16,
+                }}
+                textStyle={{
+                  borderRadius: 6,
+                  fontSize: 14,
+                }}
+                optionList={
+                  worspaceCFALocationMap[selectedWorkspaceId]?.sort(function (
+                    a,
+                    b
+                  ) {
+                    if (a.mainText < b.mainText) {
+                      return -1;
+                    }
+                    if (a.mainText > b.mainText) {
+                      return 1;
+                    }
+                    return 0;
+                  }) ?? []
+                }
+                arrowSize={12}
+                inputHeight={50}
+                onSelect={(item) => {
                   onChangeText(
-                    v,
+                    item,
                     setCfa,
                     worspaceCFALocationMap[selectedWorkspaceId]
                   );
                 }}
-                onOpen={() => {
-                  console.log(worspaceCFALocationMap, selectedWorkspaceId);
-                }}
               />
+              // <SelectDynamicDropDown
+              //   data={worspaceCFALocationMap[selectedWorkspaceId] ?? []}
+              //   title="Select CFA Location"
+              //   labelStyles={[
+              //     {
+              //       fontWeight: '800',
+              //       fontFamily: theme.fontConfig.bold.fontFamily,
+              //       fontSize: 12,
+              //       // color:
+              //       //   role?.mainText?.toLowerCase() === 'cfa' && '#29346280',
+              //     },
+              //   ]}
+              //   containerStyles={[styles.selectContainerStyle]}
+              //   dropDownContainerStyles={[styles.dropDownContainerStyles]}
+              //   selectedValue={cfa}
+              //   changeSelected={(v: any) => {
+              //     onChangeText(
+              //       v,
+              //       setCfa,
+              //       worspaceCFALocationMap[selectedWorkspaceId]
+              //     );
+              //   }}
+              //   onOpen={() => {
+              //     console.log(worspaceCFALocationMap, selectedWorkspaceId);
+              //   }}
+              // />
             )}
 
             {/* <SelectDropDown
@@ -1190,14 +1253,37 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   //   )
   // }
 
-  const columns = useReactTableCell(
-    columnConfig,
-    () => {},
-    '',
-    () => {},
-    '',
-    () => {}
-  );
+  //@ts-ignore
+  const columnConfig: Record<ColumnKey, ColumnConfig> = {
+    customers: {
+      name: 'Customers',
+      field: 'component',
+      headerExtra: {
+        type: 'linkButton',
+        title: '+ Add',
+        handleClick: () => {
+          setAddNewCustomerModalOpen(true);
+        },
+      },
+    },
+    // action: {
+    //   name: 'Ordered Qty',
+    //   field: 'component',
+    //   alignment: 'flex-end',
+
+    //   headerExtra: {
+    //     type: 'kababMenu',
+    //     title: '...',
+    //     details: '',
+    //     handleClick: setOpenWarningModal,
+    //   },
+    // },
+    roleAndExpiryDate: {
+      name: 'Role / Expiry Date',
+      isComponent: true,
+    },
+  };
+  const columns = useReactTableCell(columnConfig);
 
   return (
     <View

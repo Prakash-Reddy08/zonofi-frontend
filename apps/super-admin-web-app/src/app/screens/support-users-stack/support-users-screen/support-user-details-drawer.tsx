@@ -73,17 +73,21 @@ export const SupportUserDetailsDrawer: React.FC<
         />
       ),
       tabView: (
-        <ScrollView contentContainerStyle={{ justifyContent: 'space-between' }}>
-          <SupportUserDetails
-            teamMember={teamMember}
-            setToastMessage={setToastMessage}
-            setToast={setToast}
-            actionType={actionType}
-            closeDrawer={() => {
-              closeDrawer();
-            }}
-          />
-        </ScrollView>
+        // <ScrollView
+        //   contentContainerStyle={{
+        //     justifyContent: 'space-between',
+        //   }}
+        // >
+        <SupportUserDetails
+          teamMember={teamMember}
+          setToastMessage={setToastMessage}
+          setToast={setToast}
+          actionType={actionType}
+          closeDrawer={() => {
+            closeDrawer();
+          }}
+        />
+        // </ScrollView>
       ),
     },
     {
@@ -116,36 +120,6 @@ export const SupportUserDetailsDrawer: React.FC<
               />
             </div>
           </ScrollView>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-              alignItems: 'center',
-              marginBottom: 16,
-            }}
-          >
-            <Button
-              variant={'plain'}
-              text={' + Add New Customer'}
-              onPress={() => {
-                setAddNewCustomerModalOpen(true);
-              }}
-              // gradientColors={Object.values(theme.gradientButton)}
-              plainColor={colors.white.color}
-              textStyle={{
-                ...theme.fontConfig.regular,
-                color: '#4481B4',
-                fontSize: 16,
-                textAlign: 'center',
-                alignItems: 'center',
-              }}
-              style={{
-                borderRadius: 6,
-                paddingVertical: 4,
-                paddingHorizontal: 4,
-              }}
-            />
-          </div>
         </div>
       ),
     },
