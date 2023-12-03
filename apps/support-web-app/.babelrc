@@ -1,11 +1,11 @@
 {
   "presets": [
     [
-      "@nrwl/react/babel",
+      "@nx/react/babel",
       {
         "runtime": "automatic"
       }
     ]
   ],
-  "plugins": []
+  "plugins": ["react-native-reanimated/plugin"]
 }

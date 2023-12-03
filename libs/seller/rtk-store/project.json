@@ -1,22 +1,22 @@
 {
+  "name": "seller-rtk-store",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/rtk-store/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["libs/seller/rtk-store/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/seller/rtk-store"],
       "options": {
-        "jestConfig": "libs/seller/rtk-store/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/seller/rtk-store/jest.config.ts"
       }
     }
   }

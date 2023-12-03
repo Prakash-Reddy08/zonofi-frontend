@@ -34,7 +34,7 @@ import {
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import _, { stubFalse } from 'lodash';
 import Icon from 'react-native-easy-icon';
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import SelectDropDown from 'libs/seller/components/src/lib/Settings/selectDropDown';
 import { FloatingTextInput } from '@zonofi/seller-components';
 

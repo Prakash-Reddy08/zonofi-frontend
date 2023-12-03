@@ -1,14 +1,10 @@
-/**
- * @type {import('@nrwl/react/module-federation').ModuleFederationConfig}
- **/
-const shared = (arg1, arg2) => arg2;
-
-const moduleFederationConfig = {
+module.exports = {
   name: 'super-admin-web-app',
   exposes: {
     './Module': './src/remote-entry.ts',
   },
-  shared: shared('react', { eager: true }),
+  // additionalShared: {
+  //   // ...deps,
+  //   react: { singleton: true, eager: true },
+  // },
 };
-
-module.exports = moduleFederationConfig;

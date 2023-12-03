@@ -1,11 +1,12 @@
 {
+  "name": "zono-money-reward-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/reward-stack/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": [
@@ -14,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/zono-money/reward-stack"],
       "options": {
-        "jestConfig": "libs/zono-money/reward-stack/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/zono-money/reward-stack/jest.config.ts"
       }
     }
   }

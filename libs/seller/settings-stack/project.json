@@ -1,22 +1,22 @@
 {
+  "name": "seller-settings-stack",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/settings-stack/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["libs/seller/settings-stack/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/seller/settings-stack"],
       "options": {
-        "jestConfig": "libs/seller/settings-stack/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/seller/settings-stack/jest.config.ts"
       }
     }
   }

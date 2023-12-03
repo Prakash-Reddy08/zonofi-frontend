@@ -1,22 +1,22 @@
 {
+  "name": "seller-apps-web-view",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/apps-web-view/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["libs/seller/apps-web-view/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/seller/apps-web-view"],
       "options": {
-        "jestConfig": "libs/seller/apps-web-view/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/seller/apps-web-view/jest.config.ts"
       }
     }
   }

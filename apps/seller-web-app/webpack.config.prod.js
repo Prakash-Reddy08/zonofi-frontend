@@ -1,7 +1,7 @@
-// const getWebpackConfig = require('@nrwl/react/plugins/webpack');
+// const getWebpackConfig = require('@nx/react/plugins/webpack');
 const CircularDependencyPlugin = require('circular-dependency-plugin');
 const webpack = require('webpack');
-const withModuleFederation = require('@nrwl/react/module-federation');
+const withModuleFederation = require('@nx/react/module-federation');
 const moduleFederationConfig = require('./module-federation.config');
 const packageJson = require('../../package.json');
 const TerserPlugin = require('terser-webpack-plugin');
@@ -189,7 +189,7 @@ module.exports = new Promise((resolve) => {
                 cacheDirectory: true,
                 presets: [
                   [
-                    '@nrwl/react/babel',
+                    '@nx/react/babel',
                     {
                       runtime: 'automatic',
                       importSource: 'react',

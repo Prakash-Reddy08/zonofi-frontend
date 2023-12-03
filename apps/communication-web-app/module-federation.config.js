@@ -1,14 +1,9 @@
-const shared = (arg1, arg2) => arg2;
 module.exports = {
   name: 'communication-web-app',
   exposes: {
     './Module': './src/remote-entry.ts',
   },
-  shared: shared('react', { eager: true }),
-  //   shared: ['react'],
-  //   shared: {
-  //     react: {
-  //       eager: true,
-  //     },
-  //   },
+  shared: (libraryName, libraryConfig) => {
+    return { ...libraryConfig, eager: true };
+  },
 };

@@ -1,22 +1,22 @@
 {
+  "name": "zono-money-helpers",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/helpers/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["libs/zono-money/helpers/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/zono-money/helpers"],
       "options": {
-        "jestConfig": "libs/zono-money/helpers/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/zono-money/helpers/jest.config.ts"
       }
     }
   }

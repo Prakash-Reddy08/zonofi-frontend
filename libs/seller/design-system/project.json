@@ -1,22 +1,22 @@
 {
+  "name": "seller-design-system",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/design-system/src",
   "projectType": "library",
   "tags": [],
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/eslint:lint",
       "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["libs/seller/design-system/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/seller/design-system"],
       "options": {
-        "jestConfig": "libs/seller/design-system/jest.config.ts",
-        "passWithNoTests": true
+        "jestConfig": "libs/seller/design-system/jest.config.ts"
       }
     }
   }
