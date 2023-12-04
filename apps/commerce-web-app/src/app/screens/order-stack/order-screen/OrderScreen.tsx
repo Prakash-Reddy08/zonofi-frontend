@@ -161,7 +161,13 @@ export const OrderScreen: React.FC = () => {
           id
         )}?customerId=${customerId}`,
         {
-          state: { selectedTab, pageNo, pageSize, appliedFilters },
+          state: {
+            selectedTab,
+            pageNo,
+            pageSize,
+            appliedFilters,
+            importSource,
+          },
         }
       );
     }
@@ -397,7 +403,11 @@ export const OrderScreen: React.FC = () => {
         invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
         handleNavigate={() =>
-          handleNavigate(item?.id?.toString(), item?.customerId, item?.poFile?.importSource)
+          handleNavigate(
+            item?.id?.toString(),
+            item?.customerId,
+            item?.poFile?.importSource
+          )
         }
         orderId={item?.id}
         customerId={item?.customerId}
