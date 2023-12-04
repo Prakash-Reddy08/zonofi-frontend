@@ -10,6 +10,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   downloadFile,
+  TableSkeleton,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -238,7 +239,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
-      Linking.openURL(downloadPoFileResponse?.data)
+      Linking.openURL(downloadPoFileResponse?.data);
     }
   }, [downloadPoFileResponse]);
 
@@ -312,70 +313,66 @@ export const PoOrderDetailsScreen: React.FC = () => {
           marginBottom: 10,
         }}
       >
-        {response.isLoading ? (
-          <LoadingSpinner size={'large'} />
+        <View style={{ paddingHorizontal: 20 }}>
+          <CustomHeader
+            heading={{ text: 'Purchase Order Details' }}
+            left={['heading']}
+            right={['search', 'filter', 'columns']}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.invoice,
+                ListInputItemOptions.scheme,
+                ListInputItemOptions.divisions,
+              ],
+              stringInputItemOptions: [],
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'trackPODetails',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
+            search={{
+              renderSearchCard: renderSearchCard,
+              searchData: [],
+              handleKeyEnter: () => {},
+              showSearchCard: false,
+              isLoading: false,
+              onCancelSearch: () => dispatch(updateSearchKey('')),
+              placeholderText:
+                'Search by SKU, CO Number, Product Title and Order Number',
+            }}
+          />
+          <AppliedSmartFilterView />
+        </View>
+        {response?.isLoading ? (
+          <TableSkeleton columnCount={5} />
+        ) : !_.isEmpty(filteredData) ? (
+          <PoOrderDetailsList
+            data={filteredData}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            columnConfig={columnConfig}
+            handleNavigate={handleNavigate}
+            setIsOpen={setIsOpen}
+            setSelectedProductId={setSelectedProductId}
+          />
         ) : (
-          <>
-            <View style={{ paddingHorizontal: 20 }}>
-              <CustomHeader
-                heading={{ text: 'Purchase Order Details' }}
-                left={['heading']}
-                right={['search', 'filter', 'columns']}
-                filter={{
-                  listInputItemOptions: [
-                    ListInputItemOptions.invoice,
-                    ListInputItemOptions.scheme,
-                    ListInputItemOptions.divisions,
-                  ],
-                  stringInputItemOptions: [],
-                }}
-                columnsFilter={{
-                  columns: additionalColumns,
-                  setColumns: (val) => {
-                    dispatch(
-                      updateColumnToggleState({
-                        key: 'trackPODetails',
-                        toggleColumn: val.key,
-                      })
-                    );
-                  },
-                }}
-                search={{
-                  renderSearchCard: renderSearchCard,
-                  searchData: [],
-                  handleKeyEnter: () => {},
-                  showSearchCard: false,
-                  isLoading: false,
-                  onCancelSearch: () => dispatch(updateSearchKey('')),
-                  placeholderText:
-                    'Search by SKU, CO Number, Product Title and Order Number',
-                }}
-              />
-              <AppliedSmartFilterView />
-            </View>
-            {!_.isEmpty(filteredData) ? (
-              <PoOrderDetailsList
-                data={filteredData}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                columnConfig={columnConfig}
-                handleNavigate={handleNavigate}
-                setIsOpen={setIsOpen}
-                setSelectedProductId={setSelectedProductId}
-              />
-            ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                header={
-                  filterEmpty
-                    ? 'Sorry, we couldn’t find any Track PO’s.'
-                    : 'No matching track PO’s for the applied filter'
-                }
-                subHeader={''}
-              />
-            )}
-          </>
+          <EmptyView
+            image={SVGS.NoProducts}
+            header={
+              filterEmpty
+                ? 'Sorry, we couldn’t find any Track PO’s.'
+                : 'No matching track PO’s for the applied filter'
+            }
+            subHeader={''}
+          />
         )}
       </LinearGradientCard>
       <ProductDetailsDrawer
