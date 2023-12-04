@@ -6,3 +6,4 @@ export * from './NotificationService';
 export * from './useRTKStore';
 export * from './useReactTable';
 export * from './useGlobalKeyboardEvents';
+export * from './usePushNotificationService';

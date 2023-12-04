@@ -34,6 +34,7 @@ export interface UserAuthState {
   mappingDataForSupportUser: MappedWorskpaceForSupportResponse;
   loginTime: number;
   tempSupportUserData: User;
+  pushNotificationToken: string;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -62,6 +63,7 @@ export const initialUserAuthState: UserAuthState = {
   feedsScreenLastVisitedTime: 0,
   lastMessageTimeToken: 0,
   fcmToken: '',
+  pushNotificationToken: '',
   isInvite: false,
   userPermissions: [],
   userRoles: [],
@@ -137,6 +139,7 @@ export const userSlice = createSlice({
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
       state.isInvite = initialUserAuthState.isInvite;
+      state.pushNotificationToken = initialUserAuthState.pushNotificationToken;
     },
     switchUserDataToSupperUserData(state) {
       state.userData = state.tempSupportUserData;
@@ -190,6 +193,9 @@ export const userSlice = createSlice({
     },
     updateOtp(state, action: any) {
       state.otp = action.payload;
+    },
+    updatePushNotificationToken(state, action: PayloadAction<string>) {
+      state.pushNotificationToken = action.payload;
     },
     updateInviteUserType(state, action: any) {
       state.userData = {
@@ -319,6 +325,7 @@ export const {
   updateInviteUserType,
   storeSupportUserTokens,
   switchUserDataToSupperUserData,
+  updatePushNotificationToken,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -397,4 +404,9 @@ export const getIsLoggedInOnBehalf = createSelector(
 export const getLoggedInOnBehalfWorkspaceId = createSelector(
   getUserAuthState,
   (state) => state.userData?.loggedInOnBehalfData?.workspaceId
+);
+
+export const getPushNotificationToken = createSelector(
+  getUserAuthState,
+  (state) => state.pushNotificationToken
 );
