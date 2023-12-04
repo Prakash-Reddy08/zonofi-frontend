@@ -4,7 +4,7 @@ import { CreateSupportUserRequest, RenameRoleRequest } from './model';
 
 export const superAdminApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    createSupportUser: builder.mutation<any, CreateSupportUserRequest>({
+    createSupportUser: builder.mutation<any, any>({
       query(body) {
         return {
           url: `admin/user`,

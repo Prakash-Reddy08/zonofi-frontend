@@ -7,6 +7,7 @@ import {
   ThemeContext,
   colors,
   CustomSvg,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
@@ -317,7 +318,7 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
       workspaceId: item.workspaceId,
       roles: [item.role],
       userType: item.role === 'cfa' ? 'CFA' : 'Member',
-      CFAId: item.cfaLocationId,
+      cfaId: item.cfaLocationId,
       startDate: new Date(),
       endDate: item?.expiryDate ? item?.expiryDate : '',
     }));
@@ -854,7 +855,21 @@ export const SupportUserHeader: React.FC<TeamInvitesHeaderProps> = ({
                   >
                     <SelectDropDown
                       enableSearch
-                      title={'CFA Location*'}
+                      title={
+                        CFAResponse.isLoading ? (
+                          <div
+                            style={{ display: 'flex', alignItems: 'center' }}
+                          >
+                            Loading CFA locations
+                            <LoadingSpinner
+                              containerStyle={{ marginLeft: 12 }}
+                              size={'small'}
+                            />
+                          </div>
+                        ) : (
+                          'Select CFA Location'
+                        )
+                      }
                       containerStyle={{
                         flex: 1,
                         paddingRight: 6,
