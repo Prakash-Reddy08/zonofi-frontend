@@ -402,6 +402,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                     [DocumentSubType.GST]: value,
                   })
                 }
+                fileSizeLimit={2}
                 docType={'GST_doc.pdf'}
                 input={true}
                 customDownload
@@ -742,6 +743,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   [DocumentSubType.DRUG_LICENSE]: value,
                 })
               }
+              fileSizeLimit={2}
               customDownload
               edit={user.workspaceRoles?.includes('adm') ? true : false}
               docType={'drug_license.pdf'}

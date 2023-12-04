@@ -42,6 +42,7 @@ export interface UploadOptionProps {
   edit?: boolean;
   onDelete?: () => void;
   customDownload?: boolean;
+  fileSizeLimit?: number;
 }
 
 export const getFileSize = (bytes: number) => {
@@ -67,6 +68,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   edit = false,
   onDelete,
   customDownload = false,
+  fileSizeLimit = 5,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -97,8 +99,12 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           const file = result?.output[0];
           setOutPut(file);
           const fileSize = getFileSize(file.size);
-          if (fileSize.size > 5 && fileSize.unit === 'mb') {
-            setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
+          if (fileSize.size > fileSizeLimit && fileSize.unit === 'mb') {
+            setStatus(
+              fileSizeLimit === 2
+                ? Strings.FILE_SIZE_EXCEEDED_ERROR_
+                : Strings.FILE_SIZE_EXCEEDED_ERROR
+            );
             setSuccess(false);
           } else if (!checkIsValidFile(file.file)) {
             setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
@@ -211,6 +217,19 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     </View>
   );
 
+  const renderLoading = () => (
+    <ProgressBar
+      progress={percentCompleted}
+      style={{
+        backgroundColor: colors.lightMossGreen.opacity50,
+        marginBottom: hp(-1),
+      }}
+      color={colors.apple.color}
+    />
+  );
+
+  console.log('loading', loading, percentCompleted);
+
   return (
     <View>
       {input ? (
@@ -242,23 +261,34 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   alignItems: 'center',
                 }}
               >
-                <Image
-                  source={{
-                    uri: success ? SHARED_SVGS.DocIcon : SHARED_SVGS.UploadIcon,
-                  }}
-                  style={{
-                    height: success ? 26 : 32,
-                    width: success ? 19.81 : 32,
-                    marginRight: 10,
-                    marginLeft: 13,
-                  }}
-                />
+                {loading && percentCompleted > 0 ? (
+                  renderLoading()
+                ) : (
+                  <Image
+                    source={{
+                      uri: success
+                        ? SHARED_SVGS.DocIcon
+                        : SHARED_SVGS.UploadIcon,
+                    }}
+                    style={{
+                      height: success ? 26 : 32,
+                      width: success ? 19.81 : 32,
+                      marginRight: 10,
+                      marginLeft: 13,
+                    }}
+                  />
+                )}
                 <View style={{ flexDirection: 'column' }}>
-                  {docType}
+                  <Text
+                    style={[styles.regularText, { color: theme.text.primary }]}
+                  >
+                    {docType}
+                  </Text>
                   <Text
                     style={[
                       styles.italicText,
                       {
+                        fontFamily: theme.fontConfig.regular.fontFamily,
                         color:
                           success || _.isUndefined(success)
                             ? colors.apple.color
@@ -270,45 +300,50 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   </Text>
                 </View>
               </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  marginRight: 6,
-                  height: '100%',
-                  alignItems: 'center',
-                }}
-              >
-                <TouchableOpacity
-                  style={{ marginRight: 10 }}
-                  onPress={() => onDownload && onDownload()}
-                >
-                  <Icon
-                    type={'antdesign'}
-                    name={'download'}
-                    size={16}
-                    color={
-                      theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
-                    }
-                  />
-                </TouchableOpacity>
-                {edit && (
-                  <TouchableOpacity
-                    onPress={() => {
-                      onDelete && onDelete();
+              {success ||
+                (_.isUndefined(success) && (
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      marginRight: 6,
+                      height: '100%',
+                      alignItems: 'center',
                     }}
-                    style={{ marginRight: 5 }}
                   >
-                    <Icon
-                      type={'material'}
-                      name={'delete-outline'}
-                      size={18}
-                      color={
-                        theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
-                      }
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
+                    <TouchableOpacity
+                      style={{ marginRight: 10 }}
+                      onPress={() => onDownload && onDownload()}
+                    >
+                      <Icon
+                        type={'antdesign'}
+                        name={'download'}
+                        size={16}
+                        color={
+                          theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
+                        }
+                      />
+                    </TouchableOpacity>
+                    {edit && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          onDelete && onDelete();
+                        }}
+                        style={{ marginRight: 5 }}
+                      >
+                        <Icon
+                          type={'material'}
+                          name={'delete-outline'}
+                          size={18}
+                          color={
+                            theme.enableEdit
+                              ? theme.input.placeHolder
+                              : '#a1a3b4'
+                          }
+                        />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                ))}
             </View>
           ) : (
             renderFileUpload({ marginTop: 0 })
@@ -410,16 +445,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   )}
                 </View>
               </View>
-              {loading && percentCompleted > 0 && (
-                <ProgressBar
-                  progress={percentCompleted}
-                  style={{
-                    backgroundColor: colors.lightMossGreen.opacity50,
-                    marginBottom: hp(-1),
-                  }}
-                  color={colors.apple.color}
-                />
-              )}
+              {loading && percentCompleted > 0 && renderLoading()}
             </View>
           )}
         </View>
