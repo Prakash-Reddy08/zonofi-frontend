@@ -78,7 +78,7 @@ export const MyAccount: React.FC = () => {
       city: '',
       state: '',
       neighborhood: '',
-      address: '',
+      formatted: '',
       suburb: '',
     },
   });
@@ -108,7 +108,7 @@ export const MyAccount: React.FC = () => {
         state: physicalAddress?.state ?? initialAddress?.state ?? '',
         neighborhood:
           physicalAddress?.neighborhood ?? initialAddress?.neighborhood ?? '',
-        address: physicalAddress?.formatted ?? '',
+        formatted: physicalAddress?.formatted ?? '',
         suburb: physicalAddress?.suburb ?? initialAddress?.suburb ?? '',
       },
     });
@@ -125,7 +125,7 @@ export const MyAccount: React.FC = () => {
       firmDetails.firmName !== workspaceData?.businessDetails?.companyName ||
       firmDetails.spaceName !== workspaceData?.spaceName ||
       firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
-      firmDetails.physicalAddress.address !== physicalAddress?.formatted ||
+      firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
       firmDetails.physicalAddress.city !== physicalAddress?.city ||
       firmDetails.physicalAddress.state !== physicalAddress?.state ||
       details.timeZone !== workspaceData?.timeZone ||
@@ -172,12 +172,12 @@ export const MyAccount: React.FC = () => {
         ...addressErrorMsg,
         firmEmail: { msg: 'Please enter a valid email.', isShow: true },
       });
-    } else if (_.isEmpty(firmDetails?.physicalAddress?.address)) {
+    } else if (_.isEmpty(firmDetails?.physicalAddress?.formatted)) {
       setAddressErrorMsg({
         ...addressErrorMsg,
         address: { msg: "Address can't be empty.", isShow: true },
       });
-    } else if (firmDetails?.physicalAddress?.address?.length < 3) {
+    } else if (firmDetails?.physicalAddress?.formatted?.length < 3) {
       setAddressErrorMsg({
         ...addressErrorMsg,
         address: { msg: 'Address must be 4 characters.', isShow: true },
