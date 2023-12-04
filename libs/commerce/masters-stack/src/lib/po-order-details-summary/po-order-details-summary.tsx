@@ -131,8 +131,8 @@ export const PoOrderDetailsSummary: React.FC<PoOrderDetailsSummaryProps> = ({
       bold: true,
     },
     {
-      id: 'netOrderValue',
-      header: '(=) Net Order Value',
+      id: 'netInoiceValue',
+      header: '(=) Net Invoice Value',
       value: getFormattedAmount(Number(summary?.invoiceSummary?.totalAmount)),
       bold: true,
     },
