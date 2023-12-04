@@ -1,8 +1,8 @@
 import React, { useContext, useMemo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Modal, ThemeContext } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { PNGS, SVGS } from './Assets';
+import { PNGS } from './Assets';
 
 interface KeyboardShortcutInfoProps {
   showKeyboardShortcuts: boolean;
@@ -28,8 +28,15 @@ export const KeyboardShortcutInfo = ({
       down: PNGS.DownKeyIcon,
       del: PNGS.DeleteKeyIcon,
       alt: PNGS.AltKeyIcon,
-      shift: SVGS.ShiftKeyIcon,
-      s: SVGS.SKeyIcon,
+      shift: PNGS.ShiftKeyIcon,
+      s: PNGS.SKeyIcon,
+      p: PNGS.PKeyIcon,
+      c: PNGS.CKeyIcon,
+      o: PNGS.OKeyIcon,
+      r: PNGS.RKeyIcon,
+      l: PNGS.LKeyIcon,
+      i: PNGS.IKeyIcon,
+      h: PNGS.HKeyIcon,
     };
   }, []);
 
@@ -140,40 +147,22 @@ export const KeyboardShortcutInfo = ({
                       src={IconMap[e.keyComb.split('+')[0].trim()]}
                       style={{ height: iconHeight, width: 'max-content' }}
                     />
-
-                    {IconMap[e.keyComb.split('+')[1].trim()] ? (
-                      <>
-                        <Text
-                          style={[
-                            {
-                              fontSize: 13,
-                              textAlign: 'left',
-                              alignItems: 'center',
-                              ...theme.fontConfig.regular,
-                            },
-                          ]}
-                        >
-                          {` + `}
-                        </Text>
-                        <img
-                          src={IconMap[e.keyComb.split('+')[1].trim()]}
-                          style={{ height: iconHeight, width: 'max-content' }}
-                        />
-                      </>
-                    ) : (
-                      <Text
-                        style={[
-                          {
-                            fontSize: 13,
-                            textAlign: 'left',
-                            alignItems: 'center',
-                            ...theme.fontConfig.regular,
-                          },
-                        ]}
-                      >
-                        {` +   ${e.keyComb.split('+')[1].trim().toUpperCase()}`}
-                      </Text>
-                    )}
+                    <Text
+                      style={[
+                        {
+                          fontSize: 13,
+                          textAlign: 'left',
+                          alignItems: 'center',
+                          ...theme.fontConfig.regular,
+                        },
+                      ]}
+                    >
+                      {` + `}
+                    </Text>
+                    <img
+                      src={IconMap[e.keyComb.split('+')[1].trim()]}
+                      style={{ height: iconHeight, width: 'max-content' }}
+                    />
                   </>
                 ) : (
                   <img
