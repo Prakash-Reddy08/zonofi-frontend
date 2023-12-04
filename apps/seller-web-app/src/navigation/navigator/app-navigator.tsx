@@ -192,9 +192,11 @@ const AppNavigator: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    console.log(location);
     if (
       token &&
       !_.isEmpty(token) &&
+      (userData?.isEmailVerified || userData?.isVerified) &&
       !['support', 'super-admin'].includes(loggedInUserType)
     ) {
       dispatch(
@@ -266,12 +268,16 @@ const AppNavigator: React.FC = () => {
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
           settingsHeader={shouldSettingsHeaderBeRendered}
-          configSettingsHeader={loggedInUserType === 'principal' ? [
-            PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
-            PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
-            PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
-            PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
-          ].includes(location.pathname) : false}
+          configSettingsHeader={
+            loggedInUserType === 'principal'
+              ? [
+                  PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_SETTINGS,
+                  PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_GROUP_SETTINGS,
+                  PRINCIPAL_COMMERCE_APP_ROUTES.DIVISION_CONFIGURATION_SETTINGS,
+                  PRINCIPAL_COMMERCE_APP_ROUTES.WORKSPACE_SETTINGS,
+                ].includes(location.pathname)
+              : false
+          }
           component={<CommerceWebApp />}
         />
       ) : // : shouldCommunicationAppBeRendered ? (
@@ -533,7 +539,7 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
         'products',
         'returns',
         'invoices',
-        'workspace-config'
+        'workspace-config',
       ].includes(location.pathname.split('/').slice(-1)[0])
     ) {
       matching = true;
