@@ -27,7 +27,7 @@ import Tag from '../tag/tag';
 
 /* eslint-disable-next-line */
 export interface SelectDropDownProps {
-  title: string;
+  title: string | JSX.Element;
   displayTitle?: boolean;
   onSelect?: (value: string) => void;
   onSearch?: (key: string) => DropDownOptions[];

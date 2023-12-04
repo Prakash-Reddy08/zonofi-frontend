@@ -41,6 +41,14 @@ export const MyAccount: React.FC = () => {
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [isUserUpdated, setIsUserUpdated] = useState(false);
   const [isworkspaceUpdated, setIsworkspaceUpdated] = useState(false);
+  const [addressErrorMsg, setAdressErrorMsg] = useState({
+    adress: { isShow: false, msg: '' },
+    pincode: { isShow: false, msg: '' },
+    city: { isShow: false, msg: '' },
+    firmEmail: { isShow: false, msg: '' },
+    state: { isShow: false, msg: '' },
+    firmName: { isShow: false, msg: '' },
+  });
 
   const [updateWorkspaceDetails, updateWorkspaceDetailsResponse] =
     useUpdateWorkspaceDetailsMutation();
@@ -80,6 +88,11 @@ export const MyAccount: React.FC = () => {
     contentType: '',
   });
 
+  const validateEmail = (email) => {
+    const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+    return emailPattern.test(email);
+  };
+
   const physicalAddress = workspaceData?.businessDetails?.physicalAddress;
   const initialAddress = workspaceData?.address;
 
@@ -116,7 +129,8 @@ export const MyAccount: React.FC = () => {
       firmDetails.physicalAddress.city !== physicalAddress?.city ||
       firmDetails.physicalAddress.state !== physicalAddress?.state ||
       details.timeZone !== workspaceData?.timeZone ||
-      details.currency !== workspaceData?.defaultCurrencyCode
+      details.currency !== workspaceData?.defaultCurrencyCode ||
+      _.isNull(physicalAddress)
     ) {
       setIsworkspaceUpdated(true);
     } else {
@@ -126,27 +140,76 @@ export const MyAccount: React.FC = () => {
 
   useEffect(() => {
     if (userData.firstName !== userDetails.username) {
-        setIsUserUpdated(true)
+      setIsUserUpdated(true);
     } else {
-        setIsUserUpdated(false)
+      setIsUserUpdated(false);
     }
-  },[userDetails])
-  
- 
+  }, [userDetails]);
+
   useEffect(() => {
     setFirmDetailsValues();
     setIsSaveActive(false);
   }, []);
 
   const saveFirmDetails = async () => {
-    if (!isValidName(firmDetails.firmName)) {
-      AlertMessage('INVALID NAME', 'Please enter a valid name');
-    } else if (!isValidEmail(firmDetails.firmEmail)) {
-      AlertMessage('INVALID EMAIL', 'Please enter a valid email');
+    if (_.isEmpty(firmDetails.firmName)) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        firmName: { msg: "Firm Name can't be empty.", isShow: true },
+      });
+    } else if (!isValidName(firmDetails.firmName)) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        firmName: { msg: 'Please enter a valid name.', isShow: true },
+      });
+    } else if (_.isEmpty(firmDetails.firmEmail)) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        firmEmail: { msg: "Firm Email can't be empty.", isShow: true },
+      });
+    } else if (!validateEmail(firmDetails.firmEmail)) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        firmEmail: { msg: 'Please enter a valid email.', isShow: true },
+      });
+    } else if (_.isEmpty(firmDetails?.physicalAddress?.apartment)) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        adress: { msg: "Address can't be empty.", isShow: true },
+      });
+    } else if (firmDetails?.physicalAddress?.apartment?.length < 3) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        adress: { msg: 'Address must be 4 characters.', isShow: true },
+      });
+    } else if (_.isEmpty(firmDetails.physicalAddress.postcode)) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        pincode: { msg: "Pincode can't be empty.", isShow: true },
+      });
+    } else if (
+      !isValidPostcode(firmDetails.physicalAddress.postcode) ||
+      firmDetails.physicalAddress.postcode?.length < 6
+    ) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        pincode: { msg: 'Please enter a valid pincode', isShow: true },
+      });
+    } else if (_.isEmpty(firmDetails.physicalAddress.city)) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        city: { msg: "City can't be empty.", isShow: true },
+      });
     } else if (!isValidName(firmDetails.physicalAddress.city)) {
-      AlertMessage('INVALID CITY', 'Please enter a valid city name');
-    } else if (!isValidPostcode(firmDetails.physicalAddress.postcode)) {
-      AlertMessage('INVALID PINCODE', 'Please enter a valid pincode');
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        city: { msg: 'Please enter a valid city name', isShow: true },
+      });
+    } else if (_.isEmpty(firmDetails.physicalAddress.state)) {
+      setAdressErrorMsg({
+        ...addressErrorMsg,
+        state: { msg: "State can't be empty.", isShow: true },
+      });
     } else {
       updateWorkspaceDetails({
         physicalAddress: firmDetails.physicalAddress,
@@ -182,8 +245,8 @@ export const MyAccount: React.FC = () => {
   useEffect(() => {
     if (
       updateWorkspaceDetailsResponse?.data &&
-      updateWorkspaceDetailsResponse?.isSuccess
-      && !updateUserResponse?.isError
+      updateWorkspaceDetailsResponse?.isSuccess &&
+      !updateUserResponse?.isError
     ) {
       dispatch(
         showToast({
@@ -193,7 +256,7 @@ export const MyAccount: React.FC = () => {
           type: ErrorVariants.SUCCESS,
         })
       );
-      setIsworkspaceUpdated(false)
+      setIsworkspaceUpdated(false);
     } else if (updateWorkspaceDetailsResponse?.isError) {
       dispatch(
         showToast({
@@ -216,7 +279,7 @@ export const MyAccount: React.FC = () => {
           type: ErrorVariants.SUCCESS,
         })
       );
-      setIsUserUpdated(false)
+      setIsUserUpdated(false);
     } else if (updateUserResponse?.isError) {
       dispatch(
         showToast({
@@ -306,6 +369,8 @@ export const MyAccount: React.FC = () => {
           setIsSaveActive={setIsSaveActive}
           setShowState={setShowState}
           showState={showState}
+          addressErrorMsg={addressErrorMsg}
+          setAdressErrorMsg={setAdressErrorMsg}
         />
         <TimeZoneAndHierarchyDetails
           workspaceData={workspaceData}
