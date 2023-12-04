@@ -233,9 +233,7 @@ export const PrincipalSelectionScreen: React.FC<
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {`(app-${Platform.OS}-${getConfigValue('VERSION')}-${getConfigValue(
-          'ENV'
-        )})`}
+        {`(app-${Platform.OS}-${Strings.APP_VERSION}-${getConfigValue('ENV')})`}
       </Text>
       <PrincipalInviteModal
         selectedInviteDetails={selectedInviteDetails}
