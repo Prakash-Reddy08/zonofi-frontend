@@ -7,7 +7,6 @@ import {
   getEmailOtp,
   getOtp,
   store,
-  updateSelectedPrincipal,
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
@@ -162,13 +161,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   return (
     <GradientButton
       onPress={onSubmit}
-      text={
-        mfaStatus
-          ? firstVerified
-            ? Strings.LOG_IN
-            : Strings.CONTINUE
-          : Strings.VERIFY_OTP
-      }
+      text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
       isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
       disabled={error?.disabled}
     />

@@ -1,5 +1,5 @@
 import { Text, TouchableOpacity, View } from 'react-native';
-import React from 'react';
+import React, { Ref } from 'react';
 import _ from 'lodash';
 import { OTPResponse, useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
@@ -8,6 +8,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import {
   AnimatedTextInputRef,
   AuthErrorState,
+  AuthErrorStateRefObject,
   InputKeyboardType,
 } from '../types';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -36,6 +37,8 @@ interface LoginScreenViewProps {
     isMobile: boolean,
     mfaStatus: boolean
   ) => void;
+  errorRef: Ref<AuthErrorStateRefObject>;
+  showErrorModal: () => void;
 }
 
 export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
@@ -44,6 +47,8 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   inviteNumberVerificationRequired = false,
   mfaActivationRequired = false,
   onOtpSuccessCustomNavigation,
+  errorRef,
+  showErrorModal,
 }) => {
   const [inputIsMobileNumber, setInputIsMobileNumber] = React.useState(false);
   const [error, setError] = React.useState<AuthErrorState>(errorInitialState);
@@ -130,7 +135,9 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         //@ts-ignore
         errorMessage: response.error?.data?.message,
         disabled: true,
+        showErrorModal: true,
       });
+      showErrorModal();
     }
   }, [response]);
 
@@ -184,6 +191,16 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       setError(errorInitialState);
     }
   }, [response, inputText]);
+
+  const onDismissError = () => {
+    setError({ ...errorInitialState, showErrorModal: false });
+    inputRef.current?.onClear();
+  };
+
+  React.useImperativeHandle(errorRef, () => ({
+    errorState: error,
+    onDismissError,
+  }));
 
   return (
     <KeyboardAwareScrollView
@@ -251,6 +268,63 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
           keyboardType={InputKeyboardType.EMAIL}
           disabled={error?.disabled}
         />
+        <View style={[globalStyles.pV4]}>
+          {!error?.showErrorModal &&
+            error.errorMessage &&
+            (error.locked?.timeLeft ? (
+              <OtpLockMessage
+                timeLeft={error.locked?.timeLeft}
+                uom={error.locked?.uom}
+                onFinish={() => {
+                  setError({
+                    ...error,
+                    errorMessage: '',
+                    disabled: false,
+                  });
+                }}
+              />
+            ) : (
+              <View style={[globalStyles.flexColAlCenterJcCenter]}>
+                <Text
+                  style={[
+                    globalStyles.poppinSemiBold14,
+                    { color: colors['lightTheme'].darkRed },
+                  ]}
+                >
+                  {error.errorMessage}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setError(errorInitialState);
+                    inputRef.current?.onClear();
+                  }}
+                >
+                  <LinearGradient
+                    colors={[
+                      colors['lightTheme'].steelBlue,
+                      colors['lightTheme'].japaneseIndigo,
+                    ]}
+                    start={{ x: 0, y: 1 }}
+                    end={{ x: 1, y: 1 }}
+                    style={[
+                      globalStyles.alignItemsCenter,
+                      globalStyles.borderRd8,
+                      globalStyles.p6,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        globalStyles.poppinBold14,
+                        { color: colors['lightTheme'].textTertiary },
+                      ]}
+                    >
+                      {Strings.DISMISS}
+                    </Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </View>
+            ))}
+        </View>
         <Text
           style={[
             globalStyles.poppinMedium12,
@@ -269,62 +343,6 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         disabled={!isValid || error.disabled}
         isLoading={response?.isLoading}
       />
-      <View>
-        {error.errorMessage &&
-          (error.locked?.timeLeft ? (
-            <OtpLockMessage
-              timeLeft={error.locked?.timeLeft}
-              uom={error.locked?.uom}
-              onFinish={() => {
-                setError({
-                  ...error,
-                  errorMessage: '',
-                  disabled: false,
-                });
-              }}
-            />
-          ) : (
-            <View style={[globalStyles.flexColAlCenterJcCenter]}>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold14,
-                  { color: colors['lightTheme'].darkRed },
-                ]}
-              >
-                {error.errorMessage}
-              </Text>
-              <TouchableOpacity
-                onPress={() => {
-                  setError(errorInitialState);
-                  inputRef.current?.onClear();
-                }}
-              >
-                <LinearGradient
-                  colors={[
-                    colors['lightTheme'].steelBlue,
-                    colors['lightTheme'].japaneseIndigo,
-                  ]}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 1, y: 1 }}
-                  style={[
-                    globalStyles.alignItemsCenter,
-                    globalStyles.borderRd8,
-                    globalStyles.p6,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      globalStyles.poppinBold14,
-                      { color: colors['lightTheme'].textTertiary },
-                    ]}
-                  >
-                    {Strings.DISMISS}
-                  </Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            </View>
-          ))}
-      </View>
       <PoweredBy />
     </KeyboardAwareScrollView>
   );

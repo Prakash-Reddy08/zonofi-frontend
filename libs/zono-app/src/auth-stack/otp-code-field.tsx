@@ -222,6 +222,31 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             </Text>
           )}
         />
+        <View style={[globalStyles.pV10]}>
+          {error?.errorMessage &&
+            (error?.locked?.timeLeft ? (
+              <OtpLockMessage
+                timeLeft={error?.locked?.timeLeft}
+                uom={error?.locked?.uom}
+                onFinish={() => {
+                  setError({
+                    ...error,
+                    errorMessage: '',
+                    disabled: false,
+                  });
+                }}
+              />
+            ) : (
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold14,
+                  { color: colors['lightTheme'].darkRed },
+                ]}
+              >
+                {error?.errorMessage}
+              </Text>
+            ))}
+        </View>
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mT24]}>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
@@ -294,31 +319,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
           </TouchableOpacity>
         </View>
       </View>
-      <View>
-        {error?.errorMessage &&
-          (error?.locked?.timeLeft ? (
-            <OtpLockMessage
-              timeLeft={error?.locked?.timeLeft}
-              uom={error?.locked?.uom}
-              onFinish={() => {
-                setError({
-                  ...error,
-                  errorMessage: '',
-                  disabled: false,
-                });
-              }}
-            />
-          ) : (
-            <Text
-              style={[
-                globalStyles.poppinSemiBold14,
-                { color: colors['lightTheme'].darkRed },
-              ]}
-            >
-              {error?.errorMessage}
-            </Text>
-          ))}
-      </View>
+
       <VerifyOtpButton
         mfaStatus={mfaStatus}
         authState={authState}

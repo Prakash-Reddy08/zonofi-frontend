@@ -1,6 +1,6 @@
 import React from 'react';
 import { AuthStackNavProps } from '../../navigation';
-import { View } from 'react-native';
+import { StatusBar, View } from 'react-native';
 import {
   AsyncStorageKeys,
   ACTUAL_HEIGHT,
@@ -54,6 +54,10 @@ export const OnboardingScreen: React.FC<
         globalStyles.flexColAlCenterJcSpaceBetn,
       ]}
     >
+      <StatusBar
+        backgroundColor={colors['lightTheme'].white}
+        barStyle="dark-content"
+      />
       <Swiper
         horizontal={true}
         loop={false}

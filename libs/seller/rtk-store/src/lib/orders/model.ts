@@ -42,13 +42,13 @@ export interface OrderInvoiceSummary {
 }
 
 export interface OrderInvoice {
-  id: string;
-  totalQty: number;
-  totalAmount: string | number;
+  id?: string;
+  totalQty?: number;
+  totalAmount?: string | number;
   invoiceNumber: string;
   invoiceId: string;
-  discount: string | number;
-  taxAmount: string | number;
+  discount?: string | number;
+  taxAmount?: string | number;
 }
 
 export enum OrderedUserType {

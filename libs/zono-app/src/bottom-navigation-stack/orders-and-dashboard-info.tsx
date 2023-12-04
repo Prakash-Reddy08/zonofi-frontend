@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LatestInvoiceCard } from './latest-invoice-card';
 import { LatestReturnCard } from './latest-return-card';
 import { Toast } from '../common';
@@ -11,7 +11,7 @@ import {
   getSelectedPrincipalAccount,
   useAppSelector,
   useGetReturnsMutation,
-  useLazyGetInvoiceListQuery,
+  useGetInvoicesMutation,
   useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -41,9 +41,11 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   const [fetchLatestOrder, fetchLatestOrderResponse] = useListOrdersMutation();
   const [fetchLatestReturn, fetchLatestReturnResponse] =
     useGetReturnsMutation();
-  const [fetchInvoice, invoiceResponse] = useLazyGetInvoiceListQuery();
+  const [fetchInvoice, invoiceResponse] = useGetInvoicesMutation();
 
-  const [downloadType, setDownloadType] = useState<'order' | 'return'>();
+  const [downloadType, setDownloadType] = useState<
+    'order' | 'return' | 'invoice'
+  >();
   const downloadRef = useRef<BottomSheetModal>(null);
 
   useEffect(() => {
@@ -106,6 +108,11 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
     });
   }, [selectedPrincipal]);
 
+  const latestInvoice = useMemo(
+    () => invoiceResponse?.data?.invoices[0],
+    [invoiceResponse?.data]
+  );
+
   return (
     <React.Fragment>
       <View style={[globalStyles.mH10, globalStyles.pB100]}>
@@ -122,7 +129,6 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         />
         <LatestReturnCard
           isLatest={true}
-          item={latestReturn && latestReturn}
           onLatestPress={navigateToReturns}
           isLoading={fetchLatestReturnResponse?.isLoading}
           onPress={navigateToReturnDetails}
@@ -132,9 +138,13 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
           }}
         />
         <LatestInvoiceCard
-          invoiceItem={invoiceResponse?.data?.invoices[0]}
-          isLoading={invoiceResponse?.isFetching}
+          invoiceItem={latestInvoice}
+          isLoading={invoiceResponse?.isLoading}
           onLatestPress={navigateToInvoices}
+          onDownloadPress={() => {
+            setDownloadType('invoice');
+            downloadRef?.current?.present();
+          }}
         />
       </View>
       <InvoiceDownloadModal
@@ -142,17 +152,30 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         orderNo={
           downloadType === 'order'
             ? latestOrder?.orderMetaData?.refOrderNumber
-            : latestReturn?.refOrderNumber
+            : downloadType === 'return'
+            ? latestReturn?.refOrderNumber
+            : latestInvoice?.docNumber
         }
-        invoices={[]}
+        invoices={[
+          {
+            invoiceId: latestInvoice?.id,
+            invoiceNumber: latestInvoice?.docNumber,
+          },
+        ]}
         summaryFileName={
-          downloadType === 'order' ? 'latestOrder' : 'latestReturn'
+          downloadType === 'order'
+            ? 'latestOrder'
+            : downloadType === 'return'
+            ? 'latestReturn'
+            : latestInvoice?.id
         }
         variant={downloadType}
         selectedId={
           downloadType === 'order'
             ? latestOrder?.id?.toString()
-            : latestReturn?.id?.toString()
+            : downloadType === 'return'
+            ? latestReturn?.id?.toString()
+            : latestInvoice?.id
         }
       />
       <Toast />

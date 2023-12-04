@@ -27,6 +27,7 @@ interface OrderedProductsListItemProps {
   invoicedItems?: number;
   orderedAmt?: number;
   showDivider?: boolean;
+  orderNumber?: string;
 }
 
 export const OrderedProductsListItem: React.FC<
@@ -45,6 +46,7 @@ export const OrderedProductsListItem: React.FC<
   invoicedItems,
   orderedAmt,
   showDivider,
+  orderNumber,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
@@ -59,6 +61,15 @@ export const OrderedProductsListItem: React.FC<
     }
   }, [promotionId, sellerWorkspaceId]);
 
+  const orderDetails = `${code} ${
+    orderNumber
+      ? `${Strings.LINE_SEPARATOR} ${Strings.ORDER_X.replace(
+          'X',
+          orderNumber.toString()
+        )}`
+      : ''
+  }`;
+
   return (
     <React.Fragment>
       <View style={[globalStyles.pV16]}>
@@ -69,7 +80,7 @@ export const OrderedProductsListItem: React.FC<
               { color: colors['lightTheme'].grey },
             ]}
           >
-            {code}
+            {orderDetails}
           </Text>
           {tag && (
             <View

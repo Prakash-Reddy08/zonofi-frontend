@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';

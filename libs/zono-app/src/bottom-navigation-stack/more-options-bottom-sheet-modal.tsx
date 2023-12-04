@@ -45,16 +45,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
 
     const Blur = React.useCallback(
       (props: BottomSheetBackdropProps) => {
-        return (
-          backdrop && (
-            <BlurBackground
-              onPress={() => {
-                onBackDropClick();
-                ref?.current?.close();
-              }}
-            />
-          )
-        );
+        return backdrop && <BlurBackground onPress={onBackDropClick} />;
       },
       [backdrop]
     );
@@ -103,6 +94,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
         bottomInset={bottomInsets}
         onChange={onChange}
         backdropComponent={Blur}
+        onClose={onBackDropClick}
         enablePanDownToClose
       >
         <BottomSheetView onLayout={handleContentLayout}>

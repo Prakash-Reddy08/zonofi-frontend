@@ -105,7 +105,7 @@ export const TrackPODetailsScreen: React.FC<
                   ListInputItemOptions.invoice
                 )?.[0] ?? '',
             },
-            sortBy: 'pts',
+            sortBy: 'sequence',
             sortDirection: 'ASC',
           },
           dispatchFilters: Object.keys(appliedFilters)?.length === 0,
@@ -198,29 +198,10 @@ export const TrackPODetailsScreen: React.FC<
 
             <View style={[globalStyles.flex1]}>
               <HeaderWithSub
-                header={Strings.NO_OF_ORDERS}
+                header={Strings.SKU_COUNT}
                 sub={response?.data?.skuCount}
                 subFontStyle={globalStyles.poppinMedium16}
               />
-              <TouchableOpacity
-                style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}
-              >
-                <Text
-                  style={[
-                    globalStyles.poppinSemiBold10,
-                    { color: colors['lightTheme'].brandiesBlue },
-                  ]}
-                >
-                  {Strings.VIEW_ORDERS}
-                </Text>
-                <Icon
-                  name="right"
-                  type="antdesign"
-                  size={10}
-                  color={colors['lightTheme'].brandiesBlue}
-                  style={globalStyles.mL2}
-                />
-              </TouchableOpacity>
             </View>
           </View>
           <Divider
@@ -309,7 +290,10 @@ export const TrackPODetailsScreen: React.FC<
               </TouchableOpacity>
             </View>
           </View>
-          <PoLinesList data={response?.data?.lines} />
+          <PoLinesList
+            data={response?.data?.lines || []}
+            importSource={response?.data?.importSource || ''}
+          />
         </View>
       </ScrollView>
       {searchMode && (
@@ -404,7 +388,6 @@ export const TrackPODetailsScreen: React.FC<
         ref={filterModalRef}
         listInputItemOptions={[
           ListInputItemOptions.divisions,
-          ListInputItemOptions.orderStatus,
           ListInputItemOptions.invoice,
           ListInputItemOptions.scheme,
         ]}

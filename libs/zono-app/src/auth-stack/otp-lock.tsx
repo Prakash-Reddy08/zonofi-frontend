@@ -53,7 +53,7 @@ export const OtpLockMessage: React.FC<OtpLockMessageProps> = ({
   return (
     <Text
       style={[
-        globalStyles.poppinRegular12,
+        globalStyles.poppinMedium12,
         globalStyles.textAlignCenter,
         { color: colors['lightTheme'].normalRed },
       ]}

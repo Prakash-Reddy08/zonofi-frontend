@@ -127,7 +127,7 @@
   "VIEW_ORDERS": "View Orders",
   "CFA": "CFA:",
   "X_SKUS": "X SKU’s",
-  "ORDER_X": "Order X",
+  "ORDER_X": "Order: X",
   "STATUS_X": "Status: X",
   "PURCHASE_ORDER_DETAILS": "Purchase Order Details",
   "SEARCH_SKU_PROD_TITLE": "Search by SKU and product title",
@@ -319,7 +319,7 @@
   "EMPTY_CART": "Your cart is empty",
   "SEARCH_AND_ADD_TO_CART": "Search products from the above search bar and add items to the cart",
   "YOU_DONT_HAVE_ORDERS": "You don't have any X Orders",
-  "LOCK_SCREEN_MESSAGE": "Your account has been locked due to maximum number \n of incorrect attempts. Kindly retry after",
+  "LOCK_SCREEN_MESSAGE": "Your account has been locked due to maximum number of incorrect attempts. Kindly retry after",
   "MINUTES": "minutes.",
   "SEARCH": "Search ",
   "MFA_CANNOT_LOGIN": "You cannot login. MFA is enabled but both communication channels are not present",
@@ -386,5 +386,7 @@
   "STATEMEMT_FROM": "Statement from ",
   "PLACE_FIRST_ODR": "Place your first order!",
   "BROWSE_PRODUCTS": "Browse Products",
-  "EMPOWER_DIST": "Empower your Distribution Business!"
+  "EMPOWER_DIST": "Empower your Distribution Business!",
+  "YOU_ARE_NOT_REGISTERED": "You are not registered with Pharmconnect 2.0, kindly login through registered mobile/email. If any further issue please connect with support desk.",
+  "OKAY": "Okay"
 }
