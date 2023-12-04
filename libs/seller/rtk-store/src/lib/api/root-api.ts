@@ -25,8 +25,7 @@ interface RefreshTokenResponse {
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
-  // baseUrl: getConfigValue('API_ENDPOINT'),
-  baseUrl: 'https://api-uat.beta.pharmconnect.com/',
+  baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers, { getState, endpoint }) => {
     const accessToken = getToken(store.getState());
     if (endpoint !== 'sendOTP') {
@@ -49,8 +48,6 @@ export const baseQueryWithReauth: BaseQueryFn<
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
   const isInvite = getIsInvite(store.getState());
-  // const refreshToken = store.getState().userAuth.refreshToken;
-  // const accessToken = store.getState().userAuth.token;
 
   if (!isInvite && result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(

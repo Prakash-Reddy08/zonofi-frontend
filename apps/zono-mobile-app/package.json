@@ -88,6 +88,9 @@
     "@shopify/flash-list": "*",
     "react-native-keyboard-aware-scroll-view": "*",
     "@react-native/metro-config": "*",
+    "react-native-encrypted-storage": "*",
+    "freerasp-react-native": "*",
+    "react-native-exit-app": "*",
     "react-native-swiper": "*",
     "react-native-copilot": "*",
     "mitt": "*"

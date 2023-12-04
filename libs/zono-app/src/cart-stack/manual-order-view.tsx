@@ -133,7 +133,7 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
                 Number(item?.linePriceWithTax) - Number(item?.linePrice)
               }
               orderedAmt={Number(item?.proratedLinePriceWithTax)}
-              pts={Number(item?.unitPrice) / 100}
+              pts={Number(item?.unitPrice)}
               tag={item?.divisionName}
               promotionId={item?.promotionId}
               promotionPrice={Number(item?.discountedLinePrice)}
