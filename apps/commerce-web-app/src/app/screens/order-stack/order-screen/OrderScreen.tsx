@@ -134,7 +134,11 @@ export const OrderScreen: React.FC = () => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
-  const handleNavigate = (id: number, customerId?: string) => {
+  const handleNavigate = (
+    id: number,
+    customerId?: string,
+    importSource?: string
+  ) => {
     if (loggedInUserType === 'distributor') {
       navigate(
         CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
@@ -142,7 +146,13 @@ export const OrderScreen: React.FC = () => {
           selectedPrincipalName
         ),
         {
-          state: { selectedTab, pageNo, pageSize, appliedFilters },
+          state: {
+            selectedTab,
+            pageNo,
+            pageSize,
+            appliedFilters,
+            importSource,
+          },
         }
       );
     } else if (loggedInUserType === 'principal') {
@@ -282,11 +292,10 @@ export const OrderScreen: React.FC = () => {
       }
     }
   };
-  
-  useEffect(() => {
-    setPageNo(1)
-  },[Object.keys(appliedFilters)?.length && appliedFilters])
 
+  useEffect(() => {
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     fetchOrders();
@@ -388,7 +397,7 @@ export const OrderScreen: React.FC = () => {
         invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
         handleNavigate={() =>
-          handleNavigate(item?.id?.toString(), item?.customerId)
+          handleNavigate(item?.id?.toString(), item?.customerId, item?.poFile?.importSource)
         }
         orderId={item?.id}
         customerId={item?.customerId}
