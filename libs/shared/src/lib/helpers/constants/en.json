@@ -679,6 +679,7 @@
   "SAMPLE_RETURN_ORDER_FILE": "Sample Return Order File",
   "SAMPLE_STOCK_INVENTORY_FILE": "Sample Stock Inventory File",
   "FILE_SIZE_EXCEEDED_ERROR": "Upload Error - File size exceeded. Max File size 5 MB",
+  "FILE_SIZE_EXCEEDED_ERROR_":  "Upload Error - File size exceeded. Max File size 2 MB",
   "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported",
   "UPLOADED": "Uploaded",
   "UPLOAD_ERROR": "Upload Error",
