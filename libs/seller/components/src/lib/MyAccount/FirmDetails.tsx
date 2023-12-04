@@ -13,6 +13,7 @@ import FloatingTextInput from '../FloatingTextInput';
 import { useTheme } from 'react-native-paper';
 import { View, Text } from 'react-native';
 import { SelectDropDown } from './selectDropDown';
+import { ErrorMessage } from './ErrroMessage';
 import {
   fontConfig,
   isWeb,
@@ -45,7 +46,18 @@ interface FirmDetails {
     suburb: string;
   };
 }
-
+interface Msg {
+  isShow: boolean;
+  msg: string;
+}
+interface AddressErrorMsg {
+  adress: Msg;
+  pincode: Msg;
+  city: Msg;
+  state: Msg;
+  firmEmail: Msg;
+  firmName: Msg;
+}
 interface FirmDetailsProps {
   workspaceData: Workspace;
   firmDetails: FirmDetails;
@@ -54,6 +66,8 @@ interface FirmDetailsProps {
   showState: boolean;
   setShowState: React.Dispatch<React.SetStateAction<boolean>>;
   setEffects: React.Dispatch<React.SetStateAction<Effects>>;
+  addressErrorMsg: AddressErrorMsg;
+  setAdressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
 }
 
 export const FirmDetails: React.FC<FirmDetailsProps> = ({
@@ -64,6 +78,8 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   showState,
   setShowState,
   setEffects,
+  addressErrorMsg,
+  setAdressErrorMsg,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [gstDocument, gstDocumentRes] = useLazyGetDocumentsQuery();
@@ -75,7 +91,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const user = useAppSelector(getUserData);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
-
   const userType = useGetLoggedInUserType();
 
   const [upload] = useUploadWorkspaceDocumentsMutation();
@@ -86,7 +101,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     [DocumentSubType.GST]: false,
   });
   const [selectedDoc, setSelectedDoc] = useState<DocumentSubType>();
-  
 
   const renderWarningMessage = (
     <Text>
@@ -217,148 +231,187 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
         >
           {FirmDetailsConstants.FIRM_DETAILS}
         </Text>
-        <View style={{ flexDirection: 'row', width: '100%', flexWrap: 'wrap' }}>
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: placeHolderColor },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: textColor },
-            ]}
-            title="GST Number"
-            value={firmDetails?.gstin}
-            disabled={isDisabled}
-            onChangeText={(v) => {
-              setFirmDetails({ ...firmDetails, gstin: v });
-              setIsSaveActive(true);
+        <View style={{ flexDirection: 'column' }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              width: '100%',
+              flexWrap: 'wrap',
+              marginBottom: 12,
             }}
-          />
-
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: placeHolderColor },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: textColor },
-            ]}
-            title="Firm Email Id"
-            disabled={isDisabled}
-            value={firmDetails?.firmEmail}
-            onChangeText={(v) => {
-              setFirmDetails({ ...firmDetails, firmEmail: v });
-              setIsSaveActive(true);
-            }}
-          />
-
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: placeHolderColor },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: textColor },
-            ]}
-            title="Firm Name"
-            disabled={isDisabled}
-            value={firmDetails?.firmName}
-            onChangeText={(v) => {
-              setFirmDetails({ ...firmDetails, firmName: v });
-              setIsSaveActive(true);
-            }}
-          />
-
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: placeHolderColor },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: textColor },
-            ]}
-            title="Short Name"
-            disabled={isDisabled}
-            value={firmDetails?.spaceName}
-            onChangeText={(v) => {
-              setFirmDetails({ ...firmDetails, firmName: v });
-              setIsSaveActive(true);
-            }}
-          />
-          {user.workspaceRoles?.includes('adm') && (
-            <UploadOption
-              label={'GST Document'}
-              getPresignedUrl={(mimeType: string) =>
-                onUpload(
-                  DocumentSubType.GST,
-                  `${DocumentSubType.GST}-${workspaceId}`,
-                  mimeType
-                )
-              }
-              docIcon={Z_SVGS.Document}
-              isFileUploded={fileUploaded.gst}
-              checkUpload={(value) =>
-                setFileUploaded({
-                  ...fileUploaded,
-                  [DocumentSubType.GST]: value,
-                })
-              }
-              docType={'GST_doc.pdf'}
-              input={true}
-              customDownload
-              edit={user.workspaceRoles?.includes('adm') ? true : false}
-              onDelete={() => {
-                setWarningMessage('Are you sure, want to remove gst document');
-                onDelete(
-                  DocumentSubType.GST,
-                  `${DocumentSubType.GST}-${workspaceId}`
-                );
-                setSelectedDoc(DocumentSubType.GST);
-                setOpenWarningModal(true);
+          >
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: '#BFC0C2' },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: '#BFC0C2' },
+              ]}
+              title="GST Number"
+              value={firmDetails?.gstin}
+              disabled={true}
+              onChangeText={(v) => {
+                setFirmDetails({ ...firmDetails, gstin: v });
+                setIsSaveActive(true);
               }}
-              onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
             />
-          )}
+            <View style={{ flexDirection: 'column' }}>
+              <FloatingTextInput
+                containerStyle={[
+                  styles.inputContainerStyle,
+                  theme2.fonts.regular,
+                  { borderColor: theme.input.border, marginBottom: 0 },
+                ]}
+                placeholderTextstyle={[
+                  theme2.fonts.regular,
+                  styles.placeholderTextstyle,
+                  { color: placeHolderColor },
+                ]}
+                titleActiveColor="#9295a5"
+                titleInactiveColor="#9295a5"
+                textInputStyles={[
+                  styles.textInputStyle,
+                  fontConfig.default.segoeRegular,
+                  { color: textColor },
+                ]}
+                title="Firm Email Id*"
+                disabled={isDisabled}
+                value={firmDetails?.firmEmail}
+                setErrorMessage={(val) => {
+                  setAdressErrorMsg({
+                    ...addressErrorMsg,
+                    firmEmail: { isShow: true, msg: val },
+                  });
+                }}
+                isEmail
+                onChangeText={(v) => {
+                  setAdressErrorMsg({
+                    ...addressErrorMsg,
+                    firmEmail: { isShow: false, msg: '' },
+                  });
+                  setFirmDetails({ ...firmDetails, firmEmail: v });
+                  setIsSaveActive(true);
+                }}
+              />
+              <ErrorMessage
+                message={addressErrorMsg?.firmEmail.msg}
+                isShow={addressErrorMsg?.firmEmail.isShow}
+              />
+            </View>
+            <View style={{ flexDirection: 'column' }}>
+              <FloatingTextInput
+                containerStyle={[
+                  styles.inputContainerStyle,
+                  theme2.fonts.regular,
+                  { borderColor: theme.input.border, marginBottom: 0 },
+                ]}
+                placeholderTextstyle={[
+                  theme2.fonts.regular,
+                  styles.placeholderTextstyle,
+                  { color: placeHolderColor },
+                ]}
+                titleActiveColor="#9295a5"
+                titleInactiveColor="#9295a5"
+                textInputStyles={[
+                  styles.textInputStyle,
+                  fontConfig.default.segoeRegular,
+                  { color: textColor },
+                ]}
+                title="Firm Name*"
+                disabled={isDisabled}
+                value={firmDetails?.firmName}
+                onChangeText={(v) => {
+                  setAdressErrorMsg({
+                    ...addressErrorMsg,
+                    firmName: { isShow: false, msg: '' },
+                  });
+                  setFirmDetails({ ...firmDetails, firmName: v });
+                  setIsSaveActive(true);
+                }}
+              />
+              <ErrorMessage
+                message={addressErrorMsg?.firmName.msg}
+                isShow={addressErrorMsg?.firmName.isShow}
+              />
+            </View>
+          </View>
+          <View
+            style={{ flexDirection: 'row', width: '100%', flexWrap: 'wrap' }}
+          >
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: placeHolderColor },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: textColor },
+              ]}
+              title="Short Name"
+              disabled={isDisabled}
+              value={firmDetails?.spaceName}
+              onChangeText={(v) => {
+                setFirmDetails({ ...firmDetails, spaceName: v });
+                setIsSaveActive(true);
+              }}
+            />
+            {user.workspaceRoles?.includes('adm') && (
+              <UploadOption
+                label={'GST Document'}
+                getPresignedUrl={(mimeType: string) =>
+                  onUpload(
+                    DocumentSubType.GST,
+                    `${DocumentSubType.GST}-${workspaceId}`,
+                    mimeType
+                  )
+                }
+                docIcon={Z_SVGS.Document}
+                isFileUploded={fileUploaded.gst}
+                checkUpload={(value) =>
+                  setFileUploaded({
+                    ...fileUploaded,
+                    [DocumentSubType.GST]: value,
+                  })
+                }
+                docType={'GST_doc.pdf'}
+                input={true}
+                customDownload
+                edit={user.workspaceRoles?.includes('adm') ? true : false}
+                onDelete={() => {
+                  setWarningMessage(
+                    'Are you sure, want to remove gst document'
+                  );
+                  onDelete(
+                    DocumentSubType.GST,
+                    `${DocumentSubType.GST}-${workspaceId}`
+                  );
+                  setSelectedDoc(DocumentSubType.GST);
+                  setOpenWarningModal(true);
+                }}
+                onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
+              />
+            )}
+          </View>
         </View>
       </View>
       <View>
@@ -373,141 +426,198 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           {FirmDetailsConstants.ADDRESS_DETAILS}
         </Text>
         <View style={styles.container2}>
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: placeHolderColor },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: textColor },
-            ]}
-            title="Address*"
-            value={firmDetails?.physicalAddress?.apartment}
-            disabled={isDisabled}
-            onChangeText={(v) => {
-              setIsSaveActive(true);
-              setFirmDetails({
-                ...firmDetails,
-                physicalAddress: {
-                  ...firmDetails.physicalAddress,
-                  apartment: v,
-                },
-              });
-            }}
-          />
-          <FloatingTextInput
-            maxLength={6}
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border, maxWidth: 192.5 },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: placeHolderColor },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: textColor },
-            ]}
-            title="Pincode*"
-            value={firmDetails?.physicalAddress?.postcode}
-            disabled={isDisabled}
-            onChangeText={(v) => {
-              setIsSaveActive(true);
-              setFirmDetails({
-                ...firmDetails,
-                physicalAddress: {
-                  ...firmDetails.physicalAddress,
-                  postcode: v,
-                },
-              });
-            }}
-          />
-          <FloatingTextInput
-            containerStyle={[
-              styles.inputContainerStyle,
-              theme2.fonts.regular,
-              { borderColor: theme.input.border, maxWidth: 192.5 },
-            ]}
-            placeholderTextstyle={[
-              theme2.fonts.regular,
-              styles.placeholderTextstyle,
-              { color: placeHolderColor },
-            ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
-            textInputStyles={[
-              styles.textInputStyle,
-              fontConfig.default.segoeRegular,
-              { color: textColor },
-            ]}
-            title="City*"
-            value={firmDetails?.physicalAddress?.city}
-            disabled={isDisabled}
-            onChangeText={(v) => {
-              setIsSaveActive(true);
-              setFirmDetails({
-                ...firmDetails,
-                physicalAddress: {
-                  ...firmDetails.physicalAddress,
-                  city: v,
-                },
-              });
-            }}
-          />
-
-          <View style={{ flexDirection: 'row', width: '400rem' }}>
-            <SelectDropDown
-              data={stateOptions}
-              title="State*"
-              showDropdown={showState}
-              containerStyles={[
-                styles.selectContainerStyle,
-                { width: 192.5, paddingRight: 10 },
+          <View
+            style={{ flexDirection: 'column', minHeight: 76, maxHeight: 76 }}
+          >
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                { borderColor: theme.input.border, marginBottom: 0 },
               ]}
-              dropDownContainerStyles={[
-                styles.dropDownContainerStyles,
-                { width: 192.5 },
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: placeHolderColor },
               ]}
-              textStyles={{ color: textColor }}
-              labelStyles={{ color: placeHolderColor }}
-              setShowDropdown={setShowState}
-              selectedValue={firmDetails?.physicalAddress?.state}
-              changeSelected={(v) => {
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: textColor },
+              ]}
+              title="Address*"
+              value={firmDetails?.physicalAddress?.apartment}
+              disabled={isDisabled}
+              onChangeText={(v) => {
                 setIsSaveActive(true);
+                setAdressErrorMsg({
+                  ...addressErrorMsg,
+                  adress: { isShow: false, msg: '' },
+                });
                 setFirmDetails({
                   ...firmDetails,
                   physicalAddress: {
                     ...firmDetails.physicalAddress,
-                    state: v,
+                    apartment: v,
                   },
                 });
               }}
+            />
+            <ErrorMessage
+              message={addressErrorMsg?.adress.msg}
+              isShow={addressErrorMsg?.adress.isShow}
+            />
+          </View>
+          <View style={{ flexDirection: 'column' }}>
+            <FloatingTextInput
+              maxLength={6}
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                {
+                  borderColor: theme.input.border,
+                  maxWidth: 192.5,
+                  marginBottom: 0,
+                },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: placeHolderColor },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: textColor },
+              ]}
+              title="Pincode*"
+              value={firmDetails?.physicalAddress?.postcode}
               disabled={isDisabled}
-              onOpen={() => {
-                setEffects({
-                  showCurrency: false,
-                  showRoutesHierarchy: false,
-                  showHierarchy: false,
-                  showTimeZone: false,
+              onChangeText={(v) => {
+                setAdressErrorMsg({
+                  ...addressErrorMsg,
+                  pincode: { isShow: false, msg: '' },
+                });
+                setIsSaveActive(true);
+                const pincode = v.match(/\d+/g) || [];
+                let pin = pincode[0] || '';
+                if (pin.length >= 6) {
+                  pin = pin.substring(0, 6);
+                }
+                setFirmDetails({
+                  ...firmDetails,
+                  physicalAddress: {
+                    ...firmDetails.physicalAddress,
+                    postcode: pin,
+                  },
                 });
               }}
             />
+            <ErrorMessage
+              message={addressErrorMsg?.pincode.msg}
+              isShow={addressErrorMsg?.pincode.isShow}
+            />
+          </View>
+          <View style={{ flexDirection: 'column' }}>
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                {
+                  borderColor: theme.input.border,
+                  maxWidth: 192.5,
+                  marginBottom: 0,
+                },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: placeHolderColor },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: textColor },
+              ]}
+              title="City*"
+              value={firmDetails?.physicalAddress?.city}
+              disabled={isDisabled}
+              onChangeText={(v) => {
+                setIsSaveActive(true);
+                setAdressErrorMsg({
+                  ...addressErrorMsg,
+                  city: { isShow: false, msg: '' },
+                });
+                setFirmDetails({
+                  ...firmDetails,
+                  physicalAddress: {
+                    ...firmDetails.physicalAddress,
+                    city: v,
+                  },
+                });
+              }}
+            />
+            <ErrorMessage
+              message={addressErrorMsg?.city.msg}
+              isShow={addressErrorMsg?.city.isShow}
+            />
+          </View>
+
+          <View
+            style={{ flexDirection: 'row', width: '400rem', marginBottom: 10 }}
+          >
+            <View style={{ flexDirection: 'column' }}>
+              <SelectDropDown
+                data={stateOptions}
+                title="State*"
+                showDropdown={showState}
+                containerStyles={[
+                  styles.selectContainerStyle,
+                  { width: 192.5, paddingRight: 10, marginBottom: -24 },
+                ]}
+                dropDownContainerStyles={[
+                  styles.dropDownContainerStyles,
+                  { width: 192.5 },
+                ]}
+                textStyles={{ color: textColor }}
+                labelStyles={{ color: placeHolderColor }}
+                setShowDropdown={setShowState}
+                selectedValue={firmDetails?.physicalAddress?.state}
+                changeSelected={(v) => {
+                  setIsSaveActive(true);
+                  setAdressErrorMsg({
+                    ...addressErrorMsg,
+                    state: { isShow: false, msg: '' },
+                  });
+                  setFirmDetails({
+                    ...firmDetails,
+                    physicalAddress: {
+                      ...firmDetails.physicalAddress,
+                      state: v,
+                    },
+                  });
+                }}
+                disabled={isDisabled}
+                onOpen={() => {
+                  setEffects({
+                    showCurrency: false,
+                    showRoutesHierarchy: false,
+                    showHierarchy: false,
+                    showTimeZone: false,
+                  });
+                }}
+              />
+              <ErrorMessage
+                message={addressErrorMsg?.state.msg}
+                isShow={addressErrorMsg?.state.isShow}
+              />
+            </View>
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
@@ -644,7 +754,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           </View>
         </View>
       )}
-
       <WarningModal
         open={openWarningModal}
         warningText={''}
