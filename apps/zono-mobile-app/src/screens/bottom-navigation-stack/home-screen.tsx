@@ -31,6 +31,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import messaging from '@react-native-firebase/messaging';
 import { CopilotStep, useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
+import notifee, { EventType } from '@notifee/react-native';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>

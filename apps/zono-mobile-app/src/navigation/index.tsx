@@ -4,7 +4,11 @@ import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
-import { ZONOAPPROUTES } from '@zonofi/zono-app';
+import {
+  NavigationService,
+  ZONOAPPROUTES,
+  navigationRef,
+} from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
@@ -13,6 +17,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
+import messaging from '@react-native-firebase/messaging';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -59,8 +64,22 @@ export const RootNavigator = () => {
 
   return (
     <NavigationContainer
-      // ref={navigationRef}
+      ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
+      onReady={() => {
+        messaging()
+          .getInitialNotification()
+          .then(async (notification) => {
+            if (notification.data?.id || notification.data?.orderId) {
+              NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
+                screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+                params: {
+                  id: notification.data?.id || notification.data?.orderId,
+                },
+              });
+            }
+          });
+      }}
     >
       <BottomSheetModalProvider>
         <RootStack.Navigator>

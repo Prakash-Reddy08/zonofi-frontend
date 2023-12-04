@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import {
   POLineData,
   getActivePoOrderFiles,
+  getBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
@@ -32,6 +33,12 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
     }, 2000);
   }, []);
 
+  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+  const bottomInsets = React.useMemo(
+    () => bottomTabBarHeight,
+    [bottomTabBarHeight]
+  );
+
   const manualOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const manualData = cartData?.filter(
@@ -53,6 +60,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
+      style={{ marginBottom: bottomInsets }}
     >
       <View
         style={[
@@ -133,7 +141,7 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
                 Number(item?.linePriceWithTax) - Number(item?.linePrice)
               }
               orderedAmt={Number(item?.proratedLinePriceWithTax)}
-              pts={Number(item?.unitPrice) / 100}
+              pts={Number(item?.unitPrice)}
               tag={item?.divisionName}
               promotionId={item?.promotionId}
               promotionPrice={Number(item?.discountedLinePrice)}

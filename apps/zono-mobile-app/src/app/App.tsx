@@ -5,15 +5,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import _ from 'lodash';
 import { store } from '@zonofi/seller-rtk-store';
-import notifee from '@notifee/react-native';
-import messaging from '@react-native-firebase/messaging';
-import { Alert } from 'react-native';
 import {
   EmitterKeys,
   TourTooltip,
   colors,
   getSvgMaskPath,
   globalStyles,
+  useNotificationServices,
 } from '@zonofi/zono-app';
 import { CopilotProvider } from 'react-native-copilot';
 import mitt from 'mitt';
@@ -27,34 +25,10 @@ const theme = {
   },
 };
 
-async function onDisplayNotification(title: string, body: string) {
-  // Request permissions (required for iOS)
-  await notifee.requestPermission();
-
-  // Create a channel (required for Android)
-  const channelId = await notifee.createChannel({
-    id: 'default',
-    name: 'Default Channel',
-  });
-
-  // Display a notification
-  await notifee.displayNotification({
-    title: title,
-    body: body,
-    android: {
-      channelId,
-      smallIcon: 'ic_launcher_round', // optional, defaults to 'ic_launcher'.
-      // pressAction is needed if you want the notification to open the app when pressed
-      pressAction: {
-        id: 'default',
-      },
-    },
-  });
-}
-
 export const emitter = mitt();
 
 const App = () => {
+  const { onDisplayNotification } = useNotificationServices();
   const TooltipComponent = React.useCallback(
     () => (
       <TourTooltip
@@ -69,35 +43,6 @@ const App = () => {
     []
   );
   const StepNumberComponent = React.useCallback(() => <View />, []);
-
-  async function onAppBootstrap() {
-    // Register the device with FCM
-    await messaging().registerDeviceForRemoteMessages();
-
-    const permission = await messaging().requestPermission();
-
-    console.log(permission, 'PERMISSION');
-  }
-
-  React.useEffect(() => {
-    // Register the device with FCM
-    onAppBootstrap();
-
-    messaging()
-      .requestPermission()
-      .then((value) => {
-        console.log(value, 'VALU');
-      });
-
-    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
-      await onDisplayNotification(
-        remoteMessage.notification.title,
-        remoteMessage.notification.body
-      );
-    });
-
-    return unsubscribe;
-  }, []);
 
   return (
     <Provider store={store}>
