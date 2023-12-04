@@ -103,7 +103,11 @@ export const CfaOrderScreen: React.FC = () => {
     new Date(moment().format('YYYY-MM-DD')).toString()
   ).format('YYYY-MM-DD');
 
-  const handleNavigate = (id: number, customerId?: string) => {
+  const handleNavigate = (
+    id: number,
+    customerId?: string,
+    importSource?: string
+  ) => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     navigate(
@@ -111,7 +115,7 @@ export const CfaOrderScreen: React.FC = () => {
         id
       )}?customerId=${customerId}`,
       {
-        state: { selectedTab, pageNo, pageSize },
+        state: { selectedTab, pageNo, pageSize, importSource },
       }
     );
   };
@@ -234,7 +238,11 @@ export const CfaOrderScreen: React.FC = () => {
         invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
         handleNavigate={() =>
-          handleNavigate(item?.id?.toString(), item?.customerId)
+          handleNavigate(
+            item?.id?.toString(),
+            item?.customerId,
+            item?.poFile?.importSource
+          )
         }
         orderId={item?.id}
         customerId={item?.customerId}
