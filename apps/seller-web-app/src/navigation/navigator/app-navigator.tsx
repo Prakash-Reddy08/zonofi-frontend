@@ -195,7 +195,7 @@ const AppNavigator: React.FC = () => {
     if (
       token &&
       !_.isEmpty(token) &&
-      userData?.isVerified &&
+      (userData?.isEmailVerified || userData?.isVerified) &&
       !['support', 'super-admin'].includes(loggedInUserType)
     ) {
       dispatch(
