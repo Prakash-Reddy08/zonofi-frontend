@@ -30,6 +30,7 @@ import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { SHARED_SVGS } from '../assets';
 import { LoadingSpinner } from '@zonofi/shared';
+import { AxiosResponse } from 'axios';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -80,6 +81,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   const [status, setStatus] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [uploadResponse, setUploadResponse] = useState<AxiosResponse<any, any>>()
 
   const [percentCompleted, setPercentCompleted] = useState(0);
 
@@ -120,11 +122,13 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             setSuccess(false);
           } else {
             const presignedUrl = await getPresignedUrl(file.file.type);
-            await UploadToS3(
+            const uploadResponse = await UploadToS3(
               presignedUrl,
               { ...file, ...file.file },
               onUploadProgress
             );
+            setUploadResponse(uploadResponse)
+
             setSuccess(success);
             setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
           }
@@ -354,7 +358,8 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 {loading && (
                   <TouchableOpacity
                     onPress={() => {
-                      onDelete && onDelete(false);
+                      setLoading(false)
+                      setFileuploaded(false)
                     }}
                     style={{ marginRight: 3 }}
                   >
