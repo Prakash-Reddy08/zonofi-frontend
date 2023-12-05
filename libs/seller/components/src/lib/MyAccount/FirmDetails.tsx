@@ -43,7 +43,7 @@ interface FirmDetails {
     city: string;
     state: string;
     neighborhood: string;
-    apartment: string;
+    formatted: string;
     suburb: string;
   };
 }
@@ -52,7 +52,7 @@ interface Msg {
   msg: string;
 }
 interface AddressErrorMsg {
-  adress: Msg;
+  address: Msg;
   pincode: Msg;
   city: Msg;
   state: Msg;
@@ -68,7 +68,7 @@ interface FirmDetailsProps {
   setShowState: React.Dispatch<React.SetStateAction<boolean>>;
   setEffects: React.Dispatch<React.SetStateAction<Effects>>;
   addressErrorMsg: AddressErrorMsg;
-  setAdressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
+  setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
 }
 
 export const FirmDetails: React.FC<FirmDetailsProps> = ({
@@ -80,7 +80,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   setShowState,
   setEffects,
   addressErrorMsg,
-  setAdressErrorMsg,
+  setAddressErrorMsg,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [gstDocument, gstDocumentRes] = useLazyGetDocumentsQuery();
@@ -309,14 +309,14 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 disabled={isDisabled}
                 value={firmDetails?.firmEmail}
                 setErrorMessage={(val) => {
-                  setAdressErrorMsg({
+                  setAddressErrorMsg({
                     ...addressErrorMsg,
                     firmEmail: { isShow: true, msg: val },
                   });
                 }}
                 isEmail
                 onChangeText={(v) => {
-                  setAdressErrorMsg({
+                  setAddressErrorMsg({
                     ...addressErrorMsg,
                     firmEmail: { isShow: false, msg: '' },
                   });
@@ -355,7 +355,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 disabled={isDisabled}
                 value={firmDetails?.firmName}
                 onChangeText={(v) => {
-                  setAdressErrorMsg({
+                  setAddressErrorMsg({
                     ...addressErrorMsg,
                     firmName: { isShow: false, msg: '' },
                   });
@@ -473,26 +473,26 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 { color: textColor },
               ]}
               title="Address*"
-              value={firmDetails?.physicalAddress?.apartment}
+              value={firmDetails?.physicalAddress?.formatted}
               disabled={isDisabled}
               onChangeText={(v) => {
                 setIsSaveActive(true);
-                setAdressErrorMsg({
+                setAddressErrorMsg({
                   ...addressErrorMsg,
-                  adress: { isShow: false, msg: '' },
+                  address: { isShow: false, msg: '' },
                 });
                 setFirmDetails({
                   ...firmDetails,
                   physicalAddress: {
                     ...firmDetails.physicalAddress,
-                    apartment: v,
+                    formatted: v,
                   },
                 });
               }}
             />
             <ErrorMessage
-              message={addressErrorMsg?.adress.msg}
-              isShow={addressErrorMsg?.adress.isShow}
+              message={addressErrorMsg?.address.msg}
+              isShow={addressErrorMsg?.address.isShow}
             />
           </View>
           <View style={{ flexDirection: 'column' }}>
@@ -523,7 +523,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               value={firmDetails?.physicalAddress?.postcode}
               disabled={isDisabled}
               onChangeText={(v) => {
-                setAdressErrorMsg({
+                setAddressErrorMsg({
                   ...addressErrorMsg,
                   pincode: { isShow: false, msg: '' },
                 });
@@ -575,7 +575,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               disabled={isDisabled}
               onChangeText={(v) => {
                 setIsSaveActive(true);
-                setAdressErrorMsg({
+                setAddressErrorMsg({
                   ...addressErrorMsg,
                   city: { isShow: false, msg: '' },
                 });
@@ -616,7 +616,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 selectedValue={firmDetails?.physicalAddress?.state}
                 changeSelected={(v) => {
                   setIsSaveActive(true);
-                  setAdressErrorMsg({
+                  setAddressErrorMsg({
                     ...addressErrorMsg,
                     state: { isShow: false, msg: '' },
                   });
