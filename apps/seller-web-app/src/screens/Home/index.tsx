@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
@@ -8,7 +8,6 @@ import {
   dispatch,
   getIsAuthenticated,
   getPushNotificationToken,
-  getToken,
   getUserData,
   updatePushNotificationToken,
   useAppSelector,
@@ -40,21 +39,24 @@ export const HomeLayout = () => {
   const pushNotificationToken = useAppSelector(getPushNotificationToken);
   const userData = useAppSelector(getUserData);
   const [updateFCMToken, updateFCMTokenResponse] = useUpdateFCMTokenMutation();
-  const {
-    initializeFirebaseApp,
-    getMessagingConfig,
-    getClientToken,
-    // addMessageListener,
-    messaging,
-  } = usePushNotificationService();
+  const { getClientToken, addMessageListener } = usePushNotificationService();
 
-  useEffect(() => {
-    initializeFirebaseApp();
-  }, []);
+  addMessageListener(globalThis.sellerFirebaseMessaging);
 
-  // useEffect(() => {
-  //   addMessageListener();
-  // }, [messaging]);
+  const updateToken = async () => {
+    const clientToken = await getClientToken(
+      globalThis.sellerFirebaseMessaging
+    );
+    if (clientToken !== null) {
+      dispatch(updatePushNotificationToken(clientToken));
+      updateFCMToken({
+        appName: AppName.SELLER,
+        token: clientToken,
+        userId: userData?.id,
+        devicePlatform: DevicePlatform.WEB,
+      });
+    }
+  };
 
   useEffect(() => {
     if (
@@ -62,43 +64,14 @@ export const HomeLayout = () => {
       isAuthenticated &&
       pushNotificationToken === ''
     ) {
-      getMessagingConfig();
-      console.log(
-        'checking notification permission: ',
-        Notification.permission
-      );
       if (Notification.permission === 'default') {
-        console.log('requesting permission');
         Notification.requestPermission().then(async (permission) => {
           if (permission === 'granted') {
-            console.log('granted');
-            const clientToken = getClientToken && (await getClientToken());
-            console.log('clientToken: ', clientToken);
-            if (clientToken !== null) {
-              dispatch(updatePushNotificationToken(clientToken));
-              updateFCMToken({
-                appName: AppName.SELLER,
-                token: clientToken,
-                userId: userData?.id,
-                devicePlatform: DevicePlatform.WEB,
-              });
-            }
+            updateToken();
           }
         });
       } else if (Notification.permission === 'granted') {
-        getClientToken &&
-          getClientToken().then((clientToken: string) => {
-            console.log('clientToken: ', clientToken);
-            if (clientToken !== null) {
-              dispatch(updatePushNotificationToken(clientToken));
-              updateFCMToken({
-                appName: AppName.SELLER,
-                token: clientToken,
-                userId: userData?.id,
-                devicePlatform: DevicePlatform.WEB,
-              });
-            }
-          });
+        updateToken();
       }
     }
   }, []);
