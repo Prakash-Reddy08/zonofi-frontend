@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { RootNavigator } from '../navigation';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
+import _ from 'lodash';
 import { store } from '@zonofi/seller-rtk-store';
 import { useFreeRasp } from 'freerasp-react-native';
 import RNExitApp from 'react-native-exit-app';
@@ -13,6 +14,7 @@ import {
   colors,
   getSvgMaskPath,
   globalStyles,
+  useNotificationServices,
 } from '@zonofi/zono-app';
 import { CopilotProvider } from 'react-native-copilot';
 import mitt from 'mitt';
@@ -30,6 +32,12 @@ const fridaIndicator = 'frida-server';
 export const emitter = mitt();
 
 const App = () => {
+  const {
+    foregroundEventListener,
+    onAppBootstrap,
+    onAppOpenedInitialiNotification,
+    onNotificationListener,
+  } = useNotificationServices();
   const [riskDetected, setRiskDetected] = useState(false);
   const [risk, setRisk] = useState('');
 
@@ -80,6 +88,19 @@ const App = () => {
     }
   }, [riskDetected, risk]);
 
+
+  React.useEffect(() => {
+    onAppBootstrap();
+    onAppOpenedInitialiNotification();
+    const unsubforegroundEventListener = foregroundEventListener();
+    const unsubNotificationListener = onNotificationListener();
+
+    return () => {
+      unsubforegroundEventListener();
+      unsubNotificationListener();
+    };
+  }, []);
+
   const TooltipComponent = React.useCallback(
     () => (
       <TourTooltip
@@ -94,6 +115,7 @@ const App = () => {
     []
   );
   const StepNumberComponent = React.useCallback(() => <View />, []);
+
   return (
     <Provider store={store}>
       <GestureHandlerRootView style={[globalStyles.flex1]}>

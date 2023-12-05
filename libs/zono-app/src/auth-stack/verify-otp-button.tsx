@@ -54,9 +54,19 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       authChannel: channel,
     };
     if (channel === 'mobile') {
-      verifyOtp({ ...payload, mobile: `091${inputValue}`, forPrincipalInvite });
+      verifyOtp({
+        ...payload,
+        mobile: `091${inputValue}`,
+        forPrincipalInvite,
+        fcmEnabled: true,
+      });
     } else {
-      verifyOtp({ ...payload, email: inputValue, forPrincipalInvite });
+      verifyOtp({
+        ...payload,
+        email: inputValue,
+        forPrincipalInvite,
+        fcmEnabled: true,
+      });
     }
   };
 

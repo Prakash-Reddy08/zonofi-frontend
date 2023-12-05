@@ -73,6 +73,7 @@ export const userSlice = createSlice({
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
       state.isInvite = initialUserAuthState.isInvite;
+      state.fcmToken = initialUserAuthState.fcmToken;
     },
     storeFCMToken(state, action: PayloadAction<string>) {
       state.fcmToken = action.payload;
@@ -85,6 +86,9 @@ export const userSlice = createSlice({
         if (action?.payload?.temptoken) {
           state.token = action.payload.temptoken;
         }
+      }
+      if (action?.payload?.temptoken) {
+        state.token = action?.payload?.temptoken;
       }
     },
     onResendOTPSuccess(state, action: PayloadAction<OTPResponse>) {

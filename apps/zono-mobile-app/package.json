@@ -88,6 +88,8 @@
     "@shopify/flash-list": "*",
     "react-native-keyboard-aware-scroll-view": "*",
     "@react-native/metro-config": "*",
+    "@react-native-firebase/app": "*",
+    "@react-native-firebase/messaging": "*",
     "react-native-encrypted-storage": "*",
     "freerasp-react-native": "*",
     "react-native-exit-app": "*",

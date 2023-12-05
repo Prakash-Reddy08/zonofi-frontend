@@ -23,7 +23,9 @@ import {
 import {
   EntityType,
   getBottomTabBarHeight,
+  getUserData,
   useAppSelector,
+  useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CopilotStep, useCopilot } from 'react-native-copilot';
@@ -33,6 +35,8 @@ export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
+  const [updateToken] = useUpdateFCMTokenMutation();
+  const user = useAppSelector(getUserData);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,

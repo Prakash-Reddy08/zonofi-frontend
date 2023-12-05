@@ -24,7 +24,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "Pharmconnect.app"
+               BuildableName = "ZonoMobileApp.app"
                BlueprintName = "ZonoMobileApp"
                ReferencedContainer = "container:ZonoMobileApp.xcodeproj">
             </BuildableReference>
@@ -53,7 +53,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "Pharmconnect.app"
+            BuildableName = "ZonoMobileApp.app"
             BlueprintName = "ZonoMobileApp"
             ReferencedContainer = "container:ZonoMobileApp.xcodeproj">
          </BuildableReference>
@@ -70,7 +70,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "Pharmconnect.app"
+            BuildableName = "ZonoMobileApp.app"
             BlueprintName = "ZonoMobileApp"
             ReferencedContainer = "container:ZonoMobileApp.xcodeproj">
          </BuildableReference>
