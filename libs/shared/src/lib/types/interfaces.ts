@@ -24,7 +24,8 @@ export type ColumnKey =
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey
-  | CustomerReturnDetailsColumnKey;
+  | CustomerReturnDetailsColumnKey
+  | AssignedCustomersColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -117,7 +118,11 @@ export type TrackPOColumnKey =
   | 'invoicedValue'
   | 'orderedBy';
 
-export type CustomerTeamInvitesColumnKey = 'user' | 'role' | 'status' | 'actions';
+export type CustomerTeamInvitesColumnKey =
+  | 'user'
+  | 'role'
+  | 'status'
+  | 'actions';
 
 export type CFATeamInvitesColumnKey =
   | 'user'
@@ -598,8 +603,8 @@ export interface ColumnConfig {
   headerFontSize?: number;
   headerExtra?: {
     type: string;
-    title: string;
-    details: string;
+    title?: string;
+    details?: string;
     handleClick?: React.Dispatch<React.SetStateAction<boolean>>;
   };
   flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
