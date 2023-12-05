@@ -20,6 +20,7 @@ import {
   UploadOption,
   downloadFile,
   RemoveFromS3,
+  getS3FileSize,
   ThemeContext,
 } from '@zonofi/shared';
 import { FirmDetailsConstants, stateOptions } from './constants';
@@ -100,6 +101,10 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     [DocumentSubType.DRUG_LICENSE]: false,
     [DocumentSubType.GST]: false,
   });
+  const [fileSize, setFileSize] = useState({
+    [DocumentSubType.DRUG_LICENSE]: 0,
+    [DocumentSubType.GST]: 0,
+  })
   const [selectedDoc, setSelectedDoc] = useState<DocumentSubType>();
 
   const renderWarningMessage = (
@@ -134,18 +139,25 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     });
   }, []);
 
+  const getFileSize = async (url: string, docType: DocumentSubType) => {
+   const size = await getS3FileSize(url)
+   setFileSize({...fileSize, [docType]: Number(size)})
+  }
+
   useEffect(() => {
     if (dlDocumentRes?.data?.length > 0) {
       setFileUploaded({
         ...fileUploaded,
         [DocumentSubType.DRUG_LICENSE]: true,
       });
+      getFileSize(dlDocumentRes?.data[0]?.url, DocumentSubType.DRUG_LICENSE)
     }
   }, [dlDocumentRes]);
 
   useEffect(() => {
     if (gstDocumentRes?.data?.length > 0) {
       setFileUploaded({ ...fileUploaded, [DocumentSubType.GST]: true });
+      getFileSize(gstDocumentRes?.data[0]?.url, DocumentSubType.GST)
     }
   }, [gstDocumentRes]);
 
@@ -165,7 +177,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     return response.presignedUrl;
   };
 
-  const onDelete = async (type: DocumentSubType, entityId: string) => {
+  const onDelete = async (type: DocumentSubType, entityId: string, deleteWithoutWarning: boolean) => {
     deleteDocument({
       documentType: 'customer',
       entityId,
@@ -173,6 +185,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
       sequenceNo: '1',
       workspaceId,
     });
+    deleteWithoutWarning && handleDeleteDocument()
   };
 
   const handleDeleteDocument = () => {
@@ -403,20 +416,22 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   })
                 }
                 fileSizeLimit={2}
+                fileSize_={fileSize[DocumentSubType.GST]}
                 docType={'GST_doc.pdf'}
                 input={true}
                 customDownload
                 edit={user.workspaceRoles?.includes('adm') ? true : false}
-                onDelete={() => {
+                onDelete={(val: boolean) => {
                   setWarningMessage(
                     'Are you sure, want to remove gst document'
                   );
                   onDelete(
                     DocumentSubType.GST,
-                    `${DocumentSubType.GST}-${workspaceId}`
+                    `${DocumentSubType.GST}-${workspaceId}`,
+                    !val
                   );
                   setSelectedDoc(DocumentSubType.GST);
-                  setOpenWarningModal(true);
+                  setOpenWarningModal(val);
                 }}
                 onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
               />
@@ -748,14 +763,16 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               edit={user.workspaceRoles?.includes('adm') ? true : false}
               docType={'drug_license.pdf'}
               input={true}
-              onDelete={() => {
+              fileSize_={fileSize[DocumentSubType.DRUG_LICENSE]}
+              onDelete={(val) => {
                 setWarningMessage('Are you sure, want to remove DL document');
                 onDelete(
                   DocumentSubType.DRUG_LICENSE,
-                  `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`
+                  `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`,
+                  !val
                 );
                 setSelectedDoc(DocumentSubType.DRUG_LICENSE);
-                setOpenWarningModal(true);
+                setOpenWarningModal(val);
               }}
               onDownload={() =>
                 onDownload(DocumentSubType.DRUG_LICENSE, dlDocument)

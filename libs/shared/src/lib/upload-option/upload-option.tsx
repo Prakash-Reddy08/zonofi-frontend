@@ -29,6 +29,7 @@ import _ from 'lodash';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { SHARED_SVGS } from '../assets';
+import { LoadingSpinner } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -40,9 +41,10 @@ export interface UploadOptionProps {
   isFileUploded?: boolean;
   docType?: string;
   edit?: boolean;
-  onDelete?: () => void;
+  onDelete?: (val: boolean) => void;
   customDownload?: boolean;
   fileSizeLimit?: number;
+  fileSize_?: number;
 }
 
 export const getFileSize = (bytes: number) => {
@@ -69,6 +71,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   onDelete,
   customDownload = false,
   fileSizeLimit = 5,
+  fileSize_,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -77,7 +80,6 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   const [status, setStatus] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const position = useRef(new Animated.Value(1)).current;
 
   const [percentCompleted, setPercentCompleted] = useState(0);
 
@@ -86,14 +88,21 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   };
 
   useEffect(() => {
+    if (!_.isUndefined(fileSize_) && fileSize_ !== 0) {
+      const { size, unit } = getFileSize(fileSize_);
+      setStatus(`File size ${size}${unit}`);
+    }
+  }, [fileSize_, status]);
+
+  useEffect(() => {
     setFileuploaded(isFileUploded ? isFileUploded : false);
   }, [isFileUploded]);
 
   const upload = async () => {
-    setLoading(true);
     try {
       const result = await getDocumentAsync({});
       if (result) {
+        setLoading(true);
         const success = result.type === 'success';
         if (success && result?.output) {
           const file = result?.output[0];
@@ -114,7 +123,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             await UploadToS3(
               presignedUrl,
               { ...file, ...file.file },
-              onUploadProgress
+              onUploadProgress,
             );
             setSuccess(success);
             setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
@@ -124,6 +133,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
       } else {
         setStatus(Strings.UPLOAD_ERROR);
         setSuccess(false);
+        setLoading(false);
       }
     } catch (error) {
       console.error(error);
@@ -217,18 +227,9 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     </View>
   );
 
-  const renderLoading = () => (
-    <ProgressBar
-      progress={percentCompleted}
-      style={{
-        backgroundColor: colors.lightMossGreen.opacity50,
-        marginBottom: hp(-1),
-      }}
-      color={colors.apple.color}
-    />
-  );
+  const isSuccess = success || _.isUndefined(success);
 
-  console.log('loading', loading, percentCompleted);
+  console.log('percentCompleted', percentCompleted);
 
   return (
     <View>
@@ -243,7 +244,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             },
           ]}
         >
-          {fileUploaded ? (
+          {fileUploaded || loading ? (
             <View
               style={{
                 flexDirection: 'row',
@@ -261,18 +262,22 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   alignItems: 'center',
                 }}
               >
-                {loading && percentCompleted > 0 ? (
-                  renderLoading()
+                {loading ? (
+                  <LoadingSpinner
+                    size={'small'}
+                    color="#6ABE4D"
+                    containerStyle={{ marginHorizontal: 10 }}
+                  />
                 ) : (
                   <Image
                     source={{
-                      uri: success
+                      uri: isSuccess
                         ? SHARED_SVGS.DocIcon
                         : SHARED_SVGS.UploadIcon,
                     }}
                     style={{
-                      height: success ? 26 : 32,
-                      width: success ? 19.81 : 32,
+                      height: isSuccess ? 26 : 32,
+                      width: isSuccess ? 19.81 : 32,
                       marginRight: 10,
                       marginLeft: 13,
                     }}
@@ -289,10 +294,10 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                       styles.italicText,
                       {
                         fontFamily: theme.fontConfig.regular.fontFamily,
-                        color:
-                          success || _.isUndefined(success)
-                            ? colors.apple.color
-                            : colors.venetianRed.color,
+                        color: isSuccess
+                          ? colors.grey.primary
+                          : colors.venetianRed.color,
+                        textAlign: 'left',
                       },
                     ]}
                   >
@@ -300,16 +305,16 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   </Text>
                 </View>
               </View>
-              {success ||
-                (_.isUndefined(success) && (
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      marginRight: 6,
-                      height: '100%',
-                      alignItems: 'center',
-                    }}
-                  >
+              <View
+                style={{
+                  flexDirection: 'row',
+                  marginRight: 6,
+                  height: '100%',
+                  alignItems: 'center',
+                }}
+              >
+                {isSuccess && !loading && (
+                  <>
                     <TouchableOpacity
                       style={{ marginRight: 10 }}
                       onPress={() => onDownload && onDownload()}
@@ -326,7 +331,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                     {edit && (
                       <TouchableOpacity
                         onPress={() => {
-                          onDelete && onDelete();
+                          onDelete && onDelete(true);
                         }}
                         style={{ marginRight: 5 }}
                       >
@@ -342,8 +347,24 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                         />
                       </TouchableOpacity>
                     )}
-                  </View>
-                ))}
+                  </>
+                )}
+                {loading && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      onDelete && onDelete(false);
+                    }}
+                    style={{ marginRight: 3 }}
+                  >
+                    <Icon
+                      type="antdesign"
+                      name="closecircle"
+                      color={'#808285'}
+                      size={16}
+                    />
+                  </TouchableOpacity>
+                )}
+              </View>
             </View>
           ) : (
             renderFileUpload({ marginTop: 0 })
@@ -445,7 +466,16 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   )}
                 </View>
               </View>
-              {loading && percentCompleted > 0 && renderLoading()}
+              {loading && percentCompleted > 0 && (
+                <ProgressBar
+                  progress={percentCompleted}
+                  style={{
+                    backgroundColor: colors.lightMossGreen.opacity50,
+                    marginBottom: hp(-1),
+                  }}
+                  color={colors.apple.color}
+                />
+              )}
             </View>
           )}
         </View>
@@ -498,7 +528,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.segoeRegular,
     fontSize: 11,
     lineHeight: 16,
-    color: '#808285',
+    color: colors.grey.primary,
     textAlign: 'center',
   },
   titleStyles: {
