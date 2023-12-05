@@ -124,15 +124,15 @@ export const PrincipalSelectionScreen: React.FC<
   React.useEffect(() => {
     dispatch(
       updateSelectedPrincipal({
-        customerName: linkedWorkSpaces[0].spaceName,
-        id: linkedWorkSpaces[0].id,
-        inviteId: linkedWorkSpaces[0].inviteId,
-        principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
-        spaceName: linkedWorkSpaces[0].spaceName,
-        workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
+        customerName: linkedWorkSpaces[0]?.spaceName,
+        id: linkedWorkSpaces[0]?.id,
+        inviteId: linkedWorkSpaces[0]?.inviteId,
+        principalWorkspaceId: linkedWorkSpaces[0]?.principalWorkspaceId,
+        spaceName: linkedWorkSpaces[0]?.spaceName,
+        workspaceId: linkedWorkSpaces[0]?.clientWorkspaceId,
         referenceNumber: 0,
-        profilePic: linkedWorkSpaces[0].profilePic,
-        customerCode: linkedWorkSpaces[0].customerCode,
+        profilePic: linkedWorkSpaces[0]?.profilePic,
+        customerCode: linkedWorkSpaces[0]?.customerCode,
       })
     );
   }, []);
@@ -210,7 +210,12 @@ export const PrincipalSelectionScreen: React.FC<
             order={TourGuideConfig.one.order}
             name={TourGuideConfig.one.name}
           >
-            <CoPilotView style={[globalStyles.flex1]}>
+            <CoPilotView
+              style={[
+                globalStyles.flex1,
+                { backgroundColor: colors['lightTheme'].transparent },
+              ]}
+            >
               <PrincipalsInviteesList
                 navigation={navigation}
                 onPressInvite={onPressInvite}

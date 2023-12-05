@@ -8,6 +8,7 @@ import {
   NavigationService,
   ZONOAPPROUTES,
   navigationRef,
+  useNotificationServices,
 } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
@@ -61,25 +62,13 @@ export const AppNavigator = () => {
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const { onMessagingInitialNotification } = useNotificationServices();
 
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
-      onReady={() => {
-        messaging()
-          .getInitialNotification()
-          .then(async (notification) => {
-            if (notification.data?.id || notification.data?.orderId) {
-              NavigationService.navigate(ZONOAPPROUTES.ORDER_STACK, {
-                screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-                params: {
-                  id: notification.data?.id || notification.data?.orderId,
-                },
-              });
-            }
-          });
-      }}
+      onReady={onMessagingInitialNotification}
     >
       <BottomSheetModalProvider>
         <RootStack.Navigator>

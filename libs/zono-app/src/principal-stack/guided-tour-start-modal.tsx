@@ -48,6 +48,7 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
         backdropComponent={backdropComponent}
         handleIndicatorStyle={{ display: 'none' }}
         handleComponent={null}
+        enablePanDownToClose={false}
       >
         <LinearGradient
           style={[

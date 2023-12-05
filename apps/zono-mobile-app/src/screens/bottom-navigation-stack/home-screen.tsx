@@ -28,10 +28,8 @@ import {
   useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import messaging from '@react-native-firebase/messaging';
 import { CopilotStep, useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
-import notifee, { EventType } from '@notifee/react-native';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
@@ -100,23 +98,6 @@ export const HomeScreen: React.FC<
       params: { id: id },
     });
   };
-
-  const tt = async () => {
-    const token = await messaging().getToken();
-
-    if (token && user.id) {
-      updateToken({
-        appName: 'SELLER',
-        token: token,
-        userId: user.id,
-        devicePlatform: 'ANDROID',
-      });
-    }
-  };
-
-  React.useEffect(() => {
-    tt();
-  }, [user]);
 
   const getData = async () => {
     try {

@@ -28,7 +28,25 @@ const theme = {
 export const emitter = mitt();
 
 const App = () => {
-  const { onDisplayNotification } = useNotificationServices();
+  const {
+    foregroundEventListener,
+    onAppBootstrap,
+    onAppOpenedInitialiNotification,
+    onNotificationListener,
+  } = useNotificationServices();
+
+  React.useEffect(() => {
+    onAppBootstrap();
+    onAppOpenedInitialiNotification();
+    const unsubforegroundEventListener = foregroundEventListener();
+    const unsubNotificationListener = onNotificationListener();
+
+    return () => {
+      unsubforegroundEventListener();
+      unsubNotificationListener();
+    };
+  }, []);
+
   const TooltipComponent = React.useCallback(
     () => (
       <TourTooltip

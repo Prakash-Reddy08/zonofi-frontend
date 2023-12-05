@@ -73,6 +73,7 @@ export const userSlice = createSlice({
       state.refreshToken = initialUserAuthState.refreshToken;
       state.userData = initialUserAuthState.userData;
       state.isInvite = initialUserAuthState.isInvite;
+      state.fcmToken = initialUserAuthState.fcmToken;
     },
     storeFCMToken(state, action: PayloadAction<string>) {
       state.fcmToken = action.payload;
