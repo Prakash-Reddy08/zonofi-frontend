@@ -160,8 +160,15 @@ import EnterKeyIcon from './pngs/enter.png';
 import EscKeyIcon from './pngs/esc.png';
 import TabKeyIcon from './pngs/tab.png';
 import UpKeyIcon from './pngs/up.png';
-import ShiftKeyIcon from './svgs/shift.svg';
-import SKeyIcon from './svgs/s.svg';
+import ShiftKeyIcon from './pngs/shift.png';
+import SKeyIcon from './pngs/S.png';
+import HKeyIcon from './pngs/H.png';
+import PKeyIcon from './pngs/P.png';
+import CKeyIcon from './pngs/C.png';
+import OKeyIcon from './pngs/O.png';
+import RKeyIcon from './pngs/R.png';
+import IKeyIcon from './pngs/I.png';
+import LKeyIcon from './pngs/L.png';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -193,6 +200,15 @@ export const PNGS = {
   EscKeyIcon: EscKeyIcon,
   TabKeyIcon: TabKeyIcon,
   UpKeyIcon: UpKeyIcon,
+  ShiftKeyIcon: ShiftKeyIcon,
+  SKeyIcon: SKeyIcon,
+  HKeyIcon: HKeyIcon,
+  PKeyIcon: PKeyIcon,
+  CKeyIcon: CKeyIcon,
+  OKeyIcon: OKeyIcon,
+  RKeyIcon: RKeyIcon,
+  IKeyIcon: IKeyIcon,
+  LKeyIcon: LKeyIcon,
 };
 
 export const SVGS = {
@@ -330,6 +346,4 @@ export const SVGS = {
   CreditNote: CreditNote,
   Discount: Discount,
   Hierarchy: Hierarchy,
-  ShiftKeyIcon: ShiftKeyIcon,
-  SKeyIcon: SKeyIcon,
 };

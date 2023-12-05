@@ -21,6 +21,7 @@ import {
   CheckboxText,
   NavigateLink,
   textInputValidate,
+  Button,
 } from '@zonofi/shared';
 import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
@@ -56,6 +57,8 @@ export const useReactTableCell = (
 
   const headerExtras = (headerExtra: any) => {
     const type = headerExtra.type;
+
+    console.log(headerExtra);
     switch (type) {
       case 'info':
         const [info, setInfo] = useState(false);
@@ -127,7 +130,36 @@ export const useReactTableCell = (
             SVGS={SVGS}
           />
         );
-
+      case 'linkButton':
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <Button
+              variant={'plain'}
+              text={headerExtra.title}
+              onPress={() => {
+                headerExtra.handleClick && headerExtra.handleClick();
+              }}
+              plainColor={colors.white.color}
+              textStyle={{
+                ...theme.fontConfig.regular,
+                color: '#4481B4',
+                fontSize: 16,
+                textAlign: 'center',
+                alignItems: 'center',
+              }}
+              style={{
+                borderRadius: 6,
+                paddingVertical: 4,
+                paddingHorizontal: 4,
+              }}
+            />
+          </div>
+        );
       default:
         return null;
     }
@@ -147,6 +179,8 @@ export const useReactTableCell = (
       sortByColumns(headerText);
       setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
     };
+
+    console.log(headerConfig);
 
     const extraElement = headerConfig.headerExtra;
 
@@ -175,9 +209,16 @@ export const useReactTableCell = (
     });
 
     return (
-      <View style={headerStyles.standardHeaderStyle}>
+      <View
+        style={[
+          headerStyles.standardHeaderStyle,
+          extraElement && extraElement.type === 'linkButton'
+            ? { justifyContent: 'space-between' }
+            : {},
+        ]}
+      >
         <Text
-          style={headerStyles.standardHeaderTextStyle}
+          style={[headerStyles.standardHeaderTextStyle]}
           nativeID="generic-table-header-text"
         >
           {isCheckboxField && (
@@ -200,14 +241,20 @@ export const useReactTableCell = (
               />
             </TouchableOpacity>
           )}
+
           {headerText}
-          {extraElement && headerExtras(extraElement)}
+          {extraElement &&
+            extraElement.type !== 'linkButton' &&
+            headerExtras(extraElement)}
           {isSortable && (
             <TouchableOpacity onPress={handleSort}>
               <Image style={headerStyles.sortIcon} source={{ uri: sortIcon }} />
             </TouchableOpacity>
           )}
         </Text>
+        {extraElement &&
+          extraElement.type === 'linkButton' &&
+          headerExtras(extraElement)}
       </View>
     );
   };
@@ -219,7 +266,8 @@ export const useReactTableCell = (
     index?: number
   ) => {
     const original = data?.row.original;
-    const { field, alignment, isHyperlink, flexDirection } = columnConfig[columnKey];
+    const { field, alignment, isHyperlink, flexDirection } =
+      columnConfig[columnKey];
 
     const value: any = original[columnKey];
 

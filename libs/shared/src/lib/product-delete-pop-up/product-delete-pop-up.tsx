@@ -37,7 +37,7 @@ export const ProductDeletePopUp: React.FC<ProductDeletePopUpProps> = ({
           ]}
         >
           <CustomSvg
-            svg={SVGS.ThreeDotsHorizontal}
+            svg={SVGS?.ThreeDotsHorizontal}
             colors={{
               fill: openOptions
                 ? theme.filterButton.selected.borderColor
@@ -58,7 +58,7 @@ export const ProductDeletePopUp: React.FC<ProductDeletePopUpProps> = ({
           onPress={() => handleClick(true)}
         >
           <CustomSvg
-            svg={SVGS.DeleteIcon}
+            svg={SVGS?.DeleteIcon}
             colors={{ fill: theme.text.primary }}
           />
           <Text
