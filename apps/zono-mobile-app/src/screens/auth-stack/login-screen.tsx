@@ -1,5 +1,11 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { AuthStackNavProps } from '../../navigation';
-import { LoginScreenView, colors } from '@zonofi/zono-app';
+import {
+  AuthErrorStateRefObject,
+  LoginErrorModal,
+  LoginScreenView,
+  colors,
+} from '@zonofi/zono-app';
 import React from 'react';
 import { StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -8,6 +14,16 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
   route,
 }) => {
+  const errorRef = React.useRef<AuthErrorStateRefObject>(null);
+  const modalRef = React.useRef<BottomSheetModal>(null);
+
+  const showErrorModal = () => modalRef?.current?.present();
+
+  const hideErrorModal = () => {
+    errorRef?.current?.onDismissError();
+    modalRef?.current?.close();
+  };
+
   return (
     <LinearGradient
       colors={[colors['lightTheme'].white, colors['lightTheme'].lavenderBlue]}
@@ -15,8 +31,17 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       end={{ x: 0, y: 0 }}
       style={{ flex: 1 }}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].lavenderBlue} />
-      <LoginScreenView navigation={navigation} route={route} />
+      <StatusBar
+        backgroundColor={colors['lightTheme'].lavenderBlue}
+        barStyle="dark-content"
+      />
+      <LoginScreenView
+        navigation={navigation}
+        route={route}
+        errorRef={errorRef}
+        showErrorModal={showErrorModal}
+      />
+      <LoginErrorModal ref={modalRef} onClose={hideErrorModal} />
     </LinearGradient>
   );
 };

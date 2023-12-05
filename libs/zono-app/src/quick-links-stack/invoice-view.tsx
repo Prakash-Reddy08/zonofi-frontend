@@ -7,7 +7,7 @@ import {
   getSelectedPrincipalAccount,
   store,
   useAppSelector,
-  useLazyGetInvoiceListQuery,
+  useGetInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
@@ -35,9 +35,8 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
 
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const [fetch, response] = useLazyGetInvoiceListQuery();
+  const [fetch, response] = useGetInvoicesMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = appliedFilters?.sortField;
 
   const [invoiceList, setInvoiceList] = useState<Invoice[]>();
 
@@ -54,8 +53,8 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({ dateRange }) => {
       invoiceStatus: invoiceStatusFilter?.length ? invoiceStatusFilter[0] : '',
       pageNo: pageNo,
       pageSize: 20,
-      sortBy: sortField?.field,
-      sortDirection: sortField?.direction,
+      sortBy: 'invoiceDate',
+      sortDirection: 'DESC',
     });
   }, [dateRange, appliedFilters, pageNo]);
 

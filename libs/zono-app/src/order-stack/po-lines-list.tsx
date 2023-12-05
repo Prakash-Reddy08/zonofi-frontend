@@ -7,10 +7,14 @@ import { titleTruncate, useGroupPoData } from '../helpers';
 
 interface PoLinesListProps {
   data: POLines[];
+  importSource: string;
 }
 
-export const PoLinesList: React.FC<PoLinesListProps> = ({ data }) => {
-  const { polines } = useGroupPoData<POLines>(data);
+export const PoLinesList: React.FC<PoLinesListProps> = ({
+  data,
+  importSource,
+}) => {
+  const { polines } = useGroupPoData<POLines>(data, importSource);
   return polines.map((val) => {
     return (
       <CfaDivisionListItem
@@ -38,10 +42,10 @@ export const PoLinesList: React.FC<PoLinesListProps> = ({ data }) => {
             promotionId={item.promotionIds}
             promotionPrice={Number(item.discountedLinePrice)}
             invoicedItems={item?.invoiceLineSummary?.totalQty}
+            orderNumber={item?.refOrderNumberL}
           />
         )}
         name={val.name}
-        orderId={val.orderId}
         skuCount={val.subRows.length}
         status={val.status}
       />

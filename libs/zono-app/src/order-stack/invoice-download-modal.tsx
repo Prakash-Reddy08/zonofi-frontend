@@ -36,7 +36,7 @@ interface InvoiceDownloadModalProps {
   orderNo: string;
   invoices: OrderInvoice[];
   summaryFileName: string;
-  variant: 'order' | 'return' | 'po';
+  variant: 'order' | 'return' | 'po' | 'invoice';
   selectedId: string;
 }
 
@@ -246,7 +246,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
           }}
           disabled={downloadInvoiceReponse?.isLoading}
         >
-          {!_.isEmpty(invoices) &&
+          {invoices?.length > 1 &&
             (downloadInvoiceReponse?.originalArgs?.allInvoices &&
             downloadInvoiceReponse?.isLoading ? (
               <ActivityIndicator
@@ -306,30 +306,32 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
           <Divider style={[globalStyles.divider]} />
         </>
       )}
-      <View style={[globalStyles.pH24]}>
-        <Text
-          style={[
-            globalStyles.poppinBold14,
-            globalStyles.pV16,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {Strings.X_FILE.replace('X', _.startCase(variant))}
-        </Text>
-        <DownloadItem
-          fileName={summaryFileName}
-          displayText={orderNo || Strings.NOT_AVAILABLE}
-          onDownload={downloadFile}
-          isLoading={
-            downloadReturnsSummaryResponse?.isLoading ||
-            downloadPoSummaryResponse?.isLoading ||
-            downloadOrderSummaryResponse?.isLoading
-          }
-          disabled={_.isEmpty(orderNo)}
-          isDownloadComplete={isDownloadComplete}
-          format={'csv'}
-        />
-      </View>
+      {variant !== 'invoice' && (
+        <View style={[globalStyles.pH24]}>
+          <Text
+            style={[
+              globalStyles.poppinBold14,
+              globalStyles.pV16,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {Strings.X_FILE.replace('X', _.startCase(variant))}
+          </Text>
+          <DownloadItem
+            fileName={summaryFileName}
+            displayText={orderNo || Strings.NOT_AVAILABLE}
+            onDownload={downloadFile}
+            isLoading={
+              downloadReturnsSummaryResponse?.isLoading ||
+              downloadPoSummaryResponse?.isLoading ||
+              downloadOrderSummaryResponse?.isLoading
+            }
+            disabled={_.isEmpty(orderNo)}
+            isDownloadComplete={isDownloadComplete}
+            format={'csv'}
+          />
+        </View>
+      )}
     </View>
   );
 };

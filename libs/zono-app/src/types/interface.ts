@@ -152,6 +152,7 @@ export interface AuthErrorState {
     uom: string;
   };
   resendCode?: boolean;
+  showErrorModal?: boolean;
 }
 
 export interface AuthState {
@@ -201,4 +202,9 @@ export interface ForwardedModalMethods {
 export interface DateRange {
   startDate: string;
   endDate: string;
+}
+
+export interface AuthErrorStateRefObject {
+  errorState: AuthErrorState;
+  onDismissError: () => void;
 }

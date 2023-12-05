@@ -116,6 +116,7 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               },
             ],
           },
+          isDispatchPOFile: product.importSource === ImportSourceEnum.MANUAL,
         });
       }
     },

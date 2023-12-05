@@ -6,7 +6,7 @@ import {
   getSelectedPrincipalAccount,
   store,
   useAppSelector,
-  useLazyGetInvoiceListQuery,
+  useGetInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import { SearchView } from '../common';
 import moment from 'moment';
@@ -20,7 +20,7 @@ interface InvoiceSearchViewProps {
 export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   dateRange,
 }) => {
-  const [fetch, response] = useLazyGetInvoiceListQuery();
+  const [fetch, response] = useGetInvoicesMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const searchKey = useAppSelector(getSearchKey);
 

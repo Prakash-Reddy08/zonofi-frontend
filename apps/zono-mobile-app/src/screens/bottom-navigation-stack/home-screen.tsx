@@ -147,7 +147,7 @@ export const HomeScreen: React.FC<
                 styles.scrollHeader,
               ]}
             >
-              {Strings.LEDGER}
+              {`${Strings.LEDGER} [${Strings.COMING_SOON}]`}
             </Text>
             <LedgerInfoScroll />
           </View>

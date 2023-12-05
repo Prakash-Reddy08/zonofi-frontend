@@ -27,3 +27,4 @@ export * from './async-storage-methods';
 export * from './get-svg-mask-path';
 export * from './navigation-service';
 export * from './notifcation-services';
+export * from './get-config-value';

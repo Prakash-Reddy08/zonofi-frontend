@@ -1,11 +1,9 @@
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { AccordionT, AccordionTouchable, Tag } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import Animated, {
   Easing,
-  measure,
-  runOnUI,
   useAnimatedRef,
   useAnimatedStyle,
   useDerivedValue,

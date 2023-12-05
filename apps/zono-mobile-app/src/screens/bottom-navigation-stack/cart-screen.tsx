@@ -2,7 +2,6 @@ import React from 'react';
 import { CartStackNavProps } from '../../navigation';
 import {
   CartsScreenHeader,
-  EmailOrderView,
   ManualOrderView,
   Route,
   SceneMap,

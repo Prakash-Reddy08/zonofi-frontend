@@ -2,6 +2,19 @@ apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
 apply plugin: 'com.google.gms.google-services'
 
+project.ext.envConfigFiles = [
+    devdebug: '../../environments/.env.pharma.dev',
+    devrelease: '../../environments/.env.pharma.dev',
+    qadebug: '../../environments/.env.pharma.qa',
+    qarelease: '../../environments/.env.pharma.qa',
+    uatdebug: '../../environments/.env.pharma.uat',
+    uatrelease: '../../environments/.env.pharma.uat',
+    proddebug: '../../environments/.env.pharma.prod',
+    prodrelease: '../../environments/.env.pharma.prod'
+]
+
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+
 import com.android.build.OutputFile
 
 /**
@@ -65,7 +78,7 @@ react {
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
  */
-def enableProguardInReleaseBuilds = false
+def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -133,13 +146,20 @@ android {
             // see https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
+            shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
             
             proguardFile "${rootProject.projectDir}/../node_modules/detox/android/detox/proguard-rules-app.pro"
-            
         }
+        
     }
-
+    flavorDimensions "default"
+    productFlavors {
+        dev {}
+        qa {}
+        uat {}
+        prod {}
+    }
     // applicationVariants are e.g. debug, release
     // applicationVariants.all { variant ->
     //     variant.outputs.each { output ->
@@ -161,12 +181,14 @@ dependencies {
     
     androidTestImplementation('com.wix:detox:+')
     implementation 'androidx.appcompat:appcompat:1.1.0'
+    implementation "com.facebook.react:react-native:+"  // From node_modules
     
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
 
     // implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.0.0")
-     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.0')
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.0')
+      
     debugImplementation("com.facebook.flipper:flipper:${FLIPPER_VERSION}")
     debugImplementation("com.facebook.flipper:flipper-network-plugin:${FLIPPER_VERSION}") {
         exclude group:'com.squareup.okhttp3', module:'okhttp'

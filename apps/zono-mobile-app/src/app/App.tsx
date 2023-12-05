@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Alert, Platform, View } from 'react-native';
 import { Provider } from 'react-redux';
 import { RootNavigator } from '../navigation';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import _ from 'lodash';
 import { store } from '@zonofi/seller-rtk-store';
+import { useFreeRasp } from 'freerasp-react-native';
+import RNExitApp from 'react-native-exit-app';
 import {
   EmitterKeys,
   TourTooltip,
@@ -15,7 +18,6 @@ import {
 } from '@zonofi/zono-app';
 import { CopilotProvider } from 'react-native-copilot';
 import mitt from 'mitt';
-import { Platform, View } from 'react-native';
 
 const theme = {
   ...DefaultTheme,
@@ -24,6 +26,8 @@ const theme = {
     primary: colors['lightTheme'].primary,
   },
 };
+
+const fridaIndicator = 'frida-server';
 
 export const emitter = mitt();
 
@@ -34,6 +38,56 @@ const App = () => {
     onAppOpenedInitialiNotification,
     onNotificationListener,
   } = useNotificationServices();
+  const [riskDetected, setRiskDetected] = useState(false);
+  const [risk, setRisk] = useState('');
+
+  // app configuration
+  const config = {
+    androidConfig: {
+      packageName: 'com.zonomobilapp',
+      certificateHashes: [''],
+    },
+    iosConfig: {
+      appBundleId: 'com.zonomobilapp',
+      appTeamId: 'your_team_ID',
+    },
+    watcherMail: 'your_email_address@example.com',
+    isProd: !__DEV__,
+  };
+  // reactions for detected threats
+  const actions = {
+    // Android & iOS
+    privilegedAccess: () => {
+      setRiskDetected(true);
+      setRisk('privilegedAccess');
+    },
+    // Android & iOS
+    debug: () => {
+      setRiskDetected(true);
+      setRisk('debug');
+    },
+    // Android & iOS
+    simulator: () => {
+      setRiskDetected(true);
+      setRisk('simulator');
+    },
+    // Android & iOS
+    hooks: () => {
+      setRiskDetected(true);
+      setRisk('hooks');
+    },
+  };
+
+  useFreeRasp(config, actions);
+
+  useEffect(() => {
+    if (riskDetected || (global.Buffer && global.Buffer.from(fridaIndicator))) {
+      Alert.alert('ALERT', `Something went wrong!`, [
+        { text: 'Exit', onPress: () => RNExitApp.exitApp() },
+      ]);
+    }
+  }, [riskDetected, risk]);
+
 
   React.useEffect(() => {
     onAppBootstrap();

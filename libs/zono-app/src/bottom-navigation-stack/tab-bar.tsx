@@ -32,14 +32,17 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
     }
   };
 
-  const onBackDropClick = () => {
-    setBackdrop(!backdrop);
+  const hideBottomSheetModal = () => {
+    setBackdrop(false);
+    bottomSheetModalRef?.current?.close();
   };
 
   React.useEffect(() => {
     const backAction = () => {
-      bottomSheetModalRef.current.close();
-      return true;
+      if (bottomSheetIndex !== -1) {
+        hideBottomSheetModal();
+        return true;
+      } else return;
     };
 
     const backHandler = BackHandler.addEventListener(
@@ -48,7 +51,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
     );
 
     return () => backHandler.remove();
-  }, []);
+  }, [bottomSheetIndex]);
 
   return (
     <React.Fragment>
@@ -60,7 +63,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
         ref={bottomSheetModalRef}
         navigation={navigation}
         backdrop={backdrop}
-        onBackDropClick={onBackDropClick}
+        onBackDropClick={hideBottomSheetModal}
       />
       <View
         onLayout={(event) => {
@@ -94,9 +97,8 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
 
             if (!isFocused && !event.defaultPrevented) {
               navigation.navigate(route.name);
-              bottomSheetModalRef?.current?.close();
             }
-            bottomSheetModalRef?.current?.close();
+            hideBottomSheetModal();
           };
           const onTabItemLongPress = () => {
             navigation.emit({

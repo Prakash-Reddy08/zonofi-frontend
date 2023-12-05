@@ -131,19 +131,16 @@ const SortFilterChip = (props: {
         ? temp?.ascText
         : temp?.descText
     }`;
+
     return (
-      temp && (
-        <FilterChip
-          filterText={sortText}
-          onClear={() => {
-            dispatch(updateSortField(initialSort));
-            dispatch(updateInitialSortField(initialSort));
-          }}
-        />
-      )
+      <FilterChip
+        filterText={sortText}
+        onClear={() => {
+          dispatch(updateSortField(initialSort));
+          dispatch(updateInitialSortField(initialSort));
+        }}
+      />
     );
-  } else {
-    return null;
   }
 };
 
