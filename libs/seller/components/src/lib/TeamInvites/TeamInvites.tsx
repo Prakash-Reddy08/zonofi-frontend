@@ -80,7 +80,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     } else {
       const user = teamMembersResponse?.data?.find((x) => x?.userId === userId);
       const remainingList = filteredList?.filter(
-        (x) => x.userId !== userId
+        (x) => x.userId !== userId && x?.inviteType !== 'teamowner'
       );
       return teamMembersResponse?.data?.length > 0
         ? [teamOwner, user, ...remainingList]
