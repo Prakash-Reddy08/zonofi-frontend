@@ -5,14 +5,14 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { SafeAreaView, Text, View } from 'react-native';
+import { SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import moment from 'moment';
 
 export const FirmDetailsScreen: React.FC<
-AccountStackNavProps<'FirmDetailsScreen'>
+  AccountStackNavProps<'FirmDetailsScreen'>
 > = ({ navigation }) => {
   const workSpaceDetails = useAppSelector(getWorkspace);
   const firmAddress = Object.values(
@@ -59,7 +59,7 @@ AccountStackNavProps<'FirmDetailsScreen'>
         : '',
     },
   ];
-  
+
   return (
     <SafeAreaView
       style={[
@@ -71,36 +71,38 @@ AccountStackNavProps<'FirmDetailsScreen'>
         title={Strings.FIRM_DETAILS}
         goBack={() => navigation.goBack()}
       />
-      <Text
-        style={[
-          { color: colors['lightTheme'].charcoal },
-          globalStyles.poppinSemiBold12,
-          globalStyles.mH16,
-          globalStyles.mV6,
-        ]}
-      >
-        {Strings.FIRM_DETAILS}
-      </Text>
-      <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
-        {firmDetails.map((option, index) => (
-          <InputField key={index} label={option.label} value={option.value} />
-        ))}
-      </View>
-      <Text
-        style={[
-          { color: colors['lightTheme'].charcoal },
-          globalStyles.poppinSemiBold12,
-          globalStyles.mH16,
-          globalStyles.mV6,
-        ]}
-      >
-        {Strings.FIRM_LICENSE_DETAILS}
-      </Text>
-      <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
-        {firmLicenseDetails.map((option) => (
-          <InputField label={option.label} value={option.value} />
-        ))}
-      </View>
+      <ScrollView>
+        <Text
+          style={[
+            { color: colors['lightTheme'].charcoal },
+            globalStyles.poppinSemiBold12,
+            globalStyles.mH16,
+            globalStyles.mV6,
+          ]}
+        >
+          {Strings.FIRM_DETAILS}
+        </Text>
+        <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
+          {firmDetails.map((option, index) => (
+            <InputField key={index} label={option.label} value={option.value} />
+          ))}
+        </View>
+        <Text
+          style={[
+            { color: colors['lightTheme'].charcoal },
+            globalStyles.poppinSemiBold12,
+            globalStyles.mH16,
+            globalStyles.mV6,
+          ]}
+        >
+          {Strings.FIRM_LICENSE_DETAILS}
+        </Text>
+        <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
+          {firmLicenseDetails.map((option) => (
+            <InputField label={option.label} value={option.value} />
+          ))}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
