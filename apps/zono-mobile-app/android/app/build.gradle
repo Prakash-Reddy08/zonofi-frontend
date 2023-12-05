@@ -104,7 +104,7 @@ android {
         
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
-        
+        vectorDrawables.useSupportLibrary true
     }
 
     // splits {
