@@ -123,7 +123,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             await UploadToS3(
               presignedUrl,
               { ...file, ...file.file },
-              onUploadProgress,
+              onUploadProgress
             );
             setSuccess(success);
             setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
@@ -301,7 +301,9 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                       },
                     ]}
                   >
-                    {status}
+                    {loading
+                      ? `Uploading ${percentCompleted}% of 100%`
+                      : status}
                   </Text>
                 </View>
               </View>
