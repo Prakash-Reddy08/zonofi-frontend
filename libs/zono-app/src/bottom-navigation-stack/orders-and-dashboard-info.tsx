@@ -18,6 +18,8 @@ import moment from 'moment';
 import { globalStyles } from '../styles';
 import { InvoiceDownloadModal } from '../order-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { DateRange } from '../types';
+import { getCurrentFinancialYearDates } from '../helpers';
 
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
@@ -26,6 +28,8 @@ interface OrdersAndDashboardInfoProps {
   navigateToReturnDetails: (id: number) => void;
   navigateToInvoices: () => void;
 }
+
+const DATE_FORMAT = 'YYYY-MM-DD';
 
 export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   navigateToInvoices,
@@ -48,6 +52,13 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   >();
   const downloadRef = useRef<BottomSheetModal>(null);
 
+  const fiscalYear = getCurrentFinancialYearDates(DATE_FORMAT);
+
+  const dateRange: DateRange = {
+    startDate: fiscalYear.thisFiscalStart,
+    endDate: moment().format(DATE_FORMAT),
+  };
+
   useEffect(() => {
     fetchLatestOrder({
       params: {
@@ -58,7 +69,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         workspaceId: selectedPrincipal.principalWorkspaceId,
         customerId: selectedPrincipal.inviteId,
         pageNo: 1,
-        pageSize: 10,
+        pageSize: 1,
         skip: 1,
         sortBy: 'orderDate',
         sortDirection: 'DESC',
@@ -68,8 +79,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         includeCFA: true,
         includeDivision: true,
         includeStatus: true,
-        startDate: moment().subtract(90, 'days').format('YYYY-MM-DD'),
-        endDate: moment().format('YYYY-MM-DD'),
+        ...dateRange,
       },
     });
 
@@ -87,8 +97,7 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       customerId: selectedPrincipal.inviteId,
       userType: 'C',
       filters: {},
-      startDate: moment().subtract(90, 'days').format('YYYY-MM-DD'),
-      endDate: moment().format('YYYY-MM-DD'),
+      ...dateRange,
     };
     fetchLatestReturn({
       body: body,
@@ -101,10 +110,8 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
       pageSize: 1,
       sortBy: 'invoiceDate',
       sortDirection: SortDirection.DESCENDING,
-      startDate: `${moment()
-        .subtract(30, 'days')
-        .format('YYYY-MM-DD')} 00:00:00`,
-      endDate: `${moment().format('YYYY-MM-DD')} 23:59:59`,
+      startDate: `${dateRange.startDate} 00:00:00`,
+      endDate: `${dateRange.endDate} 23:59:59`,
     });
   }, [selectedPrincipal]);
 

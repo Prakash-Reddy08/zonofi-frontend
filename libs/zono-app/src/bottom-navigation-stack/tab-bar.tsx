@@ -39,8 +39,10 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
 
   React.useEffect(() => {
     const backAction = () => {
-      hideBottomSheetModal();
-      return true;
+      if (bottomSheetIndex !== -1) {
+        hideBottomSheetModal();
+        return true;
+      } else return;
     };
 
     const backHandler = BackHandler.addEventListener(
@@ -49,7 +51,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
     );
 
     return () => backHandler.remove();
-  }, []);
+  }, [bottomSheetIndex]);
 
   return (
     <React.Fragment>

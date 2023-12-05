@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  BackHandler,
-  Platform,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
@@ -107,19 +100,12 @@ export const PrincipalSelectionScreen: React.FC<
       }
     } catch (e) {}
   };
-
   React.useEffect(() => {
-    const backAction = () => {
-      return true;
-    };
-
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction
+    const action = navigation.addListener('beforeRemove', (e) =>
+      e.preventDefault()
     );
-
-    return () => backHandler.remove();
-  }, []);
+    return action;
+  }, [navigation]);
 
   React.useEffect(() => {
     dispatch(

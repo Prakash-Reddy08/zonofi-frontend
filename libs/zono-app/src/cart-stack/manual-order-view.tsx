@@ -4,7 +4,9 @@ import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
 import {
   POLineData,
+  dispatch,
   getActivePoOrderFiles,
+  updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
@@ -45,6 +47,12 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
       return lines;
     }
   }, [cartData]);
+
+  React.useEffect(() => {
+    const poIds = manualOrders.map(({ poFileId }) => poFileId);
+    const uniqPoIds = _.uniq(poIds);
+    dispatch(updateSelectedPos(uniqPoIds));
+  }, [manualOrders]);
 
   return (
     <ScrollView
