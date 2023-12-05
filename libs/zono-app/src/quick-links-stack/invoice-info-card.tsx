@@ -38,7 +38,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({ item }) => {
         >
           {Strings.INVOICE_ON_X.replace(
             'X',
-            moment(item?.invoiceDate).format('DD MMMM h:mm A')
+            moment(item?.invoiceDate).format('DD MMMM YYYY, h:mm A')
           )}
         </Text>
         <Text

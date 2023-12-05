@@ -9,6 +9,7 @@ import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import _ from 'lodash';
 import { getFormattedAmount, titleTruncate } from '../helpers';
+import { ImportSourceEnum } from '../types';
 
 interface OrderInformationDetailsCardProps {
   summary?: CreateOrderResponse;
@@ -22,6 +23,8 @@ export const OrderInformationDetailsCard: React.FC<
     CFA: Strings.CFA,
     Sales: Strings.SALES,
   };
+
+  const poFile = summary?.poFile;
 
   return (
     <View
@@ -79,22 +82,18 @@ export const OrderInformationDetailsCard: React.FC<
           </View>
         </View>
 
-        <View style={[globalStyles.flex1]}>
+        <View style={[globalStyles.flex1, globalStyles.alignSelfFlexStart]}>
           <HeaderWithSub
             header={Strings.PO_NUMBER}
-            sub={
-              summary?.poFile?.poNumber && !_.isEmpty(summary?.poFile)
-                ? summary?.poFile.poNumber
-                : '-'
-            }
+            sub={!_.isEmpty(poFile) && poFile?.poNumber ? poFile.poNumber : '-'}
             subFontStyle={globalStyles.poppinMedium16}
           />
-          {summary?.poFile?.id && (
+          {poFile?.importSource !== ImportSourceEnum.MANUAL && (
             <TouchableOpacity
               style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}
               onPress={() => {
                 navigation.navigate(ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN, {
-                  id: summary?.poFile?.id,
+                  id: poFile?.id,
                 });
               }}
             >
@@ -179,7 +178,7 @@ export const OrderInformationDetailsCard: React.FC<
           netOrderValue: Number(summary?.subTotalWithTax),
           tax: Number(summary?.taxAmount),
         }}
-        source={summary?.poFile?.importSource}
+        source={poFile?.importSource}
         status={summary?.status}
       />
     </View>

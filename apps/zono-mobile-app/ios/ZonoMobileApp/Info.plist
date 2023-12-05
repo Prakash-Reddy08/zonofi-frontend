@@ -27,6 +27,7 @@
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSExceptionDomains</key>
+		<true/>
 		<dict>
 			<key>localhost</key>
 			<dict>

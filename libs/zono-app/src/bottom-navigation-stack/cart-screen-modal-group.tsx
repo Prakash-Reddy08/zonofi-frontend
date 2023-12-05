@@ -39,7 +39,6 @@ export const CartScreenModalGroup = forwardRef(
   ) => {
     const { navigation, enableOrderDetailsCheckOutModal = true } = props;
     const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-    const cartSummary = getActivePoOrderSummary(store.getState());
     const [isDeleteModal, setIsDeleteModal] = React.useState(false);
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
 
@@ -143,8 +142,8 @@ export const CartScreenModalGroup = forwardRef(
       setIsDeleteModal(true);
     };
 
+    const selectedPos = useAppSelector(getSelectedPos);
     const onCheckout = () => {
-      const selectedPos = getSelectedPos(store.getState());
       if (selectedPrincipal) {
         checkout({
           sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,

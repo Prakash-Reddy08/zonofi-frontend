@@ -99,7 +99,7 @@ export const OrderDetailsScreen: React.FC<
       includeCustomer: false,
       includePromotions: true,
       sortBy: 'pts',
-      sortDirection: 'ASC',
+      sortDirection: 'DESC',
       customerId: selectedPrincipal?.inviteId,
     };
 

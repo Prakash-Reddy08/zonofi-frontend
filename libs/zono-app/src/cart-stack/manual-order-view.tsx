@@ -4,7 +4,9 @@ import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
 import {
   POLineData,
+  dispatch,
   getActivePoOrderFiles,
+  updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
@@ -46,10 +48,16 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
     }
   }, [cartData]);
 
+  React.useEffect(() => {
+    const poIds = manualOrders.map(({ poFileId }) => poFileId);
+    const uniqPoIds = _.uniq(poIds);
+    dispatch(updateSelectedPos(uniqPoIds));
+  }, [manualOrders]);
+
   return (
     <ScrollView
       nestedScrollEnabled={true}
-      contentContainerStyle={[globalStyles.mH12, globalStyles.mT10]}
+      style={[globalStyles.mH12, globalStyles.mT10, globalStyles.mB100]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
@@ -133,7 +141,7 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
                 Number(item?.linePriceWithTax) - Number(item?.linePrice)
               }
               orderedAmt={Number(item?.proratedLinePriceWithTax)}
-              pts={Number(item?.unitPrice) / 100}
+              pts={Number(item?.unitPrice)}
               tag={item?.divisionName}
               promotionId={item?.promotionId}
               promotionPrice={Number(item?.discountedLinePrice)}

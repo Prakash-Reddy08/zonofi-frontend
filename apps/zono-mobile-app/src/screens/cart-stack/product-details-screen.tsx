@@ -2,14 +2,12 @@ import React, { useEffect } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
 import { View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
   colors,
   globalStyles,
   ProductDetailsTab,
   ProductOtherDetailsTab,
   AddToCart,
   Toast,
-  ScrollCarouselRef,
   AddToCartVariant,
   Route,
   TabView,
@@ -17,8 +15,6 @@ import {
   SceneMap,
   Strings,
 } from '@zonofi/zono-app';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSharedValue } from 'react-native-reanimated';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -87,11 +83,9 @@ export const ProductDetailsScreen: React.FC<
       />
       <View
         style={[
-          globalStyles.width100,
           globalStyles.p12,
-          globalStyles.topBorderR8,
-          globalStyles.posAbsolute,
-          globalStyles.posBottom0,
+          globalStyles.mT10,
+          globalStyles.alignSelfStretch,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >

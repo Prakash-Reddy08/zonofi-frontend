@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  BackHandler,
-  Platform,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
@@ -27,6 +20,7 @@ import {
   colors,
   getDataFromAsyncStorage,
   globalStyles,
+  getConfigValue,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -35,7 +29,6 @@ import {
   updateSelectedPrincipal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CopilotStep, walkthroughable } from 'react-native-copilot';
@@ -107,19 +100,12 @@ export const PrincipalSelectionScreen: React.FC<
       }
     } catch (e) {}
   };
-
   React.useEffect(() => {
-    const backAction = () => {
-      return true;
-    };
-
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction
+    const action = navigation.addListener('beforeRemove', (e) =>
+      e.preventDefault()
     );
-
-    return () => backHandler.remove();
-  }, []);
+    return action;
+  }, [navigation]);
 
   React.useEffect(() => {
     dispatch(
@@ -233,7 +219,7 @@ export const PrincipalSelectionScreen: React.FC<
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {` (app-${Platform.OS}-${Strings.APP_VERSION}-uat)`}
+        {`(app-${Platform.OS}-${Strings.APP_VERSION}-${getConfigValue('ENV')})`}
       </Text>
       <PrincipalInviteModal
         selectedInviteDetails={selectedInviteDetails}

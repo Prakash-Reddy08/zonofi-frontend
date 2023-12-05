@@ -54,24 +54,31 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
     if (summaryResponse?.isSuccess && summaryResponse?.data) {
       const customer = _.first(summaryResponse?.data?.customers);
       setData({
-        openingBalance: customer?.openingBalance,
-        creditAmount: customer?.totalCredit,
-        debitAmount: customer?.totalDebit,
-        closingBalance: customer?.closingBalance,
-        creditLimit: customer?.creditLimit,
-        outStandingBalance: customer?.outStandingBalance,
+        openingBalance: 547000,
+        creditAmount: 1000,
+        debitAmount: 0,
+        closingBalance: 0,
+        creditLimit: 2000,
+        outStandingBalance: 548000,
       });
     }
   }, [summaryResponse]);
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      scrollEnabled={false}
+      style={{
+        opacity: 0.3,
+      }}
+    >
       <IconInfoBox
         Icon={<SVGS.OpeningBalance />}
         headerText={Strings.OPEN_BALN}
         subText={getFormattedString(data?.openingBalance)}
         subTextColor={colors['lightTheme'].textPrimary}
-        isLoading={summaryResponse?.isLoading}
+        isLoading={false}
       />
       <IconInfoBox
         Icon={<SVGS.LendMoney />}
@@ -80,28 +87,28 @@ export const LedgerInfoScroll: React.FC<LedgerInfoScrollProps> = () => {
         }
         subText={getFormattedString(data?.outStandingBalance)}
         subTextColor={colors['lightTheme'].cherryRed}
-        isLoading={summaryResponse?.isLoading}
+        isLoading={false}
       />
       <IconInfoBox
         Icon={<SVGS.CreditCash />}
         headerText={Strings.CREDIT_AMT}
         subText={getFormattedString(data?.creditAmount)}
         subTextColor={colors['lightTheme'].tangerine}
-        isLoading={summaryResponse?.isLoading}
+        isLoading={false}
       />
       <IconInfoBox
         Icon={<SVGS.DebitCash />}
         headerText={Strings.DEBIT_AMT}
         subText={getFormattedString(data?.debitAmount)}
         subTextColor={colors['lightTheme'].cashyGreen}
-        isLoading={summaryResponse?.isLoading}
+        isLoading={false}
       />
       <IconInfoBox
         Icon={<SVGS.SpeedoMeter />}
         headerText={Strings.CREDIT_LIMIT}
         subText={getFormattedString(data?.creditLimit)}
         subTextColor={colors['lightTheme'].textPrimary}
-        isLoading={summaryResponse?.isLoading}
+        isLoading={false}
       />
     </ScrollView>
   );

@@ -116,5 +116,7 @@ export const colors = {
       thirdColor: '#FCF4FF',
     },
     gainsboro: '#DDDDDD',
+    navajoWhite: '#FFDEA8',
+    lemonCurry: '#D39024',
   },
 };

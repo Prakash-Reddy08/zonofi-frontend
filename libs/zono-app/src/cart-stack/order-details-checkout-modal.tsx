@@ -95,20 +95,8 @@ interface OrderDetailsCheckoutModalView {
 const OrderDetailsCheckoutModalView: React.FC<
   OrderDetailsCheckoutModalView
 > = ({ handleContentLayout, onPress }) => {
-  const cartData = useAppSelector(getActivePoOrderFiles);
-  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
   const orderSummary = useAppSelector(getCartSummary);
-  React.useEffect(() => {
-    if (currentTabIndex !== 0) {
-      dispatch(clearSelectedPos());
-    } else {
-      const manualPos = cartData
-        ?.filter((file) => file.importSource === ImportSourceEnum.MANUAL)
-        ?.map((x) => x.id);
-      dispatch(updateSelectedPos(manualPos));
-    }
-  }, [currentTabIndex]);
+
   return (
     <BottomSheetView onLayout={handleContentLayout}>
       <OrderDetailsAccordion

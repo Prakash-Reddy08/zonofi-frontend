@@ -12,7 +12,7 @@ import {
   store,
   useGetProductsList,
   useGetProductsListMutation,
-  useLazyFilterCollectionListQuery,
+  useLazyCollectionListQuery,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -38,7 +38,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ navigation }) => {
 
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const [fetchCart] = useLazyListCartQuery();
-  const [collectionList] = useLazyFilterCollectionListQuery();
+  const [collectionList] = useLazyCollectionListQuery();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
