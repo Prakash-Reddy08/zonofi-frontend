@@ -10,7 +10,7 @@ import {
   PrivacyPolicyScreen,
   TermsAndConditionsScreen,
 } from '../screens';
-import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
+import { Header, Strings, ZONOAPPROUTES, colors } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<AccountStackParamList>();
 type AccountStackProps = {};
@@ -24,6 +24,8 @@ export const AccountStack: React.FC<AccountStackProps> = () => {
         options={{
           header: (props) => (
             <Header
+              backgroundColor={colors['lightTheme'].white}
+              textColor={colors['lightTheme'].charcoal}
               title={Strings.MY_ACC}
               onPress={() => {
                 const nav = props.navigation;
