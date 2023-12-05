@@ -16,7 +16,7 @@ AccountStackNavProps<'FirmDetailsScreen'>
 > = ({ navigation }) => {
   const workSpaceDetails = useAppSelector(getWorkspace);
   const firmAddress = Object.values(
-    workSpaceDetails?.businessDetails?.physicalAddress
+    workSpaceDetails?.businessDetails?.physicalAddress ?? {}
   )
     .filter((value) => value)
     .join(', ');

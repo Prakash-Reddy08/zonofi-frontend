@@ -84,6 +84,33 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       },
     },
   ];
+
+  const userDetailSection = [
+    {
+      text: userDetails.data?.firstName ?? '',
+      textStyle: [
+        globalStyles.poppinSemiBold20,
+        { color: colors['lightTheme'].textPrimary },
+      ],
+    },
+    {
+      text: userDetails.data?.inviteDetails?.phone
+        ? `+${userDetails.data?.inviteDetails?.phone.slice(1)}`
+        : '',
+      textStyle: [
+        globalStyles.poppinRegular14,
+        { color: colors['lightTheme'].textSecondary },
+      ],
+    },
+    {
+      text: userDetails?.data?.email ?? '',
+      textStyle: [
+        globalStyles.poppinRegular14,
+        { color: colors['lightTheme'].textSecondary },
+      ],
+    },
+  ];
+
   return (
     <SafeAreaView
       style={[
@@ -91,23 +118,14 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-      <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.mT24,
-          globalStyles.flexColJcSpaceBetn,
-        ]}
-      >
-        <AvatarView
-          name={userDetails.data?.firstName ?? ''}
-          mobile={
-            userDetails.data?.inviteDetails?.phone
-              ? `+${userDetails.data?.inviteDetails?.phone.slice(1)}`
-              : ''
-          }
-          email={userDetails?.data?.email ?? ''}
-        />
+      <View style={[globalStyles.flexColJcSpaceBetn, globalStyles.mT16]}>
+        <View style={[globalStyles.alignItemsCenter]}>
+          <AvatarView />
 
+          {userDetailSection.map((userDetail) => (
+            <Text style={userDetail.textStyle}>{userDetail.text}</Text>
+          ))}
+        </View>
         {firstTabSection.map((tab) => (
           <OptionView {...tab} />
         ))}
