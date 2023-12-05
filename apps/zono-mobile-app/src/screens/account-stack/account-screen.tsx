@@ -9,6 +9,7 @@ import {
   Strings,
   ZONOAPPROUTES,
   OptionView,
+  getConfigValue,
 } from '@zonofi/zono-app';
 import React from 'react';
 import {
@@ -142,9 +143,21 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
             <OptionView {...tab} />
           ))}
         </View>
-        <PoweredBy
-          containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
-        />
+        <View
+          style={[globalStyles.flexRowAlStartJcSpaceBetn]}
+        >
+          <PoweredBy
+            containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
+          />
+          <Text
+            style={[
+              globalStyles.poppinRegular14,
+              globalStyles.mR16,
+              globalStyles.textAlignCenter,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >{`${Strings.APP_VERSION} (${getConfigValue('ENV').toLocaleUpperCase()})`}</Text>
+        </View>
       </View>
     </SafeAreaView>
   );

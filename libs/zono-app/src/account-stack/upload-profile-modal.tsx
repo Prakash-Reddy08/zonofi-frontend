@@ -73,25 +73,36 @@ const UploadView: React.FC<UploadViewProps> = ({
         },
       ]}
     >
-      <View style={[globalStyles.flexRow, globalStyles.pH12]}>
-        <TouchableOpacity onPress={onClose} style={[globalStyles.pH12]}>
+      
+      <View
+        style={[
+          globalStyles.mB15,
+          globalStyles.pB10,
+          {
+            borderColor: colors['lightTheme'].grey50Opacity,
+          },
+        ]}
+      >
+        <TouchableOpacity
+          onPress={onClose}
+          style={[globalStyles.posAbsolute, globalStyles.posLeft15]}
+        >
           <Icon
-            type="antdesign"
-            name="close"
-            size={22}
+            type="feather"
+            name="x"
             color={colors['lightTheme'].textSecondary}
+            size={25}
           />
         </TouchableOpacity>
-        <View style={[globalStyles.flex1, globalStyles.alignItemsCenter]}>
-          <Text
-            style={[
-              globalStyles.poppinSemiBold18,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {Strings.UPLOAD_PHOTO}
-          </Text>
-        </View>
+        <Text
+          style={[
+            globalStyles.poppinSemiBold18,
+            globalStyles.alignSelfCenter,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        >
+          {Strings.UPLOAD_PHOTO}
+        </Text>
       </View>
       <Divider style={[globalStyles.divider]} />
       <TouchableOpacity
