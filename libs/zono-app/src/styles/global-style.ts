@@ -599,6 +599,9 @@ export const globalStyles = StyleSheet.create({
   borderRd50: {
     borderRadius: 50,
   },
+  borderRd100: {
+    borderRadius: 100,
+  },
   borderRd32: {
     borderRadius: 32,
   },
@@ -629,6 +632,10 @@ export const globalStyles = StyleSheet.create({
   borderSolid: {
     borderStyle: 'solid',
     borderWidth: 1,
+  },
+  borderSolid3: {
+    borderStyle: 'solid',
+    borderWidth: 3,
   },
   borderSolidBottomWidth1: {
     borderStyle: 'solid',
@@ -798,11 +805,17 @@ export const globalStyles = StyleSheet.create({
   posTop0: {
     top: 0,
   },
+  posTop50: {
+    top: 50,
+  },
   posLeft0: {
     left: 0,
   },
   posLeft15: {
     left: 15,
+  },
+  posLeft80: {
+    left: 80,
   },
   posBottom0: {
     bottom: 0,
