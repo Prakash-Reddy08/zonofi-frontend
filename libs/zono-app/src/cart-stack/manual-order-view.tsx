@@ -6,6 +6,7 @@ import {
   POLineData,
   dispatch,
   getActivePoOrderFiles,
+  getBottomTabBarHeight,
   updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -34,6 +35,12 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
     }, 2000);
   }, []);
 
+  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+  const bottomInsets = React.useMemo(
+    () => bottomTabBarHeight,
+    [bottomTabBarHeight]
+  );
+
   const manualOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const manualData = cartData?.filter(
@@ -61,6 +68,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
+      style={{ marginBottom: bottomInsets }}
     >
       <View
         style={[

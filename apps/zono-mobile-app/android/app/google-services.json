@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "279105871671",
+    "project_id": "pharmconnect2",
+    "storage_bucket": "pharmconnect2.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:279105871671:android:6c218df775e7e3067004b2",
+        "android_client_info": {
+          "package_name": "com.zonomobileapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzJEmU1HJ7LuYy9Dckp3ew1LG8RKrXS1I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

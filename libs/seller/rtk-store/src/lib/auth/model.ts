@@ -94,6 +94,7 @@ export interface VerifyOTPRequest {
   otp: string;
   mfaStatus: boolean;
   forPrincipalInvite?: boolean;
+  fcmEnabled?: boolean;
 }
 
 export interface SendOTPResponse {

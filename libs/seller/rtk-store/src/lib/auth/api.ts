@@ -1,4 +1,5 @@
-import { Api } from '../../lib';
+import { Api, store } from '../../lib';
+import { AppName, DevicePlatform } from '../helpers';
 import {
   SendOTPRequest,
   SendOTPResponse,
@@ -11,7 +12,8 @@ import {
   UserSendOtpRequest,
   OTPResponse,
 } from './model';
-import { onAuthSuccess } from './slice';
+import { getFCMToken, onAuthSuccess, storeFCMToken } from './slice';
+import messaging from '@react-native-firebase/messaging';
 import _ from 'lodash';
 
 export const userApi = Api.injectEndpoints({
@@ -35,7 +37,7 @@ export const userApi = Api.injectEndpoints({
       },
     }),
     verifyOTP: build.mutation<User, VerifyOTPRequest>({
-      query: ({ forPrincipalInvite, ...params }) => {
+      query: ({ forPrincipalInvite, fcmEnabled, ...params }) => {
         return {
           url: 'verifyotp',
           body: params,
@@ -43,13 +45,32 @@ export const userApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(
-        { forPrincipalInvite, ...params },
-        { dispatch, queryFulfilled }
+        { forPrincipalInvite, fcmEnabled },
+        { dispatch, queryFulfilled, getState }
       ) {
         try {
           const { data } = await queryFulfilled;
+
           if (_.isNil(forPrincipalInvite) || forPrincipalInvite === false) {
             dispatch(onAuthSuccess(data));
+          }
+
+          if (fcmEnabled && data.token) {
+            const fcmDevicetoken = await messaging().getToken();
+            const fcmReduxStoreToken = getFCMToken(store.getState());
+
+            if (fcmDevicetoken !== fcmReduxStoreToken) {
+              dispatch(
+                userApi.endpoints.updateFCMToken.initiate({
+                  appName: AppName.SELLER,
+                  devicePlatform: DevicePlatform.ANDROID,
+                  token: fcmDevicetoken,
+                  userId: data.id,
+                  deviceId: fcmDevicetoken,
+                })
+              );
+              dispatch(storeFCMToken(fcmDevicetoken));
+            }
           }
         } catch (err) {
           console.log(err, 'dispatchErr');
