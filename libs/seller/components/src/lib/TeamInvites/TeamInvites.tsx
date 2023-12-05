@@ -34,6 +34,9 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
 
   const userId = useAppSelector(getUserData)?.id;
 
+
+  console.log('userId47', userId)
+
   const fetchTeams = () => {
     fetchTeamMembers({ workspaceId });
   };
@@ -76,7 +79,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
         : [];
     } else {
       const user = teamMembersResponse?.data?.find((x) => x?.userId === userId);
-      const remainingList = teamMembersResponse?.data?.filter(
+      const remainingList = filteredList?.filter(
         (x) => x.userId !== userId
       );
       return teamMembersResponse?.data?.length > 0
