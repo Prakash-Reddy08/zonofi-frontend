@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,

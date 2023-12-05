@@ -84,7 +84,6 @@ export const invoiceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          console.log('success');
           dispatch(getOutstandingCustomerList(data));
         } catch (err) {
           console.log(err, 'dispatchErr');

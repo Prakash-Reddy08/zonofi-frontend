@@ -48,10 +48,10 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
   const handlePressIn = () => setIsHovered(true);
 
   useEffect(() => {
-    if (workspaceId) {
+    if (open) {
       getEventsFromServer();
     }
-  }, [workspaceId, pageNo]);
+  }, [open, pageNo]);
 
   useEffect(() => {
     if (!_.isUndefined(events) && !_.isEmpty(events)) {
@@ -94,7 +94,10 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
     <Modal visible={open} transparent animationType="fade">
       <Drawer
         open={open}
-        onClose={onCloseDrawer}
+        onClose={() => {
+          setPageNo(1);
+          onCloseDrawer();
+        }}
         direction="right"
         style={{
           backgroundColor: theme.drawer.background,
@@ -116,7 +119,10 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
             <div
               onMouseEnter={handlePressIn}
               onMouseLeave={handlePressOut}
-              onClick={() => onCloseDrawer()}
+              onClick={() => {
+                setPageNo(1);
+                onCloseDrawer();
+              }}
               style={{ cursor: 'pointer' }}
             >
               <Icon
@@ -147,7 +153,14 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
               extraData={data}
             />
           )}
-          {isEmpty(data) && (
+          {isEmpty(data) && response.isLoading && (
+            <ActivityIndicator
+              size={'large'}
+              color={'grey'}
+              style={{ flex: 1 }}
+            />
+          )}
+          {isEmpty(data) && !response.isLoading && (
             <View style={styles.feedAndTextView}>
               <Image
                 source={{
