@@ -4,7 +4,7 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { BlurBackground } from '../common';
+import { BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -29,14 +29,13 @@ export const UploadProfileModal = forwardRef(
 
     const { onCameraOpen, onGalleryOpen } = props;
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
-        backdropComponent={() => <BlurBackground />}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -50,7 +49,7 @@ export const UploadProfileModal = forwardRef(
             onGalleryOpen={onGalleryOpen}
           />
         </BottomSheetView>
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );
@@ -73,7 +72,6 @@ const UploadView: React.FC<UploadViewProps> = ({
         },
       ]}
     >
-      
       <View
         style={[
           globalStyles.mB15,
