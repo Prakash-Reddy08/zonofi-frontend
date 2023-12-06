@@ -1,6 +1,6 @@
 {
   "name": "pharmconnect2",
-  "version": "1.0.12",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "open:ios": "open ./ios/*.xcworkspace"
