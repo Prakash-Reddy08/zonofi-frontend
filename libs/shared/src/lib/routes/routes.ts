@@ -178,7 +178,7 @@ export const ALL_ROUTES: any = {
   },
   CUSTOMER_SETTINGS: {
     path: '/admin/customer-config',
-    permissions: ['settings_read'],
+    permissions: ['settings_write'],
   },
   WORKSPACE_SETTINGS: {
     path: '/admin/workspace-config',
@@ -186,11 +186,11 @@ export const ALL_ROUTES: any = {
   },
   DIVISION_CONFIGURATION_SETTINGS: {
     path: '/admin/division-config',
-    permissions: ['settings_read'],
+    permissions: ['settings_write'],
   },
   CUSTOMER_GROUP_SETTINGS: {
     path: '/admin/customer-group-config',
-    permissions: ['settings_read'],
+    permissions: ['settings_write'],
   },
 
   CFA_SETTINGS: { path: '/admin/cfa', permissions: ['cfa_read'] },

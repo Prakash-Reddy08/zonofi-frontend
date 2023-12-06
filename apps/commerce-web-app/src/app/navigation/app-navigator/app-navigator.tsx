@@ -58,13 +58,8 @@ export const AppNavigator = () => {
       permissions.some((item) => userPermissions.includes(item));
 
     if (!_.isEmpty(permissions) && !hasPermission) {
-      return (
-        <Navigate
-          to={ALL_ROUTES.HOME_PAGE.path}
-          replace
-          state={{ from: location }}
-        />
-      );
+      // navigate(ALL_ROUTES.HOME_PAGE);
+      return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
     }
 
     return <Children />;
@@ -370,6 +365,17 @@ export const AppNavigator = () => {
           })
         )
       )}
+      {/* <Routes>
+        <Route
+          path="*"
+          element={
+            <>
+              <Navigate to={'/admin/home'} replace state={{ from: location }} />
+              test
+            </>
+          }
+        />
+      </Routes> */}
     </>
   );
 };
