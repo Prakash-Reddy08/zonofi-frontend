@@ -429,7 +429,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   },
                 ]}
               >
-                <View style={[styles.row, { justifyContent: 'space-between' }]}>
+                <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: 5 }]}>
                   <View>
                     <View style={styles.row}>
                       <Icon
@@ -523,7 +523,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderRadius: 4,
-    paddingHorizontal: wp(2),
     justifyContent: 'center',
   },
   row: {
