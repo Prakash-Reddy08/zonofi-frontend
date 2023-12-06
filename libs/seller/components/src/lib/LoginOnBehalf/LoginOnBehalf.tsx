@@ -17,6 +17,7 @@ import {
   useLazyGetWorkspaceQuery,
   useLoginOnBehalfMutation,
 } from '@zonofi/seller-rtk-store';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 const isWebPlatform = isWeb();
 const MOBILE_DIGITS = 10;
@@ -95,7 +96,7 @@ const LoginOnBehalf = () => {
             workspaceId: '',
           })
         );
-        linkTo(`/admin/home`);
+        linkTo(ALL_ROUTES.HOME_PAGE.path);
         dispatch(removeEvents());
       } else if (!isWebPlatform) {
         linkTo('/admin');
