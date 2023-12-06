@@ -43,12 +43,9 @@ export const MoreOptionBottomSheetModal = forwardRef(
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
-    const Blur = React.useCallback(
-      (props: BottomSheetBackdropProps) => {
-        return backdrop && <BlurBackground onPress={onBackDropClick} />;
-      },
-      [backdrop]
-    );
+    const Blur = React.useCallback(() => {
+      return backdrop && <BlurBackground onPress={onBackDropClick} />;
+    }, [backdrop]);
 
     const MoreOptionsConfig = {
       INVOICES: {

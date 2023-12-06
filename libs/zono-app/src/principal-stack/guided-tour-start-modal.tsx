@@ -7,7 +7,7 @@ import {
   BottomSheetModal,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { BlurBackground, GradientButton } from '../common';
+import { BottomSheetModalWrapper, GradientButton } from '../common';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import { Text, View } from 'react-native';
@@ -29,7 +29,6 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const backdropComponent = React.useCallback(() => <BlurBackground />, []);
 
     const bottomSheetRef = React.useRef<BottomSheetModal>();
 
@@ -39,13 +38,12 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
     }));
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={bottomSheetRef} // Use forwardedRef instead of ref
         index={0}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
-        backdropComponent={backdropComponent}
         handleIndicatorStyle={{ display: 'none' }}
         handleComponent={null}
         enablePanDownToClose={false}
@@ -107,6 +105,6 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
             text={Strings.START_TOUR}
           />
         </LinearGradient>
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   });

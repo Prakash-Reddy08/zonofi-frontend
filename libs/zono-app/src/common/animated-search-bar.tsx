@@ -27,7 +27,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   onChangeText,
   recentSearchType,
 }) => {
-  const { search, updateSearchQuery } = useSearchDebounce(100);
+  const { search, updateSearchQuery } = useSearchDebounce(1000);
 
   React.useEffect(() => {
     if (search) {

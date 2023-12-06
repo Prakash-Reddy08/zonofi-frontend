@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { MutableRefObject, forwardRef } from 'react';
-import { BlurBackground } from '../common';
+import { BottomSheetModalWrapper } from '../common';
 import { InviteModalDetails } from '../types';
 import { PrincipalInviteModalView } from './principal-invite-modal-view';
 
@@ -16,21 +16,15 @@ export const PrincipalInviteModal = forwardRef(
   ) => {
     const { selectedInviteDetails, navigation } = props;
     const snapPoints = React.useMemo(() => ['50%', '90%'], []);
-    const backdropComponent = React.useCallback(() => <BlurBackground />, []);
 
     return (
-      <BottomSheetModal
-        ref={ref}
-        index={1}
-        snapPoints={snapPoints}
-        backdropComponent={backdropComponent}
-      >
+      <BottomSheetModalWrapper ref={ref} index={1} snapPoints={snapPoints}>
         <PrincipalInviteModalView
           navigation={navigation}
           selectedInviteDetails={selectedInviteDetails}
           bottomSheetRef={ref}
         />
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

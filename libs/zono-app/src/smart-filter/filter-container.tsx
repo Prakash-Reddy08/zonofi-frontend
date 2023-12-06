@@ -56,7 +56,11 @@ export const FilterContainer: React.FC<FilterContainerProps> = ({
           sortFilters={sortFilters}
         />
       </View>
-      <ApplyFilterButton handleCloseModalPress={handleCloseModalPress} />
+      <ApplyFilterButton
+        handleCloseModalPress={handleCloseModalPress}
+        initialSortField={initialSortField}
+        hideSort={hideSort}
+      />
     </View>
   );
 };

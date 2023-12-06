@@ -24,7 +24,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { BlurBackground, DownloadItem } from '../common';
+import { BottomSheetModalWrapper, DownloadItem } from '../common';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { SortDirection, Strings } from '../constants';
@@ -52,14 +52,13 @@ export const InvoiceDownloadModal = forwardRef(
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
-        backdropComponent={() => <BlurBackground />}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -76,7 +75,7 @@ export const InvoiceDownloadModal = forwardRef(
             variant={variant}
           />
         </BottomSheetView>
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

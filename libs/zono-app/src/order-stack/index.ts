@@ -10,3 +10,4 @@ export * from './po-lines-list';
 export * from './invoice-download-modal';
 export * from '../common/download-item';
 export * from './status-history-modal';
+export * from './order-details-modal-group';

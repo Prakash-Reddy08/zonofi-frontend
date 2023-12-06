@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { getFormattedAmount } from '../helpers';
 import {
   getSelectedPrincipalAccount,
@@ -125,9 +125,11 @@ export const OrderedProductsListItem: React.FC<
         <View
           style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT4]}
         >
-          <View style={[globalStyles.flexColumn]}>
+          <View
+            style={[globalStyles.flexColumn, { width: ACTUAL_WIDTH * 0.5 }]}
+          >
             {promotionId && !_.isEmpty(promotionId) && (
-              <View style={[globalStyles.flexRowAlCenter]}>
+              <View style={[globalStyles.flexRowAlFlexStart]}>
                 <Icon name="dot-single" type="entypo" color="black" />
                 <PromotionItem
                   scheme={schemeResponse?.data}

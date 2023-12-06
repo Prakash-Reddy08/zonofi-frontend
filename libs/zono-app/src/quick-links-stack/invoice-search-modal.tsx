@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { AnimatedSearchBar, BlurBackground } from '../common';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
@@ -24,12 +24,11 @@ export const InvoiceSearchModal = forwardRef(
     const { dateRange } = props;
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={snapPoints}
         enablePanDownToClose={false}
-        backdropComponent={() => <BlurBackground />}
         handleComponent={null}
         activeOffsetY={activeOffsetY}
       >
@@ -50,7 +49,7 @@ export const InvoiceSearchModal = forwardRef(
           />
         </View>
         <InvoiceSearchView dateRange={dateRange} />
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

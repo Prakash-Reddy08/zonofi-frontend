@@ -24,7 +24,6 @@ interface LatestOrderCardProps {
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
-  showDownloadButton?: boolean;
 }
 
 const ICON_SIZE = 8;
@@ -35,14 +34,11 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   onLatestPress,
   isLoading = false,
   onDownloadPress,
-  showDownloadButton = true,
 }) => {
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
     FileTypeEnum.ORDER
   );
-
-  const showDownload = orderItem?.status === OrderStatus.BILLED;
 
   return isLoading ? (
     <View
@@ -206,9 +202,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               {getOrderStatus(orderItem?.status)}
             </Text>
           </View>
-          {showDownload && showDownloadButton && (
-            <DownloadButton onPressDownload={onDownloadPress} />
-          )}
+          <DownloadButton onPressDownload={onDownloadPress} />
         </View>
       }
     />

@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
-import { EmptyStateView, SearchView } from '../common';
+import { EmptyStateView } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
-  RecentSearchTypes,
   Scheme,
   clearAppliedFilter,
   dispatch,
@@ -22,13 +21,9 @@ import { useFocusEffect } from '@react-navigation/native';
 
 interface SchemesViewProps {
   navigation: any;
-  searchView?: boolean;
 }
 
-export const SchemesView: React.FC<SchemesViewProps> = ({
-  navigation,
-  searchView,
-}) => {
+export const SchemesView: React.FC<SchemesViewProps> = ({ navigation }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -113,24 +108,6 @@ export const SchemesView: React.FC<SchemesViewProps> = ({
       };
     }, [])
   );
-
-  if (searchView) {
-    return (
-      <SearchView<Scheme>
-        isLoading={config.loading}
-        searchedResponseItems={fetchSchemesResponse?.data?.promotions || []}
-        recentSearchType={RecentSearchTypes.SCHEMES}
-        searchListElement={(item) => (
-          <SchemesInfoCard
-            onPress={(id) => {
-              navigation.navigate(ZONOAPPROUTES.SCHEME_DETAILS_SCREEN);
-            }}
-            schemeItem={item}
-          />
-        )}
-      />
-    );
-  }
 
   return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />

@@ -214,24 +214,11 @@ export const SchemeDetailsScreen: React.FC<
           >
             {Strings.SCHEMES}
           </Text>
-          <View style={[globalStyles.pH12]}>
-            {productDetails?.promotions
-              ?.filter(
-                (promotion) =>
-                  promotion?.promotionCode === schemeDetails.promotionCode
-              )
-              ?.map((item, index) => (
-                <SchemesListItem
-                  item={item}
-                  dataLength={productDetails?.promotions?.length}
-                  index={index}
-                />
-              ))}
-          </View>
           <View
             style={[
               globalStyles.flexRowAlCenter,
               globalStyles.p8,
+              globalStyles.mV16,
               { backgroundColor: colors['lightTheme'].lightGoldernRod },
             ]}
           >
@@ -250,6 +237,20 @@ export const SchemeDetailsScreen: React.FC<
             >
               {Strings.SCHEME_AUTO_APPLIED}
             </Text>
+          </View>
+          <View style={[globalStyles.pH12]}>
+            {productDetails?.promotions
+              ?.filter(
+                (promotion) =>
+                  promotion?.promotionCode === schemeDetails.promotionCode
+              )
+              ?.map((item, index) => (
+                <SchemesListItem
+                  item={item}
+                  dataLength={productDetails?.promotions?.length}
+                  index={index}
+                />
+              ))}
           </View>
         </View>
 

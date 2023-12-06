@@ -184,6 +184,12 @@ export const filtersSlice = createSlice({
           direction: SortDirection.ASCENDING,
         },
       };
+      if (state?.filters?.sortField) {
+        state.filters.sortField = action.payload || {
+          field: '',
+          direction: SortDirection.ASCENDING,
+        };
+      }
       if (state?.filters?.searchInputItem) {
         state.filters.searchInputItem.searchTerm = '';
         state.filters.searchInputItem.listInputItem = {};
@@ -298,6 +304,7 @@ export const filtersSlice = createSlice({
       const s = { ...state.appliedFilters } as FilterInputs;
       s.sortField = action.payload;
       state.appliedFilters = s;
+      state.filters.sortField = action.payload;
     },
   },
 });
