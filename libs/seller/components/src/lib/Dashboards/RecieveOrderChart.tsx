@@ -13,6 +13,7 @@ import { WrapperChartComponent } from './WrapperComponent';
 import {
   ListInputItemOptions,
   LoadingSpinner,
+  StringInputItemOptions,
   ThemeContext,
   getSelectedFilterIds,
   getSelectedFilterValues,
@@ -264,6 +265,9 @@ export const ReceiveOrderChart = (props) => {
     const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
     const division_id = getSelectedIds(ListInputItemOptions.divisions);
     const division_name = getSelectedValues(ListInputItemOptions.divisions);
+    const product_id = appliedFilters?.stringInputItem
+    ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
+    : []
     const distributor_id =
       loggedInUserType === 'distributor'
         ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
@@ -275,8 +279,6 @@ export const ReceiveOrderChart = (props) => {
       loggedInUserType === 'distributor'
         ? selectedPrincipal?.sellerId
         : workspaceData.id;
-
-    // const distributor_id =    loggedInUserType === 'distributor' ?  selectedPrincipal?.sellerId
 
     const returnGroupByFlag = () => {
       switch (selectedDateId) {
@@ -313,6 +315,7 @@ export const ReceiveOrderChart = (props) => {
         division_name,
         distributor_id,
         distributor_name,
+        product_id,
         workspaceId,
       });
     }

@@ -8,6 +8,7 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
   LoadingSpinner,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import { PieChart } from './PieChart';
 import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
@@ -61,45 +62,48 @@ export const GaugeChart = (props) => {
     };
 
     useEffect(() => {
-      const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
       const getSelectedValues = (key) =>
         getSelectedFilterValues(appliedFilters, key);
+const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
+    const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
+    const division_id = getSelectedIds(ListInputItemOptions.divisions);
+    const division_name = getSelectedValues(ListInputItemOptions.divisions);
+    const distributor_id =
+    loggedInUserType === 'distributor'
+      ?[companyCodeMap[selectedLinkedWorkspaceInviteId]]
+      : getSelectedIds(ListInputItemOptions.distributors);
+    const distributor_name = getSelectedValues(
+      ListInputItemOptions.distributors
+    )[0];
+    const product_id = appliedFilters?.stringInputItem
+    ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
+    : []
+    const workspaceId =
+      loggedInUserType === 'distributor'
+        ? selectedPrincipal?.sellerId
+        : workspaceData.id;
 
-      const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
-      const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
-      const division_id = getSelectedIds(ListInputItemOptions.divisions);
-      const division_name = getSelectedValues(ListInputItemOptions.divisions);
-      const distributor_id =
-        loggedInUserType === 'distributor'
-          ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
-          : getSelectedIds(ListInputItemOptions.distributors);
-      const distributor_name = getSelectedValues(
-        ListInputItemOptions.distributors
-      )[0];
-      const workspaceId =
-        loggedInUserType === 'distributor'
-          ? selectedPrincipal?.sellerId
-          : workspaceData.id;
-
-      if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
-        fetchOrderFulfilmentData({
-          company_name: companyName,
-          from_order_date: formatDate(dateSelectionRange?.startDate),
-          to_order_date: formatDate(dateSelectionRange?.endDate),
-          cfa_id,
-          cfa_name,
-          division_id,
-          division_name,
-          distributor_id,
-          distributor_name,
-          workspaceId,
-        });
-      }
-    }, [
-      dateSelectionRange,
-      Object.keys(appliedFilters)?.length && appliedFilters,
-      selectedPrincipal?.sellerId,
-    ]);
+    if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
+      fetchOrderFulfilmentData({
+        company_name: companyName,
+        from_order_date: formatDate(dateSelectionRange?.startDate),
+        to_order_date: formatDate(dateSelectionRange?.endDate),
+        cfa_id,
+        cfa_name,
+        division_id,
+        division_name,
+        distributor_id,
+        distributor_name,
+        product_id,
+        workspaceId,
+      });
+    }
+  }, [
+    dateSelectionRange,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    selectedPrincipal?.sellerId,
+  ]);
 
   useEffect(() => {
     if (
