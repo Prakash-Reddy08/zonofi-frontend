@@ -25,7 +25,7 @@ import {
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
 import { ProgressBar } from 'react-native-paper';
-import _, { set } from 'lodash';
+import _ from 'lodash';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { SHARED_SVGS } from '../assets';
