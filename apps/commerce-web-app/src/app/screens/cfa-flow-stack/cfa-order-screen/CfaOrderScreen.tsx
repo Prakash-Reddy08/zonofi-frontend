@@ -2,6 +2,7 @@ import {
   CreateOrderDropdown,
   OrderSearchCard,
   OrdersList,
+  SummaryCardHeader,
 } from '@zonofi/commerce-masters-stack';
 import {
   LinearGradientCard,
@@ -266,10 +267,7 @@ export const CfaOrderScreen: React.FC = () => {
     setPageNo(1);
   };
 
-  const isUserPermitted = useGetIsUserPermitted([
-    ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
-    ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,
-  ]);
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
   useEffect(() => {
     getWFCOrders()
@@ -364,29 +362,51 @@ export const CfaOrderScreen: React.FC = () => {
     };
   }, [selectedTab]);
 
+  const summaryData = {
+    totalOrders: response?.data?.totalRecords?.toString() ?? 0,
+
+    totalOrderValue: response?.data?.totalOrderValue
+      ? response?.data?.totalOrderValue
+      : 0,
+    totalAmountSaved: response?.data?.totalAmountSaved
+      ? response?.data?.totalAmountSaved
+      : 0,
+    totalInvoicedValue: response?.data?.invoicedTotalAmount ?? 0,
+    totalInvoicedQty: response?.data?.invoicedTotalQuantity ?? 0,
+  };
+
+  const cards = [
+    {
+      heading: 'Total Order Value',
+      value: summaryData?.totalOrderValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Amount Saved',
+      value: summaryData?.totalAmountSaved,
+      color: '#4F9E52',
+    },
+    {
+      heading: 'Total Orders',
+      value: summaryData?.totalOrders,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Value',
+      value: summaryData?.totalInvoicedValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Qty',
+      value: summaryData?.totalInvoicedQty,
+      color: theme.text.primary,
+    },
+  ];
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginVertical: 10,
-        }}
-      >
-        <Text
-          style={{
-            ...theme.fontConfig.bold,
-            fontSize: 20,
-            color: theme.text.primary,
-          }}
-        >
-          Orders
-        </Text>
-        {isUserPermitted && loggedInUserType === 'cfa' && (
-          <CreateOrderDropdown isCfa={true} />
-        )}
-      </View>
+      <SummaryCardHeader heading={'Orders'} cards={cards} />
+
       <LinearGradientCard
         cardStyle={{
           borderRadius: 4,
@@ -395,12 +415,14 @@ export const CfaOrderScreen: React.FC = () => {
       >
         <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
+            heading={{ text: 'Orders' }}
             left={['tabs']}
             right={[
               'search',
               'filter',
               'columns',
               'calendar',
+              'other',
               'break',
               'pagination',
             ]}
@@ -463,6 +485,9 @@ export const CfaOrderScreen: React.FC = () => {
                 );
               },
             }}
+            extraJSXElements={
+              isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
+            }
           />
           <AppliedSmartFilterView />
         </View>
