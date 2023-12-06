@@ -10,16 +10,37 @@ import {
   ZONOAPPROUTES,
   OptionView,
   getConfigValue,
+  UploadProfileModal,
+  Encoding,
+  uploadToS3,
+  androidCameraPermission,
+  ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import React from 'react';
 import {
   dispatch,
   getSelectedPrincipal,
+  getUserData,
+  getWorkspaceId,
   logOut,
   useAppSelector,
+  useLazyGetDocumentsQuery,
   useLazyGetUserV2Query,
   useLogoutMutation,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import ImagePicker, {
+  Image as CropRectImage,
+} from 'react-native-image-crop-picker';
+import RNFetchBlob from 'react-native-blob-util';
+
+const pickerProps = {
+  width: ACTUAL_WIDTH * 0.5,
+  height: ACTUAL_WIDTH * 0.5,
+  cropping: true,
+  freeStyleCropEnabled: true,
+};
 
 export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   navigation,
@@ -27,6 +48,74 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   const [fetchUser, userDetails] = useLazyGetUserV2Query();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [logout] = useLogoutMutation();
+  const [profilePicUrl, setProfilePicUrl] = React.useState('');
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
+  const [getUserProfile, userProfileResponse] = useLazyGetDocumentsQuery();
+  const [fetchPresignedUrl] = useUploadWorkspaceDocumentsMutation();
+  const uploadProfileModalRef = React.useRef<BottomSheetModal>(null);
+
+  React.useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = () => {
+    return getUserProfile({
+      sequenceNo: Strings.ONE,
+      subType: Strings.PASSPORT_PHOTO,
+      entityId: userData.id,
+      workspaceId,
+      documentType: Strings.CUSTOMER,
+    });
+  };
+
+  React.useEffect(() => {
+    if (userProfileResponse.isSuccess) {
+      setProfilePicUrl(userProfileResponse.data?.[0]?.url);
+    }
+  }, [userProfileResponse]);
+
+  const onUploadPic = async (media: CropRectImage) => {
+    onCloseProfileModal();
+
+    try {
+      const response = await fetchPresignedUrl({
+        documentType: Strings.CUSTOMER,
+        entityId: userData.id,
+        mimeType: media?.mime,
+        subType: Strings.PASSPORT_PHOTO,
+        sequenceNo: Strings.ONE,
+        workspaceId,
+      }).unwrap();
+
+      const imageBlob = await RNFetchBlob.fs.readFile(
+        media.path,
+        Encoding.BASE_64
+      );
+
+      await uploadToS3(response.presignedUrl, imageBlob);
+      fetchProfile();
+    } catch (e) {}
+  };
+
+  const onOpenUploadModal = async () => {
+    const permissionStatus = await androidCameraPermission();
+    if (permissionStatus) {
+      uploadProfileModalRef.current?.present();
+    }
+  };
+
+  const onCloseProfileModal = () => {
+    uploadProfileModalRef.current?.close();
+  };
+
+  const onCameraOpen = () => {
+    ImagePicker.openCamera(pickerProps).then(onUploadPic, onCloseProfileModal);
+  };
+
+  const onGalleryOpen = () => {
+    ImagePicker.openPicker(pickerProps).then(onUploadPic, onCloseProfileModal);
+  };
 
   React.useEffect(() => {
     fetchUser({
@@ -121,7 +210,10 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
     >
       <View style={[globalStyles.flexColJcSpaceBetn, globalStyles.mT16]}>
         <View style={[globalStyles.alignItemsCenter]}>
-          <AvatarView />
+          <AvatarView
+            onPress={onOpenUploadModal}
+            profilePicUrl={profilePicUrl}
+          />
 
           {userDetailSection.map((userDetail) => (
             <Text style={userDetail.textStyle}>{userDetail.text}</Text>
@@ -143,9 +235,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
             <OptionView {...tab} />
           ))}
         </View>
-        <View
-          style={[globalStyles.flexRowAlStartJcSpaceBetn]}
-        >
+        <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
           <PoweredBy
             containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
           />
@@ -156,9 +246,16 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].textPrimary },
             ]}
-          >{`${Strings.APP_VERSION} (${getConfigValue('ENV').toLocaleUpperCase()})`}</Text>
+          >{`${Strings.APP_VERSION} (${getConfigValue(
+            'ENV'
+          ).toLocaleUpperCase()})`}</Text>
         </View>
       </View>
+      <UploadProfileModal
+        ref={uploadProfileModalRef}
+        onCameraOpen={onCameraOpen}
+        onGalleryOpen={onGalleryOpen}
+      />
     </SafeAreaView>
   );
 };
