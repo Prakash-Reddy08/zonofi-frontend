@@ -15,6 +15,7 @@ import {
   colors,
   globalStyles,
   AppliedFilters,
+  ComingSoonPlaceholder,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
@@ -52,15 +53,7 @@ export const ProductsScreen: React.FC<
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-      <Text
-        style={[
-          globalStyles.poppinSemiBold18,
-          globalStyles.textAlignCenter,
-          { color: colors['lightTheme'].cashyGreen },
-        ]}
-      >
-        {Strings.COMING_SOON.toUpperCase()}
-      </Text>
+      <ComingSoonPlaceholder featureName={Strings.RECOMMENDED_ORDERS} />
     </View>
   );
 

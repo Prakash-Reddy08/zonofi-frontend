@@ -11,11 +11,12 @@ import {
   Toast,
   colors,
   globalStyles,
+  ComingSoonPlaceholder,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
-
+const COMING_SOON = true;
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
 > = ({ navigation }) => {
@@ -45,6 +46,23 @@ export const LedgerScreen: React.FC<
     },
     [setOpenDateRange, setDateRange]
   );
+
+  if (COMING_SOON) {
+    return (
+      <SafeAreaView
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].tertiary },
+        ]}
+      >
+        <ActionsHeader
+          title={Strings.LEDGER}
+          goBack={() => navigation.goBack()}
+        />
+        <ComingSoonPlaceholder featureName={Strings.LEDGER} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView

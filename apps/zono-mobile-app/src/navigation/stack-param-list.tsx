@@ -122,6 +122,7 @@ export type BottomNavigationStackParamList = {
   QuickLinksStack: {
     bottomInsets: number;
   };
+  ProductsScreen: undefined;
 };
 
 /**

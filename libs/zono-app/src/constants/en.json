@@ -390,5 +390,9 @@
   "BROWSE_PRODUCTS": "Browse Products",
   "EMPOWER_DIST": "Empower your Distribution Business!",
   "YOU_ARE_NOT_REGISTERED": "You are not registered with Pharmconnect 2.0, kindly login through registered mobile/email. If any further issue please connect with support desk.",
-  "OKAY": "Okay"
+  "OKAY": "Okay",
+  "X_FEATURE_COMING_SOON": "X feature is coming soon…",
+  "NOTIFY_YOU": "We will notify you once this feature is available.",
+  "RECOMMENDED_ORDERS": "Recommended orders",
+  "RETURN_ORDERS": "Return orders"
 }

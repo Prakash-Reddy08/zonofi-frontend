@@ -127,13 +127,6 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
                 onLongPress={onTabItemLongPress}
               />
             </CopilotStep>
-          ) : ZONOAPPROUTES.RETURNS_SCREEN === route.name ? (
-            <ReturnTabBarItem
-              label={label}
-              isFocused={isFocused && bottomSheetIndex === -1}
-              options={options}
-              onLongPress={onTabItemLongPress}
-            />
           ) : ZONOAPPROUTES.ORDERS_SCREEN === route.name ? (
             <CopilotStep
               name={TourGuideConfig.six.name}
