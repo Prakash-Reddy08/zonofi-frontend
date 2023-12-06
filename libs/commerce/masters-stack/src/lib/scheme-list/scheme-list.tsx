@@ -7,6 +7,7 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
+  CustomerSchemesColumnKey,
 } from '@zonofi/shared';
 import {
   Scheme,
@@ -18,12 +19,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  useGetIsUserPermitted,
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { Image } from 'react-native';
 import moment from 'moment';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 
 interface SchemeListProps {
   schemes: Scheme[];
@@ -66,6 +69,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
   const listItemRefs = useRef<any[]>([]);
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -190,7 +194,8 @@ export const SchemesList: React.FC<SchemeListProps> = ({
         customerSchemeCode: {
           title: item?.id,
           image: (
-            <TouchableOpacity
+            <ProtectedTouchableOpacity
+              permissions={['order_write']}
               onPress={() => {
                 if (item?.productInCart === 0) {
                   if (selectedIds?.includes(item?.id)) {
@@ -221,7 +226,7 @@ export const SchemesList: React.FC<SchemeListProps> = ({
                   width: 15,
                 }}
               />
-            </TouchableOpacity>
+            </ProtectedTouchableOpacity>
           ),
           isHyperLink: true,
           navigate: () => {
@@ -293,6 +298,15 @@ export const SchemesList: React.FC<SchemeListProps> = ({
       }
     },
   };
+
+  if (!isUserPermittedToCreateOrder) {
+    const newColumnConfigKeyValue: ColumnConfig = {
+      ...columnConfig.customerSchemeCode,
+      isCheckboxField: false,
+    };
+    const columnKey: CustomerSchemesColumnKey = 'customerSchemeCode';
+    columnConfig[columnKey] = newColumnConfigKeyValue;
+  }
 
   const columns = useReactTableCell(
     columnConfig,
