@@ -10,7 +10,7 @@ import {
   OtpScreen,
   TeamMemberAcceptInviteScreen,
   WorkspaceSuccessScreen,
-  TermsAndConditionsLayout,
+  TermsAndConditionsLayout as TermsAndPoliciesLayout,
 } from '../../../screens';
 
 const onboardingRoutes = [
@@ -70,8 +70,8 @@ const onboardingRoutes = [
     permissions: [],
   },
   {
-    value: '/terms-and-conditions',
-    element: TermsAndConditionsLayout,
+    value: '/terms-and-policies',
+    element: TermsAndPoliciesLayout,
     permissions: [],
   },
 ];

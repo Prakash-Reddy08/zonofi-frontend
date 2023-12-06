@@ -11,4 +11,4 @@ export * from './lib/seller-auth-stack';
 export * from './lib/team-member-invite-accept-card/team-member-invite-accept-card';
 export * from './lib/dual-otp-form/dual-otp-form';
 export * from './lib/add-auth-channel-form/add-auth-channel-form';
-export * from './lib/terms-and-conditions-modal/terms-and-conditions-screen';
+export * from './lib/terms-and-conditions-modal/terms-and-policies';

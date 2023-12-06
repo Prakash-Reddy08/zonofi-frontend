@@ -41,7 +41,7 @@ const Tab = (props: TabProps) => {
   );
 };
 
-export const TermsAndConditionsScreen = () => {
+export const TermsAndPolicies = () => {
   const tabs = [
     { label: 'Terms & Conditions', content: <TermsAndConditions /> },
     { label: 'Privacy Policies', content: <PrivacyPolicy /> },
