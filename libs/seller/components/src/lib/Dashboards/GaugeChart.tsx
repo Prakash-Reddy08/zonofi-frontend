@@ -8,6 +8,7 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
   LoadingSpinner,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import { PieChart } from './PieChart';
 import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
@@ -68,6 +69,9 @@ export const GaugeChart = ({ companyName, distributorId}) => {
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
+    const product_id = appliedFilters?.stringInputItem
+    ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
+    : []
     const workspaceId =
       loggedInUserType === 'distributor'
         ? selectedPrincipal?.sellerId
@@ -84,6 +88,7 @@ export const GaugeChart = ({ companyName, distributorId}) => {
         division_name,
         distributor_id,
         distributor_name,
+        product_id,
         workspaceId,
       });
     }

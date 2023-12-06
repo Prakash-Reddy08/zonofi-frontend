@@ -13,6 +13,7 @@ import { WrapperChartComponent } from './WrapperComponent';
 import {
   ListInputItemOptions,
   LoadingSpinner,
+  StringInputItemOptions,
   ThemeContext,
   getSelectedFilterIds,
   getSelectedFilterValues,
@@ -170,6 +171,9 @@ export const OTIFChart = ({ companyName, distributorId }) => {
     const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
     const division_id = getSelectedIds(ListInputItemOptions.divisions);
     const division_name = getSelectedValues(ListInputItemOptions.divisions);
+    const product_id = appliedFilters?.stringInputItem
+    ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
+    : []
     const distributor_id =
       loggedInUserType === 'distributor'
         ? [distributorId]
@@ -193,6 +197,7 @@ export const OTIFChart = ({ companyName, distributorId }) => {
         division_name,
         distributor_id,
         distributor_name,
+        product_id,
         workspaceId,
       });
     }
