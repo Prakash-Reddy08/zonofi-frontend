@@ -7,6 +7,7 @@ import {
   dispatch,
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
@@ -39,6 +40,7 @@ const SalesReport = () => {
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = workspaceData.id;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal_ = useAppSelector(getSelectedPrincipal);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -75,31 +77,32 @@ const SalesReport = () => {
   useEffect(() => {
     if (loggedInUserType === 'distributor') {
       getUserInfo({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        sellerWorkspaceId: selectedPrincipal_.principalWorkspaceId,
         includeCFA: true,
       });
+    } else {
+      fetchCfas({
+        workspaceId: workspaceId,
+      });
+      fetchDivisions({
+        workspaceId: workspaceId,
+        dispatchFilter: true,
+        eitherOr: true,
+      });
+      fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: true });
     }
-
-    fetchCfas({
-      workspaceId: workspaceId,
-    });
-    fetchDivisions({
-      workspaceId: workspaceId,
-      dispatchFilter: true,
-      eitherOr: true,
-    });
-    fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: true });
   }, []);
 
   useEffect(() => {
     if (getUserInfoResponse?.isSuccess && loggedInUserType === 'distributor') {
+      
       const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
         data?.map((x: any) => ({
           id: x[idKey],
           value: x[valueKey],
           selected: false,
         }));
-
+      console.log('customerCFADivisions', getUserInfoResponse.data?.customerCFADivisions)
       const cfaInputItems = mapDataToInputItems(
         getUserInfoResponse.data?.customerCFADivisions,
         'id',
