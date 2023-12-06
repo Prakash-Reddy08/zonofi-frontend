@@ -34,32 +34,13 @@ import { View } from 'react-native';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { getCalculatedValue } from '@zonofi/shared';
 
-// const data = [
-//   {
-//     name: 'Week 1',
-//     orders: 2400,
-//   },
-//   {
-//     name: 'Week 2',
-//     orders: 1398,
-//   },
-//   {
-//     name: 'Week 3',
-//     orders: 9800,
-//   },
-//   {
-//     name: 'Week 4',
-//     orders: 3908,
-//   },
-// ];
-
 interface Data {
   name: string;
   orders: number;
   date: string;
 }
 
-export const ReceiveOrderChart = ({ companyName }) => {
+export const ReceiveOrderChart = ({ companyName, distributorId }) => {
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
@@ -271,11 +252,14 @@ export const ReceiveOrderChart = ({ companyName }) => {
     const getSelectedValues = (key) =>
       getSelectedFilterValues(appliedFilters, key);
 
-    const cfa_id = getSelectedIds(ListInputItemOptions.cfa)[0];
-    const cfa_name = getSelectedValues(ListInputItemOptions.cfa)[0];
-    const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
-    const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
-    const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
+    const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
+    const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
+    const division_id = getSelectedIds(ListInputItemOptions.divisions);
+    const division_name = getSelectedValues(ListInputItemOptions.divisions);
+    const distributor_id =
+    loggedInUserType === 'distributor'
+      ? [distributorId]
+      : getSelectedIds(ListInputItemOptions.distributors);
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
@@ -283,6 +267,9 @@ export const ReceiveOrderChart = ({ companyName }) => {
       loggedInUserType === 'distributor'
         ? selectedPrincipal?.sellerId
         : workspaceData.id;
+
+
+    // const distributor_id =    loggedInUserType === 'distributor' ?  selectedPrincipal?.sellerId
 
     const returnGroupByFlag = () => {
       switch (selectedDateId) {

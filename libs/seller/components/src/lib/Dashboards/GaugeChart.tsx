@@ -16,8 +16,8 @@ import {
   useGenerateOtifOrderFulfilmentReportMutation,
   getAppliedFilters,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
   getWorkspace,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from './OTIFChart';
 import _ from 'lodash';
@@ -27,7 +27,7 @@ interface OrderFulfilmentData {
   value: number;
 }
 
-export const GaugeChart = ({ companyName }) => {
+export const GaugeChart = ({ companyName, distributorId}) => {
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
@@ -57,11 +57,14 @@ export const GaugeChart = ({ companyName }) => {
     const getSelectedValues = (key) =>
       getSelectedFilterValues(appliedFilters, key);
 
-    const cfa_id = getSelectedIds(ListInputItemOptions.cfa)[0];
-    const cfa_name = getSelectedValues(ListInputItemOptions.cfa)[0];
-    const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
-    const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
-    const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
+    const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
+    const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
+    const division_id = getSelectedIds(ListInputItemOptions.divisions);
+    const division_name = getSelectedValues(ListInputItemOptions.divisions);
+    const distributor_id =
+    loggedInUserType === 'distributor'
+      ? [distributorId]
+      : getSelectedIds(ListInputItemOptions.distributors);
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
@@ -150,15 +153,6 @@ export const GaugeChart = ({ companyName }) => {
     ).dateTime;
     setDateSelectionRange(dateRange);
   }, [selectedDateId]);
-
-  // const fulfillmentData = [
-  //   { value: 75, color: '#ADD219' },
-  //   { value: 25, color: '#F3F4F6' },
-  // ];
-  // const bouncedData = [
-  //   { value: 24, color: '#F39C26' },
-  //   { value: 76, color: '#F3F4F6' },
-  // ];
 
   const childComponent = () => {
     return (

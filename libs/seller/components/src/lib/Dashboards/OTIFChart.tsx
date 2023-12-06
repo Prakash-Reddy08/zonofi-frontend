@@ -58,8 +58,12 @@ interface SimpleBarChartProps {
   signedKey: string;
 }
 
-
-const SimpleBarChart: React.FC<SimpleBarChartProps> = ({ data, xKey, yKey, signedKey }) => {
+const SimpleBarChart: React.FC<SimpleBarChartProps> = ({
+  data,
+  xKey,
+  yKey,
+  signedKey,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   const maxTextWidth = useMemo(
@@ -97,11 +101,10 @@ const SimpleBarChart: React.FC<SimpleBarChartProps> = ({ data, xKey, yKey, signe
           style={{ ...theme.fontConfig.regular, fontSize: 12 }}
         />
         <Tooltip />
-        <Bar layout="horizontal" dataKey={xKey} barSize={34} color='#4481B4'>
+        <Bar layout="horizontal" dataKey={xKey} barSize={34} color="#4481B4">
           {data.map((d, index) => {
             return (
               <Cell
-                
                 key={`cell-${index}`}
                 fill={colors[index]}
                 style={{ padding: 5 }}
@@ -131,7 +134,7 @@ export const formatDate = (date: Date) => {
   return '';
 };
 
-export const OTIFChart = ({ companyName }) => {
+export const OTIFChart = ({ companyName, distributorId }) => {
   const [data, setData] = useState<Data[]>([
     { name: 'Cart', pv: 0, value: '' },
     { name: 'Submitted', pv: 0, value: '' },
@@ -163,11 +166,14 @@ export const OTIFChart = ({ companyName }) => {
     const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
     const getSelectedValues = (key) =>
       getSelectedFilterValues(appliedFilters, key);
-    const cfa_id = getSelectedIds(ListInputItemOptions.cfa)[0];
-    const cfa_name = getSelectedValues(ListInputItemOptions.cfa)[0];
-    const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
-    const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
-    const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
+    const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
+    const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
+    const division_id = getSelectedIds(ListInputItemOptions.divisions);
+    const division_name = getSelectedValues(ListInputItemOptions.divisions);
+    const distributor_id =
+      loggedInUserType === 'distributor'
+        ? [distributorId]
+        : getSelectedIds(ListInputItemOptions.distributors);
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
@@ -209,24 +215,18 @@ export const OTIFChart = ({ companyName }) => {
           const newData = [
             {
               name: 'Cart',
-              pv:  orderDetails?.cart_value,
-              value: getCalculatedAmount(
-                orderDetails?.cart_value?.toString()
-              ),
+              pv: orderDetails?.cart_value,
+              value: getCalculatedAmount(orderDetails?.cart_value?.toString()),
             },
             {
               name: 'Submitted',
               pv: orderDetails?.order_value,
-              value: getCalculatedAmount(
-                orderDetails?.order_value?.toString()
-              ),
+              value: getCalculatedAmount(orderDetails?.order_value?.toString()),
             },
             {
               name: 'Invoiced',
               pv: orderDetails?.invoice_value,
-              value: getCalculatedAmount(
-                orderDetails?.order_value?.toString()
-              ),
+              value: getCalculatedAmount(orderDetails?.order_value?.toString()),
             },
             // { name: 'Shipped', pv: orderDetails?.value_shipped_within_tat || 0 },
           ];
@@ -285,12 +285,7 @@ export const OTIFChart = ({ companyName }) => {
             <LoadingSpinner size={'small'} />
           </View>
         ) : (
-          <SimpleBarChart
-            data={data}
-            xKey="pv"
-            yKey="name"
-            signedKey="value"
-          />
+          <SimpleBarChart data={data} xKey="pv" yKey="name" signedKey="value" />
         )
       }
       selectedDateId={selectedDateId}

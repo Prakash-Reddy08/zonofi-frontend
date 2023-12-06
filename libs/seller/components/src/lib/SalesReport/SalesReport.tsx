@@ -5,22 +5,25 @@ import {
   ListInputItemOptions,
   addListInputItems,
   dispatch,
-  getAppliedFilters,
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
+  useGetCustomerInvoicesMutation,
   useLazyFilterCustomerListQuery,
   useLazyGetAllLocationsQuery,
   useLazyGetFilterDivisionsQuery,
   useLazyGetUserV2Query,
 } from '@zonofi/seller-rtk-store';
+import { formatDate } from '../Dashboards';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 import { SalesReportHeader } from './SalesReportHeader';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import moment from 'moment';
+import _ from 'lodash';
 const SalesReport = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -29,8 +32,9 @@ const SalesReport = () => {
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
   const [fetchCustomers] = useLazyFilterCustomerListQuery();
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserV2Query();
-
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [fetchLedgerDetails, ledgerDetailsResponse] =
+  useGetCustomerInvoicesMutation();
+  const [companyCode, setCompanyCode] = useState('')
 
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = workspaceData.id;
@@ -46,7 +50,27 @@ const SalesReport = () => {
     ? workspaceData?.spaceName
     : linkedWorkspace?.spaceName;
 
-  console.log('companyName', companyName);
+  useEffect(() => {
+    if (loggedInUserType === 'distributor') {
+      fetchLedgerDetails({
+        sellerWorkspaceId: selectedPrincipal.sellerId,
+        inviteId: selectedPrincipal?.inviteId,
+        startDate: formatDate(new Date(moment().subtract(1, 'months').format('YYYY-MM-DD'))),
+        endDate: formatDate(new Date(moment().format('YYYY-MM-DD'))),
+        includeOpeningBalance: true,
+        includeCredit: true,
+      })
+    }
+  
+    
+  },[selectedPrincipal.sellerId])  
+
+  useEffect(() => {
+    if (!_.isEmpty(ledgerDetailsResponse?.data?.customers) && ledgerDetailsResponse?.isSuccess) {
+      setCompanyCode(ledgerDetailsResponse?.data?.customers[0]?.customerCode)
+    }
+  },[ledgerDetailsResponse])
+
 
   useEffect(() => {
     if (loggedInUserType === 'distributor') {
@@ -122,27 +146,6 @@ const SalesReport = () => {
     <AppliedSmartFilterView />
   </View>
     <ScrollView>
-      {/* <View style={{ width: '100%', padding: 15 }}>
-        <Text
-          style={[
-            {
-              paddingVertical: 20,
-              paddingHorizontal: 10,
-              textAlign: 'center',
-              color: '#FF0000',
-              backgroundColor: '#FFD9D9',
-              borderRadius: 4,
-            },
-            { ...theme.fontConfig.semiBold, fontSize: 16 },
-          ]}
-        >
-          The reports presented here are generated using sample data and do not
-          reflect real results. Our team is actively working on this to make
-          them available in live mode shortly.
-        </Text>
-      </View> */}
-
-
       <View
         style={{
           width: '100%',
@@ -164,9 +167,9 @@ const SalesReport = () => {
             flexWrap: 'wrap'
           }}
         >
-          <OTIFChart companyName={companyName} />
-          <GaugeChart companyName={companyName} />
-          <ReceiveOrderChart companyName={companyName} />
+          <OTIFChart companyName={companyName} distributorId={companyCode} />
+          <GaugeChart companyName={companyName} distributorId={companyCode} />
+          <ReceiveOrderChart companyName={companyName} distributorId={companyCode} />
         </div>
       </View>
     </ScrollView>
