@@ -288,7 +288,7 @@ export const ordersSlice = createSlice({
               packSize: x.packSize ?? 1,
               productVariantId: x.productVariantId ?? 1,
             },
-            promotionId: '',
+            promotionId: x.promotionId,
             headDivisionId: x.headDivisionId ?? '',
             headDivisionName: x.headDivisionName ?? '',
             refOrderNumber: x.refOrderNumber ?? '',
