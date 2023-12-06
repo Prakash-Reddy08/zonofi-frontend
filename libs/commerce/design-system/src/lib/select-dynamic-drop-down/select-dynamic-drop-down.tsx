@@ -166,7 +166,8 @@ interface selectDynamicDropDownProps {
   isEditTM?: boolean | string;
   multiSelectStyle?: StyleProp<ViewStyle>;
   dropDownShown?: boolean;
-  dropDownIconShown?: boolean; 
+  dropDownIconShown?: boolean;
+  disableAnimation?: boolean;
 }
 
 export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
@@ -191,7 +192,8 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
   isEditTM,
   multiSelectStyle,
   dropDownShown = true,
-  dropDownIconShown = true
+  dropDownIconShown = true,
+  disableAnimation = false,
 }) => {
   const theme2 = useTheme() as any;
   const { colors, fonts } = theme2;
@@ -200,10 +202,12 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
   const position = useRef(new Animated.Value(0)).current;
   const popupRef = useRef() as any;
   const [isFieldActive, setIsFieldActive] = useState<boolean>(false);
-  const [showDropdown, setShowDropdown] = useState(false)
- 
-  const [options, setOptions] = useState<string[]>(optionList ? optionList : []);
-  
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const [options, setOptions] = useState<string[]>(
+    optionList ? optionList : []
+  );
+
   const handleFocus = () => {
     if (!isFieldActive) {
       setIsFieldActive(true);
@@ -256,7 +260,8 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
 
   const onDelete = (val: string) => {
     setOptions(options?.filter((x) => x !== val));
-    changeSelectedOptions && changeSelectedOptions(options?.filter((x) => x !== val));
+    changeSelectedOptions &&
+      changeSelectedOptions(options?.filter((x) => x !== val));
   };
 
   return (
@@ -273,7 +278,7 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
             <View style={{ width: '94%' }}>
               <Animated.Text
                 style={[
-                  _returnAnimatedTitleStyles(),
+                  !disableAnimation && _returnAnimatedTitleStyles(),
                   styles['dropDownTextInputStyle'],
                   fontConfig.default.segoeRegular,
                   {
@@ -286,21 +291,27 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
               </Animated.Text>
               {multiSelect && !_.isEmpty(options) ? (
                 <View
-                  style={[{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    width: 173,
-                  }, multiSelectStyle]}
+                  style={[
+                    {
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      width: 173,
+                    },
+                    multiSelectStyle,
+                  ]}
                 >
                   <ScrollView
                     showsHorizontalScrollIndicator={true}
                     keyboardShouldPersistTaps="always"
-                    contentContainerStyle={[{
-                      height: 28,
-                      width:  180,
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                    }, multiSelectStyle]}
+                    contentContainerStyle={[
+                      {
+                        height: 28,
+                        width: 180,
+                        flexDirection: 'row',
+                        flexWrap: 'wrap',
+                      },
+                      multiSelectStyle,
+                    ]}
                     scrollEnabled={true}
                   >
                     {options.map((item) =>
@@ -353,7 +364,7 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
         position={['bottom left', 'bottom right', 'bottom center']}
         contentStyle={{ zIndex: 4250000 }}
       >
-        {showDropdown && !disabled && dropDownShown &&( 
+        {showDropdown && !disabled && dropDownShown && (
           <ScrollView
             showsHorizontalScrollIndicator={true}
             keyboardShouldPersistTaps="always"
@@ -379,20 +390,24 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
                   style={[styles['dropDownListStyle']]}
                   onPress={() => {
                     if (multiSelect) {
-                      const isIncludes = options?.includes(item.id)
+                      const isIncludes = options?.includes(item.id);
                       if (isIncludes) {
-                        setOptions(options.filter((x => x!== item.id)))
-                        changeSelectedOptions && changeSelectedOptions(options?.filter((x) => x !== item.id));
+                        setOptions(options.filter((x) => x !== item.id));
+                        changeSelectedOptions &&
+                          changeSelectedOptions(
+                            options?.filter((x) => x !== item.id)
+                          );
                       } else {
-                        changeSelectedOptions && changeSelectedOptions(
+                        changeSelectedOptions &&
+                          changeSelectedOptions(
                             [...options, item.id].filter(
                               (each, index, array) =>
                                 array.indexOf(each) === index
                             )
-                          )
+                          );
                       }
                     } else {
-                        changeSelected && changeSelected(item.id);
+                      changeSelected && changeSelected(item.id);
                     }
                     !multiOption && setShowDropdown(false);
                   }}
@@ -406,7 +421,8 @@ export const SelectDynamicDropDown: React.FC<selectDynamicDropDownProps> = ({
                   >
                     {item.mainText}
                   </Text>
-                  {selectedValue?.id === item.id|| optionList?.includes(item.id) ? (
+                  {selectedValue?.id === item.id ||
+                  optionList?.includes(item.id) ? (
                     <View
                       style={{
                         backgroundColor: colors.zonoWhite,
