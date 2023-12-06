@@ -20,6 +20,7 @@ import {
   getWorkspace,
   getPrincipalWorkspaceDetails,
   getLinkedWorkspaces,
+  getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from './OTIFChart';
 import _ from 'lodash';
@@ -38,6 +39,7 @@ export const GaugeChart = (props) => {
   );
   const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipal_ = useAppSelector(getSelectedPrincipal);
   const [dateSelectionRange, setDateSelectionRange] =
     useState<SelectDateRange>();
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -57,31 +59,37 @@ export const GaugeChart = (props) => {
     (x) => x.id === selectedPrincipal?.id
   )?.inviteId;
 
-    const updateSort = (newSortValue: SortTerm) => {
-      setSort(newSortValue);
-    };
+  const updateSort = (newSortValue: SortTerm) => {
+    setSort(newSortValue);
+  };
 
-    useEffect(() => {
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-      const getSelectedValues = (key) =>
-        getSelectedFilterValues(appliedFilters, key);
-const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
+  useEffect(() => {
+    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+    const getSelectedValues = (key) =>
+      getSelectedFilterValues(appliedFilters, key);
+    const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
     const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
     const division_id = getSelectedIds(ListInputItemOptions.divisions);
     const division_name = getSelectedValues(ListInputItemOptions.divisions);
     const distributor_id =
-    loggedInUserType === 'distributor'
-      ?[companyCodeMap[selectedLinkedWorkspaceInviteId]]
-      : getSelectedIds(ListInputItemOptions.distributors);
+      loggedInUserType === 'distributor'
+        ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
+        : getSelectedIds(ListInputItemOptions.distributors);
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
     const product_id = appliedFilters?.stringInputItem
-    ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
-    : []
+      ? !_.isEmpty(
+          appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        )
+        ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
+        : []
+      : [];
     const workspaceId =
       loggedInUserType === 'distributor'
-        ? selectedPrincipal?.sellerId
+        ? !_.isEmpty(selectedPrincipal.sellerId)
+        ? selectedPrincipal.sellerId
+        : selectedPrincipal_.principalWorkspaceId
         : workspaceData.id;
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {

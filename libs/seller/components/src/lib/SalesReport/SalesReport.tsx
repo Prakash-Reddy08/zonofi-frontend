@@ -71,12 +71,7 @@ const SalesReport = () => {
   }, []);
 
   useEffect(() => {
-    if (loggedInUserType === 'distributor') {
-      getUserInfo({
-        sellerWorkspaceId: selectedPrincipal_.principalWorkspaceId,
-        includeCFA: true,
-      });
-    } else {
+    if (loggedInUserType !== 'distributor') {
       fetchCfas({
         workspaceId: workspaceId,
       });
@@ -90,15 +85,24 @@ const SalesReport = () => {
   }, []);
 
   useEffect(() => {
+    if (loggedInUserType === 'distributor') {
+      getUserInfo({
+        sellerWorkspaceId: !_.isEmpty(selectedPrincipal.sellerId)
+          ? selectedPrincipal.sellerId
+          : selectedPrincipal_.principalWorkspaceId,
+        includeCFA: true,
+      });
+    }
+  }, [selectedPrincipal.sellerId]);
+
+  useEffect(() => {
     if (getUserInfoResponse?.isSuccess && loggedInUserType === 'distributor') {
-      
       const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
         data?.map((x: any) => ({
           id: x[idKey],
           value: x[valueKey],
           selected: false,
         }));
-      console.log('customerCFADivisions', getUserInfoResponse.data?.customerCFADivisions)
       const cfaInputItems = mapDataToInputItems(
         getUserInfoResponse.data?.customerCFADivisions,
         'id',
