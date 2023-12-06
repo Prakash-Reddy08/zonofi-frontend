@@ -128,7 +128,6 @@ const SortFilterChip = (props: {
         ? temp?.ascText
         : temp?.descText
     }`;
-
     return (
       temp && (
         <FilterChip

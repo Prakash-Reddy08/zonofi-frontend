@@ -5,7 +5,6 @@ import { BottomNavigationStack } from './bottom-navigation-stack';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
-  NavigationService,
   ZONOAPPROUTES,
   navigationRef,
   useNotificationServices,
@@ -18,7 +17,6 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
-import messaging from '@react-native-firebase/messaging';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 

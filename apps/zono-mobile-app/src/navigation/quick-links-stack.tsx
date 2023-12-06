@@ -22,7 +22,7 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         name={ZONOAPPROUTES.INVOICE_SCREEN}
         component={InvoiceScreen}
         options={{ headerShown: false }}
-      />
+      /> 
       <Stack.Screen
         name={ZONOAPPROUTES.HELP_SCREEN}
         component={HelpScreen}
