@@ -38,5 +38,5 @@ export const ZONOAPPROUTES = {
   NOTIFICATION_SETTING_SCREEN: 'NotificationSettingScreen',
   ABOUT_SCREEN: 'AboutScreen',
   PRIVACY_POLICY_SCREEN: 'PrivacyPolicyScreen',
-  TERMS_AND_CONDITIONS_SCREEN: 'TermsAndConditionsScreen'
+  TERMS_AND_POLICIES_SCREEN: 'TermsAndPoliciesScreen'
 } as const;

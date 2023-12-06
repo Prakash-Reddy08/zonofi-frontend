@@ -378,7 +378,9 @@ export type AccountStackParamList = {
   NotificationSettingScreen: undefined;
   AboutScreen: undefined;
   PrivacyPolicyScreen: undefined;
-  TermsAndConditionsScreen: undefined;
+  TermsAndPoliciesScreen: {
+    variant: 'terms_and_conditions'| 'privacy_and_policies'
+  }
 };
 
 /**

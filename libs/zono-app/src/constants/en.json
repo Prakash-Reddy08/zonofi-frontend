@@ -412,11 +412,14 @@
   "LEGAL": "LEGAL",
   "TERMS_AND_CONDITIONS": "Terms and Conditions",
   "PRIVACY_POLICY": "Privacy Policy",
+  "TERMS_AND_POLICIES": "Terms and Policies",
   "UPLOAD_PHOTO": "Upload Photo",
   "TAKE_PHOTO": "Take Photo",
   "CHOOSE_FROM_PHOTOS": " Choose from Photos",
   "PASSPORT_PHOTO": "passport_photo",
   "ONE": "1",
   "YOU_ARE_NOT_REGISTERED": "You are not registered with Pharmconnect 2.0, kindly login through registered mobile/email. If any further issue please connect with support desk.",
-  "OKAY": "Okay"
+  "OKAY": "Okay",
+  "T_AND_C": "terms_and_conditions",
+  "PRIVACY_AND_POLICIES": "privacy_and_policies"
 }

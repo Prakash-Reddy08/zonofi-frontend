@@ -17,7 +17,8 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
       text: Strings.TERMS_AND_CONDITIONS,
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.TERMS_AND_CONDITIONS_SCREEN,
+          screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
+          params: { variant: Strings.T_AND_C },
         });
       },
     },
@@ -25,7 +26,8 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
       text: Strings.PRIVACY_POLICY,
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.PRIVACY_POLICY_SCREEN,
+          screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
+          params: { variant: Strings.PRIVACY_AND_POLICIES },
         });
       },
     },
