@@ -217,15 +217,6 @@ export const PrincipalSelectionScreen: React.FC<
           { color: colors['lightTheme'].textPrimary },
         ]}
       />
-      <Text
-        style={[
-          globalStyles.poppinRegular14,
-          globalStyles.textAlignCenter,
-          { color: colors['lightTheme'].textPrimary },
-        ]}
-      >
-        {`(app-${Platform.OS}-${Strings.APP_VERSION}-${getConfigValue('ENV')})`}
-      </Text>
       <PrincipalInviteModal
         selectedInviteDetails={selectedInviteDetails}
         ref={ref}
