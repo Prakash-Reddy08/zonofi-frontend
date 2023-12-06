@@ -5,6 +5,7 @@ import {
   ListInputItemOptions,
   addListInputItems,
   dispatch,
+  getCompanyCodeMap,
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipalAccount,
@@ -33,8 +34,8 @@ const SalesReport = () => {
   const [fetchCustomers] = useLazyFilterCustomerListQuery();
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserV2Query();
   const [fetchLedgerDetails, ledgerDetailsResponse] =
-  useGetCustomerInvoicesMutation();
-  const [companyCode, setCompanyCode] = useState('')
+    useGetCustomerInvoicesMutation();
+  const companyCodeMap = useAppSelector(getCompanyCodeMap);
 
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = workspaceData.id;
@@ -52,25 +53,20 @@ const SalesReport = () => {
 
   useEffect(() => {
     if (loggedInUserType === 'distributor') {
-      fetchLedgerDetails({
-        sellerWorkspaceId: selectedPrincipal.sellerId,
-        inviteId: selectedPrincipal?.inviteId,
-        startDate: formatDate(new Date(moment().subtract(1, 'months').format('YYYY-MM-DD'))),
-        endDate: formatDate(new Date(moment().format('YYYY-MM-DD'))),
-        includeOpeningBalance: true,
-        includeCredit: true,
-      })
+      linkedWorkSpaces.map((lw) => {
+        fetchLedgerDetails({
+          sellerWorkspaceId: lw.principalWorkspaceId,
+          inviteId: lw?.inviteId,
+          startDate: formatDate(
+            new Date(moment().subtract(1, 'months').format('YYYY-MM-DD'))
+          ),
+          endDate: formatDate(new Date(moment().format('YYYY-MM-DD'))),
+          includeOpeningBalance: true,
+          includeCredit: true,
+        });
+      });
     }
-  
-    
-  },[selectedPrincipal.sellerId])  
-
-  useEffect(() => {
-    if (!_.isEmpty(ledgerDetailsResponse?.data?.customers) && ledgerDetailsResponse?.isSuccess) {
-      setCompanyCode(ledgerDetailsResponse?.data?.customers[0]?.customerCode)
-    }
-  },[ledgerDetailsResponse])
-
+  }, []);
 
   useEffect(() => {
     if (loggedInUserType === 'distributor') {
@@ -127,54 +123,62 @@ const SalesReport = () => {
 
   return (
     <>
-    <SalesReportHeader
-    linkedWorkSpaces={linkedWorkSpaces}
-    customerName={workspaceData.spaceName}
-    selectedLinkedWorkSpace={selectedLinkedWorkSpace}
-  />
+      <SalesReportHeader
+        linkedWorkSpaces={linkedWorkSpaces}
+        customerName={workspaceData.spaceName}
+        selectedLinkedWorkSpace={selectedLinkedWorkSpace}
+      />
 
-  <View
-    style={[
-      styles.filtersContainer,
-      {
-        backgroundColor: theme.enableEdit
-          ? theme.header.primary
-          : theme.primary,
-      },
-    ]}
-  >
-    <AppliedSmartFilterView />
-  </View>
-    <ScrollView>
       <View
-        style={{
-          width: '100%',
-          paddingHorizontal: 15,
-          paddingTop: 7,
-          paddingBottom: 15,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-        }}
+        style={[
+          styles.filtersContainer,
+          {
+            backgroundColor: theme.enableEdit
+              ? theme.header.primary
+              : theme.primary,
+          },
+        ]}
       >
-        <div
+        <AppliedSmartFilterView />
+      </View>
+      <ScrollView>
+        <View
           style={{
+            width: '100%',
+            paddingHorizontal: 15,
+            paddingTop: 7,
+            paddingBottom: 15,
             display: 'flex',
-            gap: 16,
-            flexDirection: 'row',
-            maxWidth: '100vw',
-            justifyContent: 'flex-start',
-            flexWrap: 'wrap'
+            flexDirection: 'column',
+            justifyContent: 'space-between',
           }}
         >
-          <OTIFChart companyName={companyName} distributorId={companyCode} />
-          <GaugeChart companyName={companyName} distributorId={companyCode} />
-          <ReceiveOrderChart companyName={companyName} distributorId={companyCode} />
-        </div>
-      </View>
-    </ScrollView>
+          <div
+            style={{
+              display: 'flex',
+              gap: 16,
+              flexDirection: 'row',
+              maxWidth: '100vw',
+              justifyContent: 'flex-start',
+              flexWrap: 'wrap',
+            }}
+          >
+            <OTIFChart
+              companyName={companyName}
+              companyCodeMap={companyCodeMap}
+            />
+            <GaugeChart
+              companyName={companyName}
+              companyCodeMap={companyCodeMap}
+            />
+            <ReceiveOrderChart
+              companyName={companyName}
+              companyCodeMap={companyCodeMap}
+            />
+          </div>
+        </View>
+      </ScrollView>
     </>
-    
   );
 };
 const styles = StyleSheet.create({

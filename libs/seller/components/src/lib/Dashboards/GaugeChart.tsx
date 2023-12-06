@@ -18,6 +18,7 @@ import {
   useAppSelector,
   getWorkspace,
   getPrincipalWorkspaceDetails,
+  getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from './OTIFChart';
 import _ from 'lodash';
@@ -27,7 +28,9 @@ interface OrderFulfilmentData {
   value: number;
 }
 
-export const GaugeChart = ({ companyName, distributorId}) => {
+export const GaugeChart = (props) => {
+  const { companyName, companyCodeMap } = props;
+
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
@@ -47,51 +50,56 @@ export const GaugeChart = ({ companyName, distributorId}) => {
   >([]);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
 
-  const updateSort = (newSortValue: SortTerm) => {
-    setSort(newSortValue);
-  };
+  const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
+    (x) => x.id === selectedPrincipal?.id
+  )?.inviteId;
 
-  useEffect(() => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-    const getSelectedValues = (key) =>
-      getSelectedFilterValues(appliedFilters, key);
+    const updateSort = (newSortValue: SortTerm) => {
+      setSort(newSortValue);
+    };
 
-    const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
-    const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
-    const division_id = getSelectedIds(ListInputItemOptions.divisions);
-    const division_name = getSelectedValues(ListInputItemOptions.divisions);
-    const distributor_id =
-    loggedInUserType === 'distributor'
-      ? [distributorId]
-      : getSelectedIds(ListInputItemOptions.distributors);
-    const distributor_name = getSelectedValues(
-      ListInputItemOptions.distributors
-    )[0];
-    const workspaceId =
-      loggedInUserType === 'distributor'
-        ? selectedPrincipal?.sellerId
-        : workspaceData.id;
+    useEffect(() => {
+      const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+      const getSelectedValues = (key) =>
+        getSelectedFilterValues(appliedFilters, key);
 
-    if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
-      fetchOrderFulfilmentData({
-        company_name: companyName,
-        from_order_date: formatDate(dateSelectionRange?.startDate),
-        to_order_date: formatDate(dateSelectionRange?.endDate),
-        cfa_id,
-        cfa_name,
-        division_id,
-        division_name,
-        distributor_id,
-        distributor_name,
-        workspaceId,
-      });
-    }
-  }, [
-    dateSelectionRange,
-    Object.keys(appliedFilters)?.length && appliedFilters,
-    selectedPrincipal?.sellerId,
-  ]);
+      const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
+      const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
+      const division_id = getSelectedIds(ListInputItemOptions.divisions);
+      const division_name = getSelectedValues(ListInputItemOptions.divisions);
+      const distributor_id =
+        loggedInUserType === 'distributor'
+          ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
+          : getSelectedIds(ListInputItemOptions.distributors);
+      const distributor_name = getSelectedValues(
+        ListInputItemOptions.distributors
+      )[0];
+      const workspaceId =
+        loggedInUserType === 'distributor'
+          ? selectedPrincipal?.sellerId
+          : workspaceData.id;
+
+      if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
+        fetchOrderFulfilmentData({
+          company_name: companyName,
+          from_order_date: formatDate(dateSelectionRange?.startDate),
+          to_order_date: formatDate(dateSelectionRange?.endDate),
+          cfa_id,
+          cfa_name,
+          division_id,
+          division_name,
+          distributor_id,
+          distributor_name,
+          workspaceId,
+        });
+      }
+    }, [
+      dateSelectionRange,
+      Object.keys(appliedFilters)?.length && appliedFilters,
+      selectedPrincipal?.sellerId,
+    ]);
 
   useEffect(() => {
     if (

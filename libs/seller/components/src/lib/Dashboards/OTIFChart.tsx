@@ -25,6 +25,7 @@ import {
   useAppSelector,
   useGenerateOtifAbsoluteOrdersReportMutation,
   getWorkspace,
+  getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View } from 'react-native';
@@ -134,7 +135,8 @@ export const formatDate = (date: Date) => {
   return '';
 };
 
-export const OTIFChart = ({ companyName, distributorId }) => {
+export const OTIFChart = (props) => {
+  const { companyName, companyCodeMap } = props;
   const [data, setData] = useState<Data[]>([
     { name: 'Cart', pv: 0, value: '' },
     { name: 'Submitted', pv: 0, value: '' },
@@ -161,6 +163,11 @@ export const OTIFChart = ({ companyName, distributorId }) => {
     useGenerateOtifAbsoluteOrdersReportMutation();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+
+  const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
+    (x) => x.id === selectedPrincipal?.id
+  )?.inviteId;
 
   useEffect(() => {
     const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -172,7 +179,7 @@ export const OTIFChart = ({ companyName, distributorId }) => {
     const division_name = getSelectedValues(ListInputItemOptions.divisions);
     const distributor_id =
       loggedInUserType === 'distributor'
-        ? [distributorId]
+        ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
         : getSelectedIds(ListInputItemOptions.distributors);
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors

@@ -23,6 +23,7 @@ import { DateFilter } from '../Dashboard/enum';
 import {
   OtifRecivedOrdersDetail,
   getAppliedFilters,
+  getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
   getWorkspace,
   useAppSelector,
@@ -40,7 +41,9 @@ interface Data {
   date: string;
 }
 
-export const ReceiveOrderChart = ({ companyName, distributorId }) => {
+export const ReceiveOrderChart = (props) => {
+  const { companyName, companyCodeMap } = props;
+
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
@@ -55,6 +58,11 @@ export const ReceiveOrderChart = ({ companyName, distributorId }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+
+  const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
+    (x) => x.id === selectedPrincipal?.id
+  )?.inviteId;
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
@@ -257,9 +265,9 @@ export const ReceiveOrderChart = ({ companyName, distributorId }) => {
     const division_id = getSelectedIds(ListInputItemOptions.divisions);
     const division_name = getSelectedValues(ListInputItemOptions.divisions);
     const distributor_id =
-    loggedInUserType === 'distributor'
-      ? [distributorId]
-      : getSelectedIds(ListInputItemOptions.distributors);
+      loggedInUserType === 'distributor'
+        ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
+        : getSelectedIds(ListInputItemOptions.distributors);
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
@@ -267,7 +275,6 @@ export const ReceiveOrderChart = ({ companyName, distributorId }) => {
       loggedInUserType === 'distributor'
         ? selectedPrincipal?.sellerId
         : workspaceData.id;
-
 
     // const distributor_id =    loggedInUserType === 'distributor' ?  selectedPrincipal?.sellerId
 
@@ -280,7 +287,7 @@ export const ReceiveOrderChart = ({ companyName, distributorId }) => {
         case DateFilter.Last_Week:
           return 'day';
         case DateFilter.Last_SIX_Months:
-          return 'month'  
+          return 'month';
         case DateFilter.This_Week:
           return 'day';
         case DateFilter.This_Month:
@@ -337,7 +344,6 @@ export const ReceiveOrderChart = ({ companyName, distributorId }) => {
             <LoadingSpinner size={'small'} />
           </View>
         ) : (
-          
           <ResponsiveContainer width={'100%'} height={300} debounce={50}>
             <BarChart
               data={receivedOrderData}
@@ -371,7 +377,7 @@ export const ReceiveOrderChart = ({ companyName, distributorId }) => {
       getDateSelectedId={(dateId: string) => {
         setSelectedDateId(dateId);
       }}
-      containerStyles={{maxWidth: '100%'}}
+      containerStyles={{ maxWidth: '100%' }}
       updateSort={updateSort}
     />
   );

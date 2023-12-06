@@ -11,6 +11,7 @@ export interface InitialState {
   amountToPay: number;
   filterText: string;
   customerSearch: boolean;
+  companyCodeMap: {};
 }
 
 export const initialState: InitialState = {
@@ -27,6 +28,7 @@ export const initialState: InitialState = {
     totalDebit: 0,
     totalCredit: 0,
     lastPayment: undefined,
+
     dueInvoice: undefined,
     openingBalance: null,
     closingBalance: 0,
@@ -39,6 +41,7 @@ export const initialState: InitialState = {
   amountToPay: 0,
   filterText: '',
   customerSearch: false,
+  companyCodeMap: {},
 };
 
 export const invoiceSlice = createSlice({
@@ -63,6 +66,21 @@ export const invoiceSlice = createSlice({
     setCustomerSearch(state, action: PayloadAction<boolean>) {
       state.customerSearch = action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      invoiceApi.endpoints.getCustomerInvoices.matchFulfilled,
+      (state, actions) => {
+        const ledgerDetailsResponse = actions.payload;
+        const temp = state.companyCodeMap;
+        console.log(actions.payload);
+        console.log(actions.payload);
+        //@ts-ignore
+        temp[ledgerDetailsResponse?.customers[0]?.inviteId] =
+          ledgerDetailsResponse?.customers[0]?.customerCode;
+        state.companyCodeMap = temp;
+      }
+    );
   },
 });
 
@@ -102,4 +120,9 @@ export const getFilterText = createSelector(
 export const getCustomerSearch = createSelector(
   getInvoiceSliceState,
   (state) => state.customerSearch
+);
+
+export const getCompanyCodeMap = createSelector(
+  getInvoiceSliceState,
+  (state) => state.companyCodeMap
 );
