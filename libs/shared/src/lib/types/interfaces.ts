@@ -24,7 +24,10 @@ export type ColumnKey =
   | CustomersColumnKey
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey
-  | CustomerReturnDetailsColumnKey;
+  | CustomerReturnDetailsColumnKey
+  | CfaProductColumnKey
+  | PrincipalProductColumnKey
+  | CustomerProductColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
