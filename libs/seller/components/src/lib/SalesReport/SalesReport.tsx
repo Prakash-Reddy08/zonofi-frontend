@@ -53,7 +53,6 @@ const SalesReport = () => {
     ? workspaceData?.spaceName
     : linkedWorkspace?.spaceName;
 
-  console.log('selectedPrincipal', selectedPrincipal?.id);
 
   useEffect(() => {
     if (loggedInUserType === 'distributor') {

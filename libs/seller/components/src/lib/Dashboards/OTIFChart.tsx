@@ -170,7 +170,7 @@ export const OTIFChart = (props) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
 
   const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
-    (x) => x.id === selectedPrincipal?.id
+    (x) => x.id === selectedLinkedWorkSpace?.id
   )?.inviteId;
 
   useEffect(() => {

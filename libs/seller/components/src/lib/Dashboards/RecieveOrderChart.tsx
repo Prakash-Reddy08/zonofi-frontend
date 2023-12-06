@@ -66,7 +66,7 @@ export const ReceiveOrderChart = (props) => {
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
 
   const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
-    (x) => x.id === selectedPrincipal?.id
+    (x) => x.id === selectedLinkedWorkSpace?.id
   )?.inviteId;
 
   const updateSort = (newSortValue: SortTerm) => {
