@@ -36,7 +36,6 @@ export interface UploadOptionProps {
   label: string;
   getPresignedUrl: (mimeType: string) => Promise<string>;
   checkUpload?: (state: boolean) => void;
-  input?: boolean;
   onDownload?: () => void;
   isFileUploded?: boolean;
   docType?: string;
@@ -65,7 +64,6 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   label,
   getPresignedUrl,
   checkUpload,
-  input,
   onDownload,
   isFileUploded,
   docType,
@@ -144,7 +142,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             setIsUploaded(true);
             setSuccess(success);
             setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
-            setPercentCompleted(0)
+            setPercentCompleted(0);
           }
           setFileuploaded(true);
         }
@@ -165,8 +163,6 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
       checkUpload(success ?? false);
     }
   }, [success]);
-
-  const fileSize = getFileSize(output ? output.file.size : 0);
 
   const renderLabel = () => {
     return (
@@ -275,233 +271,134 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   const isSuccess = success || _.isUndefined(success);
 
   return (
-    <View>
-      {input ? (
+    <View
+      style={[
+        styles.inputContainer,
+        {
+          backgroundColor: theme.enableEdit ? 'transparent' : '#F7F9FD',
+          borderColor: theme.input.border,
+          borderStyle: 'dashed',
+        },
+      ]}
+    >
+      {fileUploaded || loading ? (
         <View
-          style={[
-            styles.inputContainer,
-            {
-              backgroundColor: theme.enableEdit ? 'transparent' : '#F7F9FD',
-              borderColor: theme.input.border,
-              borderStyle: 'dashed',
-            },
-          ]}
+          style={{
+            flexDirection: 'row',
+            height: '100%',
+            alignItems: 'center',
+            width: '100%',
+            justifyContent: 'space-between',
+            zIndex: 1000,
+          }}
         >
-          {fileUploaded || loading ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                height: '100%',
-                alignItems: 'center',
-                width: '100%',
-                justifyContent: 'space-between',
-                zIndex: 1000,
-              }}
-            >
-              <View
-                style={{
-                  height: '100%',
-                  flexDirection: 'row',
-                  alignItems: 'center',
+          <View
+            style={{
+              height: '100%',
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            {loading ? (
+              <LoadingSpinner
+                size={'small'}
+                color="#6ABE4D"
+                containerStyle={{ marginHorizontal: 10 }}
+              />
+            ) : (
+              <Image
+                source={{
+                  uri: isSuccess ? SHARED_SVGS.DocIcon : SHARED_SVGS.UploadIcon,
                 }}
-              >
-                {loading ? (
-                  <LoadingSpinner
-                    size={'small'}
-                    color="#6ABE4D"
-                    containerStyle={{ marginHorizontal: 10 }}
-                  />
-                ) : (
-                  <Image
-                    source={{
-                      uri: isSuccess
-                        ? SHARED_SVGS.DocIcon
-                        : SHARED_SVGS.UploadIcon,
-                    }}
-                    style={{
-                      height: isSuccess ? 26 : 32,
-                      width: isSuccess ? 19.81 : 32,
-                      marginRight: 10,
-                      marginLeft: 13,
-                    }}
-                  />
-                )}
-                <View style={{ flexDirection: 'column' }}>
-                  <Text
-                    style={[styles.regularText, { color: theme.text.primary }]}
-                  >
-                    {docType}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.italicText,
-                      {
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                        color: isSuccess
-                          ? colors.grey.primary
-                          : colors.venetianRed.color,
-                        textAlign: 'left',
-                      },
-                    ]}
-                  >
-                    {loading
-                      ? `Uploading ${percentCompleted}% of 100%`
-                      : status}
-                  </Text>
-                </View>
-              </View>
-              <View
                 style={{
-                  flexDirection: 'row',
-                  marginRight: 6,
-                  height: '100%',
-                  alignItems: 'center',
+                  height: isSuccess ? 26 : 32,
+                  width: isSuccess ? 19.81 : 32,
+                  marginRight: 10,
+                  marginLeft: 13,
                 }}
-              >
-                {isSuccess && !loading && (
-                  <>
-                    <TouchableOpacity
-                      style={{ marginRight: 10 }}
-                      onPress={() => onDownload && onDownload()}
-                    >
-                      <Icon
-                        type={'antdesign'}
-                        name={'download'}
-                        size={16}
-                        color={
-                          theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
-                        }
-                      />
-                    </TouchableOpacity>
-                    {edit && (
-                      <TouchableOpacity
-                        onPress={() => {
-                          onDelete && onDelete(true);
-                          setStatus(Strings.UPLOAD_PDF_FORMAT);
-                        }}
-                        style={{ marginRight: 5 }}
-                      >
-                        <Image
-                          source={{ uri: SHARED_SVGS.DeleteIcon }}
-                          style={{ height: 17, width: 17 }}
-                        />
-                      </TouchableOpacity>
-                    )}
-                  </>
-                )}
-                {isSuccess === false && !loading && renderReUpload()}
-                {loading && (
-                  <TouchableOpacity
-                    onPress={() => {
-                      setCancelUpload && setCancelUpload(true);
-                      setLoading(false);
-                      setFileuploaded(false);
-                    }}
-                    style={{ marginRight: 3 }}
-                  >
-                    <Icon
-                      type="antdesign"
-                      name="closecircle"
-                      color={'#808285'}
-                      size={16}
-                    />
-                  </TouchableOpacity>
-                )}
-              </View>
-            </View>
-          ) : (
-            renderFileUpload({ marginTop: 0 })
-          )}
-        </View>
-      ) : (
-        <View style={styles.outerContainer}>
-          <Text style={styles.boldText}>{label}</Text>
-          {!fileUploaded ? (
-            renderFileUpload(styles.container)
-          ) : (
-            <View>
-              <View
+              />
+            )}
+            <View style={{ flexDirection: 'column' }}>
+              <Text style={[styles.regularText, { color: theme.text.primary }]}>
+                {docType}
+              </Text>
+              <Text
                 style={[
-                  styles.container,
-                  !success && {
-                    borderColor: colors.mediumCarmine.opacity50,
-                    backgroundColor: colors.mediumCarmine.opacity5,
+                  styles.italicText,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: isSuccess
+                      ? colors.grey.primary
+                      : colors.venetianRed.color,
+                    textAlign: 'left',
                   },
                 ]}
               >
-                <View style={[styles.row, { justifyContent: 'space-between', paddingHorizontal: 5 }]}>
-                  <View>
-                    <View style={styles.row}>
-                      <Icon
-                        type="antdesign"
-                        name="file1"
-                        size={16}
-                        color={colors.eerieBlack.teritiary}
-                        style={{ paddingRight: 10 }}
-                      />
-                      {renderTitle()}
-                    </View>
-                    <View style={styles.row}>
-                      <Text style={styles.italicText}>
-                        {`${fileSize.size} ${fileSize.unit} `}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.italicText,
-                          {
-                            color: success
-                              ? colors.apple.color
-                              : colors.venetianRed.color,
-                          },
-                        ]}
-                      >
-                        {status}
-                      </Text>
-                    </View>
-                  </View>
-                  {success ? (
-                    <CustomPopUp
-                      icon={
-                        <Icon
-                          type="ionicon"
-                          name="close"
-                          color={colors.gray.primary}
-                          size={16}
-                          onPress={() => {
-                            setFileuploaded(false);
-                            setSuccess(undefined);
-                          }}
-                        />
-                      }
-                      arrow={true}
-                      color={colors.manatee.primary}
-                      event={'hover'}
-                      content={
-                        <Text style={styles.regularTextWhite}>Remove</Text>
-                      }
-                      padding={'10px'}
-                      border={{
-                        borderRadius: 3,
-                      }}
-                    />
-                  ) : (
-                    renderReUpload()
-                  )}
-                </View>
-              </View>
-              {loading && percentCompleted > 0 && (
-                <ProgressBar
-                  progress={percentCompleted}
-                  style={{
-                    backgroundColor: colors.lightMossGreen.opacity50,
-                    marginBottom: hp(-1),
-                  }}
-                  color={colors.apple.color}
-                />
-              )}
+                {loading ? `Uploading ${percentCompleted}% of 100%` : status}
+              </Text>
             </View>
-          )}
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              marginRight: 6,
+              height: '100%',
+              alignItems: 'center',
+            }}
+          >
+            {isSuccess && !loading && (
+              <>
+                <TouchableOpacity
+                  style={{ marginRight: 10 }}
+                  onPress={() => onDownload && onDownload()}
+                >
+                  <Icon
+                    type={'antdesign'}
+                    name={'download'}
+                    size={16}
+                    color={
+                      theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
+                    }
+                  />
+                </TouchableOpacity>
+                {edit && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      onDelete && onDelete(true);
+                      setStatus(Strings.UPLOAD_PDF_FORMAT);
+                    }}
+                    style={{ marginRight: 5 }}
+                  >
+                    <Image
+                      source={{ uri: SHARED_SVGS.DeleteIcon }}
+                      style={{ height: 17, width: 17 }}
+                    />
+                  </TouchableOpacity>
+                )}
+              </>
+            )}
+            {isSuccess === false && !loading && renderReUpload()}
+            {loading && (
+              <TouchableOpacity
+                onPress={() => {
+                  setCancelUpload && setCancelUpload(true);
+                  setLoading(false);
+                  setFileuploaded(false);
+                }}
+                style={{ marginRight: 3 }}
+              >
+                <Icon
+                  type="antdesign"
+                  name="closecircle"
+                  color={'#808285'}
+                  size={16}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
+      ) : (
+        renderFileUpload({ marginTop: 0 })
       )}
     </View>
   );

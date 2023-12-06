@@ -432,7 +432,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 fileSizeLimit={2}
                 fileSize_={fileSize[DocumentSubType.GST]}
                 docType={'GST_doc.pdf'}
-                input={true}
                 customDownload
                 edit={user.workspaceRoles?.includes('adm') ? true : false}
                 onDelete={(val: boolean) => {
@@ -778,7 +777,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               customDownload
               edit={user.workspaceRoles?.includes('adm') ? true : false}
               docType={'drug_license.pdf'}
-              input={true}
               fileSize_={fileSize[DocumentSubType.DRUG_LICENSE]}
               onDelete={(val) => {
                 setWarningMessage('Are you sure, want to remove DL document');
