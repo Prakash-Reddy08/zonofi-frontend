@@ -475,7 +475,6 @@ export const OrderDetailsScreen: React.FC = () => {
       </View>
     );
   };
-  console.log('response', response?.data?.poFile?.importSource);
 
   return (
     <LinearGradient

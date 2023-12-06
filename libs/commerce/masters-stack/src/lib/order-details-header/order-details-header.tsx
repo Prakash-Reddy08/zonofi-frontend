@@ -58,7 +58,6 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const [highlight, setHighlight] = useState(false);
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
-    console.log('hui', selectedIds);
     if (selectedIds && selectedIds.length > 0) {
       return isReordering ? (
         <View style={styles.reorderButton}>
@@ -83,7 +82,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         </TouchableOpacity>
       );
     }
-    console.log(selectedIds, 'selectedIds', selectedIds);
+
     return (
       <CustomPopUp
         icon={

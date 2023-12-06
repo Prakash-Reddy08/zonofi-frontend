@@ -1,7 +1,43 @@
-import { Messaging, getToken, onMessage } from 'firebase/messaging';
-import { ErrorVariants, getConfigValue } from '@zonofi/shared';
-import { dispatch, showToast } from '@zonofi/seller-rtk-store';
+import {
+  MessagePayload,
+  Messaging,
+  getToken,
+  onMessage,
+} from 'firebase/messaging';
+import { getConfigValue } from '@zonofi/shared';
 import { triggerToast } from '@zonofi/seller-components';
+
+interface CustomMessagePayload {
+  from: string;
+  messageId: string;
+  notification: CustomNotification;
+  data: CustomData;
+}
+
+interface CustomNotification {
+  title: string;
+  body: string;
+}
+
+interface CustomData {
+  eventType: string;
+  entityName: string;
+  suggestedOrderNumber: string;
+  orderId: string;
+  erpOrderNumber: string;
+  generationType: string;
+  appId: string;
+  principalWorkspaceId: string;
+  previousState: string;
+  status: string;
+  itemCount: string;
+  totalWithTax: string;
+  eventTimestamp: string;
+  refOrderNumber: string;
+  cfaId: string;
+  inviteId: string;
+  orderDate: string;
+}
 
 export const usePushNotificationService = () => {
   const getClientToken = (messaging: Messaging) => {
@@ -28,7 +64,7 @@ export const usePushNotificationService = () => {
 
   const addMessageListener = (messaging: Messaging) => {
     if (messaging) {
-      onMessage(messaging, (payload) => {
+      onMessage(messaging, (payload: MessagePayload | CustomMessagePayload) => {
         console.log(payload);
 
         payload?.notification?.body &&
@@ -36,6 +72,9 @@ export const usePushNotificationService = () => {
           triggerToast({
             title: payload?.notification?.title,
             body: payload?.notification?.body,
+            entityName: payload?.data?.entityName,
+            orderId: payload?.data?.orderId,
+            inviteId: payload?.data?.inviteId,
           });
       });
     }
