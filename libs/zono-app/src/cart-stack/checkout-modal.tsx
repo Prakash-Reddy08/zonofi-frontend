@@ -6,7 +6,7 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import React, { Ref, forwardRef, useMemo } from 'react';
 import { ImportSourceEnum, PoFileTemplateStatus } from '../types';
 import { ActivityIndicator, Divider } from 'react-native-paper';
-import { BlurBackground } from '../common';
+import { BottomSheetModalWrapper } from '../common';
 import {
   getActivePoOrderFiles,
   getCurrentPOFile,
@@ -21,7 +21,6 @@ import {
 } from '@gorhom/bottom-sheet';
 
 interface CheckoutModalProps {
-  // cartData: PoFile[];
   variant?: 'success' | 'delete';
   primaryButtonOnPress?: () => void;
   cancelButtonOnPress?: () => void;
@@ -53,14 +52,13 @@ export const CheckoutModal = forwardRef(
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
-        backdropComponent={() => <BlurBackground />}
       >
         <CheckoutModalBottomSheetView
           handleContentLayout={handleContentLayout}
@@ -70,7 +68,7 @@ export const CheckoutModal = forwardRef(
           primaryButtonOnPress={primaryButtonOnPress}
           variant={variant}
         />
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

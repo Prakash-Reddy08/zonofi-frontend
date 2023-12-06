@@ -33,3 +33,4 @@ export * from './gradient-button';
 export * from './tour-tooltip';
 export * from './actions-header';
 export * from './input-field';
+export * from './bottom-sheet-modal-wrapper';

@@ -208,3 +208,10 @@ export interface AuthErrorStateRefObject {
   errorState: AuthErrorState;
   onDismissError: () => void;
 }
+
+export interface OrderDetailsModalGroupRefObject {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+  showStatusHistory: () => void;
+}

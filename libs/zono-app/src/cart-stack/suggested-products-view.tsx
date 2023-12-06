@@ -19,7 +19,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
 import { mix } from '@shopify/react-native-skia';
-import { AccordionT, AccordionTouchable, BlurBackground } from '../common';
+import {
+  AccordionT,
+  AccordionTouchable,
+  BottomSheetModalWrapper,
+} from '../common';
 import _ from 'lodash';
 import {
   BottomSheetModal,
@@ -88,8 +92,6 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
     []
   );
 
-  const [isBlur, setIsBlur] = React.useState(true);
-
   //useEffects
   useFocusEffect(
     useCallback(() => {
@@ -127,7 +129,6 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
   React.useEffect(() => {
     const onSuccessAddToCart = async () => {
       if (addToCartResponse?.isSuccess && addToCartResponse?.data) {
-        await setIsBlur(false);
         showCongratulationsCartModal();
       }
     };
@@ -181,11 +182,6 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
   const hideCongratulationsCartModal = () => {
     congratulationsCartModalRef?.current?.dismiss();
   };
-
-  const Backdrop = React.useCallback(
-    () => isBlur && <BlurBackground />,
-    [isBlur]
-  );
 
   const handleChangeText = (text) => {
     // Regular expression to match integers and decimal numbers
@@ -313,6 +309,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
         lines: productsList.map((product) => ({
           productVariantId: product.productVariantId,
           quantity: product.recommendedQty,
+          operator: 'plus',
         })),
       },
     });
@@ -577,7 +574,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
         isRecommended={true}
       />
 
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={bottomSheetModalRef}
         index={0}
         snapPoints={animatedSnapPoints}
@@ -585,7 +582,6 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
         contentHeight={animatedContentHeight}
         activeOffsetX={activeOffsetX}
         activeOffsetY={activeOffsetY}
-        backdropComponent={Backdrop}
         handleIndicatorStyle={{
           height: 0,
         }}
@@ -616,7 +612,7 @@ export const SuggestedProductsView: React.FC<SuggestedProductsViewProps> = ({
             {getListComponent}
           </Picker>
         </BottomSheetView>
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     </View>
   );
 };

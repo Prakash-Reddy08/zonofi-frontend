@@ -8,9 +8,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
-import { AnimatedSearchBar, BlurBackground } from '../common';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { OrdersSearchView } from './orders-search-view';
 import { TrackPOSearchView } from './track-po-search-view';
@@ -26,19 +26,20 @@ export const OrdersScreenSearchModal = forwardRef(
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
-    const currentIndex = getTabsCurrentIndex(store.getState());
+    const currentIndex = getTabsCurrentIndex(store.getState())[
+      ZONOAPPROUTES.ORDERS_SCREEN
+    ];
 
     const closeModal = () => {
       ref?.current?.close();
     };
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={snapPoints}
         enablePanDownToClose={false}
-        backdropComponent={() => <BlurBackground />}
         handleComponent={null}
         topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
@@ -75,7 +76,7 @@ export const OrdersScreenSearchModal = forwardRef(
             }}
           />
         )}
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { fonts } from './fonts';
 import { colors } from './colors';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_WIDTH } from '../constants';
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */

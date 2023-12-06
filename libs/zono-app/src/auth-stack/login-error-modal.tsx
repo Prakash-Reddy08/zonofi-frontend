@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Ref, forwardRef } from 'react';
-import { BlurBackground } from '../common';
+import { BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
 import LinearGradient from 'react-native-linear-gradient';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
@@ -18,17 +18,12 @@ export const LoginErrorModal = forwardRef(
     const { onClose } = props;
     const snapPoints = React.useMemo(() => ['45%', '70%'], []);
 
-    const Blur = React.useCallback(() => {
-      return <BlurBackground />;
-    }, []);
-
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={snapPoints}
         handleIndicatorStyle={{ height: 0 }}
-        backdropComponent={Blur}
       >
         <View>
           <LinearGradient
@@ -94,7 +89,7 @@ export const LoginErrorModal = forwardRef(
             </Text>
           </TouchableOpacity>
         </View>
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

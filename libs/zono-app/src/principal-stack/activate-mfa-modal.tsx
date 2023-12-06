@@ -3,9 +3,8 @@ import {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import React, { MutableRefObject, forwardRef } from 'react';
-import { BlurBackground } from '../common';
+import { BottomSheetModalWrapper } from '../common';
 import { InviteModalDetails } from '../types';
-import { PrincipalInviteModalView } from './principal-invite-modal-view';
 import { ActivateMfaModalView } from './activate-mfa-modal-view';
 
 interface ActivateMfaModalProps {
@@ -25,16 +24,14 @@ export const ActivateMfaModal = forwardRef(
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-    const backdropComponent = React.useCallback(() => <BlurBackground />, []);
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={1}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
-        backdropComponent={backdropComponent}
       >
         <ActivateMfaModalView
           navigation={navigation}
@@ -42,7 +39,7 @@ export const ActivateMfaModal = forwardRef(
           bottomSheetRef={ref}
           handleContentLayout={handleContentLayout}
         />
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

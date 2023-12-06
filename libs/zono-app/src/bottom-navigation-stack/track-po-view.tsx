@@ -51,7 +51,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   };
 
-  const [poData, setPoData] = useState<PoFile[]>();
+  const [poData, setPoData] = useState<PoFile[]>([]);
   const [selectedOrder, setSelectedOrder] = React.useState<{
     id: string;
     invoices: OrderInvoice[];

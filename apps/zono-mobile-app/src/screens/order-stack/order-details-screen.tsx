@@ -3,31 +3,26 @@ import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
   IconButtonGroup,
-  InvoiceDownloadModal,
   ListInputItemOptions,
   OrderInformationDetailsCard,
-  StatusHistoryModal,
   OrderedProductsListItem,
-  RNSmartFilter,
-  SearchModal,
   Strings,
   Toast,
   colors,
   getSelectedFilterIds,
   globalStyles,
   titleTruncate,
-  useGetSearchedData,
+  OrderDetailsModalGroup,
+  OrderDetailsModalGroupRefObject,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import _ from 'lodash';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
-  getSearchKey,
   getSelectedPrincipalAccount,
   updateSearchKey,
   useAppSelector,
@@ -41,34 +36,28 @@ export const OrderDetailsScreen: React.FC<
   const orderId = route?.params?.id;
 
   // ref
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const filterModalRef = React.useRef<BottomSheetModal>(null);
-  const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
-  const searchModalRef = React.useRef<BottomSheetModal>(null);
+  const orderDetailsModalGroupRef =
+    React.useRef<OrderDetailsModalGroupRefObject>();
 
   // callbacks
   const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
+    orderDetailsModalGroupRef?.current?.showStatusHistory();
   }, []);
 
   const showInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.present();
+    orderDetailsModalGroupRef?.current?.showDownloadModal();
   }, []);
 
   const showFilterModal = React.useCallback(() => {
-    filterModalRef.current?.present();
+    orderDetailsModalGroupRef?.current?.showFilterModal();
   }, []);
 
   const showSearchModal = () => {
-    searchModalRef?.current?.present();
-  };
-  const hideSearchModal = () => {
-    searchModalRef?.current?.dismiss();
+    orderDetailsModalGroupRef?.current?.showSearchModal();
   };
 
   const [fetch, response] = useGetOrderDetailsMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const searchTerm = useAppSelector(getSearchKey);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = selectedPrincipal?.principalWorkspaceId;
 
@@ -119,20 +108,6 @@ export const OrderDetailsScreen: React.FC<
       };
     }, [])
   );
-
-  const initialSearchData = useMemo(() => {
-    return response?.data?.lines?.map((line) => {
-      return {
-        ...line,
-        matchKeys: [
-          line?.productVariant?.sku,
-          line?.productVariant?.translations[0]?.name,
-        ],
-      };
-    });
-  }, [response?.data?.lines]);
-
-  const { searchedData } = useGetSearchedData(initialSearchData, searchTerm);
 
   return (
     <React.Fragment>
@@ -224,26 +199,16 @@ export const OrderDetailsScreen: React.FC<
           </View>
         </View>
       </ScrollView>
-      <StatusHistoryModal
-        bottomSheetModalRef={bottomSheetModalRef}
-        status={response?.data?.status}
-      />
-      <InvoiceDownloadModal
-        ref={downloadInvoiceModalRef}
-        invoices={response?.data?.invoiceSummary?.invoices}
-        orderNo={response?.data?.refOrderNumber}
-        summaryFileName={response?.data?.refOrderNumber}
+      <OrderDetailsModalGroup
+        ref={orderDetailsModalGroupRef}
         variant="order"
-        selectedId={response?.data?.id?.toString()}
-      />
-      <SearchModal
-        ref={searchModalRef}
-        onSearchClose={() => {
-          hideSearchModal();
-          dispatch(updateSearchKey(''));
-        }}
-        searchPlaceholder={Strings.SEARCH_SKU_PROD_TITLE}
-        searchList={searchedData?.map((item) => (
+        data={response?.data?.lines || []}
+        status={response?.data?.status}
+        id={response?.data?.id?.toString()}
+        invoices={response?.data?.invoiceSummary?.invoices}
+        orderNumber={response?.data?.refOrderNumber}
+        orderFileName={response?.data?.refOrderNumber}
+        renderSearchItem={(item) => (
           <OrderedProductsListItem
             code={item.productVariant?.sku}
             gstPercent={
@@ -265,15 +230,7 @@ export const OrderDetailsScreen: React.FC<
             promotionPrice={Number(item.discountedLinePrice)}
             invoicedItems={item?.invoiceLineSummary?.totalQty}
           />
-        ))}
-      />
-      <RNSmartFilter
-        ref={filterModalRef}
-        listInputItemOptions={[
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.invoice,
-          ListInputItemOptions.scheme,
-        ]}
+        )}
       />
       <Toast />
     </React.Fragment>

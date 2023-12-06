@@ -5,21 +5,12 @@ import BottomSheet, {
 import React, { Ref, forwardRef } from 'react';
 import { OrderDetailsAccordion } from './order-details-accordion';
 import {
-  PoFile,
-  clearSelectedPos,
-  dispatch,
-  getActivePoOrderFiles,
   getBottomTabBarHeight,
   getCartSummary,
-  getTabsCurrentIndex,
-  updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet } from 'react-native';
 import { colors } from '../styles';
-import _ from 'lodash';
-import { ImportSourceEnum } from '../types';
-import { ZONOAPPROUTES } from '../constants';
 
 interface OrderDetailsCheckoutModalProps {
   onPress?: () => void;

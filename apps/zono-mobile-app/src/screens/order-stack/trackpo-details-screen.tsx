@@ -1,36 +1,30 @@
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
   AppliedFilters,
   HeaderWithSub,
   IconButtonGroup,
-  InvoiceDownloadModal,
   InvoiceLedgerAccordion,
   ListInputItemOptions,
+  OrderDetailsModalGroup,
+  OrderDetailsModalGroupRefObject,
   OrderLedgerDetails,
   OrderedProductsListItem,
   PoLinesList,
-  RNSmartFilter,
-  SearchBar,
   Strings,
   Toast,
   colors,
   getSelectedFilterIds,
   globalStyles,
   titleTruncate,
-  useGetSearchedData,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
-import React, { useCallback, useMemo } from 'react';
-import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
+import React, { useCallback, useEffect } from 'react';
 import {
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
-  getSearchKey,
   getSelectedPrincipalAccount,
   updateSearchKey,
   useAppSelector,
@@ -38,81 +32,69 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import _ from 'lodash';
 
 export const TrackPODetailsScreen: React.FC<
   OrderStackNavProps<'TrackPODetailsScreen'>
 > = ({ route }) => {
   const poFileId = route?.params?.id;
-  const [searchMode, setSearchMode] = React.useState(false);
   const [fetch, response] = useGetTrackPODetailsMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const searchKey = useAppSelector(getSearchKey);
-  const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
+
+  const orderDetailsModalGroupRef =
+    React.useRef<OrderDetailsModalGroupRefObject>();
 
   const showInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.present();
+    orderDetailsModalGroupRef?.current?.showDownloadModal();
+  }, []);
+
+  const showSearchModal = React.useCallback(() => {
+    orderDetailsModalGroupRef?.current?.showSearchModal();
+  }, []);
+
+  const showFilterModal = React.useCallback(() => {
+    orderDetailsModalGroupRef?.current?.showFilterModal();
   }, []);
 
   const workspaceId = selectedPrincipal?.principalWorkspaceId;
-  const filterModalRef = React.useRef<BottomSheetModal>(null);
 
-  const initialSearchData = useMemo(() => {
-    return response?.data?.lines?.map((line) => {
-      return {
-        ...line,
-        matchKeys: [
-          line?.productVariant?.sku,
-          line?.productVariant?.translations[0]?.name,
-          line?.refOrderNumberL,
-          line?.erpOrderNumber,
-        ],
-      };
-    });
-  }, [response?.data?.lines]);
-
-  const { searchedData } = useGetSearchedData(initialSearchData, searchKey);
-
-  useFocusEffect(
-    useCallback(() => {
-      if (workspaceId && poFileId) {
-        fetch({
-          workspaceId,
-          body: {
-            pofileId: poFileId,
-            includeInvoice: true,
-            includePromotion: true,
-            includeTax: true,
-            filter: {
-              divisionIds: getSelectedFilterIds(
+  useEffect(() => {
+    if (workspaceId && poFileId) {
+      fetch({
+        workspaceId,
+        body: {
+          pofileId: poFileId,
+          includeInvoice: true,
+          includePromotion: true,
+          includeTax: true,
+          filter: {
+            divisionIds: getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.divisions
+            ),
+            status: getSelectedFilterIds(
+              appliedFilters,
+              ListInputItemOptions.orderStatus
+            ),
+            scheme:
+              getSelectedFilterIds(
                 appliedFilters,
-                ListInputItemOptions.divisions
-              ),
-              status: getSelectedFilterIds(
+                ListInputItemOptions.scheme
+              )?.[0] ?? '',
+            invoice:
+              getSelectedFilterIds(
                 appliedFilters,
-                ListInputItemOptions.orderStatus
-              ),
-              scheme:
-                getSelectedFilterIds(
-                  appliedFilters,
-                  ListInputItemOptions.scheme
-                )?.[0] ?? '',
-              invoice:
-                getSelectedFilterIds(
-                  appliedFilters,
-                  ListInputItemOptions.invoice
-                )?.[0] ?? '',
-            },
-            sortBy: 'sequence',
-            sortDirection: 'ASC',
+                ListInputItemOptions.invoice
+              )?.[0] ?? '',
           },
-          dispatchFilters: Object.keys(appliedFilters)?.length === 0,
-        });
-      }
-    }, [workspaceId, poFileId, appliedFilters])
-  );
+          sortBy: 'sequence',
+          sortDirection: 'ASC',
+        },
+        dispatchFilters: Object.keys(appliedFilters)?.length === 0,
+      });
+    }
+  }, [workspaceId, poFileId, appliedFilters]);
 
   useFocusEffect(
     useCallback(() => {
@@ -123,10 +105,6 @@ export const TrackPODetailsScreen: React.FC<
     }, [])
   );
 
-  const showFilterModal = React.useCallback(() => {
-    filterModalRef.current?.present();
-  }, []);
-
   return (
     <View style={[globalStyles.flex1]}>
       <AppliedFilters
@@ -135,7 +113,6 @@ export const TrackPODetailsScreen: React.FC<
         }}
       />
       <ScrollView
-        scrollEnabled={!searchMode}
         style={[
           globalStyles.flex1,
           { backgroundColor: colors['lightTheme'].brightGray },
@@ -151,7 +128,7 @@ export const TrackPODetailsScreen: React.FC<
             { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View style={[globalStyles.flexRowAlFlexStart]}>
             <View style={[globalStyles.flex1]}>
               <HeaderWithSub
                 header={Strings.ORDER_DATE_X.replace(
@@ -268,9 +245,7 @@ export const TrackPODetailsScreen: React.FC<
             </Text>
             <View style={[globalStyles.flexRowAlCenter]}>
               <TouchableOpacity
-                onPress={() => {
-                  setSearchMode(true);
-                }}
+                onPress={showSearchModal}
                 style={[globalStyles.mR12]}
               >
                 <Icon
@@ -296,101 +271,38 @@ export const TrackPODetailsScreen: React.FC<
           />
         </View>
       </ScrollView>
-      {searchMode && (
-        <Animated.View
-          style={{
-            position: 'absolute',
-            height: ACTUAL_HEIGHT,
-            width: ACTUAL_WIDTH,
-            backgroundColor: colors['lightTheme'].brightGray,
-          }}
-          entering={SlideInDown}
-          exiting={SlideOutDown}
-        >
-          <ScrollView
-            style={[
-              {
-                backgroundColor: colors['lightTheme'].brightGray,
-              },
-            ]}
-          >
-            <View
-              style={[
-                globalStyles.borderRd8,
-                globalStyles.pV16,
-                globalStyles.mT8,
-              ]}
-            >
-              <SearchBar
-                placeholder={Strings.SEARCH_SKU_PROD_TITLE}
-                crossIcon
-                onCrossIconPress={() => {
-                  setSearchMode(false);
-                  dispatch(updateSearchKey(''));
-                }}
-                containerStyle={[
-                  globalStyles.elevatedBackdrop,
-                  globalStyles.mH12,
-                ]}
-                placeHolderStyle={[globalStyles.poppinMedium10]}
-              />
-              <Divider style={[globalStyles.divider, globalStyles.mV12]} />
-              {searchedData?.map((item) => (
-                <View
-                  style={[
-                    {
-                      backgroundColor: colors['lightTheme'].secondary,
-                    },
-                    globalStyles.borderRd8,
-                    globalStyles.mV5,
-                    globalStyles.pH8,
-                    globalStyles.mH12,
-                  ]}
-                >
-                  <OrderedProductsListItem
-                    code={item.productVariant?.sku}
-                    gstPercent={
-                      item.taxLines && !_.isEmpty(item.taxLines)
-                        ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
-                        : 0
-                    }
-                    gstPrice={
-                      Number(item.linePriceWithTax) - Number(item.linePrice)
-                    }
-                    orderedAmt={Number(item.proratedLinePriceWithTax)}
-                    invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
-                    name={titleTruncate(
-                      item?.productVariant?.translations[0]?.name ?? '-',
-                      20
-                    )}
-                    pts={Number(item.unitPrice)}
-                    qty={item.quantity}
-                    tag={item.divisionName}
-                    promotionId={item.promotionIds}
-                    promotionPrice={Number(item.discountedLinePrice)}
-                    invoicedItems={item?.invoiceLineSummary?.totalQty}
-                  />
-                </View>
-              ))}
-            </View>
-          </ScrollView>
-        </Animated.View>
-      )}
-      <InvoiceDownloadModal
-        ref={downloadInvoiceModalRef}
-        invoices={response?.data?.invoiceSummary?.invoices}
-        orderNo={`PO ${response?.data?.poNumber}`}
-        summaryFileName={response?.data?.pofileId}
+      <OrderDetailsModalGroup
+        ref={orderDetailsModalGroupRef}
         variant="po"
-        selectedId={response?.data?.pofileId}
-      />
-      <RNSmartFilter
-        ref={filterModalRef}
-        listInputItemOptions={[
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.invoice,
-          ListInputItemOptions.scheme,
-        ]}
+        data={response?.data?.lines || []}
+        status={response?.data?.status}
+        id={response?.data?.pofileId}
+        invoices={response?.data?.invoiceSummary?.invoices}
+        orderNumber={`PO ${response?.data?.poNumber}`}
+        orderFileName={response?.data?.pofileId}
+        renderSearchItem={(item) => (
+          <OrderedProductsListItem
+            code={item.productVariant?.sku}
+            gstPercent={
+              item.taxLines && !_.isEmpty(item.taxLines)
+                ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
+                : 0
+            }
+            gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
+            orderedAmt={Number(item.proratedLinePriceWithTax)}
+            invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
+            name={titleTruncate(
+              item?.productVariant?.translations[0]?.name ?? '-',
+              20
+            )}
+            pts={Number(item.unitPrice)}
+            qty={item.quantity}
+            tag={item.divisionName}
+            promotionId={item.promotionIds}
+            promotionPrice={Number(item.discountedLinePrice)}
+            invoicedItems={item?.invoiceLineSummary?.totalQty}
+          />
+        )}
       />
       <Toast />
     </View>

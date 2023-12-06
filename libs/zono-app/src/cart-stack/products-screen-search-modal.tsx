@@ -8,7 +8,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef } from 'react';
 import { View } from 'react-native';
-import { AnimatedSearchBar, BlurBackground } from '../common';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { ProductsScreenSearchView } from './products-screen-search-view';
@@ -34,12 +34,11 @@ export const ProductsScreenSearchFilterModal = forwardRef(
     };
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={snapPoints}
         enablePanDownToClose={false}
-        backdropComponent={() => <BlurBackground />}
         handleComponent={null}
         topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
@@ -76,7 +75,7 @@ export const ProductsScreenSearchFilterModal = forwardRef(
             closeSearch={onClose}
           />
         )}
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

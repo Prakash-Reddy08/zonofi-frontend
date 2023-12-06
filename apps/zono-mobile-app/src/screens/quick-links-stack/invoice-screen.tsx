@@ -12,9 +12,11 @@ import {
   InvoiceView,
   InvoiceScreenModalGroup,
 } from '@zonofi/zono-app';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
+import { clearAppliedFilter, dispatch } from '@zonofi/seller-rtk-store';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const InvoiceScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceScreen'>
@@ -43,6 +45,14 @@ export const InvoiceScreen: React.FC<
       setDateRange({ startDate: startDate, endDate: endDate });
     },
     [setOpenDateRange, setDateRange]
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
   );
 
   return (

@@ -1,3 +1,4 @@
+import { SortField } from '../constants';
 import { FilterInputs } from '../types';
 
 export const getSelectedFilterIds = (
@@ -22,4 +23,14 @@ export const getSelectedFilterValues = (
   return found
     ? found[1]?.filter((x: any) => x.selected)?.map((x: any) => x.value)
     : [];
+};
+
+export const isInitialSort = (
+  initialSort: SortField,
+  currentSort: SortField
+) => {
+  return (
+    initialSort.field === currentSort.field &&
+    initialSort.direction === currentSort.direction
+  );
 };

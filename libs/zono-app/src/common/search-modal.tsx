@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { colors, globalStyles } from '../styles';
 import { SearchBar } from './search-bar';
+import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
 
 interface SearchModalProps {
   searchPlaceholder: string;
@@ -16,7 +17,7 @@ export const SearchModal = forwardRef(
     const snapPoints = React.useMemo(() => ['93%'], []);
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={snapPoints}
@@ -25,6 +26,7 @@ export const SearchModal = forwardRef(
           backgroundColor: colors['lightTheme'].brightGray,
         }}
         activeOffsetY={[-250, 250]}
+        hasBlur={false}
       >
         <ScrollView
           style={[
@@ -52,7 +54,7 @@ export const SearchModal = forwardRef(
             <View style={[globalStyles.mH8]}>{searchList}</View>
           </View>
         </ScrollView>
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

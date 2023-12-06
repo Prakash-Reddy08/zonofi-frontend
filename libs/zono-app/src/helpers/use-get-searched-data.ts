@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-interface SearchDataItem {
+export interface SearchDataItem {
   matchKeys: string[];
 }
 

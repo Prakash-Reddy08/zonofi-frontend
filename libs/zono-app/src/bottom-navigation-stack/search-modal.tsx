@@ -6,7 +6,7 @@ import {
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { AnimatedSearchBar, BlurBackground } from '../common';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ProductsScreenSearchView } from '../cart-stack/products-screen-search-view';
@@ -24,12 +24,11 @@ export const SearchBottomSheetModal = forwardRef(
     };
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={snapPoints}
         enablePanDownToClose={false}
-        backdropComponent={() => <BlurBackground />}
         handleComponent={null}
         topInset={statusBarHeight}
         activeOffsetY={[-300, 300]}
@@ -54,7 +53,7 @@ export const SearchBottomSheetModal = forwardRef(
           fromCart={true}
           closeSearch={closeSearchModal}
         />
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

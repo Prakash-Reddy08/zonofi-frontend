@@ -1,6 +1,5 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { forwardRef, useCallback } from 'react';
-import { BlurBackground } from '../common/blur-background';
 import { InitialSortValues, SortField, SortFilter } from '../constants';
 import {
   ListInputItemOptions,
@@ -11,6 +10,7 @@ import {
 import { useSmartFilter } from './use-smart-filter';
 import { FilterContainer } from './filter-container';
 import { useFocusEffect } from '@react-navigation/native';
+import { BottomSheetModalWrapper } from '../common';
 
 interface RNSmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -44,8 +44,6 @@ export const RNSmartFilter = forwardRef(
       ref.current?.close();
     }, []);
 
-    const backdropComponent = useCallback(() => <BlurBackground />, []);
-
     const { initalizeAllFilterOptions } = useSmartFilter();
 
     useFocusEffect(
@@ -61,12 +59,10 @@ export const RNSmartFilter = forwardRef(
     );
 
     return (
-      //@ts-ignore
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={1}
         snapPoints={snapPoints}
-        backdropComponent={backdropComponent}
         activeOffsetY={[-100, 100]}
       >
         <FilterContainer
@@ -77,7 +73,7 @@ export const RNSmartFilter = forwardRef(
           sortFilters={sortFilters}
           initialSortField={initialSortField}
         />
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

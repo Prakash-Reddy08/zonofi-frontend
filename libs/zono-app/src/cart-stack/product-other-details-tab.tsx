@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 import { Strings } from '../constants';
@@ -44,7 +44,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
           />
           <HeaderWithSub
             header={Strings.SALES_30_DAYS}
-            sub={productDetails?.sales?.toString() ?? '-'}
+            sub={productDetails?.sales?.toString() || '-'}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
           />
@@ -84,7 +84,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
           <HeaderWithSub
             header={Strings.SRT_ORDR}
-            sub={productDetails?.sortOrder.toString()}
+            sub={(productDetails?.sortOrder || 0).toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             containerStyle={[globalStyles.flex1]}
@@ -93,7 +93,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             header={Strings.MIN_ORDR_QTY}
             sub={Strings.PCS_X.replace(
               'X',
-              productDetails?.minOrderQty.toString()
+              (productDetails?.minOrderQty || 0).toString()
             )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
@@ -103,7 +103,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             header={Strings.MAX_ORDR_QTY}
             sub={Strings.PCS_X.replace(
               'X',
-              productDetails?.maxOrderQty.toString()
+              (productDetails?.maxOrderQty || 0).toString()
             )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
@@ -113,7 +113,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mT16]}>
           <HeaderWithSub
             header={Strings.QTY_MULTI}
-            sub={productDetails?.qtyMultiplier.toString()}
+            sub={(productDetails?.qtyMultiplier || 0).toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             containerStyle={[globalStyles.flex1]}
@@ -174,7 +174,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             header={Strings.GROSS_WGHT}
             sub={Strings.X_KG.replace(
               'X',
-              productDetails?.grossWeight?.toString()
+              (productDetails?.grossWeight || 0)?.toString()
             )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
@@ -184,7 +184,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
             header={Strings.NET_WGHT}
             sub={Strings.X_KG.replace(
               'X',
-              productDetails?.netWeight?.toString()
+              (productDetails?.netWeight || 0)?.toString()
             )}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
@@ -192,7 +192,7 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
           />
           <HeaderWithSub
             header={Strings.VOL}
-            sub={productDetails?.volume?.toString()}
+            sub={(productDetails?.volume || 0)?.toString()}
             headerFontStyle={globalStyles.poppinMedium10}
             subFontStyle={globalStyles.poppinRegular14}
             containerStyle={[globalStyles.flex1]}
