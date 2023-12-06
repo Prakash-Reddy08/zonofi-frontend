@@ -26,12 +26,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { OfferTooltip } from '@zonofi/seller-design-system';
 import {
-  OfferTooltip,
-  ProtectedTouchableOpacity,
-} from '@zonofi/seller-design-system';
-import {
-  useGetIsUserPermitted,
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
@@ -75,7 +71,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const listItemRefs = useRef<any[]>([]);
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
-  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -227,8 +222,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         skuCodeSelection: {
           title: product.sku,
           image: (
-            <ProtectedTouchableOpacity
-              permissions={['order_write']}
+            <TouchableOpacity
               onPress={() => {
                 if (productInACart === 0) {
                   if (selectedIds?.includes(product?.id)) {
@@ -263,7 +257,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   width: 15,
                 }}
               />
-            </ProtectedTouchableOpacity>
+            </TouchableOpacity>
           ),
           isHyperLink: true,
           navigate: () => {
@@ -508,15 +502,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
   };
 
-  // if (!isUserPermittedToCreateOrder && loggedInUserType === 'distributor') {
-  //   const newColumnConfigKeyValue: ColumnConfig = {
-  //     ...columnConfig.skuCodeSelection,
-  //     isCheckboxField: false,
-  //   };
-  //   const columnKey: CustomerProductColumnKey = 'skuCodeSelection';
-  //   columnConfig[columnKey] = newColumnConfigKeyValue;
-  // }
-
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,
@@ -552,7 +537,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       wrapperClassName="fixActionColumn"
     />
   );
-};;
+};
 const styles = StyleSheet.create({
   ptsWrapper: {
     display: 'flex',

@@ -9,19 +9,13 @@ import {
   titleTruncate,
   colors,
   ThemeContext,
-  OrderDetailsColumnKey,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import { LineData, OrderData } from '@zonofi/seller-rtk-store';
-import {
-  useGetIsUserPermitted,
-  useGetLoggedInUserType,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { useGetLoggedInUserType, useReactTableCell } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
-import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
@@ -56,7 +50,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
-  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -153,8 +146,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
           image: (
-            <ProtectedTouchableOpacity
-              permissions={['order_write']}
+            <TouchableOpacity
               onPress={() => {
                 selectedIds?.includes(item?.id)
                   ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
@@ -177,7 +169,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                   width: 15,
                 }}
               />
-            </ProtectedTouchableOpacity>
+            </TouchableOpacity>
           ),
           isHyperLink: true,
           navigate: () => {
@@ -260,17 +252,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           Number(item?.invoiceLineSummary?.totalAmount)
         ),
         erpOrderNumber: item?.erpOrderNumber,
-        bouncedOrderQuantity:
-          response?.data?.status?.toLowerCase() === 'billed'
-            ? item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)
-            : '-',
-        bouncedOrderValue:
-          response?.data?.status?.toLowerCase() === 'billed'
-            ? getFormattedAmount(
-                (item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)) *
-                  Number(item?.unitPrice)
-              )
-            : '-',
+        bouncedOrderQuantity: response?.data?.status?.toLowerCase() === "billed" ?
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0) : "-",
+        bouncedOrderValue: response?.data?.status?.toLowerCase() === "billed" ?
+        getFormattedAmount((item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)) * Number(item?.unitPrice)) : "-",
         recommendedOrderValue: '-',
         scheme: '-',
         CO: item?.erpOrderNumber,
@@ -278,40 +263,32 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         headerDivision: item?.orderLineMetaData?.headDivisonName,
         cfaName: item?.orderLineMetaData?.cfa,
         actualNumberOfPlacedItems: item?.quantity || '-',
-        actualValueOfPlacedItems: getFormattedAmount(
-          Number(item?.quantity) * Number(item?.unitPrice)
-        ),
+        actualValueOfPlacedItems: getFormattedAmount(Number(item?.quantity) * Number(item?.unitPrice)),
         invoiceNumber: renderinvoiceNumbers(
           item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
           item?.id?.toString()
         ),
         numberOfFulfilledItems: item?.invoiceLineSummary?.invoicedItem || '-',
-        numberOfBouncedItems:
-          response?.data?.status?.toLowerCase() === 'billed'
-            ? item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)
-            : '-',
-        valueOfBouncedItems:
-          response?.data?.status?.toLowerCase() === 'billed'
-            ? getFormattedAmount(
-                (item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)) *
-                  Number(item?.unitPrice)
-              )
-            : '-',
+        numberOfBouncedItems: response?.data?.status?.toLowerCase() === "billed" ?
+          item?.quantity - (item?.invoiceLineSummary?.totalQty || 0) : "-",
+        valueOfBouncedItems: response?.data?.status?.toLowerCase() === "billed" ?
+        getFormattedAmount((item?.quantity - (item?.invoiceLineSummary?.totalQty || 0)) * Number(item?.unitPrice))
+          : "-",
       };
     });
   };
 
-    const selectAllRows = () => {
-      if (loggedInUserType === 'principal') {
-        return;
-      }
-      const temp = data?.map((x: any) => x?.id);
-      if (selectedIds?.length !== 0) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(temp);
-      }
-    };
+  const selectAllRows = () => {
+    if(loggedInUserType === 'principal'){
+      return;
+    }
+    const temp = data?.map((x: any) => x?.id);
+    if (selectedIds?.length !== 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(temp);
+    }
+  };
 
   useEffect(() => {
     if (defaultSelectOrderItems) {
@@ -330,15 +307,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       selectAllRows();
     },
   };
-
-  if (!isUserPermittedToCreateOrder) {
-    const newColumnConfigKeyValue: ColumnConfig = {
-      ...columnConfig.skuCode,
-      isCheckboxField: false,
-    };
-    const columnKey: OrderDetailsColumnKey = 'skuCode';
-    columnConfig[columnKey] = newColumnConfigKeyValue;
-  }
   const columns = useReactTableCell(
     columnConfig,
     setSortBy,

@@ -25,9 +25,6 @@ export type ColumnKey =
   | OrderDetailsColumnKey
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
-  | CfaProductColumnKey
-  | PrincipalProductColumnKey
-  | CustomerProductColumnKey
   | AssignedCustomersColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
