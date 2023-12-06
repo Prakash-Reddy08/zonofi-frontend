@@ -71,7 +71,7 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
           styles.container,
           { backgroundColor: theme.feed.itemBackground },
         ]}
-        disabled={isOrderReadyToCheckout && loggedInUserType === 'cfa'}
+        disabled={isOrderReadyToCheckout && loggedInUserType !== 'distributor'}
         onPress={() => {
           if (loggedInUserType === 'distributor') {
             dispatch(
