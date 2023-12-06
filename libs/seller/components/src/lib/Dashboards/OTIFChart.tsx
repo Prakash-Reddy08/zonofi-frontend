@@ -154,7 +154,7 @@ export const OTIFChart = (props) => {
   const [dateSelectionRange, setDateSelectionRange] =
     useState<SelectDateRange>();
 
-    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+    const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
     const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
@@ -197,8 +197,8 @@ export const OTIFChart = (props) => {
     )[0];
     const workspaceId =
       loggedInUserType === 'distributor'
-        ? !_.isEmpty(selectedPrincipal.workspaceId)
-          ? selectedPrincipal.workspaceId
+        ? !_.isEmpty(selectedPrincipal.sellerId)
+          ? selectedPrincipal.sellerId
           : selectedLinkedWorkSpace.principalWorkspaceId
         : workspaceData.id;
 
@@ -220,7 +220,7 @@ export const OTIFChart = (props) => {
   }, [
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
-    selectedPrincipal?.workspaceId,
+    selectedPrincipal?.sellerId,
   ]);
 
   useEffect(() => {
