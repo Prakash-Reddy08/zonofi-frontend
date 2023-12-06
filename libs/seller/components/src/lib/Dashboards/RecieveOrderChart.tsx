@@ -26,6 +26,7 @@ import {
   getAppliedFilters,
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
   useGenerateOtifRecivedOrdersReportMutation,
@@ -35,6 +36,7 @@ import { formatDate } from './OTIFChart';
 import { View } from 'react-native';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { getCalculatedValue } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface Data {
   name: string;
@@ -57,6 +59,8 @@ export const ReceiveOrderChart = (props) => {
   const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
   const [receivedOrderData, setReceivedOrdersData] = useState<Data[]>([]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+  
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
@@ -266,8 +270,12 @@ export const ReceiveOrderChart = (props) => {
     const division_id = getSelectedIds(ListInputItemOptions.divisions);
     const division_name = getSelectedValues(ListInputItemOptions.divisions);
     const product_id = appliedFilters?.stringInputItem
-    ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
-    : []
+      ? !_.isEmpty(
+          appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        )
+        ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
+        : []
+      : [];
     const distributor_id =
       loggedInUserType === 'distributor'
         ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
@@ -277,7 +285,9 @@ export const ReceiveOrderChart = (props) => {
     )[0];
     const workspaceId =
       loggedInUserType === 'distributor'
-        ? selectedPrincipal?.sellerId
+        ? !_.isEmpty(selectedPrincipal.sellerId)
+          ? selectedPrincipal.sellerId
+          : selectedLinkedWorkSpace.principalWorkspaceId
         : workspaceData.id;
 
     const returnGroupByFlag = () => {

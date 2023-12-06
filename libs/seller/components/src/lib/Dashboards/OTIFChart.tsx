@@ -27,6 +27,8 @@ import {
   useGenerateOtifAbsoluteOrdersReportMutation,
   getWorkspace,
   getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View } from 'react-native';
@@ -152,7 +154,8 @@ export const OTIFChart = (props) => {
   const [dateSelectionRange, setDateSelectionRange] =
     useState<SelectDateRange>();
 
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+    const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
 
@@ -179,8 +182,12 @@ export const OTIFChart = (props) => {
     const division_id = getSelectedIds(ListInputItemOptions.divisions);
     const division_name = getSelectedValues(ListInputItemOptions.divisions);
     const product_id = appliedFilters?.stringInputItem
-    ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
-    : []
+      ? !_.isEmpty(
+          appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        )
+        ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
+        : []
+      : [];
     const distributor_id =
       loggedInUserType === 'distributor'
         ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
@@ -190,7 +197,9 @@ export const OTIFChart = (props) => {
     )[0];
     const workspaceId =
       loggedInUserType === 'distributor'
-        ? selectedPrincipal?.sellerId
+        ? !_.isEmpty(selectedPrincipal.workspaceId)
+          ? selectedPrincipal.workspaceId
+          : selectedLinkedWorkSpace.principalWorkspaceId
         : workspaceData.id;
 
     if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
@@ -211,7 +220,7 @@ export const OTIFChart = (props) => {
   }, [
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
-    selectedPrincipal?.sellerId,
+    selectedPrincipal?.workspaceId,
   ]);
 
   useEffect(() => {

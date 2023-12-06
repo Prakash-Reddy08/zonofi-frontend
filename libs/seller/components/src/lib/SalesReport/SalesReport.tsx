@@ -41,17 +41,19 @@ const SalesReport = () => {
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = workspaceData.id;
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const selectedPrincipal_ = useAppSelector(getSelectedPrincipal);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
 
   const loggedInUserType = useGetLoggedInUserType();
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const linkedWorkspace = linkedWorkSpaces?.find(
-    (x) => x.id === selectedPrincipal?.id
-  );
+  const id = !_.isEmpty(selectedPrincipal?.id)
+    ? selectedPrincipal?.id
+    : selectedLinkedWorkSpace.id;
+  const linkedWorkspace = linkedWorkSpaces?.find((x) => x.id === id);
   const companyName = ['principal', 'cfa'].includes(loggedInUserType)
     ? workspaceData?.spaceName
     : linkedWorkspace?.spaceName;
+
+  console.log('selectedPrincipal', selectedPrincipal?.id);
 
   useEffect(() => {
     if (loggedInUserType === 'distributor') {
@@ -71,12 +73,7 @@ const SalesReport = () => {
   }, []);
 
   useEffect(() => {
-    if (loggedInUserType === 'distributor') {
-      getUserInfo({
-        sellerWorkspaceId: selectedPrincipal_.principalWorkspaceId,
-        includeCFA: true,
-      });
-    } else {
+    if (loggedInUserType !== 'distributor') {
       fetchCfas({
         workspaceId: workspaceId,
       });
@@ -90,15 +87,24 @@ const SalesReport = () => {
   }, []);
 
   useEffect(() => {
+    if (loggedInUserType === 'distributor') {
+      getUserInfo({
+        sellerWorkspaceId: !_.isEmpty(selectedPrincipal.sellerId)
+          ? selectedPrincipal.sellerId
+          : selectedLinkedWorkSpace.principalWorkspaceId,
+        includeCFA: true,
+      });
+    }
+  }, [selectedPrincipal.sellerId]);
+
+  useEffect(() => {
     if (getUserInfoResponse?.isSuccess && loggedInUserType === 'distributor') {
-      
       const mapDataToInputItems = (data: any, idKey: any, valueKey: any) =>
         data?.map((x: any) => ({
           id: x[idKey],
           value: x[valueKey],
           selected: false,
         }));
-      console.log('customerCFADivisions', getUserInfoResponse.data?.customerCFADivisions)
       const cfaInputItems = mapDataToInputItems(
         getUserInfoResponse.data?.customerCFADivisions,
         'id',
