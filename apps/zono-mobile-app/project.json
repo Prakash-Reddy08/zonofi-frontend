@@ -38,6 +38,37 @@
       "options": {},
       "dependsOn": ["ensure-symlink", "sync-deps"]
     },
+    "run-android-uat": {
+      "executor": "@nx/react-native:run-android",
+      "options": {
+        "mode": "uatdebug",
+        "appIdSuffix": "uat"
+      },
+      "dependsOn": ["ensure-symlink", "sync-deps"]
+    },
+    "run-android-qa": {
+      "executor": "@nx/react-native:run-android",
+      "options": {
+        "mode": "qadebug",
+        "appIdSuffix": "qa"
+      },
+      "dependsOn": ["ensure-symlink", "sync-deps"]
+    },
+    "run-android-dev": {
+      "executor": "@nx/react-native:run-android",
+      "options": {
+        "mode": "devdebug",
+        "appIdSuffix": "dev"
+      },
+      "dependsOn": ["ensure-symlink", "sync-deps"]
+    },
+    "run-android-prod": {
+      "executor": "@nx/react-native:run-android",
+      "options": {
+        "mode": "proddebug"
+      },
+      "dependsOn": ["ensure-symlink", "sync-deps"]
+    },
     "build-android": {
       "executor": "@nx/react-native:build-android",
       "outputs": [

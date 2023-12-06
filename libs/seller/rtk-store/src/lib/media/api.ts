@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api } from '../api';
 import { MediaCopyRequest, MediaHeadersRequest, MediaRequest } from './model';
 
 export const mediaApi = Api.injectEndpoints({

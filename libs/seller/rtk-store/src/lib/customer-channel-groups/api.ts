@@ -1,5 +1,6 @@
 import _ from 'lodash';
-import { Api, Channel, channelParser, updateChannels } from '../../lib';
+import { Channel, channelParser, updateChannels } from '../../lib';
+import { Api } from '../api';
 import { addCustomerChannelGroups } from './slice';
 import { CustomerChannelGroupModel } from './model';
 

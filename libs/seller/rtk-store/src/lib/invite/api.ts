@@ -1,4 +1,7 @@
-import { Api, store, updateUser } from '../../lib';
+// import { Api, store, updateUser } from '../../lib';
+import { Api } from '../api';
+import { updateUser } from '../auth';
+import { store } from '../root';
 import {
   PrincipalInvite,
   PrincipalInviteResponse,

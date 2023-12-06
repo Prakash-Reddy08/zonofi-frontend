@@ -6,4 +6,4 @@ import App from './app/App';
 
 messaging().setBackgroundMessageHandler(async (remoteMessage) => {});
 
-AppRegistry.registerComponent('ZonoMobileApp', () => App);
+AppRegistry.registerComponent('Pharmconnect2', () => App);

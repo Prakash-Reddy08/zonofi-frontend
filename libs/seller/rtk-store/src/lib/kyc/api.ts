@@ -1,4 +1,4 @@
-import { addWorkspace, Api, store } from '../../lib';
+import { Api } from '../api';
 import {
   AadharVerificationRequest,
   BankAccountVerificationRequest,
