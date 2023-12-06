@@ -1,6 +1,6 @@
 /* eslint-disable @nx/enforce-module-boundaries */
 import { getConfigValue } from '../helpers';
-import { Api } from '../../lib';
+import { Api } from '../api';
 import {
   CollectionByTeamMember,
   CollectionByTeamMemberRequest,

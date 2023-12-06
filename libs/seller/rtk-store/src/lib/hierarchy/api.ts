@@ -1,11 +1,11 @@
-import { Api } from '../../lib';
+import { Api } from '../api';
 import {
   Group,
   HierarchyGroups,
   HierarchyList,
   HierarchyResponse,
   CustomerGroupsResponse,
-  CustomerGroupsParams
+  CustomerGroupsParams,
 } from './model';
 
 export const hierarchyApi = Api.injectEndpoints({
@@ -84,7 +84,7 @@ export const hierarchyApi = Api.injectEndpoints({
       CustomerGroupsParams
     >({
       query: (params) => {
-        const {workspaceId, ...otherParams} = params
+        const { workspaceId, ...otherParams } = params;
         return {
           url: `teams/groups/${workspaceId}`,
           params: otherParams,
@@ -101,5 +101,5 @@ export const {
   useUpdateHierarchyNameMutation,
   useCreateHierarchyMutation,
   useLazyGetHierarchyGroupsQuery,
-  useLazyGetCustomersGroupsQuery
+  useLazyGetCustomersGroupsQuery,
 } = hierarchyApi;

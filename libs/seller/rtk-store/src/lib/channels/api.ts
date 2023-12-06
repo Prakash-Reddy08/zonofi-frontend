@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api } from '../api';
 import {
   AddChannelMembers,
   AddChannelMembersResponse,
@@ -48,7 +48,7 @@ export const channelsApi = Api.injectEndpoints({
             method: 'POST',
           };
         },
-        transformResponse: (response: AddChannelMembersResponse, meta,arg) => {
+        transformResponse: (response: AddChannelMembersResponse, meta, arg) => {
           return parseAddChannelMembersResponse(response, arg.channelId);
         },
       }

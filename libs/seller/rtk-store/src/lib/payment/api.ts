@@ -28,9 +28,10 @@ import {
   CustomerTransactionsGraphResponse,
   PaymentPreferencesResponse,
 } from './model';
-import { Api, updateReceivedPaymentsData } from '../../lib';
+import { Api } from '../api';
 import _ from 'lodash';
 import { getConfigValue, getQueryParams } from '../helpers';
+import { updateReceivedPaymentsData } from './slice';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({

@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api } from '../api';
 import _ from 'lodash';
 import {
   CreateGroupHierarchy,

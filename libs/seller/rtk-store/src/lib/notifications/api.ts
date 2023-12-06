@@ -1,4 +1,4 @@
-import { Api } from '../../lib';
+import { Api } from '../api';
 import {
   NotificationsResponse,
   UpdateNotificationsResponse,
@@ -7,17 +7,18 @@ import {
 
 export const notificationsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getNotifications: builder.query<NotificationsResponse, {workspaceId: string}>(
-      {
-        query(arg) {
-          return {
-            url: `app/communication/${arg.workspaceId}`,
-            method: 'GET',
-            params: {},
-          };
-        },
-      }
-    ),
+    getNotifications: builder.query<
+      NotificationsResponse,
+      { workspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `app/communication/${arg.workspaceId}`,
+          method: 'GET',
+          params: {},
+        };
+      },
+    }),
     updateNotifications: builder.mutation<
       UpdateNotificationsResponse,
       UpdateNotificationsRequest

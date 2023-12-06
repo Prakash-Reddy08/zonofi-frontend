@@ -108,14 +108,14 @@ android {
 
     compileSdkVersion rootProject.ext.compileSdkVersion
 
-    namespace "com.zonomobileapp"
+    namespace "com.pharmarack.pharmconnect2"
     defaultConfig {
-        applicationId "com.zonomobileapp"
+        applicationId "com.pharmarack.pharmconnect2"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0.8"
-        
+        resValue "string", "build_config_package", "com.pharmarack.pharmconnect2"
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         
@@ -136,7 +136,14 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
-    }
+        release {
+            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {
+                storeFile file(MYAPP_UPLOAD_STORE_FILE)
+                storePassword MYAPP_UPLOAD_STORE_PASSWORD
+                keyAlias MYAPP_UPLOAD_KEY_ALIAS
+                keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+            }
+        }    }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -155,10 +162,26 @@ android {
     }
     flavorDimensions "default"
     productFlavors {
-        dev {}
-        qa {}
-        uat {}
-        prod {}
+        dev {
+            applicationId "com.pharmarack.pharmconnect2.dev"
+            minSdkVersion rootProject.ext.minSdkVersion
+            targetSdkVersion rootProject.ext.targetSdkVersion
+        }
+        qa {
+            applicationId "com.pharmarack.pharmconnect2.qa"
+            minSdkVersion rootProject.ext.minSdkVersion
+            targetSdkVersion rootProject.ext.targetSdkVersion
+        }
+        uat {
+            applicationId "com.pharmarack.pharmconnect2.uat"
+            minSdkVersion rootProject.ext.minSdkVersion
+            targetSdkVersion rootProject.ext.targetSdkVersion
+        }
+        prod {
+            applicationId "com.pharmarack.pharmconnect2"
+            minSdkVersion rootProject.ext.minSdkVersion
+            targetSdkVersion rootProject.ext.targetSdkVersion
+        }
     }
     // applicationVariants are e.g. debug, release
     // applicationVariants.all { variant ->

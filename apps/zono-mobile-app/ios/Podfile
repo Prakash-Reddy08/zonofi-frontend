@@ -27,7 +27,7 @@ if linkage != nil
   $RNFirebaseAsStaticFramework = true
 end
 
-target 'ZonoMobileApp' do
+target 'Pharmconnect2' do
   config = use_native_modules!
 
   # Flags change depending on the env values.
@@ -47,7 +47,7 @@ target 'ZonoMobileApp' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  target 'ZonoMobileAppTests' do
+  target 'Pharmconnect2Tests' do
     inherit! :complete
     # Pods for testing
   end
