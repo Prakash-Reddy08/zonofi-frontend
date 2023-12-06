@@ -1,5 +1,10 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import {
+  View,
+  Text,
+  NativeSyntheticEvent,
+  TextLayoutEventData,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Animated, {
   Easing,
@@ -22,6 +27,7 @@ interface ExpandableTextProps {
 export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
   const animatedRef = useAnimatedRef<View>();
   const open = useSharedValue(false);
+  const [showMore, setShowMore] = React.useState(false);
   const [more, setMore] = React.useState(true);
   const progress = useDerivedValue(() =>
     open.value
@@ -38,7 +44,12 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
     }),
   };
 
-  return (
+  const onTextLayout = (event: NativeSyntheticEvent<TextLayoutEventData>) => {
+    const { lines } = event.nativeEvent;
+    setShowMore(lines.length > 2);
+  };
+
+  return showMore ? (
     <>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         <Text
@@ -47,6 +58,7 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
             globalStyles.flex1,
             { color: colors['lightTheme'].textSecondary },
           ]}
+          onTextLayout={onTextLayout}
         >
           {text}
         </Text>
@@ -61,6 +73,7 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
               globalStyles.flex1,
               { color: colors['lightTheme'].textSecondary },
             ]}
+            onTextLayout={onTextLayout}
           >
             {text}
           </Text>
@@ -94,5 +107,16 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
         </AccordionTouchable>
       </View>
     </>
+  ) : (
+    <Text
+      style={[
+        globalStyles.poppinRegular12,
+        globalStyles.flex1,
+        { color: colors['lightTheme'].textSecondary },
+      ]}
+      onTextLayout={onTextLayout}
+    >
+      {text}
+    </Text>
   );
 };

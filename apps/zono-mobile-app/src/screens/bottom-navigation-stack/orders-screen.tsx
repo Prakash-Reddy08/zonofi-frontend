@@ -25,8 +25,6 @@ import {
   dispatch,
   updateSortField,
   updateSearchKey,
-  useAppSelector,
-  getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -56,16 +54,9 @@ export const OrdersScreen: React.FC<
 
   useFocusEffect(
     useCallback(() => {
-      dispatch(updateSortField(initialSortField));
-    }, [])
-  );
-
-  useFocusEffect(
-    useCallback(() => {
       return () => {
         dispatch(clearAppliedFilter());
         dispatch(updateSearchKey(''));
-        dispatch(updateSortField(initialSortField));
       };
     }, [])
   );
@@ -134,7 +125,8 @@ export const OrdersScreen: React.FC<
           tabsTextColor: colors['lightTheme'].textTertiary,
           tabSliderTextColor: colors['lightTheme'].crayolaBlue,
           tabContainerStyle: [globalStyles.mV12],
-          tabViewTextColor: colors['lightTheme'].grey,
+          tabViewTextColor: colors['lightTheme'].textTertiary,
+          tabViewBackgroundColor: colors['lightTheme'].white60Opacity,
           belowTabBarComponent: belowTabBarComponent,
           appliedFilterComponent: appliedFilterComponent,
           showBack: true,

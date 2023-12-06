@@ -10,9 +10,7 @@ import {
   SalesTag,
   getFormattedAmount,
   HeaderWithInfo,
-  ACTUAL_WIDTH,
   PromotionTag,
-  ACTUAL_HEIGHT,
   AddToCart,
   SchemeTypes,
   NewTag,
@@ -20,6 +18,7 @@ import {
   Tag,
   getSchemeStatusConfig,
   getSchemeStartEndDates,
+  AddToCartVariant,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
@@ -32,7 +31,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
-import moment from 'moment';
 
 export const SchemeDetailsScreen: React.FC<
   QuickLinksStackNavProps<'SchemeDetailsScreen'>
@@ -120,17 +118,14 @@ export const SchemeDetailsScreen: React.FC<
   return (
     <SafeAreaView
       style={[
+        globalStyles.flex1,
+        globalStyles.flexColJcSpaceBetn,
         {
           backgroundColor: colors['lightTheme'].tertiary,
         },
       ]}
     >
-      <ScrollView
-        style={[
-          { width: ACTUAL_WIDTH, height: ACTUAL_HEIGHT * 0.78 },
-          globalStyles.pH12,
-        ]}
-      >
+      <ScrollView style={[globalStyles.pH12]}>
         <View
           style={[
             globalStyles.flexColumn,
@@ -176,7 +171,7 @@ export const SchemeDetailsScreen: React.FC<
               { color: colors['lightTheme'].crayolaBlue },
             ]}
           >
-            {schemeDetails?.name}
+            {_.startCase(_.camelCase(schemeDetails?.name))}
           </Text>
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
             <HeaderWithInfo
@@ -219,24 +214,11 @@ export const SchemeDetailsScreen: React.FC<
           >
             {Strings.SCHEMES}
           </Text>
-          <View style={[globalStyles.pH12]}>
-            {productDetails?.promotions
-              ?.filter(
-                (promotion) =>
-                  promotion?.promotionCode === schemeDetails.promotionCode
-              )
-              ?.map((item, index) => (
-                <SchemesListItem
-                  item={item}
-                  dataLength={productDetails?.promotions?.length}
-                  index={index}
-                />
-              ))}
-          </View>
           <View
             style={[
               globalStyles.flexRowAlCenter,
               globalStyles.p8,
+              globalStyles.mV16,
               { backgroundColor: colors['lightTheme'].lightGoldernRod },
             ]}
           >
@@ -255,6 +237,20 @@ export const SchemeDetailsScreen: React.FC<
             >
               {Strings.SCHEME_AUTO_APPLIED}
             </Text>
+          </View>
+          <View style={[globalStyles.pH12]}>
+            {productDetails?.promotions
+              ?.filter(
+                (promotion) =>
+                  promotion?.promotionCode === schemeDetails.promotionCode
+              )
+              ?.map((item, index) => (
+                <SchemesListItem
+                  item={item}
+                  dataLength={productDetails?.promotions?.length}
+                  index={index}
+                />
+              ))}
           </View>
         </View>
 
@@ -417,7 +413,7 @@ export const SchemeDetailsScreen: React.FC<
         <AddToCart
           selectedOrder={cartProduct}
           isDisabled={status !== Strings.ACTIVE}
-          variant="details"
+          variant={AddToCartVariant.DETAILS}
         />
       </View>
       <Toast />

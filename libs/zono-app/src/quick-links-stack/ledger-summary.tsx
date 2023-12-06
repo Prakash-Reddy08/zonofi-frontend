@@ -4,7 +4,11 @@ import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
-import { getFormattedAmount, getSelectedFilterIds } from '../helpers';
+import {
+  currencyFormat,
+  getFormattedAmount,
+  getSelectedFilterIds,
+} from '../helpers';
 import {
   useGetCustomerInvoicesMutation,
   getSelectedPrincipalAccount,
@@ -14,18 +18,22 @@ import {
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { DateRange } from '../types';
 
 interface LedgerSummaryProps {
-  dateRange: {
-    startDate: string;
-    endDate: string;
-  };
+  dateRange: DateRange;
 }
 
 export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const getFormattedString = (value: number) => {
+    return currencyFormat
+      .format(isNaN(Math.abs(value)) ? 0 : Math.abs(value))
+      .toString();
+  };
 
   useEffect(() => {
     const transactionTypeFilter = getSelectedFilterIds(
@@ -58,9 +66,11 @@ export const LedgerSummary: React.FC<LedgerSummaryProps> = ({ dateRange }) => {
       <IconInfoBox
         Icon={<SVGS.LendMoney />}
         headerText={
-          summaryData?.closingBalance > 0 ? Strings.TO_PAY : Strings.TO_RECEIVE
+          summaryData?.outStandingBalance <= 0
+            ? Strings.TO_PAY
+            : Strings.TO_RECEIVE
         }
-        subText={getFormattedAmount(summaryData?.closingBalance)}
+        subText={getFormattedString(summaryData?.outStandingBalance)}
         subTextColor={colors['lightTheme'].cherryRed}
         isLoading={summaryResponse?.isLoading}
       />

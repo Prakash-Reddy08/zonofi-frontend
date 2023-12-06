@@ -9,6 +9,7 @@ import {
   AsyncStorageKeys,
   LOTTIE,
   PoweredBy,
+  SVGS,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
@@ -16,7 +17,7 @@ import {
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
 import React from 'react';
-import { View } from 'react-native';
+import { StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
@@ -26,30 +27,37 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 }) => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
+  const [animationFinished, setAnimationFinished] = React.useState(false);
 
   React.useEffect(() => {
     getData();
   }, []);
 
-  const onAnimationFinish = () => {
-    if (isAuthenticated) {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-        screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-      });
-    } else {
-      if (showIntroScreens) {
+  React.useEffect(() => {
+    if (animationFinished) {
+      if (isAuthenticated) {
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-          screen: ZONOAPPROUTES.ONBOARDING_SCREEN,
+        navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+          screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
         });
       } else {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-          screen: ZONOAPPROUTES.LOGIN_SCREEN,
-        });
+        if (showIntroScreens) {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+            screen: ZONOAPPROUTES.ONBOARDING_SCREEN,
+          });
+        } else {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+            screen: ZONOAPPROUTES.LOGIN_SCREEN,
+          });
+        }
       }
     }
+  }, [animationFinished, showIntroScreens]);
+
+  const onAnimationFinish = () => {
+    setAnimationFinished(!animationFinished);
   };
 
   const getData = async () => {
@@ -57,6 +65,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       const value = await getDataFromAsyncStorage(
         AsyncStorageKeys.HIDEINTROSCREENS
       );
+
       if (value !== null) {
         setShowIntroScreens(false);
       } else {
@@ -76,6 +85,23 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       end={{ x: 0, y: 0.7 }}
       style={[globalStyles.flex1, globalStyles.alignItemsCenter]}
     >
+      <StatusBar backgroundColor={colors['lightTheme'].persianBlue} />
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posLeft0,
+          globalStyles.posRight0,
+          globalStyles.posTop0,
+          globalStyles.width100,
+          globalStyles.height100,
+        ]}
+      >
+        <SVGS.ConnectedDots
+          width={ACTUAL_WIDTH}
+          height={ACTUAL_HEIGHT}
+          viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
+        />
+      </View>
       <View style={[globalStyles.flex80Percent]} />
 
       <View style={[globalStyles.flex1]}>
@@ -83,6 +109,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           source={LOTTIE.PharmLogo}
           loop={false}
           autoPlay
+          speed={0.6}
           onAnimationFinish={onAnimationFinish}
           key={`${Math.random() * 123}-${authenticate}`}
           style={[
@@ -108,7 +135,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.alignSelfCenter,
         ]}
         textStyle={[
-          globalStyles.poppinMedium10,
+          globalStyles.poppinMedium14,
           globalStyles.mR4,
           { color: colors['lightTheme'].textPrimary },
         ]}

@@ -1,8 +1,4 @@
-import {
-  BottomSheetFlatList,
-  BottomSheetModal,
-  BottomSheetView,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
@@ -12,12 +8,12 @@ import {
   dispatch,
   updateHomePageLastRefreshedDateTime,
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 import { useEventsPagination } from '../helpers';
 import { FeedsListItem } from './feeds-list-item';
 import moment from 'moment';
 import { Strings } from '../constants';
 import { FlashList } from '@shopify/flash-list/src';
+import { BottomSheetModalWrapper } from '../common';
 
 interface FeedsModal {
   entityTypes: EntityType[];
@@ -31,12 +27,12 @@ export const FeedsModal = forwardRef(
     const snapPoints = React.useMemo(() => ['75%', '96%'], []);
     const activeOffsetY = [-300, 300];
     return (
-      //@ts-ignore
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         index={1}
         ref={sref}
         snapPoints={snapPoints}
         activeOffsetY={activeOffsetY}
+        hasBlur={false}
       >
         <BottomSheetView style={[globalStyles.flex1]}>
           <View
@@ -97,7 +93,7 @@ export const FeedsModal = forwardRef(
             extraData={notifications}
           />
         </BottomSheetView>
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

@@ -1,17 +1,23 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Alert, Platform, View } from 'react-native';
 import { Provider } from 'react-redux';
-import { PersistGate } from 'redux-persist/integration/react';
 import { RootNavigator } from '../navigation';
-// import { persistor, store } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
-// import { ToastComponent } from '@zonofi/seller-design-system';
-// import { getConfigValue } from '@zonofi/shared';
-import _ from 'lodash';
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { store } from '@zonofi/seller-rtk-store';
-import { SplashScreen } from './SplashScreen';
-import { colors } from '@zonofi/zono-app';
+import { useFreeRasp } from 'freerasp-react-native';
+import RNExitApp from 'react-native-exit-app';
+import {
+  EmitterKeys,
+  TourTooltip,
+  colors,
+  getConfigValue,
+  getSvgMaskPath,
+  globalStyles,
+  useNotificationServices,
+} from '@zonofi/zono-app';
+import { CopilotProvider } from 'react-native-copilot';
+import mitt from 'mitt';
 
 const theme = {
   ...DefaultTheme,
@@ -21,13 +27,108 @@ const theme = {
   },
 };
 
+const fridaIndicator = 'frida-server';
+
+export const emitter = mitt();
+
 const App = () => {
+  const {
+    foregroundEventListener,
+    onAppBootstrap,
+    onAppOpenedInitialiNotification,
+    onNotificationListener,
+  } = useNotificationServices();
+  const [riskDetected, setRiskDetected] = useState(false);
+  const [risk, setRisk] = useState('');
+
+  // app configuration
+  const config = {
+    androidConfig: {
+      packageName: getConfigValue('PACKAGE_NAME'),
+      certificateHashes: [''],
+    },
+    iosConfig: {
+      appBundleId: getConfigValue('PACKAGE_NAME'),
+      appTeamId: 'your_team_ID',
+    },
+    watcherMail: 'your_email_address@example.com',
+    isProd: !__DEV__,
+  };
+  // reactions for detected threats
+  const actions = {
+    // Android & iOS
+    privilegedAccess: () => {
+      setRiskDetected(true);
+      setRisk('privilegedAccess');
+    },
+    // Android & iOS
+    debug: () => {
+      setRiskDetected(true);
+      setRisk('debug');
+    },
+    // Android & iOS
+    simulator: () => {
+      setRiskDetected(true);
+      setRisk('simulator');
+    },
+    // Android & iOS
+    hooks: () => {
+      setRiskDetected(true);
+      setRisk('hooks');
+    },
+  };
+
+  useFreeRasp(config, actions);
+
+  useEffect(() => {
+    if (riskDetected || (global.Buffer && global.Buffer.from(fridaIndicator))) {
+      Alert.alert('ALERT', `Something went wrong!`, [
+        { text: 'Exit', onPress: () => RNExitApp.exitApp() },
+      ]);
+    }
+  }, [riskDetected, risk]);
+
+  React.useEffect(() => {
+    onAppBootstrap();
+    onAppOpenedInitialiNotification();
+    const unsubforegroundEventListener = foregroundEventListener();
+    const unsubNotificationListener = onNotificationListener();
+
+    return () => {
+      unsubforegroundEventListener();
+      unsubNotificationListener();
+    };
+  }, []);
+
+  const TooltipComponent = React.useCallback(
+    () => (
+      <TourTooltip
+        emit={() => {
+          emitter.emit(EmitterKeys.PAGECHANGED);
+        }}
+        onLastStepEmit={() => {
+          emitter.emit(EmitterKeys.ONLASTPAGECHANGE);
+        }}
+      />
+    ),
+    []
+  );
+  const StepNumberComponent = React.useCallback(() => <View />, []);
+
   return (
     <Provider store={store}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <ThemeProvider theme={theme}>
-          <RootNavigator />
-        </ThemeProvider>
+      <GestureHandlerRootView style={[globalStyles.flex1]}>
+        <CopilotProvider
+          svgMaskPath={getSvgMaskPath}
+          tooltipComponent={TooltipComponent}
+          stepNumberComponent={StepNumberComponent}
+          tooltipStyle={globalStyles.tooltip}
+          androidStatusBarVisible={Platform.OS === 'android'}
+        >
+          <ThemeProvider theme={theme}>
+            <RootNavigator />
+          </ThemeProvider>
+        </CopilotProvider>
       </GestureHandlerRootView>
     </Provider>
   );

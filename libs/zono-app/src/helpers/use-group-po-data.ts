@@ -1,7 +1,8 @@
 import _ from 'lodash';
 import React from 'react';
+import { ImportSourceEnum } from '../types';
 
-interface POLines<T> {
+export interface POLinesGroup<T> {
   id: string;
   name: string;
   subRows: T[];
@@ -11,8 +12,8 @@ interface POLines<T> {
   orderId?: number;
 }
 
-export const useGroupPoData = <T>(data: T[]) => {
-  const [polines, setPolines] = React.useState<POLines<T>[]>([]);
+export const useGroupPoData = <T>(data: T[], importSource: string) => {
+  const [polines, setPolines] = React.useState<POLinesGroup<T>[]>([]);
 
   const getGroupedPoFileData = (lines: T[], seg: string) => {
     let key: string, id: string | number, name: string;
@@ -21,6 +22,11 @@ export const useGroupPoData = <T>(data: T[]) => {
         key = 'CFA';
         id = 'CFAId';
         name = 'CFA';
+        break;
+      case 'cfa':
+        key = 'cfa';
+        id = 'cfa';
+        name = 'cfa';
         break;
       case 'DIV':
         key = 'divisionName';
@@ -37,14 +43,14 @@ export const useGroupPoData = <T>(data: T[]) => {
     }
 
     const temp = lines.reduce<{
-      [key: string]: POLines<T>;
+      [key: string]: POLinesGroup<T>;
     }>((acc, x, currentIndex) => {
       if (!acc[x[key]]) {
         acc[x[key]] = {
           id: seg === 'TBD' ? currentIndex.toString() : x[id],
           name: x[name] ?? 'To Be Added',
           subRows: [],
-          splitBy: seg,
+          splitBy: seg.toUpperCase(),
           refOrderNumber: x['refOrderNumber'] || '-',
           status: x['status'] || '-',
           orderId: x['orderId'],
@@ -65,7 +71,8 @@ export const useGroupPoData = <T>(data: T[]) => {
     data?.forEach((x) => {
       const isCFAValid =
         (!_.isNil(x['CFAId']) && !_.isEmpty(x['CFAId'])) ||
-        (!_.isNil(x['CFA']) && !_.isEmpty(x['CFA']));
+        (!_.isNil(x['CFA']) && !_.isEmpty(x['CFA'])) ||
+        (!_.isNil(x['cfa']) && !_.isEmpty(x['cfa']));
 
       const isDivisionValid =
         (!_.isNil(x['divisionId']) && !_.isEmpty(x['divisionId'])) ||
@@ -79,14 +86,22 @@ export const useGroupPoData = <T>(data: T[]) => {
         discardedGroup.push(x);
       }
     });
+
+    const cfaGroupedData = getGroupedPoFileData(
+      cfaGroup,
+      importSource === ImportSourceEnum.MANUAL ? 'CFA' : 'cfa'
+    ).map((x) => {
+      return {
+        ...x,
+        split: 'CFA',
+      };
+    });
+
     const divisionGroupedData = getGroupedPoFileData(divisionGroup, 'DIV').map(
       (x) => {
         return { ...x, split: 'DIV' };
       }
     );
-    const cfaGroupedData = getGroupedPoFileData(cfaGroup, 'CFA').map((x) => {
-      return { ...x, split: 'CFA' };
-    });
 
     const discardedGroupData = getGroupedPoFileData(discardedGroup, 'TBD').map(
       (x) => {
@@ -94,11 +109,11 @@ export const useGroupPoData = <T>(data: T[]) => {
       }
     );
     setPolines([
-      ...divisionGroupedData,
       ...cfaGroupedData,
+      ...divisionGroupedData,
       ...discardedGroupData,
     ]);
-  }, [data]);
+  }, [data, importSource]);
 
   return { polines };
 };

@@ -3,12 +3,15 @@ import { ReturnStackNavProps } from '../../navigation';
 import { ScrollView, View, Text, TouchableOpacity } from 'react-native';
 import {
   AppliedFilters,
+  EmptyStateView,
   IconButtonGroup,
   InitialSortValues,
   InvoiceDownloadModal,
+  StatusHistoryModal,
   RNSmartFilter,
   ReturnBatchItem,
   ReturnDetailsSummary,
+  SVGS,
   SearchModal,
   SortFilters,
   Strings,
@@ -35,6 +38,7 @@ import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list/src';
 
 export const ReturnDetailsScreen: React.FC<
   ReturnStackNavProps<'ReturnDetailsScreen'>
@@ -43,6 +47,7 @@ export const ReturnDetailsScreen: React.FC<
   const searchKey = useAppSelector(getSearchKey);
 
   // ref
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
   const searchModalRef = React.useRef<BottomSheetModal>(null);
   const filterModalRef = React.useRef<BottomSheetModal>(null);
@@ -157,12 +162,15 @@ export const ReturnDetailsScreen: React.FC<
     },
   ]);
 
+  const returnDetailsData = useMemo(() => {
+    return isFilterApplied ? filteredData : response?.data?.lines ?? [];
+  }, [filteredData, response?.data?.lines, isFilterApplied]);
+
   return (
     <View style={[globalStyles.flex1]}>
       <AppliedFilters
-        openFilters={() => {
-          showFilterModal();
-        }}
+        openFilters={showFilterModal}
+        initialSortValue={InitialSortValues.initialReturnDetailsSort}
       />
       <ScrollView
         style={[
@@ -172,9 +180,12 @@ export const ReturnDetailsScreen: React.FC<
       >
         <ReturnDetailsSummary summary={response?.data} />
         <IconButtonGroup
-          firstItemDisabled={true}
+          onFirstItemPress={() => {
+            bottomSheetModalRef?.current?.present();
+          }}
           onSecondItemPress={showInvoiceDownloadModal}
           secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
+          type="returns"
         />
         <View
           style={[
@@ -223,14 +234,31 @@ export const ReturnDetailsScreen: React.FC<
             </View>
           </View>
           <Divider style={[globalStyles.divider, globalStyles.mT10]} />
-          <View style={[globalStyles.pH12]}>
-            {(isFilterApplied ? filteredData : response?.data?.lines)?.map(
-              (item) => (
-                <ReturnBatchItem item={item} />
-              )
+          <FlashList
+            data={returnDetailsData}
+            estimatedItemSize={180}
+            contentContainerStyle={{ paddingHorizontal: 12 }}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item, index }) => (
+              <ReturnBatchItem
+                key={index}
+                item={item}
+                summaryData={response?.data}
+              />
             )}
-          </View>
+            ListEmptyComponent={() => (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.NO_RETURN_DETAILS}
+              />
+            )}
+          />
         </View>
+        <StatusHistoryModal
+          bottomSheetModalRef={bottomSheetModalRef}
+          status={response?.data?.status}
+          type="returns"
+        />
         <InvoiceDownloadModal
           ref={downloadInvoiceModalRef}
           invoices={[]}

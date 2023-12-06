@@ -30,3 +30,7 @@ export * from './tab-view';
 export * from './scene-map';
 export * from './applied-filters';
 export * from './gradient-button';
+export * from './tour-tooltip';
+export * from './actions-header';
+export * from './bottom-sheet-modal-wrapper';
+export * from './coming-soon-placeholder';

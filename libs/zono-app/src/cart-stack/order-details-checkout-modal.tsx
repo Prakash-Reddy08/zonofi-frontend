@@ -5,33 +5,20 @@ import BottomSheet, {
 import React, { Ref, forwardRef } from 'react';
 import { OrderDetailsAccordion } from './order-details-accordion';
 import {
-  PoFile,
-  clearSelectedPos,
-  dispatch,
   getBottomTabBarHeight,
   getCartSummary,
-  getTabsCurrentIndex,
-  updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet } from 'react-native';
 import { colors } from '../styles';
-import _ from 'lodash';
-import { ImportSourceEnum } from '../types';
-import { ZONOAPPROUTES } from '../constants';
 
 interface OrderDetailsCheckoutModalProps {
   onPress?: () => void;
-  cartData: PoFile[];
 }
 
 export const OrderDetailsCheckoutModal = forwardRef(
   (props: OrderDetailsCheckoutModalProps, ref: Ref<BottomSheet>) => {
-    const { onPress, cartData } = props;
-
-    const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-    const currentTabIndex = currentTabConfig[ZONOAPPROUTES.CART_SCREEN];
-    const orderSummary = useAppSelector(getCartSummary);
+    const { onPress } = props;
 
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
@@ -47,17 +34,6 @@ export const OrderDetailsCheckoutModal = forwardRef(
       [bottomTabBarHeight]
     );
 
-    React.useEffect(() => {
-      if (currentTabIndex !== 0) {
-        dispatch(clearSelectedPos());
-      } else {
-        const manualPos = cartData
-          ?.filter((file) => file.importSource === ImportSourceEnum.MANUAL)
-          ?.map((x) => x.id);
-        dispatch(updateSelectedPos(manualPos));
-      }
-    }, [currentTabIndex]);
-
     return (
       <BottomSheet
         ref={ref}
@@ -69,22 +45,10 @@ export const OrderDetailsCheckoutModal = forwardRef(
         style={styles.shadowEffect}
         bottomInset={bottomInsets}
       >
-        <BottomSheetView onLayout={handleContentLayout}>
-          <OrderDetailsAccordion
-            legderData={{
-              grossOrderValue:
-                orderSummary?.totalOrderValue - orderSummary?.totalDiscount,
-              netOrderValue:
-                orderSummary?.totalOrderValue +
-                orderSummary?.totalTax -
-                orderSummary?.totalDiscount,
-              schemeSavings: orderSummary?.totalDiscount,
-              tax: orderSummary?.totalTax,
-              totalOrderValue: orderSummary?.totalOrderValue,
-            }}
-            onPress={onPress}
-          />
-        </BottomSheetView>
+        <OrderDetailsCheckoutModalView
+          handleContentLayout={handleContentLayout}
+          onPress={onPress}
+        />
       </BottomSheet>
     );
   }
@@ -103,3 +67,43 @@ const styles = StyleSheet.create({
     elevation: 23,
   },
 });
+
+interface OrderDetailsCheckoutModalView {
+  handleContentLayout: ({
+    nativeEvent: {
+      layout: { height },
+    },
+  }: {
+    nativeEvent: {
+      layout: {
+        height: number;
+      };
+    };
+  }) => void;
+  onPress?: () => void;
+}
+
+const OrderDetailsCheckoutModalView: React.FC<
+  OrderDetailsCheckoutModalView
+> = ({ handleContentLayout, onPress }) => {
+  const orderSummary = useAppSelector(getCartSummary);
+
+  return (
+    <BottomSheetView onLayout={handleContentLayout}>
+      <OrderDetailsAccordion
+        legderData={{
+          grossOrderValue:
+            orderSummary?.totalOrderValue - orderSummary?.totalDiscount,
+          netOrderValue:
+            orderSummary?.totalOrderValue +
+            orderSummary?.totalTax -
+            orderSummary?.totalDiscount,
+          schemeSavings: orderSummary?.totalDiscount,
+          tax: orderSummary?.totalTax,
+          totalOrderValue: orderSummary?.totalOrderValue,
+        }}
+        onPress={onPress}
+      />
+    </BottomSheetView>
+  );
+};

@@ -15,6 +15,7 @@ import {
   colors,
   globalStyles,
   AppliedFilters,
+  ComingSoonPlaceholder,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
@@ -45,14 +46,15 @@ export const ProductsScreen: React.FC<
   const SecondRoute = () => <SchemesView navigation={navigation} />;
 
   const ThirdRoute = () => (
-    <SuggestedProductsView
-      navigateToOrder={() =>
-        // @ts-ignore
-        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-          screen: ZONOAPPROUTES.CART_SCREEN,
-        })
-      }
-    />
+    <View
+      style={[
+        globalStyles.flex1,
+        globalStyles.flexColAlCenterJcCenter,
+        { backgroundColor: colors['lightTheme'].secondary },
+      ]}
+    >
+      <ComingSoonPlaceholder featureName={Strings.RECOMMENDED_ORDERS} />
+    </View>
   );
 
   const handlePresentModalPress = React.useCallback(() => {
@@ -63,55 +65,57 @@ export const ProductsScreen: React.FC<
     const tabBarConfig = useAppSelector(getTabsCurrentIndex);
 
     return (
-      <View>
-        <View
-          style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.pV12,
-            { borderBottomRightRadius: 12, borderBottomLeftRadius: 12 },
-          ]}
-        >
-          <TouchableOpacity
+      tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] !== 2 && (
+        <View>
+          <View
             style={[
-              globalStyles.flex1,
               globalStyles.flexRowAlCenter,
               globalStyles.pV12,
-              globalStyles.mL12,
-              globalStyles.borderRd8,
-              { backgroundColor: colors['lightTheme'].secondary },
+              { borderBottomRightRadius: 12, borderBottomLeftRadius: 12 },
             ]}
-            onPress={() => {
-              productsScreenSearchFilterBottomSheetModalRef?.current?.present();
-            }}
           >
-            <Icon
-              type="evilicon"
-              name="search"
-              size={25}
-              style={[globalStyles.mH12]}
-            />
-            <Text
+            <TouchableOpacity
               style={[
-                globalStyles.poppinMedium14,
-                { color: colors['lightTheme'].grey },
+                globalStyles.flex1,
+                globalStyles.flexRowAlCenter,
+                globalStyles.pV12,
+                globalStyles.mL12,
+                globalStyles.borderRd8,
+                { backgroundColor: colors['lightTheme'].secondary },
               ]}
+              onPress={() => {
+                productsScreenSearchFilterBottomSheetModalRef?.current?.present();
+              }}
             >
-              {tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] === 1
-                ? Strings.SCHEMES
-                : Strings.PRODUCTS}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handlePresentModalPress}>
-            <Icon
-              name="sliders"
-              type="font-awesome"
-              size={25}
-              color={colors['lightTheme'].secondary}
-              style={[globalStyles.mH12]}
-            />
-          </TouchableOpacity>
+              <Icon
+                type="evilicon"
+                name="search"
+                size={25}
+                style={[globalStyles.mH12]}
+              />
+              <Text
+                style={[
+                  globalStyles.poppinMedium14,
+                  { color: colors['lightTheme'].grey },
+                ]}
+              >
+                {tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] === 1
+                  ? Strings.SEARCH_SCHEMES
+                  : Strings.SEARCH_PRODUCTS}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handlePresentModalPress}>
+              <Icon
+                name="sliders"
+                type="font-awesome"
+                size={25}
+                color={colors['lightTheme'].secondary}
+                style={[globalStyles.mH12]}
+              />
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
+      )
     );
   };
 

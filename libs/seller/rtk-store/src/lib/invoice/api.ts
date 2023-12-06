@@ -1,5 +1,5 @@
 import { getConfigValue, getQueryParams } from '../helpers';
-import { addWorkspace, Api, store } from '../../lib';
+import { Api } from '../api';
 import {
   workspaceDetails,
   AccountDetailsRequest,
@@ -98,20 +98,16 @@ export const invoiceApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
-      // async onQueryStarted(id, { dispatch, queryFulfilled }) {
-      //   try {
-      //     const { data } = await queryFulfilled;
-      //     let workspaces = store.getState().workspace.workspaces;
-      //     workspaces = workspaces.map((x) =>
-      //       x.id === id.workspaceId
-      //         ? { ...x, isPaymentInvoicesAvailable: data.totalInvoices > 0 }
-      //         : x
-      //     );
-      //     dispatch(addWorkspace(workspaces));
-      //   } catch (err) {
-      //     console.log(err, 'dispatchErr');
-      //   }
-      // },
+    }),
+    getInvoices: builder.mutation<InvoiceList, InvoiceRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        const queryParams = getQueryParams(params);
+        return {
+          url: `invoiceservice/invoices/${workspaceId}?${queryParams}`,
+          method: 'GET',
+        };
+      },
     }),
     getCommunicationTemplate: builder.query<
       CommunicationResponse,
@@ -227,6 +223,7 @@ export const {
   useGetAccountDetailsMutation,
   useGetCustomerInvoicesMutation,
   useLazyGetInvoiceListQuery,
+  useGetInvoicesMutation,
   useLazyGetCommunicationTemplateQuery,
   useLazyGetInvoiceDetailsQuery,
   useUpdateInvoiceMutation,

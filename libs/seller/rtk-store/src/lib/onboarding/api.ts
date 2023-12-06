@@ -1,4 +1,5 @@
-import { Api, updateUser } from '../../lib';
+import { Api } from '../api';
+import { updateUser } from '../auth';
 import {
   CreateUserRequest,
   CreateUserResponse,

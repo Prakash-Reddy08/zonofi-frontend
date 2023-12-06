@@ -9,12 +9,14 @@ interface IconButtonGroupProps {
   firstItemDisabled?: boolean;
   onSecondItemPress?: () => void;
   secondItemDisabled?: boolean;
+  type?: 'invoices' | 'returns';
 }
 export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
   onFirstItemPress,
   firstItemDisabled = false,
   onSecondItemPress,
   secondItemDisabled = false,
+  type = 'invoices',
 }) => {
   return (
     <View
@@ -27,30 +29,31 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
-      <IconWithTextButton
-        onPress={onFirstItemPress}
-        disable={true}
-        textColor={colors['lightTheme'].milkChocolate}
-        text={Strings.STATUS_HIST}
-        disabled={firstItemDisabled}
-        icon={
-          <Icon
-            type="ionicon"
-            name="document-text-outline"
-            color={
-              firstItemDisabled
-                ? colors['lightTheme'].grey
-                : colors['lightTheme'].milkChocolate
-            }
-            size={20}
-          />
-        }
-        iconBackgroundColor={colors['lightTheme'].antiqueWhite}
-      />
+      {!firstItemDisabled && (
+        <IconWithTextButton
+          onPress={onFirstItemPress}
+          textColor={colors['lightTheme'].milkChocolate}
+          text={Strings.STATUS_HIST}
+          disabled={firstItemDisabled}
+          icon={
+            <Icon
+              type="ionicon"
+              name="document-text-outline"
+              color={
+                firstItemDisabled
+                  ? colors['lightTheme'].grey
+                  : colors['lightTheme'].milkChocolate
+              }
+              size={20}
+            />
+          }
+          iconBackgroundColor={colors['lightTheme'].antiqueWhite}
+        />
+      )}
       <IconWithTextButton
         onPress={onSecondItemPress}
         textColor={colors['lightTheme'].palmLeaf}
-        text={Strings.SAVE_INV}
+        text={type === 'invoices' ? Strings.SAVE_INV : Strings.SAVE_RETURNS}
         disabled={secondItemDisabled}
         icon={
           <Icon

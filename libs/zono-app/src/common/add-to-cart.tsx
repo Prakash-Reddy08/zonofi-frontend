@@ -109,12 +109,14 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               {
                 productVariantId: selectedOrder?.id,
                 quantity: quantity,
+                operator: quantity > product.quantity ? 'add' : 'minus',
                 ...(selectedOrder?.poFileLineId !== undefined && {
                   poFileLineId: selectedOrder.poFileLineId,
                 }),
               },
             ],
           },
+          isDispatchPOFile: product.importSource === ImportSourceEnum.MANUAL,
         });
       }
     },
@@ -129,6 +131,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         lines: [
           { orderId: product?.orderId, orderLineId: product?.orderLineId },
         ],
+        ...(product.importSource !== ImportSourceEnum.MANUAL &&
+          selectedOrder?.poFileId && {
+            poFileId: selectedOrder.poFileId,
+          }),
       });
     }
   }, [deleteLine, isLoading, selectedPrincipal, product]);
@@ -211,14 +217,14 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
   }, [response, minOrderQty]);
 
   useEffect(() => {
-    if (
-      deleteResponse?.isSuccess &&
-      deleteResponse?.data &&
-      !_.isEmpty(deleteResponse?.data?.msg)
-    ) {
-      displayToast(Strings.PRODUCT_REMOVED, ErrorVariants.DANGER);
+    if (deleteResponse?.isSuccess && deleteResponse?.data) {
+      if (!_.isEmpty(deleteResponse?.data?.msg)) {
+        displayToast(Strings.PRODUCT_REMOVED, ErrorVariants.DANGER);
+      } else {
+        displayToast(Strings.FAILED_TO_DELETE_PRODUCT, ErrorVariants.WARNING);
+      }
     } else if (deleteResponse.isError) {
-      displayToast(Strings.FAILED_TO_DELETE_PRODUCT, ErrorVariants.DANGER);
+      displayToast(Strings.FAILED_TO_DELETE_PRODUCT, ErrorVariants.WARNING);
     }
   }, [deleteResponse]);
 

@@ -2,24 +2,25 @@ import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
-  LedgerHeader,
+  ActionsHeader,
   LedgerScreenModalGroup,
-  LedgerScreenModalGroupRefObject,
+  ScreenHeaderModalGroupRefObject,
   LedgerSummary,
   LedgerView,
   Strings,
   Toast,
   colors,
   globalStyles,
+  ComingSoonPlaceholder,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
-
+const COMING_SOON = true;
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
 > = ({ navigation }) => {
-  const ref = React.useRef<LedgerScreenModalGroupRefObject>(null);
+  const ref = React.useRef<ScreenHeaderModalGroupRefObject>(null);
 
   const showSearchModal = () => ref?.current?.showSearchModal();
   const showFilter = () => ref?.current?.showFilterModal();
@@ -46,6 +47,23 @@ export const LedgerScreen: React.FC<
     [setOpenDateRange, setDateRange]
   );
 
+  if (COMING_SOON) {
+    return (
+      <SafeAreaView
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].tertiary },
+        ]}
+      >
+        <ActionsHeader
+          title={Strings.LEDGER}
+          goBack={() => navigation.goBack()}
+        />
+        <ComingSoonPlaceholder featureName={Strings.LEDGER} />
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView
       style={[
@@ -53,7 +71,8 @@ export const LedgerScreen: React.FC<
         { backgroundColor: colors['lightTheme'].tertiary },
       ]}
     >
-      <LedgerHeader
+      <ActionsHeader
+        title={Strings.LEDGER}
         goBack={() => navigation.goBack()}
         showDownloadModal={showDownloadModal}
         showFilter={showFilter}

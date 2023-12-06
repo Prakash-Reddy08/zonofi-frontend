@@ -24,6 +24,10 @@ const ToastVariantConfig = {
     backgroundColor: colors['lightTheme'].cherryRed,
     icon: <SVGS.WarningWhite />,
   },
+  [ErrorVariants.WARNING]: {
+    backgroundColor: colors['lightTheme'].tangerine,
+    icon: <SVGS.WarningWhite />,
+  },
 };
 
 interface ToastProps {
@@ -65,10 +69,11 @@ export const Toast: React.FC<ToastProps> = ({
         globalStyles.posAbsolute,
         globalStyles.borderRd8,
         globalStyles.flexRowAlCenterJcCenter,
+        globalStyles.pH8,
         {
           backgroundColor: backgroundColor,
           height: 40,
-          width: ACTUAL_WIDTH * 0.6,
+          maxWidth: ACTUAL_WIDTH * 0.75,
         },
         position,
         viewStyle,

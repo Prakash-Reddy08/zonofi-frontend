@@ -1,4 +1,4 @@
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { AccordionT, AccordionTouchable, Tag } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
@@ -16,6 +16,8 @@ import React, { useMemo } from 'react';
 import { mix } from '@shopify/react-native-skia';
 import { getOrderStatus, getOrderStyle } from '../helpers';
 import { Divider } from 'react-native-paper';
+import { POLines } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 interface CfaDivisionListItemProps {
   list: any[];
@@ -44,6 +46,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
   activeOrder,
   orderedProductCount,
 }) => {
+  const listTyped: POLines[] = list;
   const animatedRef = useAnimatedRef<View>();
   const open = useSharedValue(false);
   const [more, setMore] = React.useState(true);
@@ -75,6 +78,28 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
       return `${splitId}: `;
     }
   }, [activeOrder, splitId]);
+
+  const [currPage, setCurrPage] = React.useState(1);
+  const [data, setData] = React.useState<POLines[]>([]);
+  const itemsPerPage = 5;
+  // Calculate the maximum number of pages
+  const maxPage = Math.ceil(listTyped?.length / itemsPerPage);
+
+  const handleEndReached = () => {
+    // If the current page is less than the maximum page, increment the page
+    if (currPage < maxPage) {
+      setCurrPage(currPage + 1);
+    }
+  };
+
+  React.useEffect(() => {
+    if (!_.isNil(listTyped) && !_.isEmpty(listTyped)) {
+      // Calculate the start and end indices for the current page
+      const endIndex = currPage * itemsPerPage;
+      const d = listTyped?.slice(0, endIndex); // Get the items for the current page
+      setData([...d]);
+    }
+  }, [currPage, list]);
 
   return (
     <>
@@ -183,13 +208,32 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
       </AccordionTouchable>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         <View style={[globalStyles.pH12]}>
-          <FlatList
-            data={list}
-            renderItem={renderListItem}
-            ItemSeparatorComponent={() => (
-              <View style={[globalStyles.divider]} />
-            )}
-          />
+          {data?.map((item, index) => {
+            const isLastItem = index === data?.length - 1;
+            return renderListItem({ item, isLastItem });
+          })}
+          {currPage < maxPage && (
+            <TouchableOpacity
+              onPress={handleEndReached}
+              style={[
+                globalStyles.alignSelfCenter,
+                globalStyles.borderRd16,
+                globalStyles.pV4,
+                globalStyles.pH8,
+                globalStyles.mB10,
+                { backgroundColor: colors['lightTheme'].persianBlue },
+              ]}
+            >
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold14,
+                  { color: colors['lightTheme'].textTertiary },
+                ]}
+              >
+                Load More
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </AccordionT>
     </>

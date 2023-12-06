@@ -1,39 +1,47 @@
 import {
-  ErrorVariants,
   POLines,
   PoFile,
   dispatch,
   getActivePoOrderFiles,
+  getCurrentPOFile,
   getSelectedPrincipalAccount,
-  showToast,
   store,
+  updateCurrentPoFile,
+  updateSelectedPos,
   useAppSelector,
-  useDeletePoFileMutation,
   useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  CheckoutModal,
+  CartScreenModalGroup,
+  CartScreenModalGroupRefObject,
+  CheckoutButton,
   PoDetailsPrimaryInfo,
+  PoFileTemplateStatus,
   PoProductsList,
   Toast,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import React, { useEffect } from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartStackNavProps } from '../../navigation';
 import _ from 'lodash';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ActivityIndicator } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
 
 export const PoDetailsScreen: React.FC<
   CartStackNavProps<'PoDetailsScreen'>
-> = ({ route }) => {
-  const bottomInsets = route?.params?.bottomInsets;
+> = ({ route, navigation }) => {
   const poFileId = route?.params?.id;
 
   const allPoFiles = getActivePoOrderFiles(store.getState());
+  const cartScreenModalGroupRef =
+    React.useRef<CartScreenModalGroupRefObject>(null);
+
+  const onDeletePoFile = (id: string) => {
+    cartScreenModalGroupRef?.current?.onDeletePoFile(id);
+  };
 
   let foundPoDetail: PoFile;
   if (poFileId) {
@@ -41,11 +49,8 @@ export const PoDetailsScreen: React.FC<
   }
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const poFile = useAppSelector(getCurrentPOFile);
   const [fetch, response] = useGetTrackPODetailsMutation();
-
-  const [deletePo, poDeleteResponse] = useDeletePoFileMutation();
-  const [deleteLines, setDeleteLines] = React.useState<POLines[]>([]);
-  const checkoutModalRef = React.useRef<BottomSheetModal>(null);
 
   useEffect(() => {
     fetch({
@@ -54,43 +59,46 @@ export const PoDetailsScreen: React.FC<
     });
   }, [poFileId]);
 
-  const onDeletePress = (data: POLines[]) => {
-    setDeleteLines(data);
-    checkoutModalRef.current.present();
-  };
-
-  const onDeletePo = () => {
-    deletePo({
-      workspaceId: selectedPrincipal.principalWorkspaceId,
-      poFileLineIds: deleteLines?.map((x) => x.POLineId),
-      poFileId: poFileId,
-      customerId: selectedPrincipal?.inviteId,
-    });
-  };
-
   useEffect(() => {
-    if (poDeleteResponse?.isSuccess) {
-      checkoutModalRef.current.close();
-    } else if (poDeleteResponse?.isError) {
-      checkoutModalRef.current.close();
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: 'Error deleting po lines',
-          responseStatus: '',
-          type: ErrorVariants.DANGER,
-        })
-      );
+    const T = poFile?.lines?.some(
+      (val) => val.status === PoFileTemplateStatus.ORDER_CREATED
+    );
+    if (T) {
+      dispatch(updateSelectedPos(poFileId));
     }
-  }, [poDeleteResponse]);
+  }, [poFile]);
+
+  const onDeletePress = (data: POLines[]) => {
+    cartScreenModalGroupRef?.current?.deletePoFileLineIdsInThePoFile<POLines>(
+      data,
+      poFileId
+    );
+  };
+
+  const onCheckoutPress = () => {
+    cartScreenModalGroupRef?.current?.showCheckOutModal();
+  };
+
+  const mappedLineCount = useMemo(
+    () =>
+      poFile?.lines?.filter((x) =>
+        (
+          [
+            PoFileTemplateStatus.ORDER_CREATED,
+            PoFileTemplateStatus.MAPPED,
+          ] as string[]
+        ).includes(x?.status)
+      )?.length,
+    [poFile]
+  );
 
   return (
     <SafeAreaView
       style={[
         globalStyles.flex1,
+        globalStyles.flexColJcSpaceBetn,
         {
           backgroundColor: colors['lightTheme'].tertiary,
-          marginBottom: bottomInsets,
         },
       ]}
     >
@@ -109,27 +117,50 @@ export const PoDetailsScreen: React.FC<
                 { backgroundColor: colors['lightTheme'].secondary },
               ]}
             >
-              <View style={[globalStyles.mV16]}>
-                <PoDetailsPrimaryInfo item={foundPoDetail} />
+              <View
+                style={[
+                  globalStyles.mV16,
+                  globalStyles.flexRowAlCenterJcSpaceAr,
+                ]}
+              >
+                <PoDetailsPrimaryInfo
+                  skuCount={poFile?.lines?.length || 0}
+                  mappedLineCount={mappedLineCount || 0}
+                  poNumber={poFile?.poNumber || '-'}
+                  uploadedDate={poFile?.uploadedDate}
+                  totalAmt={Number(poFile?.totalWithTax) || 0}
+                  status={poFile?.status}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    onDeletePoFile(poFileId);
+                  }}
+                >
+                  <Icon
+                    name="trash"
+                    type="evilicon"
+                    color={colors['lightTheme'].grey}
+                    size={25}
+                    style={[globalStyles.mR16]}
+                  />
+                </TouchableOpacity>
               </View>
               <PoProductsList
-                data={response?.data?.lines}
+                data={poFile?.lines}
                 poFileId={foundPoDetail?.id}
                 freshDeskTicketId={foundPoDetail?.freshdeskTicketId}
                 onDeletePress={onDeletePress}
+                importSource={foundPoDetail?.importSource}
               />
             </View>
           )}
         </ScrollView>
       )}
-      <CheckoutModal
-        ref={checkoutModalRef}
-        cartData={[]}
-        variant={'delete'}
-        cancelButtonOnPress={() => checkoutModalRef.current.close()}
-        primaryButtonOnPress={onDeletePo}
-        isLoading={poDeleteResponse?.isLoading}
-        deleteLinesCount={deleteLines?.length}
+      <CheckoutButton onPress={onCheckoutPress} />
+      <CartScreenModalGroup
+        navigation={navigation}
+        enableOrderDetailsCheckOutModal={false}
+        ref={cartScreenModalGroupRef}
       />
       <Toast />
     </SafeAreaView>

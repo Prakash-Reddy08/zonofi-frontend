@@ -4,7 +4,10 @@ import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
 import {
   POLineData,
+  dispatch,
   getActivePoOrderFiles,
+  getBottomTabBarHeight,
+  updateSelectedPos,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
@@ -32,6 +35,12 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
     }, 2000);
   }, []);
 
+  const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
+  const bottomInsets = React.useMemo(
+    () => bottomTabBarHeight,
+    [bottomTabBarHeight]
+  );
+
   const manualOrders = useMemo(() => {
     if (!_.isNil(cartData) && !_.isEmpty(cartData)) {
       const manualData = cartData?.filter(
@@ -46,13 +55,20 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
     }
   }, [cartData]);
 
+  React.useEffect(() => {
+    const poIds = manualOrders.map(({ poFileId }) => poFileId);
+    const uniqPoIds = _.uniq(poIds);
+    dispatch(updateSelectedPos(uniqPoIds));
+  }, [manualOrders]);
+
   return (
     <ScrollView
       nestedScrollEnabled={true}
-      contentContainerStyle={[globalStyles.mH12, globalStyles.mT10]}
+      style={[globalStyles.mH12, globalStyles.mT10, globalStyles.mB100]}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
+      style={{ marginBottom: bottomInsets }}
     >
       <View
         style={[
@@ -96,7 +112,10 @@ const ManualPOView: React.FC<ManualPOViewProps> = ({
   manualOrder,
   onDeletePress,
 }) => {
-  const { polines } = useGroupPoData<POLineData>(manualOrder);
+  const { polines } = useGroupPoData<POLineData>(
+    manualOrder,
+    ImportSourceEnum.MANUAL
+  );
 
   return polines.map((val, index) => {
     return (

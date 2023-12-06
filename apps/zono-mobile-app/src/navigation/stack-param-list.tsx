@@ -122,6 +122,7 @@ export type BottomNavigationStackParamList = {
   QuickLinksStack: {
     bottomInsets: number;
   };
+  ProductsScreen: undefined;
 };
 
 /**
@@ -248,6 +249,8 @@ export type QuickLinksStackParamList = {
   ProductsScreen: undefined;
   ProductDetailsScreen: { id: number };
   SchemeDetailsScreen: { id: number };
+  InvoiceScreen: undefined;
+  HelpScreen: undefined;
 };
 
 /**

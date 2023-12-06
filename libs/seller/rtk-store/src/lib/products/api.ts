@@ -1,9 +1,8 @@
-import { Api, InputItem, ListInputItemOptions, addListInputItems } from '..';
-import _ from 'lodash';
+import { Api } from '../api';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 import {
   CreateProductRequest,
   CreateProductResponse,
-  Divisions,
   Product,
   Products,
   ProductSKUsRequest,
@@ -15,6 +14,7 @@ import {
   RecommendedProductsBody,
   RecommendedProducts,
   UpdateRecommendedProductRequest,
+  CollectionData,
 } from './model';
 
 export const productsApi = Api.injectEndpoints({
@@ -208,6 +208,26 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    collectionList: builder.query<
+      { collections: CollectionData[] },
+      { sellerWorkspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `commerce-v2/collections/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+      transformResponse: (res: any) => {
+        return {
+          collections: res?.items?.map((x: any) =>
+            x?.translations?.map((y: any) => {
+              return { parentId: x?.id, ...y };
+            })
+          ),
+        };
+      },
+    }),
   }),
 });
 
@@ -220,4 +240,5 @@ export const {
   useGetCfaProductsListMutation,
   useRecommendedProductsMutation,
   useUpdateRecommendedProductMutation,
+  useLazyCollectionListQuery,
 } = productsApi;

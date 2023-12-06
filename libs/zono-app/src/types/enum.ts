@@ -25,6 +25,7 @@ export enum ListInputItemOptions {
   returnStatus = 'Order Status',
   returnType = 'Order Type',
   ledgerTransactionType = 'Transaction Type',
+  invoiceStatus = 'Invoice Status',
 }
 
 export enum StringInputItemOptions {
@@ -163,15 +164,21 @@ export enum OrderStatus {
   SUBMITTED_BY_SALES = 'SubmittedBySales',
   APPROVED = 'Approved',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
+  DRAFT = 'Draft',
 }
 
 export enum ClaimStatus {
-  APPROVED = 'Approved',
+  APPROVED = 'APPROVED',
   CONFIRMED = 'Confirmed',
   INVOICE = 'Invoice',
   SUBMITTED_BY_CUSTOMER = 'SubmittedByCustomer',
-  REJECTED = 'Rejected',
-  IN_REVIEW = 'InReview',
+  REJECTED = 'REJECTED',
+  IN_REVIEW = 'IN_REVIEW',
+  DRAFT = 'DRAFT',
+  SUBMITTED = 'SUBMITTED',
+  CREDIT_NOTE_GENERATED = 'CREDIT_NOTE_GENERATED',
+  ACKNOWLEDGED_BY_COMPANY = 'ACKNOWLEDGED_BY_COMPANY',
+  ACKNOWLEDGED_BY_CFA = 'ACKNOWLEDGED_BY_CFA',
 }
 
 export enum InvoiceStatusEnum {
@@ -195,4 +202,16 @@ export enum PrincipalListItemType {
 
 export enum AsyncStorageKeys {
   HIDEINTROSCREENS = 'hideIntroScreens',
+  GUDIDEDTOURCOMPLETE = 'guidedTourComplete',
+}
+
+export enum EmitterKeys {
+  PAGECHANGED = 'pageChange',
+  ONLASTPAGECHANGE = 'onLastPageChange',
+}
+
+export enum AddToCartVariant {
+  CART = 'cart',
+  LIST = 'list',
+  DETAILS = 'details',
 }

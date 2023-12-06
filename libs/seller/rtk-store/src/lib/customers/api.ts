@@ -29,7 +29,7 @@ import {
   InActiveCustomerResponse,
   InActiveCustomerRequest,
 } from './model';
-import { Api, dispatch } from '../../lib';
+import { Api } from '../api';
 import _ from 'lodash';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -45,6 +45,7 @@ import {
 } from './slice';
 import { getQueryParams } from '../helpers';
 import { Platform } from 'react-native';
+import { dispatch } from '../root';
 
 let INVITE_ID: string;
 let USER_ID: string;

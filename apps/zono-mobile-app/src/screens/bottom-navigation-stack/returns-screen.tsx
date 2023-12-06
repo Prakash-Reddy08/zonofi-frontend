@@ -8,7 +8,9 @@ import {
   View,
 } from 'react-native';
 import {
+  ActionsHeader,
   AppliedFilters,
+  ComingSoonPlaceholder,
   EmptyStateView,
   InitialSortValues,
   InvoiceDownloadModal,
@@ -46,8 +48,10 @@ import _ from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list/src';
 
 const ICON_SIZE = 28;
+const COMING_SOON = true;
 export const ReturnsScreen: React.FC<
   BottomNavigationStackNavProps<'ReturnsScreen'>
 > = ({ navigation, route }) => {
@@ -170,7 +174,7 @@ export const ReturnsScreen: React.FC<
         includeStatus: true,
         includecfaIds: true,
         pageNo: pageNo,
-        pageSize: 20,
+        pageSize: 10,
         searchKeyword: searchTerm,
         sortBy: sortField?.field,
         sortDirection: sortField?.direction,
@@ -201,6 +205,25 @@ export const ReturnsScreen: React.FC<
     });
     showInvoiceDownloadModal();
   };
+
+  if (COMING_SOON) {
+    return (
+      <SafeAreaView
+        style={[
+          globalStyles.flex1,
+          {
+            backgroundColor: colors['lightTheme'].tertiary,
+            marginBottom: route?.params?.bottomInsets
+              ? route.params.bottomInsets
+              : 0,
+          },
+        ]}
+      >
+        <ActionsHeader title={Strings.RETURNS} />
+        <ComingSoonPlaceholder featureName={Strings.RETURN_ORDERS} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView
@@ -273,9 +296,10 @@ export const ReturnsScreen: React.FC<
           style={globalStyles.height100}
         />
       ) : (
-        <FlatList
+        <FlashList
           data={list}
-          style={[globalStyles.mH12]}
+          estimatedItemSize={180}
+          contentContainerStyle={{ paddingHorizontal: 12 }}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
             <LatestReturnCard
@@ -283,6 +307,7 @@ export const ReturnsScreen: React.FC<
               item={item}
               key={item.id}
               onPress={(id) => {
+                dispatch(clearAppliedFilter());
                 // @ts-ignore
                 navigation.navigate(ZONOAPPROUTES.RETURNS_STACK, {
                   screen: ZONOAPPROUTES.RETURN_DETAILS_SCREEN,

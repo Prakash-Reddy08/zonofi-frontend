@@ -7,7 +7,6 @@ import {
   getEmailOtp,
   getOtp,
   store,
-  updateSelectedPrincipal,
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
@@ -55,9 +54,19 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       authChannel: channel,
     };
     if (channel === 'mobile') {
-      verifyOtp({ ...payload, mobile: `091${inputValue}`, forPrincipalInvite });
+      verifyOtp({
+        ...payload,
+        mobile: inputValue.length === 10 ? `091${inputValue}` : inputValue,
+        forPrincipalInvite,
+        fcmEnabled: true,
+      });
     } else {
-      verifyOtp({ ...payload, email: inputValue, forPrincipalInvite });
+      verifyOtp({
+        ...payload,
+        email: inputValue,
+        forPrincipalInvite,
+        fcmEnabled: true,
+      });
     }
   };
 
@@ -138,27 +147,9 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
     if (workspaces.isSuccess && workspaces.data) {
       if (!_.isEmpty(workspaces.data)) {
         const workspace = workspaces.data[0];
-        const linkedWorkSpaces = workspace?.principal?.filter(
-          (x) => x.clientWorkspaceId === workspace.id
-        );
         const isCfa = verifyUserResponse.data.inviteUserType === 'CFA';
         const isPrincipal =
           _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
-
-        if (!_.isEmpty(linkedWorkSpaces)) {
-          dispatch(
-            updateSelectedPrincipal({
-              customerName: linkedWorkSpaces[0].spaceName,
-              id: linkedWorkSpaces[0].id,
-              inviteId: linkedWorkSpaces[0].inviteId,
-              principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
-              spaceName: linkedWorkSpaces[0].spaceName,
-              workspaceId: linkedWorkSpaces[0].clientWorkspaceId,
-              referenceNumber: 0,
-              profilePic: linkedWorkSpaces[0].profilePic,
-            })
-          );
-        }
 
         if (isCfa || isPrincipal) {
           navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
@@ -180,13 +171,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   return (
     <GradientButton
       onPress={onSubmit}
-      text={
-        mfaStatus
-          ? firstVerified
-            ? Strings.LOG_IN
-            : Strings.CONTINUE
-          : Strings.VERIFY_OTP
-      }
+      text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
       isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
       disabled={error?.disabled}
     />

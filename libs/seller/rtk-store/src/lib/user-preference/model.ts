@@ -65,4 +65,5 @@ export interface SelectedPrincipal {
   workspaceId: string;
   referenceNumber?: number;
   profilePic?: string | null;
+  customerCode?: string;
 }

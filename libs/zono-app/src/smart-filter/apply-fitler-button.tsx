@@ -1,49 +1,82 @@
 import {
   InputItem,
   ListInputItem,
-  clearAppliedFilter,
   dispatch,
-  getAppliedFilters,
   getFilters,
-  store,
   updateAppliedFilters,
-  updateSortField,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
+import { SortField, Strings } from '../constants';
 import _ from 'lodash';
+import { isInitialSort } from '../helpers';
 
 interface ApplyFilterButtonProps {
   handleCloseModalPress: () => void;
+  initialSortField?: SortField;
+  hideSort?: boolean;
 }
 
 export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
   handleCloseModalPress,
+  initialSortField,
+  hideSort,
 }) => {
   const filterState = useAppSelector(getFilters);
   const sortField = filterState.sortField;
 
-  const isFiltersActive = React.useMemo(() => {
-    const isListFiltersActive = Object.values(
-      filterState.listInputItem as ListInputItem
-    )?.some?.((listItems: InputItem[]) =>
-      listItems?.some?.((listItem: InputItem) => listItem?.selected)
-    );
+  const selectedListItemCount = React.useMemo(() => {
+    const val =
+      Object.values(filterState.listInputItem as ListInputItem)?.reduce?.(
+        (acc, listItems: InputItem[]) => {
+          if (listItems) {
+            acc +=
+              listItems?.filter?.((listItem: InputItem) => listItem?.selected)
+                .length || 0;
+          }
+          return acc;
+        },
+        0
+      ) || 0;
+    return val;
+  }, [filterState.listInputItem]);
 
-    const isStringFiltersActive = Object.values(
-      filterState.stringInputItem
-    ).some((filteralue: string) => Boolean(filteralue));
-
-    return isListFiltersActive || isStringFiltersActive;
-  }, [filterState]);
-
-  const isDisableAppliedFilters = React.useMemo(
-    () => !isFiltersActive && !_.isEmpty(sortField.field),
-    [filterState]
+  const stringFilterCount = React.useMemo(
+    () =>
+      Object.values(filterState.stringInputItem).filter((filteralue: string) =>
+        Boolean(filteralue)
+      ).length,
+    [filterState.stringInputItem]
   );
+
+  const sortCount = React.useMemo(
+    () => (hideSort || isInitialSort(initialSortField, sortField) ? 0 : 1),
+    [sortField]
+  );
+
+  const isFiltersActive = React.useMemo(() => {
+    return (
+      selectedListItemCount + stringFilterCount > 0 ||
+      !_.isEmpty(sortField?.field)
+    );
+  }, [selectedListItemCount, stringFilterCount, sortField]);
+
+  const filterCount = React.useMemo(() => {
+    return selectedListItemCount + stringFilterCount + sortCount;
+  }, [selectedListItemCount, stringFilterCount, sortCount]);
+
+  const buttonText = React.useMemo(() => {
+    let temp = Strings.APPLY_FILTER;
+    if (filterCount > 0) {
+      temp = temp.replace(' ', ` ${filterCount} `);
+    }
+    if (filterCount > 1) {
+      temp = `${temp}s`;
+    }
+    return temp;
+  }, [filterCount]);
 
   return (
     <View
@@ -55,14 +88,13 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
       <TouchableOpacity
         onPress={() => {
           dispatch(updateAppliedFilters());
-          dispatch(updateSortField(sortField));
           handleCloseModalPress();
         }}
-        disabled={isDisableAppliedFilters}
+        disabled={!isFiltersActive}
         style={[
           globalStyles.borderRd8,
           {
-            backgroundColor: isDisableAppliedFilters
+            backgroundColor: !isFiltersActive
               ? colors['lightTheme'].brightGray
               : colors['lightTheme'].crayolaBlue,
           },
@@ -74,13 +106,13 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
             globalStyles.pV12,
             globalStyles.alignSelfCenter,
             {
-              color: isDisableAppliedFilters
+              color: !isFiltersActive
                 ? colors['lightTheme'].black
                 : colors['lightTheme'].textTertiary,
             },
           ]}
         >
-          {Strings.APPLY_FILTER}
+          {buttonText}
         </Text>
       </TouchableOpacity>
     </View>

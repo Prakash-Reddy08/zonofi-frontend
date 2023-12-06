@@ -11,7 +11,7 @@ import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { Text } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { BlurBackground } from '../common';
+import { BottomSheetModalWrapper } from '../common';
 
 interface CongratulationsCartModalProps {
   ordersCount?: number;
@@ -31,7 +31,7 @@ export const CongratulationsCartModal = forwardRef(
     } = useBottomSheetDynamicSnapPoints(snapPoints);
     const { ordersCount = 0, navigateToOrders, isRecommended = false } = props;
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={animatedSnapPoints}
@@ -39,7 +39,6 @@ export const CongratulationsCartModal = forwardRef(
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
         onDismiss={navigateToOrders}
-        backdropComponent={() => <BlurBackground />}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -106,7 +105,7 @@ export const CongratulationsCartModal = forwardRef(
             </TouchableOpacity>
           </View>
         </BottomSheetView>
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

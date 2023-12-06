@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React, { Ref, forwardRef } from 'react';
-import { AnimatedSearchBar, BlurBackground } from '../common';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
@@ -10,12 +10,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import { LedgerSearchView } from './ledger-search-view';
+import { DateRange } from '../types';
 
 interface LedgerSearchModalProps {
-  dateRange: {
-    startDate: string;
-    endDate: string;
-  };
+  dateRange: DateRange;
 }
 
 export const LedgerSearchModal = forwardRef(
@@ -26,18 +24,17 @@ export const LedgerSearchModal = forwardRef(
     const { dateRange } = props;
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={snapPoints}
         enablePanDownToClose={false}
-        backdropComponent={() => <BlurBackground />}
         handleComponent={null}
         activeOffsetY={activeOffsetY}
       >
         <View
           style={[
-            { backgroundColor: colors['lightTheme'].midnightBlue },
+            { backgroundColor: colors['lightTheme'].primary },
             globalStyles.bottomBorderR12,
             globalStyles.pT10,
           ]}
@@ -52,7 +49,7 @@ export const LedgerSearchModal = forwardRef(
           />
         </View>
         <LedgerSearchView dateRange={dateRange} />
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

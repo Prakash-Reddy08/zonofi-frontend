@@ -48,7 +48,12 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         sent_otp_on: `${Strings.WE_SENT_FOUR_DIGIT} ${
           channel === 'mobile' ? 'phone' : 'email'
         }`,
-        inputValue: maskText(inputValue, channel),
+        inputValue: maskText(
+          channel === 'email' || inputValue.length === 10
+            ? inputValue
+            : inputValue.slice(3),
+          channel
+        ),
       };
     } else {
       return {
@@ -99,13 +104,20 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
 
   React.useEffect(() => {
     const codearr = otp?.split('');
-    if (codearr?.length === 4) {
+    if (
+      codearr?.length === 4 &&
+      !error?.errorMessage?.toLowerCase()?.includes('attempts')
+    ) {
       setError({
         ...error,
         errorMessage: '',
         disabled: false,
       });
-    } else if (!error.locked && codearr?.length < 4) {
+    } else if (
+      !error.locked &&
+      codearr?.length < 4 &&
+      !error?.errorMessage?.toLowerCase()?.includes('invalid')
+    ) {
       setError({
         ...error,
         errorMessage: Strings.OTP_VALIDATION,
@@ -127,7 +139,12 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
     if (resendOtpResponse.isSuccess && resendOtpResponse.data) {
       if (resendOtpResponse.data.sendOtp) {
         setOtp(resendOtpResponse?.data?.otp.toString());
-        setError({ ...error, errorMessage: resendOtpResponse?.data?.message });
+        setError({
+          ...error,
+          errorMessage: resendOtpResponse?.data?.message,
+          disabled: false,
+          resendCode: false,
+        });
         setTimerKey((prev) => prev + 1);
       } else {
         const resendAttemptsLeft = resendOtpResponse.data.resendAttemptsLeft;
@@ -210,6 +227,31 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
             </Text>
           )}
         />
+        <View style={[globalStyles.pV10]}>
+          {error?.errorMessage &&
+            (error?.locked?.timeLeft ? (
+              <OtpLockMessage
+                timeLeft={error?.locked?.timeLeft}
+                uom={error?.locked?.uom}
+                onFinish={() => {
+                  setError({
+                    ...error,
+                    errorMessage: '',
+                    disabled: false,
+                  });
+                }}
+              />
+            ) : (
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold14,
+                  { color: colors['lightTheme'].darkRed },
+                ]}
+              >
+                {error?.errorMessage}
+              </Text>
+            ))}
+        </View>
         <View style={[globalStyles.flexRowAlCenter, globalStyles.mT24]}>
           <View style={[globalStyles.flexRowAlCenter]}>
             <Text
@@ -282,31 +324,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
           </TouchableOpacity>
         </View>
       </View>
-      <View>
-        {error?.errorMessage &&
-          (error?.locked?.timeLeft ? (
-            <OtpLockMessage
-              timeLeft={error?.locked?.timeLeft}
-              uom={error?.locked?.uom}
-              onFinish={() => {
-                setError({
-                  ...error,
-                  errorMessage: '',
-                  disabled: false,
-                });
-              }}
-            />
-          ) : (
-            <Text
-              style={[
-                globalStyles.poppinSemiBold14,
-                { color: colors['lightTheme'].darkRed },
-              ]}
-            >
-              {error?.errorMessage}
-            </Text>
-          ))}
-      </View>
+
       <VerifyOtpButton
         mfaStatus={mfaStatus}
         authState={authState}

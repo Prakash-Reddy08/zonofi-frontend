@@ -1,11 +1,14 @@
-import { addWorkspace, Api, store, updateLinkedWorkspaces } from '../../lib';
+import { Api } from '../api';
 import {
+  Principal,
   UploadWorkspaceDocumentRequest,
   Workspace,
   WorkspacePostRequest,
 } from './model';
 import { updateChannels } from '../channels';
-import _ from 'lodash';
+import { invoiceApi } from '../invoice';
+import { addWorkspace } from './slice';
+import { updateLinkedWorkspaces } from '../linked-workspaces';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -20,25 +23,43 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          const workspaces = data.map((x) => ({
-            ...x,
-            isInZonoMoney: true,
-            isPaymentInvoicesAvailable: true,
-          }));
-          dispatch(addWorkspace(workspaces));
-          // if (!_.isEmpty(store.getState().workspace.workspaces)) {
-          //   const workspaceIds = data.map((x) => x.id);
-          //   let workspaces = store.getState().workspace.workspaces;
-          //   console.log(workspaces, 'workspaces');
-          //   workspaces = workspaces.map((x) =>
-          //     workspaceIds.includes(x.id)
-          //       ? { ...x, ...data.find((y) => y.id === x.id) }
-          //       : x
-          //   );
-          //   dispatch(addWorkspace(workspaces));
-          // } else {
-          //   dispatch(addWorkspace(data));
-          // }
+          const updatePrincipal = async (principal: Principal) => {
+            try {
+              const res = await dispatch(
+                invoiceApi?.endpoints?.getCustomerInvoices?.initiate({
+                  sellerWorkspaceId: principal?.principalWorkspaceId,
+                  inviteId: principal?.inviteId,
+                })
+              ).unwrap();
+              const updatedPrincipal = {
+                ...principal,
+                customerCode: res?.customers[0]?.customerCode,
+              };
+              return updatedPrincipal;
+            } catch (err) {
+              console.error(err);
+              return principal; // Return the original principal in case of an error
+            }
+          };
+
+          const updateWorkspace = async (workspace: Workspace) => {
+            const updatedPrincipals = await Promise.all(
+              workspace.principal.map(updatePrincipal)
+            );
+
+            return {
+              ...workspace,
+              isInZonoMoney: true,
+              isPaymentInvoicesAvailable: true,
+              principal: updatedPrincipals,
+            };
+          };
+
+          const updatedWorkspaces = await Promise.all(
+            data.map(updateWorkspace)
+          );
+          dispatch(addWorkspace(updatedWorkspaces));
+
           data.map(async (workspace) => {
             //defaultChannels
             if (workspace?.channels) {

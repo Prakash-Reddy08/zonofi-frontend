@@ -4,19 +4,16 @@ import { RNSmartFilter } from '../smart-filter';
 import { DownloadLedgerModal } from './download-ledger-modal';
 import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { LedgerScreenModalGroupRefObject } from '../types';
+import { DateRange, ScreenHeaderModalGroupRefObject } from '../types';
 
 interface LedgerScreenModalGroupProps {
-  dateRange: {
-    startDate: string;
-    endDate: string;
-  };
+  dateRange: DateRange;
 }
 
 export const LedgerScreenModalGroup = forwardRef(
   (
     props: LedgerScreenModalGroupProps,
-    ref: Ref<LedgerScreenModalGroupRefObject>
+    ref: Ref<ScreenHeaderModalGroupRefObject>
   ) => {
     const { dateRange } = props;
 

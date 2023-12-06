@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { getFormattedAmount } from '../helpers';
 import {
   getSelectedPrincipalAccount,
@@ -27,6 +27,7 @@ interface OrderedProductsListItemProps {
   invoicedItems?: number;
   orderedAmt?: number;
   showDivider?: boolean;
+  orderNumber?: string;
 }
 
 export const OrderedProductsListItem: React.FC<
@@ -45,6 +46,7 @@ export const OrderedProductsListItem: React.FC<
   invoicedItems,
   orderedAmt,
   showDivider,
+  orderNumber,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
@@ -59,6 +61,15 @@ export const OrderedProductsListItem: React.FC<
     }
   }, [promotionId, sellerWorkspaceId]);
 
+  const orderDetails = `${code} ${
+    orderNumber
+      ? `${Strings.LINE_SEPARATOR} ${Strings.ORDER_X.replace(
+          'X',
+          orderNumber.toString()
+        )}`
+      : ''
+  }`;
+
   return (
     <React.Fragment>
       <View style={[globalStyles.pV16]}>
@@ -69,7 +80,7 @@ export const OrderedProductsListItem: React.FC<
               { color: colors['lightTheme'].grey },
             ]}
           >
-            {code}
+            {orderDetails}
           </Text>
           {tag && (
             <View
@@ -109,14 +120,16 @@ export const OrderedProductsListItem: React.FC<
             { color: colors['lightTheme'].crayolaBlue },
           ]}
         >
-          {name}
+          {_.startCase(_.camelCase(name))}
         </Text>
         <View
           style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT4]}
         >
-          <View style={[globalStyles.flexColumn]}>
+          <View
+            style={[globalStyles.flexColumn, { width: ACTUAL_WIDTH * 0.5 }]}
+          >
             {promotionId && !_.isEmpty(promotionId) && (
-              <View style={[globalStyles.flexRowAlCenter]}>
+              <View style={[globalStyles.flexRowAlFlexStart]}>
                 <Icon name="dot-single" type="entypo" color="black" />
                 <PromotionItem
                   scheme={schemeResponse?.data}

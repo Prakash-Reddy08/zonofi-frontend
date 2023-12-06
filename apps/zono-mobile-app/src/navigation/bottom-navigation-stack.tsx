@@ -9,7 +9,6 @@ import {
   ReturnsScreen,
 } from '../screens';
 import {
-  PrincipalSideBarStackHeader,
   SVGS,
   Strings,
   TabBar,
@@ -58,24 +57,7 @@ export const BottomNavigationStack: React.FC<TabProps> = () => {
         options={{
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) => <SVGS.Home />,
-          header: ({ navigation, route }) => {
-            return (
-              <PrincipalSideBarStackHeader
-                navigateToFeeds={() => {
-                  //@ts-ignore
-                  if (route.params?.onPressFeeds) {
-                    //@ts-ignore
-                    route.params?.onPressFeeds();
-                  }
-                }}
-                openDrawer={() => {
-                  navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-                    screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-                  });
-                }}
-              />
-            );
-          },
+          headerShown: false,
         }}
       />
       <Tab.Screen

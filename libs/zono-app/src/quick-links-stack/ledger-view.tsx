@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl, View } from 'react-native';
 import { globalStyles } from '../styles';
 import { LedgerInfoCard } from './ledger-info-card';
@@ -7,12 +7,9 @@ import { SVGS } from '../assets';
 import {
   ListInputItemOptions,
   PartyAccountBook,
-  SortDirection,
-  dispatch,
   getAppliedFilters,
   getSelectedPrincipalAccount,
   store,
-  updateSortField,
   useAppSelector,
   useGetCustomerLedgerMutation,
 } from '@zonofi/seller-rtk-store';
@@ -20,12 +17,10 @@ import { getSelectedFilterIds, usePagination } from '../helpers';
 import moment from 'moment';
 import _ from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
+import { DateRange } from '../types';
 
 interface LedgerViewProps {
-  dateRange: {
-    startDate: string;
-    endDate: string;
-  };
+  dateRange: DateRange;
 }
 
 export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
@@ -45,19 +40,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const sortField = appliedFilters?.sortField;
 
-  const initialSortField = useMemo(
-    () => ({
-      field: 'transactionDate',
-      direction: SortDirection.DESCENDING,
-    }),
-    []
-  );
-
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
-
-  useEffect(() => {
-    dispatch(updateSortField(initialSortField));
-  }, []);
 
   useEffect(() => {
     const transactionTypeFilter = getSelectedFilterIds(
@@ -77,11 +60,11 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ dateRange }) => {
       sortBy: sortField?.field,
       sortDirection: sortField?.direction,
     });
-  }, [sortField, dateRange, appliedFilters, pageNo]);
+  }, [dateRange, appliedFilters, pageNo]);
 
   useEffect(() => {
     resetPageNo();
-  }, [sortField, dateRange, appliedFilters]);
+  }, [dateRange, appliedFilters]);
 
   useEffect(() => {
     paginate(response, response?.data?.partyAccountBook, () => {});

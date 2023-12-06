@@ -11,12 +11,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { SearchView } from '../common';
 import moment from 'moment';
+import { DateRange } from '../types';
 
 interface LedgerSearchViewProps {
-  dateRange: {
-    startDate: string;
-    endDate: string;
-  };
+  dateRange: DateRange;
 }
 
 export const LedgerSearchView: React.FC<LedgerSearchViewProps> = ({

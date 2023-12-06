@@ -137,13 +137,13 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ props }) => {
       >
         <PoweredBy
           textStyle={[
-            globalStyles.poppinMedium10,
+            globalStyles.poppinMedium16,
             { color: colors['lightTheme'].textPrimary },
           ]}
         />
         <Text
           style={[
-            globalStyles.poppinRegular10,
+            globalStyles.poppinRegular14,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >

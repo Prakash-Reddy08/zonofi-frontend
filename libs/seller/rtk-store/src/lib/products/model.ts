@@ -536,3 +536,14 @@ export interface UpdateRecommendedProductRequest {
     sales: number;
   };
 }
+
+export interface CollectionData {
+  createdAt: string;
+  updatedAt: string;
+  languageCode: string;
+  name: string;
+  slug: string;
+  description: string;
+  id: number;
+  parentId: number;
+}

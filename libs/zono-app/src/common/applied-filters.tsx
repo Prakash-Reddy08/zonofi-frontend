@@ -20,6 +20,7 @@ import {
   SortFilters,
 } from '../constants';
 import { ListInputItem, StringInputItem } from '../types';
+import { isInitialSort } from '../helpers';
 
 interface FilterChipProps {
   filterText: string;
@@ -117,11 +118,7 @@ const SortFilterChip = (props: {
   initialSort: SortField;
 }) => {
   const { sortValue, initialSort } = props;
-  if (
-    sortValue &&
-    (sortValue.field !== initialSort.field ||
-      sortValue.direction !== initialSort.direction)
-  ) {
+  if (sortValue && !isInitialSort(initialSort, sortValue)) {
     const temp = Object.values(SortFilters).find(
       (sort) => sort.sortField === sortValue.field
     );
@@ -142,8 +139,6 @@ const SortFilterChip = (props: {
         />
       )
     );
-  } else {
-    return null;
   }
 };
 

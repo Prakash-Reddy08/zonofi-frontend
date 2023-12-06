@@ -1,5 +1,5 @@
 {
-  "name": "zono-mobile-app",
+  "name": "pharmconnect2",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -88,6 +88,13 @@
     "@shopify/flash-list": "*",
     "react-native-keyboard-aware-scroll-view": "*",
     "@react-native/metro-config": "*",
-    "react-native-swiper": "*"
+    "@react-native-firebase/app": "*",
+    "@react-native-firebase/messaging": "*",
+    "react-native-encrypted-storage": "*",
+    "freerasp-react-native": "*",
+    "react-native-exit-app": "*",
+    "react-native-swiper": "*",
+    "react-native-copilot": "*",
+    "mitt": "*"
   }
 }

@@ -2,45 +2,29 @@ import React, { useEffect } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
 import { View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
-  ScrollCarousel,
-  SectionSlider,
   colors,
   globalStyles,
   ProductDetailsTab,
   ProductOtherDetailsTab,
   AddToCart,
-  ACTUAL_HEIGHT,
   Toast,
-  ScrollCarouselRef,
+  AddToCartVariant,
+  Route,
+  TabView,
+  ZONOAPPROUTES,
+  SceneMap,
+  Strings,
 } from '@zonofi/zono-app';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-import { useSharedValue, withSpring } from 'react-native-reanimated';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 
-const MARGIN = 12;
-const SAFE_MARGINS = MARGIN * 2;
-const WIDTH = ACTUAL_WIDTH - SAFE_MARGINS;
-
 export const ProductDetailsScreen: React.FC<
   QuickLinksStackNavProps<'ProductDetailsScreen'>
 > = ({ route }) => {
   const pvId = route?.params?.id;
-
-  const x = useSharedValue(0);
-
-  const sliderRef = React.useRef<ScrollCarouselRef>(null);
-  const onNextClick = (index: number) => {
-    sliderRef?.current?.scrollToIndex(index);
-  };
-  const sd = useSafeAreaInsets();
 
   const [fetch, response] = useGetProductsListMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -64,67 +48,50 @@ export const ProductDetailsScreen: React.FC<
 
   const product = response?.data?.products[0]?.productVariants[0];
 
-  return (
-    <SafeAreaView
-      style={[
-        {
-          backgroundColor: colors['lightTheme'].tertiary,
-        },
-      ]}
-    >
-      <View
-        style={[
-          globalStyles.flexColAlCenterJcSpaceBetn,
-          { height: ACTUAL_HEIGHT * 0.78 },
-        ]}
-      >
-        <View style={[globalStyles.flexColumnAlCenter]}>
-          <View style={[globalStyles.mB15]}>
-            <SectionSlider
-              sharedValue={x}
-              sideEffects={onNextClick}
-              height={32}
-              safeMargins={SAFE_MARGINS}
-              firstSectionText="Details"
-              secondSectionText="Other Details"
-              slideTextColor={colors['lightTheme'].grey}
-              sliderTextColor={colors['lightTheme'].textTertiary}
-              slideBackgroundColor={colors['lightTheme'].secondary}
-              sliderBackgroundColor={colors['lightTheme'].crayolaBlue}
-            />
-          </View>
-          <ScrollCarousel
-            ref={sliderRef}
-            onScroll={(index) => {
-              if (index === 0) {
-                x.value = withSpring(0);
-              }
-              if (index === 1) {
-                x.value = withSpring(WIDTH / 2);
-              }
-            }}
-          >
-            <View style={[{ width: ACTUAL_WIDTH }, globalStyles.mB5]}>
-              <ProductDetailsTab productDetails={product} />
-            </View>
+  const sceneList: Route[] = [
+    { key: 'first', title: Strings.DETAILS },
+    { key: 'second', title: Strings.OTHER_DETAILS },
+  ];
 
-            <View style={{ width: ACTUAL_WIDTH }}>
-              <ProductOtherDetailsTab productDetails={product} />
-            </View>
-          </ScrollCarousel>
-        </View>
-      </View>
+  const FirstRoute = () => <ProductDetailsTab productDetails={product} />;
+
+  const SecondRoute = () => <ProductOtherDetailsTab productDetails={product} />;
+
+  const renderScene = SceneMap({
+    first: FirstRoute,
+    second: SecondRoute,
+  });
+
+  return (
+    <React.Fragment>
+      <TabView
+        currScreenName={ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN}
+        SceneList={sceneList}
+        renderScene={renderScene}
+        tabBarConfig={{
+          height: 32,
+          safeMargins: 24,
+          tabsTextColor: colors['lightTheme'].textSecondary,
+          tabSliderTextColor: colors['lightTheme'].white,
+          tabViewBackgroundColor: colors['lightTheme'].white,
+          tabSliderBackgroundColor: colors['lightTheme'].crayolaBlue,
+          tabContainerStyle: [globalStyles.mV12],
+          tabViewTextColor: colors['lightTheme'].textSecondary,
+          showBack: false,
+        }}
+        tabBarBackgroundColor={colors['lightTheme'].transparent}
+      />
       <View
         style={[
-          globalStyles.width100,
           globalStyles.p12,
-          globalStyles.topBorderR8,
+          globalStyles.mT10,
+          globalStyles.alignSelfStretch,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        <AddToCart selectedOrder={product} variant="details" />
+        <AddToCart selectedOrder={product} variant={AddToCartVariant.DETAILS} />
       </View>
       <Toast />
-    </SafeAreaView>
+    </React.Fragment>
   );
 };

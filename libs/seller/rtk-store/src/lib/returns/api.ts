@@ -19,6 +19,7 @@ import {
   ReturnOrderLineStatusEnum,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
+import { updateLatestReturn } from './slice';
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -95,6 +96,13 @@ export const returnsApi = Api.injectEndpoints({
                   key: ListInputItemOptions.cfa,
                 })
               );
+            }
+
+            if (
+              request.body?.sortBy === 'date' &&
+              request.body?.sortDirection === 'DESC'
+            ) {
+              dispatch(updateLatestReturn(response?.data?.returnOrders[0]));
             }
           })
           .catch((error) => console.log(error));

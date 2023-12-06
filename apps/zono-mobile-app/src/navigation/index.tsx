@@ -4,7 +4,11 @@ import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
-import { ZONOAPPROUTES } from '@zonofi/zono-app';
+import {
+  ZONOAPPROUTES,
+  navigationRef,
+  useNotificationServices,
+} from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';
@@ -56,11 +60,13 @@ export const AppNavigator = () => {
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const { onMessagingInitialNotification } = useNotificationServices();
 
   return (
     <NavigationContainer
-      // ref={navigationRef}
+      ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
+      onReady={onMessagingInitialNotification}
     >
       <BottomSheetModalProvider>
         <RootStack.Navigator>

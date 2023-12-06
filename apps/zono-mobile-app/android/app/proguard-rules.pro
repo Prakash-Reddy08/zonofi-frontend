@@ -10,5 +10,7 @@
 # Add any project specific keep options here:
 
 -keep class com.shopify.reactnative.skia.** { *; }
+-keep public class com.horcrux.svg.** {*;}
 -keep class com.swmansion.reanimated.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
+-keep class com.pharmarack.pharmconnect2.BuildConfig { *; }

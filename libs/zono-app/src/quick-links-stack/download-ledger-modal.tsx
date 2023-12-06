@@ -1,5 +1,5 @@
 import React, { Ref, forwardRef } from 'react';
-import { BlurBackground } from '../common';
+import { BottomSheetModalWrapper } from '../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { DownloadLedgerView } from './download-ledger-view';
 
@@ -16,18 +16,17 @@ export const DownloadLedgerModal = forwardRef(
     const snapPoints = React.useMemo(() => ['25%'], []);
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={snapPoints}
         handleIndicatorStyle={{ height: 0 }}
-        backdropComponent={() => <BlurBackground />}
       >
         <DownloadLedgerView
           onClose={() => ref?.current?.close()}
           dateRange={dateRange}
         />
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );

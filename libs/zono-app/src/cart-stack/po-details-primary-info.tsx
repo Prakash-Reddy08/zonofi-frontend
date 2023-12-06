@@ -1,25 +1,46 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Tag } from '../common';
-import { PoFile } from '@zonofi/seller-rtk-store';
 import { PoFileTemplateStatus } from '../types';
 import { Strings } from '../constants';
 import moment from 'moment';
 import _ from 'lodash';
+import { getFormattedAmount } from '../helpers';
 
 interface PoDetailsPrimaryInfoProps {
-  item: PoFile;
+  poNumber: string;
+  skuCount: number;
+  mappedLineCount: number;
+  uploadedDate: string;
+  totalAmt: number;
+  status: string;
+  freshdeskTicketId?: number;
 }
 export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
-  item,
+  poNumber,
+  skuCount,
+  mappedLineCount,
+  uploadedDate,
+  totalAmt,
+  status,
+  freshdeskTicketId = null,
 }) => {
-  const skuCount = item?.skuCount ?? 0;
-  const mappedLineCount = item?.mappedLineCount || 0;
-
   const isZero = (num: number) => {
     return num === 0;
   };
+
+  const isTempalateNotFound = useMemo(
+    () =>
+      (
+        [
+          PoFileTemplateStatus.PARSING_FAILED,
+          PoFileTemplateStatus.TEMPLATE_NOT_AVAILABLE,
+        ] as string[]
+      ).includes(status),
+    [status]
+  );
+
   return (
     <View
       style={[globalStyles.flex1, globalStyles.pH12, globalStyles.shadowLight]}
@@ -30,7 +51,7 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
-        {Strings.PO_X.replace('X', `${item.number ? item.number : '-'}`)}
+        {Strings.PO_X.replace('X', poNumber)}
       </Text>
       <Text
         style={[
@@ -41,7 +62,7 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
       >
         {Strings.CREATED_ON_X.replace(
           'X',
-          moment(item?.uploadedDate).format(Strings.DAY_AND_TIME_DATE_FORMAT)
+          moment(uploadedDate).format(Strings.DAY_AND_TIME_DATE_FORMAT)
         )}
       </Text>
       <View style={[globalStyles.flexWrap, globalStyles.flexRow]}>
@@ -61,14 +82,13 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
           backgroundColor={colors['lightTheme'].grey25Opacity}
           text={Strings.TOTAL_AMT.replace(
             'X',
-            item?.totalWithTax ? item?.totalWithTax?.toLocaleString() : '-'
+            totalAmt === 0 ? '-' : getFormattedAmount(totalAmt)
           )}
           textColor={colors['lightTheme'].black}
           containerStyle={[globalStyles.mR4, globalStyles.mB4]}
           variant="small"
         />
-        {(item.status === PoFileTemplateStatus.PARSING_FAILED ||
-          item.status === PoFileTemplateStatus.TEMPLATE_NOT_AVAILABLE) && (
+        {isTempalateNotFound && (
           <Tag
             backgroundColor={colors['lightTheme'].darkRed15Opacity}
             text={Strings.TEMP_NOT_FOUND}
@@ -77,7 +97,7 @@ export const PoDetailsPrimaryInfo: React.FC<PoDetailsPrimaryInfoProps> = ({
             variant="small"
           />
         )}
-        {!_.isNil(item.freshdeskTicketId) && (
+        {!_.isNil(freshdeskTicketId) && (
           <Tag
             backgroundColor={colors['lightTheme'].tangerine15Opacity}
             text={Strings.TICKET_CREATED}

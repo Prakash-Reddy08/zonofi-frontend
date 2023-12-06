@@ -48,7 +48,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
         globalStyles.mV12,
         globalStyles.borderRd8,
         {
-          backgroundColor: colors['lightTheme'].secondary,
+          backgroundColor: colors['lightTheme'].tertiary,
         },
       ]}
     >
@@ -56,9 +56,11 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
+      border={isLatest}
       onPress={() => {
         !_.isUndefined(onPress) && onPress(item?.id);
       }}
+      disabled
       firstSection={
         <>
           {isLatest && (
@@ -80,25 +82,23 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               </Text>
               <TouchableOpacity
                 onPress={onLatestPress}
-                style={[globalStyles.flexRowAlCenterJcCenter]}
+                style={[
+                  globalStyles.flexRowAlCenterJcCenter,
+                  globalStyles.pH8,
+                  { backgroundColor: colors['lightTheme'].cashyGreenOpacity20 },
+                ]}
+                disabled
               >
                 <Text
                   style={[
                     globalStyles.poppinSemiBold12,
                     {
-                      color: colors['lightTheme'].brandiesBlue,
+                      color: colors['lightTheme'].cashyGreen,
                     },
                   ]}
                 >
-                  {Strings.VIEW_ALL_RETURNS}
+                  {Strings.COMING_SOON}
                 </Text>
-                <Icon
-                  type="antdesign"
-                  name="right"
-                  color={colors['lightTheme'].brandiesBlue}
-                  size={12}
-                  style={[globalStyles.mL4]}
-                />
               </TouchableOpacity>
             </View>
           )}
@@ -161,45 +161,49 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
         </View>
       }
       thirdSection={
-        <View
-          style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
-        >
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
-            <Icon
-              size={ICON_SIZE}
-              type="font-awesome"
-              name="circle"
-              color={importSource.color}
-              style={[globalStyles.mR4, globalStyles.mB2]}
-            />
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
-                {
-                  color: importSource.color,
-                },
-              ]}
-            >
-              {importSource.text}
-            </Text>
-            <Icon
-              size={ICON_SIZE}
-              type="font-awesome"
-              name="circle"
-              color={colors['lightTheme'].persianIndigo}
-              style={[globalStyles.mR4, globalStyles.mL12, globalStyles.mB2]}
-            />
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
-                { color: colors['lightTheme'].persianIndigo },
-              ]}
-            >
-              {getReturnStatus(item?.status)}
-            </Text>
+        !isLatest && (
+          <View
+            style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
+          >
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
+              <Icon
+                size={ICON_SIZE}
+                type="font-awesome"
+                name="circle"
+                color={importSource.color}
+                style={[globalStyles.mR4, globalStyles.mB2]}
+              />
+              <Text
+                style={[
+                  globalStyles.poppinMedium14,
+                  {
+                    color: importSource.color,
+                  },
+                ]}
+              >
+                {importSource.text}
+              </Text>
+              <Icon
+                size={ICON_SIZE}
+                type="font-awesome"
+                name="circle"
+                color={colors['lightTheme'].persianIndigo}
+                style={[globalStyles.mR4, globalStyles.mL12, globalStyles.mB2]}
+              />
+              <Text
+                style={[
+                  globalStyles.poppinMedium14,
+                  { color: colors['lightTheme'].persianIndigo },
+                ]}
+              >
+                {getReturnStatus(item?.status)}
+              </Text>
+            </View>
+            {showDownload && (
+              <DownloadButton onPressDownload={onDownloadPress} />
+            )}
           </View>
-          {showDownload && <DownloadButton onPressDownload={onDownloadPress} />}
-        </View>
+        )
       }
     />
   );

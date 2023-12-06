@@ -6,16 +6,20 @@ import { ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   ProductVariants,
+  clearAppliedFilter,
+  dispatch,
   getSelectedPrincipalAccount,
   store,
   useGetProductsList,
   useGetProductsListMutation,
-  useLazyFilterCollectionListQuery,
+  useLazyCollectionListQuery,
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { usePagination } from '../helpers';
 import { FlashList } from '@shopify/flash-list/src';
+import { globalStyles } from '../styles';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface ProductsViewProps {
   navigation: any;
@@ -34,7 +38,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ navigation }) => {
 
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const [fetchCart] = useLazyListCartQuery();
-  const [collectionList] = useLazyFilterCollectionListQuery();
+  const [collectionList] = useLazyCollectionListQuery();
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
@@ -118,13 +122,24 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ navigation }) => {
     []
   );
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(clearAppliedFilter());
+      };
+    }, [])
+  );
+
   return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
     <FlashList
       data={productsList}
       estimatedItemSize={180}
-      contentContainerStyle={{ paddingHorizontal: 12 }}
+      contentContainerStyle={{
+        paddingHorizontal: 12,
+        paddingBottom: globalStyles.pB100.paddingBottom,
+      }}
       showsVerticalScrollIndicator={false}
       renderItem={renderItem}
       onEndReached={handleEndReached}

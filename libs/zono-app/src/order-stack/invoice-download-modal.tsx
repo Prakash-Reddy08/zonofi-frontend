@@ -24,7 +24,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { BlurBackground, DownloadItem } from '../common';
+import { BottomSheetModalWrapper, DownloadItem } from '../common';
 import { Divider } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { SortDirection, Strings } from '../constants';
@@ -36,7 +36,7 @@ interface InvoiceDownloadModalProps {
   orderNo: string;
   invoices: OrderInvoice[];
   summaryFileName: string;
-  variant: 'order' | 'return' | 'po';
+  variant: 'order' | 'return' | 'po' | 'invoice';
   selectedId: string;
 }
 
@@ -52,14 +52,13 @@ export const InvoiceDownloadModal = forwardRef(
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     return (
-      <BottomSheetModal
+      <BottomSheetModalWrapper
         ref={ref}
         index={0}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
-        backdropComponent={() => <BlurBackground />}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
@@ -76,7 +75,7 @@ export const InvoiceDownloadModal = forwardRef(
             variant={variant}
           />
         </BottomSheetView>
-      </BottomSheetModal>
+      </BottomSheetModalWrapper>
     );
   }
 );
@@ -231,7 +230,10 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
             { color: colors['lightTheme'].textPrimary },
           ]}
         >
-          {Strings.SAVE_INV}
+          {Strings.SAVE_X.replace(
+            'X',
+            invoices.length > 0 ? Strings.INVOICES : _.startCase(variant)
+          )}
         </Text>
         <TouchableOpacity
           onPress={() => {
@@ -243,7 +245,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
           }}
           disabled={downloadInvoiceReponse?.isLoading}
         >
-          {!_.isEmpty(invoices) &&
+          {invoices?.length > 1 &&
             (downloadInvoiceReponse?.originalArgs?.allInvoices &&
             downloadInvoiceReponse?.isLoading ? (
               <ActivityIndicator
@@ -303,30 +305,32 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
           <Divider style={[globalStyles.divider]} />
         </>
       )}
-      <View style={[globalStyles.pH24]}>
-        <Text
-          style={[
-            globalStyles.poppinBold14,
-            globalStyles.pV16,
-            { color: colors['lightTheme'].textPrimary },
-          ]}
-        >
-          {Strings.ORDER_FILE}
-        </Text>
-        <DownloadItem
-          fileName={summaryFileName}
-          displayText={orderNo || Strings.NOT_AVAILABLE}
-          onDownload={downloadFile}
-          isLoading={
-            downloadReturnsSummaryResponse?.isLoading ||
-            downloadPoSummaryResponse?.isLoading ||
-            downloadOrderSummaryResponse?.isLoading
-          }
-          disabled={_.isEmpty(orderNo)}
-          isDownloadComplete={isDownloadComplete}
-          format={'csv'}
-        />
-      </View>
+      {variant !== 'invoice' && (
+        <View style={[globalStyles.pH24]}>
+          <Text
+            style={[
+              globalStyles.poppinBold14,
+              globalStyles.pV16,
+              { color: colors['lightTheme'].textPrimary },
+            ]}
+          >
+            {Strings.X_FILE.replace('X', _.startCase(variant))}
+          </Text>
+          <DownloadItem
+            fileName={summaryFileName}
+            displayText={orderNo || Strings.NOT_AVAILABLE}
+            onDownload={downloadFile}
+            isLoading={
+              downloadReturnsSummaryResponse?.isLoading ||
+              downloadPoSummaryResponse?.isLoading ||
+              downloadOrderSummaryResponse?.isLoading
+            }
+            disabled={_.isEmpty(orderNo)}
+            isDownloadComplete={isDownloadComplete}
+            format={'csv'}
+          />
+        </View>
+      )}
     </View>
   );
 };

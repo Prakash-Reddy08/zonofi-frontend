@@ -7,6 +7,7 @@ import {
 } from './enum';
 import { PagerViewProps } from 'react-native-pager-view';
 import { InviteDetails, POLineData } from '@zonofi/seller-rtk-store';
+import { NativeMethods } from 'react-native';
 
 export type ListInputItem = {
   [key in ListInputItemOptions]: InputItem[];
@@ -133,12 +134,14 @@ export interface CartScreenModalGroupRefObject {
   showOrderDetailsCheckOutModal: () => void;
   showSearchModal: () => void;
   onDeletePoFile: (id: string) => void;
+  deletePoFileLineIdsInThePoFile: <T>(data: T[], poFileId: string) => void;
+  showCheckOutModal: () => void;
 }
 
-export interface LedgerScreenModalGroupRefObject {
-  showSearchModal: () => void;
-  showFilterModal: () => void;
-  showDownloadModal: () => void;
+export interface ScreenHeaderModalGroupRefObject {
+  showSearchModal?: () => void;
+  showFilterModal?: () => void;
+  showDownloadModal?: () => void;
 }
 
 export interface AuthErrorState {
@@ -149,6 +152,7 @@ export interface AuthErrorState {
     uom: string;
   };
   resendCode?: boolean;
+  showErrorModal?: boolean;
 }
 
 export interface AuthState {
@@ -181,6 +185,33 @@ export interface PrincipalsModalListDetails {
   customerDetails?: InviteDetails;
   mobileNumber?: string;
   emailId?: string;
+  customerCode?: string;
   numberVerified?: boolean;
   type: string;
+}
+
+export interface Copilot {
+  ref?: React.RefObject<NativeMethods>;
+  onLayout?: () => void;
+}
+
+export interface ForwardedModalMethods {
+  open: () => void;
+  close: () => void;
+}
+export interface DateRange {
+  startDate: string;
+  endDate: string;
+}
+
+export interface AuthErrorStateRefObject {
+  errorState: AuthErrorState;
+  onDismissError: () => void;
+}
+
+export interface OrderDetailsModalGroupRefObject {
+  showSearchModal: () => void;
+  showFilterModal: () => void;
+  showDownloadModal: () => void;
+  showStatusHistory: () => void;
 }

@@ -1,7 +1,6 @@
 import {
   FilterInputs,
   InputItem,
-  ListInputItemOptions,
   Operator,
   RecentSearchTypes,
   SortDirection,
@@ -9,7 +8,6 @@ import {
 } from './model';
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { filtersApi } from './api';
 
 export const FILTER_FEATURE_KEY = 'filtersData';
 export interface FiltersState {
@@ -29,6 +27,7 @@ export interface FiltersState {
     cart: string[];
     returns: string[];
     ledger: string[];
+    invoice: string[];
   };
 }
 
@@ -53,6 +52,7 @@ const initialState: FiltersState = {
     cart: [],
     returns: [],
     ledger: [],
+    invoice: [],
   },
   appliedFilters: {
     sortField: {
@@ -184,6 +184,12 @@ export const filtersSlice = createSlice({
           direction: SortDirection.ASCENDING,
         },
       };
+      if (state?.filters?.sortField) {
+        state.filters.sortField = action.payload || {
+          field: '',
+          direction: SortDirection.ASCENDING,
+        };
+      }
       if (state?.filters?.searchInputItem) {
         state.filters.searchInputItem.searchTerm = '';
         state.filters.searchInputItem.listInputItem = {};
@@ -298,161 +304,8 @@ export const filtersSlice = createSlice({
       const s = { ...state.appliedFilters } as FilterInputs;
       s.sortField = action.payload;
       state.appliedFilters = s;
+      state.filters.sortField = action.payload;
     },
-  },
-  extraReducers: (builder) => {
-    builder.addMatcher(
-      filtersApi.endpoints.filterCustomerList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.map((x) => {
-          return {
-            id: x.id,
-            value: x.companyName,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.customers,
-            inputItems: inputItems,
-          },
-          type: 'customers/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterHierarchyList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.map((x) => {
-          return {
-            id: x.customerGroupId,
-            value: x.customerGroupName,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.groups,
-            inputItems: inputItems,
-          },
-          type: 'routes/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterProductsList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload.divisions?.map((x) => {
-          return {
-            id: x.id,
-            value: x.code,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: 'Product Divisions',
-            inputItems: inputItems,
-          },
-          type: 'products/all/fulfilled',
-        });
-        action.payload.facets?.forEach((x) => {
-          filtersSlice.caseReducers.addListInputItems(state, {
-            payload: {
-              key: x.facetCode,
-              inputItems: x.values?.map((y) => {
-                return {
-                  id: y.id,
-                  value: y.facetValue,
-                  selected: false,
-                  parentId: x.id,
-                };
-              }),
-              parentIdRequired: true,
-            },
-            type: 'products/all/fulfilled',
-          });
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterDivisionList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.divisions?.map((x) => {
-          return {
-            id: x.id,
-            value: x.code,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.divisions,
-            inputItems: inputItems,
-          },
-          type: 'divisions/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterTeamMembersList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.map((x) => {
-          return {
-            id: x.id,
-            value: x.name,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.teamMembers,
-            inputItems: inputItems,
-          },
-          type: 'teamMembers/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterAllStates.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.map((x) => {
-          return {
-            id: x.id,
-            value: x.name,
-            selected: false,
-          };
-        });
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.states,
-            inputItems: inputItems,
-          },
-          type: 'states/all/fulfilled',
-        });
-      }
-    );
-    builder.addMatcher(
-      filtersApi.endpoints.filterCollectionList.matchFulfilled,
-      (state, action) => {
-        const inputItems: InputItem[] = action.payload?.collections?.map(
-          (x) => {
-            return {
-              id: x[0]?.parentId,
-              value: x[0]?.slug,
-              selected: false,
-            };
-          }
-        );
-        filtersSlice.caseReducers.addListInputItems(state, {
-          payload: {
-            key: ListInputItemOptions.collections,
-            inputItems: inputItems,
-          },
-          type: 'collections/all/fulfilled',
-        });
-      }
-    );
   },
 });
 
