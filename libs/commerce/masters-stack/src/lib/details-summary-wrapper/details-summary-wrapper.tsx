@@ -12,6 +12,7 @@ export interface DetailsSummaryWrapperProps {
     level2: boolean;
   };
   displayItem: (item: SummaryItem) => JSX.Element;
+  containerWidth?: number
 }
 
 interface SummaryItem {
@@ -27,6 +28,8 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
   data,
   divider,
   displayItem,
+  containerWidth = 200,
+
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -39,7 +42,7 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
   const [showMore, setShowMore] = useState(false);
 
   const itemWidth = useMemo(
-    () => max([width / (count + 0.25), 200]) || 200,
+    () => max([width / (count + 0.25), containerWidth]) || 200,
     [width, count]
   );
 

@@ -492,41 +492,38 @@ export const ReturnsScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
-      {/* {!cfaView ? (
-        <SummaryCardHeader
-          heading={'Returns'}
-          cards={cards}
-        />
-      ) : ( */}
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          // marginVertical: 10,
-          marginVertical: '3vh',
-        }}
-      >
-        <Text
+      {!cfaView ? (
+        <SummaryCardHeader heading={'Returns'} cards={cards} />
+      ) : (
+        <View
           style={{
-            ...theme.fontConfig.bold,
-            fontSize: 20,
-            color: theme.text.primary,
-            paddingLeft: 12,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            // marginVertical: 10,
+            marginVertical: '3vh',
           }}
         >
-          Returns
-        </Text>
-        {/* {isUserPermitted && (
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 20,
+              color: theme.text.primary,
+              paddingLeft: 12,
+            }}
+          >
+            Returns
+          </Text>
+          {isUserPermitted && (
             <CommonHeaderButtonDropdown
               title="Create Return"
               data={btnsDropDownList}
               navigatePage={navigatePage}
               isCfa={true}
             />
-          )} */}
-      </View>
-      {/* )} */}
+          )}
+        </View>
+      )}
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -534,8 +531,8 @@ export const ReturnsScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <ComingSoon featureName="Returns" />
-        {/* <View style={{ paddingHorizontal: 20 }}>
+        {/* <ComingSoon featureName="Returns" /> */}
+        <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={principalView ? [] : ['tabs']}
             right={[
@@ -603,9 +600,7 @@ export const ReturnsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {isLoading ? (
-            <TableSkeleton
-              columnCount={5}
-            />
+            <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(allReturns?.returnOrders) ? (
             <ReturnsAllList
               data={allReturns?.returnOrders}
@@ -630,7 +625,7 @@ export const ReturnsScreen: React.FC = () => {
               subHeader={''}
             />
           )}
-        </View> */}
+        </View>
       </LinearGradientCard>
       <CfaSelectionModal
         open={openSelectionModal}

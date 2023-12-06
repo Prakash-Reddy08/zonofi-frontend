@@ -10,6 +10,7 @@ import {
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
+  TableSkeleton,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -542,75 +543,70 @@ export const OrderDetailsScreen: React.FC = () => {
           borderRadius: 4,
         }}
       >
-        {response.isLoading ? (
-          <LoadingSpinner size={'large'} />
-        ) : (
-          <>
-            <View style={{ paddingLeft: 18, paddingRight: 12 }}>
-              <CustomHeader
-                left={['heading']}
-                right={['search', 'filter', 'columns']}
-                heading={{ text: 'Order Details' }}
-                filter={{
-                  listInputItemOptions: listInputItems,
-                  stringInputItemOptions: [],
-                }}
-                search={{
-                  renderSearchCard: renderSearchCard,
-                  searchData: [],
-                  handleKeyEnter: () => {},
-                  showSearchCard: false,
-                  isLoading: false,
-                  onCancelSearch: () => dispatch(updateSearchKey('')),
-                  placeholderText: 'Search by SKU and Product Title',
-                }}
-                columnsFilter={{
-                  columns: additionalColumns,
-                  setColumns: (val) => {
-                    dispatch(
-                      updateColumnToggleState({
-                        key: 'orderDetails',
-                        toggleColumn: val.key,
-                      })
-                    );
-                  },
-                }}
-              />
-              <AppliedSmartFilterView />
-            </View>
-            <View style={{ zIndex: 0, flex: 1 }}>
-              {response?.isLoading ? (
-                <View style={{ height: '100vh' }}>
-                  <LoadingSpinner size={'large'} />
-                </View>
-              ) : !_.isEmpty(filteredData) ? (
-                <OrderDetailsList
-                  data={filteredData}
-                  response={response}
-                  setSelectedId={setSelectedId}
-                  selectedIds={selectedIds}
-                  setSelectedIds={setSelectedIds}
-                  setIsOpen={setIsOpen}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  columnConfig={columnConfig}
-                  defaultSelectOrderItems={defaultSelectOrderItems}
-                />
-              ) : (
-                <EmptyView
-                  image={SVGS.NoProducts}
-                  header={
-                    filterEmpty
-                      ? 'Sorry, we couldn’t find any orders.'
-                      : 'No matching orders for the applied filter.'
-                  }
-                  subHeader={''}
-                />
-              )}
-            </View>
-          </>
-        )}
+        <View style={{ paddingLeft: 18, paddingRight: 12 }}>
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'filter', 'columns']}
+            heading={{ text: 'Order Details' }}
+            filter={{
+              listInputItemOptions: listInputItems,
+              stringInputItemOptions: [],
+            }}
+            search={{
+              renderSearchCard: renderSearchCard,
+              searchData: [],
+              handleKeyEnter: () => {},
+              showSearchCard: false,
+              isLoading: false,
+              onCancelSearch: () => dispatch(updateSearchKey('')),
+              placeholderText: 'Search by SKU and Product Title',
+            }}
+            columnsFilter={{
+              columns: additionalColumns,
+              setColumns: (val) => {
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'orderDetails',
+                    toggleColumn: val.key,
+                  })
+                );
+              },
+            }}
+          />
+          <AppliedSmartFilterView />
+        </View>
+        <View style={{ zIndex: 0, flex: 1 }}>
+          {response?.isLoading ? (
+            // <View style={{ height: '100vh' }}>
+            //   <LoadingSpinner size={'large'} />
+            // </View>
+            <TableSkeleton columnCount={5} />
+          ) : !_.isEmpty(filteredData) ? (
+            <OrderDetailsList
+              data={filteredData}
+              response={response}
+              setSelectedId={setSelectedId}
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              setIsOpen={setIsOpen}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              defaultSelectOrderItems={defaultSelectOrderItems}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={
+                filterEmpty
+                  ? 'Sorry, we couldn’t find any orders.'
+                  : 'No matching orders for the applied filter.'
+              }
+              subHeader={''}
+            />
+          )}
+        </View>
       </LinearGradientCard>
       <ProductDetailsDrawer
         open={isOpen}
