@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import { Strings, ThemeContext, colors } from '@zonofi/shared';
+import { ALL_ROUTES, Strings, ThemeContext, colors } from '@zonofi/shared';
 import React, {
   MutableRefObject,
   useContext,
@@ -284,7 +284,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
 
       {loggedInUserType === 'distributor' ? (
         <Joyride
-          run={runTour && location.pathname === '/admin/home'}
+          run={runTour && location.pathname === ALL_ROUTES.HOME_PAGE.path}
           steps={tourSteps}
           continuous
           disableScrolling
