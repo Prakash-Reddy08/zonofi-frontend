@@ -10,6 +10,7 @@ import {
   OtpScreen,
   TeamMemberAcceptInviteScreen,
   WorkspaceSuccessScreen,
+  TermsAndConditionsLayout,
 } from '../../../screens';
 
 const onboardingRoutes = [
@@ -66,6 +67,11 @@ const onboardingRoutes = [
   {
     value: '/gst',
     element: GstValidationScreen,
+    permissions: [],
+  },
+  {
+    value: '/terms-and-conditions',
+    element: TermsAndConditionsLayout,
     permissions: [],
   },
 ];

@@ -1,8 +1,14 @@
 import React from 'react';
-import { TermsAndConditions } from '@zonofi/seller-components';
+import { TermsAndConditions as ZonoTermsAndConditions } from '@zonofi/seller-components';
+import { useGetConnectedPOD } from '@zonofi/seller-utilities';
+import { TermsAndConditionsScreen } from '@zonofi/seller-auth-stack';
 
 export const TermsAndConditionsLayout = () => {
-  console.log('TermsAndConditionsLayout', 1245);
+  const connectedPOD = useGetConnectedPOD();
 
-  return <TermsAndConditions />;
+  return connectedPOD.pod !== 'pharmConnect' ? (
+    <ZonoTermsAndConditions />
+  ) : (
+    <TermsAndConditionsScreen />
+  );
 };
