@@ -93,6 +93,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
   const userType = useGetLoggedInUserType();
+  const [cancelUpload, setCancelUpload] = useState(false);
 
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const [deleteDocument, deleteDocumentResponse] = useLazyDeleteDocumentQuery();
@@ -104,7 +105,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const [fileSize, setFileSize] = useState({
     [DocumentSubType.DRUG_LICENSE]: 0,
     [DocumentSubType.GST]: 0,
-  })
+  });
   const [selectedDoc, setSelectedDoc] = useState<DocumentSubType>();
 
   const renderWarningMessage = (
@@ -140,9 +141,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   }, []);
 
   const getFileSize = async (url: string, docType: DocumentSubType) => {
-   const size = await getS3FileSize(url)
-   setFileSize({...fileSize, [docType]: Number(size)})
-  }
+    const size = await getS3FileSize(url);
+    setFileSize({ ...fileSize, [docType]: Number(size) });
+  };
 
   useEffect(() => {
     if (dlDocumentRes?.data?.length > 0) {
@@ -150,14 +151,21 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
         ...fileUploaded,
         [DocumentSubType.DRUG_LICENSE]: true,
       });
-      getFileSize(dlDocumentRes?.data[0]?.url, DocumentSubType.DRUG_LICENSE)
+      getFileSize(dlDocumentRes?.data[0]?.url, DocumentSubType.DRUG_LICENSE);
+    } else {
+      setFileUploaded({
+        ...fileUploaded,
+        [DocumentSubType.DRUG_LICENSE]: false,
+      });
     }
   }, [dlDocumentRes]);
 
   useEffect(() => {
     if (gstDocumentRes?.data?.length > 0) {
       setFileUploaded({ ...fileUploaded, [DocumentSubType.GST]: true });
-      getFileSize(gstDocumentRes?.data[0]?.url, DocumentSubType.GST)
+      getFileSize(gstDocumentRes?.data[0]?.url, DocumentSubType.GST);
+    } else {
+      setFileUploaded({ ...fileUploaded, [DocumentSubType.GST]: false });
     }
   }, [gstDocumentRes]);
 
@@ -177,15 +185,21 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     return response.presignedUrl;
   };
 
-  const onDelete = async (type: DocumentSubType, entityId: string, deleteWithoutWarning: boolean) => {
-    deleteDocument({
+  const onDelete = async (
+    type: DocumentSubType,
+    entityId: string,
+    deleteWithoutWarning: boolean
+  ) => {
+    const response = await deleteDocument({
       documentType: 'customer',
       entityId,
       subType: type,
       sequenceNo: '1',
       workspaceId,
     });
-    deleteWithoutWarning && handleDeleteDocument()
+    deleteWithoutWarning && response?.data?.forEach(async (x) => {
+        await RemoveFromS3(x?.url);
+    })
   };
 
   const handleDeleteDocument = () => {
@@ -193,21 +207,19 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
       deleteDocumentResponse?.data?.forEach(async (x) => {
         try {
           const res = await RemoveFromS3(x?.url);
-          setTimeout(() => {
-            if (res) {
-              if (selectedDoc === DocumentSubType.DRUG_LICENSE) {
-                setFileUploaded({
-                  ...fileUploaded,
-                  [DocumentSubType.DRUG_LICENSE]: false,
-                });
-              } else if (selectedDoc === DocumentSubType.GST) {
-                setFileUploaded({
-                  ...fileUploaded,
-                  [DocumentSubType.GST]: false,
-                });
-              }
+          if (res) {
+            if (selectedDoc === DocumentSubType.DRUG_LICENSE) {
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.DRUG_LICENSE]: false,
+              });
+            } else if (selectedDoc === DocumentSubType.GST) {
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.GST]: false,
+              });
             }
-          }, 1000);
+          }
         } catch (e) {
           console.log('error', e);
         }
@@ -408,6 +420,8 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                     mimeType
                   )
                 }
+                cancelUpload={cancelUpload}
+                setCancelUpload={setCancelUpload}
                 isFileUploded={fileUploaded.gst}
                 checkUpload={(value) =>
                   setFileUploaded({
@@ -758,6 +772,8 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   [DocumentSubType.DRUG_LICENSE]: value,
                 })
               }
+              cancelUpload={cancelUpload}
+              setCancelUpload={setCancelUpload}
               fileSizeLimit={2}
               customDownload
               edit={user.workspaceRoles?.includes('adm') ? true : false}

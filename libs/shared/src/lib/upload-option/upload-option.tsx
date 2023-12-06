@@ -25,12 +25,11 @@ import {
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
 import { ProgressBar } from 'react-native-paper';
-import _ from 'lodash';
+import _, { set } from 'lodash';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { SHARED_SVGS } from '../assets';
 import { LoadingSpinner } from '@zonofi/shared';
-import { AxiosResponse } from 'axios';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -46,6 +45,8 @@ export interface UploadOptionProps {
   customDownload?: boolean;
   fileSizeLimit?: number;
   fileSize_?: number;
+  setCancelUpload?: React.Dispatch<React.SetStateAction<boolean>>;
+  cancelUpload?: boolean;
 }
 
 export const getFileSize = (bytes: number) => {
@@ -73,6 +74,8 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   customDownload = false,
   fileSizeLimit = 5,
   fileSize_,
+  setCancelUpload,
+  cancelUpload,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -81,13 +84,21 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   const [status, setStatus] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [uploadResponse, setUploadResponse] = useState<AxiosResponse<any, any>>()
+  const [isUploaded, setIsUploaded] = useState(false);
 
   const [percentCompleted, setPercentCompleted] = useState(0);
 
   const onUploadProgress = (e: any) => {
     setPercentCompleted(Math.round((e.loaded * 100) / e.total));
   };
+
+  useEffect(() => {
+    if (isUploaded && cancelUpload) {
+      onDelete && onDelete(false);
+      setIsUploaded(false);
+      setSuccess(false);
+    }
+  }, [success]);
 
   useEffect(() => {
     if (!_.isUndefined(fileSize_) && fileSize_ !== 0) {
@@ -98,6 +109,8 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
 
   useEffect(() => {
     setFileuploaded(isFileUploded ? isFileUploded : false);
+    cancelUpload && setFileuploaded(false);
+    setCancelUpload && setCancelUpload(false);
   }, [isFileUploded]);
 
   const upload = async () => {
@@ -105,6 +118,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
       const result = await getDocumentAsync({});
       if (result) {
         setLoading(true);
+        setSuccess(undefined);
         const success = result.type === 'success';
         if (success && result?.output) {
           const file = result?.output[0];
@@ -122,15 +136,15 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             setSuccess(false);
           } else {
             const presignedUrl = await getPresignedUrl(file.file.type);
-            const uploadResponse = await UploadToS3(
+            await UploadToS3(
               presignedUrl,
               { ...file, ...file.file },
               onUploadProgress
             );
-            setUploadResponse(uploadResponse)
-
+            setIsUploaded(true);
             setSuccess(success);
             setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
+            setPercentCompleted(0)
           }
           setFileuploaded(true);
         }
@@ -162,6 +176,33 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     );
   };
 
+  const renderReUpload = () => (
+    <CustomPopUp
+      icon={
+        <Icon
+          type="ionicon"
+          name="reload"
+          color={colors.apple.color}
+          size={16}
+          onPress={upload}
+          style={{ marginRight: 5 }}
+        />
+      }
+      arrow={true}
+      color={colors.manatee.primary}
+      event={'hover'}
+      content={
+        <Text style={[styles.regularTextWhite, { fontSize: 14 }]}>
+          Re-Upload
+        </Text>
+      }
+      padding={'5px'}
+      border={{
+        borderRadius: 3,
+      }}
+    />
+  );
+
   const renderFileUpload = (containerStyles: StyleProp<ViewStyle>) => (
     <TouchableOpacity style={containerStyles} onPress={upload}>
       <View style={[styles.row]}>
@@ -175,8 +216,8 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
         />
         <View style={styles.column}>
           {renderLabel()}
-          <Text style={styles.italicText}>
-            {_.isUndefined(success)
+          <Text style={[styles.italicText, { textAlign: 'left' }]}>
+            {_.isUndefined(success) || !success
               ? customDownload
                 ? Strings.UPLOAD_PDF_FORMAT
                 : Strings.UPLOAD_FORMAT_LIMIT
@@ -232,8 +273,6 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   );
 
   const isSuccess = success || _.isUndefined(success);
-
-  console.log('percentCompleted', percentCompleted);
 
   return (
     <View>
@@ -338,28 +377,25 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                       <TouchableOpacity
                         onPress={() => {
                           onDelete && onDelete(true);
+                          setStatus(Strings.UPLOAD_PDF_FORMAT);
                         }}
                         style={{ marginRight: 5 }}
                       >
-                        <Icon
-                          type={'material'}
-                          name={'delete-outline'}
-                          size={18}
-                          color={
-                            theme.enableEdit
-                              ? theme.input.placeHolder
-                              : '#a1a3b4'
-                          }
+                        <Image
+                          source={{ uri: SHARED_SVGS.DeleteIcon }}
+                          style={{ height: 17, width: 17 }}
                         />
                       </TouchableOpacity>
                     )}
                   </>
                 )}
+                {isSuccess === false && !loading && renderReUpload()}
                 {loading && (
                   <TouchableOpacity
                     onPress={() => {
-                      setLoading(false)
-                      setFileuploaded(false)
+                      setCancelUpload && setCancelUpload(true);
+                      setLoading(false);
+                      setFileuploaded(false);
                     }}
                     style={{ marginRight: 3 }}
                   >
@@ -449,27 +485,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                       }}
                     />
                   ) : (
-                    <CustomPopUp
-                      icon={
-                        <Icon
-                          type="ionicon"
-                          name="reload"
-                          color={colors.apple.color}
-                          size={16}
-                          onPress={upload}
-                        />
-                      }
-                      arrow={true}
-                      color={colors.manatee.primary}
-                      event={'hover'}
-                      content={
-                        <Text style={styles.regularTextWhite}>Reupload</Text>
-                      }
-                      padding={'10px'}
-                      border={{
-                        borderRadius: 3,
-                      }}
-                    />
+                    renderReUpload()
                   )}
                 </View>
               </View>
