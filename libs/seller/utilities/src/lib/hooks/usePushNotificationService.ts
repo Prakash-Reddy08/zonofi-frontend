@@ -1,9 +1,9 @@
 import { Messaging, getToken, onMessage } from 'firebase/messaging';
 import { ErrorVariants, getConfigValue } from '@zonofi/shared';
 import { dispatch, showToast } from '@zonofi/seller-rtk-store';
+import { triggerToast } from '@zonofi/seller-components';
 
 export const usePushNotificationService = () => {
-
   const getClientToken = (messaging: Messaging) => {
     return getToken(messaging, {
       vapidKey: getConfigValue('FIREBASE_VAPID_KEY'),
@@ -30,14 +30,13 @@ export const usePushNotificationService = () => {
     if (messaging) {
       onMessage(messaging, (payload) => {
         console.log(payload);
-        dispatch(
-          showToast({
-            message: payload?.notification?.body || '',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: '',
-          })
-        );
+
+        payload?.notification?.body &&
+          payload?.notification?.title &&
+          triggerToast({
+            title: payload?.notification?.title,
+            body: payload?.notification?.body,
+          });
       });
     }
   };

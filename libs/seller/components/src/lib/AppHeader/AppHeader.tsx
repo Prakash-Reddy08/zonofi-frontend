@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef } from 'react';
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -16,15 +16,12 @@ import {
   SUPER_ADMIN_ROUTES,
   USERS_LIST,
 } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import Popup from 'reactjs-popup';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
-import { he } from 'date-fns/locale';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
