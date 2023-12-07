@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Snackbar } from '@zonofi/zono-money-design-system';
+
 import {
   dispatch,
   getToast,
@@ -15,6 +15,7 @@ import {
   isWeb,
 } from '@zonofi/shared';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { Snackbar } from '../snakbar';
 
 const isWebPlatform = isWeb();
 

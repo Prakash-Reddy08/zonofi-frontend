@@ -28,6 +28,7 @@
     "seller": "libs/seller",
     "seller-apps-web-view": "libs/seller/apps-web-view",
     "seller-auth-stack": "libs/seller/auth-stack",
+    "seller-auth-stack-native": "libs/seller/auth-stack-native",
     "seller-channels-stack": "libs/seller/channels-stack",
     "seller-chats-stack": "libs/seller/chats-stack",
     "seller-components": "libs/seller/components",

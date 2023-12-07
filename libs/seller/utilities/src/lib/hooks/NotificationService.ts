@@ -2,7 +2,7 @@
 import { MessageType, shift, Strings } from '@zonofi/shared';
 import notifee, { AndroidColor, EventType } from '@notifee/react-native';
 // import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
-import { navigationRef } from '@zonofi/zono-money-helpers';
+
 import { getConditionalNavigationShiftCases } from '../functions';
 import {
   MessageAdditionalInfo,
@@ -12,6 +12,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createNavigationContainerRef } from '@react-navigation/native';
+
+export const navigationRef = createNavigationContainerRef();
 
 export const displayNotifications = async (
   message: FirebaseMessagingTypes.RemoteMessage | PnGcm

@@ -27,7 +27,7 @@ import Popup from 'reactjs-popup';
 import { SVGS } from '../Assets';
 import CustomAvatar from '../CustomAvatar';
 import { ThemeContext, imageTitle } from '@zonofi/shared';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 

@@ -5,7 +5,7 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { ZonoLogo } from '@zonofi/zono-money-design-system';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
-import { LoginForm } from '@zonofi/seller-auth-stack';
+import { LoginForm } from '@zonofi/seller-auth-stack-native';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,

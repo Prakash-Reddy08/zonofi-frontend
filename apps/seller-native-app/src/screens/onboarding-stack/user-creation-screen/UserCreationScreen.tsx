@@ -4,12 +4,10 @@ import { OnboardingStackNavProps } from '../../../navigation';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import { ZonoLogo } from '@zonofi/zono-money-design-system';
-import {
-  UserCreationButton,
-  UserInfoForm,
-} from '@zonofi/seller-onboarding-stack';
+import { UserInfoForm } from '@zonofi/seller-onboarding-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { UserCreationButton } from '@zonofi/seller-auth-stack-native';
 
 export const UserCreationScreen: React.FC<
   OnboardingStackNavProps<'UserCreationScreen'>

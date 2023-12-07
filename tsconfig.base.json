@@ -96,6 +96,9 @@
         "libs/seller/threads-stack/src/index.ts"
       ],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
+      "@zonofi/seller-auth-stack-native": [
+        "libs/seller/auth-stack-native/src/index.ts"
+      ],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/super-admin": ["libs/super-admin/src/index.ts"],
       "@zonofi/super-admin-components": [

@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { OnboardingHeader } from '@zonofi/seller-onboarding-stack';
+
 import { getPrincipalInvite, getTeamInvites } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { Strings } from '@zonofi/shared';
@@ -18,6 +18,7 @@ import {
   PrincipalInviteAcceptScreen,
 } from '../screens';
 import { OnboardingStackParamList } from './stack-param-list';
+import { OnboardingHeader } from '@zonofi/seller-auth-stack-native';
 
 const Stack = createNativeStackNavigator<OnboardingStackParamList>();
 type OnboardingStackProps = {};

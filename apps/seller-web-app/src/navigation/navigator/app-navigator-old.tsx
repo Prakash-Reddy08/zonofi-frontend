@@ -12,7 +12,6 @@ import {
   CommerceWebApp,
   CommunicationWebAppScreen,
   OrdersAppWebView,
-  ChequeBookPartyListLayout,
   ClaimsAppWebView,
   LoginLayout,
   SalesInvoicesLayout,
@@ -215,18 +214,6 @@ const AppNavigator: React.FC = () => {
             path={ALL_ROUTES.CLAIMS_LIST.path}
             element={
               <BaseLayout header={true} component={<ClaimsAppWebView />} />
-            }
-          />
-
-          <Route
-            path={
-              ALL_ROUTES.COMMERCE_BASE_ROUTE.path + ALL_ROUTES.CHEQUE_BOOK.path
-            }
-            element={
-              <BaseLayout
-                header={true}
-                component={<ChequeBookPartyListLayout />}
-              />
             }
           />
           <Route

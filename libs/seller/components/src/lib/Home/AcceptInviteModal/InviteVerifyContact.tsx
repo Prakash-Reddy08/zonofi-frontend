@@ -26,7 +26,6 @@ import {
   useVerifyOTPPrincipalInviteMutation,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import { getFieldAgentOTP } from '@zonofi/zono-money-store';
 
 const CELL_COUNT = 4;
 

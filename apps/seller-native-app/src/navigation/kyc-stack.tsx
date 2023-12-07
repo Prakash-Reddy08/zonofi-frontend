@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { OnboardingHeader } from '@zonofi/seller-onboarding-stack';
+
 import {
   getEkycModalState,
   getKycStatus,
@@ -17,6 +17,7 @@ import {
   KycSubmissionScreen,
 } from '../screens';
 import { KycStackParamList } from './stack-param-list';
+import { OnboardingHeader } from '@zonofi/seller-auth-stack-native';
 
 const Stack = createNativeStackNavigator<KycStackParamList>();
 type KycStackProps = {};
