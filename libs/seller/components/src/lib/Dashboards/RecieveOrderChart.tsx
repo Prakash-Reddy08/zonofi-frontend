@@ -24,6 +24,7 @@ import { DateFilter } from '../Dashboard/enum';
 import {
   OtifRecivedOrdersDetail,
   getAppliedFilters,
+  getCompanyCodeMap,
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipalAccount,
@@ -45,7 +46,8 @@ interface Data {
 }
 
 export const ReceiveOrderChart = (props) => {
-  const { companyName, companyCodeMap } = props;
+  const { companyName } = props;
+  const companyCodeMap = useAppSelector(getCompanyCodeMap);
 
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
@@ -60,14 +62,18 @@ export const ReceiveOrderChart = (props) => {
   const [receivedOrderData, setReceivedOrdersData] = useState<Data[]>([]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
-  
+
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-
   const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
     (x) => x.id === selectedLinkedWorkSpace?.id
   )?.inviteId;
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const distributor_id =
+    loggedInUserType === 'distributor'
+      ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
+      : getSelectedIds(ListInputItemOptions.distributors);
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
@@ -261,7 +267,6 @@ export const ReceiveOrderChart = (props) => {
   }, [receivedOrdersResponse, sort]);
 
   useEffect(() => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
     const getSelectedValues = (key) =>
       getSelectedFilterValues(appliedFilters, key);
 
@@ -276,10 +281,7 @@ export const ReceiveOrderChart = (props) => {
         ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
         : []
       : [];
-    const distributor_id =
-      loggedInUserType === 'distributor'
-        ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
-        : getSelectedIds(ListInputItemOptions.distributors);
+
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
@@ -313,7 +315,12 @@ export const ReceiveOrderChart = (props) => {
       }
     };
 
-    if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
+    if (
+      (dateSelectionRange?.startDate &&
+        dateSelectionRange?.endDate &&
+        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+      loggedInUserType !== 'distributor'
+    ) {
       fetchReceivedOrders({
         company_name: companyName,
         groupby_flag: returnGroupByFlag(),
@@ -333,6 +340,7 @@ export const ReceiveOrderChart = (props) => {
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
     selectedPrincipal?.sellerId,
+    loggedInUserType === 'distributor' && companyCodeMap,
   ]);
 
   useEffect(() => {

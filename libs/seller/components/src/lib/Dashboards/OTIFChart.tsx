@@ -29,6 +29,7 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipal,
   getSelectedPrincipalAccount,
+  getCompanyCodeMap,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { View } from 'react-native';
@@ -139,7 +140,8 @@ export const formatDate = (date: Date) => {
 };
 
 export const OTIFChart = (props) => {
-  const { companyName, companyCodeMap } = props;
+  const { companyName } = props;
+  const companyCodeMap = useAppSelector(getCompanyCodeMap);
   const [data, setData] = useState<Data[]>([
     { name: 'Cart', pv: 0, value: '' },
     { name: 'Submitted', pv: 0, value: '' },
@@ -154,8 +156,8 @@ export const OTIFChart = (props) => {
   const [dateSelectionRange, setDateSelectionRange] =
     useState<SelectDateRange>();
 
-    const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-    const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
 
@@ -172,9 +174,13 @@ export const OTIFChart = (props) => {
   const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
     (x) => x.id === selectedLinkedWorkSpace?.id
   )?.inviteId;
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const distributor_id =
+    loggedInUserType === 'distributor'
+      ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
+      : getSelectedIds(ListInputItemOptions.distributors);
 
   useEffect(() => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
     const getSelectedValues = (key) =>
       getSelectedFilterValues(appliedFilters, key);
     const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
@@ -188,10 +194,7 @@ export const OTIFChart = (props) => {
         ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
         : []
       : [];
-    const distributor_id =
-      loggedInUserType === 'distributor'
-        ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
-        : getSelectedIds(ListInputItemOptions.distributors);
+
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
@@ -202,7 +205,12 @@ export const OTIFChart = (props) => {
           : selectedLinkedWorkSpace.principalWorkspaceId
         : workspaceData.id;
 
-    if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
+    if (
+      (dateSelectionRange?.startDate &&
+        dateSelectionRange?.endDate &&
+        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+      loggedInUserType !== 'distributor'
+    ) {
       generateOtifReport({
         company_name: companyName,
         from_order_date: formatDate(dateSelectionRange?.startDate),
@@ -221,6 +229,7 @@ export const OTIFChart = (props) => {
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
     selectedPrincipal?.sellerId,
+    loggedInUserType === 'distributor' && companyCodeMap,
   ]);
 
   useEffect(() => {

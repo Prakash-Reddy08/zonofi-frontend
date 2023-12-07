@@ -22,6 +22,7 @@ import {
   getLinkedWorkspaces,
   getSelectedPrincipal,
   getSelectedPrincipalAccount,
+  getCompanyCodeMap,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from './OTIFChart';
 import _ from 'lodash';
@@ -32,7 +33,8 @@ interface OrderFulfilmentData {
 }
 
 export const GaugeChart = (props) => {
-  const { companyName, companyCodeMap } = props;
+  const { companyName } = props;
+  const companyCodeMap = useAppSelector(getCompanyCodeMap);
 
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
@@ -55,27 +57,29 @@ export const GaugeChart = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
     (x) => x.id === selectedLinkedWorkSpace?.id
   )?.inviteId;
+
+  const distributor_id =
+    loggedInUserType === 'distributor'
+      ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
+      : getSelectedIds(ListInputItemOptions.distributors);
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
   };
 
   useEffect(() => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
     const getSelectedValues = (key) =>
       getSelectedFilterValues(appliedFilters, key);
     const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
     const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
     const division_id = getSelectedIds(ListInputItemOptions.divisions);
     const division_name = getSelectedValues(ListInputItemOptions.divisions);
-    const distributor_id =
-      loggedInUserType === 'distributor'
-        ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
-        : getSelectedIds(ListInputItemOptions.distributors);
+
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
@@ -89,11 +93,16 @@ export const GaugeChart = (props) => {
     const workspaceId =
       loggedInUserType === 'distributor'
         ? !_.isEmpty(selectedPrincipal.sellerId)
-        ? selectedPrincipal.sellerId
-        : selectedLinkedWorkSpace.principalWorkspaceId
+          ? selectedPrincipal.sellerId
+          : selectedLinkedWorkSpace.principalWorkspaceId
         : workspaceData.id;
 
-    if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
+    if (
+      (dateSelectionRange?.startDate &&
+        dateSelectionRange?.endDate &&
+        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+      loggedInUserType !== 'distributor'
+    ) {
       fetchOrderFulfilmentData({
         company_name: companyName,
         from_order_date: formatDate(dateSelectionRange?.startDate),
@@ -112,6 +121,7 @@ export const GaugeChart = (props) => {
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
     selectedPrincipal?.sellerId,
+    loggedInUserType === 'distributor' && companyCodeMap,
   ]);
 
   useEffect(() => {

@@ -73,8 +73,6 @@ export const invoiceSlice = createSlice({
       (state, actions) => {
         const ledgerDetailsResponse = actions.payload;
         const temp = state.companyCodeMap;
-        console.log(actions.payload);
-        console.log(actions.payload);
         //@ts-ignore
         temp[ledgerDetailsResponse?.customers[0]?.inviteId] =
           ledgerDetailsResponse?.customers[0]?.customerCode;

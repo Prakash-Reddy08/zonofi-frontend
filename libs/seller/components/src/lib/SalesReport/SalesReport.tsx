@@ -34,7 +34,7 @@ const SalesReport = () => {
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
   const [fetchCustomers] = useLazyFilterCustomerListQuery();
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserV2Query();
-  const [fetchLedgerDetails, ledgerDetailsResponse] =
+  const [fetchLedgerDetails] =
     useGetCustomerInvoicesMutation();
   const companyCodeMap = useAppSelector(getCompanyCodeMap);
 
@@ -173,15 +173,12 @@ const SalesReport = () => {
           >
             <OTIFChart
               companyName={companyName}
-              companyCodeMap={companyCodeMap}
             />
             <GaugeChart
               companyName={companyName}
-              companyCodeMap={companyCodeMap}
             />
             <ReceiveOrderChart
               companyName={companyName}
-              companyCodeMap={companyCodeMap}
             />
           </div>
         </View>
