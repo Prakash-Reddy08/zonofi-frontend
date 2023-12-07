@@ -13,4 +13,4 @@
 -keep public class com.horcrux.svg.** {*;}
 -keep class com.swmansion.reanimated.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
--keep class com.zonomobileapp.BuildConfig { *; }
+-keep class com.pharmarack.pharmconnect2.BuildConfig { *; }

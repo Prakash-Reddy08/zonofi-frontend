@@ -395,7 +395,7 @@
   "SUPPORT_PHONE_LINK": "tel: 020-67660055",
   "SUPPORT_MAIL_LINK": "mailto:pconnect@pharmarack.com",
   "SUPPORT_FAQ_LINK": "https://pharmconnecttes.freshdesk.com/support/home",
-  "APP_VERSION": "1.0.12",
+  "APP_VERSION": "1.0.0-13",
   "CREDIT_NOTE_GENERATED": "Credit Note Generated",
   "X_DRAFT": "X is in draft",
   "X_SUBMITTED": "X has been submitted.",
@@ -421,5 +421,9 @@
   "YOU_ARE_NOT_REGISTERED": "You are not registered with Pharmconnect 2.0, kindly login through registered mobile/email. If any further issue please connect with support desk.",
   "OKAY": "Okay",
   "T_AND_C": "terms_and_conditions",
-  "PRIVACY_AND_POLICIES": "privacy_and_policies"
+  "PRIVACY_AND_POLICIES": "privacy_and_policies",
+  "X_FEATURE_COMING_SOON": "X feature is coming soon…",
+  "NOTIFY_YOU": "We will notify you once this feature is available.",
+  "RECOMMENDED_ORDERS": "Recommended orders",
+  "RETURN_ORDERS": "Return orders"
 }

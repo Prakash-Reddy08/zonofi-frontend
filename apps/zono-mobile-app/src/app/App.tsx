@@ -4,7 +4,6 @@ import { Provider } from 'react-redux';
 import { RootNavigator } from '../navigation';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
-import _ from 'lodash';
 import { store } from '@zonofi/seller-rtk-store';
 import { useFreeRasp } from 'freerasp-react-native';
 import RNExitApp from 'react-native-exit-app';
@@ -12,6 +11,7 @@ import {
   EmitterKeys,
   TourTooltip,
   colors,
+  getConfigValue,
   getSvgMaskPath,
   globalStyles,
   useNotificationServices,
@@ -44,11 +44,11 @@ const App = () => {
   // app configuration
   const config = {
     androidConfig: {
-      packageName: 'com.zonomobilapp',
+      packageName: getConfigValue('PACKAGE_NAME'),
       certificateHashes: [''],
     },
     iosConfig: {
-      appBundleId: 'com.zonomobilapp',
+      appBundleId: getConfigValue('PACKAGE_NAME'),
       appTeamId: 'your_team_ID',
     },
     watcherMail: 'your_email_address@example.com',
@@ -87,7 +87,6 @@ const App = () => {
       ]);
     }
   }, [riskDetected, risk]);
-
 
   React.useEffect(() => {
     onAppBootstrap();

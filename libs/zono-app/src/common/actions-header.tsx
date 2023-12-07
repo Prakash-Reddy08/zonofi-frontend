@@ -2,10 +2,11 @@ import React from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 interface ActionsHeaderProps {
   title: string;
-  goBack: () => void;
+  goBack?: () => void;
   showSearchModal?: () => void;
   showFilter?: () => void;
   showDownloadModal?: () => void;
@@ -31,14 +32,16 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
       ]}
     >
       <View style={[globalStyles.flexRowAlFlexStart]}>
-        <TouchableOpacity onPress={goBack} style={[globalStyles.mH4]}>
-          <Icon
-            name="left"
-            type="antdesign"
-            size={ICON_SIZE}
-            color={colors['lightTheme'].secondary}
-          />
-        </TouchableOpacity>
+        {!_.isUndefined(goBack) && (
+          <TouchableOpacity onPress={goBack} style={[globalStyles.mH4]}>
+            <Icon
+              name="left"
+              type="antdesign"
+              size={ICON_SIZE}
+              color={colors['lightTheme'].secondary}
+            />
+          </TouchableOpacity>
+        )}
         <Text
           style={[
             globalStyles.poppinSemiBold18,

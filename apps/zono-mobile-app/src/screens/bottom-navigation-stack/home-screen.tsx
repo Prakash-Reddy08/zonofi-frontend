@@ -190,6 +190,12 @@ export const HomeScreen: React.FC<
                 Icon={<SVGS.LedgerBook />}
                 text={Strings.LEDGER}
                 comingSoon={true}
+                onPress={() => {
+                  //@ts-ignore
+                  navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                    screen: ZONOAPPROUTES.LEDGER_SCREEN,
+                  });
+                }}
               />
             </View>
           </View>

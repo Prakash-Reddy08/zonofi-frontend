@@ -1,5 +1,6 @@
-import { Api, store } from '../../lib';
+import { Api } from '../api';
 import { AppName, DevicePlatform } from '../helpers';
+import { store } from '../root';
 import {
   SendOTPRequest,
   SendOTPResponse,

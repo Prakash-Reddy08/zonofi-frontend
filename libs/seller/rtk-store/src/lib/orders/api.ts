@@ -1,4 +1,5 @@
-import { Api, ListInputItemOptions, addListInputItems } from '../../lib';
+import { Api } from '../api';
+import { ListInputItemOptions, addListInputItems } from '../filter';
 import {
   CreateOrderRequest,
   CreateOrderResponse,

@@ -1,4 +1,4 @@
-import { addWorkspace, Api, updateLinkedWorkspaces } from '../../lib';
+import { Api } from '../api';
 import {
   DocumentRequest,
   DocumentResponse,
@@ -9,6 +9,8 @@ import {
 } from './model';
 import { updateChannels } from '../channels';
 import { invoiceApi } from '../invoice';
+import { addWorkspace } from './slice';
+import { updateLinkedWorkspaces } from '../linked-workspaces';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({

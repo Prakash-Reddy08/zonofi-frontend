@@ -1,5 +1,5 @@
 import { getConfigValue } from '../helpers';
-import { Api } from '..';
+import { Api } from '../api';
 import {
   BatchesListRequest,
   BatchesListResponse,

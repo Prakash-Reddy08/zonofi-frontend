@@ -8,7 +8,9 @@ import {
   View,
 } from 'react-native';
 import {
+  ActionsHeader,
   AppliedFilters,
+  ComingSoonPlaceholder,
   EmptyStateView,
   InitialSortValues,
   InvoiceDownloadModal,
@@ -49,6 +51,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 
 const ICON_SIZE = 28;
+const COMING_SOON = true;
 export const ReturnsScreen: React.FC<
   BottomNavigationStackNavProps<'ReturnsScreen'>
 > = ({ navigation, route }) => {
@@ -202,6 +205,25 @@ export const ReturnsScreen: React.FC<
     });
     showInvoiceDownloadModal();
   };
+
+  if (COMING_SOON) {
+    return (
+      <SafeAreaView
+        style={[
+          globalStyles.flex1,
+          {
+            backgroundColor: colors['lightTheme'].tertiary,
+            marginBottom: route?.params?.bottomInsets
+              ? route.params.bottomInsets
+              : 0,
+          },
+        ]}
+      >
+        <ActionsHeader title={Strings.RETURNS} />
+        <ComingSoonPlaceholder featureName={Strings.RETURN_ORDERS} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView

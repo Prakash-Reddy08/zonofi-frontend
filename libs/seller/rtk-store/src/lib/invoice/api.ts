@@ -1,5 +1,5 @@
 import { getConfigValue, getQueryParams } from '../helpers';
-import { addWorkspace, Api, store } from '../../lib';
+import { Api } from '../api';
 import {
   workspaceDetails,
   AccountDetailsRequest,

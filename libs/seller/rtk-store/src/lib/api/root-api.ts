@@ -8,12 +8,12 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import {
   getIsInvite,
-  store,
   getRefreshToken,
   getToken,
   logOut,
   onRefreshToken,
-} from '../../lib';
+} from '../auth';
+import { store } from '../root/store';
 import { getConfigValue } from '../helpers';
 // import Config from 'react-native-config';
 
