@@ -65,7 +65,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       subType: Strings.PASSPORT_PHOTO,
       entityId: userData.id,
       workspaceId,
-      documentType: Strings.CUSTOMER,
+      documentType: Strings.CUSTOMAR,
     });
   };
 
@@ -80,7 +80,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
 
     try {
       const response = await fetchPresignedUrl({
-        documentType: Strings.CUSTOMER,
+        documentType: Strings.CUSTOMAR,
         entityId: userData.id,
         mimeType: media?.mime,
         subType: Strings.PASSPORT_PHOTO,
