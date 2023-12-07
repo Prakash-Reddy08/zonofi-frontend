@@ -41,9 +41,7 @@ const App = () => {
     onAppOpenedInitialiNotification,
     onNotificationListener,
   } = useNotificationServices();
-  const inAppUpdates = new SpInAppUpdates(
-    false // isDebug
-  );
+  const inAppUpdates = new SpInAppUpdates(false);
   const [riskDetected, setRiskDetected] = useState(false);
   const [risk, setRisk] = useState('');
 
