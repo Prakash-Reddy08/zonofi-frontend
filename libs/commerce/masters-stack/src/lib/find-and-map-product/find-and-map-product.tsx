@@ -272,6 +272,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           left: 0,
           right: 0,
           zIndex: 99,
+          width: '34vw',
         }}
       >
         <View
@@ -381,6 +382,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
                       cursor: 'pointer',
                       flexDirection: 'row',
                       alignItems: 'center',
+                      justifyContent: 'flex-end',
                       marginRight: 6,
                     }}
                     buttonLogo={buttonLogo}

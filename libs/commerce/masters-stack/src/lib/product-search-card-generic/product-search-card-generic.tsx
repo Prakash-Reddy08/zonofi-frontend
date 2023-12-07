@@ -103,7 +103,7 @@ export const ProductSearchCardGeneric: React.FC<
         backgroundColor: onMouseHover ? '#53799f0d' : 'inherit',
       }}
     >
-      <View>
+      <View style={{ flex: 0.7 }}>
         <Text
           style={{
             fontSize: 16,
@@ -214,21 +214,23 @@ export const ProductSearchCardGeneric: React.FC<
           )}
         </Text>
       </View>
-      {isLoading && selectedId === id ? (
-        <View style={{ width: 100, alignItems: 'center' }}>
-          <LoadingSpinner size={'small'} />
-        </View>
-      ) : (
-        <TouchableOpacity
-          onPress={() => buttonOnClick && buttonOnClick(id ?? 0)}
-          style={buttonStyle}
-        >
-          <Text style={buttonTextStyle} nativeID={buttonTextId}>
-            {buttonText}
-          </Text>
-          {buttonLogo}
-        </TouchableOpacity>
-      )}
+      <View style={{ flex: 0.3 }}>
+        {isLoading && selectedId === id ? (
+          <View style={{ width: 100, alignItems: 'center' }}>
+            <LoadingSpinner size={'small'} />
+          </View>
+        ) : (
+          <TouchableOpacity
+            onPress={() => buttonOnClick && buttonOnClick(id ?? 0)}
+            style={buttonStyle}
+          >
+            <Text style={buttonTextStyle} nativeID={buttonTextId}>
+              {buttonText}
+            </Text>
+            {buttonLogo}
+          </TouchableOpacity>
+        )}
+      </View>
     </div>
   );
 };
