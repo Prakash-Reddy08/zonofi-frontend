@@ -13,10 +13,11 @@ export const reportsApi = Api.injectEndpoints({
       OtifDetailsRequest
     >({
       query(arg) {
+        const {workspaceId, ...otherParams} = arg
         return {
-          url: `dna-report/on-time-in-full/absolute-orders/${arg.workspaceId}`,
+          url: `dna-report/on-time-in-full/absolute-orders/${workspaceId}`,
           method: 'POST',
-          body: arg,
+          body: otherParams,
         };
       },
     }),
@@ -25,10 +26,11 @@ export const reportsApi = Api.injectEndpoints({
       OtifDetailsRequest
     >({
       query(arg) {
+        const {workspaceId, ...otherParams} = arg
         return {
-          url: `on-time-in-full/received-orders/${arg.workspaceId}`,
+          url: `on-time-in-full/received-orders/${workspaceId}`,
           method: 'POST',
-          body: arg,
+          body: otherParams,
         };
       },
     }),
@@ -37,10 +39,11 @@ export const reportsApi = Api.injectEndpoints({
       OtifDetailsRequest
     >({
       query(arg) {
+        const {workspaceId, ...otherParams} = arg
         return {
-          url: `on-time-in-full/order-fulfilment/${arg.workspaceId}`,
+          url: `on-time-in-full/order-fulfilment/${workspaceId}`,
           method: 'POST',
-          body: arg,
+          body: otherParams,
         };
       },
     }),
