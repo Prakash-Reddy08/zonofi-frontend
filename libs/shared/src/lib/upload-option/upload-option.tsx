@@ -1,6 +1,5 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  Animated,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,16 +14,14 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import Icon from 'react-native-easy-icon';
+import Icon from 'react-native-easy-icon'; 
 import {
   Strings,
   checkIsValidFile,
   getDocumentAsync,
-  titleTruncate,
 } from '../helpers';
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
-import { ProgressBar } from 'react-native-paper';
 import _ from 'lodash';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -46,6 +43,7 @@ export interface UploadOptionProps {
   fileSize_?: number;
   setCancelUpload?: React.Dispatch<React.SetStateAction<boolean>>;
   cancelUpload?: boolean;
+  containerStyles?: StyleProp<ViewStyle>;
 }
 
 export const getFileSize = (bytes: number) => {
@@ -74,6 +72,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   fileSize_,
   setCancelUpload,
   cancelUpload,
+  containerStyles,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -141,8 +140,12 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             );
             setIsUploaded(true);
             setSuccess(success);
-            setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
-            setPercentCompleted(0);
+            setStatus(
+              success
+                ? `File size ${fileSize.size}${fileSize.unit}`
+                : Strings.UPLOAD_ERROR
+            );
+            setPercentCompleted(0); 
           }
           setFileuploaded(true);
         }
@@ -213,59 +216,14 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
         <View style={styles.column}>
           {renderLabel()}
           <Text style={[styles.italicText, { textAlign: 'left' }]}>
-            {_.isUndefined(success) || !success
-              ? customDownload
+            {customDownload
                 ? Strings.UPLOAD_PDF_FORMAT
                 : Strings.UPLOAD_FORMAT_LIMIT
-              : status}
+             }
           </Text>
         </View>
       </View>
     </TouchableOpacity>
-  );
-
-  const renderTitle = () => (
-    <View>
-      {output
-        ? output.name &&
-          (output.name.length < 25 ? (
-            <Text style={[styles.regularText, { color: theme.text.primary }]}>
-              {output?.name}
-            </Text>
-          ) : (
-            <CustomPopUp
-              icon={
-                <Text
-                  style={[styles.regularText, { color: theme.text.primary }]}
-                >
-                  {titleTruncate(output.name, 25)}
-                </Text>
-              }
-              arrow={true}
-              color={colors.manatee.primary}
-              event={'hover'}
-              content={
-                <Text
-                  style={[
-                    styles.regularTextWhite,
-                    { color: theme.text.primary },
-                  ]}
-                >
-                  {output.name}
-                </Text>
-              }
-              padding={3}
-              border={{
-                borderRadius: 3,
-              }}
-            />
-          ))
-        : docType && (
-            <Text style={[styles.regularText, { color: theme.text.primary }]}>
-              {docType}
-            </Text>
-          )}
-    </View>
   );
 
   const isSuccess = success || _.isUndefined(success);
@@ -279,6 +237,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           borderColor: theme.input.border,
           borderStyle: 'dashed',
         },
+        containerStyles,
       ]}
     >
       {fileUploaded || loading ? (
@@ -365,7 +324,6 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   <TouchableOpacity
                     onPress={() => {
                       onDelete && onDelete(true);
-                      setStatus(Strings.UPLOAD_PDF_FORMAT);
                     }}
                     style={{ marginRight: 5 }}
                   >
