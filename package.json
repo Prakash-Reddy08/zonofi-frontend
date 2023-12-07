@@ -86,10 +86,10 @@
     "build-support-web-app-pharma:prod": "npx env-cmd -f .env.seller.pharma.prod nx build support-web-app --configuration=production",
     "build-super-admin-web-app-pharma:prod": "npx env-cmd -f .env.seller.pharma.prod nx build super-admin-web-app --configuration=production",
     "_comment1": "==========================================> PROD PUBLISH COMMANDS ",
-    "publish-seller-web-app-pharma:prod": "aws s3 cp dist/apps/seller-web-app/ s3://app-prod.beta.pharmconnect.com --cache-control max-age=0 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E346U56XHCW25F --paths \"/*\"",
-    "publish-commerce-web-app-pharma:prod": "aws s3 cp dist/apps/commerce-web-app/ s3://app-prod.beta.pharmconnect.com/apps/commerce --cache-control max-age=0 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E5UCWZT96RGXJ --paths \"/*\"",
-    "publish-support-web-app-pharma:prod": "aws s3 cp dist/apps/support-web-app/ s3://app-prod.beta.pharmconnect.com/apps/support --cache-control max-age=0 --recursive  --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E7N88OWLXLN7T --paths \"/*\"",
-    "publish-super-admin-web-app-pharma:prod": "aws s3 cp dist/apps/super-admin-web-app/ s3://app-prod.beta.pharmconnect.com/apps/SuperAdmin --cache-control max-age=0 --recursive  --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E3OAZICXTT4SV5 --paths \"/*\""
+    "publish-seller-web-app-pharma:prod": "aws s3 cp dist/apps/seller-web-app/ s3://app-prod.beta.pharmconnect.com --cache-control max-age=2592000 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E346U56XHCW25F --paths \"/*\"",
+    "publish-commerce-web-app-pharma:prod": "aws s3 cp dist/apps/commerce-web-app/ s3://app-prod.beta.pharmconnect.com/apps/commerce --cache-control max-age=2592000 --recursive --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E5UCWZT96RGXJ --paths \"/*\"",
+    "publish-support-web-app-pharma:prod": "aws s3 cp dist/apps/support-web-app/ s3://app-prod.beta.pharmconnect.com/apps/support --cache-control max-age=2592000 --recursive  --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E7N88OWLXLN7T --paths \"/*\"",
+    "publish-super-admin-web-app-pharma:prod": "aws s3 cp dist/apps/super-admin-web-app/ s3://app-prod.beta.pharmconnect.com/apps/SuperAdmin --cache-control max-age=2592000 --recursive  --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E3OAZICXTT4SV5 --paths \"/*\""
   },
   "private": true,
   "dependencies": {
