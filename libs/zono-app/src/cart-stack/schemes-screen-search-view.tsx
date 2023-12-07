@@ -22,7 +22,7 @@ export const SchemesScreenSearchView: React.FC<
 
   const searchKey = useAppSelector(getSearchKey);
 
-  const { schemesData } = useGetSchemesList({
+  const { schemesData, totalSchemes } = useGetSchemesList({
     fetchSchemes,
     fetchSchemesResponse,
     pageNo: 1,
@@ -35,6 +35,7 @@ export const SchemesScreenSearchView: React.FC<
       isLoading={fetchSchemesResponse.isLoading}
       searchedResponseItems={schemesData}
       recentSearchType={RecentSearchTypes.SCHEMES}
+      recordsFound={totalSchemes}
       searchListElement={(item) => (
         <SchemesInfoCard
           onPress={(id) => {

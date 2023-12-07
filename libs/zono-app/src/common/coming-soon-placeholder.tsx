@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
@@ -25,6 +25,7 @@ export const ComingSoonPlaceholder: React.FC<ComingSoonPlaceholderProps> = ({
         style={[
           globalStyles.poppinSemiBold14,
           globalStyles.mT6,
+          globalStyles.textAlignCenter,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >
@@ -33,6 +34,7 @@ export const ComingSoonPlaceholder: React.FC<ComingSoonPlaceholderProps> = ({
       <Text
         style={[
           globalStyles.poppinRegular14,
+          globalStyles.textAlignCenter,
           { color: colors['lightTheme'].textPrimary },
         ]}
       >

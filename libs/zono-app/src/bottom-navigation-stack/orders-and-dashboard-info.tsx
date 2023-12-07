@@ -163,12 +163,16 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
             ? latestReturn?.refOrderNumber
             : latestInvoice?.docNumber
         }
-        invoices={[
-          {
-            invoiceId: latestInvoice?.id,
-            invoiceNumber: latestInvoice?.docNumber,
-          },
-        ]}
+        invoices={
+          downloadType === 'invoice'
+            ? [
+                {
+                  invoiceId: latestInvoice?.id,
+                  invoiceNumber: latestInvoice?.docNumber,
+                },
+              ]
+            : []
+        }
         summaryFileName={
           downloadType === 'order'
             ? 'latestOrder'

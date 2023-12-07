@@ -128,7 +128,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
           endDate: moment(dateSelectionRange?.endDate?.toString()).format(
             'YYYY-MM-DD'
           ),
-          orderStates: getSelectedFilterIds(
+          orderState: getSelectedFilterIds(
             appliedFilters,
             ListInputItemOptions.orderStatus
           ),

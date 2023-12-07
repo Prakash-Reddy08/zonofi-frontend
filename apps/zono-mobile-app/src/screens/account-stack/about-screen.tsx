@@ -1,0 +1,106 @@
+import {
+  PoweredBy,
+  SVGS,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+  globalStyles,
+} from '@zonofi/zono-app';
+import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import { AccountStackNavProps } from '../../navigation';
+
+export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
+  navigation,
+}) => {
+  const legalOptions = [
+    {
+      text: Strings.TERMS_AND_CONDITIONS,
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
+          params: { variant: Strings.T_AND_C },
+        });
+      },
+    },
+    {
+      text: Strings.PRIVACY_POLICY,
+      onPress: () => {
+        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+          screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
+          params: { variant: Strings.PRIVACY_AND_POLICIES },
+        });
+      },
+    },
+  ];
+  return (
+    <SafeAreaView
+      style={[
+        globalStyles.flex1,
+        globalStyles.flexColJcSpaceBetn,
+        { backgroundColor: colors['lightTheme'].grey97Opacity },
+      ]}
+    >
+      <View>
+        <View
+          style={[
+            globalStyles.mV12,
+            globalStyles.p16,
+            globalStyles.flexColAlCenterJcCenter,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+        >
+          <SVGS.PharmConnectLogoWithName height={69} width={161} />
+          <PoweredBy />
+        </View>
+
+        <View
+          style={[
+            globalStyles.p16,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+        >
+          <Text
+            style={[
+              globalStyles.poppinMedium12,
+              globalStyles.m16,
+              { color: colors['lightTheme'].lightBlack },
+            ]}
+          >
+            {Strings.LEGAL}
+          </Text>
+          {legalOptions.map((option) => (
+            <TouchableOpacity
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.p16,
+              ]}
+              onPress={option.onPress}
+            >
+              <Text
+                style={[
+                  globalStyles.poppinMedium16,
+                  { color: colors['lightTheme'].lightBlack },
+                ]}
+              >
+                {option.text}
+              </Text>
+              <SVGS.ArrowDiagonalUp />
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mB16]}>
+        {[Strings.PHARM_TECH_PVT_LTD, Strings.RIGHTS_RESERVED].map((text) => (
+          <Text
+            style={[
+              globalStyles.poppinRegular12,
+              { color: colors['lightTheme'].spanishGray },
+            ]}
+          >
+            {text}
+          </Text>
+        ))}
+      </View>
+    </SafeAreaView>
+  );
+};

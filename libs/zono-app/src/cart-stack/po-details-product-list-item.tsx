@@ -3,7 +3,7 @@ import { colors, globalStyles } from '../styles';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
-import { getFormattedAmount, titleTruncate } from '../helpers';
+import { getFormattedAmount } from '../helpers';
 import {
   getSelectedPrincipalAccount,
   useAppSelector,
@@ -17,7 +17,6 @@ import { Divider } from 'react-native-paper';
 
 interface PoDetailsProductListItemProps {
   code: string | number;
-  tag: string;
   promotionId?: number;
   name: string;
   promotionPrice?: number;
@@ -35,7 +34,6 @@ export const PoDetailsProductListItem: React.FC<
   PoDetailsProductListItemProps
 > = ({
   code,
-  tag,
   name,
   promotionPrice,
   pts,
@@ -98,7 +96,7 @@ export const PoDetailsProductListItem: React.FC<
               { color: colors['lightTheme'].crayolaBlue },
             ]}
           >
-            {titleTruncate(_.startCase(_.camelCase(name)), 20)}
+            {_.startCase(_.camelCase(name))}
           </Text>
           <View
             style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mT4]}

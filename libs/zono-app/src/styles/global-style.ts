@@ -242,6 +242,9 @@ export const globalStyles = StyleSheet.create({
   mB60: {
     marginBottom: 60,
   },
+  mB80: {
+    marginBottom: 80,
+  },
   m8: {
     margin: 8,
   },
@@ -332,6 +335,7 @@ export const globalStyles = StyleSheet.create({
   mT6: { marginTop: 6 },
   mT21: { marginTop: 21 },
   mL12: { marginLeft: 12 },
+  mL16: { marginLeft: 16 },
   mL2: { marginLeft: 2 },
   mL40: {
     marginLeft: 40,
@@ -601,6 +605,9 @@ export const globalStyles = StyleSheet.create({
   borderRd50: {
     borderRadius: 50,
   },
+  borderRd100: {
+    borderRadius: 100,
+  },
   borderRd32: {
     borderRadius: 32,
   },
@@ -631,6 +638,10 @@ export const globalStyles = StyleSheet.create({
   borderSolid: {
     borderStyle: 'solid',
     borderWidth: 1,
+  },
+  borderSolid3: {
+    borderStyle: 'solid',
+    borderWidth: 3,
   },
   borderSolidBottomWidth1: {
     borderStyle: 'solid',
@@ -725,6 +736,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 18,
     ...fonts.poppinsSemiBold,
   },
+  poppinSemiBold20: {
+    fontSize: 20,
+    ...fonts.poppinsSemiBold,
+  },
   poppinBold10: {
     fontSize: 10,
     ...fonts.poppinsBold,
@@ -796,6 +811,9 @@ export const globalStyles = StyleSheet.create({
   posTop0: {
     top: 0,
   },
+  posTop50: {
+    top: 50,
+  },
   posLeft0: {
     left: 0,
   },
@@ -810,6 +828,9 @@ export const globalStyles = StyleSheet.create({
   },
   posRight0: {
     right: 0,
+  },
+  posRightMin20: {
+    right: -20,
   },
   posTopMin20: {
     top: -20,

@@ -14,7 +14,6 @@ import {
   getReturnStyle,
   titleTruncate,
 } from '../helpers';
-import { Divider } from 'react-native-paper';
 import { Tag } from '../common';
 
 interface ReturnDetailsSummaryProps {

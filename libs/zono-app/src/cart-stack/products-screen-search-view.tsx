@@ -22,7 +22,7 @@ export const ProductsScreenSearchView: React.FC<
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const searchKey = useAppSelector(getSearchKey);
 
-  const { productsData } = useGetProductsList({
+  const { productsData, totalProducts } = useGetProductsList({
     fetchProducts,
     fetchProductsResponse,
     pageNo: 1,
@@ -37,6 +37,7 @@ export const ProductsScreenSearchView: React.FC<
       }
       searchedResponseItems={productsData}
       isLoading={fetchProductsResponse?.isLoading}
+      recordsFound={totalProducts}
       searchListElement={(item) => (
         <ProductsInfoCard
           onPress={(id) => {
