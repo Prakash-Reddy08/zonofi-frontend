@@ -18,6 +18,12 @@ import {
 } from '@zonofi/zono-app';
 import { CopilotProvider } from 'react-native-copilot';
 import mitt from 'mitt';
+import SpInAppUpdates, {
+  NeedsUpdateResponse,
+  IAUUpdateKind,
+  StartUpdateOptions,
+} from 'sp-react-native-in-app-updates';
+import { Button } from 'react-native';
 
 const theme = {
   ...DefaultTheme,
@@ -38,6 +44,9 @@ const App = () => {
     onAppOpenedInitialiNotification,
     onNotificationListener,
   } = useNotificationServices();
+  const inAppUpdates = new SpInAppUpdates(
+    false // isDebug
+  );
   const [riskDetected, setRiskDetected] = useState(false);
   const [risk, setRisk] = useState('');
 
@@ -81,10 +90,15 @@ const App = () => {
   useFreeRasp(config, actions);
 
   useEffect(() => {
-    if (riskDetected || (global.Buffer && global.Buffer.from(fridaIndicator))) {
-      Alert.alert('ALERT', `Something went wrong!`, [
-        { text: 'Exit', onPress: () => RNExitApp.exitApp() },
-      ]);
+    if (!__DEV__) {
+      if (
+        riskDetected ||
+        (global.Buffer && global.Buffer.from(fridaIndicator))
+      ) {
+        Alert.alert('ALERT', `Something went wrong!`, [
+          { text: 'Exit', onPress: () => RNExitApp.exitApp() },
+        ]);
+      }
     }
   }, [riskDetected, risk]);
 
@@ -99,6 +113,22 @@ const App = () => {
       unsubNotificationListener();
     };
   }, []);
+
+  // React.useEffect(() => {
+  //   // curVersion is optional if you don't provide it will automatically take from the app using react-native-device-info
+  //   inAppUpdates.checkNeedsUpdate().then((result) => {
+  //     if (result.shouldUpdate) {
+  //       let updateOptions: StartUpdateOptions = {};
+  //       if (Platform.OS === 'android') {
+  //         // android only, on iOS the user will be promped to go to your app store page
+  //         updateOptions = {
+  //           updateType: IAUUpdateKind.FLEXIBLE,
+  //         };
+  //       }
+  //       inAppUpdates.startUpdate(updateOptions); // https://github.com/SudoPlz/sp-react-native-in-app-updates/blob/master/src/types.ts#L78
+  //     }
+  //   });
+  // }, []);
 
   const TooltipComponent = React.useCallback(
     () => (
@@ -117,6 +147,24 @@ const App = () => {
 
   return (
     <Provider store={store}>
+      <Button
+        title="APP UPDATE AVAILABLE"
+        onPress={() => {
+          inAppUpdates.checkNeedsUpdate().then((result) => {
+            Alert.alert(`${JSON.stringify(result)} --- RESULT ==== ${result}`);
+            if (result.shouldUpdate) {
+              let updateOptions: StartUpdateOptions = {};
+              if (Platform.OS === 'android') {
+                // android only, on iOS the user will be promped to go to your app store page
+                updateOptions = {
+                  updateType: IAUUpdateKind.FLEXIBLE,
+                };
+              }
+              inAppUpdates.startUpdate(updateOptions); // https://github.com/SudoPlz/sp-react-native-in-app-updates/blob/master/src/types.ts#L78
+            }
+          });
+        }}
+      />
       <GestureHandlerRootView style={[globalStyles.flex1]}>
         <CopilotProvider
           svgMaskPath={getSvgMaskPath}
