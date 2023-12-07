@@ -10,7 +10,6 @@ import React from 'react';
 export const TermsAndPoliciesScreen: React.FC<
   AccountStackNavProps<'TermsAndPoliciesScreen'>
 > = ({ route }) => {
-  console.log('route ', route);
 
   const source = React.useMemo(
     () => ({
