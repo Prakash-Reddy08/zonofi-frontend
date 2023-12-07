@@ -17,6 +17,8 @@ import {
   useAppSelector,
   getLinkedWorkspaces,
   updateSelectedPrincipal,
+  updateCartTab,
+  openCartModal,
 } from '@zonofi/seller-rtk-store';
 import {
   ThemeContext,
@@ -25,30 +27,38 @@ import {
   Theme,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  OrderImportSourceEnum,
 } from '@zonofi/shared';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
-  useNavigateByUserType,
 } from '@zonofi/seller-utilities';
 
 interface PaymentFeedItemProps {
   item: Event;
   selectedPrincipal?: string;
+  onCloseDrawer?: () => void;
 }
 
-export const FeedItem: React.FC<PaymentFeedItemProps> = ({ item }) => {
+export const FeedItem: React.FC<PaymentFeedItemProps> = ({
+  item,
+  onCloseDrawer,
+}) => {
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
   const dispatch = useDispatch();
   const connectedPOD = useGetConnectedPOD();
-  const navigateByUserType = useNavigateByUserType();
   const loggedInUserType = useGetLoggedInUserType();
-  const location = useLocation();
+
+  const isOrderReadyToCheckout =
+    item?.entity === 'order' &&
+    item?.eventType === 'mapped' &&
+    // @ts-ignore
+    item?.addInfo?.status === 'Mapped';
 
   const getOrderFeed = (theme: Theme, item: Event, addInfo: OrderAddInfo) => {
     const selectedPrincipal = linkedWorkSpaces?.find(
@@ -61,6 +71,7 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({ item }) => {
           styles.container,
           { backgroundColor: theme.feed.itemBackground },
         ]}
+        disabled={isOrderReadyToCheckout && loggedInUserType !== 'distributor'}
         onPress={() => {
           if (loggedInUserType === 'distributor') {
             dispatch(
@@ -73,6 +84,16 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({ item }) => {
                 workspaceId: selectedPrincipal?.clientWorkspaceId,
               })
             );
+            if (isOrderReadyToCheckout) {
+              onCloseDrawer?.();
+              dispatch(
+                updateCartTab(
+                  item?.importSource ?? OrderImportSourceEnum.MANUAL
+                )
+              );
+              dispatch(openCartModal());
+              return;
+            }
             navigate(
               CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
                 addInfo.orderId,
@@ -118,16 +139,18 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({ item }) => {
             <View style={{ flexDirection: 'row' }}>
               <View>
                 <Text style={[styles.nameText, { color: theme.text.primary }]}>
-                  {titleTruncate(
-                    `Order #${
-                      addInfo?.refOrderNumber ||
-                      addInfo?.erpOrderNumber ||
-                      addInfo?.billingRefNumber
-                    } - ${toTitleCase(
-                      getOrderVariant(addInfo?.status || 'Billed')
-                    )}`.trim(),
-                    45
-                  )}
+                  {isOrderReadyToCheckout
+                    ? 'Your order is ready to checkout'
+                    : titleTruncate(
+                        `Order #${
+                          addInfo?.refOrderNumber ||
+                          addInfo?.erpOrderNumber ||
+                          addInfo?.billingRefNumber
+                        } - ${toTitleCase(
+                          getOrderVariant(addInfo?.status || 'Billed')
+                        )}`.trim(),
+                        45
+                      )}
                 </Text>
               </View>
               {getTag(theme, item?.entity.toLocaleUpperCase())}

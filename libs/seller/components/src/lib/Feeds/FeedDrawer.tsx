@@ -133,6 +133,7 @@ export const FeedDrawer: React.FC<FeedDrawer> = ({ open, onCloseDrawer }) => {
               data={data}
               renderItem={({ item }) => (
                 <FeedItem
+                  onCloseDrawer={onCloseDrawer}
                   item={item}
                   selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
                 />

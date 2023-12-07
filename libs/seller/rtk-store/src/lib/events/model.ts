@@ -1,3 +1,5 @@
+import { OrderImportSourceEnum } from "@zonofi/shared";
+
 export interface Event {
   id: string;
   date: string;
@@ -8,6 +10,7 @@ export interface Event {
   eventType: string;
   workspaceId?: string;
   isRead?: boolean;
+  importSource?: OrderImportSourceEnum;
   addInfo:
   | PaymentAddInfo
   | OrderAddInfo
