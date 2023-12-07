@@ -625,6 +625,14 @@ export const ProductsScreen: React.FC = () => {
             )
           ) : (
             <ComingSoon featureName="Recommended order" />
+            // <RecommendedProducts
+            //   pageNo={recPageNo}
+            //   pageSize={recPageSize}
+            //   setEndRecord={setEndRecordRecProducts}
+            //   setStartRecord={setStartRecordRecProducts}
+            //   setTotalRecord={setTotalRecordsRecProducts}
+            //   onOpenDrawer={onOpenDrawer}
+            // />
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (

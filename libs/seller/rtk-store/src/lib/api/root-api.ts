@@ -55,7 +55,12 @@ export const baseQueryWithReauth: BaseQueryFn<
     store.getState()
   );
 
-  if (!isInvite && result.error && result.error.status === 401) {
+  if (
+    !isInvite &&
+    result.error &&
+    result.error.status === 401 &&
+    api.endpoint !== 'verifyOTP'
+  ) {
     const refreshResult = await baseQuery(
       {
         url: isLoggedInOnBehalf
