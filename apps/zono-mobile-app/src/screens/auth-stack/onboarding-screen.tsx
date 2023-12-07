@@ -3,8 +3,6 @@ import { AuthStackNavProps } from '../../navigation';
 import { StatusBar, View } from 'react-native';
 import {
   AsyncStorageKeys,
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
   GradientButton,
   OnboardingSlide,
   PoweredBy,
@@ -17,20 +15,18 @@ import {
 } from '@zonofi/zono-app';
 import Swiper from 'react-native-swiper';
 
-const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.4;
-const IMAGE_WIDTH = ACTUAL_WIDTH * 0.7;
 const SLIDER_DATA = [
   {
-    image: <SVGS.SliderImage1 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
+    image: <SVGS.SliderImage1 />,
     heading: Strings.SEC_ODR_MNGMT,
   },
   {
-    image: <SVGS.SliderImage3 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
+    image: <SVGS.SliderImage3 />,
     heading: Strings.EXC_SCHMES,
   },
   {
-    image: <SVGS.SliderImage5 height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />,
-    heading: Strings.ODR_PLACEMENT,
+    image: <SVGS.SliderImage2 />,
+    heading: Strings.TOP_WTH_INV,
   },
 ];
 
@@ -52,6 +48,7 @@ export const OnboardingScreen: React.FC<
         globalStyles.pH30,
         globalStyles.flex1,
         globalStyles.flexColAlCenterJcSpaceBetn,
+        globalStyles.pB10,
       ]}
     >
       <StatusBar
@@ -66,16 +63,21 @@ export const OnboardingScreen: React.FC<
         autoplay={false}
         activeDotColor={colors['lightTheme'].persianBlue}
         dotColor={colors['lightTheme'].spanishGray}
-        dotStyle={globalStyles.mB160}
-        activeDotStyle={globalStyles.mB160}
+        style={[globalStyles.mB40]}
+        dotStyle={globalStyles.mB40}
+        activeDotStyle={globalStyles.mB40}
       >
         {SliderArray}
       </Swiper>
       <View
-        style={[globalStyles.alignSelfStretch, globalStyles.alignItemsCenter]}
+        style={[
+          globalStyles.alignSelfStretch,
+          globalStyles.alignItemsCenter,
+          globalStyles.mV10,
+        ]}
       >
         <GradientButton onPress={onPress} text={Strings.LOGIN} />
-        <PoweredBy />
+        <PoweredBy containerStyle={[globalStyles.pV10]} />
       </View>
     </View>
   );

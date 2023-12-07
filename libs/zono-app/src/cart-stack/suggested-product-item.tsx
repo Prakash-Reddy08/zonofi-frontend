@@ -4,7 +4,7 @@ import { colors, globalStyles } from '../styles';
 import { RecommendedProducts } from '@zonofi/seller-rtk-store';
 import { PromotionTag } from './promotion-tag';
 import Icon from 'react-native-easy-icon';
-import { getFormattedAmount, titleTruncate } from '../helpers';
+import { getFormattedAmount } from '../helpers';
 import { DetailsItem } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { InputKeyboardType } from '../types';
@@ -49,7 +49,7 @@ export const SuggestedProductsItem: React.FC<SuggestedProductsItemProps> = ({
               { color: colors['lightTheme'].crayolaBlue },
             ]}
           >
-            {titleTruncate(item?.productTitle, 25)}
+            {(item?.productTitle, 25)}
           </Text>
         </View>
         <TouchableOpacity>

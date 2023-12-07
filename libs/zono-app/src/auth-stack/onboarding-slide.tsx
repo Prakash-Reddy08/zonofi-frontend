@@ -16,23 +16,29 @@ export const OnboardingSlide: React.FC<OnboardingSlideProps> = ({
       style={[
         globalStyles.flex1,
         globalStyles.mT20,
-        globalStyles.mB60,
-        globalStyles.flexColAlCenterJcSpaceBetn,
+        globalStyles.mB100,
+        globalStyles.flexColAlCenterJcFlexEnd,
       ]}
     >
-      <View />
-      {image}
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.flexColAlCenterJcFlexEnd,
+          globalStyles.mB10,
+        ]}
+      >
+        {image}
+      </View>
       <View style={{ flexDirection: 'row' }}>
         <Text
           style={[
             globalStyles.poppinMedium20,
-            globalStyles.mB160,
+            globalStyles.flexWrap,
+            globalStyles.flexShrink1,
+            globalStyles.textAlignCenter,
             {
               color: colors['lightTheme'].textPrimary,
-              flexShrink: 1,
-              flexWrap: 'wrap',
             },
-            globalStyles.textAlignCenter,
           ]}
         >
           {heading}

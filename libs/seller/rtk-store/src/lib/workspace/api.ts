@@ -1,5 +1,7 @@
 import { Api } from '../api';
 import {
+  DocumentRequest,
+  DocumentResponse,
   Principal,
   UploadWorkspaceDocumentRequest,
   Workspace,
@@ -118,6 +120,16 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    getDocuments: builder.query<DocumentResponse[], DocumentRequest>({
+      query(arg) {
+        const { workspaceId, ...params } = arg;
+        return {
+          url: `workspaces/documents/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -127,4 +139,5 @@ export const {
   useUpdateWorkspaceCredentialsMutation,
   useUpdateWorkspaceDetailsMutation,
   useUploadWorkspaceDocumentsMutation,
+  useLazyGetDocumentsQuery,
 } = workspaceApi;
