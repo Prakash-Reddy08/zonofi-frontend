@@ -64,6 +64,7 @@ export interface PhysicalAddress {
   state: string;
   country: string;
   postcode: string;
+  formatted: string;
 }
 
 export interface WorkspaceMember {

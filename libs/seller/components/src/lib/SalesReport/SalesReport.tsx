@@ -5,22 +5,27 @@ import {
   ListInputItemOptions,
   addListInputItems,
   dispatch,
-  getAppliedFilters,
+  getCompanyCodeMap,
   getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
+  useGetCustomerInvoicesMutation,
   useLazyFilterCustomerListQuery,
   useLazyGetAllLocationsQuery,
   useLazyGetFilterDivisionsQuery,
   useLazyGetUserV2Query,
 } from '@zonofi/seller-rtk-store';
+import { formatDate } from '../Dashboards';
 import { GaugeChart, OTIFChart, ReceiveOrderChart } from '../Dashboards';
 import { AppliedSmartFilterView } from '@zonofi/seller-design-system';
 
 import { SalesReportHeader } from './SalesReportHeader';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import moment from 'moment';
+import _ from 'lodash';
 const SalesReport = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -29,8 +34,9 @@ const SalesReport = () => {
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
   const [fetchCustomers] = useLazyFilterCustomerListQuery();
   const [getUserInfo, getUserInfoResponse] = useLazyGetUserV2Query();
-
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const [fetchLedgerDetails] =
+    useGetCustomerInvoicesMutation();
+  const companyCodeMap = useAppSelector(getCompanyCodeMap);
 
   const workspaceData = useAppSelector(getWorkspace);
   const workspaceId = workspaceData.id;
@@ -39,33 +45,56 @@ const SalesReport = () => {
 
   const loggedInUserType = useGetLoggedInUserType();
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-  const linkedWorkspace = linkedWorkSpaces?.find(
-    (x) => x.id === selectedPrincipal?.id
-  );
+  const id = !_.isEmpty(selectedPrincipal?.id)
+    ? selectedPrincipal?.id
+    : selectedLinkedWorkSpace.id;
+  const linkedWorkspace = linkedWorkSpaces?.find((x) => x.id === id);
   const companyName = ['principal', 'cfa'].includes(loggedInUserType)
     ? workspaceData?.spaceName
     : linkedWorkspace?.spaceName;
 
-  console.log('companyName', companyName);
+
+  useEffect(() => {
+    if (loggedInUserType === 'distributor') {
+      linkedWorkSpaces.map((lw) => {
+        fetchLedgerDetails({
+          sellerWorkspaceId: lw.principalWorkspaceId,
+          inviteId: lw?.inviteId,
+          startDate: formatDate(
+            new Date(moment().subtract(1, 'months').format('YYYY-MM-DD'))
+          ),
+          endDate: formatDate(new Date(moment().format('YYYY-MM-DD'))),
+          includeOpeningBalance: true,
+          includeCredit: true,
+        });
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (loggedInUserType !== 'distributor') {
+      fetchCfas({
+        workspaceId: workspaceId,
+      });
+      fetchDivisions({
+        workspaceId: workspaceId,
+        dispatchFilter: true,
+        eitherOr: true,
+      });
+      fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: true });
+    }
+  }, []);
 
   useEffect(() => {
     if (loggedInUserType === 'distributor') {
       getUserInfo({
-        sellerWorkspaceId: selectedPrincipal?.sellerId,
+        sellerWorkspaceId: !_.isEmpty(selectedPrincipal.sellerId)
+          ? selectedPrincipal.sellerId
+          : selectedLinkedWorkSpace.principalWorkspaceId,
         includeCFA: true,
       });
     }
-
-    fetchCfas({
-      workspaceId: workspaceId,
-    });
-    fetchDivisions({
-      workspaceId: workspaceId,
-      dispatchFilter: true,
-      eitherOr: true,
-    });
-    fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: true });
-  }, []);
+  }, [selectedPrincipal.sellerId]);
 
   useEffect(() => {
     if (getUserInfoResponse?.isSuccess && loggedInUserType === 'distributor') {
@@ -75,7 +104,6 @@ const SalesReport = () => {
           value: x[valueKey],
           selected: false,
         }));
-
       const cfaInputItems = mapDataToInputItems(
         getUserInfoResponse.data?.customerCFADivisions,
         'id',
@@ -103,75 +131,59 @@ const SalesReport = () => {
 
   return (
     <>
-    <SalesReportHeader
-    linkedWorkSpaces={linkedWorkSpaces}
-    customerName={workspaceData.spaceName}
-    selectedLinkedWorkSpace={selectedLinkedWorkSpace}
-  />
-
-  <View
-    style={[
-      styles.filtersContainer,
-      {
-        backgroundColor: theme.enableEdit
-          ? theme.header.primary
-          : theme.primary,
-      },
-    ]}
-  >
-    <AppliedSmartFilterView />
-  </View>
-    <ScrollView>
-      {/* <View style={{ width: '100%', padding: 15 }}>
-        <Text
-          style={[
-            {
-              paddingVertical: 20,
-              paddingHorizontal: 10,
-              textAlign: 'center',
-              color: '#FF0000',
-              backgroundColor: '#FFD9D9',
-              borderRadius: 4,
-            },
-            { ...theme.fontConfig.semiBold, fontSize: 16 },
-          ]}
-        >
-          The reports presented here are generated using sample data and do not
-          reflect real results. Our team is actively working on this to make
-          them available in live mode shortly.
-        </Text>
-      </View> */}
-
+      <SalesReportHeader
+        linkedWorkSpaces={linkedWorkSpaces}
+        customerName={workspaceData.spaceName}
+        selectedLinkedWorkSpace={selectedLinkedWorkSpace}
+      />
 
       <View
-        style={{
-          width: '100%',
-          paddingHorizontal: 15,
-          paddingTop: 7,
-          paddingBottom: 15,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-        }}
+        style={[
+          styles.filtersContainer,
+          {
+            backgroundColor: theme.enableEdit
+              ? theme.header.primary
+              : theme.primary,
+          },
+        ]}
       >
-        <div
+        <AppliedSmartFilterView />
+      </View>
+      <ScrollView>
+        <View
           style={{
+            width: '100%',
+            paddingHorizontal: 15,
+            paddingTop: 7,
+            paddingBottom: 15,
             display: 'flex',
-            gap: 16,
-            flexDirection: 'row',
-            maxWidth: '100vw',
-            justifyContent: 'flex-start',
-            flexWrap: 'wrap'
+            flexDirection: 'column',
+            justifyContent: 'space-between',
           }}
         >
-          <OTIFChart companyName={companyName} />
-          <GaugeChart companyName={companyName} />
-          <ReceiveOrderChart companyName={companyName} />
-        </div>
-      </View>
-    </ScrollView>
+          <div
+            style={{
+              display: 'flex',
+              gap: 16,
+              flexDirection: 'row',
+              maxWidth: '100vw',
+              justifyContent: 'flex-start',
+              flexWrap: 'wrap',
+            }}
+          >
+            <OTIFChart
+              companyName={companyName}
+            />
+            <GaugeChart
+              companyName={companyName}
+            />
+            <ReceiveOrderChart
+              companyName={companyName}
+            />
+          </div>
+        </View>
+      </ScrollView>
     </>
-    
   );
 };
 const styles = StyleSheet.create({

@@ -1121,7 +1121,7 @@ export interface POLines {
   initialListPrice?: string;
   listPrice?: string;
   listPriceIncludesTax?: boolean;
-
+  promotionId?: number;
   cancelledQuantity?: number;
   erpOrderNumber?: null | string;
   refOrderNumberL?: string;

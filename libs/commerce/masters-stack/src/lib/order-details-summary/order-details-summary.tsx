@@ -210,6 +210,7 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       }}
       displayItem={displayData}
       divider={{ level1: true, level2: false }}
+      containerWidth={loggedInUserType === 'distributor' ? 200 : 176}
     />
   );
 };

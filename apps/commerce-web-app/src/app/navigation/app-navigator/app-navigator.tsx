@@ -58,8 +58,13 @@ export const AppNavigator = () => {
       permissions.some((item) => userPermissions.includes(item));
 
     if (!_.isEmpty(permissions) && !hasPermission) {
-      // navigate(ALL_ROUTES.HOME_PAGE);
-      return <Navigate to={'/admin/home'} replace state={{ from: location }} />;
+      return (
+        <Navigate
+          to={ALL_ROUTES.HOME_PAGE.path}
+          replace
+          state={{ from: location }}
+        />
+      );
     }
 
     return <Children />;
@@ -90,8 +95,8 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path,
-          CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
-          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
+          // CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
+          // PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
         ].map((path) => ({
           path,
           element: permissionWrapper(
@@ -162,8 +167,8 @@ export const AppNavigator = () => {
           PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
           CFA_COMMERCE_APP_ROUTES.MANUAL_RETURN_SELECT_CUSTOMER,
           CFA_COMMERCE_APP_ROUTES.UPLOAD_RETURN_SELECT_CUSTOMER,
-          // CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
-          // PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
+          CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
+          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
         ].map((path) => ({
           path,
           element: permissionWrapper(
@@ -365,17 +370,6 @@ export const AppNavigator = () => {
           })
         )
       )}
-      {/* <Routes>
-        <Route
-          path="*"
-          element={
-            <>
-              <Navigate to={'/admin/home'} replace state={{ from: location }} />
-              test
-            </>
-          }
-        />
-      </Routes> */}
     </>
   );
 };
