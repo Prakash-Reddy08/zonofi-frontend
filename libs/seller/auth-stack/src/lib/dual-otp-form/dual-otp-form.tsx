@@ -202,7 +202,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       (verifyFirstContactResponse?.error as any)?.data?.statusCode === 401
     ) {
       navigateFunction('/login', {
-        state: { error: 'Session expired! Please try logging in again.' },
+        state: { error: Strings.SESSION_EXPIRED },
       });
     }
     if (
@@ -252,7 +252,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       (verifySecondContactResponse?.error as any)?.data?.statusCode === 401
     ) {
       navigateFunction('/login', {
-        state: { error: 'Session expired! Please try logging in again.' },
+        state: { error: Strings.SESSION_EXPIRED },
       });
     }
     if (

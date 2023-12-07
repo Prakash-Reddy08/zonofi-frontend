@@ -120,7 +120,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       (verifyUserResponse?.error as any)?.data?.statusCode === 401
     ) {
       navigateFunction('/login', {
-        state: { error: 'Session expired! Please try logging in again.' },
+        state: { error: Strings.SESSION_EXPIRED },
       });
     }
     if (verifyUserResponse.isSuccess && verifyUserResponse.data) {

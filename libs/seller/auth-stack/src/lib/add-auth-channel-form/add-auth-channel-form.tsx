@@ -196,7 +196,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
       (verifyOtpResponse?.error as any)?.data?.statusCode === 401
     ) {
       navigateToFunc('/login', {
-        state: { error: 'Session expired! Please try logging in again.' },
+        state: { error: Strings.SESSION_EXPIRED },
       });
     }
     if (verifyOtpResponse?.isSuccess) {
