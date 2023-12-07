@@ -114,6 +114,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [otp]);
 
   useEffect(() => {
+    if (
+      verifyUserResponse?.isError &&
+      verifyUserResponse?.error &&
+      (verifyUserResponse?.error as any)?.data?.statusCode === 401
+    ) {
+      navigateFunction('/login', {
+        state: { error: 'Session expired! Please try logging in again.' },
+      });
+    }
     if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
       const attemptsLeft = verifyUserResponse.data.attemptsLeft;
       const message = verifyUserResponse.data.message;

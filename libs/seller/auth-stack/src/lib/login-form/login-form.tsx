@@ -21,6 +21,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
+import { useLocation } from 'react-router';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -47,6 +48,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [locked, setLocked] = useState(false);
   // const [disableBtn, setDisableBtn] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
+  const location = useLocation();
 
   const onSubmit = () => {
     isMobile
@@ -194,6 +196,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       setError(response.error?.data?.message);
     }
   }, [isOnline, response]);
+
+  useEffect(() => {
+    if (location?.state?.error) {
+      setError(location?.state?.error);
+    }
+  }, []);
 
   const isBtnDisabled = useMemo(() => {
     return (
