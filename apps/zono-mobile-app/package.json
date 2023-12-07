@@ -97,6 +97,8 @@
     "react-native-copilot": "*",
     "mitt": "*",
     "react-native-render-html": "*",
-    "react-native-image-crop-picker": "*"
+    "react-native-image-crop-picker": "*",
+    "react-native-device-info": "*",
+    "sp-react-native-in-app-updates": "*"
   }
 }
