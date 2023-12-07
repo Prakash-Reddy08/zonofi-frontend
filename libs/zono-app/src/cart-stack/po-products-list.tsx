@@ -1,6 +1,6 @@
 import { POLines } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { titleTruncate, useGroupPoData } from '../helpers';
+import { useGroupPoData } from '../helpers';
 import { CfaDivisionListItem } from '../order-stack';
 import { PoDetailsProductListItem } from './po-details-product-list-item';
 import _ from 'lodash';
