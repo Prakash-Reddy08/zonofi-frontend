@@ -95,6 +95,8 @@
     "react-native-exit-app": "*",
     "react-native-swiper": "*",
     "react-native-copilot": "*",
-    "mitt": "*"
+    "mitt": "*",
+    "react-native-render-html": "*",
+    "react-native-image-crop-picker": "*"
   }
 }

@@ -18,6 +18,7 @@ export type RootStackParamList = {
   CartStack: undefined;
   OrderStack: undefined;
   ReturnsStack: undefined;
+  AccountStack: undefined;
 };
 
 /**
@@ -352,4 +353,56 @@ export type ReturnStackParamList = {
 export type ReturnStackNavProps<T extends keyof ReturnStackParamList> = {
   navigation: NativeStackNavigationProp<ReturnStackParamList, T>;
   route: RouteProp<ReturnStackParamList, T>;
+};
+
+/**
+ * TypeScript type definition for AccountStackParamList.
+ *
+ * Represents the navigation parameter types for the Acccount Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type ScreenParams = AccountStackParamList;
+ * ```
+ *
+ * @property AccountScreen - Represents the Account screen with no navigation parameters.
+ * @property PersonalDetailsScreen - Represents the Personal details screen with no navigation parameters.
+ * @property FirmDetailsScreen - Represents the Firm details screen with no navigation parameters.
+ * @property NotificationSettingScreen - Represents the Notification settings screen with no navigation parameters.
+ */
+export type AccountStackParamList = {
+  AccountScreen: undefined;
+  PersonalDetailsScreen: undefined;
+  FirmDetailsScreen: undefined;
+  NotificationSettingScreen: undefined;
+  AboutScreen: undefined;
+  PrivacyPolicyScreen: undefined;
+  TermsAndPoliciesScreen: {
+    variant: 'terms_and_conditions'| 'privacy_and_policies'
+  }
+};
+
+/**
+ * TypeScript type definition for AccountStackNavProps.
+ *
+ * Represents the navigation and route props for the screens in the Account Stack of a React Native app.
+ * It is a generic type that takes a union of keys from the AccountStackParamList as its type parameter.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type AccountScreenProps = AccountStackNavProps<'AccountScreen'>;
+ * ```
+ *
+ * @typeParam T - A generic type parameter that should be a keyof AccountStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in AccountStackParamList for the given screen.
+ */
+export type AccountStackNavProps<T extends keyof AccountStackParamList> = {
+  navigation: NativeStackNavigationProp<AccountStackParamList, T>;
+  route: RouteProp<AccountStackParamList, T>;
 };

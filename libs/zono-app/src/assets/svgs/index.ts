@@ -72,8 +72,18 @@ import FAQ from './faq.svg';
 import CALL from './call.svg';
 import MAIL from './mail.svg';
 import MarginPercent from './margin_percent.svg';
+import EmptyAvatar from './empty_avatar.svg';
+import FirmIcon from './firm.svg';
+import GreyLeftArrow from './grey-left-array.svg';
+import CameraIcon from './camera.svg';
+import BlueAvatarIcon from './avatar-blue.svg';
+import BellStraight from './bell_straight.svg';
 import ConnectedDots from './connected-dots.svg';
+import YellowSearch from './search_yellow.svg';
+import ArrowDiagonalUp from './arrow_diagonal_up.svg';
 import HomeBanner from './home-banner.svg';
+import GalleryUpload from './gallery_upload.svg';
+import CameraUpload from './camera_upload.svg';
 import Rocket from './rocket.svg';
 
 export const SVGS = {
@@ -156,7 +166,17 @@ export const SVGS = {
   CALL: CALL,
   MAIL: MAIL,
   MarginPercent: MarginPercent,
+  EmptyAvatar: EmptyAvatar,
+  FirmIcon: FirmIcon,
+  GreyLeftArrow: GreyLeftArrow,
+  CameraIcon: CameraIcon,
+  BlueAvatarIcon: BlueAvatarIcon,
+  BellStraight: BellStraight,
   ConnectedDots: ConnectedDots,
+  YellowSearch: YellowSearch,
+  ArrowDiagonalUp: ArrowDiagonalUp,
   HomeBanner: HomeBanner,
+  GalleryUpload: GalleryUpload,
+  CameraUpload: CameraUpload,
   Rocket: Rocket,
 };
