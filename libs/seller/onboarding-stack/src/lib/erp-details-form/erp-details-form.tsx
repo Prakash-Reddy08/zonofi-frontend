@@ -11,7 +11,6 @@ import {
   Strings,
   UploadOption,
   colors,
-  downloadFile,
   fontConfig,
   getS3FileSize,
 } from '@zonofi/shared';
