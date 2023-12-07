@@ -47,10 +47,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
           };
           return (
             <PoDetailsProductListItem
-              name={titleTruncate(
-                item?.productVariant?.translations[0]?.name ?? '-',
-                20
-              )}
+              name={item?.productVariant?.translations[0]?.name ?? '-'}
               code={item?.productVariant?.sku}
               gstPercent={
                 item?.taxLines && !_.isEmpty(item?.taxLines)

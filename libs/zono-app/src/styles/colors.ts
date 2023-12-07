@@ -118,5 +118,7 @@ export const colors = {
     gainsboro: '#DDDDDD',
     navajoWhite: '#FFDEA8',
     lemonCurry: '#D39024',
+    boysenberry: '#853071',
+    boysenberryOpacity20: '#85307133',
   },
 };

@@ -55,14 +55,14 @@
     "publish-seller-web-app:prod": "aws s3 cp dist/apps/commerce-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html",
     "publish-seller-web-app-pharma:qa": "aws s3 cp dist/apps/seller-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html",
     "publish-seller-web-app-pharma:uat": "aws s3 cp dist/apps/seller-web-app/ s3://app-uat.beta.pharmconnect.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2A47XSXT3Q3ZU --paths /index.html",
-    "start-zono-mobile-app:android:dev": "nx run-android zono-mobile-app --mode=devdebug",
-    "start-zono-mobile-app:android:qa": "nx run-android zono-mobile-app --mode=qadebug",
-    "start-zono-mobile-app:android:uat": "nx run-android zono-mobile-app --mode=uatdebug",
-    "start-zono-mobile-app:android:prod": "nx run-android zono-mobile-app --mode=proddebug",
-    "build-zono-mobile-app:android:dev": "nx run-android zono-mobile-app --mode=devrelease",
-    "build-zono-mobile-app:android:qa": "nx run-android zono-mobile-app --mode=qarelease",
-    "build-zono-mobile-app:android:uat": "nx run-android zono-mobile-app --mode=uatrelease",
-    "build-zono-mobile-app:android:prod": "nx run-android zono-mobile-app --mode=prodrelease"
+    "start-zono-mobile-app:android:dev": "nx run-android-dev zono-mobile-app",
+    "start-zono-mobile-app:android:qa": "nx run-android-qa zono-mobile-app",
+    "start-zono-mobile-app:android:uat": "nx run-android-uat zono-mobile-app",
+    "start-zono-mobile-app:android:prod": "nx run-android-prod zono-mobile-app",
+    "build-zono-mobile-app:android:dev": "nx build-android-dev zono-mobile-app",
+    "build-zono-mobile-app:android:qa": "nx build-android-qa zono-mobile-app",
+    "build-zono-mobile-app:android:uat": "nx build-android-uat zono-mobile-app",
+    "build-zono-mobile-app:android:prod": "nx build-android-prod zono-mobile-app"
   },
   "private": true,
   "dependencies": {

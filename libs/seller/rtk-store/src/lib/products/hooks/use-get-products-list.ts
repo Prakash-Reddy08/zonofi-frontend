@@ -185,5 +185,5 @@ export const useGetProductsList = ({
     setResponse(fetchProductsResponse);
   }, [fetchProductsResponse]);
 
-  return { productsData };
+  return { productsData, totalProducts: fetchProductsResponse?.data?.total };
 };

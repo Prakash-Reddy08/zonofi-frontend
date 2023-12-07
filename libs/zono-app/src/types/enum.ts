@@ -128,9 +128,10 @@ export enum InputErrorType {
 }
 
 export enum ImportSourceEnum {
-  UPLOAD = `upload`,
+  UPLOAD = 'upload',
   EMAIL = 'e-mail',
   MANUAL = 'manual',
+  DTERP = 'dt-erp',
 }
 
 export enum CartAction {

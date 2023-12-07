@@ -15,18 +15,21 @@ import React, { PropsWithChildren } from 'react';
 import { FlashList } from '@shopify/flash-list/src';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
+import _ from 'lodash';
 
 interface SearchViewProps<T> {
   recentSearchType: RecentSearchTypes;
   searchedResponseItems: T[];
   searchListElement?: (item: T, index: number) => JSX.Element;
   isLoading?: boolean;
+  recordsFound?: number;
 }
 export const SearchView = <T,>({
   recentSearchType,
   searchedResponseItems,
   searchListElement,
-  isLoading,
+  isLoading = false,
+  recordsFound = 0,
 }: PropsWithChildren<SearchViewProps<T>>): JSX.Element => {
   const searchedKey = useAppSelector(getSearchKey);
   const recentSearches = useAppSelector(getRecentSearches);
@@ -52,7 +55,7 @@ export const SearchView = <T,>({
           globalStyles.pH12,
         ]}
       >
-        {searchedKey === '' && (
+        {searchedKey === '' ? (
           <Text
             style={[
               globalStyles.poppinMedium10,
@@ -61,13 +64,29 @@ export const SearchView = <T,>({
           >
             {Strings.RECENT_SEARCH}
           </Text>
+        ) : (
+          recordsFound !== 0 && (
+            <Text
+              style={[
+                globalStyles.poppinMedium12,
+                globalStyles.textAlignCenter,
+                globalStyles.mV4,
+                { color: colors['lightTheme'].grey },
+              ]}
+            >
+              {Strings.X_RECORDS_FOUND.replace(
+                'X',
+                recordsFound?.toString()
+              ).replace('Y', recentSearchType.toLowerCase())}
+            </Text>
+          )
         )}
         {searchedKey === '' ? (
           <FlashList
             data={recentSearches[recentSearchType]}
             estimatedItemSize={60}
             showsVerticalScrollIndicator={false}
-            renderItem={({ index, item }) => <RecentSearchItem item={item} />}
+            renderItem={({ item }) => <RecentSearchItem item={item} />}
           />
         ) : isLoading ? (
           <ActivityIndicator

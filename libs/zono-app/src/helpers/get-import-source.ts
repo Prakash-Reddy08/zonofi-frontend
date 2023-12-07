@@ -1,6 +1,6 @@
 import { Strings } from '../constants';
 import { colors } from '../styles';
-import { LatestOrderCardEnum } from '../types';
+import { ImportSourceEnum } from '../types';
 
 export enum FileTypeEnum {
   ORDER = 'Order',
@@ -13,16 +13,21 @@ export const getImportSource = (importSource: string, type: FileTypeEnum) => {
   let backgroundColor = '';
   let fontSize;
   let fontFamily;
-  switch (importSource?.toUpperCase()) {
-    case LatestOrderCardEnum.UPLOAD:
+  switch (importSource) {
+    case ImportSourceEnum.UPLOAD:
       text = Strings.UPLOAD;
       textColor = colors['lightTheme'].metallicSunburst;
       backgroundColor = colors['lightTheme'].metallicSunburstOpacity20;
       break;
-    case LatestOrderCardEnum.EMAIL:
+    case ImportSourceEnum.EMAIL:
       text = Strings.EMAIL;
       textColor = colors['lightTheme'].milkChocolate;
       backgroundColor = colors['lightTheme'].milkChocolateOpacity20;
+      break;
+    case ImportSourceEnum.DTERP:
+      text = Strings.DTERP;
+      textColor = colors['lightTheme'].boysenBerry;
+      backgroundColor = colors['lightTheme'].boysenberryOpacity20;
       break;
     default:
       text = Strings.MANUAL;
@@ -34,6 +39,6 @@ export const getImportSource = (importSource: string, type: FileTypeEnum) => {
     color: textColor,
     text: `${text} ${type}`,
     fontSize: fontSize,
-    fontFamily: fontFamily
+    fontFamily: fontFamily,
   };
 };

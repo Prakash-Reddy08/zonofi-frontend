@@ -68,7 +68,6 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
-      style={{ marginBottom: bottomInsets }}
     >
       <View
         style={[

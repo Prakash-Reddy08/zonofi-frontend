@@ -3,7 +3,7 @@ import React from 'react';
 import { CfaDivisionListItem } from './cfa-division-list-item';
 import { OrderedProductsListItem } from './ordered-products-list-item';
 import _ from 'lodash';
-import { titleTruncate, useGroupPoData } from '../helpers';
+import { useGroupPoData } from '../helpers';
 
 interface PoLinesListProps {
   data: POLines[];
@@ -32,10 +32,7 @@ export const PoLinesList: React.FC<PoLinesListProps> = ({
             gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
             orderedAmt={Number(item.proratedLinePriceWithTax)}
             invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
-            name={titleTruncate(
-              item?.productVariant?.translations[0]?.name ?? '-',
-              20
-            )}
+            name={item?.productVariant?.translations[0]?.name || '-'}
             pts={Number(item.unitPrice)}
             qty={item.quantity}
             tag={item.divisionName}
