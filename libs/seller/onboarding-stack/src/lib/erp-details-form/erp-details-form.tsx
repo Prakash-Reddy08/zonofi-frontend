@@ -11,6 +11,7 @@ import {
   Strings,
   UploadOption,
   colors,
+  downloadFile,
   fontConfig,
   getS3FileSize,
 } from '@zonofi/shared';
@@ -188,7 +189,7 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
 
     const url = response?.data ? response?.data[0].url : '';
     if (url.length > 0) {
-      Linking.canOpenURL(url);
+      Linking.openURL(url)
     }
   };
 

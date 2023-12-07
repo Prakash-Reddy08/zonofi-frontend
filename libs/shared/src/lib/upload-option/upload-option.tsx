@@ -102,7 +102,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
       const { size, unit } = getFileSize(fileSize_);
       setStatus(`File size ${size}${unit}`);
     }
-  }, [fileSize_, status]);
+  }, [fileSize_]);
 
   useEffect(() => {
     setFileuploaded(isFileUploded ? isFileUploded : false);
