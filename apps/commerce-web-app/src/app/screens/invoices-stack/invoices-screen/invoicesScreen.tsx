@@ -6,6 +6,7 @@ import {
   InvoiceSummaryCardGroup,
   InvoicesSearchCard,
   InvoicePaymentSummaryStatus,
+  InvoiceDownloadAction,
 } from '@zonofi/commerce-masters-stack';
 
 import moment from 'moment-timezone';

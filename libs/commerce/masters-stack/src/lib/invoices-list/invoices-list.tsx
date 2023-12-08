@@ -5,14 +5,7 @@ import React, {
   SetStateAction,
   useRef,
 } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  ActivityIndicator,
-} from 'react-native';
+import { TouchableOpacity, View, Text, StyleSheet, Image } from 'react-native';
 import {
   ThemeContext,
   AllInclusiveTable,
@@ -23,12 +16,17 @@ import {
 } from '@zonofi/shared';
 import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { Invoice } from '@zonofi/seller-rtk-store';
+import {
+  Invoice,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
-export interface Loaders  {
+import InvoiceDownloadAction from '../invoice-download-action/invoice-download-action';
+export interface Loaders {
   pdf: boolean;
   message: boolean;
   id: string;
@@ -138,6 +136,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   handleDownload,
   loaders,
 }) => {
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [toast, setToast] = useState(false);
@@ -308,29 +307,20 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
         orderNumber: renderOrderNumbers(item?.refOrderNumber) ?? '-',
         action: (
-          <TouchableOpacity
-            onPress={() => handleDownload(item?.id, item?.docNumber)}
-          >
-            {loaders?.id === item?.id && loaders?.pdf ? (
-              <ActivityIndicator
-                color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
-                size={'small'}
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              />
-            ) : (
-              <Image
-                source={{ uri: Z_SVGS.DownloadGrey }}
-                style={{
-                  width: 16,
-                  height: 16,
-                }}
-              />
-            )}
-          </TouchableOpacity>
+          <InvoiceDownloadAction
+            docNumber={item.docNumber}
+            downLoadOptions={{
+              workspaceId: selectedPrincipal.sellerId,
+              body: {
+                invoiceIds: [item.id],
+                downloadType: 'IL',
+                downloadFormat: 'text/csv',
+                includePayment: true,
+                startDate: '',
+                endDate: '',
+              },
+            }}
+          />
         ),
       };
     });
