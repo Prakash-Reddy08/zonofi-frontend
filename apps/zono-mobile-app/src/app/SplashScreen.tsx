@@ -2,6 +2,7 @@ import {
   authenticate,
   getIsAuthenticated,
   useAppSelector,
+  updateNotificationAvailable,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -21,6 +22,9 @@ import { StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
+import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
+import { useDispatch } from 'react-redux';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   navigation,
@@ -29,9 +33,43 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
 
+  const dispatch = useDispatch();
+
   React.useEffect(() => {
     getData();
   }, []);
+
+  const checkNotificationPermission = async () => {
+    check(PERMISSIONS.ANDROID.POST_NOTIFICATIONS)
+      .then((result) => {
+        switch (result) {
+          case RESULTS.UNAVAILABLE:
+            dispatch(updateNotificationAvailable(true));
+            break;
+          case RESULTS.DENIED:
+            dispatch(updateNotificationAvailable(false));
+            break;
+          case RESULTS.LIMITED:
+            dispatch(updateNotificationAvailable(false));
+            break;
+          case RESULTS.BLOCKED:
+            dispatch(updateNotificationAvailable(false));
+            break;
+          case RESULTS.GRANTED:
+            dispatch(updateNotificationAvailable(true));
+            break;
+        }
+      })
+      .catch((error) => {
+        // error
+      });
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      checkNotificationPermission();
+    }, [])
+  );
 
   React.useEffect(() => {
     if (animationFinished) {

@@ -75,6 +75,7 @@ import MarginPercent from './margin_percent.svg';
 import ConnectedDots from './connected-dots.svg';
 import HomeBanner from './home-banner.svg';
 import Rocket from './rocket.svg';
+import NotificationBell from './notificationBell.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -159,4 +160,5 @@ export const SVGS = {
   ConnectedDots: ConnectedDots,
   HomeBanner: HomeBanner,
   Rocket: Rocket,
+  NotificationBell: NotificationBell,
 };

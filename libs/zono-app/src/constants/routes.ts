@@ -31,4 +31,12 @@ export const ZONOAPPROUTES = {
   SPLASH_SCREEN: 'SplashScreen',
   INVOICE_SCREEN: 'InvoiceScreen',
   HELP_SCREEN: 'HelpScreen',
+  ACCOUNT_SCREEN: 'AccountScreen',
+  PERSONAL_DETAILS_SCREEN: 'PersonalDetailsScreen',
+  FIRM_DETAILS_SCREEN: 'FirmDetailsScreen',
+  NOTIFICATION_SETTING_SCREEN: 'NotificationSettingScreen',
+  ABOUT_SCREEN: 'AboutScreen',
+  PRIVACY_POLICY_SCREEN: 'PrivacyPolicyScreen',
+  TERMS_AND_POLICIES_SCREEN: 'TermsAndPoliciesScreen',
+  NOTIFICATION_ENABLE_SCREEN: 'NotificationEnableScreen',
 } as const;
