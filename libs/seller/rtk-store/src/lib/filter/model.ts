@@ -390,10 +390,11 @@ export interface OrderFilterRequest {
   startDate: string;
   endDate: string;
   filterModel?: {
-    divisionIds: string[];
-    cfaIds: string[];
-    status: string[];
-    customerIds: string[];
+    divisionIds?: string[];
+    headDivisionIds?:  string[],
+    cfaIds?: string[];
+    status?: string[];
+    customerIds?: string[];
   };
   skip?: number;
 }
