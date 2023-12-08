@@ -107,7 +107,7 @@ export const NotificationEnableScreen: React.FC<
   };
 
   const mayBeLater = () => {
-    dispatch(updateNotificationAvailable(false));
+    dispatch(updateNotificationAvailable(true));
   };
 
   return (
