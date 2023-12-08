@@ -41,16 +41,12 @@ const NotificationSettingView: React.FC<
     useLazyGetNotificationsQuery();
   const [updateNotifications] = useUpdateNotificationsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [allSelection, setAllSelection] = React.useState({
-    [AppId.order]: true,
-    [AppId.claim]: true,
-  });
   const [ordersNotification, setOrdersNotification] =
     React.useState<NotificationPreferences>();
   const [returnsNotification, setReturnsNotification] =
     React.useState<NotificationPreferences>();
 
-  const notificationHandler = (appId: AppId) => {
+  const notificationHandler = React.useCallback((appId: AppId) => {
     return (key: string) => {
       const setNotification =
         appId === AppId.order ? setOrdersNotification : setReturnsNotification;
@@ -59,9 +55,9 @@ const NotificationSettingView: React.FC<
         [key]: !prev[key],
       }));
     };
-  };
+  }, []);
 
-  const allSelectionHandler = (appId: AppId) => {
+  const allSelectionHandler = React.useCallback((appId: AppId) => {
     return (value: boolean) => {
       const setNotification =
         appId === AppId.order ? setOrdersNotification : setReturnsNotification;
@@ -74,28 +70,28 @@ const NotificationSettingView: React.FC<
           appId,
         });
       }
-      setAllSelection((prev) => ({ ...prev, [appId]: value }));
     };
-  };
+  }, []);
 
-  const cardOptions = [
-    {
-      label: Strings.ORDER_UPDATES,
-      infoMessage: Strings.ORDER_UPDATES_INFO,
-      notifications: ordersNotification,
-      setNotification: notificationHandler(AppId.order),
-      isAllSelected: allSelection[AppId.order],
-      allSelectionHandler: allSelectionHandler(AppId.order),
-    },
-    {
-      label: Strings.RETURNS_UPDATES,
-      infoMessage: Strings.RETURNS_UPDATES_INFO,
-      notifications: returnsNotification,
-      setNotification: notificationHandler(AppId.claim),
-      isAllSelected: allSelection[AppId.claim],
-      allSelectionHandler: allSelectionHandler(AppId.claim),
-    },
-  ];
+  const cardOptions = React.useMemo(
+    () => [
+      {
+        label: Strings.ORDER_UPDATES,
+        infoMessage: Strings.ORDER_UPDATES_INFO,
+        notifications: ordersNotification,
+        setNotification: notificationHandler(AppId.order),
+        allSelectionHandler: allSelectionHandler(AppId.order),
+      },
+      {
+        label: Strings.RETURNS_UPDATES,
+        infoMessage: Strings.RETURNS_UPDATES_INFO,
+        notifications: returnsNotification,
+        setNotification: notificationHandler(AppId.claim),
+        allSelectionHandler: allSelectionHandler(AppId.claim),
+      },
+    ],
+    [ordersNotification, returnsNotification]
+  );
 
   React.useEffect(() => {
     getNotifications({ workspaceId });
@@ -117,19 +113,12 @@ const NotificationSettingView: React.FC<
             notification.partyType === PartyType.BUYER
         );
 
-      if (Object.values(tempOrdersNotification).some((value) => value)) {
-        setAllSelection((prev) => ({ ...prev, [AppId.order]: true }));
-      } else {
-        setAllSelection((prev) => ({ ...prev, [AppId.order]: false }));
+      if (tempOrdersNotification) {
+        setOrdersNotification(tempOrdersNotification);
       }
-      if (Object.values(tempReturnsNotification).some((value) => value)) {
-        setAllSelection((prev) => ({ ...prev, [AppId.claim]: true }));
-      } else {
-        setAllSelection((prev) => ({ ...prev, [AppId.claim]: false }));
+      if (tempReturnsNotification) {
+        setReturnsNotification(tempReturnsNotification);
       }
-
-      setOrdersNotification((prev) => tempOrdersNotification ?? prev);
-      setReturnsNotification((prev) => tempReturnsNotification ?? prev);
     }
   }, [notificationsResponse]);
 
@@ -157,7 +146,6 @@ const NotificationSettingView: React.FC<
           infoMessage={option.infoMessage}
           notification={option.notifications}
           setNotification={option.setNotification}
-          isAllSelected={option.isAllSelected}
           allSelectionHandler={option.allSelectionHandler}
         />
       ))}

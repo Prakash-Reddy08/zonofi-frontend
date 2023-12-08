@@ -5,13 +5,13 @@ import { colors, globalStyles } from '../styles';
 import { Switch } from 'react-native-paper';
 import { CheckBoxWithLabel } from './checkbox-with-label';
 import { NotificationPreference } from '../types';
+import React from 'react';
 
 interface NotificationCard {
   label: string;
   infoMessage: string;
   notification: NotificationPreferences;
   setNotification: (key: string) => void;
-  isAllSelected: boolean;
   allSelectionHandler: (value: boolean) => void;
 }
 
@@ -21,8 +21,8 @@ export const NotificationCard: React.FC<NotificationCard> = ({
   notification,
   setNotification,
   allSelectionHandler,
-  isAllSelected,
 }) => {
+  const [isSwitchOn, setIsSwitchOn] = React.useState(true);
   const notificationOptions = [
     [
       {
@@ -73,8 +73,11 @@ export const NotificationCard: React.FC<NotificationCard> = ({
             true: colors['lightTheme'].crayolaBlue,
           }}
           thumbColor={colors['lightTheme'].white}
-          onValueChange={allSelectionHandler}
-          value={isAllSelected}
+          onValueChange={(value) => {
+            allSelectionHandler(value);
+            setIsSwitchOn(value);
+          }}
+          value={isSwitchOn}
           style={{ height: 20 }}
         />
       </View>
@@ -91,7 +94,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
           <View key={index} style={[globalStyles.flexRow]}>
             {notification.map((item, index) => (
               <CheckBoxWithLabel
-                disabled={!isAllSelected}
+                disabled={!isSwitchOn}
                 key={`${index}${infoMessage}`}
                 label={item.label}
                 isSelected={item.isSelected}

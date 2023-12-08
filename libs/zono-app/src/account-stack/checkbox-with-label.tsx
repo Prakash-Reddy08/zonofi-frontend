@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native';
-import { CheckBox as AnimatedCheckBox } from '../common';
+import { Pressable, Text, View } from 'react-native';
+import { AnimatedCheckbox } from '../common';
 import { colors, globalStyles } from '../styles';
+import React from 'react';
 
 interface CheckBoxWithLabel {
   label: string;
@@ -19,11 +20,9 @@ export const CheckBoxWithLabel: React.FC<CheckBoxWithLabel> = ({
     <View
       style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
     >
-      <AnimatedCheckBox
-        disabled={disabled}
-        isSelected={isSelected}
-        onPress={onPress}
-      />
+      <Pressable onPress={onPress} disabled={disabled}>
+        <AnimatedCheckbox checked={isSelected} />
+      </Pressable>
       <Text
         style={[
           globalStyles.poppinMedium16,
