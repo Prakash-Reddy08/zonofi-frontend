@@ -167,5 +167,8 @@ export const useGetSchemesList = ({
     }
   }, [fetchSchemesResponse]);
 
-  return { schemesData };
+  return {
+    schemesData,
+    totalSchemes: fetchSchemesResponse?.data?.totalRecords,
+  };
 };

@@ -14,3 +14,5 @@
 -keep class com.swmansion.reanimated.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
 -keep class com.pharmarack.pharmconnect2.BuildConfig { *; }
+-keepclassmembers class com.android.installreferrer.api.** { *; }
+-keep class com.google.android.gms.common.** { *; }

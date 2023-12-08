@@ -121,5 +121,7 @@ export const colors = {
     grannyApple: '#BDE0CB',
     oxley: '#5E9A75',
     cosmicLatte: '#DFFBEF',
+    boysenberry: '#853071',
+    boysenberryOpacity20: '#85307133',
   },
 };

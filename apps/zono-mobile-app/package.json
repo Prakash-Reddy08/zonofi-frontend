@@ -1,6 +1,6 @@
 {
   "name": "pharmconnect2",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "scripts": {
     "open:ios": "open ./ios/*.xcworkspace"
@@ -97,6 +97,8 @@
     "react-native-copilot": "*",
     "mitt": "*",
     "react-native-render-html": "*",
-    "react-native-image-crop-picker": "*"
+    "react-native-image-crop-picker": "*",
+    "react-native-device-info": "*",
+    "sp-react-native-in-app-updates": "*"
   }
 }
