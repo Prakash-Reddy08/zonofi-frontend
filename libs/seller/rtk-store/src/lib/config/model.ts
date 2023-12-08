@@ -47,6 +47,7 @@ export interface Config {
     MOQ_delta?: number;
     priceCalculationStrategy?: string;
     distributorMargin?: number;
+    MFA_workspace?: boolean;
 }
 
 export interface ConfigDetailsResponse {
@@ -76,6 +77,7 @@ export interface CreateConfigSettingsRequest {
 
 export interface ConfigSchemaRequest {
     module?: ConfigModule;
+    workspaceId: string;
 }
 
 export interface ConfigSetting {

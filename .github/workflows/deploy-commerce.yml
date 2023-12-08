@@ -1,0 +1,107 @@
+name: Build and Publish Commerce Web App
+
+on:
+  workflow_dispatch:
+    inputs:
+      podenv:
+        type: choice
+        description: 'Environment for deployment'
+        required: true
+        options:
+          - dev
+          - qa
+          - uat
+          - prod
+        default: qa
+
+jobs:
+  build-and-publish:
+    name: Commerce-Web-App-${{inputs.podenv}}
+    runs-on: ubuntu-latest
+    environment: pharmconnect-${{ github.event.inputs.podenv == 'prod' && 'prod' || 'qa' }}
+
+    steps:
+      - name: Print Environment
+        run: echo ${{ github.event.inputs.podenv }}
+
+      - name: Check Branch for PROD Deployment
+        if: github.event.inputs.podenv == 'prod' && github.ref != 'refs/heads/pc-main'
+        run: exit 1
+
+      - name: Check out code
+        uses: actions/checkout@v2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
+          aws-region: ap-south-1
+
+      - name: Map environment to correct value
+        id: map_environment
+        run: |
+          if [ "${{ github.event.inputs.podenv }}" == "dev" ]; then
+            echo "::set-output name=mapped::pharma.dev"
+          elif [ "${{ github.event.inputs.podenv }}" == "qa" ]; then
+            echo "::set-output name=mapped::pharma.qa"
+          elif [ "${{ github.event.inputs.podenv }}" == "uat" ]; then
+            echo "::set-output name=mapped::pharma.uat"
+          elif [ "${{ github.event.inputs.podenv }}" == "prod" ]; then
+            echo "::set-output name=mapped::pharma.prod"
+          else
+            echo "::set-output name=mapped::pharma.qa"
+          fi
+
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16.14.2'
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Cache dependencies
+        uses: actions/cache@v2
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Install node modules
+        run: |
+          yarn install
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: ADD project.json files
+        run: |
+          node scripts/run-${{ github.event.inputs.podenv }}-project-configuration-script.js
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Build Commerce
+        run: |
+          yarn nx reset
+          yarn build-commerce-web-app-pharma:${{ github.event.inputs.podenv }}
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Publish PharmConnect DEV
+        if: github.event.inputs.podenv == 'dev'
+        run: |
+          yarn publish-commerce-web-app-pharma:dev
+      - name: Publish PharmConnect QA
+        if: github.event.inputs.podenv == 'qa'
+        run: |
+          yarn publish-commerce-web-app-pharma:qa
+      - name: Publish PharmConnect UAT
+        if: github.event.inputs.podenv == 'uat'
+        run: |
+          yarn publish-commerce-web-app-pharma:uat
+      - name: Publish PharmConnect PROD
+        if: github.event.inputs.podenv == 'prod'
+        run: |
+          yarn publish-commerce-web-app-pharma:prod

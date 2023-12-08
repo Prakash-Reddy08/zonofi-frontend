@@ -5,6 +5,7 @@ import {
   Button,
   colors,
   fontConfig,
+  SHARED_SVGS,
   Strings,
   ThemeContext,
 } from '@zonofi/shared';
@@ -29,7 +30,8 @@ export const LoginOnBehalfContent: React.FC<Props> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} />
+          {/* <img src={Z_SVGS.PharmarackVertical} /> */}
+          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
           <Text style={styles.regular16}>
             Confirm before you are logging on behalf of different user
           </Text>
@@ -144,5 +146,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     textAlign: 'center',
   },
-  buttonContainer: { paddingTop: hp(2) },
+  buttonContainer: {
+    paddingTop: hp(2),
+  },
+  brandLogo: {
+    // maxWidth: 180,
+    height: 'auto',
+    width: '15vw',
+  },
 });

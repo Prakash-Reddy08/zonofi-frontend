@@ -152,7 +152,7 @@ export const ALL_ROUTES: any = {
   IMPORTS: { path: '/admin/imports', permissions: ['settings_write'] },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
-    permissions: ['workspace_write'],
+    permissions: ['workspace_read'],
   },
   CREDENTIALS: {
     path: '/admin/myAccount/credentials',
@@ -167,7 +167,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/myAccount/payments',
     permissions: ['payments_write'],
   },
-  NOTIFICATIONS: { path: '/admin/myAccount/notifications', permissions: [] },
+  NOTIFICATIONS: {
+    path: '/admin/myAccount/notifications',
+    permissions: ['workspace_read'],
+  },
 
   ZONO_MONEY_BASE_ROUTE: {
     path: '/admin/payments',
@@ -175,7 +178,7 @@ export const ALL_ROUTES: any = {
   },
   CUSTOMER_SETTINGS: {
     path: '/admin/customer-config',
-    permissions: ['settings_write'],
+    permissions: ['settings_read'],
   },
   WORKSPACE_SETTINGS: {
     path: '/admin/workspace-config',
@@ -183,11 +186,11 @@ export const ALL_ROUTES: any = {
   },
   DIVISION_CONFIGURATION_SETTINGS: {
     path: '/admin/division-config',
-    permissions: ['settings_write'],
+    permissions: ['settings_read'],
   },
   CUSTOMER_GROUP_SETTINGS: {
     path: '/admin/customer-group-config',
-    permissions: ['settings_write'],
+    permissions: ['settings_read'],
   },
 
   CFA_SETTINGS: { path: '/admin/cfa', permissions: ['cfa_read'] },
@@ -445,6 +448,10 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
         .split(' ')
         .join('-')}/invoices/details?id=${id}&inviteId=${inviteId}`,
     permissions: ['invoice_read'],
+  },
+  WORKSPACE_SETTINGS: {
+    path: '/admin/workspace-config',
+    permissions: ['settings_write'],
   },
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };

@@ -106,6 +106,11 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
   const isCfa = selectedPrincipal.isCfa;
   const loggeInUserType = useGetLoggedInUserType();
 
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
+  const selectedPrincipalName = selectedPrincipal.spaceName;
+  const isUserPermittedToUpdateReturns = useGetIsUserPermitted(['claim_write']);
+
   const [hoverId, setHoverId] = useState(-1);
   const [deleteWarning, setDeleteWarning] = useState(false);
   const [openSuccessModal, setOpenSuccessModal] = useState(false);
@@ -169,6 +174,28 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     returnLines.some((x) => !x.deleted && x.quantity === 0) ||
     hasDuplicates();
 
+  const apiErrorHandler = (APIResponse: any) => {
+    if (typeof (APIResponse.error as any)?.data?.message?.error === 'string') {
+      dispatch(
+        showToast({
+          message: (APIResponse.error as any)?.data?.message?.error,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    } else {
+      dispatch(
+        showToast({
+          message: 'Something went wrong!',
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  };
+
   const onUpdate = (status: string) => {
     const lines = returnLines
       ?.filter((x) => (status === 'APPROVED' ? x : x.edited === true))
@@ -177,21 +204,21 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
           quantity: item?.quantity || 0,
           returnType:
             item?.returnType ||
-            (item.selectedBatch.category === 'expired' ? 'IP' : 'NS'),
+            (item.selectedBatch.category === 'Expired' ? 'IP' : 'NS'),
           status: ['ACCEPTED', 'REJECTED'].includes(item.status || '')
             ? item.status || ''
-            : item.selectedBatch.category === 'expired'
+            : item.selectedBatch.category === 'Expired'
             ? 'ACCEPTED'
             : 'REJECTED',
           category:
-            item?.selectedBatch?.category === 'expired'
+            item?.selectedBatch?.category === 'Expired'
               ? CategoryEnum.Expired
               : CategoryEnum.NotExpired,
           batchCode: item.selectedBatch?.batchCode,
           productVariantId: item?.productVariant.id,
           batchId: item.selectedBatch.id,
           invoiceNumber: item?.selectedInvoice?.invoiceNumber,
-          comments: item?.comments
+          comments: item?.comments,
         };
         if (item.returnOrderLineId) {
           temp = { ...temp, returnOrderLineId: item.returnOrderLineId };
@@ -202,6 +229,13 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     const oldLines = lines.filter((x) => x.returnOrderLineId);
 
     const allEditedLines = [...newLines, ...oldLines];
+
+    let returnCategoryShortForm = category;
+    Object.entries(CategoryEnum).forEach(([k, v]) => {
+      if (_.startCase(_.camelCase(k)) === category) {
+        returnCategoryShortForm = v;
+      }
+    });
 
     if (status === 'APPROVED' || status === 'IN_REVIEW') {
       updateReturn({
@@ -222,7 +256,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         noOfBoxes: noOfBoxes,
         vehicleDetails: vehicleDetails,
         goodsReceivedDate: goodsReceivedDate,
-        category: category,
+        category: returnCategoryShortForm,
       });
     } else {
       setIsEdit && setIsEdit(false);
@@ -246,7 +280,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         quantity: item?.quantity || 0,
         invoiceNumber: item?.selectedInvoice?.invoiceNumber,
         category:
-          item?.selectedBatch?.category === 'expired'
+          item?.selectedBatch?.category === 'Expired'
             ? CategoryEnum.Expired
             : CategoryEnum.NotExpired,
       };
@@ -263,6 +297,12 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
     });
     const newLines = lines.filter((x) => !x.returnOrderLineId);
     const oldLines = lines.filter((x) => x.returnOrderLineId);
+    let returnCategoryShortForm = category;
+    Object.entries(CategoryEnum).forEach(([k, v]) => {
+      if (_.startCase(_.camelCase(k)) === category) {
+        returnCategoryShortForm = v;
+      }
+    });
     let payload: CreateReturnRequest = {
       sellerWorkspace: selectedPrincipal?.sellerId,
       customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
@@ -275,7 +315,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       noOfBoxes: noOfBoxes,
       vehicleDetails: vehicleDetails,
       goodsReceivedDate: goodsReceivedDate,
-      category: category,
+      category: returnCategoryShortForm,
     };
     if (selectedPrincipal?.type === 'P' && !isCfa) {
       payload = { ...payload, cfaId: cfaId };
@@ -322,23 +362,35 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       updateLines && updateLines(submitResponse.data?.returnOrder?.lines);
       updateDetails && updateDetails(submitResponse.data?.returnOrder);
       setOpenSuccessModal(true);
+    } else if (submitResponse.isError) {
+      apiErrorHandler(submitResponse);
     }
   }, [submitResponse]);
 
   useEffect(() => {
-    if (
-      updateResponse.isSuccess &&
-      updateResponse?.data?.returnOrder?.status === 'APPROVED'
-    ) {
+    if (updateResponse.isSuccess && updateResponse.data) {
+      setIsEdit && setIsEdit(false);
       dispatch(
-        showToast({
-          message: `Return ${updateResponse?.data?.returnOrder?.refOrderNumber?.toString()} approved successfully!`,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: 'Success',
+        updateSelectedCustomerDetails({
+          id: '',
+          name: '',
         })
       );
-      goBack();
+      if (updateResponse?.data?.returnOrder?.status === 'APPROVED') {
+        dispatch(
+          showToast({
+            message: `Return ${updateResponse?.data?.returnOrder?.refOrderNumber?.toString()} approved successfully!`,
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+        goBack();
+      } else if (updateResponse?.data?.returnOrder?.status === 'REJECTED') {
+        goBack();
+      } else {
+        getReturnDetails && getReturnDetails();
+      }
     } else if (updateResponse.isError) {
       if (
         (updateResponse?.error as any)?.data?.message?.error &&
@@ -349,14 +401,7 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         setIsEdit && setIsEdit(true);
         setLRError && setLRError(true);
       } else {
-        dispatch(
-          showToast({
-            message: (updateResponse.error as any)?.data?.message?.error,
-            type: ErrorVariants.DANGER,
-            canDisplay: true,
-            responseStatus: 'Error',
-          })
-        );
+        apiErrorHandler(updateResponse);
       }
     }
   }, [updateResponse]);
@@ -374,22 +419,10 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
       );
     } else if (deleteResponse?.isError) {
       setDeleteWarning(false);
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(deleteResponse?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
+      apiErrorHandler(deleteResponse);
     }
   }, [deleteResponse]);
 
-  const navigate = useNavigate();
-  const loggedInUserType = useGetLoggedInUserType();
-  const selectedPrincipalName = useAppSelector(
-    getPrincipalWorkspaceDetails
-  ).spaceName;
   useEffect(() => {
     if (createResponse.isSuccess && createResponse.data) {
       updateLines && updateLines(createResponse.data?.returnOrder?.lines);
@@ -413,44 +446,14 @@ export const ReturnDetailsHeader: React.FC<ReturnDetailsHeaderProps> = ({
         navigate(
           `${CFA_COMMERCE_ROUTES_VARIABLES.RETURNS_VIEW_DETAILS(
             id
-          )}?customerId=${customerId}`
+          )}?customerId=${customerId || selectedCustomer?.id}`
         );
       }
     } else if (createResponse.isError) {
-      if (
-        (createResponse?.error as any)?.data?.message &&
-        (createResponse?.error as any)?.data?.message?.includes('required')
-      ) {
-        setIsEdit && setIsEdit(true);
-        setLRError && setLRError(true);
-      } else {
-        dispatch(
-          showToast({
-            message: (createResponse.error as any)?.data?.message,
-            type: ErrorVariants.DANGER,
-            canDisplay: true,
-            responseStatus: 'Error',
-          })
-        );
-      }
+      apiErrorHandler(createResponse);
     }
   }, [createResponse]);
 
-  useEffect(() => {
-    if (updateResponse.isSuccess && updateResponse.data) {
-      // updateLines && updateLines(updateResponse.data?.returnOrder?.lines);
-      // updateDetails && updateDetails(updateResponse.data?.returnOrder);
-      setIsEdit && setIsEdit(false);
-      dispatch(
-        updateSelectedCustomerDetails({
-          id: '',
-          name: '',
-        })
-      );
-      getReturnDetails && getReturnDetails();
-    }
-  }, [updateResponse]);
-  const isUserPermittedToUpdateReturns = useGetIsUserPermitted(['claim_write']);
   const hoverButton = (
     id: number,
     text: string,

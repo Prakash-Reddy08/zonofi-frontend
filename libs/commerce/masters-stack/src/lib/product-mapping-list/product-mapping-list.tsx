@@ -90,10 +90,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   const cfaView = useGetLoggedInUserType() === 'cfa';
 
   const mappedProducts = useMemo(
-    () =>
-      mappedResponse?.filter(
-        (product) => product.isMapped && product.unitQuantity
-      ),
+    () => mappedResponse?.filter((product) => product.isMapped),
     [mappedResponse]
   );
 
@@ -127,6 +124,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             mappingErrorMessage: x?.errorMessage,
             packing: x?.packing,
             sequence: x?.sequence,
+            quantity: x?.quantity,
           };
         })
       );
@@ -178,7 +176,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           isHyperLink: true,
         },
         productTitle:
-          item.principalProductName && item.isMapped
+          item?.principalProductName && item?.isMapped
             ? item?.principalProductName
             : '-',
         dtProductTitle: item?.distributorProductName
@@ -194,7 +192,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             ? item?.currentStock
             : '-'
           : '-',
-        orderedQty: item.unitQuantity ? item.unitQuantity : '-',
+        orderedQty: item?.isMapped ? item?.unitQuantity : item?.quantity || '-',
         packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item, index),
       };
@@ -262,8 +260,10 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
   const addToCartButton = () => {
     const PVIds: any = [];
-    checkedProducts?.forEach((element: any) =>
-      PVIds.push(element?.productVariantId)
+    checkedProducts?.forEach((element: MappingData) =>
+      element?.productVariantId !== null && element?.productVariantId !== 0
+        ? PVIds.push(element?.productVariantId)
+        : null
     );
     if (new Set(PVIds).size !== PVIds.length) {
       setDuplicateCount(PVIds.length - new Set(PVIds).size);
@@ -333,6 +333,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           unitQuantity: manualMappingResponse.unitQuantity,
           packSize: selectedProduct?.packSize.toString() ?? '',
           packing: manualMappingResponse?.packing ?? '0',
+          //@ts-ignore
+          quantity: manualMappingResponse.quantity,
         };
       } else {
         return x;

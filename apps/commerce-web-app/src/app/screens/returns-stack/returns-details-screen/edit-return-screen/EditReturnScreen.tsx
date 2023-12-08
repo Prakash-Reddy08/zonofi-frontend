@@ -36,6 +36,7 @@ import {
   ErrorVariants,
   Modal,
   Button,
+  CategoryEnum,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -46,7 +47,7 @@ import {
 } from '@zonofi/seller-utilities';
 import _, { sum } from 'lodash';
 
-interface ManualReturnScreenProps {
+interface EditReturnScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   returnLines: CreateReturnData[];
@@ -60,7 +61,7 @@ interface ManualReturnScreenProps {
   setLRError?: (value: boolean) => void;
 }
 
-export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
+export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
   isEdit,
   setIsEdit,
   returnLines,
@@ -103,6 +104,13 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     [returnDetails, selectedCustomer, selectedPrincipal?.inviteId]
   );
 
+  let returnCategoryShortForm = returnDetails?.category;
+  Object.entries(CategoryEnum).forEach(([k, v]) => {
+    if (_.startCase(_.camelCase(k)) === returnDetails?.category) {
+      returnCategoryShortForm = v;
+    }
+  });
+
   const payload: BatchSearchRequest = {
     sellerWorkspace: selectedPrincipal?.sellerId,
     batchCodes: [],
@@ -112,7 +120,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
     customerId: customerId,
     doPartialSearch: false,
     headDivisionId: returnDetails?.headDivisionId || selectedHeadDivison?.id,
-    category: returnDetails?.category || selectedReturnCategory.id,
+    category: returnCategoryShortForm || selectedReturnCategory.id,
   };
 
   const loggedInUserType = useGetLoggedInUserType();
@@ -187,10 +195,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               if (status) {
                 line.status = status;
               } else {
-                line.status =
-                  category === 'expired'
-                    ? ReturnOrderLineStatusEnum.Accepted
-                    : ReturnOrderLineStatusEnum.Rejected;
+                line.status = ReturnOrderLineStatusEnum.Accepted;
               }
             }
           }
@@ -226,10 +231,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               if (status) {
                 newReturnLine.status = status;
               } else {
-                newReturnLine.status =
-                  category === 'expired'
-                    ? ReturnOrderLineStatusEnum.Accepted
-                    : ReturnOrderLineStatusEnum.Rejected;
+                newReturnLine.status = ReturnOrderLineStatusEnum.Accepted;
               }
             }
           }
@@ -273,7 +275,7 @@ export const ManualReturnScreen: React.FC<ManualReturnScreenProps> = ({
               Object.values(ReturnOrderLineStatusEnum) as string[]
             ).includes(x.status)
               ? x.status
-              : ReturnOrderLineStatusEnum.Rejected,
+              : ReturnOrderLineStatusEnum.Accepted,
           };
         });
         setReturnLines(temp);

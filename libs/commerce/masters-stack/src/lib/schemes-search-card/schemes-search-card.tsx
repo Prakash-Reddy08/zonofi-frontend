@@ -48,7 +48,7 @@ export const SchemesSearchCard: React.FC<SchemesSearchCardProps> = ({
 
   const isKeyboardActiveRow = useMemo(() => {
     return (
-      keyboardItemMetaData?.keyboardListIndex ===
+      keyboardItemMetaData?.keyboardActiveIndex ===
       keyboardItemMetaData?.itemIndex
     );
   }, [keyboardItemMetaData]);

@@ -2,6 +2,7 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   Button,
   InputField,
+  SHARED_SVGS,
   colors,
   fontConfig,
   gstinValidate,
@@ -40,7 +41,8 @@ export const GstValidationForm: React.FC<GstValidationFormProps> = ({
       </TouchableOpacity>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={Z_SVGS.PharmarackVertical} alt="" />
+          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
+          {/* <img src={Z_SVGS.PharmarackVertical} alt="" /> */}
           <Text style={styles.regular16}>
             {'Get Real Time Information On Orders'}
           </Text>
@@ -133,6 +135,11 @@ const styles = StyleSheet.create({
     paddingTop: hp(5),
     paddingBottom: hp(3),
     marginHorizontal: wp(5),
+  },
+  brandLogo: {
+    // maxWidth: 180,
+    height: 'auto',
+    width: '13vw',
   },
 });
 

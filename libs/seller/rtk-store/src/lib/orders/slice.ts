@@ -35,7 +35,6 @@ interface OrderData {
     id: string;
     name: string;
   };
-  deletePOFile: PoFile | null;
   defaultSelectOrderItems: boolean;
   cartSummary: cartSummary;
   pofilesDetailMap: Map<string, PoOrderDetailsResponse>;
@@ -62,7 +61,6 @@ export const initialOrderState: OrderData = {
     id: '',
     name: '',
   },
-  deletePOFile: null,
   defaultSelectOrderItems: false,
   cartSummary: {
     totalFreeQuantity: 0,
@@ -115,9 +113,6 @@ export const ordersSlice = createSlice({
     ) {
       state.selectedCustomer = action.payload;
     },
-    updateDeletePOFile(state, action: PayloadAction<PoFile | null>) {
-      state.deletePOFile = action.payload;
-    },
     updateDefaultSelectOrderItems(state, action: PayloadAction<boolean>) {
       state.defaultSelectOrderItems = action.payload;
     },
@@ -137,27 +132,23 @@ export const ordersSlice = createSlice({
       );
       if (action.payload && action.payload.response.orders && activeOrder) {
         action.payload.response.orders.forEach((order) => {
-
           const updatedLines: POLineData[] = order.orderLine.map((line) => ({
             id: line.id?.toString(),
             orderLineId: line.id,
-            proratedLinePrice: (line.proratedLinePrice * 100).toString(),
-            proratedLinePriceWithTax: (
-              line.proratedLinePriceWithTax * 100
-            ).toString(),
-            linePrice: (line.linePrice * 100).toString(),
-            linePriceWithTax: (line.linePriceWithTax * 100).toString(),
-            discountedLinePrice: (line.discountedLinePrice * 100).toString(),
+            proratedLinePrice: line.proratedLinePrice.toString(),
+            proratedLinePriceWithTax: line.proratedLinePriceWithTax.toString(),
+            linePrice: line.linePrice.toString(),
+            linePriceWithTax: line.linePriceWithTax.toString(),
+            discountedLinePrice: line.discountedLinePrice.toString(),
             product: {
               sku: line.sku || line.description,
               description: line.description || line.skuName,
               name: line.skuName,
               productVariantId: line.productVariantId,
             },
-            discountedLinePriceWithTax: (
-              line.discountedLinePriceWithTax * 100
-            ).toString(),
-            unitPrice: line.unitPrice * 100,
+            discountedLinePriceWithTax:
+              line.discountedLinePriceWithTax.toString(),
+            unitPrice: line.unitPrice,
             quantity: line.quantity,
             productVariantId: line.productVariantId,
             divisionId: line.divisionId,
@@ -175,8 +166,7 @@ export const ordersSlice = createSlice({
               action?.payload.request?.source ||
               'manual',
             schemeType: '',
-            discountedUnitPrice:
-              (Number(line.proratedLinePrice) * 100) / line.quantity,
+            discountedUnitPrice: Number(line.proratedLinePrice) / line.quantity,
           }));
 
           const matchingFileIndex = activeOrder.files.findIndex(
@@ -237,7 +227,7 @@ export const ordersSlice = createSlice({
               taxAmount: '',
               discount: '',
               total: '',
-              totalWithTax: '',
+              totalWithTax: 0,
               proratedPrice: '',
               status: '',
               proratedPriceWithTax: 0,
@@ -298,7 +288,7 @@ export const ordersSlice = createSlice({
               packSize: x.packSize ?? 1,
               productVariantId: x.productVariantId ?? 1,
             },
-            promotionId: '',
+            promotionId: x.promotionId,
             headDivisionId: x.headDivisionId ?? '',
             headDivisionName: x.headDivisionName ?? '',
             refOrderNumber: x.refOrderNumber ?? '',
@@ -375,7 +365,6 @@ export const {
   updateActiveOrder,
   updateCurrentOrderId,
   updateSelectedCustomerDetails,
-  updateDeletePOFile,
   updateDefaultSelectOrderItems,
   updatePOFileLine,
   updatePOFile,
@@ -460,11 +449,6 @@ export const getCurrentOrderId = createSelector(
 export const getSelectedCustomerDetails = createSelector(
   getOrdersSliceState,
   (state) => state?.selectedCustomer
-);
-
-export const getDeletePOFile = createSelector(
-  getOrdersSliceState,
-  (state) => state?.deletePOFile
 );
 
 export const getPofilesDetailMap = createSelector(

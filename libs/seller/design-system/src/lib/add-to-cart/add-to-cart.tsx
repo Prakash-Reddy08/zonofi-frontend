@@ -17,6 +17,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import {
   ErrorVariants,
+  KeyboardAction,
   KeyboardItemMetaData,
   ThemeContext,
   colors,
@@ -162,15 +163,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   );
 
   const isLoading = useMemo(
-    () =>
-      response.isLoading || deleteResponse?.isLoading || response?.isLoading,
-    [response, deleteResponse, response]
+    () => response.isLoading || deleteResponse?.isLoading,
+    [response, deleteResponse]
   );
 
   const isKeyboardActiveRow = useMemo(() => {
     if (keyboardItemMetaData) {
       return (
-        keyboardItemMetaData?.keyboardListIndex ===
+        keyboardItemMetaData?.keyboardActiveIndex ===
         keyboardItemMetaData?.itemIndex
       );
     }
@@ -202,15 +202,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           },
         });
     },
-    [
-      isLoading,
-      post,
-      response,
-      selectedPrincipal,
-      selectedOrder,
-      product,
-      selectedCustomer,
-    ]
+    [isLoading, selectedPrincipal, selectedOrder, product, selectedCustomer]
   );
 
   const deleteRequest = useCallback(() => {
@@ -320,14 +312,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     }
   };
 
-  const handleClick = () => {
-    keyboardItemMetaData?.keyboardCallback(
-      'click',
-      keyboardItemMetaData?.itemIndex
-    );
-    setIsEdit(true);
-  };
-
   const dispatchToast = (
     message: string,
     status: string,
@@ -402,34 +386,22 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   }, [deleteResponse]);
 
   useEffect(() => {
-    if (keyboardItemMetaData?.keyboardAddToCart && isKeyboardActiveRow) {
-      if (product.quantity === 0) {
-        sendPostRequest(minOrderQty);
-      } else {
-        inputRef.current?.focus();
-        setIsEdit(true);
+    if (isKeyboardActiveRow) {
+      if (keyboardItemMetaData?.keyboardAction === KeyboardAction.Enter) {
+        if (product.quantity === 0) {
+          sendPostRequest(minOrderQty);
+        } else {
+          inputRef.current?.focus();
+          setIsEdit(true);
+        }
+      }
+      if (keyboardItemMetaData?.keyboardAction === KeyboardAction.Delete) {
+        if (product.quantity !== 0) {
+          changeQuantityToCart(Action.remove);
+        }
       }
     }
-  }, [keyboardItemMetaData?.keyboardAddToCart]);
-
-  useEffect(() => {
-    if (keyboardItemMetaData?.keyboardDelete && isKeyboardActiveRow) {
-      if (product.quantity !== 0) {
-        changeQuantityToCart(Action.remove);
-      }
-    }
-  }, [keyboardItemMetaData?.keyboardDelete]);
-
-  useEffect(() => {
-    if (keyboardItemMetaData?.keyboardEditQty && isKeyboardActiveRow) {
-      setQuantity(product?.quantity);
-      inputRef.current?.focus();
-      setIsEdit(true);
-    } else {
-      inputRef.current?.blur();
-      setIsEdit(false);
-    }
-  }, [keyboardItemMetaData?.keyboardEditQty, product?.quantity]);
+  }, [keyboardItemMetaData]);
 
   useEffect(() => {
     if (product.quantity !== quantity) setQuantity(product.quantity);
@@ -443,7 +415,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
-      {loader ? (
+      {response?.isLoading ? (
         <ActivityIndicator color={theme?.text.primary} size={20} />
       ) : (
         <TouchableOpacity
@@ -494,7 +466,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     <>
       <View style={styles.cartContainer}>
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
-          {(!response?.isLoading || !response.isLoading) && baseUOM}
+          {!response?.isLoading && baseUOM}
         </Text>
         {isLoading && (
           <ActivityIndicator
@@ -554,7 +526,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             }}
             editable={!isLoading}
             onKeyPress={handleKeyPress}
-            onFocus={handleClick}
+            onFocus={() => setIsEdit(true)}
             value={isEdit ? quantity : product.quantity.toString()}
             style={[
               styles.inputBox,

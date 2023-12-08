@@ -6,6 +6,8 @@ import {
   LoadingSpinner,
   ThemeContext,
   KeyboardItemMetaData,
+  TableSkeleton,
+  ComingSoon,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -48,6 +50,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
+import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -326,12 +329,16 @@ export const ProductsScreen: React.FC = () => {
         includeCFAs: true,
       },
     };
-    if (eventType === 'searchTerm') {
+    if (eventType === 'searchTerm' && searchKey?.length > 2) {
       productSearch(params);
     } else {
       fetchProducts(params);
     }
   };
+
+  useEffect(() => {
+    setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -550,7 +557,7 @@ export const ProductsScreen: React.FC = () => {
               listInputItemOptions: [
                 ListInputItemOptions.activeStatus,
                 ListInputItemOptions.divisions,
-                ListInputItemOptions.collections,
+                // ListInputItemOptions.collections,
                 // ListInputItemOptions.cfaInventory,
                 // ListInputItemOptions.stockLevel,
                 ListInputItemOptions.cfa,
@@ -581,17 +588,10 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <View style={{ height: '100vh' }}>
-                <View
-                  style={{
-                    borderWidth: 1,
-                    borderColor: theme.table.highlight,
-                    backgroundColor: theme.table.highlight,
-                    marginHorizontal: 10,
-                  }}
-                />
-                <LoadingSpinner size={'large'} />
-              </View>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
             ) : productsData?.length > 0 &&
               productsResponse?.data?.total > 0 ? (
               <ProductsList
@@ -624,14 +624,15 @@ export const ProductsScreen: React.FC = () => {
               />
             )
           ) : (
-            <RecommendedProducts
-              pageNo={recPageNo}
-              pageSize={recPageSize}
-              setEndRecord={setEndRecordRecProducts}
-              setStartRecord={setStartRecordRecProducts}
-              setTotalRecord={setTotalRecordsRecProducts}
-              onOpenDrawer={onOpenDrawer}
-            />
+            <ComingSoon featureName="Recommended order" />
+            // <RecommendedProducts
+            //   pageNo={recPageNo}
+            //   pageSize={recPageSize}
+            //   setEndRecord={setEndRecordRecProducts}
+            //   setStartRecord={setStartRecordRecProducts}
+            //   setTotalRecord={setTotalRecordsRecProducts}
+            //   onOpenDrawer={onOpenDrawer}
+            // />
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (

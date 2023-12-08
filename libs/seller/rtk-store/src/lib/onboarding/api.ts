@@ -31,8 +31,9 @@ export const onboardingApi = Api.injectEndpoints({
       InviteViaEmailRequest
     >({
       query(params: InviteViaEmailRequest) {
+        const { senderWorkspaceId } = params;
         return {
-          url: `send/principalinvites/email`,
+          url: `send/principalinvites/email/${senderWorkspaceId}`,
           method: 'POST',
           body: params,
         };
@@ -55,11 +56,10 @@ export const onboardingApi = Api.injectEndpoints({
     }),
     getShareInvite: builder.query<ShareInviteResponse, ShareInviteRequest>({
       query(arg) {
-        
         return {
           url: `invite/${arg.customerId}`,
           method: 'GET',
-          params: arg.params
+          params: arg.params,
         };
       },
     }),

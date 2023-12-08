@@ -2,20 +2,20 @@ import { SVGS } from '@zonofi/seller-components';
 import { SHARED_SVGS, SUPER_ADMIN_ROUTES, USERS_LIST } from '@zonofi/shared';
 
 export const superAdminSideBarList = [
-  {
-    name: 'Home',
-    icon: SHARED_SVGS.SidebarHomeIcon,
-    disabled: true,
-  },
-  {
-    name: 'Ops Metrics',
-    icon: SHARED_SVGS.opsMetricsSideBarIcon,
-    disabled: true,
-  },
-  {
-    name: 'Customers',
-    icon: SHARED_SVGS.CustomersSideBarIcon,
-  },
+  // {
+  //   name: 'Home',
+  //   icon: SHARED_SVGS.SidebarHomeIcon,
+  //   disabled: true,
+  // },
+  // {
+  //   name: 'Ops Metrics',
+  //   icon: SHARED_SVGS.opsMetricsSideBarIcon,
+  //   disabled: true,
+  // },
+  // {
+  //   name: 'Customers',
+  //   icon: SHARED_SVGS.CustomersSideBarIcon,
+  // },
   {
     path: SUPER_ADMIN_ROUTES.ROLES_LIST,
     name: 'Roles and Access',

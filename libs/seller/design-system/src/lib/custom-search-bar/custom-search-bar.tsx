@@ -6,6 +6,7 @@ import {
   scrollToItem,
   Tag,
   textInputValidate,
+  KeyboardAction,
 } from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -27,7 +28,6 @@ import {
   dispatch,
   getSearchKey,
   getSearchKeyList,
-  updateActiveKeyboardHandler,
   updateSearchActive,
   updateSearchKey,
   updateSearchKeyList,
@@ -82,11 +82,9 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
-      keyboardAddToCart: false,
-      keyboardEditQty: false,
-      keyboardDelete: false,
+      keyboardAction: KeyboardAction.null,
       keyboardCallback: () => {},
-      keyboardListIndex: -1,
+      keyboardActiveIndex: -1,
       itemIndex: -1,
     });
 
@@ -148,9 +146,8 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       setKeyboardItemMetaData((prevState) => {
         return {
           ...prevState,
-          keyboardListIndex: 0,
-          keyboardEditQty: false,
-          keyboardAddToCart: false,
+          keyboardActiveIndex: 0,
+          keyboardAction: KeyboardAction.null,
         };
       });
     } else if (e.nativeEvent.key === 'Escape') {
@@ -169,7 +166,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       setKeyboardItemMetaData((prevState) => {
         return {
           ...prevState,
-          keyboardListIndex: -1,
+          keyboardActiveIndex: -1,
         };
       });
     } else {
@@ -187,21 +184,19 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     const container = containerRef.current;
 
     if (container) {
-      let newCurrentIndex = keyboardItemMetaData.keyboardListIndex;
+      let newCurrentIndex = keyboardItemMetaData.keyboardActiveIndex;
       if (event.shiftKey && event.code === 'Tab') {
         event.preventDefault();
-        if (keyboardItemMetaData.keyboardListIndex !== 0) {
+        if (keyboardItemMetaData.keyboardActiveIndex !== 0) {
           newCurrentIndex = Math.max(
-            keyboardItemMetaData.keyboardListIndex - 1,
+            keyboardItemMetaData.keyboardActiveIndex - 1,
             -1
           );
           setKeyboardItemMetaData((prevState) => {
             return {
               ...prevState,
-              keyboardListIndex: newCurrentIndex,
-              keyboardEditQty: false,
-              keyboardAddToCart: false,
-              keyboardDelete: false,
+              keyboardActiveIndex: newCurrentIndex,
+              keyboardAction: KeyboardAction.null,
             };
           });
           scrollToItem(containerRef, listItemRefs, newCurrentIndex);
@@ -212,26 +207,22 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
           setKeyboardItemMetaData((prevState) => {
             return {
               ...prevState,
-              keyboardListIndex: -1,
-              keyboardEditQty: false,
-              keyboardAddToCart: false,
-              keyboardDelete: false,
+              keyboardActiveIndex: -1,
+              keyboardAction: KeyboardAction.null,
             };
           });
         }
       } else if (event.key === 'Tab') {
         event.preventDefault();
         newCurrentIndex = Math.min(
-          keyboardItemMetaData.keyboardListIndex + 1,
+          keyboardItemMetaData.keyboardActiveIndex + 1,
           (data?.length ?? 0) - 1
         );
         setKeyboardItemMetaData((prevState) => {
           return {
             ...prevState,
-            keyboardListIndex: newCurrentIndex,
-            keyboardEditQty: false,
-            keyboardAddToCart: false,
-            keyboardDelete: false,
+            keyboardActiveIndex: newCurrentIndex,
+            keyboardAction: KeyboardAction.null,
           };
         });
         scrollToItem(containerRef, listItemRefs, newCurrentIndex);
@@ -240,9 +231,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         setKeyboardItemMetaData((prevState) => {
           return {
             ...prevState,
-            keyboardAddToCart: true,
-            keyboardEditQty: true,
-            keyboardDelete: false,
+            keyboardAction: KeyboardAction.Enter,
           };
         });
       } else if (event.code === 'Delete') {
@@ -250,40 +239,37 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
         setKeyboardItemMetaData((prevState) => {
           return {
             ...prevState,
-            keyboardAddToCart: false,
-            keyboardEditQty: false,
-            keyboardDelete: true,
+            keyboardAction: KeyboardAction.Delete,
           };
         });
       } else if (event.altKey && event.key === 's') {
-        dispatch(updateSearchActive(true));
+        dispatch(updateSearchActive(false));
       }
     }
   };
 
   useEffect(() => {
     if (searchKeyboardHandler) {
-      dispatch(updateActiveKeyboardHandler(handleKeyEvents));
+      document.addEventListener('keydown', handleKeyEvents);
     }
+    return () => {
+      document.removeEventListener('keydown', handleKeyEvents);
+    };
   }, [data, keyboardItemMetaData]);
 
   const keyboardCallback = (keyCombination: string, itemIndex: number) => {
-    setKeyboardItemMetaData((prevState) => {
-      let newObj = prevState;
-      if (keyCombination === 'escape' || keyCombination === 'delete') {
-        newObj.keyboardEditQty = false;
-        newObj.keyboardAddToCart = false;
-      } else if (keyCombination === 'click') {
-        newObj.keyboardEditQty = true;
-        newObj.keyboardAddToCart = false;
-        newObj.keyboardListIndex = itemIndex;
-      }
-      return newObj;
-    });
+    if (keyCombination === 'escape' || keyCombination === 'delete') {
+      setKeyboardItemMetaData((prevState) => {
+        return {
+          ...prevState,
+          keyboardAction: KeyboardAction.null,
+        };
+      });
+    }
     scrollToItem(
       containerRef,
       listItemRefs,
-      keyboardItemMetaData.keyboardListIndex
+      keyboardItemMetaData.keyboardActiveIndex
     );
   };
 
@@ -292,7 +278,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       return {
         ...prevState,
         keyboardCallback: keyboardCallback,
-        keyboardListIndex: 0,
+        keyboardActiveIndex: 0,
       };
     });
   }, []);

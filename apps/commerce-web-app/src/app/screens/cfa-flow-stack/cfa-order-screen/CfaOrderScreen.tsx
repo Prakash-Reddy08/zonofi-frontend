@@ -2,6 +2,7 @@ import {
   CreateOrderDropdown,
   OrderSearchCard,
   OrdersList,
+  SummaryCardHeader,
 } from '@zonofi/commerce-masters-stack';
 import {
   LinearGradientCard,
@@ -12,6 +13,7 @@ import {
   useComponentDidUpdate,
   getSelectedFilterIds,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  TableSkeleton,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect } from 'react';
 import { View, Text } from 'react-native';
@@ -30,6 +32,8 @@ import {
   OrderData,
   getSearchActive,
   ListOrderRequest,
+  useOrdersFiltersMutation,
+  clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -52,11 +56,13 @@ export const CfaOrderScreen: React.FC = () => {
   const location = useLocation();
   const searchTerm = useAppSelector(getSearchKey);
   const searchActive = useAppSelector(getSearchActive);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
 
   const [filteredData, setFilteredData] = useState<OrderData[]>([]);
+  const [fetchOrderFilters] = useOrdersFiltersMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const columnConfig = UseTableConfigSelector('Orders');
@@ -65,7 +71,10 @@ export const CfaOrderScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(location?.state?.pageNo ?? 1);
   const [pageSize, setPageSize] = useState(location?.state?.pageSize ?? 20);
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    startDate:
+      loggedInUserType?.toLowerCase() === 'distributor'
+        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -77,18 +86,29 @@ export const CfaOrderScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  
+
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
-    const startDate = moment(
-      new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
-    ).format('YYYY-MM-DD');
-    const endDate = moment(
-      new Date(moment().format('YYYY-MM-DD')).toString()
-    ).format('YYYY-MM-DD');
+  const startDate =
+    loggedInUserType?.toLowerCase() === 'distributor'
+      ? moment(
+          new Date(
+            moment().subtract(30, 'days').format('YYYY-MM-DD')
+          ).toString()
+        ).format('YYYY-MM-DD')
+      : moment(
+          new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')).toString()
+        ).format('YYYY-MM-DD');
+  const endDate = moment(
+    new Date(moment().format('YYYY-MM-DD')).toString()
+  ).format('YYYY-MM-DD');
 
-  const handleNavigate = (id: number, customerId?: string) => {
+  const handleNavigate = (
+    id: number,
+    customerId?: string,
+    importSource?: string
+  ) => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     navigate(
@@ -96,10 +116,14 @@ export const CfaOrderScreen: React.FC = () => {
         id
       )}?customerId=${customerId}`,
       {
-        state: { selectedTab, pageNo, pageSize },
+        state: { selectedTab, pageNo, pageSize, importSource },
       }
     );
   };
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const fetchCfaOrdersList = (type?: string) => {
     const commonOptions: ListOrderRequest = {
@@ -121,29 +145,30 @@ export const CfaOrderScreen: React.FC = () => {
         includeCFA: true,
         includeDivision: true,
         searchKeyword: searchTerm,
-        startDate:  !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.startDate?.toString()).format(
-            'YYYY-MM-DD'
-          )
-        : startDate,
+        startDate: !_.isEmpty(selectedDateFilters)
+          ? moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            )
+          : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          )
-        : endDate,
+          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          : endDate,
         filterModel: {
+          headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: getSelectedIds(ListInputItemOptions.orderStatus),
           customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
         },
-        skip: pageNo
+        skip: pageNo,
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0,
     };
 
     if (type === 'search') {
-      fetchSearch(commonOptions);
+      if (searchTerm?.length > 5) {
+        fetchSearch(commonOptions);
+      }
     } else {
       fetch(commonOptions);
     }
@@ -170,28 +195,27 @@ export const CfaOrderScreen: React.FC = () => {
         includeDivision: true,
         searchKeyword: searchTerm,
         startDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.startDate?.toString()).format(
-            'YYYY-MM-DD'
-          )
-        : startDate,
+          ? moment(dateSelectionRange?.startDate?.toString()).format(
+              'YYYY-MM-DD'
+            )
+          : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          )
-        : endDate,
+          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          : endDate,
         filterModel: {
-          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: ['SubmittedByCustomer'],
           customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
         },
-        skip: pageNo
+        skip: pageNo,
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0,
     };
 
     if (type === 'search') {
-      fetchSearch(commonOptions);
+      if (searchTerm?.length > 5) {
+        fetchSearch(commonOptions);
+      }
     } else {
       return fetch(commonOptions);
     }
@@ -211,11 +235,15 @@ export const CfaOrderScreen: React.FC = () => {
         coNo={item?.erpOrderNumber ?? '-'}
         skuCount={item?.skucount}
         orderedAmt={item?.subTotalWithTaxAmount ?? '0'}
-        invoiceNo={'-'}
-        invoiceAmt={'0'}
+        invoiceNo={item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-'}
+        invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
         handleNavigate={() =>
-          handleNavigate(item?.id?.toString(), item?.customerId)
+          handleNavigate(
+            item?.id?.toString(),
+            item?.customerId,
+            item?.poFile?.importSource
+          )
         }
         orderId={item?.id}
         customerId={item?.customerId}
@@ -239,10 +267,7 @@ export const CfaOrderScreen: React.FC = () => {
     setPageNo(1);
   };
 
-  const isUserPermitted = useGetIsUserPermitted([
-    ...CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
-    ...CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.permissions,
-  ]);
+  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
   useEffect(() => {
     getWFCOrders()
@@ -263,9 +288,15 @@ export const CfaOrderScreen: React.FC = () => {
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
-    if (selectedDateFilters?.length > 0 && selectedDateFilters[0]?.length === 0) {
+    if (
+      selectedDateFilters?.length > 0 &&
+      selectedDateFilters[0]?.length === 0
+    ) {
       setDateSelectionRange({
-        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        startDate:
+          loggedInUserType?.toLocaleLowerCase() === 'distributor'
+            ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+            : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
       });
     }
@@ -285,13 +316,38 @@ export const CfaOrderScreen: React.FC = () => {
     pageSize,
     sortBy,
     sortDirection,
-    selectedPrincipal.sellerId
+    selectedPrincipal.sellerId,
+  ]);
+
+  const getFilters = () => {
+    const body = {
+      workspaceId: selectedPrincipal.sellerId,
+      customerId: selectedPrincipal.inviteId,
+      startDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        : startDate,
+      endDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        : endDate,
+      includeProductInfo: true,
+      includeCFA: true,
+      includeDivision: true,
+    };
+    fetchOrderFilters(body);
+  };
+
+  useEffect(() => {
+    getFilters();
+  }, [
+    selectedTab,
+    selectedPrincipal.sellerId,
+    appliedFilters.calendarInputItem,
   ]);
 
   useEffect(() => {
     if (selectedTab === 0 && searchTerm?.length > 1) {
       fetchCfaOrdersList('search');
-    } else if (searchTerm?.length > 1){
+    } else if (searchTerm?.length > 1) {
       getWFCOrders('search');
     }
   }, [searchTerm]);
@@ -300,31 +356,57 @@ export const CfaOrderScreen: React.FC = () => {
     setFilteredData(responseSearch?.data?.order);
   }, [responseSearch]);
 
-  const loggedInUserType = useGetLoggedInUserType();
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+    };
+  }, [selectedTab]);
+
+  const summaryData = {
+    totalOrders: response?.data?.totalRecords?.toString() ?? 0,
+
+    totalOrderValue: response?.data?.totalOrderValue
+      ? response?.data?.totalOrderValue
+      : 0,
+    totalAmountSaved: response?.data?.totalAmountSaved
+      ? response?.data?.totalAmountSaved
+      : 0,
+    totalInvoicedValue: response?.data?.invoicedTotalAmount ?? 0,
+    totalInvoicedQty: response?.data?.invoicedTotalQuantity ?? 0,
+  };
+
+  const cards = [
+    {
+      heading: 'Total Order Value',
+      value: summaryData?.totalOrderValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Amount Saved',
+      value: summaryData?.totalAmountSaved,
+      color: '#4F9E52',
+    },
+    {
+      heading: 'Total Orders',
+      value: summaryData?.totalOrders,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Value',
+      value: summaryData?.totalInvoicedValue,
+      color: theme.text.primary,
+    },
+    {
+      heading: 'Total Invoiced Qty',
+      value: summaryData?.totalInvoicedQty,
+      color: theme.text.primary,
+    },
+  ];
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginVertical: 10,
-        }}
-      >
-        <Text
-          style={{
-            ...theme.fontConfig.bold,
-            fontSize: 20,
-            color: theme.text.primary,
-          }}
-        >
-          Orders
-        </Text>
-        {isUserPermitted && loggedInUserType === 'cfa' && (
-          <CreateOrderDropdown isCfa={true} />
-        )}
-      </View>
+      <SummaryCardHeader heading={'Orders'} cards={cards} />
+
       <LinearGradientCard
         cardStyle={{
           borderRadius: 4,
@@ -333,19 +415,21 @@ export const CfaOrderScreen: React.FC = () => {
       >
         <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
+            heading={{ text: 'Orders' }}
             left={['tabs']}
             right={[
               'search',
               'filter',
               'columns',
               'calendar',
+              'other',
               'break',
               'pagination',
             ]}
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
-                ListInputItemOptions.divisions,
+                ListInputItemOptions.headDivision,
                 ListInputItemOptions.orderStatus,
                 ListInputItemOptions.cfaCustomers,
               ],
@@ -373,11 +457,15 @@ export const CfaOrderScreen: React.FC = () => {
               setOpen: setOpenCalender,
             }}
             search={{
-              showSearchCard: searchActive,
+              showSearchCard: searchTerm?.length > 5 && searchActive,
               renderSearchCard: renderSearchCard,
               searchData: filteredData,
               handleKeyEnter: () =>
-                selectedTab === 0 ? fetchCfaOrdersList() : getWFCOrders(),
+                searchTerm?.length > 5
+                  ? selectedTab === 0
+                    ? fetchCfaOrdersList()
+                    : getWFCOrders()
+                  : () => {},
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {
                 dispatch(updateSearchKey(''));
@@ -397,13 +485,19 @@ export const CfaOrderScreen: React.FC = () => {
                 );
               },
             }}
+            extraJSXElements={
+              isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
+            }
           />
           <AppliedSmartFilterView />
         </View>
 
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (
-            <LoadingSpinner size={'large'} />
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
               data={response?.data?.order}

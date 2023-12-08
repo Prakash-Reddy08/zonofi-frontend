@@ -15,6 +15,8 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  TableSkeleton,
+  ComingSoon,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -54,6 +56,7 @@ import {
   useGetLoggedInUserType,
   UseTableConfigSelector,
 } from '@zonofi/seller-utilities';
+import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
 
 export const ReturnsScreen: React.FC = () => {
   //Constant Variables
@@ -274,7 +277,7 @@ export const ReturnsScreen: React.FC = () => {
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
-      if (eventType === 'searchTerm') {
+      if (eventType === 'searchTerm' && searchTerm?.length > 2) {
         setSearchReturns(response?.data);
       } else {
         setAllReturns(response?.data);
@@ -300,11 +303,15 @@ export const ReturnsScreen: React.FC = () => {
 
   useEffect(() => {
     setShowSearchCard(true);
-    if (searchTerm) {
+    if (searchTerm?.length > 2) {
       setEventType('searchTerm');
     }
     setIsSearchShow(false);
   }, [searchTerm]);
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -485,36 +492,38 @@ export const ReturnsScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
-      {!cfaView ? (
+      {/* {!cfaView ? (
         <SummaryCardHeader heading={'Returns'} cards={cards} />
-      ) : (
-        <View
+      ) : ( */}
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          // marginVertical: 10,
+          marginVertical: '3vh',
+        }}
+      >
+        <Text
           style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginVertical: 10,
+            ...theme.fontConfig.bold,
+            fontSize: 20,
+            color: theme.text.primary,
+            paddingLeft: 12,
           }}
         >
-          <Text
-            style={{
-              ...theme.fontConfig.bold,
-              fontSize: 20,
-              color: theme.text.primary,
-            }}
-          >
-            Returns
-          </Text>
-          {isUserPermitted && (
-            <CommonHeaderButtonDropdown
-              title="Create Return"
-              data={btnsDropDownList}
-              navigatePage={navigatePage}
-              isCfa={true}
-            />
-          )}
-        </View>
-      )}
+          Returns
+        </Text>
+        {/* {isUserPermitted && (
+          <CommonHeaderButtonDropdown
+            title="Create Return"
+            data={btnsDropDownList}
+            navigatePage={navigatePage}
+            isCfa={true}
+          />
+        )} */}
+      </View>
+      {/* )} */}
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -522,6 +531,7 @@ export const ReturnsScreen: React.FC = () => {
           flex: 1,
         }}
       >
+        <ComingSoon featureName="Returns" />
         <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={principalView ? [] : ['tabs']}
@@ -590,9 +600,7 @@ export const ReturnsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {isLoading ? (
-            <View style={{ flex: 1 }}>
-              <LoadingSpinner size={'large'} />
-            </View>
+            <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(allReturns?.returnOrders) ? (
             <ReturnsAllList
               data={allReturns?.returnOrders}

@@ -1,13 +1,12 @@
 import { CartButton } from '@zonofi/seller-design-system';
 import {
-  CustomerSummaryResponse,
   Principal,
   dispatch,
   updateHeaderVisible,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
+  useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
-  useLazyListCartQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -73,6 +72,20 @@ const MiniCard: React.FC<MiniCard> = ({
     justifyContent: 'space-between',
     cursor: 'pointer',
   };
+  const miniCardStyle2 = {
+    height: 75,
+    width: '25%',
+    padding: 0,
+    borderColor: isHovered ? '#4481B480' : '#DFE0E080',
+    background: '#FFFFFF 0% 0% no-repeat padding-box',
+    boxShadow: '0px 0px 6px #00000014',
+    border: '1px solid #DFE0E080',
+    borderRadius: '4px',
+    display: 'flex',
+    justifyContent: 'space-between',
+    cursor: 'pointer',
+  };
+  const isReturnCard = name === 'Credit Notes Issued';
 
   const getSVG = (name) => {
     switch (name) {
@@ -86,6 +99,60 @@ const MiniCard: React.FC<MiniCard> = ({
         return '';
     }
   };
+  if (isReturnCard)
+    return (
+      <div
+        key={key}
+        style={{ ...miniCardStyle2, flexDirection: 'column' }}
+        // onMouseEnter={handleMouseEnter}
+        // onMouseLeave={handleMouseLeave}
+        // onClick={navigate}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            height: '100%',
+            padding: 10,
+          }}
+        >
+          <Text
+            numberOfLines={2}
+            style={{
+              fontSize: 12,
+              paddingTop: 5,
+              color: isHovered ? colors.steelBlue.color : colors.gray.primary,
+              textDecorationLine: isHovered ? 'underline' : 'none',
+            }}
+          >
+            {name}
+          </Text>
+          <CustomSvg
+            svg={getSVG(name)}
+            colors={{
+              fill: isHovered ? '#F39C26' : colors.grey.color,
+            }}
+          />{' '}
+        </div>
+
+        <div
+          style={{
+            borderRadius: 4,
+            textAlign: 'center',
+            backgroundColor: '#F9E9D4',
+            display: 'inline-block',
+            ...{
+              fontSize: 10,
+              ...theme.fontConfig.bold,
+              color: '#A37151',
+            },
+          }}
+        >
+          COMING SOON
+        </div>
+      </div>
+    );
 
   return (
     <div
@@ -121,13 +188,12 @@ const MiniCard: React.FC<MiniCard> = ({
   );
 };
 
-export const PrincipalCard: React.FC<Props> = ({
-  principal,
-}) => {
+export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
-  const [fetchListCart, responseListCart] = useLazyListCartQuery();
-  const [fetchLedgerDetails, ledgerDetailsResponse] = useGetCustomerInvoicesMutation();
+  const [fetchCartSummary, responseCartSummary] = useCartSummaryMutation();
+  const [fetchLedgerDetails, ledgerDetailsResponse] =
+    useGetCustomerInvoicesMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
   const ledgerClosingBalance = useMemo(
@@ -136,13 +202,9 @@ export const PrincipalCard: React.FC<Props> = ({
   );
   const [isPrincipalHover, setIsPrincipalHover] = useState(false);
   useEffect(() => {
-    fetchListCart({
-      workspaceId: principal?.principalWorkspaceId ?? '',
-      body: {
-        customerId: principal?.inviteId ?? '',
-        includeActiveOrders: true,
-        includeSummary: true,
-      },
+    fetchCartSummary({
+      sellerWorkspaceId: principal?.principalWorkspaceId ?? '',
+      customerId: principal?.inviteId ?? '',
     });
 
     fetchLedgerDetails({
@@ -342,8 +404,8 @@ export const PrincipalCard: React.FC<Props> = ({
 
   const onCartPress = () => {
     updateSelectedPrincipalData();
-    // dispatch(updateActivePOOrder(responseListCart.data));
   };
+
   const createOrderButton = () => {
     return (
       <Popup
@@ -446,38 +508,33 @@ export const PrincipalCard: React.FC<Props> = ({
           {/* cart icon */}
           <CartButton
             onPressHandle={onCartPress}
-            summary={responseListCart.data?.summary}
-            isLoading={
-              responseListCart.isLoading || responseListCart.isFetching
-            }
-            activePOLinesCount={
-              responseListCart.data?.summary?.totalSKUCount ?? 0
-            }
+            summary={responseCartSummary.data}
+            isLoading={responseCartSummary.isLoading}
           />
         </View>
       </View>
       {/* ledger strip */}
       <View style={styles.ledgerStrip}>
-        <View style={styles.flexRow}>
-          <Text
-            style={{
-              ...theme.fontConfig.regular,
-              color: colors.eerieBlack.teritiary,
-              fontSize: 16,
-            }}
-          >
-            {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
-          </Text>
-          <Text
-            style={{
-              ...theme.fontConfig.semiBold,
-              color: colors.persianRed.color,
-              fontSize: 16,
-            }}
-          >
-            {getFormattedAmount(Math.abs(ledgerClosingBalance))}
-          </Text>
-        </View>
+        {/* <View style={styles.flexRow}>
+        <Text
+          style={{
+            ...theme.fontConfig.regular,
+            color: colors.eerieBlack.teritiary,
+            fontSize: 16,
+          }}
+        >
+          {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
+        </Text>
+        <Text
+          style={{
+            ...theme.fontConfig.semiBold,
+            color: colors.persianRed.color,
+            fontSize: 16,
+          }}
+        >
+          {getFormattedAmount(Math.abs(ledgerClosingBalance))}
+        </Text>
+        </View> */}
         <TouchableOpacity onPress={() => navigateToPrincipalScreen('Ledgers')}>
           <Text style={styles.linkText}> View Ledger</Text>
         </TouchableOpacity>
@@ -498,20 +555,22 @@ export const PrincipalCard: React.FC<Props> = ({
               },
               count: orderSchemeSummaryResponse?.data?.totalOrders ?? 0,
             },
-            {
-              name: 'Credit Notes Issued',
-              navigate: () => {
-                navigateToPrincipalScreen('Ledgers');
-              },
-              count:
-                ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ?? 0,
-            },
+
             {
               name: 'Active Schemes',
               navigate: () => {
                 navigateToPrincipalScreen('Schemes');
               },
               count: orderSchemeSummaryResponse?.data?.schemeCount ?? 0,
+            },
+            {
+              name: 'Credit Notes Issued',
+              navigate: () => {
+                navigateToPrincipalScreen('Ledgers');
+              },
+              count:
+                ledgerDetailsResponse?.data?.customers?.[0]?.creaditNoteCount ??
+                0,
             },
           ].map((item, index) => (
             <MiniCard
@@ -590,7 +649,7 @@ const styles = StyleSheet.create({
   ledgerStrip: {
     flexDirection: 'row',
     paddingHorizontal: 10,
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center',
     height: '15%',
     backgroundColor: colors.lightGoldenrodYellow.color,
@@ -603,7 +662,7 @@ const styles = StyleSheet.create({
     color: colors.persianRed.color,
   },
   linkText: {
-    fontSize: 16,
+    fontSize: 14,
     textDecorationLine: 'underline',
     color: colors.steelBlue.color,
   },

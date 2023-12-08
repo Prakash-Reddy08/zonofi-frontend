@@ -5,7 +5,7 @@ import {
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
 } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -114,6 +114,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [otp]);
 
   useEffect(() => {
+    if (
+      verifyUserResponse?.isError &&
+      verifyUserResponse?.error &&
+      (verifyUserResponse?.error as any)?.data?.statusCode === 401
+    ) {
+      navigateFunction('/login', {
+        state: { error: Strings.SESSION_EXPIRED },
+      });
+    }
     if (verifyUserResponse.isSuccess && verifyUserResponse.data) {
       const attemptsLeft = verifyUserResponse.data.attemptsLeft;
       const message = verifyUserResponse.data.message;
@@ -182,15 +191,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
-      if (resendOTPResponse.data.sendOtp) {
-        setOtp(resendOTPResponse?.data?.otp.toString());
+      if (resendOTPResponse?.data?.sendOtp) {
+        setOtp(resendOTPResponse?.data?.otp?.toString());
         //@ts-ignore
         setError(resendOTPResponse?.data?.message);
       } else {
-        const resendAttemptsLeft = resendOTPResponse.data.resendAttemptsLeft;
-        const message = resendOTPResponse.data.message;
-        const timeLeft = resendOTPResponse.data.timeLeft;
-        const uom = resendOTPResponse.data.uom;
+        const resendAttemptsLeft = resendOTPResponse?.data?.resendAttemptsLeft;
+        const message = resendOTPResponse?.data?.message;
+        const timeLeft = resendOTPResponse?.data?.timeLeft;
+        const uom = resendOTPResponse?.data?.uom;
         if (message) {
           setError(message);
           if (resendAttemptsLeft === 0 && timeLeft) {
@@ -217,7 +226,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           : sendOtp({ authChannel: 'email', email: value });
       } else {
         //@ts-ignore
-        setError(resendOTPResponse.error.data.message);
+        setError(resendOTPResponse?.error?.data?.message);
       }
     }
     // handleOTPResponse(resendOTPResponse);
@@ -225,9 +234,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [resendOTPResponse, sendUserOTPResponse]);
 
   useEffect(() => {
-    if (sendOTPResponse.isSuccess && sendOTPResponse.data) {
-      if (sendOTPResponse.data.sendOtp) {
-        setOtp(sendOTPResponse?.data?.otp.toString());
+    if (sendOTPResponse.isSuccess && sendOTPResponse?.data) {
+      if (sendOTPResponse?.data?.sendOtp) {
+        setOtp(sendOTPResponse?.data?.otp?.toString());
         //@ts-ignore
         setError(sendOTPResponse?.data?.message);
       } else {
@@ -345,6 +354,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       setOtp(emailOtpFromStore);
     }
   }, [otpFromStore, emailOtpFromStore]);
+
+  const isBtnDisabled = useMemo(() => {
+    return isOTPInputEmpty || locked || verifyUserResponse?.isLoading;
+  }, [isOTPInputEmpty, locked, verifyUserResponse]);
 
   const allowEmailLogin =
     invite &&
@@ -492,19 +505,16 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         </View>
       </View>
       <Button
-        disabled={isOTPInputEmpty || locked}
-        variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
+        disabled={isBtnDisabled}
+        variant={isBtnDisabled ? 'plain' : 'gradient'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text="Verify OTP"
+        text={verifyUserResponse?.isLoading ? 'Verifying...' : 'Verify OTP'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonContainer}
         textStyle={[
           styles.buttonText,
           {
-            color:
-              !isOTPInputEmpty && !locked
-                ? colors.white.color
-                : colors.gray.primary,
+            color: isBtnDisabled ? colors.gray.primary : colors.white.color,
           },
         ]}
         onPress={onSubmit}

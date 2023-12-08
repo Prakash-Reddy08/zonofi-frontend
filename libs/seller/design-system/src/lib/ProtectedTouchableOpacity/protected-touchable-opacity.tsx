@@ -35,7 +35,7 @@ export const ProtectedTouchableOpacity: FC<ProtectedTouchableOpacityProps> = ({
 
   return (
     <TouchableOpacity
-      style={[{ marginHorizontal: 20 }, style]}
+      style={[{ marginHorizontal: 0 }, style]}
       disabled={disabled}
       onPress={onPress}
     >

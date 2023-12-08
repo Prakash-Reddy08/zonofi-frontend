@@ -13,6 +13,7 @@ import {
   LinearGradientCard,
   LoadingSpinner,
   SchemeTypes,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -206,9 +207,13 @@ export const SchemesScreen: React.FC = () => {
     setSkuCode(skuCode);
   };
 
+  useEffect(() => {
+   setPageNo(1)
+  },[Object.keys(appliedFilters)?.length && appliedFilters])
+
   useEffect(
     () => {
-      if (searchTerm) {
+      if (searchTerm?.length > 2) {
         setShowSearchCard(true);
         handleSearch('searchTerm');
       }
@@ -414,15 +419,19 @@ export const SchemesScreen: React.FC = () => {
               setPageSize: onSelectPage,
               pageSize: pageDetails,
             }}
-            filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.schemeActiveStatus,
-                ListInputItemOptions.schemeType,
-                ListInputItemOptions.divisions,
-                // ListInputItemOptions.cfa,
-              ],
-              stringInputItemOptions: [StringInputItemOptions.skuCode],
-            }}
+            filter={
+              !response?.isLoading && {
+                listInputItemOptions: [
+                  ListInputItemOptions.schemeActiveStatus,
+                  ListInputItemOptions.schemeType,
+                  response?.data?.division?.length > 0
+                    ? ListInputItemOptions.divisions
+                    : null,
+                  // ListInputItemOptions.cfa,
+                ],
+                stringInputItemOptions: [StringInputItemOptions.skuCode],
+              }
+            }
             calendar={{
               dateSelectionRange: dateSelectionRange,
               setDateSelectionRange: setDateSelectionRange,
@@ -450,17 +459,10 @@ export const SchemesScreen: React.FC = () => {
           }}
         >
           {response?.isUninitialized || response?.isLoading ? (
-            <View style={{ height: '100vh' }}>
-              <View
-                style={{
-                  borderWidth: 1,
-                  borderColor: theme.table.highlight,
-                  backgroundColor: theme.table.highlight,
-                  marginHorizontal: 10,
-                }}
-              />
-              <LoadingSpinner size={'large'} />
-            </View>
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
           ) : hasPromotions && !_.isEmpty(schemesData) ? (
             <SchemesList
               schemes={schemesData}

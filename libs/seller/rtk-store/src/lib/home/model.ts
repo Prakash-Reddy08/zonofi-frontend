@@ -11,6 +11,7 @@ export interface PrincipalLedgerResponse {
   closingBalanceType?: string;
   creditAmount?: number;
   debitAmount?: number;
+  outStandingBalance?: number;
 }
 
 export interface ClaimRequestParams {

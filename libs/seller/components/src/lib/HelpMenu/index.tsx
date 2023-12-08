@@ -89,9 +89,9 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
                   marginRight: 4,
                 }}
               >
-                support.pharmconnect@pharmarack.com
+                pconnect@pharmarack.com
               </Text>
-            {renderCopy('https://support.pharmconnect@pharmarack.com')}
+            {renderCopy('https://pconnect@pharmarack.com')}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
@@ -112,9 +112,9 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
-                020-67660000
+                020-67660055
               </Text>
-            {renderCopy('020-67660000')}
+            {renderCopy('020-67660055')}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text

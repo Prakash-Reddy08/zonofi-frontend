@@ -1,4 +1,5 @@
 import {
+  ConfigModule,
   PrincipalInvite,
   dispatch,
   getLinkedWorkspaces,
@@ -10,6 +11,7 @@ import {
   useAppSelector,
   useGetCumulativeOrdersMutation,
   useGetCumulativeReturnsMutation,
+  useLazyGetConfigDetailsQuery,
   useLazyGetPrincipalInviteQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -31,6 +33,8 @@ import DistributorDashboard from '../DistributorDashboard/DistributorDashboard';
 import './style.css';
 import PendingInvite from '../../PendingInvite/PendingInvite';
 import { AcceptInviteModal } from '../AcceptInviteModal';
+import MFAEnabledModal from '../MFAEnabledModal';
+import { KeyboardShortcutInfo } from '../../KeyboardShortcutInfo';
 
 const defaultDateRange = {
   startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -48,14 +52,36 @@ export const DistributorHome: React.FC = () => {
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
-  const [modalActive, setModalActive] = useState(false);
 
+  const [showAcceptInviteModal, setShowAcceptInviteModal] = useState(false);
+  const [showMFAModal, setShowMFAModal] = useState(false);
+  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
+
+  const [fetchMFADetails, fetchMFADetailsResponse] =
+    useLazyGetConfigDetailsQuery();
   const [fetchCumulativeOrders, cumulativeOrdersResponse] =
     useGetCumulativeOrdersMutation();
   const [fetCumulativeReturns, cumulativeReturnsResponse] =
     useGetCumulativeReturnsMutation();
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
+
+  const checkMfa = (selectedInviteObj: PrincipalInvite) => {
+    if (selectedInviteObj?.mfaStatus) {
+      fetchMFADetails({
+        workspaceId: workspaceId,
+        module: ConfigModule.MFA,
+        rollback: false,
+      });
+    } else {
+      setShowAcceptInviteModal(true);
+    }
+  };
+
+  const onEnableMFASuccess = () => {
+    setShowMFAModal(false);
+    setShowAcceptInviteModal(true);
+  };
 
   useEffect(() => {
     fetchPrincipalInvites();
@@ -135,16 +161,20 @@ export const DistributorHome: React.FC = () => {
           {
             key: '0',
             heading: 'Total Returns',
-            value: cumulativeReturnsResponse.data?.totalReturns ?? 0,
+            value:
+              // cumulativeReturnsResponse.data?.totalReturns ??
+              0,
           },
           {
             key: '1',
             heading: 'Total Returns Amount',
             value: getCalculatedAmount(
-              cumulativeReturnsResponse?.data?.totalReturnAmount ?? '0'
+              // cumulativeReturnsResponse?.data?.totalReturnAmount ??
+              '0'
             ),
             fullAmount: getFormattedAmount(
-              Number(cumulativeReturnsResponse.data?.totalReturnAmount) ?? 0
+              // Number(cumulativeReturnsResponse.data?.totalReturnAmount) ??
+              0
             ),
           },
         ],
@@ -197,6 +227,23 @@ export const DistributorHome: React.FC = () => {
     }
   }, [fetchPrincipalInvitesResponse]);
 
+  useEffect(() => {
+    if (
+      fetchMFADetailsResponse?.isSuccess &&
+      !showMFAModal &&
+      !showAcceptInviteModal
+    ) {
+      if (
+        selectedInvite?.mfaStatus &&
+        fetchMFADetailsResponse?.data?.config?.MFA_workspace
+      ) {
+        setShowAcceptInviteModal(true);
+      } else {
+        setShowMFAModal(true);
+      }
+    }
+  }, [fetchMFADetailsResponse]);
+
   return (
     <LinearGradient
       colors={Object.values(theme.linearGradient)}
@@ -208,7 +255,10 @@ export const DistributorHome: React.FC = () => {
         paddingVertical: 8,
       }}
     >
-      <TopHeader scrollPosition={scrollPosition} />
+      <TopHeader
+        scrollPosition={scrollPosition}
+        toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
+      />
       <Animated.ScrollView
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
@@ -249,7 +299,7 @@ export const DistributorHome: React.FC = () => {
                       setSelectedInvite(
                         pendingInvites.find((x) => x.id === id)
                       );
-                      setModalActive(true);
+                      checkMfa(pendingInvites.find((x) => x.id === id));
                     }}
                   />
                 </View>
@@ -307,21 +357,34 @@ export const DistributorHome: React.FC = () => {
             </Text>
             <div className={'principalCardContainer'}>
               {linkedWorkspaces?.map((item) => (
-                <PrincipalCard
-                  principal={item}
-                />
+                <PrincipalCard principal={item} />
               ))}
             </div>
           </View>
         )}
       </Animated.ScrollView>
-      {modalActive && selectedInvite && (
-        <AcceptInviteModal
-          setModalActive={setModalActive}
-          selectedInvite={selectedInvite}
-          fetchPrincipalInvites={fetchPrincipalInvites}
-        />
-      )}
+      <AcceptInviteModal
+        showAcceptInviteModal={showAcceptInviteModal}
+        onClose={() => {
+          setShowAcceptInviteModal(false);
+          setShowMFAModal(false);
+        }}
+        selectedInvite={selectedInvite}
+        fetchPrincipalInvites={fetchPrincipalInvites}
+      />
+      <MFAEnabledModal
+        showMFAModal={showMFAModal}
+        onClose={() => {
+          setShowMFAModal(false);
+          setShowAcceptInviteModal(false);
+        }}
+        onEnableMFASuccess={onEnableMFASuccess}
+        selectedInviteeName={selectedInvite?.senderWorkspace?.spaceName}
+      />
+      <KeyboardShortcutInfo
+        showKeyboardShortcuts={showKeyboardShortcuts}
+        onClickClose={() => setShowKeyboardShortcuts(false)}
+      />
     </LinearGradient>
   );
 };

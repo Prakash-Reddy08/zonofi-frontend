@@ -44,7 +44,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 
-interface OtherReturnDetailsScreenProps {
+interface ViewReturnDetailsScreenProps {
   isEdit: boolean;
   setIsEdit: (val: boolean) => void;
   setEventType: (val: string) => void;
@@ -62,8 +62,8 @@ interface OtherReturnDetailsScreenProps {
   setLRError?: (value: boolean) => void;
 }
 
-export const OtherReturnDetailsScreen: React.FC<
-  OtherReturnDetailsScreenProps
+export const ViewReturnDetailsScreen: React.FC<
+  ViewReturnDetailsScreenProps
 > = ({
   isEdit,
   setIsEdit,
@@ -237,6 +237,8 @@ export const OtherReturnDetailsScreen: React.FC<
         vehicleDetails={returnDetails?.vehicleDetails}
         goodsReceivedDate={returnDetails?.goodsReceivedDate}
         setLRError={setLRError}
+        headDivisionId={returnDetails?.headDivisionId}
+        category={returnDetails?.category}
       />
       <ReturnDetailsSummary
         isEdit={isEdit}

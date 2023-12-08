@@ -4,7 +4,11 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
-import { AcceptInviteModal, PendingInvite } from '@zonofi/seller-components';
+import {
+  AcceptInviteModal,
+  MFAEnabledModal,
+  PendingInvite,
+} from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
@@ -202,13 +206,14 @@ export const PrincipalSelectionScreen = () => {
           })}
         </View>
       </View>
-      {modalActive && selectedInvite && (
+      {/* {modalActive && selectedInvite && (
         <AcceptInviteModal
           setModalActive={setModalActive}
           selectedInvite={selectedInvite}
           fetchPrincipalInvites={fetchPrincipalInvites}
         />
       )}
+      <MFAEnabledModal showMFAModal={false} onClose={() => {}} /> */}
     </View>
   );
 };

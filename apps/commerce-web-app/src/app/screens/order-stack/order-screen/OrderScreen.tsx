@@ -23,6 +23,7 @@ import {
   OrderData,
   getSearchActive,
   ListOrderRequest,
+  useOrdersFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -35,6 +36,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   TableKey,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  TableSkeleton,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -78,7 +80,10 @@ export const OrderScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const cartModal = useAppSelector(getCartModalState);
   const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+    startDate:
+      loggedInUserType?.toLowerCase() === 'distributor'
+        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [openCalender, setOpenCalender] = useState(false);
@@ -92,6 +97,7 @@ export const OrderScreen: React.FC = () => {
     location?.state?.poPageSize ?? 20
   );
   const [fetch, response] = useListOrdersMutation();
+  const [fetchOrderFilters] = useOrdersFiltersMutation();
   const [fetchSearch, orderSearchResponse] = useListOrdersMutation();
   const [fetchOrdersEnterlist, ordersEnterlistResponse] =
     useListOrdersMutation();
@@ -116,7 +122,9 @@ export const OrderScreen: React.FC = () => {
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const startDate = moment(
-    new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
+    loggedInUserType?.toLowerCase() === 'distributor'
+      ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+      : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD'))
   ).format('YYYY-MM-DD');
   const endDate = moment(
     new Date(moment().format('YYYY-MM-DD')).toString()
@@ -126,7 +134,11 @@ export const OrderScreen: React.FC = () => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
-  const handleNavigate = (id: number, customerId?: string) => {
+  const handleNavigate = (
+    id: number,
+    customerId?: string,
+    importSource?: string
+  ) => {
     if (loggedInUserType === 'distributor') {
       navigate(
         CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
@@ -134,7 +146,13 @@ export const OrderScreen: React.FC = () => {
           selectedPrincipalName
         ),
         {
-          state: { selectedTab, pageNo, pageSize, appliedFilters },
+          state: {
+            selectedTab,
+            pageNo,
+            pageSize,
+            appliedFilters,
+            importSource,
+          },
         }
       );
     } else if (loggedInUserType === 'principal') {
@@ -143,7 +161,13 @@ export const OrderScreen: React.FC = () => {
           id
         )}?customerId=${customerId}`,
         {
-          state: { selectedTab, pageNo, pageSize, appliedFilters },
+          state: {
+            selectedTab,
+            pageNo,
+            pageSize,
+            appliedFilters,
+            importSource,
+          },
         }
       );
     }
@@ -173,6 +197,23 @@ export const OrderScreen: React.FC = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
     dispatch(updateHeaderVisible(false));
+  };
+
+  const getFilters = () => {
+    const body = {
+      workspaceId: selectedPrincipal.sellerId,
+      customerId: selectedPrincipal.inviteId,
+      startDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        : startDate,
+      endDate: !_.isEmpty(selectedDateFilters)
+        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        : endDate,
+      includeProductInfo: true,
+      includeCFA: true,
+      includeDivision: true,
+    };
+    fetchOrderFilters(body);
   };
 
   const getOrders = (type?: string) => {
@@ -207,7 +248,7 @@ export const OrderScreen: React.FC = () => {
           searchKeyword:
             type === 'enter' || type === 'search' ? searchTerm : '',
           filterModel: {
-            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+            headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             customerIds: getSelectedIds(ListInputItemOptions.customers),
@@ -220,12 +261,16 @@ export const OrderScreen: React.FC = () => {
           Object.keys(appliedFilters)?.length === 0 ? true : false,
       };
       if (type === 'search') {
-        setShowSearchCard(true);
-        fetchSearch(params);
+        if (searchTerm?.length > 5) {
+          setShowSearchCard(true);
+          fetchSearch(params);
+        }
       } else if (type === 'enter') {
-        setShowSearchCard(false);
-        setIsSearchShow(true);
-        fetchOrdersEnterlist(params);
+        if (searchTerm?.length > 5) {
+          setShowSearchCard(false);
+          setIsSearchShow(true);
+          fetchOrdersEnterlist(params);
+        }
       } else {
         setShowSearchCard(false);
         fetch(params);
@@ -253,6 +298,11 @@ export const OrderScreen: React.FC = () => {
       }
     }
   };
+
+  useEffect(() => {
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+
   useEffect(() => {
     fetchOrders();
   }, [
@@ -262,6 +312,16 @@ export const OrderScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     selectedPrincipal.sellerId,
     ...tabDependencies[selectedTab],
+  ]);
+
+  useEffect(() => {
+    if (!cartModal && selectedTab === 0) {
+      getFilters();
+    }
+  }, [
+    selectedTab,
+    selectedPrincipal.sellerId,
+    appliedFilters.calendarInputItem,
   ]);
 
   useEffect(() => {
@@ -315,7 +375,10 @@ export const OrderScreen: React.FC = () => {
   useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
-        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        startDate:
+          loggedInUserType?.toLowerCase() === 'distributor'
+            ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+            : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
       });
     }
@@ -340,7 +403,11 @@ export const OrderScreen: React.FC = () => {
         invoiceAmt={item?.invoice?.totalAmount}
         enableDivider={true}
         handleNavigate={() =>
-          handleNavigate(item?.id?.toString(), item?.customerId)
+          handleNavigate(
+            item?.id?.toString(),
+            item?.customerId,
+            item?.poFile?.importSource
+          )
         }
         orderId={item?.id}
         customerId={item?.customerId}
@@ -393,7 +460,10 @@ export const OrderScreen: React.FC = () => {
   useEffect(() => {
     dispatch(clearAppliedFilter());
     setDateSelectionRange({
-      startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+      startDate:
+        loggedInUserType?.toLowerCase() === 'distributor'
+          ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+          : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format('YYYY-MM-DD')),
     });
     return () => {
@@ -432,7 +502,10 @@ export const OrderScreen: React.FC = () => {
     return () => {
       dispatch(clearAppliedFilter());
       setDateSelectionRange({
-        startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
+        startDate:
+          loggedInUserType?.toLowerCase() === 'distributor'
+            ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+            : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
         endDate: new Date(moment().format('YYYY-MM-DD')),
       });
     };
@@ -604,12 +677,19 @@ export const OrderScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.orderStatus,
-                ListInputItemOptions.customers,
-              ],
+              listInputItemOptions:
+                loggedInUserType === 'distributor'
+                  ? [
+                      ListInputItemOptions.cfa,
+                      ListInputItemOptions.headDivision,
+                      ListInputItemOptions.orderStatus,
+                    ]
+                  : [
+                      ListInputItemOptions.cfa,
+                      ListInputItemOptions.headDivision,
+                      ListInputItemOptions.orderStatus,
+                      ListInputItemOptions.cfaCustomers,
+                    ],
               stringInputItemOptions: [],
             }}
             heading={{ text: 'Orders' }}
@@ -688,9 +768,10 @@ export const OrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <View style={{ flex: 1 }}>
-                <LoadingSpinner size={'large'} />
-              </View>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
             ) : !_.isEmpty(ordersList) ? (
               <OrdersList
                 //@ts-ignore
@@ -715,9 +796,10 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-            <View style={{ flex: 1 }}>
-              <LoadingSpinner size={'large'} />
-            </View>
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
           ) : !_.isEmpty(poList) ? (
             <PoOrdersList
               navigate={navigate}

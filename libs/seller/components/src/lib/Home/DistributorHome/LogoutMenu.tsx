@@ -1,13 +1,21 @@
 import {
+  clearWorkspaceData,
   dispatch,
+  getIsLoggedInOnBehalf,
   getUserData,
   getWorkspace,
   logOut,
+  switchUserDataToSupperUserData,
   useAppSelector,
   useLazyGetDocumentsQuery,
   useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
-import { HoverablePopUp, Tag, ThemeContext } from '@zonofi/shared';
+import {
+  HoverablePopUp,
+  SUPPORT_USER_ROUTES,
+  Tag,
+  ThemeContext,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -22,9 +30,14 @@ import { AccountIcon } from '../../Icons';
 interface Props {
   showBorder?: boolean;
   isHome?: boolean;
+  toggleKeyboardShortcutsModal?: () => void;
 }
 
-export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
+export const LogoutMenu: React.FC<Props> = ({
+  showBorder = false,
+  isHome,
+  toggleKeyboardShortcutsModal,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme, toggleTheme } = currentTheme;
   const navigate = useNavigate();
@@ -46,7 +59,9 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
   };
 
   useEffect(() => {
-    fetchProfile();
+    if (!['support', 'super-admin'].includes(loggedInUserType)) {
+      fetchProfile();
+    }
   }, []);
 
   const getBackgroundColor = (hovered, theme) =>
@@ -80,6 +95,7 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
     </Hoverable>
   );
   const widthAndHeightValue = isHome ? 40 : 32;
+  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
   return (
     <span
     // style={{ padding: isHome ? 0 : 8 }}
@@ -206,7 +222,23 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
               </View>
             </View>
             <Divider style={styles.divider} />
-            <Item
+            {loggedInUserType === 'distributor' && (
+              <Item
+                icon={
+                  <Image
+                    source={{
+                      uri: Z_SVGS.Accessibility,
+                      height: 14,
+                      width: 14,
+                    }}
+                    style={{ marginRight: 5 }}
+                  />
+                }
+                text={'Accessibility'}
+                onPress={() => toggleKeyboardShortcutsModal()}
+              />
+            )}
+            {/* <Item
               icon={
                 <Icon
                   name={theme.enableEdit ? 'sunny' : 'moon'}
@@ -218,7 +250,7 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
               }
               text={theme.enableEdit ? 'Light Theme' : 'Dark Theme'}
               onPress={toggleTheme}
-            />
+            /> */}
             <Item
               icon={
                 <Image
@@ -232,9 +264,15 @@ export const LogoutMenu: React.FC<Props> = ({ showBorder = false, isHome }) => {
               }
               text={'Logout'}
               onPress={() => {
-                logout();
-                dispatch(logOut());
-                navigate('/login');
+                if (!isLoggedInOnBehalf) {
+                  logout();
+                  dispatch(logOut());
+                  navigate('/login');
+                } else {
+                  dispatch(clearWorkspaceData());
+                  dispatch(switchUserDataToSupperUserData());
+                  navigate(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
+                }
               }}
             />
           </>

@@ -184,7 +184,12 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
       newData[index].isChild = false;
       newData[index].isLastChild = undefined;
       newData[index].parentIndex = undefined;
-      const deletedLine = { ...newData[index], quantity: 0, deleted: true, edited: true };
+      const deletedLine = {
+        ...newData[index],
+        quantity: 0,
+        deleted: true,
+        edited: true,
+      };
 
       newData.splice(index, 1);
       newData.push(deletedLine);
@@ -321,20 +326,21 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
     Partial<Record<ReturnTypeEnum, string>>
   > = {
     [CategoryEnum.NotExpired]: {
-      // [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.IncorrectProduct]: ReturnOrderLineStatusEnum.Rejected,
       [ReturnTypeEnum.RejectedByPolicy]: ReturnOrderLineStatusEnum.Rejected,
-      // [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.NotReceived]: ReturnOrderLineStatusEnum.Rejected,
+      [ReturnTypeEnum.PurchaseReturn]: ReturnOrderLineStatusEnum.Accepted,
       // [ReturnTypeEnum.NonDamaged]: ReturnOrderLineStatusEnum.Accepted,
     },
     [CategoryEnum.Expired]: {
-      // [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
-      // [ReturnTypeEnum.PurchaseReturn]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.Damaged]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.PurchaseReturn]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.RejectedByPolicy]: ReturnOrderLineStatusEnum.Rejected,
-      // [ReturnTypeEnum.NearExpiry]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.NearExpiry]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.IncorrectProduct]: ReturnOrderLineStatusEnum.Rejected,
-      // [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
+      [ReturnTypeEnum.NotSold]: ReturnOrderLineStatusEnum.Accepted,
       [ReturnTypeEnum.NotReceived]: ReturnOrderLineStatusEnum.Rejected,
     },
   };
@@ -371,7 +377,6 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
   };
 
   const getRowDataMap = (data: CreateReturnData[]) => {
-    console.log(data, 'getRowDataMap');
     return data
       .map((item, index) => {
         if (item.deleted) return null;
@@ -446,7 +451,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
               : '-',
           category:
             item.productVariant?.id && item.selectedBatch?.id !== '' ? (
-              item.selectedBatch?.category === 'expired' ? (
+              item.selectedBatch?.category === 'Expired' ? (
                 <Text style={{ color: theme.status.danger }}>Expired</Text>
               ) : (
                 'Not Expired'
@@ -467,7 +472,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             : '-',
           categoryExpiry: [
             item.productVariant?.id && item.selectedBatch?.id !== '' ? (
-              item.selectedBatch?.category === 'expired' ? (
+              item.selectedBatch?.category === 'Expired' ? (
                 <Text style={{ color: theme.status.danger }}>Expired</Text>
               ) : (
                 'Not Expired'
@@ -489,7 +494,7 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
                 {
                   list: statusList,
                   disableActiveOptionSetting:
-                    loggedInUserType === 'cfa' ? ['IP', 'NR'] : false,
+                    loggedInUserType === 'cfa' ? ['IP', 'NR', 'RBP'] : false,
                   disable: true,
                   selectedValue:
                     statusList.find((x) => x.id === item.status) ||
@@ -532,8 +537,14 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
             item?.productVariant?.id && item?.selectedBatch?.id !== ''
               ? isEdit
                 ? {
-                    list: typeList(item?.selectedBatch?.category),
+                    list: typeList(item?.selectedBatch?.category).filter((x) =>
+                      item.returnType === ReturnTypeEnum.NearExpiry
+                        ? x
+                        : x.id !== ReturnTypeEnum.NearExpiry
+                    ),
                     disable: true,
+                    disabledClick:
+                      item.returnType === ReturnTypeEnum.NearExpiry,
                     selectedValue:
                       typeList(item?.selectedBatch?.category).find(
                         (x) => x.id === item.returnType

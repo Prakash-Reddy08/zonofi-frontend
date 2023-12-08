@@ -17,7 +17,7 @@ import {
   updatePaginationKey,
   clearAppliedFilter,
   getPrincipalWorkspaceDetails,
-  useLazyListCartQuery,
+  useCartSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   ALL_ROUTES_VARIABLES,
@@ -56,18 +56,14 @@ const PrincipalHeaderNew = ({ disable = false }) => {
     getPrincipalWorkspaceDetails
   );
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
-  const [fetch, response] = useLazyListCartQuery();
+  const [fetch, response] = useCartSummaryMutation();
   const connectedPOD = useGetConnectedPOD();
 
   useEffect(() => {
     if (!_.isEmpty(principalWorkspaceDetails?.inviteId)) {
       fetch({
-        workspaceId: principalWorkspaceDetails.sellerId,
-        body: {
-          customerId: principalWorkspaceDetails.inviteId,
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
+        sellerWorkspaceId: principalWorkspaceDetails.sellerId,
+        customerId: principalWorkspaceDetails.inviteId,
       });
     }
   }, [principalWorkspaceDetails]);
@@ -209,8 +205,8 @@ const PrincipalHeaderNew = ({ disable = false }) => {
                 )
               )
             }
-            summary={response?.data?.summary}
-            isLoading={response?.isFetching}
+            summary={response?.data}
+            isLoading={response?.isLoading}
           />
         )}
 

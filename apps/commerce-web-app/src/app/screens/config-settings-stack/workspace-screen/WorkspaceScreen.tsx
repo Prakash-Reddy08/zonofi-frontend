@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useMemo, useEffect } from 'react';
 import {
   LoadingSpinner,
   ThemeContext,
@@ -24,6 +24,7 @@ import moment from 'moment';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import { CustomHeader, CustomHeaderProps } from '@zonofi/seller-design-system';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface workspaceData {
   id: string;
@@ -49,15 +50,17 @@ export const WorkspaceScreen: React.FC = () => {
   const [selectedData, setSelectedData] = useState<Selected>();
   const [filteredData, setFilteredData] = useState<workspaceData[]>([]);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [getConigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+  const [getConigDetails, conigDetailsResponse] =
+    useLazyGetConfigDetailsQuery();
   const [getSchema, schemaResonse] = useLazyGetConfigSchemaQuery();
   const [filters, setFilters] = useState<CustomHeaderProps>();
+  const loggedInUserType = useGetLoggedInUserType();
 
   React.useEffect(() => {
     setFilters({
       heading: { text: Hierarchy.WORKSPACE },
       left: ['heading'],
-      right: ['search'],
+      right: loggedInUserType === 'principal' ? ['search'] : [],
       search: {
         handleKeyEnter: handleKeyEnter,
       },
@@ -74,13 +77,14 @@ export const WorkspaceScreen: React.FC = () => {
   };
 
   const onOpenDrawer = (data: workspaceData) => {
+    setSelectedData({ id: data?.id, title: data?.moduleName });
     setSelectedId(data.id);
     setOpen(true);
-    setSelectedData({ id: data?.id, title: data?.moduleName });
   };
 
   const onCloseDrawer = () => {
     setOpen(false);
+    setSelectedData({id: '', title: ''})
   };
 
   const handleKeyEnter = () => {
@@ -96,77 +100,89 @@ export const WorkspaceScreen: React.FC = () => {
     handleKeyEnter();
   }, [searchText]);
 
-  const getActiveSetting = (module: string, activeSettings) => {
-    const workspaceData: workspaceData = {
-      id: v4(),
-      moduleName: module,
-      activeSettings: `${activeSettings ?? 0} settings`,
-      lastUpdated: '-',
-    };
-
-    if (activeSettings > 0) {
-      const configDetailsRes = getConigDetails({
-        workspaceId: workspaceId,
-        module: module as ConfigModule,
-        rollback: false,
-      });
-      configDetailsRes?.then((x) => {
-        if (x?.data) {
-          workspaceData.lastUpdated = getSelectedDay(x?.data.updatedDate);
-        }
-      });
-    }
-    return workspaceData;
-  };
-
   React.useEffect(() => {
     setIsLoading(true);
-    getSchema({});
+    getSchema({ workspaceId });
   }, []);
 
-  React.useEffect(() => {
-    if (schemaResonse?.data) {
-      let workspaceData: workspaceData[] = [];
-      schemaResonse?.data?.forEach((x) => {
-        const workspace = getActiveSetting(x.module, Object.keys(x).length - 1);
-        workspaceData = [...workspaceData, workspace];
-      });
-      setData(workspaceData);
+  const response = useMemo(async () => {
+    const getLastUpdatedDate = async (activeSettings, module) => {
+      if (activeSettings > 0) {
+        const date = await getConigDetails({
+          workspaceId: workspaceId,
+          module: module as ConfigModule,
+          rollback: false,
+        })
+          .unwrap()
+          .then((x) => {
+            return getSelectedDay(x.updatedDate);
+          })
+          .catch((e) => '-');
+        return date;
+      } else return '-';
+    };
+    if (schemaResonse?.data && schemaResonse?.isSuccess) {
+      const workspaceData: Promise<workspaceData>[] = schemaResonse?.data?.map(
+        async (x) => {
+          const activeSettings = Object.keys(x).length - 1 ?? 0;
+          const value = await getLastUpdatedDate(activeSettings, x.module);
+          const data: workspaceData = {
+            id: v4(),
+            moduleName: x.module,
+            activeSettings: `${activeSettings} settings`,
+            lastUpdated: value,
+          };
+          return data;
+        }
+      );
+      const resolvedData = await Promise.all(workspaceData);
       setIsLoading(false);
+      return resolvedData;
     } else {
-      setIsLoading(false);
+      if (schemaResonse?.isError || conigDetailsResponse?.isError) {
+        setIsLoading(false);
+      }
+      return [];
     }
   }, [schemaResonse]);
+
+  useEffect(() => {
+    response.then((resolvedData) => {
+      setData(resolvedData);
+    });
+  }, [response]);
 
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1 }}
     >
-      {isLoading ? (
-        <View style={{ height: '100vh' }}>
-          <LoadingSpinner size={'large'} />
-        </View>
-      ) : (
-        <>
-          <LinearGradientCard cardStyle={styles.cardStyle}>
-            <View style={{ paddingHorizontal: 20 }}>
+      <LinearGradientCard cardStyle={styles.cardStyle}>
+        {isLoading ? (
+          <View style={{ height: '100%' }}>
+            <LoadingSpinner size={'large'} />
+          </View>
+        ) : (
+          <>
+            <View style={{ paddingHorizontal: 20, paddingVertical: 8 }}>
               <CustomHeader {...filters} />
             </View>
             <WorkspaceList
               data={filteredData?.length > 0 ? filteredData : data}
               onOpenDrawer={onOpenDrawer}
             />
-          </LinearGradientCard>
-          <ConfigSettingsDrawer
-            open={open}
-            onClose={onCloseDrawer}
-            selectedId={selectedId}
-            details={selectedData}
-            hierarchy={Hierarchy.WORKSPACE}
-          />
-        </>
-      )}
+            {open && (
+              <ConfigSettingsDrawer
+                open={open}
+                onClose={onCloseDrawer}
+                selectedId={selectedId}
+                details={selectedData}
+                hierarchy={Hierarchy.WORKSPACE}
+              />
+            )}
+          </>
+        )}
+      </LinearGradientCard>
     </LinearGradient>
   );
 };

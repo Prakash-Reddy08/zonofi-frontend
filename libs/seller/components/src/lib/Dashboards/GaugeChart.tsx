@@ -8,6 +8,7 @@ import {
   getSelectedFilterIds,
   getSelectedFilterValues,
   LoadingSpinner,
+  StringInputItemOptions,
 } from '@zonofi/shared';
 import { PieChart } from './PieChart';
 import { ReportsDateSelectionOptionsArray } from '../Dashboard/helpers';
@@ -16,8 +17,12 @@ import {
   useGenerateOtifOrderFulfilmentReportMutation,
   getAppliedFilters,
   useAppSelector,
-  getPrincipalWorkspaceDetails,
   getWorkspace,
+  getPrincipalWorkspaceDetails,
+  getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
+  getCompanyCodeMap,
 } from '@zonofi/seller-rtk-store';
 import { formatDate } from './OTIFChart';
 import _ from 'lodash';
@@ -27,13 +32,17 @@ interface OrderFulfilmentData {
   value: number;
 }
 
-export const GaugeChart = ({ companyName }) => {
+export const GaugeChart = (props) => {
+  const { companyName } = props;
+  const companyCodeMap = useAppSelector(getCompanyCodeMap);
+
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
   );
   const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const [dateSelectionRange, setDateSelectionRange] =
     useState<SelectDateRange>();
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -47,30 +56,53 @@ export const GaugeChart = ({ companyName }) => {
   >([]);
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
+  const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
+    (x) => x.id === selectedLinkedWorkSpace?.id
+  )?.inviteId;
+
+  const distributor_id =
+    loggedInUserType === 'distributor'
+      ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
+      : getSelectedIds(ListInputItemOptions.distributors);
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
   };
 
   useEffect(() => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
     const getSelectedValues = (key) =>
       getSelectedFilterValues(appliedFilters, key);
+    const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
+    const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
+    const division_id = getSelectedIds(ListInputItemOptions.divisions);
+    const division_name = getSelectedValues(ListInputItemOptions.divisions);
 
-    const cfa_id = getSelectedIds(ListInputItemOptions.cfa)[0];
-    const cfa_name = getSelectedValues(ListInputItemOptions.cfa)[0];
-    const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
-    const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
-    const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
     )[0];
+    const product_id = appliedFilters?.stringInputItem
+      ? !_.isEmpty(
+          appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        )
+        ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
+        : []
+      : [];
     const workspaceId =
       loggedInUserType === 'distributor'
-        ? selectedPrincipal?.sellerId
+        ? !_.isEmpty(selectedPrincipal.sellerId)
+          ? selectedPrincipal.sellerId
+          : selectedLinkedWorkSpace.principalWorkspaceId
         : workspaceData.id;
 
-    if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
+    if (
+      (dateSelectionRange?.startDate &&
+        dateSelectionRange?.endDate &&
+        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+      loggedInUserType !== 'distributor'
+    ) {
       fetchOrderFulfilmentData({
         company_name: companyName,
         from_order_date: formatDate(dateSelectionRange?.startDate),
@@ -81,6 +113,7 @@ export const GaugeChart = ({ companyName }) => {
         division_name,
         distributor_id,
         distributor_name,
+        product_id,
         workspaceId,
       });
     }
@@ -88,6 +121,7 @@ export const GaugeChart = ({ companyName }) => {
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
     selectedPrincipal?.sellerId,
+    loggedInUserType === 'distributor' && companyCodeMap,
   ]);
 
   useEffect(() => {
@@ -150,15 +184,6 @@ export const GaugeChart = ({ companyName }) => {
     ).dateTime;
     setDateSelectionRange(dateRange);
   }, [selectedDateId]);
-
-  // const fulfillmentData = [
-  //   { value: 75, color: '#ADD219' },
-  //   { value: 25, color: '#F3F4F6' },
-  // ];
-  // const bouncedData = [
-  //   { value: 24, color: '#F39C26' },
-  //   { value: 76, color: '#F3F4F6' },
-  // ];
 
   const childComponent = () => {
     return (

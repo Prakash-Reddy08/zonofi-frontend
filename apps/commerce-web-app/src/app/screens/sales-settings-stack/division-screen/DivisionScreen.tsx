@@ -1,6 +1,7 @@
 import {
   LinearGradientCard,
   LoadingSpinner,
+  TableSkeleton,
   ThemeContext,
   highlight,
 } from '@zonofi/shared';
@@ -124,7 +125,8 @@ export const DivisionScreen: React.FC = () => {
 
   useEffect(() => {
     setPageNo(1);
-  }, [searchTerm, appliedFilters]);
+  }, [searchTerm, Object.keys(appliedFilters)?.length]);
+
 
   useEffect(() => {
     const selectedFilters =
@@ -164,13 +166,12 @@ export const DivisionScreen: React.FC = () => {
   };
 
   const headerRight: HeaderFeatures[] = cfaView
-    ? ['search', 'filter', 'pagination']
-    : ['search', 'filter', 'break', 'pagination'];
+    ? ['search', 'pagination']
+    : ['search', 'break', 'pagination'];
 
   return (
     <LinearGradientCard
-      colors={Object.values(theme.table.linearGradient)
-      }
+      colors={Object.values(theme.table.linearGradient)}
       cardStyle={{
         borderRadius: 4,
         overflow: 'hidden',
@@ -179,9 +180,7 @@ export const DivisionScreen: React.FC = () => {
         margin: 8,
       }}
     >
-      <View
-        style={{ paddingVertical: 10, paddingHorizontal: 20 }}
-      >
+      <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
         <CustomHeader
           left={['heading']}
           right={headerRight}
@@ -196,9 +195,7 @@ export const DivisionScreen: React.FC = () => {
             setPageSize: onSelectPage,
             pageSize: pageDetails,
           }}
-          filter={{
-            listInputItemOptions: [ListInputItemOptions.states],
-          }}
+          filter={{}}
           search={{
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
@@ -219,17 +216,10 @@ export const DivisionScreen: React.FC = () => {
         }}
       >
         {response?.isLoading ? (
-          <View style={{ height: '100vh' }}>
-            <View
-              style={{
-                borderWidth: 1,
-                borderColor: theme.table.highlight,
-                backgroundColor: theme.table.highlight,
-                marginHorizontal: 10,
-              }}
-            />
-            <LoadingSpinner size={'large'} />
-          </View>
+          <TableSkeleton
+            // columnCount={Object?.keys(columnConfig)?.length}
+            columnCount={5}
+          />
         ) : response?.data?.totalRecords > 0 ? (
           <DivisionList
             data={

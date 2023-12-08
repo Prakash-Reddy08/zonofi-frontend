@@ -69,6 +69,7 @@ export const VerifiedCodeField: React.FC<VerifiedCodeFieldProps> = ({
           {...codeFieldProps}
           value={value}
           cellCount={CELL_COUNT}
+          disabled
           rootStyle={styles.codeFieldRoot}
           keyboardType="number-pad"
           textContentType="oneTimeCode"

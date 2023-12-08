@@ -7,6 +7,7 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
+  headDivision = 'Head Divisions',
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
@@ -197,9 +198,9 @@ enum InviteStatus {
 }
 
 export interface customerFilterRequest {
-  workspaceId: string
+  workspaceId: string;
   dispatchFilter?: boolean;
-  eitherOr? : boolean;
+  eitherOr?: boolean;
 }
 
 export interface TeamMember {
@@ -370,4 +371,51 @@ export interface TranslationsResponseData {
 
 export interface TeamMembersRequest {
   workspaceId: string;
+}
+
+export interface OrderFilterRequest {
+  workspaceId: string;
+  customerId: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  includeSummary?: boolean;
+  includeInvoice?: boolean;
+  includeCustomer?: boolean;
+  includeStatus?: boolean;
+  includeCFA?: boolean;
+  includeDivision?: boolean;
+  searchKeyword?: string;
+  startDate: string;
+  endDate: string;
+  filterModel?: {
+    divisionIds: string[];
+    cfaIds: string[];
+    status: string[];
+    customerIds: string[];
+  };
+  skip?: number;
+}
+
+export interface OrderFilterResponse {
+  status: {
+    status: string;
+  }[];
+  divisions: {
+    divisionId: string;
+    divisionName: string;
+  }[];
+  fulfillments: {
+    cfaIds: string;
+    cfaName: string;
+  }[];
+  headDivisions: {
+    headDivisionId: string;
+    headDivisionName: string;
+  }
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
 }

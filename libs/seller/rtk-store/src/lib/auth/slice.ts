@@ -33,6 +33,7 @@ export interface UserAuthState {
   otpPayloadValue: any;
   mappingDataForSupportUser: MappedWorskpaceForSupportResponse;
   loginTime: number;
+  tempSupportUserData: User;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -47,6 +48,12 @@ export const initialUserAuthState: UserAuthState = {
     refreshToken: '',
     isVerified: false,
     integrationToken: '',
+    loggedInOnBehalfData: {
+      supportUserToken: '',
+      supportUserRefereshToken: '',
+      isLoggedInOnBehalf: false,
+      workspaceId: '',
+    },
   },
   isAuthenticated: false,
   otp: '',
@@ -71,6 +78,24 @@ export const initialUserAuthState: UserAuthState = {
     responseStatus: '',
   },
   loginTime: 0,
+  tempSupportUserData: {
+    mobile: '',
+    firstName: '',
+    lastName: '',
+    id: '',
+    role: '',
+    userType: '',
+    token: '',
+    refreshToken: '',
+    isVerified: false,
+    integrationToken: '',
+    loggedInOnBehalfData: {
+      supportUserToken: '',
+      supportUserRefereshToken: '',
+      isLoggedInOnBehalf: false,
+      workspaceId: '',
+    },
+  },
 };
 
 export const userSlice = createSlice({
@@ -113,6 +138,10 @@ export const userSlice = createSlice({
       state.userData = initialUserAuthState.userData;
       state.isInvite = initialUserAuthState.isInvite;
     },
+    switchUserDataToSupperUserData(state) {
+      state.userData = state.tempSupportUserData;
+      state.tempSupportUserData = initialUserAuthState.tempSupportUserData;
+    },
     storeFCMToken(state, action: PayloadAction<string>) {
       state.fcmToken = action.payload;
     },
@@ -120,8 +149,14 @@ export const userSlice = createSlice({
       if (action?.payload?.mobile || action?.payload?.email) {
         state.otp = action?.payload?.mobile?.otp?.toString();
         state.emailOtp = action?.payload?.email?.otp?.toString();
+        if (action.payload.temptoken) {
+          state.token = action.payload.temptoken;
+        }
       } else {
         state.otp = action?.payload?.otp?.toString();
+        if (action.payload.temptoken) {
+          state.token = action.payload.temptoken;
+        }
       }
     },
     onResendOTPSuccess(state, action: PayloadAction<ResendOTPResponse>) {
@@ -156,6 +191,13 @@ export const userSlice = createSlice({
     updateOtp(state, action: any) {
       state.otp = action.payload;
     },
+    updateInviteUserType(state, action: any) {
+      state.userData = {
+        ...state.userData,
+        inviteUserType: action.payload,
+      };
+    },
+
     updateOtpValue(state, action: any) {
       state.otpPayloadValue = action.payload;
     },
@@ -172,6 +214,26 @@ export const userSlice = createSlice({
     },
     updateLoginTime(state, action: PayloadAction<number>) {
       state.loginTime = action.payload;
+    },
+    storeSupportUserTokens(state, action: PayloadAction<string>) {
+      state.userData = {
+        ...state.userData,
+        loggedInOnBehalfData: {
+          supportUserToken: state.userData.token,
+          supportUserRefereshToken: state.userData.refreshToken,
+          isLoggedInOnBehalf: true,
+          workspaceId: action.payload,
+        },
+      };
+      state.tempSupportUserData = {
+        ...state.userData,
+        loggedInOnBehalfData: {
+          supportUserToken: state.userData.token,
+          supportUserRefereshToken: state.userData.refreshToken,
+          isLoggedInOnBehalf: false,
+          workspaceId: action.payload,
+        },
+      };
     },
   },
   extraReducers: (builder) => {
@@ -254,6 +316,9 @@ export const {
   updateUserPermissions,
   updateLoginTime,
   updateOtp,
+  updateInviteUserType,
+  storeSupportUserTokens,
+  switchUserDataToSupperUserData,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -283,7 +348,6 @@ export const getFCMToken = createSelector(
   getUserAuthState,
   (state) => state.fcmToken
 );
-
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);
 
@@ -323,4 +387,14 @@ export const getMappingDataForSupportUser = createSelector(
 export const getLoginTime = createSelector(
   getUserAuthState,
   (state) => state.loginTime
+);
+
+export const getIsLoggedInOnBehalf = createSelector(
+  getUserAuthState,
+  (state) => state.userData?.loggedInOnBehalfData?.isLoggedInOnBehalf || false
+);
+
+export const getLoggedInOnBehalfWorkspaceId = createSelector(
+  getUserAuthState,
+  (state) => state.userData?.loggedInOnBehalfData?.workspaceId
 );

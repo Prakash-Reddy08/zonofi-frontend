@@ -13,6 +13,9 @@ import {
   getToken,
   logOut,
   onRefreshToken,
+  useAppSelector,
+  getIsLoggedInOnBehalf,
+  getLoggedInOnBehalfWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/shared';
 
@@ -27,8 +30,7 @@ const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
-    console.log(accessToken, 'accessToken');
-    if (!headers.has("authorization") && accessToken) {
+    if (!headers.has('authorization') && accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
     return headers;
@@ -48,15 +50,27 @@ export const baseQueryWithReauth: BaseQueryFn<
   const isInvite = getIsInvite(store.getState());
   // const refreshToken = store.getState().userAuth.refreshToken;
   // const accessToken = store.getState().userAuth.token;
+  const isLoggedInOnBehalf = getIsLoggedInOnBehalf(store.getState());
+  const loggedInOnBehalfWorkspaceId = getLoggedInOnBehalfWorkspaceId(
+    store.getState()
+  );
 
-  if (!isInvite && result.error && result.error.status === 401) {
+  if (
+    !isInvite &&
+    result.error &&
+    result.error.status === 401 &&
+    api.endpoint !== 'verifyOTP'
+  ) {
     const refreshResult = await baseQuery(
       {
-        url: 'regenerate/token',
+        url: isLoggedInOnBehalf
+          ? 'regenerate/supportToken'
+          : 'regenerate/token',
         method: 'POST',
         body: {
           refreshToken: refreshToken,
           token: accessToken,
+          workspaceId: loggedInOnBehalfWorkspaceId,
         },
       },
       api,
@@ -78,5 +92,14 @@ export const Api = createApi({
   reducerPath: REDUCER_PATH_ZONO_SELLER_API,
   baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),
-  tagTypes: ['User', 'Payment', 'ActiveOrder', 'TeamInvites', 'Notifications', 'CartSummary'],
+  tagTypes: [
+    'User',
+    'Payment',
+    'ActiveOrder',
+    'TeamInvites',
+    'Notifications',
+    'CartSummary',
+    'workspace',
+    'userData',
+  ],
 });

@@ -42,6 +42,12 @@ export interface User {
   isOtpValid?: boolean;
   authChannel?: string;
   mfaAuthChannel?: string;
+  loggedInOnBehalfData: {
+    isLoggedInOnBehalf: boolean;
+    supportUserToken: string;
+    supportUserRefereshToken: string;
+    workspaceId: string;
+  };
 }
 export interface ICfaDivision {
   id: string;
@@ -160,6 +166,7 @@ export interface SendOTPResponse {
   resendAttemptsLeft?: number;
   loginAttemptsLeftMessage?: string;
   otp: number;
+  temptoken: string;
 }
 
 export interface OTPResponseChannel {
@@ -232,7 +239,7 @@ export interface FCMTokenResponse {
 
 export interface loginOnBehalfRequest {
   mobile?: string;
-  workspaceId?: string;
+  workspaceId: string;
 }
 
 export interface UserSendOtpRequest {

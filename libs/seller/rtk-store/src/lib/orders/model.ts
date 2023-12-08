@@ -707,6 +707,7 @@ export interface ListOrderRequest {
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
+      headDivisionIds?:  string[],
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
@@ -936,6 +937,7 @@ export interface UploadOrderFileRequest {
 }
 
 export interface UploadOrderFileResponse {
+  quantity?: number;
   sequence?: number;
   poFileId?: string;
   distributorErpSku?: string;
@@ -1004,7 +1006,7 @@ export interface PoFile {
   taxAmount: string;
   discount: string;
   total: string;
-  totalWithTax: string;
+  totalWithTax: number;
   proratedPrice: string;
   proratedPriceWithTax: number;
   status: string;
@@ -1014,7 +1016,7 @@ export interface PoFile {
   createdBy?: string;
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
-  mappedLineCount?: string;
+  mappedLineCount?: number | string;
   // orderLines?: POLineData[];
 }
 
@@ -1119,7 +1121,7 @@ export interface POLines {
   initialListPrice?: string;
   listPrice?: string;
   listPriceIncludesTax?: boolean;
-
+  promotionId?: number;
   cancelledQuantity?: number;
   erpOrderNumber?: null | string;
   refOrderNumberL?: string;
@@ -1326,6 +1328,7 @@ export interface MappingData {
   productVariantId?: number;
   unitQuantity?: number;
   freeQty?: number;
+  quantity?: number;
   pts: number;
   currentStock: number | string;
   minQty?: number;

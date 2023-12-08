@@ -114,7 +114,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
         otp: otp,
         mfaStatus: mfaStatus,
         authChannel: 'mobile',
-        email: newContact,
+        mobile: `091${newContact}`,
       });
     }
   };
@@ -190,6 +190,15 @@ export const AddAuthChannelForm: React.FC<any> = () => {
   }, [addChannelAPIResponse]);
 
   useEffect(() => {
+    if (
+      verifyOtpResponse?.isError &&
+      verifyOtpResponse?.error &&
+      (verifyOtpResponse?.error as any)?.data?.statusCode === 401
+    ) {
+      navigateToFunc('/login', {
+        state: { error: Strings.SESSION_EXPIRED },
+      });
+    }
     if (verifyOtpResponse?.isSuccess) {
       if (verifyOtpResponse.data.role === 'support') {
         dispatch(authenticate());

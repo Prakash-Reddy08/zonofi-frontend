@@ -36,106 +36,117 @@ export const PaymentsHelpSection = () => {
 
       <View style={styles.buttonContainer}>
         <View style={styles.flexRow}>
-        <TouchableOpacity style={styles.button}>
-          <Image source={{ uri: Z_SVGS.Payments }} style={styles.iconStyle} />
-          <Text
-            style={[
-              styles.buttonText,
-              {
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-          >
-            Send payment links and reminders
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity style={styles.button}>
+            <Image source={{ uri: Z_SVGS.Payments }} style={styles.iconStyle} />
+            <Text
+              style={[
+                styles.buttonText,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+            >
+              Send payment links and reminders
+            </Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity style={styles.button}>
-          <Image
-            source={{ uri: Z_SVGS.Collections }}
-            style={styles.iconStyle}
-          />
-          <Text
-            style={[
-              styles.buttonText,
-              {
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-          >
-            Collect payments digitally
-          </Text>
-        </TouchableOpacity>
-
+          <TouchableOpacity style={styles.button}>
+            <Image
+              source={{ uri: Z_SVGS.Collections }}
+              style={styles.iconStyle}
+            />
+            <Text
+              style={[
+                styles.buttonText,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+            >
+              Collect payments digitally
+            </Text>
+          </TouchableOpacity>
         </View>
         <View style={styles.flexRow}>
-        <TouchableOpacity style={styles.button}>
-          <Image source={{ uri: Z_SVGS.Reconciles }} style={styles.iconStyle} />
-          <Text
-            style={[
-              styles.buttonText,
-              {
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-          >
-            Reconcile automatically
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity style={styles.button}>
+            <Image
+              source={{ uri: Z_SVGS.Reconciles }}
+              style={styles.iconStyle}
+            />
+            <Text
+              style={[
+                styles.buttonText,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+            >
+              Reconcile automatically
+            </Text>
+          </TouchableOpacity>
 
-        <TouchableOpacity style={styles.button}>
-          <Image source={{ uri: Z_SVGS.Reward }} style={styles.iconStyle} />
-          <Text
-            style={[
-              styles.buttonText,
-              {
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
-          >
-            Rewards
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity style={styles.button}>
+            <Image source={{ uri: Z_SVGS.Reward }} style={styles.iconStyle} />
+            <Text
+              style={[
+                styles.buttonText,
+                {
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+            >
+              Rewards
+            </Text>
+          </TouchableOpacity>
         </View>
-
-        
-      </View>
-     <TouchableOpacity>
-     <LinearGradient
-        colors={['#4481B4', '#22415A']}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 0.0, x: 1.0 }}
-        style={styles.getStartedButton}
-      >
-        <Button
-          uppercase={false}
-          style={[styles.submitButton]}
-          disabled={false}
-          onPress={() => {}}
+        <Text
+          style={[
+            {
+              color: colors.zonoRed.color1,
+              letterSpacing: 0,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              textAlign: 'center',
+              marginTop: 20,
+            },
+          ]}
         >
-          <Text
-            style={[
-              {
-                color: colors.white.color,
-                letterSpacing: 0,
-                fontFamily: theme.fontConfig.regular.fontFamily,
-              },
-            ]}
+          Coming Soon...!
+        </Text>
+      </View>
+      <TouchableOpacity>
+        <LinearGradient
+          colors={['#4481B4', '#22415A']}
+          start={{ y: 0.0, x: 0.0 }}
+          end={{ y: 0.0, x: 1.0 }}
+          style={styles.getStartedButton}
+        >
+          <Button
+            uppercase={false}
+            style={[styles.submitButton]}
+            disabled={false}
+            onPress={() => {}}
           >
-            Get Started
-          </Text>
-        </Button>
-      </LinearGradient>
-     </TouchableOpacity>
-      
+            <Text
+              style={[
+                {
+                  color: colors.white.color,
+                  letterSpacing: 0,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                },
+              ]}
+            >
+              Get Started
+            </Text>
+          </Button>
+        </LinearGradient>
+      </TouchableOpacity>
     </View>
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {
@@ -143,11 +154,11 @@ const styles = StyleSheet.create({
     padding: 20,
     flexDirection: 'column',
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
   },
   flexRow: {
     flexDirection: 'row',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   headerText: {
     fontSize: 20,

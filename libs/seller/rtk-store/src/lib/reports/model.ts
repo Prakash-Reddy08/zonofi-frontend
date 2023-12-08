@@ -53,13 +53,13 @@ export interface OtifDetailsRequest {
   company_id?: string;
   groupby_flag?: string;
   company_name: string;
-  cfa_id?: string;
-  cfa_name?: string;
-  distributor_id?: string;
-  distributor_name?: string;
-  division_id?: string;
-  division_name?: string;
-  product_id?: number;
+  cfa_id?: string[];
+  cfa_name?: string[];
+  distributor_id?: string[];
+  distributor_name?: string[];
+  division_id?: string[];
+  division_name?: string[];
+  product_id?: string[];
   workspaceId: string;
 }
 interface OtifOrderFulfilmentDetail {

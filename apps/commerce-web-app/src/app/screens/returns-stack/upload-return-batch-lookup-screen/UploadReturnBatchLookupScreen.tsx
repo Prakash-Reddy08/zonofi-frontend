@@ -93,10 +93,10 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
       setRedirectToMapping(false);
       try {
         const errData = (uploadFileResponse?.error as any)?.data;
-        if (errData?.message?.stack?.toLowerCase().includes('ticket')) {
+        if (errData?.message?.error?.toLowerCase().includes('ticket')) {
           setErrorMessage(Strings.UPLOAD_RETURN_TICKET_CREATED);
           setTicketId(
-            errData?.message?.stack?.split('-')[1]?.trim()?.split('\n')[0]
+            errData?.message?.error?.split('-')[1]?.trim()?.split('\n')[0]
           );
         } else {
           setErrorMessage('Something went wrong');

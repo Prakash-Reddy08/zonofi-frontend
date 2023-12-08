@@ -29,6 +29,9 @@ import {
   updateToken,
   updateUserRoles,
   updateLoginTime,
+  updateInviteUserType,
+  storeSupportUserTokens,
+  updateUser,
 } from './slice';
 import moment from 'moment';
 
@@ -101,7 +104,7 @@ export const userApi = Api.injectEndpoints({
                   })
                 );
               }
-              if (response?.data?.role !== 'support') {
+              if (!['support', 'admin'].includes(response?.data?.role)) {
                 dispatch(
                   userApi.endpoints.getUserPermissions.initiate({
                     roleSlugs: response?.data?.workspaceRoles || [],
@@ -170,6 +173,12 @@ export const userApi = Api.injectEndpoints({
           params: args,
         };
       },
+      providesTags: ['userData'],
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(updateUser(response.data));
+        });
+      },
     }),
     getUserPermissions: build.mutation<
       UserPermissionsResponse[],
@@ -178,8 +187,7 @@ export const userApi = Api.injectEndpoints({
       query: (UserPermissionsRequest) => {
         return {
           url: 'workspaces/roles/details',
-          body: UserPermissionsRequest,
-          method: 'POST',
+          method: 'GET',
         };
       },
     }),
@@ -202,8 +210,11 @@ export const userApi = Api.injectEndpoints({
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then((response) => {
+          dispatch(storeSupportUserTokens(request.workspaceId));
           dispatch(updateToken(response.data.token));
           dispatch(updateRefreshToken(response.data.refreshToken));
+          dispatch(updateInviteUserType(response.data.inviteUserType));
+          // dispatch(updateLoggedInOnBehalf(true));
         });
       },
     }),
@@ -215,6 +226,7 @@ export const userApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['userData'],
     }),
     regenerateToken: build.mutation<
       UserTokens,

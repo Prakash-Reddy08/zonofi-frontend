@@ -12,6 +12,7 @@ export interface DetailsSummaryWrapperProps {
     level2: boolean;
   };
   displayItem: (item: SummaryItem) => JSX.Element;
+  containerWidth?: number
 }
 
 interface SummaryItem {
@@ -27,6 +28,8 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
   data,
   divider,
   displayItem,
+  containerWidth = 200,
+
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -39,7 +42,7 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
   const [showMore, setShowMore] = useState(false);
 
   const itemWidth = useMemo(
-    () => max([width / (count + 0.25), 200]) || 200,
+    () => max([width / (count + 0.25), containerWidth]) || 200,
     [width, count]
   );
 
@@ -70,7 +73,6 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
 
   return (
     <View
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       style={{
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
@@ -80,26 +82,24 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
         flexDirection: 'row',
       }}
     >
-      <ScrollView horizontal={true} style={{ overflow: 'hidden' }}>
-        {width === 0 ? (
-          <LoadingSpinner size={'small'} containerStyle={{ flex: 1 }} />
-        ) : (
-          <View>
-            {displayRow(data.upper)}
-            {showMore ? (
-              <>
-                {showDivider(divider.level1)}
-                {displayRow(data.middle)}
-                {showDivider(divider.level2)}
-                {displayRow(data.lower)}
-              </>
-            ) : null}
-          </View>
-        )}
-      </ScrollView>
+      <View
+        style={{ flex: 1 }}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      >
+        {displayRow(data.upper)}
+        {showMore ? (
+          <>
+            {showDivider(divider.level1)}
+            {displayRow(data.middle)}
+            {showDivider(divider.level2)}
+            {displayRow(data.lower)}
+          </>
+        ) : null}
+      </View>
+
       <TouchableOpacity
         onPress={() => setShowMore(!showMore)}
-        style={{ minWidth: 55, alignItems: 'center', justifyContent: 'center' }}
+        style={{ minWidth: 50, alignItems: 'center', justifyContent: 'center' }}
       >
         <Icon
           type={'entypo'}

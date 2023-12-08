@@ -77,6 +77,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => {
     setExpandedId([]);
+    setSelectedIds([]);
     dispatch(toggleCartModal());
   };
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
@@ -197,8 +198,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     );
     if (manualOrdersData && selectedTab === OrderImportSourceEnum.MANUAL) {
       setSelectedIds(manualOrdersData?.map((x) => x.id));
-    } else {
-      setSelectedIds([]);
     }
   }, [selectedTab, cartData]);
 
@@ -241,6 +240,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           body: {
             pofileId: selectedTabCartData[values[0]]?.id,
             includeInCartItemsOnly: true,
+            includePromotion: true,
           },
         });
       }
@@ -296,7 +296,14 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           </View>
           <Divider style={styles.divider} />
           <View style={{ paddingHorizontal: 10 }}>
-            <CartSummary cartType="mini" summary={cartsummary} />
+            <CartSummary
+              cartType="mini"
+              summary={cartsummary}
+              postCheckout={() => {
+                setExpandedId([]);
+                setSelectedIds([]);
+              }}
+            />
           </View>
           <Divider style={styles.divider} />
           <View style={styles.paddingH20}>
@@ -353,6 +360,10 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         <View style={styles.paddingH20}>
           <CheckoutButton
             orderData={getOrderData()}
+            postCheckout={() => {
+              setExpandedId([]);
+              setSelectedIds([]);
+            }}
             orderType={selectedTab}
             selectedIds={selectedIds}
           />

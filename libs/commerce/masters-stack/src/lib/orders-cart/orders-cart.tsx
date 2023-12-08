@@ -6,7 +6,6 @@ import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
   showToast,
-  updateDeletePOFile,
   useAppSelector,
   useDeletePoFileMutation,
   useLazyListCartQuery,
@@ -15,7 +14,10 @@ import {
   PoFile,
   getActivePOOrder,
   getCartSummary,
-  getDeletePOFile,
+  getCartModalState,
+  getExtendedCartState,
+  closeCartModal,
+  closeExtendedCartModal,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -42,10 +44,11 @@ export const OrdersCart: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetch, cartResponse] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [fetchDeletePO, responseDeletePO] = useDeletePoFileMutation();
-  const deletePOFile = useAppSelector(getDeletePOFile);
   const activePOOrder = useAppSelector(getActivePOOrder);
   const cartSummary = useAppSelector(getCartSummary);
+
+  const miniCartState = useAppSelector(getCartModalState);
+  const extendedCartState = useAppSelector(getExtendedCartState);
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
@@ -92,45 +95,6 @@ export const OrdersCart: React.FC = () => {
   useEffect(() => {
     getCartList();
   }, [selectedPrincipal, selectedCustomer]);
-
-  useEffect(() => {
-    const customerId = getCustomerId();
-    if (deletePOFile && !_.isNull(customerId)) {
-      fetchDeletePO({
-        workspaceId: selectedPrincipal.sellerId,
-        poFileId: deletePOFile.id,
-        customerId: customerId,
-        poFileImportSource: deletePOFile.importSource,
-      });
-    }
-  }, [deletePOFile?.id]);
-
-  useEffect(() => {
-    if (responseDeletePO.isError) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: `${(responseDeletePO?.error as any)?.data?.message}`,
-          responseStatus: 'WARNING',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-
-    if (responseDeletePO.isSuccess) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: responseDeletePO.data.message,
-          responseStatus: 'SUCCESS',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-      getCartList();
-    }
-
-    dispatch(updateDeletePOFile(null));
-  }, [responseDeletePO]);
 
   const getTag = (text: string) => {
     const tagStyles = [
@@ -192,16 +156,16 @@ export const OrdersCart: React.FC = () => {
       return {
         poFileLineId: line.id,
         importSource: line.modeOfOrder,
-        productId: line.productVariantId || line.product.productVariantId || 0,
+        productId: line.productVariantId || line.product?.productVariantId || 0,
         orderId: line.orderId,
         orderLineId: line.orderLineId,
         skuCode: {
-          title: line.product.sku,
+          title: line.product?.sku,
           image: null,
           isHyperLink: true,
           navigate: () =>
             handleNavigate(
-              line.productVariantId || line.product.productVariantId || 0
+              line.productVariantId || line.product?.productVariantId || 0
             ),
         },
         productTitle: [
@@ -274,15 +238,15 @@ export const OrdersCart: React.FC = () => {
           ? getTag(line.divisionName)
           : '-',
         pts: line?.unitPrice
-          ? `${getFormattedAmount(Number(line?.unitPrice) / 100)}`
+          ? `${getFormattedAmount(Number(line?.unitPrice))}`
           : '-',
         discountedUnitPrice:
           Number(line?.discountedUnitPrice) !== 0 &&
           line?.discountedUnitPrice < line?.unitPrice
-            ? `${getFormattedAmount(Number(line?.discountedUnitPrice) / 100)}`
+            ? `${getFormattedAmount(Number(line?.discountedUnitPrice))}`
             : '-',
         tax: `${getFormattedAmount(
-          (Number(line.linePriceWithTax) - Number(line.linePrice)) / 100
+          Number(line.linePriceWithTax) - Number(line.linePrice)
         )} ${
           line?.taxCategory?.includes('-')
             ? `(${line.taxCategory.split('-')[1]}%)`
@@ -291,14 +255,11 @@ export const OrdersCart: React.FC = () => {
         savings:
           Number(line?.linePrice) - Number(line.discountedLinePrice) > 0
             ? `${getFormattedAmount(
-                (Number(line?.linePrice) - Number(line.discountedLinePrice)) /
-                  100
+                Number(line?.linePrice) - Number(line.discountedLinePrice)
               )}`
             : '-',
         total: line?.proratedLinePriceWithTax
-          ? `${getFormattedAmount(
-              Number(line?.proratedLinePriceWithTax) / 100
-            )}`
+          ? `${getFormattedAmount(Number(line?.proratedLinePriceWithTax))}`
           : '-',
         packSize: line?.product?.packSize ?? '-',
         moq:
@@ -342,8 +303,8 @@ export const OrdersCart: React.FC = () => {
                     mappingData={{
                       id: line.id,
                       poFileId: line?.poFileId ?? poFileId,
-                      distributorErpSku: line.product.sku.toString(),
-                      distributorProductName: line.product.description,
+                      distributorErpSku: line.product?.sku.toString(),
+                      distributorProductName: line.product?.description,
                       pts: Number(line.unitPrice),
                       source: line.modeOfOrder,
                       currentStock: line.quantity,
@@ -414,8 +375,8 @@ export const OrdersCart: React.FC = () => {
                 mappingData={{
                   id: line.id,
                   poFileId: poFileId,
-                  distributorErpSku: line.product.sku.toString(),
-                  distributorProductName: line.product.description,
+                  distributorErpSku: line.product?.sku.toString(),
+                  distributorProductName: line.product?.description,
                   pts: Number(line.unitPrice),
                   source: line.modeOfOrder,
                   currentStock: line.quantity,
@@ -476,7 +437,7 @@ export const OrdersCart: React.FC = () => {
           };
         }
         acc[x[key]].subRows.push(
-          getRowCellDataMap(x, cartType, poFileId, poFile, lines)
+          getRowCellDataMap(x, cartType, poFileId, poFile, poFile.lines || [])
         );
         return acc;
       }, {});
@@ -485,6 +446,22 @@ export const OrdersCart: React.FC = () => {
     },
     [getRowCellDataMap]
   );
+
+  const keyboardHandler = (event: KeyboardEvent) => {
+    if (event.code === 'Escape') {
+      dispatch(closeCartModal());
+      dispatch(closeExtendedCartModal());
+    }
+  };
+
+  useEffect(() => {
+    if (miniCartState || extendedCartState) {
+      document.addEventListener('keydown', keyboardHandler);
+    }
+    return () => {
+      document.removeEventListener('keydown', keyboardHandler);
+    };
+  }, [miniCartState, extendedCartState]);
 
   return (
     <>

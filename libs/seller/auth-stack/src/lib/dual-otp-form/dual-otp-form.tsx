@@ -107,12 +107,11 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   };
 
   const resendOTPInput = () => {
-    setOtp('');
     if (firstContactVerified) {
-      if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'phone') {
+      if (verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile') {
         resendOtp({
           authChannel: 'mobile',
-          mobile: `091${verifyFirstContactResponse?.data?.mobile}`,
+          mobile: `${verifyFirstContactResponse?.data?.mobile}`,
         });
       } else {
         resendOtp({
@@ -127,6 +126,9 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         resendOtp({ authChannel: 'email', email: value });
       }
     }
+    setOtp('');
+    setError('');
+    setKey(key + 1);
   };
 
   const onSubmit = () => {
@@ -195,17 +197,26 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
 
   useEffect(() => {
     if (
+      verifyFirstContactResponse?.isError &&
+      verifyFirstContactResponse?.error &&
+      (verifyFirstContactResponse?.error as any)?.data?.statusCode === 401
+    ) {
+      navigateFunction('/login', {
+        state: { error: Strings.SESSION_EXPIRED },
+      });
+    }
+    if (
       verifyFirstContactResponse.isSuccess &&
       verifyFirstContactResponse.data
     ) {
-      const attemptsLeft = verifyFirstContactResponse.data.attemptsLeft;
-      const message = verifyFirstContactResponse.data.message;
-      const timeLeft = verifyFirstContactResponse.data.timeLeft;
-      const alertMessage = verifyFirstContactResponse.data.alertMessage;
-      const uom = verifyFirstContactResponse.data.uom ?? 'minutes';
+      const attemptsLeft = verifyFirstContactResponse?.data?.attemptsLeft;
+      const message = verifyFirstContactResponse?.data?.message;
+      const timeLeft = verifyFirstContactResponse?.data?.timeLeft;
+      const alertMessage = verifyFirstContactResponse?.data?.alertMessage;
+      const uom = verifyFirstContactResponse?.data?.uom ?? 'minutes';
       if (message) {
         setError(
-          `${message}\n${verifyFirstContactResponse.data.loginAttemptsLeftmessage}`
+          `${message}\n${verifyFirstContactResponse?.data?.loginAttemptsLeftmessage}`
         );
         if (attemptsLeft === 0 && timeLeft) {
           setOtp('');
@@ -222,30 +233,40 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         setError('');
         setTimeLeft({ time: 0, uom: 'minutes' });
         setResendCodeEnabled(false);
+        setKey(key + 1);
         setFirstContactVerified(true);
       }
     } else if (
       verifyFirstContactResponse.isError &&
-      verifyFirstContactResponse.error
+      verifyFirstContactResponse?.error
     ) {
       // @ts-ignore
-      setError(verifyFirstContactResponse.error?.data?.message ?? '');
+      setError(verifyFirstContactResponse?.error?.data?.message ?? '');
     }
   }, [verifyFirstContactResponse]);
 
   useEffect(() => {
     if (
+      verifySecondContactResponse?.isError &&
+      verifySecondContactResponse?.error &&
+      (verifySecondContactResponse?.error as any)?.data?.statusCode === 401
+    ) {
+      navigateFunction('/login', {
+        state: { error: Strings.SESSION_EXPIRED },
+      });
+    }
+    if (
       verifySecondContactResponse.isSuccess &&
       verifySecondContactResponse.data
     ) {
-      const attemptsLeft = verifySecondContactResponse.data.attemptsLeft;
-      const message = verifySecondContactResponse.data.message;
-      const timeLeft = verifySecondContactResponse.data.timeLeft;
-      const alertMessage = verifySecondContactResponse.data.alertMessage;
-      const uom = verifySecondContactResponse.data.uom ?? 'minutes';
+      const attemptsLeft = verifySecondContactResponse?.data?.attemptsLeft;
+      const message = verifySecondContactResponse?.data?.message;
+      const timeLeft = verifySecondContactResponse?.data?.timeLeft;
+      const alertMessage = verifySecondContactResponse?.data?.alertMessage;
+      const uom = verifySecondContactResponse?.data?.uom ?? 'minutes';
       if (message) {
         setError(
-          `${message}\n${verifySecondContactResponse.data.loginAttemptsLeftmessage}`
+          `${message}\n${verifySecondContactResponse?.data?.loginAttemptsLeftmessage}`
         );
         if (attemptsLeft === 0 && timeLeft) {
           setOtp('');
@@ -258,11 +279,11 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         setError(alertMessage);
         setOtp('');
       } else {
-        if (verifySecondContactResponse.data.role === 'support') {
+        if (verifySecondContactResponse?.data?.role === 'support') {
           dispatch(authenticate());
 
           navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
-        } else if (verifySecondContactResponse.data.role === 'admin') {
+        } else if (verifySecondContactResponse?.data?.role === 'admin') {
           dispatch(authenticate());
 
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
@@ -275,7 +296,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       verifySecondContactResponse.error
     ) {
       // @ts-ignore
-      setError(verifySecondContactResponse.error?.data?.message ?? '');
+      setError(verifySecondContactResponse?.error?.data?.message ?? '');
     }
   }, [verifySecondContactResponse]);
 
@@ -328,16 +349,16 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   }, [resendOtpValue]);
 
   useEffect(() => {
-    if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
-      if (resendOTPResponse.data.sendOtp) {
-        setOtp(resendOTPResponse?.data?.otp.toString());
+    if (resendOTPResponse.isSuccess && resendOTPResponse?.data) {
+      if (resendOTPResponse?.data?.sendOtp) {
+        setOtp(resendOTPResponse?.data?.otp?.toString());
         //@ts-ignore
         setError(resendOTPResponse?.data?.message);
       } else {
-        const resendAttemptsLeft = resendOTPResponse.data.resendAttemptsLeft;
-        const message = resendOTPResponse.data.message;
-        const timeLeft = resendOTPResponse.data.timeLeft;
-        const uom = resendOTPResponse.data.uom;
+        const resendAttemptsLeft = resendOTPResponse?.data?.resendAttemptsLeft;
+        const message = resendOTPResponse?.data?.message;
+        const timeLeft = resendOTPResponse?.data?.timeLeft;
+        const uom = resendOTPResponse?.data?.uom;
         if (message) {
           setError(message);
           if (resendAttemptsLeft === 0 && timeLeft) {
@@ -351,7 +372,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       }
     } else if (resendOTPResponse.isError) {
       //@ts-ignore
-      setError(resendOTPResponse.error.data.message);
+      setError(resendOTPResponse?.error?.data?.message);
     }
   }, [resendOTPResponse]);
 
@@ -423,7 +444,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
                 isMobile={isMobile}
               />
               <EditCodeField
-                key={567}
+                key={key}
                 codeFieldProps={props}
                 isMobile={
                   verifyFirstContactResponse?.data?.mfaAuthChannel === 'mobile'
@@ -456,7 +477,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
           ) : (
             <>
               <EditCodeField
-                key={123}
+                key={key}
                 codeFieldProps={props}
                 ref={ref}
                 isMobile={isMobile}

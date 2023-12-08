@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AccordionItem,
   CustomAccordianList,
   colors,
-  isNullOrUndefined,
 } from '@zonofi/shared';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
 import { View } from 'react-native';
@@ -12,17 +11,9 @@ import {
   CartPOFileDisplayData,
   POLineData,
   PoFile,
-  PoOrderDetailsResponse,
-  dispatch,
-  getPofilesDetailMap,
-  getPrincipalWorkspaceDetails,
-  updatePOFile,
-  useAppSelector,
-  useGetTrackPODetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import _, { isNumber } from 'lodash';
+import _ from 'lodash';
 import { ActivityIndicator } from 'react-native-paper';
-import { getPOFileDetailsToPOLineData } from '@zonofi/seller-utilities';
 export interface ProductVariant {
   sku: string;
   translations: Translation[];
@@ -96,7 +87,6 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
   >([]);
   const [expandedIds, setExpandedIds] = useState<number[]>([]);
 
-  const poFilesDetailMap = useAppSelector(getPofilesDetailMap);
   const getSplittedData = (data: POLineData[]) => {
     const divisionGroup: POLineData[] = [],
       cfaGroup: POLineData[] = [],
@@ -168,43 +158,45 @@ export const GroupedDataAccordion: React.FC<GroupedDataAccordionProps> = ({
       ...cfaGroupedData,
       ...discardedGroupData,
     ]);
-  }, [data, poFilesDetailMap, id, expandedId]);
+  }, [data, id, expandedId]);
 
   useEffect(() => {
     setExpandedIds(groupedData.map((_x, i) => i));
   }, [groupedData.length]);
 
-  const displayData: AccordionItem[] = groupedData.map((item, index) => {
-    return {
-      title: (
-        <CartGroupHeader
-          title={item.name}
-          skuCount={item.subRows.length}
-          expanded={expandedIds.includes(index)}
-          segment={item.split}
-          poFileId={poFileId}
-          data={item.subRows}
-          poFileImportSource={poFile.importSource}
-        />
-      ),
-      content: (
-        <View
-          style={{
-            paddingVertical: 8,
-            borderColor: colors.grey.color,
-            borderTopRightRadius: 4,
-            borderBottomLeftRadius: 4,
-            borderBottomRightRadius: 4,
-            borderWidth: 1,
-          }}
-        >
-          {item.subRows.map((item, index) => (
-            <CartCard index={index} data={item} />
-          ))}
-        </View>
-      ),
-    };
-  });
+  const displayData: AccordionItem[] = useMemo(() => {
+    return groupedData.map((item, index) => {
+      return {
+        title: (
+          <CartGroupHeader
+            title={item.name}
+            skuCount={item.subRows.length}
+            expanded={expandedIds.includes(index)}
+            segment={item.split}
+            poFileId={poFileId}
+            data={item.subRows}
+            poFileImportSource={poFile.importSource}
+          />
+        ),
+        content: (
+          <View
+            style={{
+              paddingVertical: 8,
+              borderColor: colors.grey.color,
+              borderTopRightRadius: 4,
+              borderBottomLeftRadius: 4,
+              borderBottomRightRadius: 4,
+              borderWidth: 1,
+            }}
+          >
+            {item.subRows.map((item, index) => (
+              <CartCard index={index} data={item} />
+            ))}
+          </View>
+        ),
+      };
+    });
+  }, [groupedData]);
 
   return poFile?.importSource !== 'manual' && isLoadingDetails ? (
     <ActivityIndicator size={'large'} color={colors.lightGrey.color} />
