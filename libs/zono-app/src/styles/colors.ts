@@ -118,5 +118,8 @@ export const colors = {
     gainsboro: '#DDDDDD',
     navajoWhite: '#FFDEA8',
     lemonCurry: '#D39024',
+    grannyApple: '#BDE0CB',
+    oxley: '#5E9A75',
+    cosmicLatte: '#DFFBEF',
   },
 };
