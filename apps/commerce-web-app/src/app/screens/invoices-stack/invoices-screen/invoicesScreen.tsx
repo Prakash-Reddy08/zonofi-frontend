@@ -15,10 +15,8 @@ import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 import {
-  Button,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  LoadingSpinner,
   TableSkeleton,
 } from '@zonofi/shared';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -34,18 +32,15 @@ import {
   useAppSelector,
   useLazyGetDaybookSummaryQuery,
   useLazyGetInvoiceListQuery,
-  useDownloadOrderInvoiceMutation,
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, AlertMessage } from '@zonofi/shared';
+import { ThemeContext} from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
-import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import Icon from 'react-native-easy-icon';
-
+import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -64,11 +59,6 @@ export const InvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
-  const [paymentAggregationGroupLoading, setPaymentAggregationGroupLoading] =
-    useState({
-      loading: false,
-      error: '',
-    });
   const [fetchInvoiceSummary, invoiceSummary] = useLazyGetDaybookSummaryQuery();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
@@ -91,13 +81,6 @@ export const InvoicesScreen: React.FC = () => {
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
-  const [downloadInvoice] = useDownloadOrderInvoiceMutation();
-
-  const [loaders, setLoaders] = useState({
-    pdf: false,
-    message: false,
-    id: '',
-  });
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -223,56 +206,6 @@ export const InvoicesScreen: React.FC = () => {
     },
   ];
 
-  const handleDownload = async (id: string, docNumber: string) => {
-    setLoaders((loaders) => ({
-      ...loaders,
-      pdf: true,
-      id,
-    }));
-    try {
-      const response = await downloadInvoice({
-        workspaceId: selectedPrincipal.sellerId,
-        body: {
-          invoiceIds: [id],
-          downloadType: 'IL',
-          downloadFormat: 'text/csv',
-          includePayment: true,
-          startDate: '',
-          endDate: '',
-        },
-      });
-      //@ts-ignore
-      if (response?.data) {
-        //@ts-ignore
-        const blob = new Blob([response?.data], {
-          type: 'text/csv',
-        });
-        const filename = `${docNumber}.csv`;
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.click();
-        URL.revokeObjectURL(url);
-      }
-      setLoaders((loaders) => ({
-        ...loaders,
-        pdf: false,
-        id,
-      }));
-    } catch (error) {
-      setLoaders((loaders) => ({
-        ...loaders,
-        pdf: false,
-        id,
-      }));
-      AlertMessage(
-        'ERROR',
-        'Something went wrong, Please try after some time.'
-      );
-    }
-  };
-
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
@@ -314,13 +247,7 @@ export const InvoicesScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setPaymentAggregationGroupLoading({
-      error: '',
-      loading: true,
-    });
-    setTimeout(() => {
       getInvoiceSummary();
-    }, 200);
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
@@ -380,7 +307,7 @@ export const InvoicesScreen: React.FC = () => {
             fontSize: 20,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
-            marginLeft: 10
+            marginLeft: 10,
           }}
         >
           Invoices
@@ -400,7 +327,7 @@ export const InvoicesScreen: React.FC = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingHorizontal: 20 }}>
+        <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
           <CustomHeader
             left={[]}
             right={[
@@ -454,18 +381,20 @@ export const InvoicesScreen: React.FC = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
-          <TableSkeleton
-            // columnCount={Object?.keys(columnConfig)?.length}
-            columnCount={5}
-          />
-        ) : listData?.length > 0 ? (
-          <View
-            style={{
-              height: loggedInUserType !== 'distributor' ? '80.6vh' : '73vh',
-              zIndex: -2,
-            }}
-          >
+
+        <View
+          style={{
+            borderRadius: 4,
+            zIndex: -2,
+            height: '79%',
+          }}
+        >
+          {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
+          ) : listData?.length > 0 ? (
             <InvoicesList
               invoicesList={listData ?? []}
               columnConfig={columnConfig}
@@ -475,59 +404,21 @@ export const InvoicesScreen: React.FC = () => {
               selectedIds={selectedInvoiceIds}
               setSortBy={setSortBy}
               handleNavigate={navigateDetailPage}
-              handleDownload={handleDownload}
-              loaders={loaders}
+              selectedInvoiceIds={selectedInvoiceIds}
             />
-          </View>
-        ) : (
-          <EmptyView
-            image={SVGS.NoSchemeIcon}
-            header={'No invoices available.'}
-            subHeader={''}
-          />
-        )}
+          ) : (
+            <EmptyView
+              image={SVGS.NoSchemeIcon}
+              header={'No invoices available.'}
+              subHeader={''}
+            />
+          )}
+        </View>
+
         {selectedInvoiceIds?.length > 0 && (
-          <CustomFooter
-            left={
-              <Text
-                style={{
-                  color: theme.text.primary,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                }}
-              >{`${selectedInvoiceIds.length} Invoices Selected`}</Text>
-            }
-            right={
-              <Button
-                variant={'gradient'}
-                text={'Download'}
-                onPress={() => {
-                  selectedInvoiceIds?.map(
-                    async (invoice) =>
-                      await handleDownload(invoice.id, invoice.docNumber)
-                  );
-                }}
-                gradientColors={Object.values(theme.gradientButton)}
-                textStyle={[
-                  styles.buttonText,
-                  {
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    color: '#fff',
-                  },
-                ]}
-                style={styles.button}
-                icon={
-                  <Icon
-                    type={'font-awesome'}
-                    name={'arrow-circle-right'}
-                    color={'white'}
-                    size={16}
-                    style={{ marginLeft: 8, marginTop: 3 }}
-                  />
-                }
-                isLoading={loaders?.pdf}
-              />
-            }
-            top={'70%'}
+          <InvoiceDownloadAction
+            selectedInvoiceIds={selectedInvoiceIds}
+            isFooter={true}
           />
         )}
       </LinearGradient>
@@ -664,7 +555,6 @@ const styles = EStyleSheet.create({
     borderRadius: 20,
   },
   invoiceTable: {
-    // backgroundColor: Colors.zonoBlackishShade,
     height: '100%',
     overflow: 'hidden',
     borderRadius: 4,
