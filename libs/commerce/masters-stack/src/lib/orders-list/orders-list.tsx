@@ -28,7 +28,7 @@ export interface OrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number, customerId?: string) => void;
+  handleNavigate: (id: number, customerId?: string, importSource?: string) => void;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -83,7 +83,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             <img alt="special" src={SVGS.Special} />
           ) : null,
           isHyperLink: true,
-          navigate: () => handleNavigate(item.id, item?.customerId),
+          navigate: () => handleNavigate(item.id, item?.customerId, item?.poFile?.importSource),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.documentDate).format('DD/MM/YYYY HH:mm:ss'),

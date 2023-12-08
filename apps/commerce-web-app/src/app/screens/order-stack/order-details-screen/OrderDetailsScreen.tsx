@@ -98,7 +98,9 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [sortDirection, setSortDirection] = useState('DESC');
 
-  const [sortBy, setSortBy] = useState('pts');
+  const [sortBy, setSortBy] = useState(
+    location?.state?.importSource === 'manual' ? 'pts' : ''
+  );
   const [filterEmpty, setFilterEmpty] = useState(false);
 
   const [addToCartAPI, addToCartAPIResponse] =
