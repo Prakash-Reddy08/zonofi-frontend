@@ -5,15 +5,12 @@ import {
   IconButtonGroup,
   ListInputItemOptions,
   OrderInformationDetailsCard,
-  OrderStatus,
-  OrderStatusHistoryModal,
   OrderedProductsListItem,
   Strings,
   Toast,
   colors,
   getSelectedFilterIds,
   globalStyles,
-  titleTruncate,
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
 } from '@zonofi/zono-app';
@@ -185,10 +182,7 @@ export const OrderDetailsScreen: React.FC<
                 }
                 orderedAmt={Number(item.proratedLinePriceWithTax)}
                 invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
-                name={titleTruncate(
-                  item?.productVariant?.translations[0]?.name ?? '-',
-                  20
-                )}
+                name={item?.productVariant?.translations[0]?.name || '-'}
                 pts={Number(item.unitPrice)}
                 qty={item.quantity}
                 tag={item.divisionName}
@@ -221,10 +215,7 @@ export const OrderDetailsScreen: React.FC<
             gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
             orderedAmt={Number(item.proratedLinePriceWithTax)}
             invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}
-            name={titleTruncate(
-              item?.productVariant?.translations[0]?.name ?? '-',
-              20
-            )}
+            name={item?.productVariant?.translations[0]?.name || '-'}
             pts={Number(item.unitPrice)}
             qty={item.quantity}
             tag={item.divisionName}

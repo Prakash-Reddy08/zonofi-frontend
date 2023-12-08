@@ -11,9 +11,16 @@ import Icon from 'react-native-easy-icon';
 interface HeaderProps {
   onPress?: () => void;
   title: string;
+  backgroundColor?: string;
+  textColor?: string;
 }
 const ICON_SIZE = 25;
-export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
+export const Header: React.FC<HeaderProps> = ({
+  onPress,
+  title,
+  backgroundColor,
+  textColor,
+}) => {
   const frame = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
 
@@ -26,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
         globalStyles.flexRowAlCenterJcFlexStart,
         {
           height: headerHeight,
-          backgroundColor: colors['lightTheme'].primary,
+          backgroundColor: backgroundColor ?? colors['lightTheme'].primary,
           paddingTop: Platform.OS === 'ios' ? 15 : 0,
         },
       ]}
@@ -39,13 +46,13 @@ export const Header: React.FC<HeaderProps> = ({ onPress, title }) => {
           name="left"
           type="antdesign"
           size={ICON_SIZE}
-          color={colors['lightTheme'].secondary}
+          color={textColor ?? colors['lightTheme'].secondary}
         />
       </TouchableOpacity>
       <Text
         style={[
           globalStyles.poppinSemiBold18,
-          { color: colors['lightTheme'].textTertiary },
+          { color: textColor ?? colors['lightTheme'].textTertiary },
         ]}
       >
         {title}

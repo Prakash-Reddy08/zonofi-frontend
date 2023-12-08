@@ -1,6 +1,6 @@
 import { POLines } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { titleTruncate, useGroupPoData } from '../helpers';
+import { useGroupPoData } from '../helpers';
 import { CfaDivisionListItem } from '../order-stack';
 import { PoDetailsProductListItem } from './po-details-product-list-item';
 import _ from 'lodash';
@@ -47,10 +47,7 @@ export const PoProductsList: React.FC<PoProductsListProps> = ({
           };
           return (
             <PoDetailsProductListItem
-              name={titleTruncate(
-                item?.productVariant?.translations[0]?.name ?? '-',
-                20
-              )}
+              name={item?.productVariant?.translations[0]?.name ?? '-'}
               code={item?.productVariant?.sku}
               gstPercent={
                 item?.taxLines && !_.isEmpty(item?.taxLines)

@@ -18,6 +18,7 @@ export type RootStackParamList = {
   CartStack: undefined;
   OrderStack: undefined;
   ReturnsStack: undefined;
+  AccountStack: undefined;
 };
 
 /**

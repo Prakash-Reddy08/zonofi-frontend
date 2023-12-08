@@ -35,13 +35,6 @@ const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
 > = ({ navigation, route }) => {
-  const initialSortField = useMemo(
-    () => ({
-      field: 'orderDate',
-      direction: SortDirection.DESCENDING,
-    }),
-    []
-  );
   // ref
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const ordersScreenSearchFilterBottomSheetModalRef =

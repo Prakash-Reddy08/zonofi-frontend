@@ -18,7 +18,10 @@ import {
 } from '@zonofi/zono-app';
 import { CopilotProvider } from 'react-native-copilot';
 import mitt from 'mitt';
-
+import SpInAppUpdates, {
+  IAUUpdateKind,
+  StartUpdateOptions,
+} from 'sp-react-native-in-app-updates';
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -38,6 +41,7 @@ const App = () => {
     onAppOpenedInitialiNotification,
     onNotificationListener,
   } = useNotificationServices();
+  const inAppUpdates = new SpInAppUpdates(false);
   const [riskDetected, setRiskDetected] = useState(false);
   const [risk, setRisk] = useState('');
 
@@ -81,10 +85,15 @@ const App = () => {
   useFreeRasp(config, actions);
 
   useEffect(() => {
-    if (riskDetected || (global.Buffer && global.Buffer.from(fridaIndicator))) {
-      Alert.alert('ALERT', `Something went wrong!`, [
-        { text: 'Exit', onPress: () => RNExitApp.exitApp() },
-      ]);
+    if (!__DEV__) {
+      if (
+        riskDetected ||
+        (global.Buffer && global.Buffer.from(fridaIndicator))
+      ) {
+        Alert.alert('ALERT', `Something went wrong!`, [
+          { text: 'Exit', onPress: () => RNExitApp.exitApp() },
+        ]);
+      }
     }
   }, [riskDetected, risk]);
 
@@ -98,6 +107,20 @@ const App = () => {
       unsubforegroundEventListener();
       unsubNotificationListener();
     };
+  }, []);
+
+  React.useEffect(() => {
+    inAppUpdates.checkNeedsUpdate().then((result) => {
+      if (result.shouldUpdate) {
+        let updateOptions: StartUpdateOptions = {};
+        if (Platform.OS === 'android') {
+          updateOptions = {
+            updateType: IAUUpdateKind.FLEXIBLE,
+          };
+        }
+        inAppUpdates.startUpdate(updateOptions);
+      }
+    });
   }, []);
 
   const TooltipComponent = React.useCallback(

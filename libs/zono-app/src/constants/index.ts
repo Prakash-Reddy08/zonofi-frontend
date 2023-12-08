@@ -5,3 +5,4 @@ export * from './enum';
 export * from './interface';
 export * from './sortFilter';
 export * from './configs';
+export * from './html-doc';

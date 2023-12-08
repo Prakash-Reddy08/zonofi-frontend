@@ -25,6 +25,8 @@ export * from './use-get-filtered-data';
 export * from './use-pager-scroll-handler';
 export * from './async-storage-methods';
 export * from './get-svg-mask-path';
+export * from './upload-to-s3';
+export * from './permissions';
 export * from './navigation-service';
 export * from './notifcation-services';
 export * from './get-config-value';
