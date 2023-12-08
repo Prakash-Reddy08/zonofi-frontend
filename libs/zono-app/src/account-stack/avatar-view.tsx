@@ -2,7 +2,7 @@ import { Image, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
-import { StringNullableChain, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import { ACTUAL_WIDTH } from '../constants';
 import { Tag } from '../common';
 
