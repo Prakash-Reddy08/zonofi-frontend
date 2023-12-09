@@ -8,16 +8,6 @@ import {
   Outlet,
   useNavigate,
 } from 'react-router-dom';
-import {
-  SupportWebApp,
-  SuperAdminWebApp,
-  AppsSubscriptionLayout,
-  CreateHierarchyLayout,
-  HierarchyListLayout,
-  HierarchyGroupLayout,
-  CreateGroupsLayout,
-  HierarchySegmentationLayout,
-} from '../../screens';
 
 import {
   dispatch,
@@ -43,7 +33,7 @@ import {
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 
-import { OrdersCart } from '@zonofi/commerce-masters-stack';
+
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
@@ -80,6 +70,16 @@ const AppNavigator: React.FC = () => {
       default: CommunicationWebAppScreen,
     }))
   );
+  const SupportWebApp = lazy(() =>
+    import('../../screens').then(({ SupportWebApp }) => ({
+      default: SupportWebApp,
+    }))
+  );
+  const SuperAdminWebApp = lazy(() =>
+    import('../../screens').then(({ SuperAdminWebApp }) => ({
+      default: SuperAdminWebApp,
+    }))
+  );
   const LoginLayout = lazy(() =>
     import('../../screens').then(({ LoginLayout }) => ({
       default: LoginLayout,
@@ -99,6 +99,36 @@ const AppNavigator: React.FC = () => {
   const PageNotFoundLayout = lazy(() =>
     import('../../screens').then(({ PageNotFoundLayout }) => ({
       default: PageNotFoundLayout,
+    }))
+  );
+  const AppsSubscriptionLayout = lazy(() =>
+    import('../../screens').then(({ AppsSubscriptionLayout }) => ({
+      default: AppsSubscriptionLayout,
+    }))
+  );
+  const CreateHierarchyLayout = lazy(() =>
+    import('../../screens').then(({ CreateHierarchyLayout }) => ({
+      default: CreateHierarchyLayout,
+    }))
+  );
+  const HierarchyListLayout = lazy(() =>
+    import('../../screens').then(({ HierarchyListLayout }) => ({
+      default: HierarchyListLayout,
+    }))
+  );
+  const HierarchyGroupLayout = lazy(() =>
+    import('../../screens').then(({ HierarchyGroupLayout }) => ({
+      default: HierarchyGroupLayout,
+    }))
+  );
+  const CreateGroupsLayout = lazy(() =>
+    import('../../screens').then(({ CreateGroupsLayout }) => ({
+      default: CreateGroupsLayout,
+    }))
+  );
+  const HierarchySegmentationLayout = lazy(() =>
+    import('../../screens').then(({ HierarchySegmentationLayout }) => ({
+      default: HierarchySegmentationLayout,
     }))
   );
 
@@ -455,7 +485,6 @@ const AppNavigator: React.FC = () => {
           <Route path="*" element={<PageNotFoundLayout />} />
         </Routes>
       )}
-      <OrdersCart />
     </>
   );
 };

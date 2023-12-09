@@ -40,7 +40,6 @@ import {
 } from '@zonofi/shared';
 import BaseLayout from './baseLayout';
 
-import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
@@ -255,7 +254,6 @@ const AppNavigator: React.FC = () => {
           {/* </Route> */}
         </Routes>
       )}
-      <OrdersCart />
     </>
   );
 };
