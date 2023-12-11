@@ -81,7 +81,6 @@
     "react-native-image-crop-picker": "*",
     "react-native-device-info": "*",
     "sp-react-native-in-app-updates": "*",
-    "react-native-permissions": "*",
-    "d3": "*"
+    "react-native-permissions": "*"
   }
 }
