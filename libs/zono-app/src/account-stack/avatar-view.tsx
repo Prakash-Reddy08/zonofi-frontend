@@ -3,10 +3,11 @@ import { SVGS } from '../assets';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { isEmpty } from 'lodash';
-import { ACTUAL_WIDTH } from '../constants';
+import { ACTUAL_WIDTH, Strings } from '../constants';
 import { Tag } from '../common';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '../helpers';
+import { LoggedInUserType } from '../types';
 
 interface AvatarProps {
   onPress?: () => void;
@@ -24,18 +25,27 @@ export const AvatarView: React.FC<AvatarProps> = ({
   const userData = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
 
-  const profilePicTag = React.useMemo(
-    () =>
-      userData?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa'
-        ? userData.workspaceRoles[0] === 'adm'
-          ? `Admin/${userData.workspaceRoles[1]}`
-          : userData.workspaceRoles[1]
-        : userData?.workspaceRoles?.length > 0 &&
-          userData.workspaceRoles[0] === 'adm'
-        ? 'Admin'
-        : userData.workspaceRoles[0],
-    [userData, loggedInUserType]
-  );
+  const profilePicTag = React.useMemo(() => {
+    let tag = userData?.workspaceRoles?.[0];
+
+    if (
+      userData?.workspaceRoles?.length > 1 &&
+      loggedInUserType === LoggedInUserType.CFA
+    ) {
+      if (userData.workspaceRoles[0] === Strings.ADM) {
+        tag = `${Strings.ADMIN}/${userData.workspaceRoles[1]}`;
+      } else {
+        tag = userData.workspaceRoles[1];
+      }
+    } else if (
+      userData?.workspaceRoles?.length > 0 &&
+      userData.workspaceRoles[0] === Strings.ADM
+    ) {
+      tag = Strings.ADMIN;
+    }
+
+    return tag;
+  }, [userData, loggedInUserType]);
 
   return (
     <TouchableOpacity

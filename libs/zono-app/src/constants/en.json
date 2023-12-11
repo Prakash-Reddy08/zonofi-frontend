@@ -428,5 +428,7 @@
   "NOTIFY_YOU": "We will notify you once this feature is available.",
   "RECOMMENDED_ORDERS": "Recommended orders",
   "RETURN_ORDERS": "Return orders",
-  "CUSTOMAR": "customer"
+  "CUSTOMAR": "customer",
+  "ADMIN": "Admin",
+  "ADM": "adm"
 }

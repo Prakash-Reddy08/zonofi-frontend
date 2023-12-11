@@ -233,3 +233,9 @@ export enum NotificationPreference {
   IS_WEB = 'isWeb',
   IS_SMS = 'isSms',
 }
+
+export enum LoggedInUserType {
+  PRINCIPAL = 'principal',
+  DISTRIBUTOR = 'distributor',
+  CFA = 'cfa',
+}
