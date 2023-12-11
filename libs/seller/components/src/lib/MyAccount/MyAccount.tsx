@@ -14,10 +14,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ErrorVariants,
-  isValidEmail,
   isValidName,
   isValidPostcode,
-  isValidState,
 } from '@zonofi/seller-utilities';
 import { Text, ScrollView } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -42,6 +40,9 @@ export const MyAccount: React.FC = () => {
   const [isUserUpdated, setIsUserUpdated] = useState(false);
   const [isworkspaceUpdated, setIsworkspaceUpdated] = useState(false);
   const [addressErrorMsg, setAddressErrorMsg] = useState({
+    userName: { isShow: false, msg: '' },
+    emailId: { isShow: false, msg: '' },
+    gstNumber: { isShow: false, msg: '' },
     address: { isShow: false, msg: '' },
     pincode: { isShow: false, msg: '' },
     city: { isShow: false, msg: '' },
@@ -91,6 +92,17 @@ export const MyAccount: React.FC = () => {
   const validateEmail = (email) => {
     const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
     return emailPattern.test(email);
+  };
+
+  const validateGSTNumber = (gstNumber) => {
+    const regex =
+      /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/;
+    const trimmedGSTNumber = gstNumber.replace(/\s/g, '');
+    if (regex.test(trimmedGSTNumber)) {
+      return true;
+    } else {
+      return false;
+    }
   };
 
   const physicalAddress = workspaceData?.businessDetails?.physicalAddress;
@@ -151,66 +163,59 @@ export const MyAccount: React.FC = () => {
     setIsSaveActive(false);
   }, []);
 
-  const saveFirmDetails = async () => {
-    if (_.isEmpty(firmDetails.firmName)) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        firmName: { msg: "Firm Name can't be empty.", isShow: true },
-      });
-    } else if (!isValidName(firmDetails.firmName)) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        firmName: { msg: 'Please enter a valid name.', isShow: true },
-      });
+  const setErrorMessage = (key: string, msg: string) => {
+    setAddressErrorMsg({
+      ...addressErrorMsg,
+      [key]: { msg: msg, isShow: true },
+    });
+    return false;
+  };
+
+  const isValidate = () => {
+    if (_.isEmpty(userDetails?.username)) {
+      return setErrorMessage('userName', "Username can't be empty.");
+    } else if (userDetails?.username?.length <= 2) {
+      return setErrorMessage('userName', 'Please Enter atleast 3 characters.');
+    } else if (_.isEmpty(userDetails?.emailId)) {
+      return setErrorMessage('emailId', "Email id can't be empty.");
+    } else if (!validateEmail(userDetails?.emailId)) {
+      return setErrorMessage('emailId', 'Please enter a valid email.');
+    } else if (_.isEmpty(firmDetails.gstin)) {
+      return setErrorMessage('gstNumber', "Gst Number can't be empty.");
+    } else if (!validateGSTNumber(firmDetails.gstin)) {
+      return setErrorMessage('gstNumber', 'Please enter a valid Gst Number.');
     } else if (_.isEmpty(firmDetails.firmEmail)) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        firmEmail: { msg: "Firm Email can't be empty.", isShow: true },
-      });
+      return setErrorMessage('firmEmail', "Firm Email can't be empty.");
     } else if (!validateEmail(firmDetails.firmEmail)) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        firmEmail: { msg: 'Please enter a valid email.', isShow: true },
-      });
+      return setErrorMessage('firmEmail', 'Please enter a valid email.');
+    } else if (_.isEmpty(firmDetails.firmName)) {
+      return setErrorMessage('firmName', "Firm Name can't be empty.");
+    } else if (!isValidName(firmDetails.firmName)) {
+      return setErrorMessage('firmName', 'Please enter a valid name.');
     } else if (_.isEmpty(firmDetails?.physicalAddress?.formatted)) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        address: { msg: "Address can't be empty.", isShow: true },
-      });
-    } else if (firmDetails?.physicalAddress?.formatted?.length < 3) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        address: { msg: 'Address must be 4 characters.', isShow: true },
-      });
+      return setErrorMessage('address', "Address can't be empty.");
+    } else if (firmDetails?.physicalAddress?.formatted?.length <= 3) {
+      return setErrorMessage('address', 'Address must be 4 characters.');
     } else if (_.isEmpty(firmDetails.physicalAddress.postcode)) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        pincode: { msg: "Pincode can't be empty.", isShow: true },
-      });
+      return setErrorMessage('pincode', "Pincode can't be empty.");
     } else if (
       !isValidPostcode(firmDetails.physicalAddress.postcode) ||
       firmDetails.physicalAddress.postcode?.length < 6
     ) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        pincode: { msg: 'Please enter a valid pincode', isShow: true },
-      });
+      return setErrorMessage('pincode', 'Please enter a valid pincode.');
     } else if (_.isEmpty(firmDetails.physicalAddress.city)) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        city: { msg: "City can't be empty.", isShow: true },
-      });
+      return setErrorMessage('city', "City can't be empty.");
     } else if (!isValidName(firmDetails.physicalAddress.city)) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        city: { msg: 'Please enter a valid city name', isShow: true },
-      });
+      return setErrorMessage('city', 'Please enter a valid city name.');
     } else if (_.isEmpty(firmDetails.physicalAddress.state)) {
-      setAddressErrorMsg({
-        ...addressErrorMsg,
-        state: { msg: "State can't be empty.", isShow: true },
-      });
+      return setErrorMessage('state', "State can't be empty.");
     } else {
+      return true;
+    }
+  };
+
+  const saveFirmDetails = async () => {
+    if (isValidate()) {
       updateWorkspaceDetails({
         physicalAddress: firmDetails.physicalAddress,
         workspaceId,
@@ -227,12 +232,8 @@ export const MyAccount: React.FC = () => {
   };
 
   const saveUserProfile = async () => {
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (userDetails.username.length < 2) {
-      AlertMessage('INVALID NAME', 'Please enter a valid name');
-    } else if (!emailPattern.test(userDetails.emailId)) {
-      AlertMessage('INVALID EMAIL', 'Please enter a valid email');
-    } else {
+    // const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (isValidate()) {
       const userObj = {
         email: userDetails.emailId,
         firstName: userDetails.username,
@@ -360,6 +361,8 @@ export const MyAccount: React.FC = () => {
           userDetails={userDetails}
           setUserDetails={setUserDetails}
           setModal={setModal}
+          addressErrorMsg={addressErrorMsg}
+          setAddressErrorMsg={setAddressErrorMsg}
         />
         <FirmDetails
           workspaceData={workspaceData}
