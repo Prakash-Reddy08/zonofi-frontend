@@ -125,15 +125,15 @@ export const ordersApi = Api.injectEndpoints({
                 key: ListInputItemOptions.cfa,
               })
             );
-            const divisionInputItems = mapDataToInputItems(
-              response?.data?.divisions,
-              'divisionId',
-              'divisionName'
+            const headDivisionInputItems = mapDataToInputItems(
+              response?.data?.headDivisions,
+              'headDivisionId',
+              'headDivisionName'
             )?.filter((x: any) => x.value);
             dispatch(
               addListInputItems({
-                inputItems: divisionInputItems,
-                key: ListInputItemOptions.divisions,
+                inputItems: headDivisionInputItems,
+                key: ListInputItemOptions.headDivisions,
               })
             );
             const customerInputItems = mapDataToInputItems(

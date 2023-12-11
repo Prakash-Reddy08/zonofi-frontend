@@ -56,7 +56,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
     if (channel === 'mobile') {
       verifyOtp({
         ...payload,
-        mobile: inputValue.length === 10 ? `091${inputValue}` : inputValue,
+        mobile: inputValue,
         forPrincipalInvite,
         fcmEnabled: true,
       });

@@ -19,7 +19,7 @@ import { EmptyStateView, Toast } from '../common';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
-import { ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 
 interface TrackPOViewProps {
   navigate: (id: string) => void;
@@ -160,12 +160,15 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
         )}
         onEndReached={() => handleEndReached()}
         onEndReachedThreshold={0.0001}
-        ListEmptyComponent={() => (
-          <EmptyStateView
-            icon={<SVGS.NoProduct />}
-            headerText={"Sorry! We coundn't find any po"}
-          />
-        )}
+        ListEmptyComponent={() =>
+          !(poResponse?.isUninitialized || poResponse?.isLoading) &&
+          _.isEmpty(poResponse?.data?.files) && (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={Strings.NO_POS_FOUND}
+            />
+          )
+        }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }

@@ -15,7 +15,6 @@ import {
   getOrderStatus,
 } from '../helpers';
 import { DownloadButton } from '../common';
-import { OrderStatus } from '../types';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -110,7 +109,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
               >
                 {Strings.ORDER_DATE_X.replace(
                   'X',
-                  moment(orderItem?.createdAt).format('DD/MM/YYYY')
+                  moment(orderItem?.documentDate).format('DD/MM/YYYY')
                 )}
               </Text>
               <Text

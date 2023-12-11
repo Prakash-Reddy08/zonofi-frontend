@@ -65,7 +65,7 @@ export const PoDetailsScreen: React.FC<
     );
     if (T) {
       dispatch(updateSelectedPos(poFileId));
-    }
+    } else dispatch(updateSelectedPos([]));
   }, [poFile]);
 
   const onDeletePress = (data: POLines[]) => {
