@@ -45,6 +45,7 @@ export const workspaceApi = Api.injectEndpoints({
           };
 
           const updateWorkspace = async (workspace: Workspace) => {
+            if (workspace?.principal?.length){
             const updatedPrincipals = await Promise.all(
               workspace.principal.map(updatePrincipal)
             );
@@ -54,7 +55,8 @@ export const workspaceApi = Api.injectEndpoints({
               isInZonoMoney: true,
               isPaymentInvoicesAvailable: true,
               principal: updatedPrincipals,
-            };
+            };}
+            else return workspace
           };
 
           const updatedWorkspaces = await Promise.all(
