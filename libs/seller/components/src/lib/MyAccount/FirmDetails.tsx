@@ -16,17 +16,17 @@ import { SelectDropDown } from './selectDropDown';
 import { ErrorMessage } from './ErrroMessage';
 import {
   fontConfig,
-  isWeb,
   UploadOption,
   downloadFile,
   RemoveFromS3,
+  getS3FileSize,
   ThemeContext,
 } from '@zonofi/shared';
 import { FirmDetailsConstants, stateOptions } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import WarningModal from './warningModal';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Effects } from './TimeZoneAndHierarchyDetails';
+import _ from 'lodash';
 
 enum DocumentSubType {
   GST = 'gst',
@@ -50,7 +50,10 @@ interface Msg {
   isShow: boolean;
   msg: string;
 }
-interface AddressErrorMsg {
+export interface AddressErrorMsg {
+  userName: Msg;
+  emailId: Msg;
+  gstNumber: Msg;
   address: Msg;
   pincode: Msg;
   city: Msg;
@@ -68,6 +71,7 @@ interface FirmDetailsProps {
   setEffects: React.Dispatch<React.SetStateAction<Effects>>;
   addressErrorMsg: AddressErrorMsg;
   setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
+  screenWidth: number
 }
 
 export const FirmDetails: React.FC<FirmDetailsProps> = ({
@@ -80,6 +84,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   setEffects,
   addressErrorMsg,
   setAddressErrorMsg,
+  screenWidth
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [gstDocument, gstDocumentRes] = useLazyGetDocumentsQuery();
@@ -92,6 +97,13 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
   const userType = useGetLoggedInUserType();
+  const [cancelUpload, setCancelUpload] = useState(false);
+  const isGstinDisabled =
+    _.isEmpty(firmDetails?.gstin) ||
+    _.isUndefined(firmDetails?.gstin) ||
+    addressErrorMsg?.gstNumber.isShow
+      ? false
+      : true;
 
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const [deleteDocument, deleteDocumentResponse] = useLazyDeleteDocumentQuery();
@@ -99,6 +111,10 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const [fileUploaded, setFileUploaded] = useState({
     [DocumentSubType.DRUG_LICENSE]: false,
     [DocumentSubType.GST]: false,
+  });
+  const [fileSize, setFileSize] = useState({
+    [DocumentSubType.DRUG_LICENSE]: 0,
+    [DocumentSubType.GST]: 0,
   });
   const [selectedDoc, setSelectedDoc] = useState<DocumentSubType>();
 
@@ -134,11 +150,22 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     });
   }, []);
 
+  const getFileSize = async (url: string, docType: DocumentSubType) => {
+    const size = await getS3FileSize(url);
+    setFileSize({ ...fileSize, [docType]: Number(size) });
+  };
+
   useEffect(() => {
     if (dlDocumentRes?.data?.length > 0) {
       setFileUploaded({
         ...fileUploaded,
         [DocumentSubType.DRUG_LICENSE]: true,
+      });
+      getFileSize(dlDocumentRes?.data[0]?.url, DocumentSubType.DRUG_LICENSE);
+    } else {
+      setFileUploaded({
+        ...fileUploaded,
+        [DocumentSubType.DRUG_LICENSE]: false,
       });
     }
   }, [dlDocumentRes]);
@@ -146,6 +173,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   useEffect(() => {
     if (gstDocumentRes?.data?.length > 0) {
       setFileUploaded({ ...fileUploaded, [DocumentSubType.GST]: true });
+      getFileSize(gstDocumentRes?.data[0]?.url, DocumentSubType.GST);
+    } else {
+      setFileUploaded({ ...fileUploaded, [DocumentSubType.GST]: false });
     }
   }, [gstDocumentRes]);
 
@@ -165,14 +195,22 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     return response.presignedUrl;
   };
 
-  const onDelete = async (type: DocumentSubType, entityId: string) => {
-    deleteDocument({
+  const onDelete = async (
+    type: DocumentSubType,
+    entityId: string,
+    deleteWithoutWarning: boolean
+  ) => {
+    const response = await deleteDocument({
       documentType: 'customer',
       entityId,
       subType: type,
       sequenceNo: '1',
       workspaceId,
     });
+    deleteWithoutWarning &&
+      response?.data?.forEach(async (x) => {
+        await RemoveFromS3(x?.url);
+      });
   };
 
   const handleDeleteDocument = () => {
@@ -180,21 +218,19 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
       deleteDocumentResponse?.data?.forEach(async (x) => {
         try {
           const res = await RemoveFromS3(x?.url);
-          setTimeout(() => {
-            if (res) {
-              if (selectedDoc === DocumentSubType.DRUG_LICENSE) {
-                setFileUploaded({
-                  ...fileUploaded,
-                  [DocumentSubType.DRUG_LICENSE]: false,
-                });
-              } else if (selectedDoc === DocumentSubType.GST) {
-                setFileUploaded({
-                  ...fileUploaded,
-                  [DocumentSubType.GST]: false,
-                });
-              }
+          if (res) {
+            if (selectedDoc === DocumentSubType.DRUG_LICENSE) {
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.DRUG_LICENSE]: false,
+              });
+            } else if (selectedDoc === DocumentSubType.GST) {
+              setFileUploaded({
+                ...fileUploaded,
+                [DocumentSubType.GST]: false,
+              });
             }
-          }, 1000);
+          }
         } catch (e) {
           console.log('error', e);
         }
@@ -240,38 +276,60 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               marginBottom: 12,
             }}
           >
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: '#BFC0C2' },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: '#BFC0C2' },
-              ]}
-              title="GST Number"
-              value={firmDetails?.gstin}
-              disabled={true}
-              onChangeText={(v) => {
-                setFirmDetails({ ...firmDetails, gstin: v });
-                setIsSaveActive(true);
-              }}
-            />
             <View style={{ flexDirection: 'column' }}>
               <FloatingTextInput
                 containerStyle={[
                   styles.inputContainerStyle,
                   theme2.fonts.regular,
-                  { borderColor: theme.input.border, marginBottom: 0 },
+                  {
+                    borderColor: theme.input.border,
+                    marginBottom: addressErrorMsg.gstNumber.isShow ? 0 : 25,
+                  },
+                ]}
+                placeholderTextstyle={[
+                  theme2.fonts.regular,
+                  styles.placeholderTextstyle,
+                  { color: isGstinDisabled ? '#BFC0C2' : placeHolderColor },
+                ]}
+                titleActiveColor="#9295a5"
+                titleInactiveColor="#9295a5"
+                textInputStyles={[
+                  styles.textInputStyle,
+                  fontConfig.default.segoeRegular,
+                  { color: isGstinDisabled ? '#BFC0C2' : theme.text.primary },
+                ]}
+                title="GST Number*"
+                value={firmDetails?.gstin}
+                disabled={isGstinDisabled}
+                onChangeText={(v) => {
+                  setAddressErrorMsg({
+                    ...addressErrorMsg,
+                    gstNumber: { isShow: false, msg: '' },
+                  });
+                  setFirmDetails({ ...firmDetails, gstin: v });
+                  setIsSaveActive(true);
+                }}
+              />
+              <ErrorMessage
+                message={addressErrorMsg?.gstNumber.msg}
+                isShow={addressErrorMsg?.gstNumber.isShow}
+              />
+            </View>
+
+            <View
+              style={{
+                flexDirection: 'column',
+              }}
+            >
+              <FloatingTextInput
+                containerStyle={[
+                  styles.inputContainerStyle,
+                  theme2.fonts.regular,
+                  {
+                    borderColor: theme.input.border,
+                    marginBottom: addressErrorMsg.firmEmail.isShow ? 0 : 25,
+                    marginTop: screenWidth <= 1010 ? 3 : undefined,
+                  },
                 ]}
                 placeholderTextstyle={[
                   theme2.fonts.regular,
@@ -314,7 +372,11 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 containerStyle={[
                   styles.inputContainerStyle,
                   theme2.fonts.regular,
-                  { borderColor: theme.input.border, marginBottom: 0 },
+                  {
+                    borderColor: theme.input.border,
+                    marginBottom: addressErrorMsg.firmName.isShow ? 0 : 25,
+                    marginTop: screenWidth <= 1431 ? 3 : undefined,
+                  },
                 ]}
                 placeholderTextstyle={[
                   theme2.fonts.regular,
@@ -385,7 +447,8 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                     mimeType
                   )
                 }
-                docIcon={Z_SVGS.Document}
+                cancelUpload={cancelUpload}
+                setCancelUpload={setCancelUpload}
                 isFileUploded={fileUploaded.gst}
                 checkUpload={(value) =>
                   setFileUploaded({
@@ -393,20 +456,25 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                     [DocumentSubType.GST]: value,
                   })
                 }
+                containerStyles={{
+                  marginTop: screenWidth <= 1010 ? 1 : undefined,
+                }}
+                fileSizeLimit={2}
+                fileSize_={fileSize[DocumentSubType.GST]}
                 docType={'GST_doc.pdf'}
-                input={true}
                 customDownload
                 edit={user.workspaceRoles?.includes('adm') ? true : false}
-                onDelete={() => {
+                onDelete={(val: boolean) => {
                   setWarningMessage(
                     'Are you sure, want to remove gst document'
                   );
                   onDelete(
                     DocumentSubType.GST,
-                    `${DocumentSubType.GST}-${workspaceId}`
+                    `${DocumentSubType.GST}-${workspaceId}`,
+                    !val
                   );
                   setSelectedDoc(DocumentSubType.GST);
-                  setOpenWarningModal(true);
+                  setOpenWarningModal(val);
                 }}
                 onDownload={() => onDownload(DocumentSubType.GST, gstDocument)}
               />
@@ -530,7 +598,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 {
                   borderColor: theme.input.border,
                   maxWidth: 192.5,
-                  marginBottom: 0,
+                  marginBottom: addressErrorMsg.city.isShow ? 0 : 25,
                 },
               ]}
               placeholderTextstyle={[
@@ -570,7 +638,12 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           </View>
 
           <View
-            style={{ flexDirection: 'row', width: '400rem', marginBottom: 10 }}
+            style={{
+              flexDirection: 'row',
+              width: '400rem',
+              marginBottom: 10,
+              marginTop: screenWidth <= 1010 ? 10 : undefined,
+            }}
           >
             <View style={{ flexDirection: 'column' }}>
               <SelectDropDown
@@ -726,7 +799,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   mimeType
                 )
               }
-              docIcon={Z_SVGS.Document}
+              containerStyles={{marginTop: screenWidth <= 1010 ? 0 : undefined}}
               isFileUploded={fileUploaded.drugLicense}
               checkUpload={(value) =>
                 setFileUploaded({
@@ -734,18 +807,22 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   [DocumentSubType.DRUG_LICENSE]: value,
                 })
               }
+              cancelUpload={cancelUpload}
+              setCancelUpload={setCancelUpload}
+              fileSizeLimit={2}
               customDownload
               edit={user.workspaceRoles?.includes('adm') ? true : false}
               docType={'drug_license.pdf'}
-              input={true}
-              onDelete={() => {
+              fileSize_={fileSize[DocumentSubType.DRUG_LICENSE]}
+              onDelete={(val) => {
                 setWarningMessage('Are you sure, want to remove DL document');
                 onDelete(
                   DocumentSubType.DRUG_LICENSE,
-                  `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`
+                  `${DocumentSubType.DRUG_LICENSE}-${workspaceId}`,
+                  !val
                 );
                 setSelectedDoc(DocumentSubType.DRUG_LICENSE);
-                setOpenWarningModal(true);
+                setOpenWarningModal(val);
               }}
               onDownload={() =>
                 onDownload(DocumentSubType.DRUG_LICENSE, dlDocument)
@@ -773,6 +850,11 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     flexWrap: 'wrap',
+  },
+  container: {
+    width: '100%',
+    marginBottom: '40rem',
+    paddingTop: 20,
   },
   dropDownContainerStyles: {
     width: '400rem',
