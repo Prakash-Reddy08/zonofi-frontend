@@ -7,6 +7,7 @@ import {
   OrderImportSourceEnum,
   AllInclusiveTable,
   getFormattedAmount,
+  getConfigValue,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -31,6 +32,7 @@ import {
   useCreateTicketForUnmappedMutation,
   useUpdateActiveOrderItemMutation,
   useDeletePoFileMutation,
+  getToken,
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -39,6 +41,7 @@ import {
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 /* eslint-disable-next-line */
 export interface ProductMappingListProps {
@@ -88,6 +91,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     useCreateTicketForUnmappedMutation();
   const [ticketCreated, setTicketCreated] = useState(false);
   const cfaView = useGetLoggedInUserType() === 'cfa';
+  const accessToken = useAppSelector(getToken);
 
   const mappedProducts = useMemo(
     () => mappedResponse?.filter((product) => product.isMapped),
@@ -745,6 +749,30 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       onDeletionSuccess();
     }
   }, [deleteProductsResponse]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await fetchEventSource(
+        getConfigValue('API_ENDPOINT') + 'communication/listen',
+        {
+          headers: {
+            Accept: 'text/event-stream',
+            Authorization: 'Bearer ' + accessToken,
+          },
+          onmessage(event) {
+            console.log('event.data: ', event.data);
+          },
+          onclose() {
+            console.log('Connection closed by the server');
+          },
+          onerror(err) {
+            console.log('There was an error from server', err);
+          },
+        }
+      );
+    };
+    fetchData();
+  }, []);
 
   return (
     <>
