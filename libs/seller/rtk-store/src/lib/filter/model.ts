@@ -23,9 +23,9 @@ export enum ListInputItemOptions {
   invoice = 'Invoice',
   invoiceStatus = 'Invoice Status',
   scheme = 'Scheme',
-  cfaCustomers = 'Customers',
+  cfaCustomers = 'Customers ',
   importSources = 'Import Sources',
-  returnStatus = 'Order Status',
+  returnStatus = 'Order Status ',
   batchNumbers = 'Batch Numbers',
   batchCategory = 'Return Category',
   returnType = 'Return Type',
@@ -390,10 +390,11 @@ export interface OrderFilterRequest {
   startDate: string;
   endDate: string;
   filterModel?: {
-    divisionIds: string[];
-    cfaIds: string[];
-    status: string[];
-    customerIds: string[];
+    divisionIds?: string[];
+    headDivisionIds?:  string[],
+    cfaIds?: string[];
+    status?: string[];
+    customerIds?: string[];
   };
   skip?: number;
 }
