@@ -30,11 +30,11 @@ import {
   RESULTS,
   check,
 } from 'react-native-permissions';
-import { useDispatch } from 'react-redux';
 import {
   updateNotificationAvailable,
   getNotificationAvailable,
   useAppSelector,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
@@ -43,8 +43,6 @@ const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
 export const NotificationEnableScreen: React.FC<
   PrincipalStackNavProps<'NotificationEnableScreen'>
 > = ({ navigation }) => {
-  const dispatch = useDispatch();
-
   const notificationStatus = useAppSelector(getNotificationAvailable);
 
   const openSettings = () => {
@@ -133,13 +131,13 @@ export const NotificationEnableScreen: React.FC<
           <Text
             style={[
               globalStyles.poppinSemiBold24,
+              globalStyles.flexShrink1,
+              globalStyles.flexWrap,
+              globalStyles.pT50,
+              globalStyles.textAlignCenter,
               {
                 color: colors['lightTheme'].textPrimary,
-                flexShrink: 1,
-                flexWrap: 'wrap',
-                paddingTop: 50,
               },
-              globalStyles.textAlignCenter,
             ]}
           >
             {Strings.ENABLE_NOTIFICATION}
@@ -149,12 +147,12 @@ export const NotificationEnableScreen: React.FC<
           <Text
             style={[
               globalStyles.poppinRegular14,
+              globalStyles.flexShrink1,
+              globalStyles.flexWrap,
+              globalStyles.textAlignCenter,
+              globalStyles.pT10,
               {
-                flexShrink: 1,
-                flexWrap: 'wrap',
-                textAlign: 'center',
                 color: colors['lightTheme'].davysGrey,
-                paddingTop: 10,
               },
             ]}
           >

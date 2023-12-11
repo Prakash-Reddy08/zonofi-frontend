@@ -2,6 +2,7 @@ import {
   authenticate,
   getIsAuthenticated,
   useAppSelector,
+  dispatch,
   updateNotificationAvailable,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -23,7 +24,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
 import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
-import { useDispatch } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
@@ -32,8 +32,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [animationFinished, setAnimationFinished] = React.useState(false);
-
-  const dispatch = useDispatch();
 
   React.useEffect(() => {
     getData();
