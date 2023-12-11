@@ -31,6 +31,7 @@ interface UserProfileProps {
   setModal: React.Dispatch<React.SetStateAction<boolean>>;
   addressErrorMsg: AddressErrorMsg;
   setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
+  screenWidth: number;
 }
 
 export const UserProfile: React.FC<UserProfileProps> = ({
@@ -40,6 +41,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
   setModal,
   addressErrorMsg,
   setAddressErrorMsg,
+  screenWidth,
 }) => {
   const userData = useAppSelector(getUserData);
   const [fetchUser, userDetailsResponse] = useLazyGetUserV2Query();
@@ -107,8 +109,17 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           setIsSaveActive={setIsSaveActive}
           setModal={setModal}
         />
-        <View style={{ flexDirection: 'row', marginTop: 12, minHeight: 78, maxHeight: 78 }}>
-          <View style={{ flexDirection: 'column' }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            marginTop: 12,
+            flexWrap: 'wrap',
+            width: '100%',
+          }}
+        >
+          <View
+            style={{ flexDirection: 'column', minHeight: 78, maxHeight: 78 }}
+          >
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
@@ -202,7 +213,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               containerStyle={[
                 styles.inputContainerStyle,
                 theme2.fonts.regular,
-                { borderColor: theme.input.border, marginBottom: 0 },
+                {
+                  borderColor: theme.input.border,
+                  marginBottom: 0,
+                  marginTop: screenWidth <= 1010 ? 13 : undefined,
+                },
               ]}
               placeholderTextstyle={[
                 theme2.fonts.regular,

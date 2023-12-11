@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import FloatingTextInput from '../FloatingTextInput';
 import { useTheme } from 'react-native-paper';
-import { View, Text, Dimensions } from 'react-native';
+import { View, Text } from 'react-native';
 import { SelectDropDown } from './selectDropDown';
 import { ErrorMessage } from './ErrroMessage';
 import {
@@ -71,6 +71,7 @@ interface FirmDetailsProps {
   setEffects: React.Dispatch<React.SetStateAction<Effects>>;
   addressErrorMsg: AddressErrorMsg;
   setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
+  screenWidth: number
 }
 
 export const FirmDetails: React.FC<FirmDetailsProps> = ({
@@ -83,6 +84,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   setEffects,
   addressErrorMsg,
   setAddressErrorMsg,
+  screenWidth
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [gstDocument, gstDocumentRes] = useLazyGetDocumentsQuery();
@@ -96,22 +98,12 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const [warningMessage, setWarningMessage] = useState('');
   const userType = useGetLoggedInUserType();
   const [cancelUpload, setCancelUpload] = useState(false);
-  const [screenWidth, setScreenWidth] = useState(
-    Dimensions.get('window').width
-  );
   const isGstinDisabled =
     _.isEmpty(firmDetails?.gstin) ||
     _.isUndefined(firmDetails?.gstin) ||
     addressErrorMsg?.gstNumber.isShow
       ? false
       : true;
-
-  useEffect(() => {
-    const handleScreenResize = () => {
-      setScreenWidth(Dimensions.get('window').width);
-    };
-    Dimensions.addEventListener('change', handleScreenResize);
-  }, []);
 
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const [deleteDocument, deleteDocumentResponse] = useLazyDeleteDocumentQuery();
@@ -807,6 +799,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   mimeType
                 )
               }
+              containerStyles={{marginTop: screenWidth <= 1010 ? 0 : undefined}}
               isFileUploded={fileUploaded.drugLicense}
               checkUpload={(value) =>
                 setFileUploaded({

@@ -17,7 +17,7 @@ import {
   isValidName,
   isValidPostcode,
 } from '@zonofi/seller-utilities';
-import { Text, ScrollView } from 'react-native';
+import { Text, ScrollView, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { LinearGradientCard, ThemeContext, colors } from '@zonofi/shared';
 import { Button } from 'react-native-paper';
@@ -39,6 +39,17 @@ export const MyAccount: React.FC = () => {
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
   const [isUserUpdated, setIsUserUpdated] = useState(false);
   const [isworkspaceUpdated, setIsworkspaceUpdated] = useState(false);
+  const [screenWidth, setScreenWidth] = useState(
+    Dimensions.get('window').width
+  );
+
+  useEffect(() => {
+    const handleScreenResize = () => {
+      setScreenWidth(Dimensions.get('window').width);
+    };
+    Dimensions.addEventListener('change', handleScreenResize);
+  }, []);
+
   const [addressErrorMsg, setAddressErrorMsg] = useState({
     userName: { isShow: false, msg: '' },
     emailId: { isShow: false, msg: '' },
@@ -362,6 +373,7 @@ export const MyAccount: React.FC = () => {
           setModal={setModal}
           addressErrorMsg={addressErrorMsg}
           setAddressErrorMsg={setAddressErrorMsg}
+          screenWidth={screenWidth}
         />
         <FirmDetails
           workspaceData={workspaceData}
@@ -373,6 +385,7 @@ export const MyAccount: React.FC = () => {
           showState={showState}
           addressErrorMsg={addressErrorMsg}
           setAddressErrorMsg={setAddressErrorMsg}
+          screenWidth={screenWidth}
         />
         <TimeZoneAndHierarchyDetails
           workspaceData={workspaceData}
@@ -382,6 +395,7 @@ export const MyAccount: React.FC = () => {
           setHierarchy_={setHierarchy}
           setShowState={setShowState}
           setIsSaveActive={setIsSaveActive}
+          screenWidth={screenWidth}
         />
       </ScrollView>
       {renderButton()}
