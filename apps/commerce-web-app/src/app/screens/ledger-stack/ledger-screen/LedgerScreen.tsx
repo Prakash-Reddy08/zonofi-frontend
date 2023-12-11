@@ -487,7 +487,7 @@ export const LedgerScreen: React.FC = () => {
         }}
       >
         <ComingSoon featureName="Ledger" />
-        {/* <View style={{ paddingHorizontal: 12 }}>
+        <View style={{ paddingHorizontal: 12 }}>
           <CustomHeader
             heading={{ text: '' }}
             left={['heading']}
@@ -577,7 +577,7 @@ export const LedgerScreen: React.FC = () => {
             header={'No Transaction Found'}
             subHeader={''}
           />
-        )} */}
+        )}
       </LinearGradientCard>
     </View>
   );
