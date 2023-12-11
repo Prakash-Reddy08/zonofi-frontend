@@ -232,7 +232,6 @@ export const MyAccount: React.FC = () => {
   };
 
   const saveUserProfile = async () => {
-    // const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (isValidate()) {
       const userObj = {
         email: userDetails.emailId,
