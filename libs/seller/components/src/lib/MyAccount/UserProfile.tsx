@@ -113,7 +113,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               containerStyle={[
                 styles.inputContainerStyle,
                 theme2.fonts.regular,
-                { borderColor: theme.input.border },
+                {
+                  borderColor: theme.input.border,
+                  marginBottom: addressErrorMsg?.userName.isShow ? 0 : 20,
+                },
               ]}
               placeholderTextstyle={[
                 theme2.fonts.regular,
@@ -130,6 +133,10 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               title="Full Name*"
               value={userDetails.username}
               onChangeText={(v) => {
+                setAddressErrorMsg({
+                  ...addressErrorMsg,
+                  userName: { isShow: false, msg: '' },
+                });
                 const s = v.replace(/[^a-zA-Z\s]/g, '');
                 setIsSaveActive(true);
                 setUserDetails({
@@ -222,9 +229,13 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               disabled={isEmailDisabled}
               editable={!isEmailDisabled}
               value={userDetails.emailId}
-              onChangeText={(v) =>
-                setUserDetails({ ...userDetails, emailId: v })
-              }
+              onChangeText={(v) => {
+                setAddressErrorMsg({
+                  ...addressErrorMsg,
+                  emailId: { isShow: false, msg: '' },
+                });
+                setUserDetails({ ...userDetails, emailId: v });
+              }}
             />
             {addressErrorMsg?.emailId.isShow ? (
               <ErrorMessage

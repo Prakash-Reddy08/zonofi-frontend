@@ -173,7 +173,7 @@ export const MyAccount: React.FC = () => {
 
   const isValidate = () => {
     if (_.isEmpty(userDetails?.username)) {
-      return setErrorMessage('userName', "Username can't be empty.");
+      return setErrorMessage('userName', "Name can't be empty.");
     } else if (userDetails?.username?.length <= 2) {
       return setErrorMessage('userName', 'Please Enter atleast 3 characters.');
     } else if (_.isEmpty(userDetails?.emailId)) {

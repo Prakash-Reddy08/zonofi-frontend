@@ -310,6 +310,10 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 value={firmDetails?.gstin}
                 disabled={isGstinDisabled}
                 onChangeText={(v) => {
+                  setAddressErrorMsg({
+                    ...addressErrorMsg,
+                    gstNumber: { isShow: false, msg: '' },
+                  });
                   setFirmDetails({ ...firmDetails, gstin: v });
                   setIsSaveActive(true);
                 }}
