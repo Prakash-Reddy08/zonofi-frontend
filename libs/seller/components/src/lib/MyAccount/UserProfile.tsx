@@ -107,7 +107,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
           setIsSaveActive={setIsSaveActive}
           setModal={setModal}
         />
-        <View style={{ flexDirection: 'row', marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', marginTop: 12, minHeight: 78, maxHeight: 78 }}>
           <View style={{ flexDirection: 'column' }}>
             <FloatingTextInput
               containerStyle={[
