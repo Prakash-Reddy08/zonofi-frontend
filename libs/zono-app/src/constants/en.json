@@ -431,6 +431,6 @@
   "CUSTOMAR": "customer",
   "ADMIN": "Admin",
   "ADM": "adm",
-  "NO_ORDERS_FOUND":"Sorry! We coundn't find any orders",
-  "NO_POS_FOUND":"Sorry! We coundn't find any po"
+  "NO_ORDERS_FOUND": "Sorry! We coundn't find any orders",
+  "NO_POS_FOUND": "Sorry! We coundn't find any po"
 }
