@@ -509,14 +509,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     },
   };
 
-  if (!isUserPermittedToCreateOrder) {
-    const newColumnConfigKeyValue: ColumnConfig = {
-      ...columnConfig.skuCodeSelection,
-      isCheckboxField: false,
-    };
-    const columnKey: CustomerProductColumnKey = 'skuCodeSelection';
-    columnConfig[columnKey] = newColumnConfigKeyValue;
-  }
+  // if (!isUserPermittedToCreateOrder) {
+  //   const newColumnConfigKeyValue: ColumnConfig = {
+  //     ...columnConfig.skuCodeSelection,
+  //     isCheckboxField: false,
+  //   };
+  //   const columnKey: CustomerProductColumnKey = 'skuCodeSelection';
+  //   columnConfig[columnKey] = newColumnConfigKeyValue;
+  // }
 
   const columns = useReactTableCell(
     columnConfig,

@@ -329,9 +329,13 @@ export const CfaOrderScreen: React.FC = () => {
       endDate: !_.isEmpty(selectedDateFilters)
         ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
         : endDate,
-      includeProductInfo: true,
-      includeCFA: true,
-      includeDivision: true,
+      filterModel: {
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        status: getSelectedIds(ListInputItemOptions.orderStatus),
+        customerIds: getSelectedIds(ListInputItemOptions.customers),
+      },
     };
     fetchOrderFilters(body);
   };

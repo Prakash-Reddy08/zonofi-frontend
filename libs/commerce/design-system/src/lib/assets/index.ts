@@ -118,9 +118,13 @@ import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
 import DTERPLarge from './svgs/dterpLarge.svg';
 import DTERP from './svgs/dterp.svg';
+import DownloadBlue from './svgs/downloadBlue.svg';
+import DownloadGrey from './svgs/downloadGrey.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
+  DownloadBlue: DownloadBlue,
+  DownloadGrey: DownloadGrey,
   CheckBoxGreen: CheckBoxGreen,
   CheckBox: CheckBox,
   CloseIcon: CloseIcon,
