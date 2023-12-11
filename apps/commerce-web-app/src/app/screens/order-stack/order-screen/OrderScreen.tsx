@@ -24,6 +24,7 @@ import {
   getSearchActive,
   ListOrderRequest,
   useOrdersFiltersMutation,
+  OrderFilterRequest,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -200,7 +201,7 @@ export const OrderScreen: React.FC = () => {
   };
 
   const getFilters = () => {
-    const body = {
+    const body: OrderFilterRequest = {
       workspaceId: selectedPrincipal.sellerId,
       customerId: selectedPrincipal.inviteId,
       startDate: !_.isEmpty(selectedDateFilters)
@@ -209,9 +210,13 @@ export const OrderScreen: React.FC = () => {
       endDate: !_.isEmpty(selectedDateFilters)
         ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
         : endDate,
-      includeProductInfo: true,
-      includeCFA: true,
-      includeDivision: true,
+      filterModel: {
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        status: getSelectedIds(ListInputItemOptions.orderStatus),
+        customerIds: getSelectedIds(ListInputItemOptions.customers),
+      },
     };
     fetchOrderFilters(body);
   };
