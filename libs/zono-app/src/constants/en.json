@@ -152,7 +152,7 @@
   "DETAILS": "Details",
   "OTHER_DETAILS": "Other Details",
   "CO_NUM": "CO Number",
-  "NET_ORDER_AMT": "Net Order Amt",
+  "NET_ORDER_AMT": "Net Order Amt.",
   "INVD_SKUS": "Invoiced SKU’s",
   "ORDER_BY": "Order by ",
   "RETURN_BY": "Return by ",
@@ -222,7 +222,7 @@
   "VERIFY_MOBILE_SEAMLESS_LOGIN": "For a seamless login experience and to stay updated, kindly verify your mobile number.",
   "LOG_IN": "Log In",
   "CONTINUE": "Continue",
-  "ACCESS_PHARMA_CONNECT": "To access your PharmaConnect 2.0 account",
+  "ACCESS_PHARMA_CONNECT": "To access your PharmConnect 2.0 account",
   "MOBILE_NUM": "Mobile Number",
   "MOBILE_NUM_EMAILID": "Mobile Number / Email Id",
   "MOBILE_NUM_PREFIX": "+91",
@@ -430,5 +430,7 @@
   "RETURN_ORDERS": "Return orders",
   "CUSTOMAR": "customer",
   "ADMIN": "Admin",
-  "ADM": "adm"
+  "ADM": "adm",
+  "NO_ORDERS_FOUND":"Sorry! We coundn't find any orders",
+  "NO_POS_FOUND":"Sorry! We coundn't find any po"
 }

@@ -85,7 +85,7 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
           icon={<SVGS.EmptyCart />}
           subHeaderText={Strings.YOU_DONT_HAVE_ORDERS.replace(
             'X',
-            Strings.UPLOAD
+            importSource
           )}
         />
       )}

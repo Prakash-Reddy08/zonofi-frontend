@@ -21,6 +21,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { InvoiceDownloadModal } from '../order-stack';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
+import { Strings } from '../constants';
 
 interface OrdersViewProps {
   navigate: (id: number) => void;
@@ -94,9 +95,9 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
     }
   }, [appliedFilters]);
 
-  const divisionIds = getSelectedFilterIds(
+  const headDivisionIds = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.divisions
+    ListInputItemOptions.headDivisions
   );
   const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
   const status = getSelectedFilterIds(
@@ -146,7 +147,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
         endDate: moment(dateSelectionRange?.endDate?.toString()).format(
           'YYYY-MM-DD'
         ),
-        filterModel: { cfaIds, divisionIds, status },
+        filterModel: { cfaIds, headDivisionIds, status },
       },
     });
   }, [appliedFilters, pageNo]);
@@ -187,12 +188,15 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
         renderItem={renderItem}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.2}
-        ListEmptyComponent={() => (
-          <EmptyStateView
-            icon={<SVGS.NoProduct />}
-            headerText={"Sorry! We coundn't find any orders"}
-          />
-        )}
+        ListEmptyComponent={() =>
+          !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
+          _.isEmpty(ordersResponse?.data?.order) && (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={Strings.NO_ORDERS_FOUND}
+            />
+          )
+        }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
