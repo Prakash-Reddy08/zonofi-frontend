@@ -5,24 +5,43 @@ import React from 'react';
 import { isEmpty } from 'lodash';
 import { ACTUAL_WIDTH } from '../constants';
 import { Tag } from '../common';
+import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import { useGetLoggedInUserType } from '../helpers';
 
 interface AvatarProps {
-  onPress: () => void;
+  onPress?: () => void;
   profilePicUrl: string;
-  profilePicTag: string;
+  hideCameraIcon?: boolean;
 }
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.3;
 
 export const AvatarView: React.FC<AvatarProps> = ({
-  onPress,
+  onPress = () => {},
   profilePicUrl,
-  profilePicTag,
+  hideCameraIcon = true,
 }) => {
+  const userData = useAppSelector(getUserData);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const profilePicTag = React.useMemo(
+    () =>
+      userData?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa'
+        ? userData.workspaceRoles[0] === 'adm'
+          ? `Admin/${userData.workspaceRoles[1]}`
+          : userData.workspaceRoles[1]
+        : userData?.workspaceRoles?.length > 0 &&
+          userData.workspaceRoles[0] === 'adm'
+        ? 'Admin'
+        : userData.workspaceRoles[0],
+    [userData, loggedInUserType]
+  );
+
   return (
     <TouchableOpacity
       style={[globalStyles.alignItemsCenter, globalStyles.borderRd50]}
       onPress={onPress}
+      disabled={hideCameraIcon}
     >
       {isEmpty(profilePicUrl) ? (
         // @ts-ignore
@@ -40,37 +59,41 @@ export const AvatarView: React.FC<AvatarProps> = ({
           resizeMode="cover"
         />
       )}
-      <Tag
-        backgroundColor={colors['lightTheme'].grannyApple}
-        textColor={colors['lightTheme'].oxley}
-        text={profilePicTag}
-        variant='small'
-        containerStyle={[
-          globalStyles.posAbsolute,
-          globalStyles.posLeft0,
-          globalStyles.posBottom10,
-          globalStyles.borderRd50,
-          globalStyles.borderSolid,
-          globalStyles.pV2,
-          { borderColor: colors['lightTheme'].cosmicLatte, bottom: 10 },
-        ]}
-      />
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posTop50,
-          globalStyles.posRightMin20,
-          globalStyles.borderSolid3,
-          globalStyles.borderRd50,
-          globalStyles.p5,
-          {
-            backgroundColor: colors['lightTheme'].secondary,
-            borderColor: colors['lightTheme'].grey97Opacity,
-          },
-        ]}
-      >
-        <SVGS.CameraIcon />
-      </View>
+      {profilePicTag && (
+        <Tag
+          backgroundColor={colors['lightTheme'].grannyApple}
+          textColor={colors['lightTheme'].oxley}
+          text={profilePicTag}
+          variant="small"
+          containerStyle={[
+            globalStyles.posAbsolute,
+            globalStyles.posLeft0,
+            globalStyles.posBottom10,
+            globalStyles.borderRd50,
+            globalStyles.borderSolid,
+            globalStyles.pV2,
+            { borderColor: colors['lightTheme'].cosmicLatte, bottom: 10 },
+          ]}
+        />
+      )}
+      {hideCameraIcon && (
+        <View
+          style={[
+            globalStyles.posAbsolute,
+            globalStyles.posTop50,
+            globalStyles.posRightMin20,
+            globalStyles.borderSolid3,
+            globalStyles.borderRd50,
+            globalStyles.p5,
+            {
+              backgroundColor: colors['lightTheme'].secondary,
+              borderColor: colors['lightTheme'].grey97Opacity,
+            },
+          ]}
+        >
+          <SVGS.CameraIcon />
+        </View>
+      )}
     </TouchableOpacity>
   );
 };

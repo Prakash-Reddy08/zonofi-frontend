@@ -54,21 +54,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   const userData = useAppSelector(getUserData);
   const [getUserProfile, userProfileResponse] = useLazyGetDocumentsQuery();
   const [fetchPresignedUrl] = useUploadWorkspaceDocumentsMutation();
-  const loggedInUserType = useGetLoggedInUserType();
   const uploadProfileModalRef = React.useRef<BottomSheetModal>(null);
-
-  const profilePicTag = React.useMemo(
-    () =>
-      userData?.workspaceRoles?.length > 1 && loggedInUserType === 'cfa'
-        ? userData.workspaceRoles[0] === 'adm'
-          ? `Admin/${userData.workspaceRoles[1]}`
-          : userData.workspaceRoles[1]
-        : userData?.workspaceRoles?.length > 0 &&
-          userData.workspaceRoles[0] === 'adm'
-        ? 'Admin'
-        : userData.workspaceRoles[0],
-    [userData, loggedInUserType]
-  );
 
   React.useEffect(() => {
     fetchProfile();
@@ -228,7 +214,6 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
           <AvatarView
             onPress={onOpenUploadModal}
             profilePicUrl={profilePicUrl}
-            profilePicTag={profilePicTag}
           />
 
           {userDetailSection.map((userDetail) => (

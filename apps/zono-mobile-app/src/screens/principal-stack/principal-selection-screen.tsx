@@ -1,11 +1,10 @@
 import React from 'react';
-import { Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { StatusBar, StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AsyncStorageKeys,
-  Avatar,
   EmitterKeys,
   ForwardedModalMethods,
   GuidedTourStartModal,
@@ -20,7 +19,7 @@ import {
   colors,
   getDataFromAsyncStorage,
   globalStyles,
-  getConfigValue,
+  AvatarView,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -64,7 +63,11 @@ export const PrincipalSelectionScreen: React.FC<
   const ref = React.useRef<BottomSheetModal>();
   const guidedTourModalRef = React.useRef<ForwardedModalMethods>();
   const user = useAppSelector(getUserData);
-
+  const profilePicUrl = React.useMemo(
+    () => userProfileResponse.data?.[0]?.url,
+    [userProfileResponse]
+  );
+  
   const onPressInvite = (details: InviteModalDetails) => {
     setSelectedInviteDetails({ ...details });
     ref?.current?.present();
@@ -183,22 +186,16 @@ export const PrincipalSelectionScreen: React.FC<
               globalStyles.mT16,
             ]}
           >
-            {userProfileResponse.data?.[0]?.url ? (
-              <Avatar
-                profileUrl={userProfileResponse.data?.[0]?.url}
-                title={user?.firstName}
-                size={80}
-                styles={[globalStyles.posAbsolute, styles.avatar]}
+            <View style={[styles.avatar]}>
+              <AvatarView
+                profilePicUrl={profilePicUrl}
+                hideCameraIcon={false}
               />
-            ) : (
-              <View style={[styles?.profilePic]}>
-                <SVGS.ProfilePic />
-              </View>
-            )}
+            </View>
             <Text
               style={[
                 globalStyles.montserratAlternatesMedium20,
-                globalStyles.mT30,
+                globalStyles.mT60,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -242,7 +239,7 @@ export const PrincipalSelectionScreen: React.FC<
 };
 
 const styles = StyleSheet.create({
-  avatar: { top: -55 },
+  avatar: { position: 'absolute', top: -75 },
   profilePic: {
     position: 'absolute',
     top: -65,
