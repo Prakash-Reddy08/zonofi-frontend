@@ -159,6 +159,7 @@ export const AllInclusiveTable = (props: any) => {
         width: isExpandable ? '96%' : '100%',
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
+        maxWidth: '110vw'
       }}
       className={wrapperClassName}
       ref={containerRef}

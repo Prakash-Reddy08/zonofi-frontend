@@ -63,6 +63,20 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   const selectedSidebarKey = useGetSelectedSidebarKey();
   const workspace = useAppSelector(getWorkspace);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(100);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const newZoomLevel = (window.innerWidth / window.screen.width) * 100;
+      setZoomLevel(newZoomLevel);
+    };
+
+    handleResize(); // Initial calculation
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   const location = useLocation();
   const runTour = useMemo(() => {
@@ -254,10 +268,35 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     ]);
   }, []);
 
+  console.log('zoomLevel', zoomLevel);
+
+  const renderWrapperComponent = () => (
+    <>
+      {header && !configSettingsHeader && (
+        <AppHeader
+          selectedSidebarKey={selectedSidebarKey}
+          toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
+        />
+      )}
+      {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
+      {configSettingsHeader && <ConfigSettingsHeader />}
+      {component}
+    </>
+  );
+
   return (
-    <LinearGradient
-      style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
+    <div
+      style={{
+        overflowY: zoomLevel < 79 ? 'scroll' : 'hidden',
+        overflowX: 'scroll',
+        // zoom: zoomLevel < 79 ? `${100 / (zoomLevel / 100)}%` : '100%',
+        width: '100vw',
+        height: '100vh',
+        whiteSpace: 'nowrap',
+        display: 'flex',
+        flexDirection: 'row',
+        background: `linear-gradient(to right, ${theme.linearGradient.primary}, ${theme.linearGradient.secondary})`,
+      }}
     >
       <PrimarySideBar
         leftSidebarTourRefs={{
@@ -269,18 +308,23 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
         }}
         rightSidebarTourRefs={{ dt_principal_selection: tour6 }}
       />
-
-      <View style={{ flex: 1 }}>
-        {header && !configSettingsHeader && (
-          <AppHeader
-            selectedSidebarKey={selectedSidebarKey}
-            toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
-          />
-        )}
-        {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
-        {configSettingsHeader && <ConfigSettingsHeader />}
-        {component}
-      </View>
+      {zoomLevel < 79 ? (
+        <div
+          style={{
+            flex: 1,
+          }}
+        >
+          {renderWrapperComponent()}
+        </div>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+          }}
+        >
+          {renderWrapperComponent()}
+        </View>
+      )}
 
       {loggedInUserType === 'distributor' ? (
         <Joyride
@@ -310,7 +354,7 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           onClickClose={() => setShowKeyboardShortcuts(false)}
         />
       )}
-    </LinearGradient>
+    </div>
   );
 };
 

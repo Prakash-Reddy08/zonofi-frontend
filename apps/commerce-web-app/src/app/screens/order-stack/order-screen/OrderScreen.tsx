@@ -663,6 +663,8 @@ export const OrderScreen: React.FC = () => {
           marginTop: 0,
           borderRadius: 4,
           flex: 1,
+          overflow: 'hidden',
+          height: '100%',
         }}
       >
         <View style={{ paddingHorizontal: 20 }}>
