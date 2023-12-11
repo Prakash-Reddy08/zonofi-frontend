@@ -486,7 +486,7 @@ export const LedgerScreen: React.FC = () => {
           zIndex: -1,
         }}
       >
-        <ComingSoon featureName="Ledger" />
+        {/* <ComingSoon featureName="Ledger" /> */}
         <View style={{ paddingHorizontal: 12 }}>
           <CustomHeader
             heading={{ text: '' }}
