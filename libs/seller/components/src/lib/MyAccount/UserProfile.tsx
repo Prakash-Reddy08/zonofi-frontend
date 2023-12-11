@@ -216,7 +216,7 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                 {
                   borderColor: theme.input.border,
                   marginBottom: 0,
-                  marginTop: screenWidth <= 1010 ? 13 : undefined,
+                  marginTop: screenWidth <= 1017 ? 13 : undefined,
                 },
               ]}
               placeholderTextstyle={[
