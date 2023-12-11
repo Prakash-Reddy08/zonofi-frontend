@@ -1,5 +1,3 @@
-import { number, string } from 'prop-types';
-
 export interface DaybookDueByRouteRecordsResponse {
   totalRoutes: number;
   totalDueAmount: number;

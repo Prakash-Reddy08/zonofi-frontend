@@ -80,7 +80,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
 
       if (_.isUndefined(onOtpSuccessCustomNavigation)) {
         navigation.navigate(ZONOAPPROUTES.OTP_SCREEN, {
-          inputValue,
+          inputValue: inputIsMobileNumber ? `091${inputValue}` : inputValue,
           isMobile,
           mfaStatus,
           notAvailableChannel,

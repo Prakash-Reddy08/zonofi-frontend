@@ -661,11 +661,7 @@ export interface ListOrderRequest {
     startDate: string;
     endDate: string;
     includeSummary?: boolean;
-    filterModel?: {
-      divisionIds?: string[];
-      cfaIds?: string[];
-      status?: string[];
-    };
+    filterModel?: OrdersFilterModel;
     searchKeyword?: string;
     includeProductInfo?: boolean;
     includeInvoice?: boolean;
@@ -678,6 +674,11 @@ export interface ListOrderRequest {
   dispatchFilters?: boolean;
 }
 
+export interface OrdersFilterModel {
+  headDivisionIds?: string[];
+  cfaIds?: string[];
+  status?: string[];
+}
 export interface PoListOrderRequest {
   customerId: string;
   pageNo?: number;
@@ -1371,9 +1372,9 @@ export interface OrderFilterResponse {
   status: {
     status: string;
   }[];
-  divisions: {
-    divisionId: string;
-    divisionName: string;
+  headDivisions: {
+    headDivisionId: string;
+    headDivisionName: string;
   }[];
   fulfillments: {
     cfaIds: string;

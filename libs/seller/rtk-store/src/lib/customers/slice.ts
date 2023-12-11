@@ -16,7 +16,7 @@ import {
 } from './model';
 import { CustomerInvoicesResponse } from '../invoice/model';
 import { RootState } from '../root';
-import moment from 'moment-timezone';
+import moment from 'moment';
 import _ from 'lodash';
 import { customersApi } from './api';
 

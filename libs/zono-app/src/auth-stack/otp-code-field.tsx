@@ -48,12 +48,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         sent_otp_on: `${Strings.WE_SENT_FOUR_DIGIT} ${
           channel === 'mobile' ? 'phone' : 'email'
         }`,
-        inputValue: maskText(
-          channel === 'email' || inputValue.length === 10
-            ? inputValue
-            : inputValue.slice(3),
-          channel
-        ),
+        inputValue: maskText(inputValue, channel),
       };
     } else {
       return {
@@ -131,7 +126,10 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
     if (channel === 'email') {
       resendOtp({ ...payload, email: inputValue });
     } else {
-      resendOtp({ ...payload, mobile: `091${inputValue}` });
+      resendOtp({
+        ...payload,
+        mobile: inputValue,
+      });
     }
   };
 
@@ -170,6 +168,12 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
       });
     }
   }, [resendOtpResponse]);
+
+  useEffect(() => {
+    if (authState.firstVerified) {
+      setTimerKey((prev) => prev + 1);
+    }
+  }, [authState]);
 
   return (
     <React.Fragment>
@@ -346,8 +350,9 @@ const maskText = (value: string, type: string) => {
     const maskedValue = value[0] + maskedPart + value.slice(index);
     return maskedValue;
   } else {
-    const maskedPart = '*'.repeat(value.length - 4);
-    const maskedValue = value.slice(0, 3) + maskedPart + value.slice(-1);
+    const tempVal = value.slice(3);
+    const maskedPart = '*'.repeat(tempVal.length - 4);
+    const maskedValue = tempVal.slice(0, 3) + maskedPart + tempVal.slice(-1);
     return maskedValue;
   }
 };
