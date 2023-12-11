@@ -160,12 +160,15 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
         )}
         onEndReached={() => handleEndReached()}
         onEndReachedThreshold={0.0001}
-        ListEmptyComponent={() => (
-          <EmptyStateView
-            icon={<SVGS.NoProduct />}
-            headerText={"Sorry! We coundn't find any po"}
-          />
-        )}
+        ListEmptyComponent={() =>
+          !poResponse.isUninitialized ||
+          (!poResponse.isLoading && (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={"Sorry! We coundn't find any po"}
+            />
+          ))
+        }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }

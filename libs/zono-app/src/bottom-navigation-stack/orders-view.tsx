@@ -47,7 +47,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   };
-  const [ordersData, setOrdersData] = useState<OrderData[]>();
+  const [ordersData, setOrdersData] = useState<OrderData[]>([]);
   const [selectedOrder, setSelectedOrder] = React.useState<{
     id: string;
     invoices: OrderInvoice[];
@@ -187,12 +187,21 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
         renderItem={renderItem}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.2}
-        ListEmptyComponent={() => (
-          <EmptyStateView
-            icon={<SVGS.NoProduct />}
-            headerText={"Sorry! We coundn't find any orders"}
-          />
-        )}
+        ListEmptyComponent={() =>
+          ordersResponse.isUninitialized || ordersResponse.isLoading ? (
+            !_.isEmpty(ordersData) && (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={"Sorry! We coundn't find any orders"}
+              />
+            )
+          ) : (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={"Sorry! We coundn't find any orders"}
+            />
+          )
+        }
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }

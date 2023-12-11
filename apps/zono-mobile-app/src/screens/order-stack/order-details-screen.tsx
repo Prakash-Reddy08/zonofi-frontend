@@ -119,6 +119,7 @@ export const OrderDetailsScreen: React.FC<
       >
         <OrderInformationDetailsCard
           summary={response?.data}
+          isLoading={response?.isLoading}
           navigation={navigation}
         />
         <IconButtonGroup
