@@ -5,6 +5,8 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
+$FirebaseSDKVersion = '10.19.0'
+
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
@@ -27,7 +29,7 @@ if linkage != nil
   $RNFirebaseAsStaticFramework = true
 end
 
-target 'Pharmconnect2' do
+abstract_target 'Pharmconnect2CommonPods' do
   config = use_native_modules!
 
   # Flags change depending on the env values.
@@ -46,6 +48,18 @@ target 'Pharmconnect2' do
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+
+  target 'Pharmconnect2' do
+  end
+
+  target 'Pharmconnect2Uat' do
+  end
+  
+  target 'Pharmconnect2Qa' do
+  end
+  
+  target 'Pharmconnect2Dev' do
+  end
 
   target 'Pharmconnect2Tests' do
     inherit! :complete
