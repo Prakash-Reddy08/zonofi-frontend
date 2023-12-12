@@ -325,7 +325,7 @@ const supportContent = `
           "buildTarget": "support-web-app:build:production"
         }
       }
-    }
+    },
     "compress-before-publish": {
       "executor": "nx:run-commands",
       "options": {
