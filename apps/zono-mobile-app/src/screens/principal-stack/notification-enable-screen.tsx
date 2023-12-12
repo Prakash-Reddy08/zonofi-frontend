@@ -1,41 +1,18 @@
 import React from 'react';
-import { AuthStackNavProps, PrincipalStackNavProps } from '../../navigation';
+import { PrincipalStackNavProps } from '../../navigation';
+import { View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
 import {
-  StatusBar,
-  View,
-  Text,
-  TouchableOpacity,
-  Alert,
-  Linking,
-} from 'react-native';
-import {
-  AsyncStorageKeys,
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   GradientButton,
-  OnboardingSlide,
   PoweredBy,
   SVGS,
   Strings,
   ZONOAPPROUTES,
   colors,
   globalStyles,
-  storeDataInAsyncStorage,
 } from '@zonofi/zono-app';
-import Swiper from 'react-native-swiper';
-import {
-  PERMISSIONS,
-  request,
-  NotificationSettings,
-  RESULTS,
-  check,
-} from 'react-native-permissions';
-import {
-  updateNotificationAvailable,
-  getNotificationAvailable,
-  useAppSelector,
-  dispatch,
-} from '@zonofi/seller-rtk-store';
+import { RESULTS, requestNotifications } from 'react-native-permissions';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
 const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
@@ -43,10 +20,12 @@ const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
 export const NotificationEnableScreen: React.FC<
   PrincipalStackNavProps<'NotificationEnableScreen'>
 > = ({ navigation }) => {
-  const notificationStatus = useAppSelector(getNotificationAvailable);
-
   const openSettings = () => {
     Linking.openSettings();
+  };
+
+  const navigateToPrincipalScreen = () => {
+    navigation.navigate(ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN);
   };
 
   const showAlert = () => {
@@ -59,14 +38,13 @@ export const NotificationEnableScreen: React.FC<
           style: 'cancel',
           onPress: () => {
             openSettings();
-            dispatch(updateNotificationAvailable(true));
           },
         },
 
         {
           text: Strings.OK,
           onPress: () => {
-            dispatch(updateNotificationAvailable(true));
+            navigateToPrincipalScreen();
           },
         },
       ],
@@ -75,37 +53,16 @@ export const NotificationEnableScreen: React.FC<
   };
 
   const requestNotificationPermission = async () => {
-    request(PERMISSIONS.ANDROID.POST_NOTIFICATIONS)
-      .then((result) => {
-        switch (result) {
-          case RESULTS.UNAVAILABLE:
-            dispatch(updateNotificationAvailable(true));
-            break;
-          case RESULTS.DENIED:
-            dispatch(updateNotificationAvailable(true));
-            break;
-          case RESULTS.LIMITED:
-            dispatch(updateNotificationAvailable(true));
-            break;
-          case RESULTS.GRANTED:
-            dispatch(updateNotificationAvailable(true));
-            break;
-          case RESULTS.BLOCKED:
-            showAlert();
-            break;
-        }
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  const onPress = () => {
-    requestNotificationPermission();
-  };
-
-  const mayBeLater = () => {
-    dispatch(updateNotificationAvailable(true));
+    requestNotifications(['alert', 'sound']).then(({ status, settings }) => {
+      switch (status) {
+        case RESULTS.BLOCKED:
+          showAlert();
+          break;
+        default:
+          navigateToPrincipalScreen();
+          break;
+      }
+    });
   };
 
   return (
@@ -127,7 +84,7 @@ export const NotificationEnableScreen: React.FC<
       >
         <View />
         <SVGS.NotificationBell height={IMAGE_HEIGHT} width={IMAGE_WIDTH} />
-        <View style={{ flexDirection: 'row' }}>
+        <View style={[globalStyles.flexRow]}>
           <Text
             style={[
               globalStyles.poppinSemiBold24,
@@ -143,7 +100,7 @@ export const NotificationEnableScreen: React.FC<
             {Strings.ENABLE_NOTIFICATION}
           </Text>
         </View>
-        <View style={{ flexDirection: 'row' }}>
+        <View style={[globalStyles.flexRow]}>
           <Text
             style={[
               globalStyles.poppinRegular14,
@@ -164,7 +121,7 @@ export const NotificationEnableScreen: React.FC<
         style={[
           globalStyles.alignSelfStretch,
           globalStyles.alignItemsCenter,
-          { marginBottom: 30 },
+          globalStyles.mB30,
         ]}
       >
         <GradientButton
@@ -172,10 +129,10 @@ export const NotificationEnableScreen: React.FC<
             globalStyles.poppinSemiBold16,
             { color: colors['lightTheme'].textTertiary },
           ]}
-          onPress={onPress}
+          onPress={requestNotificationPermission}
           text={Strings.ENABLE}
         />
-        <TouchableOpacity onPress={mayBeLater}>
+        <TouchableOpacity onPress={navigateToPrincipalScreen}>
           <Text
             style={[
               globalStyles.p30,

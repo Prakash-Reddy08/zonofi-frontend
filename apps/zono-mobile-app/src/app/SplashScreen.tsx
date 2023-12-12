@@ -2,8 +2,6 @@ import {
   authenticate,
   getIsAuthenticated,
   useAppSelector,
-  dispatch,
-  updateNotificationAvailable,
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -23,8 +21,7 @@ import { StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
-import { check, PERMISSIONS, RESULTS } from 'react-native-permissions';
-import { useFocusEffect } from '@react-navigation/native';
+import { checkNotifications, RESULTS } from 'react-native-permissions';
 
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   navigation,
@@ -38,44 +35,30 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   }, []);
 
   const checkNotificationPermission = async () => {
-    check(PERMISSIONS.ANDROID.POST_NOTIFICATIONS)
-      .then((result) => {
-        switch (result) {
-          case RESULTS.UNAVAILABLE:
-            dispatch(updateNotificationAvailable(true));
-            break;
-          case RESULTS.DENIED:
-            dispatch(updateNotificationAvailable(false));
-            break;
-          case RESULTS.LIMITED:
-            dispatch(updateNotificationAvailable(false));
-            break;
-          case RESULTS.BLOCKED:
-            dispatch(updateNotificationAvailable(false));
-            break;
+    checkNotifications()
+      .then(({ status, settings }) => {
+        switch (status) {
           case RESULTS.GRANTED:
-            dispatch(updateNotificationAvailable(true));
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+              screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+            });
+            break;
+          default:
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+              screen: ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN,
+            });
             break;
         }
       })
-      .catch((error) => {
-        // error
-      });
+      .catch((err) => console.log(err));
   };
-
-  useFocusEffect(
-    React.useCallback(() => {
-      checkNotificationPermission();
-    }, [])
-  );
 
   React.useEffect(() => {
     if (animationFinished) {
       if (isAuthenticated) {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-          screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-        });
+        checkNotificationPermission();
       } else {
         if (showIntroScreens) {
           //@ts-ignore
@@ -101,7 +84,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       const value = await getDataFromAsyncStorage(
         AsyncStorageKeys.HIDEINTROSCREENS
       );
-
       if (value !== null) {
         setShowIntroScreens(false);
       } else {

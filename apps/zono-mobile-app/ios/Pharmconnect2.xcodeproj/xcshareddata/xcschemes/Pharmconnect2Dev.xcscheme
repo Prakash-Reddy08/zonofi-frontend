@@ -14,7 +14,7 @@
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"
-                     BlueprintIdentifier = "700940832B28534A00F6C698"
+                     BlueprintIdentifier = "7088B1262B28C14C00608E51"
                      BuildableName = "Pharmconnect2Dev.app"
                      BlueprintName = "Pharmconnect2Dev"
                      ReferencedContainer = "container:Pharmconnect2.xcodeproj">
@@ -32,7 +32,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "700940832B28534A00F6C698"
+               BlueprintIdentifier = "7088B1262B28C14C00608E51"
                BuildableName = "Pharmconnect2Dev.app"
                BlueprintName = "Pharmconnect2Dev"
                ReferencedContainer = "container:Pharmconnect2.xcodeproj">
@@ -66,7 +66,7 @@
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"
-                     BlueprintIdentifier = "700940832B28534A00F6C698"
+                     BlueprintIdentifier = "7088B1262B28C14C00608E51"
                      BuildableName = "Pharmconnect2Dev.app"
                      BlueprintName = "Pharmconnect2Dev"
                      ReferencedContainer = "container:Pharmconnect2.xcodeproj">
@@ -79,7 +79,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "700940832B28534A00F6C698"
+            BlueprintIdentifier = "7088B1262B28C14C00608E51"
             BuildableName = "Pharmconnect2Dev.app"
             BlueprintName = "Pharmconnect2Dev"
             ReferencedContainer = "container:Pharmconnect2.xcodeproj">
@@ -96,7 +96,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "700940832B28534A00F6C698"
+            BlueprintIdentifier = "7088B1262B28C14C00608E51"
             BuildableName = "Pharmconnect2Dev.app"
             BlueprintName = "Pharmconnect2Dev"
             ReferencedContainer = "container:Pharmconnect2.xcodeproj">

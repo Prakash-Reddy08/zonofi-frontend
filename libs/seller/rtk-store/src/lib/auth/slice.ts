@@ -20,7 +20,6 @@ export interface UserAuthState {
   lastMessageTimeToken: number;
   fcmToken: string;
   isInvite: boolean;
-  userPermissions: any;
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -44,9 +43,6 @@ export const initialUserAuthState: UserAuthState = {
   lastMessageTimeToken: 0,
   fcmToken: '',
   isInvite: false,
-  userPermissions: {
-    notificationsAvailable: false,
-  },
 };
 
 export const userSlice = createSlice({
@@ -121,9 +117,6 @@ export const userSlice = createSlice({
     updateIsInvite(state, action: PayloadAction<boolean>) {
       state.isInvite = action.payload;
     },
-    updateNotificationAvailable(state, action: PayloadAction<boolean>) {
-      state.userPermissions.notificationsAvailable = action.payload;
-    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -175,7 +168,6 @@ export const {
   addToken,
   updateUser,
   updateIsInvite,
-  updateNotificationAvailable,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -226,9 +218,4 @@ export const getIsAuthenticated = createSelector(
 export const getIsInvite = createSelector(
   getUserAuthState,
   (state) => state.isInvite
-);
-
-export const getNotificationAvailable = createSelector(
-  getUserAuthState,
-  (state) => state?.userPermissions?.notificationsAvailable
 );
