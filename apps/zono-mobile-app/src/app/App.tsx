@@ -53,7 +53,7 @@ const App = () => {
     },
     iosConfig: {
       appBundleId: getConfigValue('PACKAGE_NAME'),
-      appTeamId: 'M5QR5862BR',
+      appTeamId: getConfigValue('APPLE_TEAM_ID'),
     },
     watcherMail: 'your_email_address@example.com',
     isProd: !__DEV__,
