@@ -318,7 +318,7 @@ export const CfaOrderScreen: React.FC = () => {
         headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         status: getSelectedIds(ListInputItemOptions.orderStatus),
-        customerIds: getSelectedIds(ListInputItemOptions.customers),
+        customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
       },
     };
     fetchOrderFilters(body);
