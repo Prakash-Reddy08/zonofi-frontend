@@ -65,7 +65,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
     if (downloadInvoiceResponse?.isSuccess && downloadInvoiceResponse?.data) {
       // Enclose each value in double quotes
       const preprocessedData = downloadInvoiceResponse?.data?.replace(
-        /(".*?"|\d+)/g,
+        /(\d+(\.\d+)?)/g,
         '"$1"'
       );
       const blob = new Blob([preprocessedData], {
