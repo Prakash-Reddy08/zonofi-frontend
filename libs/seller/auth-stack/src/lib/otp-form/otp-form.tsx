@@ -54,6 +54,7 @@ export interface OtpFormProps {
 }
 
 const CELL_COUNT = 4;
+const RESEND_COUNTER_SECONDS = 120;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
   navigateFunction,
@@ -454,7 +455,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               {`${Strings.RESEND_OTP_IN} `}
               <CountDown
                 key={key}
-                until={locked ? 0 : 120}
+                until={locked ? 0 : RESEND_COUNTER_SECONDS}
                 digitStyle={styles.digitBackgroundStyle}
                 digitTxtStyle={styles.digitTextStyle}
                 onFinish={() => {
