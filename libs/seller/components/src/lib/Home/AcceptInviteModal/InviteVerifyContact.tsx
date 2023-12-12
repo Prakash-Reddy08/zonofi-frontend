@@ -194,7 +194,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
             {`${Strings.RESEND_OTP_IN} `}
             <CountDown
               key={key}
-              until={locked ? 0 : 30}
+              until={locked ? 0 : 120}
               digitStyle={styles.digitBackgroundStyle}
               digitTxtStyle={styles.digitTextStyle}
               onFinish={() => {
