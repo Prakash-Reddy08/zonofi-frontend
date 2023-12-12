@@ -751,6 +751,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   }, [deleteProductsResponse]);
 
   useEffect(() => {
+    let ctrl = new AbortController();
     const fetchData = async () => {
       await fetchEventSource(
         getConfigValue('API_ENDPOINT') + 'communication/listen',
@@ -759,19 +760,33 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             Accept: 'text/event-stream',
             Authorization: 'Bearer ' + accessToken,
           },
+          signal: ctrl.signal,
+          onopen: async (res) => {
+            console.log('res: ', res);
+            const contentType = res.headers.get('content-type');
+            console.log('contentType: ', contentType);
+            if (!contentType && !contentType?.includes('text/event-stream')) {
+              console.log('Content type is not event stream');
+              ctrl.abort();
+            }
+          },
           onmessage(event) {
-            console.log('event.data: ', event.data);
+            console.log('event: ', event);
           },
           onclose() {
             console.log('Connection closed by the server');
+            ctrl.abort();
+            ctrl = new AbortController();
           },
           onerror(err) {
             console.log('There was an error from server', err);
+            throw err;
           },
         }
       );
     };
     fetchData();
+    return () => ctrl.abort();
   }, []);
 
   return (
