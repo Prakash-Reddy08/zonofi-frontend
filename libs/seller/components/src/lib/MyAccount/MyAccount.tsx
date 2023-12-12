@@ -85,6 +85,7 @@ export const MyAccount: React.FC = () => {
     firmEmail: '',
     firmName: '',
     spaceName: '',
+    companyRefCode: '',
     physicalAddress: {
       postcode: '',
       city: '',
@@ -123,8 +124,9 @@ export const MyAccount: React.FC = () => {
     setFirmDetails({
       gstin: workspaceData?.businessDetails?.gstin,
       firmEmail: workspaceData?.businessDetails?.companyEmail ?? '',
-      firmName: workspaceData?.businessDetails?.companyName ?? '',
+      firmName: workspaceData?.businessDetails?.legalName ?? '',
       spaceName: workspaceData?.spaceName ?? '',
+      companyRefCode: workspaceData?.businessDetails?.companyRefCode ?? '',
       physicalAddress: {
         postcode: physicalAddress?.postcode ?? initialAddress?.postcode,
         city: physicalAddress?.city ?? initialAddress?.city ?? '',
@@ -145,7 +147,9 @@ export const MyAccount: React.FC = () => {
     if (
       firmDetails.gstin !== workspaceData?.businessDetails?.gstin ||
       firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
-      firmDetails.firmName !== workspaceData?.businessDetails?.companyName ||
+      firmDetails.firmName !== workspaceData?.businessDetails?.legalName ||
+      firmDetails.companyRefCode !==
+        workspaceData?.businessDetails?.companyRefCode ||
       firmDetails.spaceName !== workspaceData?.spaceName ||
       firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
       firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
@@ -230,7 +234,8 @@ export const MyAccount: React.FC = () => {
       updateWorkspaceDetails({
         physicalAddress: firmDetails.physicalAddress,
         workspaceId,
-        companyName: firmDetails.firmName,
+        legalName: firmDetails.firmName,
+        companyRefCode: firmDetails.companyRefCode,
         defaultCurrencyCode: details.currency,
         timeZone: details.timeZone,
         communicationHierarchy: hierarchy.communicationHierarchy,

@@ -37,6 +37,7 @@ interface FirmDetails {
   firmEmail: string;
   firmName: string;
   spaceName: string;
+  companyRefCode: string;
   physicalAddress: {
     postcode: string;
     city: string;
@@ -71,7 +72,7 @@ interface FirmDetailsProps {
   setEffects: React.Dispatch<React.SetStateAction<Effects>>;
   addressErrorMsg: AddressErrorMsg;
   setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
-  screenWidth: number
+  screenWidth: number;
 }
 
 export const FirmDetails: React.FC<FirmDetailsProps> = ({
@@ -84,7 +85,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   setEffects,
   addressErrorMsg,
   setAddressErrorMsg,
-  screenWidth
+  screenWidth,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [gstDocument, gstDocumentRes] = useLazyGetDocumentsQuery();
@@ -437,6 +438,34 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 setIsSaveActive(true);
               }}
             />
+            <FloatingTextInput
+              containerStyle={[
+                styles.inputContainerStyle,
+                theme2.fonts.regular,
+                {
+                  borderColor: theme.input.border,     
+                  marginTop: screenWidth <= 1010 ? 3 : undefined, },
+              ]}
+              placeholderTextstyle={[
+                theme2.fonts.regular,
+                styles.placeholderTextstyle,
+                { color: placeHolderColor },
+              ]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                fontConfig.default.segoeRegular,
+                { color: textColor },
+              ]}
+              title="Company Reference Code"
+              disabled={false}
+              value={firmDetails?.companyRefCode}
+              onChangeText={(v) => {
+                setFirmDetails({ ...firmDetails, companyRefCode: v });
+                setIsSaveActive(true);
+              }}
+            />
             {user.workspaceRoles?.includes('adm') && (
               <UploadOption
                 label={'GST Document'}
@@ -457,7 +486,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   })
                 }
                 containerStyles={{
-                  marginTop: screenWidth <= 1010 ? 1 : undefined,
+                  marginTop: screenWidth <= 1431 ? 1 : undefined,
                 }}
                 fileSizeLimit={2}
                 fileSize_={fileSize[DocumentSubType.GST]}
@@ -799,7 +828,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   mimeType
                 )
               }
-              containerStyles={{marginTop: screenWidth <= 1010 ? 0 : undefined}}
+              containerStyles={{
+                marginTop: screenWidth <= 1010 ? 0 : undefined,
+              }}
               isFileUploded={fileUploaded.drugLicense}
               checkUpload={(value) =>
                 setFileUploaded({
