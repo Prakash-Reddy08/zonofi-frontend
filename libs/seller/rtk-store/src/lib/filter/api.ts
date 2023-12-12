@@ -1,5 +1,5 @@
 import { Api } from '../api';
-import { dispatch } from '../root';
+import { dispatch, store } from '../root';
 import {
   FilterCustomers,
   FilterState,
@@ -162,21 +162,49 @@ export const filtersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then((response) => {
+            
+            const appliedFilters =
+              store.getState()?.filtersData?.appliedFilters;
+
             const mapDataToInputItems = (
               data: any,
               idKey: any,
-              valueKey: any
-            ) =>
-              data?.map((x: any) => ({
+              valueKey: any,
+              name: string
+            ) => {
+              let selectedOptions: any[] = [];
+              if (
+                appliedFilters?.listInputItem &&
+                appliedFilters?.listInputItem[name] &&
+                appliedFilters?.listInputItem[name]?.length
+              ) {
+                let optionsArray: {
+                  id: string;
+                  value: string;
+                  selected: boolean;
+                  eitherOr: boolean;
+                  // @ts-ignore
+                }[] = appliedFilters?.listInputItem
+                  ? appliedFilters?.listInputItem[name]
+                  : [];
+                optionsArray?.forEach((option) => {
+                  if (option?.selected) {
+                    selectedOptions.push(option?.id);
+                  }
+                });
+              }
+              return data?.map((x: any) => ({
                 id: x[idKey],
                 value: x[valueKey],
-                selected: false,
+                selected: selectedOptions?.includes(x[idKey]) ? true : false,
               }));
+            };
 
             const cfaInputItems = mapDataToInputItems(
               response?.data?.fulfillments,
               'cfaIds',
-              'cfaName'
+              'cfaName',
+              ListInputItemOptions.cfa
             )?.filter((x: any) => x.value);
             dispatch(
               addListInputItems({
@@ -184,28 +212,13 @@ export const filtersApi = Api.injectEndpoints({
                 key: ListInputItemOptions.cfa,
               })
             );
+
             const divisionInputItems = mapDataToInputItems(
               response?.data?.divisions,
               'divisionId',
-              'divisionName'
+              'divisionName',
+              ListInputItemOptions.divisions
             )?.filter((x: any) => x.value);
-            dispatch(
-              addListInputItems({
-                inputItems: divisionInputItems,
-                key: ListInputItemOptions.divisions,
-              })
-            );
-            const headDivisionInputItems = mapDataToInputItems(
-              response?.data?.headDivisions,
-              'headDivisionId',
-              'headDivisionName'
-            )?.filter((x: any) => x.value);
-            dispatch(
-              addListInputItems({
-                inputItems: headDivisionInputItems,
-                key: ListInputItemOptions.headDivision,
-              })
-            );
             dispatch(
               addListInputItems({
                 inputItems: divisionInputItems,
@@ -213,11 +226,24 @@ export const filtersApi = Api.injectEndpoints({
               })
             );
 
-            
+            const headDivisionInputItems = mapDataToInputItems(
+              response?.data?.headDivisions,
+              'headDivisionId',
+              'headDivisionName',
+              ListInputItemOptions.headDivision
+            )?.filter((x: any) => x.value);
+            dispatch(
+              addListInputItems({
+                inputItems: headDivisionInputItems,
+                key: ListInputItemOptions.headDivision,
+              })
+            );
+
             const customerInputItems = mapDataToInputItems(
               response?.data?.customers,
               'customerId',
-              'customerName'
+              'customerName',
+              ListInputItemOptions.cfaCustomers
             )?.filter((x: any) => x.value);
             dispatch(
               addListInputItems({
@@ -240,20 +266,51 @@ export const filtersApi = Api.injectEndpoints({
             };
 
             const statuses = response.data.status;
-            const statusInputItems = statuses
-              .map((value) => {
-                return {
-                  id: value?.status,
-                  value: getStatus(value?.status),
-                  selected: false,
-                };
-              })
-              .filter(
-                (x) => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED')
-              );
+            const statusInputItems = () => {
+              return statuses
+                .map((value) => {
+                  let selected = false;
+
+                  if (
+                    appliedFilters?.listInputItem &&
+                    appliedFilters?.listInputItem[
+                      ListInputItemOptions.orderStatus
+                    ] &&
+                    appliedFilters?.listInputItem[
+                      ListInputItemOptions.orderStatus
+                    ]?.length
+                  ) {
+                    let optionsArray: {
+                      id: string;
+                      value: string;
+                      selected: boolean;
+                      eitherOr: boolean;
+                      // @ts-ignore
+                    }[] = appliedFilters?.listInputItem
+                      ? appliedFilters?.listInputItem[
+                          ListInputItemOptions.orderStatus
+                        ]
+                      : [];
+                    optionsArray?.forEach((option) => {
+                      if (option?.id === value?.status && option?.selected) {
+                        selected = true;
+                      }
+                    });
+                  }
+
+                  return {
+                    id: value?.status,
+                    value: getStatus(value?.status),
+                    selected: selected,
+                  };
+                })
+                .filter(
+                  (x) => !(x.id === 'Submitted' || x.id === 'ORDER_SUBMITTED')
+                );
+            };
             dispatch(
               addListInputItems({
-                inputItems: statusInputItems,
+                inputItems: statusInputItems(),
                 key: ListInputItemOptions.orderStatus,
               })
             );
@@ -273,5 +330,5 @@ export const {
   useLazyFilterAllStatesQuery,
   useLazyFilterCollectionListQuery,
   useLazyGetUserSupportListQuery,
-  useOrdersFiltersMutation
+  useOrdersFiltersMutation,
 } = filtersApi;

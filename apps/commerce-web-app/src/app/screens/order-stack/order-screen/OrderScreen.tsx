@@ -72,6 +72,14 @@ export const OrderScreen: React.FC = () => {
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
   );
 
+  const defaultInitialDates = {
+    startDate:
+      loggedInUserType?.toLowerCase() === 'distributor'
+        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  };
+
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
 
   const searchActive = useAppSelector(getSearchActive);
@@ -80,13 +88,8 @@ export const OrderScreen: React.FC = () => {
   const selectedPrincipalName = selectedPrincipal.spaceName;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const cartModal = useAppSelector(getCartModalState);
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate:
-      loggedInUserType?.toLowerCase() === 'distributor'
-        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState(defaultInitialDates);
   const [openCalender, setOpenCalender] = useState(false);
   const selectedOrderTab = location.state && location.state.selectedTab;
   const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
@@ -122,14 +125,8 @@ export const OrderScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('orderDate');
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const startDate = moment(
-    loggedInUserType?.toLowerCase() === 'distributor'
-      ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-      : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD'))
-  ).format('YYYY-MM-DD');
-  const endDate = moment(
-    new Date(moment().format('YYYY-MM-DD')).toString()
-  ).format('YYYY-MM-DD');
+  const startDate = moment(defaultInitialDates.startDate).format('YYYY-MM-DD');
+  const endDate = moment(defaultInitialDates.endDate).format('YYYY-MM-DD');
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -253,6 +250,7 @@ export const OrderScreen: React.FC = () => {
           searchKeyword:
             type === 'enter' || type === 'search' ? searchTerm : '',
           filterModel: {
+            divisionIds: getSelectedIds(ListInputItemOptions.divisions),
             headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
@@ -323,11 +321,7 @@ export const OrderScreen: React.FC = () => {
     if (!cartModal && selectedTab === 0) {
       getFilters();
     }
-  }, [
-    selectedTab,
-    selectedPrincipal.sellerId,
-    appliedFilters.calendarInputItem,
-  ]);
+  }, [selectedTab, selectedPrincipal.sellerId, appliedFilters]);
 
   useEffect(() => {
     setFilteredData(orderSearchResponse?.data?.order);
@@ -379,13 +373,7 @@ export const OrderScreen: React.FC = () => {
 
   useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {
-      setDateSelectionRange({
-        startDate:
-          loggedInUserType?.toLowerCase() === 'distributor'
-            ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-            : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-        endDate: new Date(moment().format('YYYY-MM-DD')),
-      });
+      setDateSelectionRange(defaultInitialDates);
     }
   }, [appliedFilters?.calendarInputItem]);
 
@@ -464,13 +452,7 @@ export const OrderScreen: React.FC = () => {
   //clear the applied filters on tab-change & unmount
   useEffect(() => {
     dispatch(clearAppliedFilter());
-    setDateSelectionRange({
-      startDate:
-        loggedInUserType?.toLowerCase() === 'distributor'
-          ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-          : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-      endDate: new Date(moment().format('YYYY-MM-DD')),
-    });
+    setDateSelectionRange(defaultInitialDates);
     return () => {
       dispatch(clearAppliedFilter());
     };
@@ -506,13 +488,7 @@ export const OrderScreen: React.FC = () => {
     }
     return () => {
       dispatch(clearAppliedFilter());
-      setDateSelectionRange({
-        startDate:
-          loggedInUserType?.toLowerCase() === 'distributor'
-            ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-            : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-        endDate: new Date(moment().format('YYYY-MM-DD')),
-      });
+      setDateSelectionRange(defaultInitialDates);
     };
   }, [
     location?.state?.dateSelectionRange,
