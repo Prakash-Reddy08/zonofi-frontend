@@ -218,6 +218,11 @@ export const TrackPODetailsScreen: React.FC<
         <IconButtonGroup
           onSecondItemPress={showInvoiceDownloadModal}
           firstItemDisabled={true}
+          type={
+            response?.data?.invoiceSummary?.invoices?.length > 0
+              ? 'invoices'
+              : 'track po'
+          }
         />
         <View
           style={[

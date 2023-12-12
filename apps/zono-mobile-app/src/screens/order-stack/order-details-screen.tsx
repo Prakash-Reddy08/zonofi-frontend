@@ -124,6 +124,11 @@ export const OrderDetailsScreen: React.FC<
         <IconButtonGroup
           onFirstItemPress={handlePresentModalPress}
           onSecondItemPress={showInvoiceDownloadModal}
+          type={
+            response?.data?.invoiceSummary?.invoices?.length > 0
+              ? 'invoices'
+              : 'orders'
+          }
         />
         <View
           style={[

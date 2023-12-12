@@ -9,7 +9,7 @@ interface IconButtonGroupProps {
   firstItemDisabled?: boolean;
   onSecondItemPress?: () => void;
   secondItemDisabled?: boolean;
-  type?: 'invoices' | 'returns';
+  type?: 'invoices' | 'returns' | 'orders' | 'track po';
 }
 export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
   onFirstItemPress,
@@ -18,6 +18,21 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
   secondItemDisabled = false,
   type = 'invoices',
 }) => {
+  const getText = (type) => {
+    switch (type) {
+      case 'invoices':
+        return Strings.SAVE_INV;
+      case 'orders':
+        return Strings.SAVE_ORDER_SUMMARY;
+      case 'track po':
+        return Strings.SAVE_ORDER_SUMMARY;
+      case 'returns':
+        return Strings.SAVE_RETURNS;
+      default:
+        return Strings.SAVE;
+    }
+  };
+
   return (
     <View
       style={[
@@ -53,7 +68,7 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
       <IconWithTextButton
         onPress={onSecondItemPress}
         textColor={colors['lightTheme'].palmLeaf}
-        text={type === 'invoices' ? Strings.SAVE_INV : Strings.SAVE_RETURNS}
+        text={getText(type)}
         disabled={secondItemDisabled}
         icon={
           <Icon
