@@ -22,6 +22,7 @@ import { LogoutMenu } from './LogoutMenu';
 import _ from 'lodash';
 import { HelpMenu } from '../../HelpMenu';
 import { FeedsButton } from '../../Feeds';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface Props {
   scrollPosition: Animated.Value;
@@ -35,6 +36,10 @@ export const TopHeader: React.FC<Props> = ({
   const { theme } = useContext(ThemeContext);
   const userData = useAppSelector(getUserData);
   const workspaceDetails = useAppSelector(getWorkspace);
+  const loggedInUserType = useGetLoggedInUserType();
+  const companyName = ['principal', 'cfa'].includes(loggedInUserType)
+    ? workspaceDetails?.businessDetails?.legalName
+    : workspaceDetails?.spaceName;
   const [isOpen, setIsOpen] = useState(false);
   const onOpenFeed = () => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
@@ -115,7 +120,7 @@ export const TopHeader: React.FC<Props> = ({
             }}
           >
             {`${scrollValue === 0 ? `Hello, ` : ''}${_.startCase(
-              _.camelCase(workspaceDetails?.spaceName)
+              _.camelCase(companyName)
             )}`}
           </Animated.Text>
           {scrollValue === 0 && (
