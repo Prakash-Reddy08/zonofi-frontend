@@ -281,10 +281,7 @@ export const CfaOrderScreen: React.FC = () => {
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
-    if (
-      selectedDateFilters?.length > 0 &&
-      selectedDateFilters[0]?.length === 0
-    ) {
+    if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange(defaultInitialDates);
     }
   }, [appliedFilters?.calendarInputItem]);
@@ -344,6 +341,8 @@ export const CfaOrderScreen: React.FC = () => {
   }, [responseSearch]);
 
   useEffect(() => {
+    dispatch(clearAppliedFilter());
+    setDateSelectionRange(defaultInitialDates);
     return () => {
       dispatch(clearAppliedFilter());
     };
