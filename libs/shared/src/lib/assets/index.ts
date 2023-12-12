@@ -33,6 +33,9 @@ import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import ConfigIconSVG from './svgs/configIcon.svg';
 import { brandLogo, brandLogoWhite, brandLogoPoweredBy } from './svgs/brand-logos';
+import DocIcon from './svgs/doc-icon.svg';
+import UploadIcon from './svgs/upload-icon.svg';
+import DeleteIcon from './svgs/delete-icon.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -69,4 +72,7 @@ export const SHARED_SVGS = {
   CheckBoxGreenSVG,
   CheckBoxBlueSVG,
   ChechBoxGreySVG,
+  DocIcon: DocIcon,
+  UploadIcon: UploadIcon,
+  DeleteIcon: DeleteIcon,
 };

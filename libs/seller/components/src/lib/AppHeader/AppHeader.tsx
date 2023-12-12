@@ -156,7 +156,7 @@ export const AppHeader = ({
             loggedInUserType,
             theme,
             selectedPrincipalName,
-            workspace.spaceName,
+            workspace.businessDetails?.legalName,
             location
           )}
         </Text>

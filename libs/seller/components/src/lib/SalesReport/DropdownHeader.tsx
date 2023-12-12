@@ -1,14 +1,11 @@
 import React, {
   MutableRefObject,
-  Ref,
   useContext,
-  useEffect,
   useRef,
 } from 'react';
 import {
   Text,
   View,
-  Pressable,
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
@@ -17,18 +14,13 @@ import {
   dispatch,
   SelectedPrincipal,
   updateSelectedPrincipal,
-  useLazyListCartQuery,
   updatePrincipalWorkspaceDetails,
   getUserData,
-  getPrincipalWorkspaceDetails,
-  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
-import { SVGS } from '../Assets';
 import CustomAvatar from '../CustomAvatar';
 import { ThemeContext, imageTitle } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/zono-money-helpers';
-import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 
 interface DropdownHeaderProps {
