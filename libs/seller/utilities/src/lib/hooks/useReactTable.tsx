@@ -58,7 +58,6 @@ export const useReactTableCell = (
   const headerExtras = (headerExtra: any) => {
     const type = headerExtra.type;
 
-    console.log(headerExtra);
     switch (type) {
       case 'info':
         const [info, setInfo] = useState(false);
@@ -180,7 +179,6 @@ export const useReactTableCell = (
       setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
     };
 
-    console.log(headerConfig);
 
     const extraElement = headerConfig.headerExtra;
 
