@@ -550,6 +550,9 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 24,
   },
   /* --- Gap --- */
+  gap2: {
+    gap:2
+  },
   gap6: {
     gap: 6,
   },
@@ -898,6 +901,7 @@ export const globalStyles = StyleSheet.create({
   /* --- Letter Spacing --- */
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
   /* --- Line Height --- */
-  lineHeight16: { lineHeight: 16 },
   lineHeight12: { lineHeight: 12 },
+  lineHeight16: { lineHeight: 16 },
+  lineHeight18: {lineHeight: 18}
 });

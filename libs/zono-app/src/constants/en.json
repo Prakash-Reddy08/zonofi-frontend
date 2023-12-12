@@ -430,5 +430,10 @@
   "RETURN_ORDERS": "Return orders",
   "CUSTOMAR": "customer",
   "NO_ORDERS_FOUND": "Sorry! We coundn't find any orders",
-  "NO_POS_FOUND": "Sorry! We coundn't find any po"
+  "NO_POS_FOUND": "Sorry! We coundn't find any po",
+  "FOR_X_ORDERS": "for X Orders",
+  "TOTAL_SAVINGS": "Total Savings",
+  "ORDER_SAVE": "Order More Save More",
+  "TOTAL_INVOICED": "Total Invoiced",
+  "FOR_X_QUNTITY": "for X Quantity"
 }
