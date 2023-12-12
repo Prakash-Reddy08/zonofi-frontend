@@ -85,6 +85,7 @@ import HomeBanner from './home-banner.svg';
 import GalleryUpload from './gallery_upload.svg';
 import CameraUpload from './camera_upload.svg';
 import Rocket from './rocket.svg';
+import NotificationBell from './notificationBell.svg';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -179,4 +180,5 @@ export const SVGS = {
   GalleryUpload: GalleryUpload,
   CameraUpload: CameraUpload,
   Rocket: Rocket,
+  NotificationBell: NotificationBell,
 };

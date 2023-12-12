@@ -28,16 +28,22 @@
 	<dict>
 		<key>NSExceptionDomains</key>
 		<true/>
+		<key>localhost</key>
 		<dict>
-			<key>localhost</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
+			<key>NSExceptionAllowsInsecureHTTPLoads</key>
+			<true/>
 		</dict>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string/>
+	<string></string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your photo library to upload and use photo within the app.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>We need access to your camera to upload and use photo within the app.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+  	<string>itms-apps</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Poppins-Black.ttf</string>
