@@ -285,18 +285,22 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   );
 
   return (
-    <div
-      style={{
-        overflowY: zoomLevel < 79 ? 'scroll' : 'hidden',
-        overflowX: 'scroll',
-        // zoom: zoomLevel < 79 ? `${100 / (zoomLevel / 100)}%` : '100%',
-        width: '100vw',
-        height: '100vh',
-        whiteSpace: 'nowrap',
-        display: 'flex',
-        flexDirection: 'row',
-        background: `linear-gradient(to right, ${theme.linearGradient.primary}, ${theme.linearGradient.secondary})`,
-      }}
+    // <div
+    //   style={{
+    //     overflowY: zoomLevel < 79 ? 'scroll' : 'hidden',
+    //     overflowX: 'scroll',
+    //     // zoom: zoomLevel < 79 ? `${100 / (zoomLevel / 100)}%` : '100%',
+    //     width: '100vw',
+    //     height: '100vh',
+    //     whiteSpace: 'nowrap',
+    //     display: 'flex',
+    //     flexDirection: 'row',
+    //     background: `linear-gradient(to right, ${theme.linearGradient.primary}, ${theme.linearGradient.secondary})`,
+    //   }}
+    // >
+    <LinearGradient
+      style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
+      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       <PrimarySideBar
         leftSidebarTourRefs={{
@@ -311,7 +315,8 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
       {zoomLevel < 79 ? (
         <div
           style={{
-            flex: 1,
+            flex: 1,    
+            minHeight: '100vh'  
           }}
         >
           {renderWrapperComponent()}
@@ -354,7 +359,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
           onClickClose={() => setShowKeyboardShortcuts(false)}
         />
       )}
-    </div>
+    </LinearGradient>
+
+    // </div>
   );
 };
 
