@@ -15,6 +15,12 @@ export enum FirmDetailsConstants {
   CUSTOMSETTINGS = 'Custom Settings',
 }
 
+export enum DocumentSubType {
+  GST = 'gst',
+  DRUG_LICENSE = 'drugLicense',
+}
+
+
 export const stateOptions = [
   'Andaman & Nicobar Islands',
   'Andhra Pradesh (New)',

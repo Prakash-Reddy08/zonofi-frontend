@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
-  Workspace,
   getUserData,
   getWorkspaceId,
   useAppSelector,
@@ -12,7 +11,6 @@ import {
 import FloatingTextInput from '../FloatingTextInput';
 import { useTheme } from 'react-native-paper';
 import { View, Text } from 'react-native';
-import { SelectDropDown } from './selectDropDown';
 import { ErrorMessage } from './ErrroMessage';
 import {
   fontConfig,
@@ -22,58 +20,15 @@ import {
   getS3FileSize,
   ThemeContext,
 } from '@zonofi/shared';
-import { FirmDetailsConstants, stateOptions } from './constants';
+import { FirmDetailsConstants } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import WarningModal from './warningModal';
-import { Effects } from './TimeZoneAndHierarchyDetails';
 import _ from 'lodash';
-
-enum DocumentSubType {
-  GST = 'gst',
-  DRUG_LICENSE = 'drugLicense',
-}
-interface FirmDetails {
-  gstin: string;
-  firmEmail: string;
-  firmName: string;
-  spaceName: string;
-  companyRefCode: string;
-  physicalAddress: {
-    postcode: string;
-    city: string;
-    state: string;
-    neighborhood: string;
-    formatted: string;
-    suburb: string;
-  };
-}
-interface Msg {
-  isShow: boolean;
-  msg: string;
-}
-export interface AddressErrorMsg {
-  userName: Msg;
-  emailId: Msg;
-  gstNumber: Msg;
-  address: Msg;
-  pincode: Msg;
-  city: Msg;
-  state: Msg;
-  firmEmail: Msg;
-  firmName: Msg;
-}
-interface FirmDetailsProps {
-  workspaceData: Workspace;
-  firmDetails: FirmDetails;
-  setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails>>;
-  setIsSaveActive: React.Dispatch<React.SetStateAction<boolean>>;
-  showState: boolean;
-  setShowState: React.Dispatch<React.SetStateAction<boolean>>;
-  setEffects: React.Dispatch<React.SetStateAction<Effects>>;
-  addressErrorMsg: AddressErrorMsg;
-  setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
-  screenWidth: number;
-}
+import { DocumentSubType } from './constants';
+import {
+  FirmAddressProps as FirmDetailsProps,
+  FirmAddress,
+} from './FirmAddress';
 
 export const FirmDetails: React.FC<FirmDetailsProps> = ({
   workspaceData,
@@ -86,11 +41,11 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   addressErrorMsg,
   setAddressErrorMsg,
   screenWidth,
+  isGstinDisabled
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [gstDocument, gstDocumentRes] = useLazyGetDocumentsQuery();
   const [dlDocument, dlDocumentRes] = useLazyGetDocumentsQuery();
-
   const theme2 = useTheme() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -99,12 +54,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const [warningMessage, setWarningMessage] = useState('');
   const userType = useGetLoggedInUserType();
   const [cancelUpload, setCancelUpload] = useState(false);
-  const isGstinDisabled =
-    _.isEmpty(firmDetails?.gstin) ||
-    _.isUndefined(firmDetails?.gstin) ||
-    addressErrorMsg?.gstNumber.isShow
-      ? false
-      : true;
 
   const [upload] = useUploadWorkspaceDocumentsMutation();
   const [deleteDocument, deleteDocumentResponse] = useLazyDeleteDocumentQuery();
@@ -443,8 +392,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 styles.inputContainerStyle,
                 theme2.fonts.regular,
                 {
-                  borderColor: theme.input.border,     
-                  marginTop: screenWidth <= 1010 ? 3 : undefined, },
+                  borderColor: theme.input.border,
+                  marginTop: screenWidth <= 1010 ? 3 : undefined,
+                },
               ]}
               placeholderTextstyle={[
                 theme2.fonts.regular,
@@ -511,245 +461,18 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           </View>
         </View>
       </View>
-      <View>
-        <Text
-          style={{
-            fontSize: 16,
-            color: theme.enableEdit ? theme.input.label : '#808285',
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-            marginVertical: 20,
-          }}
-        >
-          {FirmDetailsConstants.ADDRESS_DETAILS}
-        </Text>
-        <View style={styles.container2}>
-          <View
-            style={{ flexDirection: 'column', minHeight: 76, maxHeight: 76 }}
-          >
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border, marginBottom: 0 },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: placeHolderColor },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: textColor },
-              ]}
-              title="Address*"
-              value={firmDetails?.physicalAddress?.formatted}
-              disabled={isDisabled}
-              onChangeText={(v) => {
-                setIsSaveActive(true);
-                setAddressErrorMsg({
-                  ...addressErrorMsg,
-                  address: { isShow: false, msg: '' },
-                });
-                setFirmDetails({
-                  ...firmDetails,
-                  physicalAddress: {
-                    ...firmDetails.physicalAddress,
-                    formatted: v,
-                  },
-                });
-              }}
-            />
-            <ErrorMessage
-              message={addressErrorMsg?.address.msg}
-              isShow={addressErrorMsg?.address.isShow}
-            />
-          </View>
-          <View style={{ flexDirection: 'column' }}>
-            <FloatingTextInput
-              maxLength={6}
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                {
-                  borderColor: theme.input.border,
-                  maxWidth: 192.5,
-                  marginBottom: 0,
-                },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: placeHolderColor },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: textColor },
-              ]}
-              title="Pincode*"
-              value={firmDetails?.physicalAddress?.postcode}
-              disabled={isDisabled}
-              onChangeText={(v) => {
-                setAddressErrorMsg({
-                  ...addressErrorMsg,
-                  pincode: { isShow: false, msg: '' },
-                });
-                setIsSaveActive(true);
-                const pincode = v.match(/\d+/g) || [];
-                let pin = pincode[0] || '';
-                if (pin.length >= 6) {
-                  pin = pin.substring(0, 6);
-                }
-                setFirmDetails({
-                  ...firmDetails,
-                  physicalAddress: {
-                    ...firmDetails.physicalAddress,
-                    postcode: pin,
-                  },
-                });
-              }}
-            />
-            <ErrorMessage
-              message={addressErrorMsg?.pincode.msg}
-              isShow={addressErrorMsg?.pincode.isShow}
-            />
-          </View>
-          <View style={{ flexDirection: 'column' }}>
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                {
-                  borderColor: theme.input.border,
-                  maxWidth: 192.5,
-                  marginBottom: addressErrorMsg.city.isShow ? 0 : 25,
-                },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: placeHolderColor },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: textColor },
-              ]}
-              title="City*"
-              value={firmDetails?.physicalAddress?.city}
-              disabled={isDisabled}
-              onChangeText={(v) => {
-                setIsSaveActive(true);
-                setAddressErrorMsg({
-                  ...addressErrorMsg,
-                  city: { isShow: false, msg: '' },
-                });
-                setFirmDetails({
-                  ...firmDetails,
-                  physicalAddress: {
-                    ...firmDetails.physicalAddress,
-                    city: v,
-                  },
-                });
-              }}
-            />
-            <ErrorMessage
-              message={addressErrorMsg?.city.msg}
-              isShow={addressErrorMsg?.city.isShow}
-            />
-          </View>
-
-          <View
-            style={{
-              flexDirection: 'row',
-              width: '400rem',
-              marginBottom: 10,
-              marginTop: screenWidth <= 1010 ? 10 : undefined,
-            }}
-          >
-            <View style={{ flexDirection: 'column' }}>
-              <SelectDropDown
-                data={stateOptions}
-                title="State*"
-                showDropdown={showState}
-                containerStyles={[
-                  styles.selectContainerStyle,
-                  { width: 192.5, paddingRight: 10, marginBottom: -24 },
-                ]}
-                dropDownContainerStyles={[
-                  styles.dropDownContainerStyles,
-                  { width: 192.5 },
-                ]}
-                textStyles={{ color: textColor }}
-                labelStyles={{ color: placeHolderColor }}
-                setShowDropdown={setShowState}
-                selectedValue={firmDetails?.physicalAddress?.state}
-                changeSelected={(v) => {
-                  setIsSaveActive(true);
-                  setAddressErrorMsg({
-                    ...addressErrorMsg,
-                    state: { isShow: false, msg: '' },
-                  });
-                  setFirmDetails({
-                    ...firmDetails,
-                    physicalAddress: {
-                      ...firmDetails.physicalAddress,
-                      state: v,
-                    },
-                  });
-                }}
-                disabled={isDisabled}
-                onOpen={() => {
-                  setEffects({
-                    showCurrency: false,
-                    showRoutesHierarchy: false,
-                    showHierarchy: false,
-                    showTimeZone: false,
-                  });
-                }}
-              />
-              <ErrorMessage
-                message={addressErrorMsg?.state.msg}
-                isShow={addressErrorMsg?.state.isShow}
-              />
-            </View>
-            <FloatingTextInput
-              containerStyle={[
-                styles.inputContainerStyle,
-                theme2.fonts.regular,
-                { borderColor: theme.input.border, maxWidth: 192.5 },
-              ]}
-              placeholderTextstyle={[
-                theme2.fonts.regular,
-                styles.placeholderTextstyle,
-                { color: '#BFC0C2' },
-              ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
-              textInputStyles={[
-                styles.textInputStyle,
-                fontConfig.default.segoeRegular,
-                { color: '#BFC0C2' },
-              ]}
-              editable={false}
-              disabled={true}
-              title="Country"
-              value={
-                workspaceData?.businessDetails?.physicalAddress?.country ??
-                workspaceData?.address?.country ??
-                'India'
-              }
-            />
-          </View>
-        </View>
-      </View>
+      <FirmAddress
+        workspaceData={workspaceData}
+        firmDetails={firmDetails}
+        setFirmDetails={setFirmDetails}
+        setEffects={setEffects}
+        setIsSaveActive={setIsSaveActive}
+        setShowState={setShowState}
+        showState={showState}
+        addressErrorMsg={addressErrorMsg}
+        setAddressErrorMsg={setAddressErrorMsg}
+        screenWidth={screenWidth}
+      />
       {userType === 'distributor' && user.workspaceRoles?.includes('adm') && (
         <View>
           <Text
@@ -882,11 +605,6 @@ const styles = EStyleSheet.create({
     width: '100%',
     flexWrap: 'wrap',
   },
-  container: {
-    width: '100%',
-    marginBottom: '40rem',
-    paddingTop: 20,
-  },
   dropDownContainerStyles: {
     width: '400rem',
     borderColor: '#29346280',
@@ -916,13 +634,5 @@ const styles = EStyleSheet.create({
     marginBottom: '10rem',
     color: '#ffffff',
   },
-  button: {
-    height: '56rem',
-    borderRadius: '6rem',
-    justifyContent: 'center',
-  },
   placeholderTextstyle: {},
-  imageStyle: {
-    marginTop: '25rem',
-  },
 });

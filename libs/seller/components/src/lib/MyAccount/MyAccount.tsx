@@ -29,7 +29,7 @@ import { TimeZoneAndHierarchyDetails } from './TimeZoneAndHierarchyDetails';
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
   const [isSaveActive, setIsSaveActive] = useState(false);
-  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const workspaceId = workspaceData.id;
   const userData = useAppSelector(getUserData);
   const currentTheme = useContext(ThemeContext);
@@ -116,6 +116,16 @@ export const MyAccount: React.FC = () => {
       return false;
     }
   };
+
+  const isGstinDisabled =
+    (_.isEmpty(workspaceData?.businessDetails?.gstin) ||
+      _.isUndefined(workspaceData?.businessDetails?.gstin) ||
+      _.isNull(workspaceData?.businessDetails?.gstin) ||
+      addressErrorMsg?.gstNumber.isShow) &&
+    workspaceResponse?.isSuccess &&
+    !_.isEmpty(workspaceResponse?.data)
+      ? false
+      : true;
 
   const physicalAddress = workspaceData?.businessDetails?.physicalAddress;
   const initialAddress = workspaceData?.address;
@@ -391,6 +401,7 @@ export const MyAccount: React.FC = () => {
           addressErrorMsg={addressErrorMsg}
           setAddressErrorMsg={setAddressErrorMsg}
           screenWidth={screenWidth}
+          isGstinDisabled={isGstinDisabled}
         />
         <TimeZoneAndHierarchyDetails
           workspaceData={workspaceData}

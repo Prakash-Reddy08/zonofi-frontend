@@ -15,7 +15,7 @@ import FloatingTextInput from '../FloatingTextInput';
 import { Profile } from './Profile';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ErrorMessage } from './ErrroMessage';
-import { AddressErrorMsg } from './FirmDetails';
+import { AddressErrorMsg } from './FirmAddress';
 import _ from 'lodash';
 
 export interface UserDetails {
@@ -62,9 +62,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({
     : linkedWorkspace?.principalWorkspaceId;
 
   const isEmailDisabled =
-    _.isEmpty(userDetails.emailId) ||
-    _.isUndefined(userDetails.emailId) ||
-    addressErrorMsg?.emailId.isShow
+    (_.isEmpty(userData.email) || addressErrorMsg?.emailId.isShow) &&
+    userDetailsResponse?.data &&
+    userDetailsResponse?.isSuccess
       ? false
       : true;
 
