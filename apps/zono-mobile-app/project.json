@@ -20,7 +20,30 @@
     },
     "run-ios": {
       "executor": "@nx/react-native:run-ios",
-      "options": {},
+      "options": {
+        "scheme": "Pharmconnect2"
+      },
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
+    },
+    "run-ios-uat": {
+      "executor": "@nx/react-native:run-ios",
+      "options": {
+        "scheme": "Pharmconnect2Uat"
+      },
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
+    },
+    "run-ios-qa": {
+      "executor": "@nx/react-native:run-ios",
+      "options": {
+        "mode": "Pharmconnect2Qa"
+      },
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
+    },
+    "run-ios-dev": {
+      "executor": "@nx/react-native:run-ios",
+      "options": {
+        "mode": "Pharmconnect2Dev"
+      },
       "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
     },
     "bundle-ios": {
