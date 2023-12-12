@@ -145,6 +145,7 @@ export type SupportUserColumnKey =
   | 'user'
   | 'email'
   | 'assignedCustomers'
+  | 'manage'
   | 'actions';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';

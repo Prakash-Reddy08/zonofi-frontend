@@ -12,6 +12,11 @@ export const supportUserConfig: Record<SupportUserColumnKey, ColumnConfig> = {
   assignedCustomers: {
     name: 'Assigned Customers',
   },
+  manage: {
+    name: '',
+    field: 'NavigateLink',
+    alignment: 'flex-end'
+  },
   actions: {
     name: '',
     flexDirection: 'row-reverse',
