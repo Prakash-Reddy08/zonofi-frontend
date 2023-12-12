@@ -2,10 +2,8 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   useLazyGetInvoiceDetailsQuery,
-  useLazyGetCustomerInviteDetailsQuery,
   getPrincipalWorkspaceDetails,
   useAppSelector,
-  CustomerInviteResponse,
   InvoiceLine,
 } from '@zonofi/seller-rtk-store';
 import { colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
@@ -26,25 +24,17 @@ export interface InvoiceDetailsDrawer {
   closeDrawer: () => void;
   lineData: InvoiceLine | undefined;
   invoiceId: string;
-  handleDownload: () => void;
-  isDownloading?: boolean;
-  paymentData: CustomerInviteResponse;
 }
 
 export const InvoiceDetailsDrawer: React.FC<InvoiceDetailsDrawer> = ({
   open,
   closeDrawer,
   invoiceId,
-  handleDownload,
-  isDownloading,
-  paymentData,
   lineData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [getPaymentInvoiceById, response] = useLazyGetInvoiceDetailsQuery();
-  const [getInviteDetails, inviteResponse] =
-    useLazyGetCustomerInviteDetailsQuery();
   const [isHovered, setIsHovered] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 

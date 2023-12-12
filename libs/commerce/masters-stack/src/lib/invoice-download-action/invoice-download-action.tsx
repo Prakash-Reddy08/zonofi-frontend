@@ -4,10 +4,18 @@ import {
   Button,
   CheckListItem,
   CustomPopUp,
+  CustomSvg,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  Image,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -35,6 +43,7 @@ interface Props {
   docNumber?: string;
   isFooter?: boolean;
   selectedInvoiceIds: SelectedInvoiceIds[];
+  fromDetails?: boolean;
 }
 
 enum DownloadType {
@@ -45,8 +54,9 @@ enum DownloadType {
 export const InvoiceDownloadAction: React.FC<Props> = ({
   downLoadOptions,
   docNumber = '',
-  isFooter,
+  isFooter = false,
   selectedInvoiceIds,
+  fromDetails = false,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
@@ -62,7 +72,11 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   );
 
   useEffect(() => {
-    if (downloadInvoiceResponse?.isSuccess && downloadInvoiceResponse?.data) {
+    if (
+      downloadInvoiceResponse?.isSuccess &&
+      downloadInvoiceResponse?.data &&
+      !isFooter
+    ) {
       const blob = new Blob([downloadInvoiceResponse?.data], {
         type: `text/csv`,
       });
@@ -92,6 +106,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       //@ts-ignore
       if (response?.data) {
         //@ts-ignore
+        //@ts-ignore
         const blob = new Blob([response?.data], {
           type: 'text/csv',
         });
@@ -109,6 +124,50 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
         'Something went wrong, Please try after some time.'
       );
     }
+  };
+
+  const renderOptions = () => (
+    <>
+      <View style={{ marginLeft: -7, width: '100%' }}>
+        <CheckListItem
+          listItem={{
+            id: DownloadType.IL,
+            value: 'CSV',
+            fontSize: 13,
+          }}
+          onPress={() => {
+            setDownloadType(DownloadType.IL);
+          }}
+          selectedIds={[downloadType]}
+          showCheckIcon={true}
+        />
+      </View>
+      <View style={{ marginLeft: -7, width: '100%' }}>
+        <CheckListItem
+          listItem={{
+            id: DownloadType.AIOCD,
+            value: 'AIOCD',
+            fontSize: 13,
+          }}
+          onPress={() => {
+            setDownloadType(DownloadType.AIOCD);
+          }}
+          selectedIds={[downloadType]}
+          showCheckIcon={true}
+        />
+      </View>
+    </>
+  );
+
+  const fetchDownload = () => {
+    downLoadOptions &&
+      downloadInvoice({
+        workspaceId: selectedPrincipal.sellerId,
+        body: {
+          ...downLoadOptions,
+          downloadType: downloadType,
+        },
+      });
   };
 
   return isFooter ? (
@@ -206,7 +265,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       top={'66%'}
     />
   ) : (
-    <TouchableOpacity disabled={isDisable}>
+    <TouchableOpacity disabled={fromDetails ? false : isDisable}>
       <CustomPopUp
         icon={
           <View
@@ -217,97 +276,120 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                 : theme.filterButton.unselected,
             ]}
           >
-            <Image
-              source={{
-                uri: isDisable ? SVGS.DownloadGrey : SVGS.DownloadBlue,
-              }}
-              style={[
-                {
-                  height: 17,
-                  width: 17,
-                },
-              ]}
-            />
+            {fromDetails ? (
+              downloadInvoiceResponse?.isLoading ? (
+                <ActivityIndicator color={colors.steelBlue.color} size={20} />
+              ) : (
+                <CustomSvg
+                  svg={SVGS.Download}
+                  colors={{
+                    fill: highlight
+                      ? theme.filter.highlight
+                      : theme.filter.highlight,
+                  }}
+                />
+              )
+            ) : (
+              <Image
+                source={{
+                  uri: isDisable ? SVGS.DownloadGrey : SVGS.DownloadBlue,
+                }}
+                style={[
+                  {
+                    height: 17,
+                    width: 17,
+                  },
+                ]}
+              />
+            )}
           </View>
         }
-        event="click"
+        event={fromDetails ? 'hover' : 'click'}
         onOpen={() => setHighlight(true)}
         onClose={() => setHighlight(false)}
         content={
           <View style={{ backgroundColor: theme.primary, padding: 10 }}>
-            <Text
-              style={{
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                fontSize: 16,
-                textAlign: 'center',
-                paddingBottom: 10,
-              }}
-            >
-              Invoice Download
-            </Text>
-            <View style={{ marginLeft: -7, width: '100%' }}>
-              <CheckListItem
-                listItem={{
-                  id: DownloadType.IL,
-                  value: 'CSV',
-                  fontSize: 13,
-                }}
-                onPress={() => {
-                  setDownloadType(DownloadType.IL);
-                }}
-                selectedIds={[downloadType]}
-                showCheckIcon={true}
-              />
-            </View>
-            <View style={{ marginLeft: -7, width: '100%' }}>
-              <CheckListItem
-                listItem={{
-                  id: DownloadType.AIOCD,
-                  value: 'AIOCD',
-                  fontSize: 13,
-                }}
-                onPress={() => {
-                  setDownloadType(DownloadType.AIOCD);
-                }}
-                selectedIds={[downloadType]}
-                showCheckIcon={true}
-              />
-            </View>
-
-            <Button
-              isLoading={downloadInvoiceResponse.isLoading}
-              onPress={() => {
-                downLoadOptions &&
-                  downloadInvoice({
-                    workspaceId: selectedPrincipal.sellerId,
-                    body: {
-                      ...downLoadOptions,
-                      downloadType: downloadType,
+            {fromDetails ? (
+              <>
+                <Text
+                  style={{
+                    color: '#808285',
+                    marginBottom: 10,
+                    letterSpacing: 2,
+                    fontSize: 16,
+                    ...theme.fontConfig.regular,
+                  }}
+                >
+                  Download
+                </Text>
+                {renderOptions()}
+                <TouchableOpacity
+                  onPress={() => fetchDownload()}
+                  style={{
+                    flexDirection: 'row',
+                    marginVertical: 12,
+                    alignItems: 'center',
+                  }}
+                >
+                  <Image
+                    source={{ uri: SVGS.DownloadBlue }}
+                    style={{
+                      width: 16,
+                      height: 16,
+                      marginRight: 6,
+                    }}
+                  />
+                  <Text
+                    style={{
+                      color: colors.steelBlue.color,
+                      fontSize: 16,
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    }}
+                  >
+                    Invoice Summary
+                  </Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <Text
+                  style={{
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    fontSize: 16,
+                    textAlign: 'center',
+                    paddingBottom: 10,
+                  }}
+                >
+                  Invoice Download
+                </Text>
+                {renderOptions()}
+                <Button
+                  isLoading={downloadInvoiceResponse.isLoading}
+                  onPress={() => fetchDownload()}
+                  disabled={downloadInvoiceResponse.isLoading}
+                  variant={'gradient'}
+                  text={'Download'}
+                  gradientColors={Object.values(theme.gradientFilter)}
+                  plainColor={theme.disabledButton.background}
+                  outerStyle={{ marginTop: 8 }}
+                  style={{
+                    padding: 6,
+                    borderRadius: 4,
+                    width: 132,
+                  }}
+                  textStyle={[
+                    {
+                      fontSize: 12,
+                      textAlign: 'center',
                     },
-                  });
-              }}
-              disabled={downloadInvoiceResponse.isLoading}
-              variant={'gradient'}
-              text={'Download'}
-              gradientColors={Object.values(theme.gradientFilter)}
-              plainColor={theme.disabledButton.background}
-              outerStyle={{ marginTop: 8 }}
-              style={{
-                padding: 6,
-                borderRadius: 4,
-                width: 132,
-              }}
-              textStyle={[
-                {
-                  fontSize: 12,
-                  textAlign: 'center',
-                },
-                {
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  color: colors.white.color,
-                },
-              ]}
-            />
+                    {
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: colors.white.color,
+                    },
+                  ]}
+                />
+              </>
+            )}
           </View>
         }
       />
