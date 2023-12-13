@@ -248,10 +248,11 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
       subType: type,
       entityId: `${type}-${workspaceId}`,
     });
-
     const url = response?.data ? response?.data[0].url : '';
+    const fileName = url.substring(url.lastIndexOf('/') + 1, url.indexOf('?'));
+    const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1);
     if (url.length > 0) {
-      downloadFile(url, `${type}-document.pdf`);
+      downloadFile(url, `${type}-document.${fileExtension}`);
     }
   };
 
@@ -476,6 +477,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                     mimeType
                   )
                 }
+                fileFormat={'pdf'}
                 cancelUpload={cancelUpload}
                 setCancelUpload={setCancelUpload}
                 isFileUploded={fileUploaded.gst}
@@ -828,6 +830,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   mimeType
                 )
               }
+              fileFormat={'pdf'}
               containerStyles={{
                 marginTop: screenWidth <= 1010 ? 0 : undefined,
               }}
