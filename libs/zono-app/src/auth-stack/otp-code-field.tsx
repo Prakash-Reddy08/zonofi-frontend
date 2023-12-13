@@ -53,7 +53,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
     } else {
       return {
         sent_otp_on: Strings.WE_SENT_FOUR_DIGIT,
-        inputValue: inputValue,
+        inputValue: channel === 'mobile' ? inputValue.slice(3) : inputValue,
       };
     }
   }, [mfaStatus, channel]);
@@ -172,8 +172,9 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
   useEffect(() => {
     if (authState.firstVerified) {
       setTimerKey((prev) => prev + 1);
+      setError({ ...error, errorMessage: '' });
     }
-  }, [authState]);
+  }, [authState.firstVerified]);
 
   return (
     <React.Fragment>

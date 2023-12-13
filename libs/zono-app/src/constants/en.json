@@ -231,7 +231,7 @@
   "OTP_VALIDATION": "Please fill all four fields",
   "WE_SENT_FOUR_DIGIT": "We sent a 4 digit code on",
   "RESENT_OTP_IN": "Resend OTP in",
-  "RESEND_CODE": " Resend Code",
+  "RESEND_CODE": " Resend OTP",
   "VERIFY_OTP": "Verify OTP",
   "ENTER_YOUR_MOBILE_NUM": "Enter your mobile number",
   "DISMISS": "Dismiss",
