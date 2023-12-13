@@ -9,9 +9,7 @@ import {
   addOperationInputItem,
   addStringInputItems,
   dispatch,
-  updateAppliedFilters,
   updateInitialSortField,
-  updateSortField,
 } from '@zonofi/seller-rtk-store';
 import { SortField } from '../constants';
 

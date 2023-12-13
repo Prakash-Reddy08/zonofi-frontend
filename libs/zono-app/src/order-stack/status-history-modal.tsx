@@ -25,6 +25,7 @@ export const StatusHistoryModal: React.FC<StatusHistoryModalProps> = ({
       ref={bottomSheetModalRef}
       index={1}
       snapPoints={snapPoints}
+      activeOffsetY={[-250, 250]}
     >
       <StatusHistoryModalView
         onPress={handleCloseModalPress}

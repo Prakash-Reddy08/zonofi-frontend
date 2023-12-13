@@ -6,8 +6,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import React from 'react';
-import _ from 'lodash';
 import { FilterListCheckBoxItem } from './filter-list-checkbox-item';
+import { FilterListRadioButtonItem } from './filter-list-radio-button-item';
+import { globalStyles } from '../styles';
 
 interface FilterListProps {
   listInputKey: ListInputItemOptions;
@@ -28,7 +29,13 @@ const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
 
   const renderItem = React.useCallback(
     ({ item, index }) => {
-      return (
+      return item?.eitherOr ? (
+        <FilterListRadioButtonItem
+          index={index}
+          item={item}
+          listInputKey={listInputKey}
+        />
+      ) : (
         <FilterListCheckBoxItem
           index={index}
           item={item}
@@ -45,6 +52,7 @@ const FilterListView: React.FC<FilterListProps> = ({ listInputKey }) => {
       data={dataToRender}
       renderItem={renderItem}
       showsVerticalScrollIndicator={false}
+      style={[globalStyles.mR8]}
     />
   );
 };

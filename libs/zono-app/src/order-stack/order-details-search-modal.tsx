@@ -18,7 +18,7 @@ interface OrderDetailsSearchModalProps {
 
 export const OrderDetailsSearchModal = forwardRef(
   (props: OrderDetailsSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = React.useMemo(() => ['97%'], []);
+    const snapPoints = React.useMemo(() => ['100%'], []);
     const activeOffsetY = [-250, 250];
 
     return (

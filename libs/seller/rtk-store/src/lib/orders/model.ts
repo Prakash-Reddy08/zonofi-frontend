@@ -1385,3 +1385,9 @@ export interface OrderFilterResponse {
     customerName: string;
   }[];
 }
+
+export enum OrderStatusEnumVal {
+  SubmittedByCustomer = 'Submitted',
+  Approved = 'Acknowledged by CFA',
+  WaitingForCNF = 'Waiting For CNF',
+}
