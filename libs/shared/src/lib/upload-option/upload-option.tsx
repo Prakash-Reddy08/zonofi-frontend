@@ -14,12 +14,8 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import Icon from 'react-native-easy-icon'; 
-import {
-  Strings,
-  checkIsValidFile,
-  getDocumentAsync,
-} from '../helpers';
+import Icon from 'react-native-easy-icon';
+import { Strings, checkIsValidFile, getDocumentAsync } from '../helpers';
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
 import _ from 'lodash';
@@ -44,6 +40,7 @@ export interface UploadOptionProps {
   setCancelUpload?: React.Dispatch<React.SetStateAction<boolean>>;
   cancelUpload?: boolean;
   containerStyles?: StyleProp<ViewStyle>;
+  fileFormat?: string;
 }
 
 export const getFileSize = (bytes: number) => {
@@ -73,6 +70,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   setCancelUpload,
   cancelUpload,
   containerStyles,
+  fileFormat,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -120,6 +118,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
         if (success && result?.output) {
           const file = result?.output[0];
           setOutPut(file);
+          const format = file.name?.split('.')[1];
           const fileSize = getFileSize(file.size);
           if (fileSize.size > fileSizeLimit && fileSize.unit === 'mb') {
             setStatus(
@@ -127,6 +126,9 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 ? Strings.FILE_SIZE_EXCEEDED_ERROR_
                 : Strings.FILE_SIZE_EXCEEDED_ERROR
             );
+            setSuccess(false);
+          } else if (!_.isUndefined(fileFormat) && fileFormat !== format) {
+            setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
             setSuccess(false);
           } else if (!checkIsValidFile(file.file)) {
             setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
@@ -145,7 +147,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 ? `File size ${fileSize.size}${fileSize.unit}`
                 : Strings.UPLOAD_ERROR
             );
-            setPercentCompleted(0); 
+            setPercentCompleted(0);
           }
           setFileuploaded(true);
         }
@@ -217,9 +219,8 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           {renderLabel()}
           <Text style={[styles.italicText, { textAlign: 'left' }]}>
             {customDownload
-                ? Strings.UPLOAD_PDF_FORMAT
-                : Strings.UPLOAD_FORMAT_LIMIT
-             }
+              ? Strings.UPLOAD_PDF_FORMAT
+              : Strings.UPLOAD_FORMAT_LIMIT}
           </Text>
         </View>
       </View>
@@ -307,19 +308,22 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           >
             {isSuccess && !loading && (
               <>
-                <TouchableOpacity
-                  style={{ marginRight: 10 }}
-                  onPress={() => onDownload && onDownload()}
-                >
-                  <Icon
-                    type={'antdesign'}
-                    name={'download'}
-                    size={16}
-                    color={
-                      theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
-                    }
-                  />
-                </TouchableOpacity>
+                {!_.isUndefined(fileFormat) && (
+                  <TouchableOpacity
+                    style={{ marginRight: 10 }}
+                    onPress={() => onDownload && onDownload()}
+                  >
+                    <Icon
+                      type={'antdesign'}
+                      name={'download'}
+                      size={16}
+                      color={
+                        theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
+                      }
+                    />
+                  </TouchableOpacity>
+                )}
+
                 {edit && (
                   <TouchableOpacity
                     onPress={() => {
