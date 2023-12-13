@@ -1,17 +1,14 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CartPOFileDisplayData,
-  MappingEventResponse,
   POLineData,
   PoFile,
-  PoSummary,
   cartSummary,
   dispatch,
   getCartModalState,
   getPrincipalWorkspaceDetails,
   getSelectedCartTab,
   getSelectedCustomerDetails,
-  getToken,
   toggleCartModal,
   toggleExtendedCartModal,
   updateCartTab,
@@ -33,7 +30,6 @@ import {
   OrderImportSourceEnum,
   ThemeContext,
   colors,
-  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import {
@@ -44,7 +40,6 @@ import {
   ScrollView,
 } from 'react-native';
 import CartSummary from '../cart-summary/cart-summary';
-import _, { isNumber } from 'lodash';
 import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
@@ -54,7 +49,6 @@ import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 import CheckoutButton from '../checkout-button/checkout-button';
 import ProductSearchCard from '../product-search-card/product-search-card';
 import { ToastComponent } from '@zonofi/seller-design-system';
-import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 /* eslint-disable-next-line */
 export interface MiniCartProps {
@@ -102,7 +96,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     dispatch(toggleExtendedCartModal());
   };
   const selectedTab = useAppSelector(getSelectedCartTab);
-  const accessToken = useAppSelector(getToken);
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [expandedId, setExpandedId] = useState<number[]>([]);
@@ -253,73 +246,13 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   };
 
   React.useEffect(() => {
-    let ctrl = new AbortController();
     if (
       responsePOFileDetails.isSuccess &&
       Object.keys(responsePOFileDetails?.data).length !== 0 &&
       selectedPoFile
     ) {
       dispatch(updatePOFile({ response: responsePOFileDetails.data }));
-
-      const fetchData = async () => {
-        await fetchEventSource(
-          getConfigValue('API_ENDPOINT') + 'communication/listen',
-          {
-            headers: {
-              Accept: 'text/event-stream',
-              Authorization: 'Bearer ' + accessToken,
-            },
-            signal: ctrl.signal,
-            onopen: async (res) => {
-              console.log('res: ', res);
-              const contentType = res.headers.get('content-type');
-              console.log('contentType: ', contentType);
-              if (!contentType && !contentType?.includes('text/event-stream')) {
-                console.log('Content type is not event stream');
-                console.log('aborting connection');
-                ctrl.abort();
-              }
-            },
-            onmessage(event) {
-              console.log('event: ', event);
-              console.log('event.data: ', event?.data);
-              if (!event?.data?.length) {
-                return;
-              }
-              const eventData: MappingEventResponse = JSON.parse(event?.data);
-              console.log(eventData?.data);
-              if (eventData && eventData?.entityType === 'poFile') {
-                eventData?.data?.forEach((obj) => {
-                  console.log('obj: ', obj);
-                });
-              }
-            },
-            onclose() {
-              console.log('Connection closed by the server');
-              console.log('aborting connection');
-              ctrl.abort();
-              // New instance of ctrl will discard the earlier connection completely
-              ctrl = new AbortController();
-            },
-            onerror(err) {
-              console.log('There was an error from server', err);
-              throw err;
-            },
-          }
-        );
-      };
-      try {
-        fetchData();
-      } catch (error) {
-        console.log('error: ', error);
-        console.log('aborting connection');
-        ctrl.abort();
-      }
     }
-    return () => {
-      console.log('aborting connection');
-      ctrl.abort();
-    };
   }, [responsePOFileDetails]);
 
   return (

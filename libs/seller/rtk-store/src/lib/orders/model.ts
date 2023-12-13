@@ -1518,6 +1518,14 @@ export interface MappingEventData {
   distributorProductName: string;
   errorMessage: string;
   sku: string;
+  moq: number;
+  unitPrice: number;
+  discountedUnitPrice: number;
+  linePriceWithTax: string;
+  linePrice: string;
+  taxCategory: string;
+  proratedLinePriceWithTax: string;
+  promotionId: number;
   sequence: number;
   isMapped: boolean;
   isLocked: boolean;
@@ -1545,7 +1553,7 @@ export interface MappingEventData {
   ptr: any;
   pts: string;
   minQty: number;
-  packSize: string;
+  packSize: number;
   composition: any;
   hsnCode: any;
   category: any;
