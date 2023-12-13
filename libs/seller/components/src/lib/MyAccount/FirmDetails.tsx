@@ -444,8 +444,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 styles.inputContainerStyle,
                 theme2.fonts.regular,
                 {
-                  borderColor: theme.input.border,     
-                  marginTop: screenWidth <= 1010 ? 3 : undefined, },
+                  borderColor: theme.input.border,
+                  marginTop: screenWidth <= 1010 ? 3 : undefined,
+                },
               ]}
               placeholderTextstyle={[
                 theme2.fonts.regular,
@@ -460,7 +461,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 { color: textColor },
               ]}
               title="Company Reference Code"
-              disabled={false}
+              disabled={isDisabled}
               value={firmDetails?.companyRefCode}
               onChangeText={(v) => {
                 setFirmDetails({ ...firmDetails, companyRefCode: v });
