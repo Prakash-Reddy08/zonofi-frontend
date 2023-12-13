@@ -1,332 +1,100 @@
 const cloudfronts = require('./cloudfronts.json');
 const fs = require('fs');
+const path = require('path');
 var shell = require('shelljs');
+const commerece = require('../apps/commerce-web-app/project.json');
+const superAdmin = require('../apps/super-admin-web-app/project.json');
+const support = require('../apps/support-web-app/project.json');
 
 const devCloudfronts = cloudfronts['devCloudfronts'];
 
-const commerceContent = `
-{
-  "name": "commerce-web-app",
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/commerce-web-app/src",
-  "projectType": "application",
-  "targets": {
-    "build": {
-      "executor": "@nrwl/webpack:webpack",
-      "outputs": ["{options.outputPath}"],
-      "options": {
-        "compiler": "babel",
-        "outputPath": "dist/apps/commerce-web-app",
-        "index": "apps/commerce-web-app/src/index.html",
-        "baseHref": "/",
-        "main": "apps/commerce-web-app/src/main.tsx",
-        "tsConfig": "apps/commerce-web-app/tsconfig.app.json",
-        "assets": [
-          "apps/commerce-web-app/src/favicon.ico",
-          "apps/commerce-web-app/src/assets"
-        ]
-      },
-      "configurations": {
-        "production": {
-          "fileReplacements": [
-            {
-              "replace": "apps/commerce-web-app/src/environments/environment.ts",
-              "with": "apps/commerce-web-app/src/environments/environment.prod.ts"
-            }
-          ],
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/commerce-web-app/webpack.config.prod.js"
-        },
-        "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/commerce-web-app/webpack.config.dev.js"
-        }
-      }
-    },
-    "serve": {
-      "executor": "@nrwl/react:module-federation-dev-server",
-      "options": {
-        "buildTarget": "commerce-web-app:build",
-        "hmr": false,
-        "host": "https://${devCloudfronts.commerce}.cloudfront.net",
-        "port": 443
-      },
-      "configurations": {
-        "production": {
-          "buildTarget": "commerce-web-app:build:production"
-        },
-        "development": {
-          "buildTarget": "commerce-web-app:build:development"
-        }
-      }
-    },
-    "lint": {
-      "executor": "@nrwl/linter:eslint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/commerce-web-app/**/*.{ts,tsx,js,jsx}"]
-      }
-    },
-    "test": {
-      "executor": "@nrwl/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/commerce-web-app/jest.config.ts",
-        "passWithNoTests": true
-      }
-    },
-    "serve-static": {
-      "executor": "@nrwl/web:file-server",
-      "options": {
-        "buildTarget": "commerce-web-app:build",
-        "host": "https://${devCloudfronts.commerce}.cloudfront.net",
-        "port": 443
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "commerce-web-app:build:development"
-        },
-        "production": {
-          "buildTarget": "commerce-web-app:build:production"
-        }
-      }
-    }
-  },
-  "tags": []
-}
-`;
+const commereceHostUrl = `https://${devCloudfronts.commerce}.cloudfront.net`;
+const superAdminHostUrl = `https://${devCloudfronts['super-admin']}.cloudfront.net`;
+const supportHostUrl = `https://${devCloudfronts.support}.cloudfront.net`;
 
-const superAdminContent = `
-{
-  "name": "super-admin-web-app",
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/super-admin-web-app/src",
-  "projectType": "application",
-  "targets": {
-    "build": {
-      "executor": "@nrwl/webpack:webpack",
-      "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
-      "options": {
-        "compiler": "babel",
-        "outputPath": "dist/apps/super-admin-web-app",
-        "index": "apps/super-admin-web-app/src/index.html",
-        "baseHref": "/",
-        "main": "apps/super-admin-web-app/src/main.ts",
-        "polyfills": "apps/super-admin-web-app/src/polyfills.ts",
-        "tsConfig": "apps/super-admin-web-app/tsconfig.app.json",
-        "assets": [
-          "apps/super-admin-web-app/src/favicon.ico",
-          "apps/super-admin-web-app/src/assets"
-        ],
-        "styles": [],
-        "scripts": [],
-        "webpackConfig": "apps/super-admin-web-app/webpack.config.js"
-      },
-      "configurations": {
-        "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none"
-        },
-        "production": {
-          "fileReplacements": [
-            {
-              "replace": "apps/super-admin-web-app/src/environments/environment.ts",
-              "with": "apps/super-admin-web-app/src/environments/environment.prod.ts"
-            }
-          ],
-          "optimization": true,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/super-admin-web-app/webpack.config.prod.js"
-        }
-      }
-    },
-    "serve": {
-      "executor": "@nrwl/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
-      "options": {
-        "buildTarget": "super-admin-web-app:build",
-        "hmr": false,
-        "host": "https://${devCloudfronts['super-admin']}.cloudfront.net",
-        "port": 443
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "super-admin-web-app:build:development"
-        },
-        "production": {
-          "buildTarget": "super-admin-web-app:build:production"
-        }
-      }
-    },
-    "lint": {
-      "executor": "@nrwl/linter:eslint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/super-admin-web-app/**/*.{ts,tsx,js,jsx}"]
-      }
-    },
-    "test": {
-      "executor": "@nrwl/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/super-admin-web-app/jest.config.ts",
-        "passWithNoTests": true
-      }
-    },
-    "serve-static": {
-      "executor": "@nrwl/web:file-server",
-      "defaultConfiguration": "development",
-      "options": {
-        "buildTarget": "super-admin-web-app:build",
-        "host": "https://${devCloudfronts['super-admin']}.cloudfront.net",
-        "port": 443
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "super-admin-web-app:build:development"
-        },
-        "production": {
-          "buildTarget": "super-admin-web-app:build:production"
-        }
-      }
-    }
-  },
-  "tags": []
-}
-`;
 
-const supportContent = `
-{
-  "name": "support-web-app",
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/support-web-app/src",
-  "projectType": "application",
-  "targets": {
-    "build": {
-      "executor": "@nrwl/webpack:webpack",
-      "outputs": ["{options.outputPath}"],
-      "options": {
-        "compiler": "babel",
-        "outputPath": "dist/apps/support-web-app",
-        "index": "apps/support-web-app/src/index.html",
-        "baseHref": "/",
-        "main": "apps/support-web-app/src/main.ts",
-        "polyfills": "apps/support-web-app/src/polyfills.ts",
-        "tsConfig": "apps/support-web-app/tsconfig.app.json",
-        "assets": [
-          "apps/support-web-app/src/favicon.ico",
-          "apps/support-web-app/src/assets"
-        ],
-        "styles": [],
-        "scripts": []
+const commereceContent = {
+  ...commerece,
+  targets: {
+    ...commerece.targets,
+    serve: {
+      ...commerece.targets.serve,
+      options: {
+        ...commerece.targets.serve.options,
+        host: commereceHostUrl,
+        port: 433,
       },
-      "configurations": {
-        "production": {
-          "fileReplacements": [
-            {
-              "replace": "apps/support-web-app/src/environments/environment.ts",
-              "with": "apps/support-web-app/src/environments/environment.prod.ts"
-            }
-          ],
-          "optimization": false,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "webpackConfig": "apps/support-web-app/webpack.config.prod.js"
-        },
-        "development": {
-          "extractLicenses": false,
-          "optimization": false,
-          "sourceMap": true,
-          "vendorChunk": true,
-          "outputHashing": "none",
-          "webpackConfig": "apps/support-web-app/webpack.config.dev.js"
-        }
+    },
+    'serve-static': {
+      ...commerece.targets['serve-static'],
+      options: {
+        ...commerece.targets['serve-static'].options,
+        host: commereceHostUrl,
+        port : 433,
       }
     },
-    "serve": {
-      "executor": "@nrwl/react:module-federation-dev-server",
-      "defaultConfiguration": "development",
-      "options": {
-        "buildTarget": "support-web-app:build",
-        "hmr": false,
-        "host": "https://${devCloudfronts.support}.cloudfront.net",
-        "port": 443
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "support-web-app:build:development"
-        },
-        "production": {
-          "buildTarget": "support-web-app:build:production",
-          "hmr": false
-        }
-      }
-    },
-    "lint": {
-      "executor": "@nrwl/linter:eslint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/support-web-app/**/*.{ts,tsx,js,jsx}"]
-      }
-    },
-    "test": {
-      "executor": "@nrwl/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/support-web-app/jest.config.ts",
-        "passWithNoTests": true
-      }
-    },
-    "serve-static": {
-      "executor": "@nrwl/web:file-server",
-      "defaultConfiguration": "development",
-      "options": {
-        "buildTarget": "support-web-app:build",
-        "host": "https://${devCloudfronts.support}.cloudfront.net",
-        "port": 443
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "support-web-app:build:development"
-        },
-        "production": {
-          "buildTarget": "support-web-app:build:production"
-        }
-      }
-    }
   },
-  "tags": []
-}
-`;
+};
+commerece.targets = commereceContent.targets
 
-const filePath = (mApp) => `apps/${mApp}-web-app/project.json`;
+const superAdminContent = {
+  ...superAdmin,
+  targets: {
+    ...superAdmin.targets,
+    serve: {
+      ...superAdmin.targets.serve,
+      options: {
+        ...superAdmin.targets.serve.options,
+        host: superAdminHostUrl,
+        port: 433,
+      },
+    },
+    'serve-static': {
+      ...superAdmin.targets['serve-static'],
+      options: {
+        ...superAdmin.targets['serve-static'].options,
+        host: superAdminHostUrl,
+        port : 433,
+      }
+    },
+  },
+}
+superAdmin.targets = superAdminContent.targets
+
+const supportContent = {
+  ...support,
+  targets: {
+    ...support.targets,
+    serve: {
+      ...support.targets.serve,
+      options: {
+        ...support.targets.serve.options,
+        host: supportHostUrl,
+        port: 433,
+      },
+    },
+    'serve-static': {
+      ...support.targets['serve-static'],
+      options: {
+        ...support.targets['serve-static'].options,
+        host: supportHostUrl,
+        port : 433,
+      }
+    },
+  },
+};
+support.targets = supportContent.targets
+
+
+
+const filePath = (mApp) => path.join(__dirname, `../apps/${mApp}-web-app/project.json`) ;
 const directoryPath = (mApp) => `apps/${mApp}-web-app`;
 
 if (!fs.existsSync(directoryPath('commerce'))) {
   fs.mkdirSync(directoryPath('commerce'), { recursive: true });
 }
 
-fs.writeFile(filePath('commerce'), commerceContent, (err) => {
+fs.writeFile(filePath('commerce'), JSON.stringify(commereceContent), (err) => {
   if (err) throw err;
   console.log(`File "${filePath('commerce')}" has been created successfully.`);
 });
@@ -335,7 +103,7 @@ if (!fs.existsSync(directoryPath('support'))) {
   fs.mkdirSync(directoryPath('support'), { recursive: true });
 }
 
-fs.writeFile(filePath('support'), supportContent, (err) => {
+fs.writeFile(filePath('support'), JSON.stringify(supportContent), (err) => {
   if (err) throw err;
   console.log(`File "${filePath('support')}" has been created successfully.`);
 });
@@ -344,7 +112,7 @@ if (!fs.existsSync(directoryPath('super-admin'))) {
   fs.mkdirSync(directoryPath('super-admin'), { recursive: true });
 }
 
-fs.writeFile(filePath('super-admin'), superAdminContent, (err) => {
+fs.writeFile(filePath('super-admin'), JSON.stringify(superAdminContent), (err) => {
   if (err) throw err;
   console.log(
     `File "${filePath('super-admin')}" has been created successfully.`
