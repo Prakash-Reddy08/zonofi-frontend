@@ -328,4 +328,5 @@ export const colors = {
   hollyHock: { color: '#853071', opacity20: '#85307150' },
   allMadeUp: { color: '#eed3e8' },
   darkSilver: { color: '#707070', opacity20: '#70707033' },
+  pianoBlack: { color: '#1D1D22' },
 };
