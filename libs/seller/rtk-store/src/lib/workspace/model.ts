@@ -48,6 +48,7 @@ export interface WorkSpaceBusinessDetails {
   gstPortalUserName: string;
   legalName: string;
   workspaceId: string;
+  companyRefCode: string;
   createdDate: string;
   updatedDate: string;
   isSandBox: boolean;

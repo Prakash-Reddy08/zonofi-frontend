@@ -59,7 +59,7 @@ export const filtersSlice = createSlice({
             return {
               id: x.id,
               value: x.value,
-              selected: false,
+              selected: x?.selected ?? false,
               parentId: x?.parentId,
               eitherOr: x?.eitherOr ?? false,
             };
@@ -67,7 +67,7 @@ export const filtersSlice = createSlice({
             return {
               id: x.id,
               value: x.value,
-              selected: false,
+              selected: x?.selected ?? false,
               eitherOr: x?.eitherOr ?? false,
             };
           }

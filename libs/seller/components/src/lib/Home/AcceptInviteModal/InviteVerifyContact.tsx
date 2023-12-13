@@ -29,6 +29,7 @@ import Icon from 'react-native-easy-icon';
 import { getFieldAgentOTP } from '@zonofi/zono-money-store';
 
 const CELL_COUNT = 4;
+const RESEND_COUNTER_SECONDS = 120;
 
 export interface InviteVerifyContactProps {
   selectedInvite: PrincipalInvite;
@@ -194,7 +195,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
             {`${Strings.RESEND_OTP_IN} `}
             <CountDown
               key={key}
-              until={locked ? 0 : 30}
+              until={locked ? 0 : RESEND_COUNTER_SECONDS}
               digitStyle={styles.digitBackgroundStyle}
               digitTxtStyle={styles.digitTextStyle}
               onFinish={() => {

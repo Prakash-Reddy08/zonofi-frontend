@@ -116,7 +116,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             workspaceId && teamMemberList({ workspaceId });
             break;
           case ListInputItemOptions.distributors:
-            workspaceId && customersList({ workspaceId });
+            workspaceId &&
+              customersList({
+                workspaceId,
+                eitherOr: false,
+                dispatchFilter: true,
+              });
             break;
           case ListInputItemOptions.status:
             dispatch(
@@ -499,6 +504,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     <SmartFilterCheckListItem
                       key={listKey}
                       setSelectedValue={(id, value, isSelected) => {
+                        console.log('id47', id);
                         const newValue = storeFilterInputs.listInputItem[
                           key
                         ].map((item) => {
@@ -514,6 +520,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                                   item.id === id ? isSelected : item.selected,
                               };
                         });
+                        console.log('newValue', newValue);
                         if (item.eitherOr) {
                           setListKey(Math.random());
                         }
