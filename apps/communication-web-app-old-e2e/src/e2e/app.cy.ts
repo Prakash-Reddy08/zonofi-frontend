@@ -1,6 +1,6 @@
 import { getGreeting } from '../support/app.po';
 
-describe('communication-web-app', () => {
+describe('communication-web-app-old', () => {
   beforeEach(() => cy.visit('/'));
 
   it('should display welcome message', () => {
@@ -8,6 +8,6 @@ describe('communication-web-app', () => {
     cy.login('my-email@something.com', 'myPassword');
 
     // Function helper example, see `../support/app.po.ts` file
-    getGreeting().contains('Welcome communication-web-app');
+    getGreeting().contains('Welcome communication-web-app-old');
   });
 });

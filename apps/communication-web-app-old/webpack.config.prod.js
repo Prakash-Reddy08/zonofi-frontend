@@ -1,10 +1,15 @@
 const withModuleFederation = require('@nrwl/react/module-federation');
+const TerserPlugin = require('terser-webpack-plugin');
 
 const federatedWebpack = withModuleFederation({
-  name: 'communication-web-app',
+  name: 'communication-web-app-old',
   exposes: {
     './Module': './src/remote-entry.ts',
   },
+  // additionalShared: {
+  //   // ...deps,
+  //   react: { singleton: true, eager: true },
+  // },
 });
 
 module.exports = new Promise((resolve) => {
@@ -12,7 +17,7 @@ module.exports = new Promise((resolve) => {
     resolve((config) => {
       // const config = getWebpackConfig(webpackConfig);
 
-      console.log('using dev webpack - communication');
+      console.log('using prod webpack - communication');
 
       config.resolve.alias = {
         'react-native': 'react-native-web',
@@ -29,9 +34,31 @@ module.exports = new Promise((resolve) => {
       (config.experiments = { outputModule: true }),
         (config.externalsType = 'import'),
         (config.output.environment = { module: true, dynamicImport: true });
+
+      config.optimization.minimize = true;
+
+      config.optimization.minimizer = [
+        new TerserPlugin({
+          terserOptions: {
+            compress: {
+              drop_console: true,
+              minify: true,
+            },
+          },
+        }),
+      ];
+
       config.module.rules.push(
         {
-          test: /\.(ttf|otf)$/i,
+          test: /\.ttf$/,
+          loader: require.resolve('file-loader'),
+          options: {
+            esModule: false,
+            name: 'static/media/[path][name].[ext]',
+          },
+        },
+        {
+          test: /\.otf$/,
           loader: require.resolve('file-loader'),
           options: {
             esModule: false,
@@ -125,6 +152,7 @@ module.exports = new Promise((resolve) => {
                     '@babel/plugin-proposal-export-default-from',
                     { loose: true },
                   ],
+                  ['transform-remove-console'],
                 ],
               },
             },

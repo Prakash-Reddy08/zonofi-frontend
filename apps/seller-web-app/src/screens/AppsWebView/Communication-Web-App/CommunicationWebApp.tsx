@@ -14,7 +14,7 @@ import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 
 const CommunicationWebApp = React.lazy(
-  () => import('communication-web-app/Module')
+  () => import('communication-web-app-old/Module')
 );
 
 export const CommunicationWebAppScreen: React.FC = () => {
