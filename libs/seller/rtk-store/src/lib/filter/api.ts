@@ -243,12 +243,12 @@ export const filtersApi = Api.injectEndpoints({
               response?.data?.customers,
               'customerId',
               'customerName',
-              ListInputItemOptions.cfaCustomers
+              ListInputItemOptions.customers
             )?.filter((x: any) => x.value);
             dispatch(
               addListInputItems({
                 inputItems: customerInputItems,
-                key: ListInputItemOptions.cfaCustomers,
+                key: ListInputItemOptions.customers,
               })
             );
 
