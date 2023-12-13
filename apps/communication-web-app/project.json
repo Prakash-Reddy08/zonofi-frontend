@@ -1,0 +1,108 @@
+{
+  "name": "communication-web-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/communication-web-app/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/communication-web-app",
+        "index": "apps/communication-web-app/src/index.html",
+        "baseHref": "/",
+        "main": "apps/communication-web-app/src/main.tsx",
+        "polyfills": "apps/communication-web-app/src/polyfills.ts",
+        "tsConfig": "apps/communication-web-app/tsconfig.app.json",
+        "assets": [
+          "apps/communication-web-app/src/favicon.ico",
+          "apps/communication-web-app/src/assets"
+        ],
+        "styles": [],
+        "scripts": [],
+        "webpackConfig": "apps/communication-web-app/webpack.config.js"
+      },
+      "configurations": {
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true,
+          "outputHashing": "none"
+        },
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/communication-web-app/src/environments/environment.ts",
+              "with": "apps/communication-web-app/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "webpackConfig": "apps/communication-web-app/webpack.config.prod.js"
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nrwl/react:module-federation-dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "communication-web-app:build",
+        "hmr": false,
+        "port": 4201
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "communication-web-app:build:development"
+        },
+        "production": {
+          "buildTarget": "communication-web-app:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/communication-web-app/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/communication-web-app/jest.config.ts",
+        "passWithNoTests": true
+      }
+    },
+    "serve-static": {
+      "executor": "@nrwl/web:file-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "communication-web-app:build",
+        "port": 4201
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "communication-web-app:build:development"
+        },
+        "production": {
+          "buildTarget": "communication-web-app:build:production"
+        }
+      }
+    },
+    "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js communication && node scripts/rename-build-files.js communication"
+      }
+    }
+  },
+  "tags": []
+}
