@@ -1,9 +1,8 @@
-import { SafeAreaView } from 'react-native';
+import { ActivityIndicator, SafeAreaView, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import {
   AppId,
   NotificationCard,
-  PartyType,
   Strings,
   colors,
   globalStyles,
@@ -16,23 +15,6 @@ import {
   useLazyGetNotificationsQuery,
   useUpdateNotificationsMutation,
 } from '@zonofi/seller-rtk-store';
-import { isEmpty } from 'lodash';
-
-const trueNotification = {
-  isEmail: true,
-  isNative: true,
-  isSms: true,
-  isWeb: true,
-  partyType: PartyType.BUYER,
-};
-
-const falseNotification = {
-  isEmail: false,
-  isNative: false,
-  isSms: false,
-  isWeb: false,
-  partyType: PartyType.BUYER,
-};
 
 const NotificationSettingView: React.FC<
   AccountStackNavProps<'NotificationSettingScreen'>
@@ -41,96 +23,39 @@ const NotificationSettingView: React.FC<
     useLazyGetNotificationsQuery();
   const [updateNotifications] = useUpdateNotificationsMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [ordersNotification, setOrdersNotification] =
-    React.useState<NotificationPreferences>();
-  const [returnsNotification, setReturnsNotification] =
-    React.useState<NotificationPreferences>();
 
-  const notificationHandler = React.useCallback((appId: AppId) => {
-    return (key: string) => {
-      const setNotification =
-        appId === AppId.order ? setOrdersNotification : setReturnsNotification;
-      setNotification((prev) => ({
-        ...prev,
-        [key]: !prev[key],
-      }));
-    };
-  }, []);
-
-  const allSelectionHandler = React.useCallback((appId: AppId) => {
-    return (value: boolean) => {
-      const setNotification =
-        appId === AppId.order ? setOrdersNotification : setReturnsNotification;
-
-      if (value) {
-        setNotification({ ...trueNotification, appId });
-      } else {
-        setNotification({
-          ...falseNotification,
-          appId,
-        });
-      }
-    };
-  }, []);
+  const onUpdateNotification = (notification: NotificationPreferences) => {
+    updateNotifications({
+      workspaceId,
+      NotificationPreferences: [notification],
+    });
+  };
 
   const cardOptions = React.useMemo(
     () => [
       {
+        appId: AppId.order,
         label: Strings.ORDER_UPDATES,
         infoMessage: Strings.ORDER_UPDATES_INFO,
-        notifications: ordersNotification,
-        setNotification: notificationHandler(AppId.order),
-        allSelectionHandler: allSelectionHandler(AppId.order),
+        allNotifications:
+          notificationsResponse.data?.NotificationPreferences ?? [],
+        onUpdateNotification: onUpdateNotification,
       },
       {
+        appId: AppId.claim,
         label: Strings.RETURNS_UPDATES,
         infoMessage: Strings.RETURNS_UPDATES_INFO,
-        notifications: returnsNotification,
-        setNotification: notificationHandler(AppId.claim),
-        allSelectionHandler: allSelectionHandler(AppId.claim),
+        allNotifications:
+          notificationsResponse.data?.NotificationPreferences ?? [],
+        onUpdateNotification: onUpdateNotification,
       },
     ],
-    [ordersNotification, returnsNotification]
+    [notificationsResponse]
   );
 
   React.useEffect(() => {
     getNotifications({ workspaceId });
   }, []);
-
-  React.useEffect(() => {
-    if (notificationsResponse.isSuccess) {
-      const tempOrdersNotification =
-        notificationsResponse.data?.NotificationPreferences?.find(
-          (notification) =>
-            notification.appId === AppId.order &&
-            notification.partyType === PartyType.BUYER
-        );
-
-      const tempReturnsNotification =
-        notificationsResponse.data?.NotificationPreferences?.find(
-          (notification) =>
-            notification.appId === AppId.claim &&
-            notification.partyType === PartyType.BUYER
-        );
-
-      if (tempOrdersNotification) {
-        setOrdersNotification(tempOrdersNotification);
-      }
-      if (tempReturnsNotification) {
-        setReturnsNotification(tempReturnsNotification);
-      }
-    }
-  }, [notificationsResponse]);
-
-  React.useEffect(() => {
-    return () => {
-      if (!isEmpty(ordersNotification) && !isEmpty(returnsNotification))
-        updateNotifications({
-          workspaceId,
-          NotificationPreferences: [ordersNotification, returnsNotification],
-        });
-    };
-  }, [ordersNotification, returnsNotification]);
 
   return (
     <SafeAreaView
@@ -139,16 +64,23 @@ const NotificationSettingView: React.FC<
         { backgroundColor: colors['lightTheme'].grey97Opacity },
       ]}
     >
-      {cardOptions.map((option) => (
-        <NotificationCard
-          key={option.label}
-          label={option.label}
-          infoMessage={option.infoMessage}
-          notification={option.notifications}
-          setNotification={option.setNotification}
-          allSelectionHandler={option.allSelectionHandler}
-        />
-      ))}
+      {notificationsResponse.isFetching ||
+      notificationsResponse.isUninitialized ? (
+        <View style={[globalStyles.flex1, globalStyles.justifyContentCenter]}>
+          <ActivityIndicator size={'large'} />
+        </View>
+      ) : (
+        cardOptions.map((option) => (
+          <NotificationCard
+            key={option.label}
+            appId={option.appId}
+            label={option.label}
+            infoMessage={option.infoMessage}
+            allNotifications={option.allNotifications}
+            onUpdateNotification={option.onUpdateNotification}
+          />
+        ))
+      )}
     </SafeAreaView>
   );
 };

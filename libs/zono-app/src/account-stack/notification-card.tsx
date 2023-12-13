@@ -4,51 +4,109 @@ import { Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Switch } from 'react-native-paper';
 import { CheckBoxWithLabel } from './checkbox-with-label';
-import { NotificationPreference } from '../types';
+import { AppId, NotificationPreference, PartyType } from '../types';
 import React from 'react';
+import { isEmpty } from 'lodash';
+
+const trueNotification = {
+  isEmail: true,
+  isNative: true,
+  isSms: true,
+  isWeb: true,
+  partyType: PartyType.BUYER,
+};
+
+const falseNotification = {
+  isEmail: false,
+  isNative: false,
+  isSms: false,
+  isWeb: false,
+  partyType: PartyType.BUYER,
+};
 
 interface NotificationCard {
   label: string;
   infoMessage: string;
-  notification: NotificationPreferences;
-  setNotification: (key: string) => void;
-  allSelectionHandler: (value: boolean) => void;
+  appId: AppId;
+  allNotifications: NotificationPreferences[];
+  onUpdateNotification: (notification: NotificationPreferences) => void;
 }
 
 export const NotificationCard: React.FC<NotificationCard> = ({
   label,
   infoMessage,
-  notification,
-  setNotification,
-  allSelectionHandler,
+  appId,
+  allNotifications,
+  onUpdateNotification,
 }) => {
   const [isSwitchOn, setIsSwitchOn] = React.useState(true);
+  const [notification, setNotification] =
+    React.useState<NotificationPreferences>();
+
+  const onHandleNotification = (key: string) => {
+    setNotification((prev) => ({
+      ...prev,
+      [key]: !prev?.[key],
+    }));
+  };
+
+  const allSelectionHandler = React.useCallback(
+    (value: boolean) => {
+      if (value) {
+        setNotification({ ...trueNotification, appId });
+      } else {
+        setNotification({
+          ...falseNotification,
+          appId,
+        });
+      }
+    },
+    [appId]
+  );
+
   const notificationOptions = [
     [
       {
         label: Strings.EMAIL,
         isSelected: notification?.isEmail,
-        onPress: () => setNotification(NotificationPreference.IS_EMAIL),
+        onPress: () => onHandleNotification(NotificationPreference.IS_EMAIL),
       },
       {
         label: Strings.WEB,
         isSelected: notification?.isWeb,
-        onPress: () => setNotification(NotificationPreference.IS_WEB),
+        onPress: () => onHandleNotification(NotificationPreference.IS_WEB),
       },
     ],
     [
       {
         label: Strings.APP,
         isSelected: notification?.isNative,
-        onPress: () => setNotification(NotificationPreference.IS_NATIVE),
+        onPress: () => onHandleNotification(NotificationPreference.IS_NATIVE),
       },
       {
         label: Strings.SMS,
         isSelected: notification?.isSms,
-        onPress: () => setNotification(NotificationPreference.IS_SMS),
+        onPress: () => onHandleNotification(NotificationPreference.IS_SMS),
       },
     ],
   ];
+
+  React.useEffect(() => {
+    const tempNotification = allNotifications?.find(
+      (notification) =>
+        notification.appId === appId &&
+        notification.partyType === PartyType.BUYER
+    );
+    if (tempNotification) {
+      setNotification(tempNotification);
+    }
+  }, [allNotifications, appId]);
+
+  React.useEffect(() => {
+    if (!isEmpty(notification)) {
+      onUpdateNotification(notification);
+    }
+  }, [notification]);
 
   return (
     <View
