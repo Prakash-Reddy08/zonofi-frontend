@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { View } from 'react-native';
 import Popup from 'reactjs-popup';
 import React from 'react';

@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   closeButtonContainer: {
     position: 'absolute',
     cursor: 'pointer',
-    right: '15px',
-    top: '15px',
+    right: 15,
+    top: 15,
   },
 });

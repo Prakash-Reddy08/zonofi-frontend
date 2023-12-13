@@ -40,7 +40,6 @@
     "react-native-reanimated-carousel": "*",
     "@gorhom/bottom-sheet": "*",
     "@react-native-community/netinfo": "*",
-    "react-native-reanimated": "*",
     "@react-navigation/native-stack": "*",
     "@react-navigation/bottom-tabs": "*",
     "react-native-geolocation-service": "*",

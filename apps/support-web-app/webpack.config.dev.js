@@ -1,6 +1,6 @@
 const { composePlugins, withNx } = require('@nx/webpack');
-const { withModuleFederation } = require('@nx/react/module-federation');
 const { withReact } = require('@nx/react');
+const { withModuleFederation } = require('@nx/react/module-federation');
 
 const moduleFederationConfig = require('./module-federation.config');
 
@@ -15,26 +15,6 @@ module.exports = composePlugins(
     config = fromModuleFederation(config, { options, context });
 
     console.log('using dev webpack - support');
-
-    const babelPlugins = [
-      [
-        'module-resolver',
-        {
-          alias: {
-            '^react-native$': 'react-native-web',
-            'react-native-linear-gradient': 'react-native-web-linear-gradient',
-            'react-native-localization': 'react-localization',
-            'react-native-maps': 'react-native-web-maps',
-            'victory-native': 'victory',
-          },
-        },
-      ],
-      ['@babel/plugin-proposal-private-methods', { loose: true }],
-      ['@babel/plugin-proposal-private-property-in-object', { loose: true }],
-      ['@babel/plugin-proposal-class-properties', { loose: true }],
-      ['@babel/plugin-transform-react-jsx', { loose: true }],
-      ['@babel/plugin-proposal-export-default-from', { loose: true }],
-    ];
 
     config.resolve.alias = {
       'react-native': 'react-native-web',
@@ -51,7 +31,6 @@ module.exports = composePlugins(
     (config.experiments = { outputModule: true }),
       (config.externalsType = 'import'),
       (config.output.environment = { module: true, dynamicImport: true });
-
     config.module.rules.push(
       {
         test: /\.(ttf|otf)$/i,
@@ -62,33 +41,29 @@ module.exports = composePlugins(
         },
       },
       {
-        test: /\.(js|jsx|ts|tsx)$/,
+        test: /\.(js|jsx|ts||tsx)$/,
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
+            !/\/react-native-paper\//.test(content) &&
+            !/\/react-native-otp-input\//.test(content) &&
+            !/\/react-native-countdown-component\//.test(content) &&
+            !/\/react-native-confirmation-code-field\//.test(content) &&
+            !/\/react-native-shimmer-placeholder\//.test(content) &&
+            !/\/react-native-pg-react-native-sdk\//.test(content) &&
             !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
             !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
-            !/\/react-native-reanimated\//.test(content) &&
-            !/\/react-native-shimmer-placeholder\//.test(content) &&
             !/\/react-native-parallax-header\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-parsed-text\//.test(content) &&
             !/\/react-native-gifted-chat\//.test(content) &&
-            !/\/react-native-floating-action\//.test(content) &&
-            !/\/react-native-countdown-component\//.test(content) &&
-            !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
             !/\/react-native-lightbox-v2\//.test(content) &&
-            !/\/react-native-easy-icon\//.test(content)
+            !/\/react-native-easy-icon\//.test(content) &&
+            !/\/react-native-community\//.test(content)
           );
         },
-        // include: function (content) {
-        //   return (
-        //     // !/\/react-native-reanimated\//.test(content) &&
-        //     // !/\/react-native-easy-icon\//.test(content)
-        //   );
-        // },
         use: [
           // {
           //   loader: 'thread-loader',
@@ -111,9 +86,7 @@ module.exports = composePlugins(
                   '@nx/react/babel',
                   {
                     runtime: 'automatic',
-                    importSource: 'react',
                     useBuiltIns: 'usage',
-                    loose: true,
                     decorators: {
                       decoratorsBeforeExport: true,
                       legacy: false,
@@ -133,7 +106,29 @@ module.exports = composePlugins(
                 '@babel/preset-react',
                 '@babel/preset-flow',
               ],
-              plugins: babelPlugins,
+              plugins: [
+                [
+                  'module-resolver',
+                  {
+                    alias: {
+                      '^react-native$': 'react-native-web',
+                      'react-native-linear-gradient':
+                        'react-native-web-linear-gradient',
+                      'react-native-localization': 'react-localization',
+                      'react-native-maps': 'react-native-web-maps',
+                      'victory-native': 'victory',
+                    },
+                  },
+                ],
+                ['@babel/plugin-proposal-private-methods', { loose: true }],
+                [
+                  '@babel/plugin-proposal-private-property-in-object',
+                  { loose: true },
+                ],
+                ['@babel/plugin-proposal-class-properties', { loose: true }],
+                ['@babel/plugin-transform-react-jsx', { loose: true }],
+                ['@babel/plugin-proposal-export-default-from', { loose: true }],
+              ],
             },
           },
         ],

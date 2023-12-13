@@ -29,7 +29,6 @@
     "react-native-masked-text": "*",
     "react-native-paper": "*",
     "react-native-pg-react-native-sdk": "*",
-    "react-native-reanimated": "^2.6.0",
     "react-native-responsive-screen": "*",
     "react-native-safe-area-context": "*",
     "react-native-screens": "*",

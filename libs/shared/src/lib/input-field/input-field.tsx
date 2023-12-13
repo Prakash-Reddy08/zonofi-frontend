@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useState, useRef, useEffect, useContext } from 'react';
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { TextInput } from 'react-native-paper';

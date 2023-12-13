@@ -1,9 +1,9 @@
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-/* eslint-disable-next-line */
 export interface ListingPageBaseLayoutProps {
   colors: (string | number)[];
+  children?: React.ReactNode;
 }
 
 export const ListingPageBaseLayout: React.FC<ListingPageBaseLayoutProps> = ({

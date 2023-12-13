@@ -262,7 +262,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
   ];
 
-  const containerHeight = subHeading ? '100' : '50';
+  const containerHeight = subHeading ? 100 : 50;
 
   return (
     <View style={{ ...styles.container, ...{ height: containerHeight } }}>

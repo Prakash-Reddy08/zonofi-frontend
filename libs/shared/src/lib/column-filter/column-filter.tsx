@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useContext, useEffect, useState } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { View, StyleSheet, Text, Image, TouchableOpacity } from 'react-native';

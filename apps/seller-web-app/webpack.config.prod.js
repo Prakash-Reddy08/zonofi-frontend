@@ -150,7 +150,6 @@ module.exports = new Promise((resolve) => {
               !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
               !/\/react-native-animatable\//.test(content) &&
               !/\/react-native-vector-icons\//.test(content) &&
-              !/\/react-native-reanimated\//.test(content) &&
               !/\/react-native-shimmer-placeholder\//.test(content) &&
               !/\/react-native-parallax-header\//.test(content) &&
               !/\/react-native-floating-action\//.test(content) &&
@@ -166,7 +165,6 @@ module.exports = new Promise((resolve) => {
           },
           // include: function (content) {
           //   return (
-          //     // !/\/react-native-reanimated\//.test(content) &&
           //     // !/\/react-native-easy-icon\//.test(content)
           //   );
           // },

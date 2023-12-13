@@ -30,7 +30,7 @@ export const LoginOnBehalfContent: React.FC<Props> = ({
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
-          {/* <img src={Z_SVGS.PharmarackVertical} /> */}
+          {/* @ts-ignore */}
           <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
           <Text style={styles.regular16}>
             Confirm before you are logging on behalf of different user
@@ -152,6 +152,7 @@ const styles = StyleSheet.create({
   brandLogo: {
     // maxWidth: 180,
     height: 'auto',
+    //@ts-ignore
     width: '15vw',
   },
 });

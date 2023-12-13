@@ -9,7 +9,6 @@ export { default as UploadToS3New } from './uploadtoS3';
 export { default as UploadToS3 } from './uploadtoS3Old';
 export { default as NavigationService } from './NavigationService';
 export { default as DocumentDownloader } from './DocumentDownloader';
-export { default as DocumentPickerWeb } from './DocumentPicker.web';
 export { default as InteractionManager } from './InteractionManager';
 export * from './createUUID';
 export * from './bugSnagService';
