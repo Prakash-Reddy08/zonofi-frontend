@@ -272,7 +272,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
               //@ts-ignore
               <CountDown
                 key={timerKey}
-                until={error?.locked?.timeLeft ? 0 : 30}
+                until={error?.locked?.timeLeft ? 0 : 120}
                 digitStyle={styles.digitStyle}
                 digitTxtStyle={[
                   globalStyles.poppinRegular12,
