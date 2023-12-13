@@ -254,7 +254,7 @@ export const OrderScreen: React.FC = () => {
             headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
-            customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
+            customerIds: getSelectedIds(ListInputItemOptions.customers),
           },
           includeProductInfo: true,
           includeCFA: true,
@@ -669,7 +669,7 @@ export const OrderScreen: React.FC = () => {
                       ListInputItemOptions.cfa,
                       ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
-                      ListInputItemOptions.cfaCustomers,
+                      ListInputItemOptions.customers,
                     ],
               stringInputItemOptions: [],
             }}
