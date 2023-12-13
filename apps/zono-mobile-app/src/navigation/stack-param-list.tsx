@@ -208,6 +208,7 @@ export type PrincipalSideBarStackNavProps<
  */
 export type PrincipalStackParamList = {
   PrincipalSelectionScreen: undefined;
+  NotificationEnableScreen: undefined;
 };
 
 /**
@@ -380,8 +381,8 @@ export type AccountStackParamList = {
   AboutScreen: undefined;
   PrivacyPolicyScreen: undefined;
   TermsAndPoliciesScreen: {
-    variant: 'terms_and_conditions'| 'privacy_and_policies'
-  }
+    variant: 'terms_and_conditions' | 'privacy_and_policies';
+  };
 };
 
 /**

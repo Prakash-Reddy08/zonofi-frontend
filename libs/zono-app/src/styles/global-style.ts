@@ -378,11 +378,17 @@ export const globalStyles = StyleSheet.create({
   p12: {
     padding: 12,
   },
+  p20: {
+    padding: 20,
+  },
   p16: {
     padding: 16,
   },
   p24: {
     padding: 24,
+  },
+  p30: {
+    padding: 30,
   },
   pL4: {
     paddingLeft: 4,
@@ -456,6 +462,9 @@ export const globalStyles = StyleSheet.create({
   pH30: {
     paddingHorizontal: 30,
   },
+  pH40: {
+    paddingHorizontal: 40,
+  },
   pV7: {
     paddingVertical: 7,
   },
@@ -503,6 +512,9 @@ export const globalStyles = StyleSheet.create({
   },
   pT10: {
     paddingTop: 10,
+  },
+  pT50: {
+    paddingTop: 50,
   },
   pB2: {
     paddingBottom: 2,
@@ -741,6 +753,10 @@ export const globalStyles = StyleSheet.create({
   },
   poppinSemiBold20: {
     fontSize: 20,
+    ...fonts.poppinsSemiBold,
+  },
+  poppinSemiBold24: {
+    fontSize: 24,
     ...fonts.poppinsSemiBold,
   },
   poppinBold10: {

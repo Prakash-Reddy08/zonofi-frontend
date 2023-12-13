@@ -28,6 +28,7 @@ interface OrderedProductsListItemProps {
   orderedAmt?: number;
   showDivider?: boolean;
   orderNumber?: string;
+  navigateToProduct?: () => void;
 }
 
 export const OrderedProductsListItem: React.FC<
@@ -47,6 +48,7 @@ export const OrderedProductsListItem: React.FC<
   orderedAmt,
   showDivider,
   orderNumber,
+  navigateToProduct,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrincipal?.principalWorkspaceId;
@@ -119,6 +121,7 @@ export const OrderedProductsListItem: React.FC<
             globalStyles.mT2,
             { color: colors['lightTheme'].crayolaBlue },
           ]}
+          onPress={navigateToProduct}
         >
           {_.startCase(_.camelCase(name))}
         </Text>

@@ -2,22 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CLIENT_ID</key>
-	<string>747001220431-lil3kop5knd2bllntjc248lelfsavc5a.apps.googleusercontent.com</string>
-	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.747001220431-lil3kop5knd2bllntjc248lelfsavc5a</string>
 	<key>API_KEY</key>
-	<string>AIzaSyA7qv-ganMCSnuLh2rLmVfVYJnaVbSnDIA</string>
+	<string>AIzaSyAxJg6BsjW76qqKKQbsScpSo4pJstSnfq4</string>
 	<key>GCM_SENDER_ID</key>
-	<string>747001220431</string>
+	<string>279105871671</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.Zono</string>
+	<string>com.pharmarack.pharmconnect2.uat</string>
 	<key>PROJECT_ID</key>
-	<string>zono-enterprise-qa</string>
+	<string>pharmconnect2</string>
 	<key>STORAGE_BUCKET</key>
-	<string>zono-enterprise-qa.appspot.com</string>
+	<string>pharmconnect2.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -29,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:747001220431:ios:552735b7d761e5ac41493a</string>
+	<string>1:279105871671:ios:bf50ba39e2dd338c7004b2</string>
 </dict>
 </plist>

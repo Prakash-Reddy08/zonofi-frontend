@@ -7,7 +7,7 @@ import {
 import { FilterString } from './filter-string';
 import { FilterList } from './filter-list';
 import { globalStyles } from '../styles';
-import { SortField, SortFilter } from '../constants';
+import { SortFilter } from '../constants';
 import { FilterSort } from './filter-sort';
 import PagerView from 'react-native-pager-view';
 import { Ref, forwardRef, useMemo } from 'react';
@@ -53,12 +53,7 @@ export const FilterView = forwardRef(
       }
 
       return filters;
-    }, [
-      listInputItemOptions,
-      stringInputItemOptions,
-      sortFilters,
-      filteredListInputOptions,
-    ]);
+    }, [stringInputItemOptions, sortFilters, filteredListInputOptions]);
 
     return (
       <PagerView
