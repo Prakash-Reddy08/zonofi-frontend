@@ -308,19 +308,22 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           >
             {isSuccess && !loading && (
               <>
-                <TouchableOpacity
-                  style={{ marginRight: 10 }}
-                  onPress={() => onDownload && onDownload()}
-                >
-                  <Icon
-                    type={'antdesign'}
-                    name={'download'}
-                    size={16}
-                    color={
-                      theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
-                    }
-                  />
-                </TouchableOpacity>
+                {!_.isUndefined(fileFormat) && (
+                  <TouchableOpacity
+                    style={{ marginRight: 10 }}
+                    onPress={() => onDownload && onDownload()}
+                  >
+                    <Icon
+                      type={'antdesign'}
+                      name={'download'}
+                      size={16}
+                      color={
+                        theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
+                      }
+                    />
+                  </TouchableOpacity>
+                )}
+
                 {edit && (
                   <TouchableOpacity
                     onPress={() => {
