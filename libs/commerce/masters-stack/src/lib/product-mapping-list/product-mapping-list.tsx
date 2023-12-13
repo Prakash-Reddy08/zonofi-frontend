@@ -33,6 +33,7 @@ import {
   useUpdateActiveOrderItemMutation,
   useDeletePoFileMutation,
   getToken,
+  MappingEventResponse,
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -767,15 +768,51 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             console.log('contentType: ', contentType);
             if (!contentType && !contentType?.includes('text/event-stream')) {
               console.log('Content type is not event stream');
+              console.log('aborting connection');
               ctrl.abort();
             }
           },
           onmessage(event) {
             console.log('event: ', event);
+            console.log('event.data: ', event?.data);
+            if (!event?.data?.length) {
+              return;
+            }
+            const eventData: MappingEventResponse = JSON.parse(event?.data);
+            console.log(eventData?.data);
+            if (eventData && eventData?.entityType === 'poFile') {
+              const modifiedResponse = [...mappedResponse];
+              eventData?.data?.forEach((obj) => {
+                console.log('obj: ', obj);
+
+                const indexToUpdate = mappedResponse?.findIndex(
+                  (x) => x.id === obj?.id
+                );
+                if (indexToUpdate !== -1) {
+                  modifiedResponse[indexToUpdate] = {
+                    ...modifiedResponse[indexToUpdate],
+                    isMapped: true,
+                    productVariantId: obj.productVariantId,
+                    pts: Number(obj?.pts) / 100,
+                    principalErpSku: obj?.sku ?? '',
+                    principalProductName: obj?.principalProductName ?? '',
+                    minQty: obj?.minQty ?? 0,
+                    currentStock: obj?.currentStock ?? 'NA',
+                    unitQuantity: obj.unitQuantity,
+                    packSize: obj?.packSize.toString() ?? '',
+                    packing: obj?.packing ?? '0',
+                    quantity: obj.quantity,
+                  };
+                }
+              });
+              setMappedResponse(modifiedResponse);
+            }
           },
           onclose() {
             console.log('Connection closed by the server');
+            console.log('aborting connection');
             ctrl.abort();
+            // New instance of ctrl will discard the earlier connection completely
             ctrl = new AbortController();
           },
           onerror(err) {
@@ -785,8 +822,17 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         }
       );
     };
-    fetchData();
-    return () => ctrl.abort();
+    try {
+      fetchData();
+    } catch (error) {
+      console.log('error: ', error);
+      console.log('aborting connection');
+      ctrl.abort();
+    }
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
   }, []);
 
   return (

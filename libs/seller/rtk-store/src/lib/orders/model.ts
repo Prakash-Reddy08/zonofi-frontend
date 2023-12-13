@@ -707,7 +707,7 @@ export interface ListOrderRequest {
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
-      headDivisionIds?:  string[],
+      headDivisionIds?: string[];
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
@@ -1211,9 +1211,9 @@ export interface POLines {
     totalItems: number;
     totalAmount: number;
   };
-  MOQ?: number
-  packSize?: number,
-  productVariantId?: number
+  MOQ?: number;
+  packSize?: number;
+  productVariantId?: number;
   poFileLineId?: string;
 }
 
@@ -1499,4 +1499,65 @@ export interface OrderSchemeSummaryRequest {
   workspaceId: string;
   customerId: string;
   body: { customerWorkspaceId: string; sellerWorkspaceId: string };
+}
+
+export interface MappingEventResponse {
+  userId: string;
+  entityType: string;
+  eventStatus: string;
+  data: MappingEventData[];
+}
+
+export interface MappingEventData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  distributorErpSku: string;
+  principalErpSku: string;
+  principalProductName: string;
+  distributorProductName: string;
+  errorMessage: string;
+  sku: string;
+  sequence: number;
+  isMapped: boolean;
+  isLocked: boolean;
+  mappedBy: string;
+  mappedAt: string;
+  status: string;
+  manualMappingSync: boolean;
+  manualMappingResponse: string;
+  orderLineId: any;
+  poFileId: string;
+  productVariantId: number;
+  boxQuantity: number;
+  caseQuantity: any;
+  unitQuantity: number;
+  packing: string;
+  freeQty: number;
+  distributorProductCode: any;
+  isDivisionCFAMappingNotExist: any;
+  divisionCode: any;
+  cfaCode: any;
+  boxPacking: any;
+  casePacking: any;
+  isArchived: boolean;
+  mrp: any;
+  ptr: any;
+  pts: string;
+  minQty: number;
+  packSize: string;
+  composition: any;
+  hsnCode: any;
+  category: any;
+  locked: any;
+  divisionName: any;
+  gstClassification: any;
+  conversionQty: any;
+  isNew: boolean;
+  isSpecial: boolean;
+  isTaxExempted: boolean;
+  currentStock: any;
+  currentStockDate: any;
+  quantity: number;
+  orderLine: any;
 }
