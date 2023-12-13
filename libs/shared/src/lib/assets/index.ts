@@ -5,6 +5,7 @@ import {
   rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon,
   reportsSideBarIcon,
+  channelsSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -63,6 +64,7 @@ export const SHARED_SVGS = {
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon: supportUsersSideBarIcon,
   reportsSideBarIcon: reportsSideBarIcon,
+  channelsSideBarIcon,
   brandLogo,
   brandLogoWhite,
   brandLogoPoweredBy,

@@ -15,6 +15,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPER_ADMIN_ROUTES,
   USERS_LIST,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
@@ -24,7 +25,6 @@ import Popup from 'reactjs-popup';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
-import { he } from 'date-fns/locale';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -63,6 +63,9 @@ const renderHeaderTitle = (
     displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
   }
 
+  if (location.pathname === ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path) {
+    displayText = 'Messages';
+  }
   return (
     <Text
       style={{

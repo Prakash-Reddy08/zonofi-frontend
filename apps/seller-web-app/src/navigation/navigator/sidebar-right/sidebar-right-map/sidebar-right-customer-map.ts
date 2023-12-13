@@ -61,9 +61,9 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
   },
   {
     path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-    displayText: 'Messages',
+    displayText: 'Channels',
     permissions: [],
-    icon: SVGS.LedgerTabIcon,
+    icon: SHARED_SVGS.channelsSideBarIcon,
   },
 ];
 

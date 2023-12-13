@@ -283,7 +283,7 @@ const AppNavigator: React.FC = () => {
           component={<CommerceWebApp />}
         />
       ) : shouldCommunicationAppBeRendered ? (
-        <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
+        <BaseLayout header={true} component={<CommunicationWebAppScreen />} />
       ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
