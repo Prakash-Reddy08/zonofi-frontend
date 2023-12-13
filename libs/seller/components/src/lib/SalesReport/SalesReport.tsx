@@ -75,13 +75,14 @@ const SalesReport = () => {
     if (loggedInUserType !== 'distributor') {
       fetchCfas({
         workspaceId: workspaceId,
+        eitherOr: false,
       });
       fetchDivisions({
         workspaceId: workspaceId,
         dispatchFilter: true,
-        eitherOr: true,
+        eitherOr: false,
       });
-      fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: true });
+      fetchCustomers({ workspaceId, dispatchFilter: true, eitherOr: false });
     }
   }, []);
 
