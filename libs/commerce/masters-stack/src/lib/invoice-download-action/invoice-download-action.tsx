@@ -72,13 +72,12 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   );
 
   useEffect(() => {
-    if (downloadInvoiceResponse?.isSuccess && downloadInvoiceResponse?.data && !isFooter) {
-      // Enclose each value in double quotes
-      const preprocessedData = downloadInvoiceResponse?.data?.replace(
-        /(\d+(\.\d+)?)/g,
-        '"$1"'
-      );
-      const blob = new Blob([preprocessedData], {
+    if (
+      downloadInvoiceResponse?.isSuccess &&
+      downloadInvoiceResponse?.data &&
+      !isFooter
+    ) {
+      const blob = new Blob([downloadInvoiceResponse?.data], {
         type: `text/csv`,
       });
       const filename = `${docNumber}.csv`;
