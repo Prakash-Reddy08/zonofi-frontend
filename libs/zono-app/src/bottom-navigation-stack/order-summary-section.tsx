@@ -9,12 +9,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { getCalculatedAmount } from '../helpers';
 import moment from 'moment';
-import { DataBox } from './data-box';
+import { OrderSummaryCard } from './order-summary-card';
 
 export const OrderSummarySection: React.FC = () => {
   const [fetchOrderSummary, summaryResponse] = useListOrdersMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
- 
+
   useEffect(() => {
     fetchOrderSummary({
       params: {
@@ -79,12 +79,9 @@ export const OrderSummarySection: React.FC = () => {
   );
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-    >
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
       {cards.map((summary) => (
-        <DataBox {...summary} />
+        <OrderSummaryCard {...summary} />
       ))}
     </ScrollView>
   );

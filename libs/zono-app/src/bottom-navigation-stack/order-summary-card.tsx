@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
 
 /* eslint-disable-next-line */
-export interface DataBoxProps {
+export interface OrderSummaryCardProps {
   headerText: string;
   amount: string;
   subText: string;
@@ -11,7 +11,7 @@ export interface DataBoxProps {
   amountColor?: string;
 }
 
-export const DataBox: React.FC<DataBoxProps> = ({
+export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
   headerText,
   subText,
   subTextColor = colors['lightTheme'].magentaViolet,
