@@ -47,7 +47,7 @@ if (!fs.existsSync(directoryPath('commerce'))) {
 
 fs.writeFile(
   filePath('commerce'),
-  JSON.stringify(getContent(commerce, uatCloudfronts.commerce)),
+  JSON.stringify(getContent(commerce, uatCloudfronts.commerce), null, 2),
   (err) => {
     if (err) throw err;
     console.log(
@@ -62,7 +62,7 @@ if (!fs.existsSync(directoryPath('support'))) {
 
 fs.writeFile(
   filePath('support'),
-  JSON.stringify(getContent(support, uatCloudfronts.support)),
+  JSON.stringify(getContent(support, uatCloudfronts.support), null, 2),
   (err) => {
     if (err) throw err;
     console.log(`File "${filePath('support')}" has been created successfully.`);
@@ -75,7 +75,11 @@ if (!fs.existsSync(directoryPath('super-admin'))) {
 
 fs.writeFile(
   filePath('super-admin'),
-  JSON.stringify(getContent(superAdmin, uatCloudfronts['super-admin'])),
+  JSON.stringify(
+    getContent(superAdmin, uatCloudfronts['super-admin']),
+    null,
+    2
+  ),
   (err) => {
     if (err) throw err;
     console.log(
