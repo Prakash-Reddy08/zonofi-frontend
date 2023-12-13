@@ -1,7 +1,7 @@
 {
-  "name": "communication-web-app",
+  "name": "comms-we",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "apps/communication-web-app/src",
+  "sourceRoot": "apps/comms-web-app",
   "projectType": "application",
   "targets": {
     "build": {
@@ -10,19 +10,19 @@
       "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
-        "outputPath": "dist/apps/communication-web-app",
-        "index": "apps/communication-web-app/src/index.html",
+        "outputPath": "dist/apps/comms-web-app",
+        "index": "apps/comms-web-app/src/index.html",
         "baseHref": "/",
-        "main": "apps/communication-web-app/src/main.tsx",
-        "polyfills": "apps/communication-web-app/src/polyfills.ts",
-        "tsConfig": "apps/communication-web-app/tsconfig.app.json",
+        "main": "apps/comms-web-app/src/main.tsx",
+        "polyfills": "apps/comms-web-app/src/polyfills.ts",
+        "tsConfig": "apps/comms-web-app/tsconfig.app.json",
         "assets": [
-          "apps/communication-web-app/src/favicon.ico",
-          "apps/communication-web-app/src/assets"
+          "apps/comms-web-app/src/favicon.ico",
+          "apps/comms-web-app/src/assets"
         ],
         "styles": [],
         "scripts": [],
-        "webpackConfig": "apps/communication-web-app/webpack.config.js"
+        "webpackConfig": "apps/comms-web-app/webpack.config.js"
       },
       "configurations": {
         "development": {
@@ -35,8 +35,8 @@
         "production": {
           "fileReplacements": [
             {
-              "replace": "apps/communication-web-app/src/environments/environment.ts",
-              "with": "apps/communication-web-app/src/environments/environment.prod.ts"
+              "replace": "apps/comms-web-app/src/environments/environment.ts",
+              "with": "apps/comms-web-app/src/environments/environment.prod.ts"
             }
           ],
           "optimization": true,
@@ -45,7 +45,7 @@
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
-          "webpackConfig": "apps/communication-web-app/webpack.config.prod.js"
+          "webpackConfig": "apps/comms-web-app/webpack.config.prod.js"
         }
       }
     },
@@ -53,16 +53,16 @@
       "executor": "@nrwl/react:module-federation-dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "communication-web-app:build",
+        "buildTarget": "comms-web-app:build",
         "hmr": false,
         "port": 4201
       },
       "configurations": {
         "development": {
-          "buildTarget": "communication-web-app:build:development"
+          "buildTarget": "comms-web-app:build:development"
         },
         "production": {
-          "buildTarget": "communication-web-app:build:production"
+          "buildTarget": "comms-web-app:build:production"
         }
       }
     },
@@ -70,14 +70,14 @@
       "executor": "@nrwl/linter:eslint",
       "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": ["apps/communication-web-app/**/*.{ts,tsx,js,jsx}"]
+        "lintFilePatterns": ["apps/comms-web-app/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
       "executor": "@nrwl/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "jestConfig": "apps/communication-web-app/jest.config.ts",
+        "jestConfig": "apps/comms-web-app/jest.config.ts",
         "passWithNoTests": true
       }
     },
@@ -85,15 +85,15 @@
       "executor": "@nrwl/web:file-server",
       "defaultConfiguration": "development",
       "options": {
-        "buildTarget": "communication-web-app:build",
+        "buildTarget": "comms-web-app:build",
         "port": 4201
       },
       "configurations": {
         "development": {
-          "buildTarget": "communication-web-app:build:development"
+          "buildTarget": "comms-web-app:build:development"
         },
         "production": {
-          "buildTarget": "communication-web-app:build:production"
+          "buildTarget": "comms-web-app:build:production"
         }
       }
     },

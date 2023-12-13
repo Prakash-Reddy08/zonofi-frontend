@@ -1,7 +1,7 @@
 const withModuleFederation = require('@nrwl/react/module-federation');
 
 const federatedWebpack = withModuleFederation({
-  name: 'communication-web-app',
+  name: 'comms-web-app',
   exposes: {
     './Module': './src/remote-entry.ts',
   },

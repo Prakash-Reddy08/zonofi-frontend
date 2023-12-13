@@ -4,7 +4,7 @@
 const shared = (arg1, arg2) => arg2;
 
 const moduleFederationConfig = {
-  name: 'communication-web-app',
+  name: 'comms-web-app',
   exposes: {
     './Module': './src/remote-entry.ts',
   },

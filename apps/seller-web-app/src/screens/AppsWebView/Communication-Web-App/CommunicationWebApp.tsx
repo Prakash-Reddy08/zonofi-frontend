@@ -2,9 +2,7 @@ import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 
-const CommunicationWebApp = React.lazy(
-  () => import('communication-web-app/Module')
-);
+const CommunicationWebApp = React.lazy(() => import('comms-web-app/Module'));
 
 export const CommunicationWebAppScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);

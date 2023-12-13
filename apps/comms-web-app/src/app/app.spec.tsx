@@ -22,6 +22,6 @@ describe('App', () => {
       </BrowserRouter>
     );
 
-    expect(getByText(/Welcome communication-web-app/gi)).toBeTruthy();
+    expect(getByText(/Welcome comms-web-app/gi)).toBeTruthy();
   });
 });
