@@ -209,6 +209,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         globalStyles.flexColAlCenterJcSpaceArnd,
         globalStyles.gap24,
       ]}
+      keyboardShouldPersistTaps={'always'}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}>
         <SVGS.PharmConnectLogoWithName height={69} width={161} />
