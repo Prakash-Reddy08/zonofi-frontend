@@ -9,6 +9,7 @@ import {
 import React from 'react';
 import { StatusBar } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import RNExitApp from 'react-native-exit-app';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
@@ -23,6 +24,14 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     errorRef?.current?.onDismissError();
     modalRef?.current?.close();
   };
+
+  React.useEffect(() => {
+    const action = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+      RNExitApp.exitApp();
+    });
+    return action;
+  }, [navigation]);
 
   return (
     <LinearGradient
