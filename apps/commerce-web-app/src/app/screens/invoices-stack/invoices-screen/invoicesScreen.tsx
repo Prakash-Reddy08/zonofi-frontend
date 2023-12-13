@@ -88,7 +88,7 @@ export const InvoicesScreen: React.FC = () => {
   });
   const [sortDirection, setSortDirection] = useState('DESC');
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
-    { id: any; docNumber: any }[]
+    { id: ''; docNumber: '' }[]
   >([]);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
