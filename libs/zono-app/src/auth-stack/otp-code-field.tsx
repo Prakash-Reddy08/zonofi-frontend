@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -244,6 +244,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                     errorMessage: '',
                     disabled: false,
                   });
+                  navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
                 }}
               />
             ) : (
