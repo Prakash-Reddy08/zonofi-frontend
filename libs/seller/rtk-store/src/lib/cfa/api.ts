@@ -15,6 +15,7 @@ import {
   RemoveRequest,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
+import _ from 'lodash';
 
 export const cfaApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -93,7 +94,7 @@ export const cfaApi = Api.injectEndpoints({
               id: x.id,
               value: x.supplierName,
               selected: false,
-              eitherOr: true,
+              eitherOr: !_.isUndefined(request?.eitherOr) ? request?.eitherOr : true,
             };
           });
           dispatch(

@@ -57,6 +57,7 @@ export interface CfaRequest {
   pageSize?: number;
   searchKey?: string;
   sortDirection?: string;
+  eitherOr?: boolean;
   sortBy?: string;
   isActive?: boolean;
   stateId?: string[];
