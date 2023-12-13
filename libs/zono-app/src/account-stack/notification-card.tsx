@@ -64,32 +64,35 @@ export const NotificationCard: React.FC<NotificationCard> = ({
     [appId]
   );
 
-  const notificationOptions = [
-    [
-      {
-        label: Strings.EMAIL,
-        isSelected: notification?.isEmail,
-        onPress: () => onHandleNotification(NotificationPreference.IS_EMAIL),
-      },
-      {
-        label: Strings.WEB,
-        isSelected: notification?.isWeb,
-        onPress: () => onHandleNotification(NotificationPreference.IS_WEB),
-      },
+  const notificationOptions = React.useMemo(
+    () => [
+      [
+        {
+          label: Strings.EMAIL,
+          isSelected: notification?.isEmail,
+          onPress: () => onHandleNotification(NotificationPreference.IS_EMAIL),
+        },
+        {
+          label: Strings.WEB,
+          isSelected: notification?.isWeb,
+          onPress: () => onHandleNotification(NotificationPreference.IS_WEB),
+        },
+      ],
+      [
+        {
+          label: Strings.APP,
+          isSelected: notification?.isNative,
+          onPress: () => onHandleNotification(NotificationPreference.IS_NATIVE),
+        },
+        {
+          label: Strings.SMS,
+          isSelected: notification?.isSms,
+          onPress: () => onHandleNotification(NotificationPreference.IS_SMS),
+        },
+      ],
     ],
-    [
-      {
-        label: Strings.APP,
-        isSelected: notification?.isNative,
-        onPress: () => onHandleNotification(NotificationPreference.IS_NATIVE),
-      },
-      {
-        label: Strings.SMS,
-        isSelected: notification?.isSms,
-        onPress: () => onHandleNotification(NotificationPreference.IS_SMS),
-      },
-    ],
-  ];
+    [notification]
+  );
 
   React.useEffect(() => {
     const tempNotification = allNotifications?.find(
