@@ -55,9 +55,9 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
         <Text
           style={[
             globalStyles.poppinRegular12,
+            globalStyles.lineHeight14,
             {
               color: subTextColor,
-              lineHeight: 14,
             },
           ]}
         >
@@ -67,4 +67,3 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
     </View>
   );
 };
-

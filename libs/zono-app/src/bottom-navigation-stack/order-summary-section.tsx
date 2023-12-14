@@ -31,52 +31,39 @@ export const OrderSummarySection: React.FC = () => {
         sortDirection: 'DESC',
         includeSummary: true,
         includeInvoice: true,
-        includeStatus: true,
         startDate: moment().subtract(30, 'days').format('YYYY-MM-DD'),
         endDate: moment().format('YYYY-MM-DD'),
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
       },
     });
   }, [selectedPrincipal]);
 
-  const summaryData = React.useMemo(
-    () => ({
-      totalOrders: summaryResponse?.data?.totalRecords?.toString() ?? '0',
-      totalOrderValue: summaryResponse?.data?.totalOrderValue ?? '0',
-      totalAmountSaved: summaryResponse?.data?.totalAmountSaved ?? '0',
-      totalInvoicedValue: summaryResponse?.data?.invoicedTotalAmount ?? '0',
-      totalInvoicedQty: summaryResponse?.data?.invoicedTotalQuantity ?? '0',
-    }),
-    [summaryResponse]
-  );
+  const summaryData = {
+    totalOrders: summaryResponse?.data?.totalRecords?.toString() ?? '0',
+    totalOrderValue: summaryResponse?.data?.totalOrderValue ?? '0',
+    totalAmountSaved: summaryResponse?.data?.totalAmountSaved ?? '0',
+    totalInvoicedValue: summaryResponse?.data?.invoicedTotalAmount ?? '0',
+    totalInvoicedQty: summaryResponse?.data?.invoicedTotalQuantity ?? '0',
+  };
 
-  const cards = React.useMemo(
-    () => [
-      {
-        headerText: Strings.TOTAL_ORDER_VAL,
-        amount: getCalculatedAmount(summaryData.totalOrderValue),
-        subText: Strings.FOR_X_ORDERS.replace('X', summaryData.totalOrders),
-      },
-      {
-        headerText: Strings.TOTAL_SAVINGS,
-        amount: getCalculatedAmount(summaryData.totalAmountSaved),
-        subText: Strings.ORDER_SAVE,
-        amountColor: colors['lightTheme'].cashyGreen,
-        subTextColor: colors['lightTheme'].cashyGreen,
-      },
-      {
-        headerText: Strings.TOTAL_INVOICED,
-        amount: getCalculatedAmount(summaryData.totalInvoicedValue),
-        subText: Strings.FOR_X_QUNTITY.replace(
-          'X',
-          summaryData.totalInvoicedQty
-        ),
-      },
-    ],
-    [summaryData]
-  );
+  const cards = [
+    {
+      headerText: Strings.TOTAL_ORDER_VAL,
+      amount: getCalculatedAmount(summaryData.totalOrderValue),
+      subText: Strings.FOR_X_ORDERS.replace('X', summaryData.totalOrders),
+    },
+    {
+      headerText: Strings.TOTAL_SAVINGS,
+      amount: getCalculatedAmount(summaryData.totalAmountSaved),
+      subText: Strings.ORDER_SAVE,
+      amountColor: colors['lightTheme'].cashyGreen,
+      subTextColor: colors['lightTheme'].cashyGreen,
+    },
+    {
+      headerText: Strings.TOTAL_INVOICED,
+      amount: getCalculatedAmount(summaryData.totalInvoicedValue),
+      subText: Strings.FOR_X_QUNTITY.replace('X', summaryData.totalInvoicedQty),
+    },
+  ];
 
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>

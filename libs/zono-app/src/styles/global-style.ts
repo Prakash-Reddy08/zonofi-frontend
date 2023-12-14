@@ -918,6 +918,7 @@ export const globalStyles = StyleSheet.create({
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
   /* --- Line Height --- */
   lineHeight12: { lineHeight: 12 },
+  lineHeight14: { lineHeight: 14 },
   lineHeight16: { lineHeight: 16 },
   lineHeight18: { lineHeight: 18 },
 });
