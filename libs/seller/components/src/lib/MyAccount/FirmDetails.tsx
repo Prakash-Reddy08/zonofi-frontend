@@ -4,15 +4,13 @@ import {
   getUserData,
   useAppSelector,
   DocumentSubType,
+  DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
 import FloatingTextInput from '../FloatingTextInput';
 import { useTheme } from 'react-native-paper';
 import { View, Text } from 'react-native';
 import { ErrorMessage } from './ErrroMessage';
-import {
-  fontConfig,
-  ThemeContext,
-} from '@zonofi/shared';
+import { fontConfig, ThemeContext } from '@zonofi/shared';
 import { FirmDetailsConstants } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
@@ -47,6 +45,12 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
     ? theme.text.primary
     : '#BFC0C2';
   const isDisabled = !user?.workspaceRoles?.includes('adm');
+
+  const allowedDocumentTypes = [
+    DocumentMimeTypes.PDF,
+    DocumentMimeTypes.PNG,
+    DocumentMimeTypes.JPEG,
+  ]
 
   return (
     <>
@@ -270,6 +274,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 fileSizeLimit={2}
                 docType={'GST_doc.pdf'}
                 customDownload
+                documentMimeTypes={allowedDocumentTypes}
                 edit={user.workspaceRoles?.includes('adm') ? true : false}
               />
             )}
@@ -365,6 +370,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               }}
               fileSizeLimit={2}
               customDownload
+              documentMimeTypes={allowedDocumentTypes}
               edit={user.workspaceRoles?.includes('adm') ? true : false}
               docType={'drug_license.pdf'}
             />

@@ -11,7 +11,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import {
   Strings,
-  checkIsValidFile,
+  checkIsValidFile_,
   getDocumentAsync,
   FileUploadOutput,
   UploadToS3,
@@ -33,6 +33,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetDocumentsQuery,
+  DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
 import { WarningModal } from '../warning-modal/warning-modal';
 
@@ -45,6 +46,7 @@ export interface UploadOptionProps {
   customDownload?: boolean;
   fileSizeLimit?: number;
   containerStyles?: StyleProp<ViewStyle>;
+  documentMimeTypes: DocumentMimeTypes[]
 }
 
 export const getFileSize = (bytes: number) => {
@@ -67,6 +69,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   customDownload = false,
   fileSizeLimit = 5,
   containerStyles,
+  documentMimeTypes
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -160,6 +163,12 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           await RemoveFromS3(x?.url);
         })
       : setOpenWarningModal(true);
+    if (!_.isEmpty(response?.data && deleteWithoutWarning)) {
+      setCancelUpload(false);
+      setFileuploaded(false);
+    } else {
+      setCancelUpload(false);
+    }
   };
 
   const handleDeleteDocument = () => {
@@ -197,16 +206,10 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   };
 
   useEffect(() => {
-    if (isUploaded && cancelUpload) {
-      onDelete && onDelete(false);
-      setIsUploaded(false);
-      setSuccess(false);
+    if (fileUploaded && cancelUpload) {
+      setFileuploaded(false);
+      onDelete(true);
     }
-  }, [success]);
-
-  useEffect(() => {
-    cancelUpload && setFileuploaded(false);
-    setCancelUpload && setCancelUpload(false);
   }, [fileUploaded]);
 
   const upload = async () => {
@@ -219,6 +222,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
         if (success && result?.output) {
           const file = result?.output[0];
           setOutPut(file);
+          console.log('type', file.file.type)
           const fileSize = getFileSize(file.size);
           if (fileSize.size > fileSizeLimit && fileSize.unit === 'mb') {
             setStatus(
@@ -227,7 +231,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 : Strings.FILE_SIZE_EXCEEDED_ERROR
             );
             setSuccess(false);
-          } else if (!checkIsValidFile(file.file)) {
+          } else if (!checkIsValidFile_(file.file, documentMimeTypes)) {
             setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
             setSuccess(false);
           } else {
@@ -244,6 +248,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 ? `File size ${fileSize.size}${fileSize.unit}`
                 : Strings.UPLOAD_ERROR
             );
+            setLoading(false);
             setPercentCompleted(0);
           }
           setFileuploaded(true);
@@ -300,7 +305,11 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   );
 
   const renderFileUpload = (containerStyles: StyleProp<ViewStyle>) => (
-    <TouchableOpacity style={containerStyles} onPress={upload}>
+    <TouchableOpacity
+      style={containerStyles}
+      onPress={upload}
+      disabled={cancelUpload}
+    >
       <View style={[styles.row]}>
         <Image
           source={{ uri: SHARED_SVGS.UploadIcon }}
@@ -313,7 +322,9 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
         <View style={styles.column}>
           {renderLabel()}
           <Text style={[styles.italicText, { textAlign: 'left' }]}>
-            {customDownload
+            {cancelUpload
+              ? 'Cancelling...'
+              : customDownload
               ? Strings.UPLOAD_PDF_FORMAT
               : Strings.UPLOAD_FORMAT_LIMIT}
           </Text>
@@ -424,7 +435,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                   {edit && (
                     <TouchableOpacity
                       onPress={() => {
-                        onDelete && onDelete(false);
+                        onDelete(false);
                       }}
                       style={{ marginRight: 5 }}
                     >
@@ -440,10 +451,9 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               {loading && (
                 <TouchableOpacity
                   onPress={() => {
-                    setCancelUpload && setCancelUpload(true);
-                    setLoading(false);
+                    setCancelUpload(true);
                     setFileuploaded(false);
-                    onDelete(true)
+                    setLoading(false);
                   }}
                   style={{ marginRight: 3 }}
                 >
