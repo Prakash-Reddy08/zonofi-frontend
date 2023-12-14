@@ -227,10 +227,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           ? emailOrders
           : dterpOrders;
 
-      if (
-        selectedTabCartData[values[0]] &&
-        !selectedTabCartData[values[0]]?.lines
-      ) {
+      if (selectedTabCartData[values[0]]) {
         setSelectedPoFile(selectedTabCartData[values[0]]);
         fetchPOFileDetails({
           workspaceId: selectedPrincipal.sellerId,

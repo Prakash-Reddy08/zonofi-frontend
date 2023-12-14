@@ -1519,12 +1519,7 @@ export interface MappingEventData {
   errorMessage: string;
   sku: string;
   moq: number;
-  unitPrice: number;
-  discountedUnitPrice: number;
-  linePriceWithTax: string;
-  linePrice: string;
   taxCategory: string;
-  proratedLinePriceWithTax: string;
   promotionId: number;
   sequence: number;
   isMapped: boolean;
@@ -1567,5 +1562,55 @@ export interface MappingEventData {
   currentStock: any;
   currentStockDate: any;
   quantity: number;
-  orderLine: any;
+  divisionId: string;
+  headDivisionId: string;
+  headDivisionName: string;
+  refOrderNumber: string;
+  schemeType: string;
+  orderLine: OrderLine;
+}
+
+export interface OrderLine {
+  createdAt: string;
+  updatedAt: string;
+  initialListPrice: number;
+  listPrice: number;
+  listPriceIncludesTax: boolean;
+  quantity: number;
+  cancelledQuantity: number;
+  sequence: number;
+  divisionId: string;
+  headDivisionId: string;
+  orderId: number;
+  productVariantId: number;
+  unitPrice: number;
+  unitPriceWithTax: number;
+  discountedUnitPrice: number;
+  discountedUnitPriceWithTax: string;
+  proratedUnitPrice: number;
+  proratedUnitPriceWithTax: string;
+  linePrice: number;
+  linePriceWithTax: number;
+  discountedLinePrice: number;
+  discountedLinePriceWithTax: number;
+  lineTax: string;
+  proratedLinePrice: number;
+  proratedLinePriceWithTax: number;
+  proratedLineTax: any;
+  isDeleted: boolean;
+  orderPlacedAt: any;
+  id: number;
+  refundId: any;
+  channelId: number;
+  customFields: CustomFields;
+  unitPriceWithTaxChangeSinceAdded: number;
+  totalLi: number;
+  discounts: any[];
+  CFAId: string;
+  CFA: string;
+}
+
+export interface CustomFields {
+  perItemPrice: any;
+  skuType: any;
 }

@@ -200,10 +200,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           ? emailOrders
           : dterpOrders;
 
-      if (
-        selectedTabCartData[values[0]] &&
-        !selectedTabCartData[values[0]]?.lines
-      ) {
+      if (selectedTabCartData[values[0]]) {
         fetchPOFileDetails({
           workspaceId: selectedPrincipal.sellerId,
           body: {
