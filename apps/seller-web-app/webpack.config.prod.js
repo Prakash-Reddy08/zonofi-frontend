@@ -80,36 +80,31 @@ module.exports = new Promise((resolve) => {
           'process.env.VERSION': JSON.stringify(packageJson.version),
         })
       );
-      // config.plugins.push(
-      //   new CircularDependencyPlugin({
-      //     exclude: /node_modules/,
-      //   })
-      // );
 
-      // config.plugins.push(
-      //   new LodashModuleReplacementPlugin({
-      //     collections: true,
-      //     paths: true,
-      //   })
-      // );
+      config.plugins.push(
+        new LodashModuleReplacementPlugin({
+          collections: true,
+          paths: true,
+        })
+      );
 
-      // config.plugins.push(
-      //   new webpack.IgnorePlugin({
-      //     resourceRegExp: /^\.\/locale$/,
-      //     contextRegExp: /moment$/,
-      //   })
-      // );
+      config.plugins.push(
+        new webpack.IgnorePlugin({
+          resourceRegExp: /^\.\/locale$/,
+          contextRegExp: /moment$/,
+        })
+      );
 
-      // config.plugins.push(
-      //   new WebpackObfuscator({
-      //     disableConsoleOutput: true,
-      //     stringArray: true,
-      //     stringArrayIndexShift: true,
-      //     stringArrayRotate: true,
-      //     stringArrayShuffle: true,
-      //     unicodeEscapeSequence: true,
-      //   })
-      // );
+      config.plugins.push(
+        new WebpackObfuscator({
+          disableConsoleOutput: true,
+          stringArray: true,
+          stringArrayIndexShift: true,
+          stringArrayRotate: true,
+          stringArrayShuffle: true,
+          unicodeEscapeSequence: true,
+        })
+      );
 
       // config.plugins.push(
       //   new BundleAnalyzerPlugin({
@@ -122,16 +117,16 @@ module.exports = new Promise((resolve) => {
 
       config.optimization.minimize = true;
 
-      // config.optimization.minimizer = [
-      //   new TerserPlugin({
-      //     terserOptions: {
-      //       compress: {
-      //         drop_console: true,
-      //         minify: true,
-      //       },
-      //     },
-      //   }),
-      // ];
+      config.optimization.minimizer = [
+        new TerserPlugin({
+          terserOptions: {
+            compress: {
+              drop_console: true,
+              minify: true,
+            },
+          },
+        }),
+      ];
 
       config.module.rules.push(
         {
