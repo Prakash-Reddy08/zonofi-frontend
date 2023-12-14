@@ -14,7 +14,7 @@ import { FirmDetailsConstants, stateOptions } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Effects } from './TimeZoneAndHierarchyDetails';
 
-export interface FirmDetails {
+export interface FirmDetails_ {
   gstin: string;
   firmEmail: string;
   firmName: string;
@@ -47,8 +47,8 @@ export interface AddressErrorMsg {
 
 export interface FirmAddressProps {
   workspaceData: Workspace;
-  firmDetails: FirmDetails;
-  setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails>>;
+  firmDetails: FirmDetails_;
+  setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails_>>;
   setIsSaveActive: React.Dispatch<React.SetStateAction<boolean>>;
   showState: boolean;
   setShowState: React.Dispatch<React.SetStateAction<boolean>>;

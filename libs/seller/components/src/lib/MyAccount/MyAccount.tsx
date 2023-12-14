@@ -25,6 +25,8 @@ import _ from 'lodash';
 import { FirmDetails } from './FirmDetails';
 import { UserProfile } from './UserProfile';
 import { TimeZoneAndHierarchyDetails } from './TimeZoneAndHierarchyDetails';
+import { FirmAddress } from './FirmAddress';
+import { FirmLicense } from './FirmLicense';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -391,6 +393,15 @@ export const MyAccount: React.FC = () => {
           screenWidth={screenWidth}
         />
         <FirmDetails
+          firmDetails={firmDetails}
+          setFirmDetails={setFirmDetails}
+          setIsSaveActive={setIsSaveActive}
+          addressErrorMsg={addressErrorMsg}
+          setAddressErrorMsg={setAddressErrorMsg}
+          screenWidth={screenWidth}
+          isGstinDisabled={isGstinDisabled}
+        />
+        <FirmAddress
           workspaceData={workspaceData}
           firmDetails={firmDetails}
           setFirmDetails={setFirmDetails}
@@ -401,8 +412,8 @@ export const MyAccount: React.FC = () => {
           addressErrorMsg={addressErrorMsg}
           setAddressErrorMsg={setAddressErrorMsg}
           screenWidth={screenWidth}
-          isGstinDisabled={isGstinDisabled}
         />
+        <FirmLicense workspaceData={workspaceData} screenWidth={screenWidth} />
         <TimeZoneAndHierarchyDetails
           workspaceData={workspaceData}
           setEffects={setEffects}
