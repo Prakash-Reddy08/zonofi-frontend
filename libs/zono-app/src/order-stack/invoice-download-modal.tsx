@@ -232,7 +232,7 @@ const InvoiceDownLoadView: React.FC<InvoiceDownloadViewProps> = ({
         >
           {Strings.SAVE_X.replace(
             'X',
-            invoices.length > 0 ? Strings.INVOICES : _.startCase(variant)
+            invoices?.length > 0 ? Strings.INVOICES : _.startCase(variant)
           )}
         </Text>
         <TouchableOpacity

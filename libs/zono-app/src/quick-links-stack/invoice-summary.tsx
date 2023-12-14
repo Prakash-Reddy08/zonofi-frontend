@@ -11,7 +11,7 @@ import { ScrollView } from 'react-native';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { Strings } from '../constants';
-import { getFormattedAmount } from '../helpers';
+import { getCalculatedAmount } from '../helpers';
 
 interface InvoiceSummaryProps {
   dateRange: DateRange;
@@ -44,28 +44,28 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
       <IconInfoBox
         Icon={<SVGS.TotalCredit />}
         headerText={Strings.TOTAL}
-        subText={getFormattedAmount(summaryData?.total)}
+        subText={getCalculatedAmount(summaryData?.total)}
         subTextColor={colors['lightTheme'].textPrimary}
         isLoading={response?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.DebitCash />}
         headerText={Strings.PAID}
-        subText={getFormattedAmount(summaryData?.paid)}
+        subText={getCalculatedAmount(summaryData?.paid)}
         subTextColor={colors['lightTheme'].cashyGreen}
         isLoading={response?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.CreditCash />}
         headerText={Strings.UNPAID}
-        subText={getFormattedAmount(summaryData?.unpaid)}
+        subText={getCalculatedAmount(summaryData?.unpaid)}
         subTextColor={colors['lightTheme'].tangerine}
         isLoading={response?.isLoading}
       />
       <IconInfoBox
         Icon={<SVGS.LendMoney />}
         headerText={Strings.OVERDUE}
-        subText={getFormattedAmount(summaryData?.overdue)}
+        subText={getCalculatedAmount(summaryData?.overdue)}
         subTextColor={colors['lightTheme'].cherryRed}
         isLoading={response?.isLoading}
       />

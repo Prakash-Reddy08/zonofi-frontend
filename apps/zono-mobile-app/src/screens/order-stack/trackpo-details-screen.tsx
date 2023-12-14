@@ -9,6 +9,7 @@ import {
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
   OrderLedgerDetails,
+  OrderVariants,
   OrderedProductsListItem,
   PoLinesList,
   Strings,
@@ -218,6 +219,11 @@ export const TrackPODetailsScreen: React.FC<
         <IconButtonGroup
           onSecondItemPress={showInvoiceDownloadModal}
           firstItemDisabled={true}
+          type={
+            response?.data?.invoiceSummary?.invoices?.length > 0
+              ? OrderVariants.INVOICES
+              : OrderVariants.PO
+          }
         />
         <View
           style={[

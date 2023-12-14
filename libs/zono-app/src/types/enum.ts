@@ -218,6 +218,13 @@ export enum AddToCartVariant {
   DETAILS = 'details',
 }
 
+export enum OrderVariants {
+  PO = 'po',
+  ORDERS = 'orders',
+  RETURNS = 'returns',
+  INVOICES = 'invoices',
+}
+
 export enum PartyType {
   BUYER = 'BUYER',
   SELLER = 'SELLER',

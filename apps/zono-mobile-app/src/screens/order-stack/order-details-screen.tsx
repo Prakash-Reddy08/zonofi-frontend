@@ -13,6 +13,7 @@ import {
   globalStyles,
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
+  OrderVariants,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
@@ -133,6 +134,11 @@ export const OrderDetailsScreen: React.FC<
         <IconButtonGroup
           onFirstItemPress={handlePresentModalPress}
           onSecondItemPress={showInvoiceDownloadModal}
+          type={
+            response?.data?.invoiceSummary?.invoices?.length > 0
+              ? OrderVariants.INVOICES
+              : OrderVariants.ORDERS
+          }
         />
         <View
           style={[

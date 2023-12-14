@@ -25,6 +25,8 @@ import {
   dispatch,
   updateSortField,
   updateSearchKey,
+  useAppSelector,
+  getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -81,6 +83,9 @@ export const OrdersScreen: React.FC<
     );
   };
 
+  const currentTabConfig = useAppSelector(getTabsCurrentIndex);
+  const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
+
   const FirstRoute = () => <OrdersView navigate={navigateToOrderDetails} />;
 
   const SecondRoute = () => <TrackPOView navigate={navigateToPODetails} />;
@@ -130,6 +135,11 @@ export const OrdersScreen: React.FC<
         ref={ordersScreenSearchFilterBottomSheetModalRef}
         navigateToOrderDetails={navigateToOrderDetails}
         navigateToPoDetails={navigateToPODetails}
+        placeholderText={
+          currentTabIndex === 0
+            ? Strings.SEARCH_BY_ORDER_PO_CO_NUMBER
+            : Strings.SEARCH_BY_PO_NUMBER
+        }
       />
       <RNSmartFilter
         ref={bottomSheetModalRef}

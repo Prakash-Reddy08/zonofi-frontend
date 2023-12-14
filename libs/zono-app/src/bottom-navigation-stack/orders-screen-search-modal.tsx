@@ -18,11 +18,13 @@ import { TrackPOSearchView } from './track-po-search-view';
 interface OrdersScreenSearchModalProps {
   navigateToOrderDetails: (id: number) => void;
   navigateToPoDetails: (id: string) => void;
+  placeholderText: string;
 }
 
 export const OrdersScreenSearchModal = forwardRef(
   (props: OrdersScreenSearchModalProps, ref: Ref<BottomSheetModal>) => {
-    const { navigateToOrderDetails, navigateToPoDetails } = props;
+    const { navigateToOrderDetails, navigateToPoDetails, placeholderText } =
+      props;
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
@@ -57,7 +59,7 @@ export const OrdersScreenSearchModal = forwardRef(
               closeModal();
             }}
             recentSearchType={RecentSearchTypes.ORDERS}
-            placeholder={Strings.SEARCH_BY_SKU_OR_PRODUCT}
+            placeholder={placeholderText}
           />
         </View>
 
