@@ -11,6 +11,7 @@
 		0218A9DF6C104B42A246544D /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */; };
 		089CA2C5FEA64064A2A8F64F /* Poppins-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */; };
 		09B8BCBC65B2446DB5DF69BF /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */; };
+		0E86F7D139FEE57BCD59C58D /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CC1E834CE9E43C95EC8E57CD /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework */; };
 		11C779301EF84E1480726DAF /* Poppins-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
@@ -155,7 +156,6 @@
 		7088B1642B28C5E000608E51 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7088B1632B28C5E000608E51 /* GoogleService-Info.plist */; };
 		7088B1662B28C5F600608E51 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7088B1652B28C5F600608E51 /* GoogleService-Info.plist */; };
 		7088B1682B28C60F00608E51 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7088B1672B28C60F00608E51 /* GoogleService-Info.plist */; };
-		71072C5BD599B9DF9D4A3A40 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D0684C7303B81B108E885E7 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework */; };
 		7913F805B7E940C6A40E3354 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
 		7F73E4E992CD4578A675EDF5 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -163,10 +163,14 @@
 		878B6D725ED0EE42AD67CDCD /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 64DA66F1F51DFEC5FBA5E18A /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework */; };
 		87CE64F5B09040A98ED9F182 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
 		8984310FF64D41C88FDCD945 /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */; };
+		8CFD2F8D29638E42305EDAA4 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 80320C00425533083B3DC2BF /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework */; };
 		9E3FB4E969144CDFA3164DB0 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */; };
 		9FC4E31AE290AE02D27EEA64 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 59ED65AAD9027F85FF393F62 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework */; };
 		A0D742F982B34A7B800361D1 /* Poppins-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */; };
 		B136C949A54D4645A814F599 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
+		B5580A56F6CE14FEBCC70D56 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E5D7CFAC43F7B43E23B748B3 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework */; };
+		B7DA33B8FB75917B466C83E7 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9C6C6B8E3B1209BD73F39A34 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework */; };
+		B82655481EA2C225773FF49C /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 96B96BE0608CA9629DC9F281 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework */; };
 		C10C816AA4E9493A9CD26B12 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
 		CF23418825A94B9594435FDA /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
 /* End PBXBuildFile section */
@@ -186,7 +190,6 @@
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		00E356F21AD99517003FC87E /* Pharmconnect2Tests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Pharmconnect2Tests.m; sourceTree = "<group>"; };
 		08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ThinItalic.ttf"; path = "../src/assets/fonts/Poppins-ThinItalic.ttf"; sourceTree = "<group>"; };
-		08BC7578D630CBE8A2AE0C5F /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* Pharmconnect2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = Pharmconnect2/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = Pharmconnect2/AppDelegate.mm; sourceTree = "<group>"; };
@@ -194,13 +197,13 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Pharmconnect2/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = Pharmconnect2/main.m; sourceTree = "<group>"; };
 		14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Italic.ttf"; path = "../src/assets/fonts/Poppins-Italic.ttf"; sourceTree = "<group>"; };
-		1C8C140122F68C9AD6F033AD /* Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig"; sourceTree = "<group>"; };
+		1CAA84EC8EE4FFAD9B3A6CEC /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig"; sourceTree = "<group>"; };
+		216A5F3CA5A94E2D181D8D4F /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig"; sourceTree = "<group>"; };
 		3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-MediumItalic.ttf"; path = "../src/assets/fonts/Poppins-MediumItalic.ttf"; sourceTree = "<group>"; };
+		34A8D15AEA0245B27CE0246A /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig"; sourceTree = "<group>"; };
 		378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBold.ttf"; path = "../src/assets/fonts/Poppins-ExtraBold.ttf"; sourceTree = "<group>"; };
-		3CBD208548BCEAAD7C561241 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig"; sourceTree = "<group>"; };
-		3D5C6122535995161D258975 /* Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig"; sourceTree = "<group>"; };
-		410483C3F02B83DE7E51D56E /* Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig"; sourceTree = "<group>"; };
 		4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Black.ttf"; path = "../src/assets/fonts/Poppins-Black.ttf"; sourceTree = "<group>"; };
+		469A1DE9FCCBF5E54BB557BA /* Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig"; sourceTree = "<group>"; };
 		4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraLight.ttf"; path = "../src/assets/fonts/Poppins-ExtraLight.ttf"; sourceTree = "<group>"; };
 		4C6C98A07ECF18184A0DB47E /* Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig"; sourceTree = "<group>"; };
 		4D0684C7303B81B108E885E7 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -209,6 +212,7 @@
 		59ED65AAD9027F85FF393F62 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Bold.ttf"; path = "../src/assets/fonts/Poppins-Bold.ttf"; sourceTree = "<group>"; };
 		5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraLightItalic.ttf"; path = "../src/assets/fonts/Poppins-ExtraLightItalic.ttf"; sourceTree = "<group>"; };
+		625D2B796DFC790942D62EA5 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig"; sourceTree = "<group>"; };
 		6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-SemiBoldItalic.ttf"; path = "../src/assets/fonts/Poppins-SemiBoldItalic.ttf"; sourceTree = "<group>"; };
 		64DA66F1F51DFEC5FBA5E18A /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Medium.ttf"; path = "../src/assets/fonts/Poppins-Medium.ttf"; sourceTree = "<group>"; };
@@ -240,23 +244,24 @@
 		7088B1652B28C5F600608E51 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		7088B1672B28C60F00608E51 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		70DC822A2B0E2A8500354ED0 /* Pharmconnect2.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Pharmconnect2.entitlements; path = Pharmconnect2/Pharmconnect2.entitlements; sourceTree = "<group>"; };
+		713E00102F4FBC16BEA9C173 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig"; sourceTree = "<group>"; };
 		7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBoldItalic.ttf"; path = "../src/assets/fonts/Poppins-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
+		80320C00425533083B3DC2BF /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Pharmconnect2/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		8E92F9AEB089D5BDE2B01C55 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig"; sourceTree = "<group>"; };
-		8FA62BB86650FDDF1E0E0151 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig"; sourceTree = "<group>"; };
 		9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Light.ttf"; path = "../src/assets/fonts/Poppins-Light.ttf"; sourceTree = "<group>"; };
-		988CBFF0F7A4B63755929B9D /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig"; sourceTree = "<group>"; };
+		96B96BE0608CA9629DC9F281 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		99BB21FAEFE9FD6365DE19AB /* Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig"; sourceTree = "<group>"; };
 		9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-LightItalic.ttf"; path = "../src/assets/fonts/Poppins-LightItalic.ttf"; sourceTree = "<group>"; };
-		BBDEB240849B4B9CE4F8D9B5 /* Pods-Pharmconnect2.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2.release.xcconfig"; sourceTree = "<group>"; };
-		C11F4F0E2305AB1FFDD1754B /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig"; sourceTree = "<group>"; };
+		9C6C6B8E3B1209BD73F39A34 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC1E834CE9E43C95EC8E57CD /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		D1AEF0E21BCC70BC4A84B505 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig"; sourceTree = "<group>"; };
 		D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Thin.ttf"; path = "../src/assets/fonts/Poppins-Thin.ttf"; sourceTree = "<group>"; };
-		D83F8D6C4DC3B20EBC662064 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		E116D193C36C7411911D6E32 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		D9F9F7C2A5A9B9339F53B716 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig"; sourceTree = "<group>"; };
+		E5D7CFAC43F7B43E23B748B3 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BlackItalic.ttf"; path = "../src/assets/fonts/Poppins-BlackItalic.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		EDA2A89A38BBFE6B5B3C4E78 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig"; sourceTree = "<group>"; };
+		FA1A10491D6E2B0A54F888A8 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig"; sourceTree = "<group>"; };
 		FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BoldItalic.ttf"; path = "../src/assets/fonts/Poppins-BoldItalic.ttf"; sourceTree = "<group>"; };
-		FF30E675D3B4ABEBCC987170 /* Pods-Pharmconnect2.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -264,7 +269,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4973AE5C221AB24B7CC6C03C /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework in Frameworks */,
+				0E86F7D139FEE57BCD59C58D /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -272,7 +277,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				85C6341C80F85B0BCE130F68 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework in Frameworks */,
+				B7DA33B8FB75917B466C83E7 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -280,7 +285,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				878B6D725ED0EE42AD67CDCD /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework in Frameworks */,
+				B5580A56F6CE14FEBCC70D56 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -288,7 +293,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9FC4E31AE290AE02D27EEA64 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework in Frameworks */,
+				8CFD2F8D29638E42305EDAA4 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -296,7 +301,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				71072C5BD599B9DF9D4A3A40 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework in Frameworks */,
+				B82655481EA2C225773FF49C /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -339,11 +344,11 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				D83F8D6C4DC3B20EBC662064 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework */,
-				4D0684C7303B81B108E885E7 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework */,
-				64DA66F1F51DFEC5FBA5E18A /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework */,
-				E116D193C36C7411911D6E32 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework */,
-				59ED65AAD9027F85FF393F62 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework */,
+				9C6C6B8E3B1209BD73F39A34 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework */,
+				96B96BE0608CA9629DC9F281 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework */,
+				E5D7CFAC43F7B43E23B748B3 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework */,
+				CC1E834CE9E43C95EC8E57CD /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework */,
+				80320C00425533083B3DC2BF /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -473,20 +478,16 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				FF30E675D3B4ABEBCC987170 /* Pods-Pharmconnect2.debug.xcconfig */,
-				BBDEB240849B4B9CE4F8D9B5 /* Pods-Pharmconnect2.release.xcconfig */,
-				410483C3F02B83DE7E51D56E /* Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig */,
-				3D5C6122535995161D258975 /* Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig */,
-				4C6C98A07ECF18184A0DB47E /* Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig */,
-				1C8C140122F68C9AD6F033AD /* Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig */,
-				58DA790AE994F2A26834DDD6 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig */,
-				3CBD208548BCEAAD7C561241 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig */,
-				C11F4F0E2305AB1FFDD1754B /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig */,
-				988CBFF0F7A4B63755929B9D /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig */,
-				08BC7578D630CBE8A2AE0C5F /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig */,
-				8E92F9AEB089D5BDE2B01C55 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig */,
-				EDA2A89A38BBFE6B5B3C4E78 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig */,
-				8FA62BB86650FDDF1E0E0151 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig */,
+				99BB21FAEFE9FD6365DE19AB /* Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig */,
+				469A1DE9FCCBF5E54BB557BA /* Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig */,
+				FA1A10491D6E2B0A54F888A8 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig */,
+				216A5F3CA5A94E2D181D8D4F /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig */,
+				1CAA84EC8EE4FFAD9B3A6CEC /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig */,
+				713E00102F4FBC16BEA9C173 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig */,
+				34A8D15AEA0245B27CE0246A /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig */,
+				D1AEF0E21BCC70BC4A84B505 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig */,
+				625D2B796DFC790942D62EA5 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig */,
+				D9F9F7C2A5A9B9339F53B716 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -498,12 +499,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "Pharmconnect2Tests" */;
 			buildPhases = (
-				D414514E7E506179660380FE /* [CP] Check Pods Manifest.lock */,
+				F9BB2FB0AD33042FF2480F26 /* [CP] Check Pods Manifest.lock */,
 				00E356EA1AD99517003FC87E /* Sources */,
 				00E356EB1AD99517003FC87E /* Frameworks */,
 				00E356EC1AD99517003FC87E /* Resources */,
-				75EFE82A8CA0358435C407BA /* [CP] Embed Pods Frameworks */,
-				B61F1FEEC1353D1A24768A0D /* [CP] Copy Pods Resources */,
+				21B5507648294DD9C90138F5 /* [CP] Embed Pods Frameworks */,
+				86D275BC386FFF1AF6F2A60F /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -519,14 +520,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Pharmconnect2" */;
 			buildPhases = (
-				83D7EB4B6D43F284A7C6E6C0 /* [CP] Check Pods Manifest.lock */,
+				B2C25F1B9C63E6941EAF8ACD /* [CP] Check Pods Manifest.lock */,
 				FD10A7F022414F080027D42C /* Start Packager */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				5262FEF0B901A9B17B3E1D6B /* [CP] Embed Pods Frameworks */,
-				CEAE27F615BA51F7DA405272 /* [CP] Copy Pods Resources */,
+				F1A30C0798AAD064CD347629 /* [CP] Embed Pods Frameworks */,
+				FE2651AF14BA851C0E47E39F /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -541,14 +542,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7088B0EB2B28C13200608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Qa" */;
 			buildPhases = (
-				7088B0BB2B28C13200608E51 /* [CP] Check Pods Manifest.lock */,
+				10DEA8204284FD91EF5B74B8 /* [CP] Check Pods Manifest.lock */,
 				7088B0BC2B28C13200608E51 /* Start Packager */,
 				7088B0BD2B28C13200608E51 /* Sources */,
 				7088B0C02B28C13200608E51 /* Frameworks */,
 				7088B0C22B28C13200608E51 /* Resources */,
 				7088B0E72B28C13200608E51 /* Bundle React Native code and images */,
-				7088B0E82B28C13200608E51 /* [CP] Embed Pods Frameworks */,
-				7088B0E92B28C13200608E51 /* [CP] Copy Pods Resources */,
+				235BA804C3C422564B9DD252 /* [CP] Embed Pods Frameworks */,
+				B9128B1D442266968CF9358F /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -563,14 +564,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7088B1212B28C13C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Uat" */;
 			buildPhases = (
-				7088B0F12B28C13C00608E51 /* [CP] Check Pods Manifest.lock */,
+				CBFE773ABA8133F5E6451998 /* [CP] Check Pods Manifest.lock */,
 				7088B0F22B28C13C00608E51 /* Start Packager */,
 				7088B0F32B28C13C00608E51 /* Sources */,
 				7088B0F62B28C13C00608E51 /* Frameworks */,
 				7088B0F82B28C13C00608E51 /* Resources */,
 				7088B11D2B28C13C00608E51 /* Bundle React Native code and images */,
-				7088B11E2B28C13C00608E51 /* [CP] Embed Pods Frameworks */,
-				7088B11F2B28C13C00608E51 /* [CP] Copy Pods Resources */,
+				663A97C4B23D7F177F564F7E /* [CP] Embed Pods Frameworks */,
+				05DA6D0B2EFF4144D9B6A15D /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -585,14 +586,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7088B1572B28C14C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Dev" */;
 			buildPhases = (
-				7088B1272B28C14C00608E51 /* [CP] Check Pods Manifest.lock */,
+				38D803EA911F2E2205F585F7 /* [CP] Check Pods Manifest.lock */,
 				7088B1282B28C14C00608E51 /* Start Packager */,
 				7088B1292B28C14C00608E51 /* Sources */,
 				7088B12C2B28C14C00608E51 /* Frameworks */,
 				7088B12E2B28C14C00608E51 /* Resources */,
 				7088B1532B28C14C00608E51 /* Bundle React Native code and images */,
-				7088B1542B28C14C00608E51 /* [CP] Embed Pods Frameworks */,
-				7088B1552B28C14C00608E51 /* [CP] Copy Pods Resources */,
+				CBC7C3406ABD81B3C545A882 /* [CP] Embed Pods Frameworks */,
+				65D80906B625928F8E56E00E /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -845,24 +846,24 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		5262FEF0B901A9B17B3E1D6B /* [CP] Embed Pods Frameworks */ = {
+		05DA6D0B2EFF4144D9B6A15D /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Embed Pods Frameworks";
+			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		7088B0BB2B28C13200608E51 /* [CP] Check Pods Manifest.lock */ = {
+		10DEA8204284FD91EF5B74B8 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -882,6 +883,96 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		21B5507648294DD9C90138F5 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		235BA804C3C422564B9DD252 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		38D803EA911F2E2205F585F7 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		65D80906B625928F8E56E00E /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		663A97C4B23D7F177F564F7E /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		7088B0BC2B28C13200608E51 /* Start Packager */ = {
@@ -919,62 +1010,6 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		7088B0E82B28C13200608E51 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7088B0E92B28C13200608E51 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7088B0F12B28C13C00608E51 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 		7088B0F22B28C13C00608E51 /* Start Packager */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -1009,62 +1044,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
-		};
-		7088B11E2B28C13C00608E51 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7088B11F2B28C13C00608E51 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7088B1272B28C14C00608E51 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
 		};
 		7088B1282B28C14C00608E51 /* Start Packager */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -1101,58 +1080,24 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		7088B1542B28C14C00608E51 /* [CP] Embed Pods Frameworks */ = {
+		86D275BC386FFF1AF6F2A60F /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		7088B1552B28C14C00608E51 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		75EFE82A8CA0358435C407BA /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		83D7EB4B6D43F284A7C6E6C0 /* [CP] Check Pods Manifest.lock */ = {
+		B2C25F1B9C63E6941EAF8ACD /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1174,41 +1119,80 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		B61F1FEEC1353D1A24768A0D /* [CP] Copy Pods Resources */ = {
+		B9128B1D442266968CF9358F /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		CEAE27F615BA51F7DA405272 /* [CP] Copy Pods Resources */ = {
+		CBC7C3406ABD81B3C545A882 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Copy Pods Resources";
+			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		D414514E7E506179660380FE /* [CP] Check Pods Manifest.lock */ = {
+		CBFE773ABA8133F5E6451998 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		F1A30C0798AAD064CD347629 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		F9BB2FB0AD33042FF2480F26 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -1247,6 +1231,23 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "export RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > \"${SRCROOT}/../node_modules/react-native/scripts/.packager.env\"\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open \"$SRCROOT/../node_modules/react-native/scripts/launchPackager.command\" || echo \"Can't start packager automatically\"\n  fi\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		FE2651AF14BA851C0E47E39F /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -1309,7 +1310,7 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 08BC7578D630CBE8A2AE0C5F /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig */;
+			baseConfigurationReference = 34A8D15AEA0245B27CE0246A /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				DEAD_CODE_STRIPPING = YES;
@@ -1343,7 +1344,7 @@
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8E92F9AEB089D5BDE2B01C55 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig */;
+			baseConfigurationReference = D1AEF0E21BCC70BC4A84B505 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
@@ -1374,12 +1375,12 @@
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4C6C98A07ECF18184A0DB47E /* Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig */;
+			baseConfigurationReference = 99BB21FAEFE9FD6365DE19AB /* Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
 				ENABLE_BITCODE = NO;
@@ -1394,7 +1395,7 @@
 					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
 					"$(inherited)",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -1411,12 +1412,12 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1C8C140122F68C9AD6F033AD /* Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig */;
+			baseConfigurationReference = 469A1DE9FCCBF5E54BB557BA /* Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
 				INFOPLIST_FILE = Pharmconnect2/Info.plist;
@@ -1430,7 +1431,7 @@
 					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
 					"$(inherited)",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -1446,7 +1447,7 @@
 		};
 		7088B0EC2B28C13200608E51 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C11F4F0E2305AB1FFDD1754B /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig */;
+			baseConfigurationReference = 1CAA84EC8EE4FFAD9B3A6CEC /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1466,7 +1467,7 @@
 					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
 					"$(inherited)",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -1483,7 +1484,7 @@
 		};
 		7088B0ED2B28C13200608E51 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 988CBFF0F7A4B63755929B9D /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig */;
+			baseConfigurationReference = 713E00102F4FBC16BEA9C173 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1518,7 +1519,7 @@
 		};
 		7088B1222B28C13C00608E51 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EDA2A89A38BBFE6B5B3C4E78 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig */;
+			baseConfigurationReference = 625D2B796DFC790942D62EA5 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1555,7 +1556,7 @@
 		};
 		7088B1232B28C13C00608E51 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8FA62BB86650FDDF1E0E0151 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig */;
+			baseConfigurationReference = D9F9F7C2A5A9B9339F53B716 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1590,7 +1591,7 @@
 		};
 		7088B1582B28C14C00608E51 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 58DA790AE994F2A26834DDD6 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig */;
+			baseConfigurationReference = FA1A10491D6E2B0A54F888A8 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1627,7 +1628,7 @@
 		};
 		7088B1592B28C14C00608E51 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3CBD208548BCEAAD7C561241 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig */;
+			baseConfigurationReference = 216A5F3CA5A94E2D181D8D4F /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
