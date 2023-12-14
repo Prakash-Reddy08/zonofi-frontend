@@ -19,6 +19,7 @@ import {
   colors,
   getDataFromAsyncStorage,
   globalStyles,
+  OrderSummarySection,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -147,9 +148,9 @@ export const HomeScreen: React.FC<
                 styles.scrollHeader,
               ]}
             >
-              {`${Strings.LEDGER} [${Strings.COMING_SOON}]`}
+              {`${Strings.ORDERS}`}
             </Text>
-            <LedgerInfoScroll />
+            <OrderSummarySection/>
           </View>
           <View style={[globalStyles.mT12]}>
             <Text

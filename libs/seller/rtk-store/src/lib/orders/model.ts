@@ -398,6 +398,8 @@ export interface ListOrderResponse {
   divisions: DivisionSummary[];
   fulfillments: Fulfillments[];
   customers: CFACustomers[];
+  invoicedTotalAmount?: string;
+  invoicedTotalQuantity?: string;
 }
 
 export interface DivisionSummary {
