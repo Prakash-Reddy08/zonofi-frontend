@@ -6,7 +6,6 @@ import {
   Platform,
   Text,
   Image,
-  Touchable,
   TouchableOpacity,
   StyleProp,
   ViewStyle,
@@ -15,7 +14,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-utilities';
-import { ThemeContext, textInputValidate } from '@zonofi/shared';
+import { ThemeContext, colors, fontConfig, textInputValidate } from '@zonofi/shared';
 import _ from 'lodash';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -46,9 +45,6 @@ interface FloatingTextInputProps {
   editable?: boolean;
   otherTextInputProps?: object;
   deleteInputButtn?: object;
-  downloadFile?: () => void;
-  deleteFile?: () => void;
-  placeHolderText?: string;
   secureTextEntry?: boolean;
   isEmail?: boolean;
   setErrorMessage?: (val: string) => void;
@@ -81,9 +77,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
   editable,
   otherTextInputProps,
   deleteInputButtn,
-  downloadFile,
-  deleteFile,
-  placeHolderText,
   secureTextEntry,
   isEmail,
   setErrorMessage,
@@ -95,8 +88,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
     new Animated.Value(value || isMobileNumber ? 1 : 0)
   ).current;
   const [isFieldActive, setIsFieldActive] = useState<boolean>(isMobileNumber);
-  const [isOptionsVisible, setIsOptionsVisible] = useState<boolean>(false);
-  const [inputString, setInputString] = useState<string>('');
   const [isShowPassword, setIsShowPassword] = useState(false);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -137,7 +128,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
 
   const handleSelectFocus = () => {
     handleFocus();
-    setIsOptionsVisible(true);
   };
 
   const handleBlur = () => {
@@ -160,7 +150,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
 
   const _onChangeSelectText = (updatedValue: string) => {
     _onChangeText(updatedValue);
-    setInputString(updatedValue);
   };
 
   const handleCopy = async (text: string) => {
@@ -176,7 +165,6 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
         }),
         fontSize: isFieldActive ? titleActiveSize : titleInActiveSize,
         color: isFieldActive ? titleActiveColor : titleInactiveColor,
-        backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
         fontfamily: theme.fontConfig.regular.fontFamily,
       };
     } else {
@@ -202,7 +190,19 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             {
               marginLeft: secureTextEntry ? 18 : 10,
               fontfamily: theme.fontConfig.regular.fontFamily,
+              opacity: isFieldActive ? 0.8 : 1
             },
+            isFieldActive ? {
+              ...fontConfig.default.segoeBold,
+              fontSize: 12,
+              backgroundColor: colors.white.color,
+            }
+          : {
+            ...fontConfig.default.segoeRegular,
+             fontSize: 14,
+              backgroundColor: colors.transparent.color,
+            },
+      
           ]}
         >
           {title}
@@ -383,7 +383,7 @@ const Styles = EStyleSheet.create({
   },
   textInput: {
     fontSize: 15,
-    fontFamily: 'Avenir-Medium',
+    fontFamily: 'Segoe UI',
     width: 'auto',
     paddingVertical: 0,
     paddingLeft: '15rem',
@@ -400,14 +400,14 @@ const Styles = EStyleSheet.create({
       android: '5rem',
       web: '10rem',
     }),
-    fontFamily: 'Avenir-Medium',
+    fontFamily: 'Segoe UI',
     color: 'black',
     width: '100%',
     backgroundColor: 'red',
   },
   titleStyles: {
     position: 'absolute',
-    fontFamily: 'Avenir-Medium',
+    fontFamily: 'Segoe UI',
     left: 3,
     fontSize: '12rem',
     marginLeft: '11rem',

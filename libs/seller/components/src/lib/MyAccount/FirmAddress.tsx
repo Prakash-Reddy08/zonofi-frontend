@@ -5,7 +5,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import FloatingTextInput from '../FloatingTextInput';
-import { useTheme } from 'react-native-paper';
 import { View, Text } from 'react-native';
 import { SelectDropDown } from './selectDropDown';
 import { ErrorMessage } from './ErrroMessage';
@@ -71,7 +70,6 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
   setAddressErrorMsg,
   screenWidth,
 }) => {
-  const theme2 = useTheme() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const user = useAppSelector(getUserData);
@@ -101,16 +99,12 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
-              theme2.fonts.regular,
               { borderColor: theme.input.border, marginBottom: 0 },
             ]}
             placeholderTextstyle={[
-              theme2.fonts.regular,
               styles.placeholderTextstyle,
               { color: placeHolderColor },
             ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
@@ -144,7 +138,6 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
             maxLength={6}
             containerStyle={[
               styles.inputContainerStyle,
-              theme2.fonts.regular,
               {
                 borderColor: theme.input.border,
                 maxWidth: 192.5,
@@ -152,12 +145,9 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
               },
             ]}
             placeholderTextstyle={[
-              theme2.fonts.regular,
               styles.placeholderTextstyle,
               { color: placeHolderColor },
             ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
@@ -195,7 +185,6 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
-              theme2.fonts.regular,
               {
                 borderColor: theme.input.border,
                 maxWidth: 192.5,
@@ -203,12 +192,9 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
               },
             ]}
             placeholderTextstyle={[
-              theme2.fonts.regular,
               styles.placeholderTextstyle,
               { color: placeHolderColor },
             ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
@@ -295,16 +281,12 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
-              theme2.fonts.regular,
               { borderColor: theme.input.border, maxWidth: 192.5 },
             ]}
             placeholderTextstyle={[
-              theme2.fonts.regular,
               styles.placeholderTextstyle,
               { color: '#BFC0C2' },
             ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,

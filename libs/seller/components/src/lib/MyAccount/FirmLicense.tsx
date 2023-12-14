@@ -7,7 +7,6 @@ import {
   Workspace,
 } from '@zonofi/seller-rtk-store';
 import FloatingTextInput from '../FloatingTextInput';
-import { useTheme } from 'react-native-paper';
 import { View, Text } from 'react-native';
 import { fontConfig, ThemeContext } from '@zonofi/shared';
 import { FirmDetailsConstants, allowedDocumentTypes } from './constants';
@@ -23,7 +22,6 @@ export const FirmLicense: React.FC<FirmLicenseProps> = ({
   workspaceData,
   screenWidth,
 }) => {
-  const theme2 = useTheme() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const user = useAppSelector(getUserData);
@@ -47,17 +45,13 @@ export const FirmLicense: React.FC<FirmLicenseProps> = ({
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
-              theme2.fonts.regular,
               { borderColor: theme.input.border, maxWidth: 192.5 },
             ]}
             placeholderTextstyle={[
-              theme2.fonts.regular,
               styles.placeholderTextstyle,
               { color: '#BFC0C2' },
             ]}
             overflow
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
@@ -75,16 +69,12 @@ export const FirmLicense: React.FC<FirmLicenseProps> = ({
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
-              theme2.fonts.regular,
               { borderColor: theme.input.border, maxWidth: 192.5 },
             ]}
             placeholderTextstyle={[
-              theme2.fonts.regular,
               styles.placeholderTextstyle,
               { color: '#BFC0C2' },
             ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,

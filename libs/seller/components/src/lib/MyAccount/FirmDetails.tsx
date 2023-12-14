@@ -5,7 +5,6 @@ import {
   DocumentSubType,
 } from '@zonofi/seller-rtk-store';
 import FloatingTextInput from '../FloatingTextInput';
-import { useTheme } from 'react-native-paper';
 import { View, Text } from 'react-native';
 import { ErrorMessage } from './ErrroMessage';
 import { fontConfig, ThemeContext } from '@zonofi/shared';
@@ -32,7 +31,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   screenWidth,
   isGstinDisabled,
 }) => {
-  const theme2 = useTheme() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const user = useAppSelector(getUserData);
@@ -70,19 +68,15 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-                theme2.fonts.regular,
                 {
                   borderColor: theme.input.border,
                   marginBottom: addressErrorMsg.gstNumber.isShow ? 0 : 25,
                 },
               ]}
               placeholderTextstyle={[
-                theme2.fonts.regular,
                 styles.placeholderTextstyle,
                 { color: isGstinDisabled ? '#BFC0C2' : placeHolderColor },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
@@ -114,7 +108,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-                theme2.fonts.regular,
                 {
                   borderColor: theme.input.border,
                   marginBottom: addressErrorMsg.firmEmail.isShow ? 0 : 25,
@@ -122,12 +115,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 },
               ]}
               placeholderTextstyle={[
-                theme2.fonts.regular,
                 styles.placeholderTextstyle,
                 { color: placeHolderColor },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
@@ -161,7 +151,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-                theme2.fonts.regular,
                 {
                   borderColor: theme.input.border,
                   marginBottom: addressErrorMsg.firmName.isShow ? 0 : 25,
@@ -169,12 +158,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                 },
               ]}
               placeholderTextstyle={[
-                theme2.fonts.regular,
                 styles.placeholderTextstyle,
                 { color: placeHolderColor },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
@@ -202,16 +188,12 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
-              theme2.fonts.regular,
               { borderColor: theme.input.border },
             ]}
             placeholderTextstyle={[
-              theme2.fonts.regular,
               styles.placeholderTextstyle,
               { color: placeHolderColor },
             ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
@@ -228,26 +210,22 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
-              theme2.fonts.regular,
               {
                 borderColor: theme.input.border,
                 marginTop: screenWidth <= 1010 ? 3 : undefined,
               },
             ]}
             placeholderTextstyle={[
-              theme2.fonts.regular,
               styles.placeholderTextstyle,
               { color: placeHolderColor },
             ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
             textInputStyles={[
               styles.textInputStyle,
               fontConfig.default.segoeRegular,
               { color: textColor },
             ]}
             title="Company Reference Code"
-            disabled={false}
+            disabled={isDisabled}
             value={firmDetails?.companyRefCode}
             onChangeText={(v) => {
               setFirmDetails({ ...firmDetails, companyRefCode: v });

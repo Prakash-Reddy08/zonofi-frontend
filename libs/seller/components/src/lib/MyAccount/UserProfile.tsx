@@ -53,7 +53,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
     (x) => x.id === selectedPrincipal?.id
   );
 
-  const theme2 = useTheme() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -123,19 +122,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-                theme2.fonts.regular,
                 {
                   borderColor: theme.input.border,
                   marginBottom: addressErrorMsg?.userName.isShow ? 0 : 20,
                 },
               ]}
               placeholderTextstyle={[
-                theme2.fonts.regular,
                 styles.placeholderTextstyle,
                 { color: theme.input.placeHolder },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
@@ -167,16 +162,12 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-                theme2.fonts.regular,
                 { borderColor: theme.input.border, marginBottom: 0 },
               ]}
               placeholderTextstyle={[
-                theme2.fonts.regular,
                 styles.placeholderTextstyle,
                 { color: '#BFC0C2' },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
@@ -212,7 +203,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-                theme2.fonts.regular,
                 {
                   borderColor: theme.input.border,
                   marginBottom: 0,
@@ -220,14 +210,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                 },
               ]}
               placeholderTextstyle={[
-                theme2.fonts.regular,
                 styles.placeholderTextstyle,
                 {
                   color: isEmailDisabled ? '#BFC0C2' : theme.input.placeHolder,
                 },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
