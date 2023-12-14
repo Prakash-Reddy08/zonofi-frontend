@@ -204,6 +204,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     });
 
     const url = response?.data ? response?.data[0].url : '';
+
     const fileName = url.substring(url.lastIndexOf('/') + 1, url.indexOf('?'));
     const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1);
     if (url.length > 0) {
@@ -235,10 +236,11 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           const fileSize = getFileSize(file.size);
 
           const path =
-            file.file.type === 'application/pdf'
-              ? file.uri
-              : //@ts-ignore
-                resizedPics[0].path;
+            file.file.type === DocumentMimeTypes.JPEG ||
+            file.file.type === DocumentMimeTypes.PNG
+              ? resizedPics[0].path
+              : file.uri;
+
           if (fileSize.size > fileSizeLimit && fileSize.unit === 'mb') {
             setStatus(
               fileSizeLimit === 2
