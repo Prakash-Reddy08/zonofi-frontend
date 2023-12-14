@@ -95,13 +95,13 @@ export const NotificationCard: React.FC<NotificationCard> = ({
   );
 
   React.useEffect(() => {
-    const tempNotification = allNotifications?.find(
+    const foundNotification = allNotifications?.find(
       (notification) =>
         notification.appId === appId &&
         notification.partyType === PartyType.BUYER
     );
-    if (tempNotification) {
-      setNotification(tempNotification);
+    if (foundNotification) {
+      setNotification(foundNotification);
     }
   }, [allNotifications, appId]);
 
