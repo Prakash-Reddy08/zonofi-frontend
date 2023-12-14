@@ -13,6 +13,7 @@ import { WrapperChartComponent } from './WrapperComponent';
 import {
   ListInputItemOptions,
   LoadingSpinner,
+  StringInputItemOptions,
   ThemeContext,
   getSelectedFilterIds,
   getSelectedFilterValues,
@@ -23,7 +24,10 @@ import { DateFilter } from '../Dashboard/enum';
 import {
   OtifRecivedOrdersDetail,
   getAppliedFilters,
+  getCompanyCodeMap,
+  getLinkedWorkspaces,
   getPrincipalWorkspaceDetails,
+  getSelectedPrincipalAccount,
   getWorkspace,
   useAppSelector,
   useGenerateOtifRecivedOrdersReportMutation,
@@ -33,25 +37,7 @@ import { formatDate } from './OTIFChart';
 import { View } from 'react-native';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { getCalculatedValue } from '@zonofi/shared';
-
-// const data = [
-//   {
-//     name: 'Week 1',
-//     orders: 2400,
-//   },
-//   {
-//     name: 'Week 2',
-//     orders: 1398,
-//   },
-//   {
-//     name: 'Week 3',
-//     orders: 9800,
-//   },
-//   {
-//     name: 'Week 4',
-//     orders: 3908,
-//   },
-// ];
+import _ from 'lodash';
 
 interface Data {
   name: string;
@@ -59,7 +45,10 @@ interface Data {
   date: string;
 }
 
-export const ReceiveOrderChart = ({ companyName }) => {
+export const ReceiveOrderChart = (props) => {
+  const { companyName } = props;
+  const companyCodeMap = useAppSelector(getCompanyCodeMap);
+
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
@@ -72,8 +61,19 @@ export const ReceiveOrderChart = ({ companyName }) => {
   const [sort, setSort] = useState<SortTerm>(SortTerm.VALUE);
   const [receivedOrderData, setReceivedOrdersData] = useState<Data[]>([]);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceData = useAppSelector(getWorkspace);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const selectedLinkedWorkspaceInviteId = linkedWorkSpaces?.find(
+    (x) => x.id === selectedLinkedWorkSpace?.id
+  )?.inviteId;
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const distributor_id =
+    loggedInUserType === 'distributor'
+      ? [companyCodeMap[selectedLinkedWorkspaceInviteId]]
+      : getSelectedIds(ListInputItemOptions.distributors);
 
   const updateSort = (newSortValue: SortTerm) => {
     setSort(newSortValue);
@@ -267,21 +267,29 @@ export const ReceiveOrderChart = ({ companyName }) => {
   }, [receivedOrdersResponse, sort]);
 
   useEffect(() => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
     const getSelectedValues = (key) =>
       getSelectedFilterValues(appliedFilters, key);
 
-    const cfa_id = getSelectedIds(ListInputItemOptions.cfa)[0];
-    const cfa_name = getSelectedValues(ListInputItemOptions.cfa)[0];
-    const division_id = getSelectedIds(ListInputItemOptions.divisions)[0];
-    const division_name = getSelectedValues(ListInputItemOptions.divisions)[0];
-    const distributor_id = getSelectedIds(ListInputItemOptions.distributors)[0];
+    const cfa_id = getSelectedIds(ListInputItemOptions.cfa);
+    const cfa_name = getSelectedValues(ListInputItemOptions.cfa);
+    const division_id = getSelectedIds(ListInputItemOptions.divisions);
+    const division_name = getSelectedValues(ListInputItemOptions.divisions);
+    const product_id = appliedFilters?.stringInputItem
+      ? !_.isEmpty(
+          appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+        )
+        ? [appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]]
+        : []
+      : [];
+
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
-    )[0];
+    );
     const workspaceId =
       loggedInUserType === 'distributor'
-        ? selectedPrincipal?.sellerId
+        ? !_.isEmpty(selectedPrincipal.sellerId)
+          ? selectedPrincipal.sellerId
+          : selectedLinkedWorkSpace.principalWorkspaceId
         : workspaceData.id;
 
     const returnGroupByFlag = () => {
@@ -293,7 +301,7 @@ export const ReceiveOrderChart = ({ companyName }) => {
         case DateFilter.Last_Week:
           return 'day';
         case DateFilter.Last_SIX_Months:
-          return 'month'  
+          return 'month';
         case DateFilter.This_Week:
           return 'day';
         case DateFilter.This_Month:
@@ -307,7 +315,12 @@ export const ReceiveOrderChart = ({ companyName }) => {
       }
     };
 
-    if (dateSelectionRange?.startDate && dateSelectionRange?.endDate) {
+    if (
+      (dateSelectionRange?.startDate &&
+        dateSelectionRange?.endDate &&
+        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+      loggedInUserType !== 'distributor'
+    ) {
       fetchReceivedOrders({
         company_name: companyName,
         groupby_flag: returnGroupByFlag(),
@@ -319,6 +332,7 @@ export const ReceiveOrderChart = ({ companyName }) => {
         division_name,
         distributor_id,
         distributor_name,
+        product_id,
         workspaceId,
       });
     }
@@ -326,6 +340,7 @@ export const ReceiveOrderChart = ({ companyName }) => {
     dateSelectionRange,
     Object.keys(appliedFilters)?.length && appliedFilters,
     selectedPrincipal?.sellerId,
+    loggedInUserType === 'distributor' && companyCodeMap,
   ]);
 
   useEffect(() => {
@@ -350,7 +365,6 @@ export const ReceiveOrderChart = ({ companyName }) => {
             <LoadingSpinner size={'small'} />
           </View>
         ) : (
-          
           <ResponsiveContainer width={'100%'} height={300} debounce={50}>
             <BarChart
               data={receivedOrderData}
@@ -384,7 +398,7 @@ export const ReceiveOrderChart = ({ companyName }) => {
       getDateSelectedId={(dateId: string) => {
         setSelectedDateId(dateId);
       }}
-      containerStyles={{maxWidth: '100%'}}
+      containerStyles={{ maxWidth: '100%' }}
       updateSort={updateSort}
     />
   );

@@ -29,27 +29,36 @@ export const UploadToS3 = (
   return axios.put(presignedUrl, bufferValue.buffer, options);
 };
 
-export const RemoveFromS3 = (
-  presignedUrl: string,
-) => {
+export const RemoveFromS3 = (presignedUrl: string) => {
+  const config = {
+    method: 'delete',
+    url: presignedUrl,
+    headers: {
+      Accept: 'application/json, text/plain, */*',
+    },
+    referrerPolicy: 'no-referrer',
+  };
 
-const config = {
-  method: 'delete',
-  url: presignedUrl,
-  headers: { 
-    'Accept': 'application/json, text/plain, */*',
-  },
-  referrerPolicy: 'no-referrer'
+  axios(config)
+    .then((response) => {
+      console.log(JSON.stringify(response.data));
+      return true;
+    })
+    .catch((error) => {
+      return false;
+    });
+  return true;
 };
 
-axios(config)
-.then((response) => {
-  console.log(JSON.stringify(response.data));
-  return true
-})
-.catch((error) => {
-  return false;
-});
-return true
-
+export const getS3FileSize = async (url: string) => {
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+    });
+    const contentLength = response.headers.get('Content-Length');
+    return contentLength;
+  } catch (error) {
+    console.error('Error fetching file size:', error);
+    return 0;
+  }
 };

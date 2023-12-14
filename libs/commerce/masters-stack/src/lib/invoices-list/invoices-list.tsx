@@ -5,14 +5,7 @@ import React, {
   SetStateAction,
   useRef,
 } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  ActivityIndicator,
-} from 'react-native';
+import { TouchableOpacity, View, Text, StyleSheet, Image } from 'react-native';
 import {
   ThemeContext,
   AllInclusiveTable,
@@ -21,14 +14,18 @@ import {
   colors,
   fontConfig,
 } from '@zonofi/shared';
-import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
+import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { Invoice } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
-export interface Loaders  {
+import {
+  InvoiceDownloadAction,
+  SelectedInvoiceIds,
+} from '../invoice-download-action/invoice-download-action';
+export interface Loaders {
   pdf: boolean;
   message: boolean;
   id: string;
@@ -43,8 +40,7 @@ interface InvoicesListProps {
   setSelectedIds: Dispatch<SetStateAction<{}[]>>;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
-  handleDownload: (id: string, docNumber: string) => void;
-  loaders: Loaders;
+  selectedInvoiceIds: SelectedInvoiceIds[];
 }
 
 enum PaymentCodes {
@@ -135,8 +131,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   handleNavigate,
   selectedIds,
   setSelectedIds,
-  handleDownload,
-  loaders,
+  selectedInvoiceIds,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -148,9 +143,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     checkboxIcon:
       selectedIds?.length > 0
         ? selectedIds?.length === invoicesList?.length
-          ? Z_SVGS.CheckSelected
-          : Z_SVGS.Neutral
-        : Z_SVGS.DefaultCheck,
+          ? SVGS.Checked
+          : SVGS.Neutral
+        : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedIds?.length === invoicesList?.length) {
         setSelectedIds([]);
@@ -280,8 +275,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                 <Image
                   source={{
                     uri: selectedIds.some((obj) => obj.id === item.id)
-                      ? Z_SVGS.Checked
-                      : Z_SVGS.DefaultCheck,
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck,
                   }}
                   style={{
                     height: 15,
@@ -308,29 +303,18 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           item?.payments?.length > 0 ? item.payments[0]?.paymentRefCode : '',
         orderNumber: renderOrderNumbers(item?.refOrderNumber) ?? '-',
         action: (
-          <TouchableOpacity
-            onPress={() => handleDownload(item?.id, item?.docNumber)}
-          >
-            {loaders?.id === item?.id && loaders?.pdf ? (
-              <ActivityIndicator
-                color={theme?.enableEdit ? colors?.manatee.color : '#4481B4'}
-                size={'small'}
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              />
-            ) : (
-              <Image
-                source={{ uri: Z_SVGS.DownloadGrey }}
-                style={{
-                  width: 16,
-                  height: 16,
-                }}
-              />
-            )}
-          </TouchableOpacity>
+          <InvoiceDownloadAction
+            docNumber={item.docNumber}
+            selectedInvoiceIds={selectedInvoiceIds}
+            downLoadOptions={{
+              invoiceIds: [item.id],
+              downloadType: 'IL',
+              downloadFormat: 'text/csv',
+              includePayment: true,
+              startDate: '',
+              endDate: '',
+            }}
+          />
         ),
       };
     });
@@ -341,18 +325,17 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     setSortBy,
     sortDirection,
     setSortDirection,
-    Z_SVGS.SortIcon,
+    SVGS.SortIcon,
     handleNavigate,
     checkboxData
   );
 
   return (
-    <View style={{ flex: 1, zIndex: -1 }}>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(invoicesList ?? []) ?? []}
-      />
-    </View>
+    <AllInclusiveTable
+      columns={columns}
+      data={getRowCellDataMap(invoicesList ?? []) ?? []}
+      wrapperClassName="fixActionColumn"
+    />
   );
 };
 

@@ -457,8 +457,8 @@ export const LedgerScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      <SummaryCardHeader heading={'Ledger'} cards={cards} />
-      {/* <View
+      {/* <SummaryCardHeader heading={'Ledger'} cards={cards} /> */}
+      <View
         style={{
           flexDirection: 'row',
           justifyContent: 'space-between',
@@ -477,7 +477,7 @@ export const LedgerScreen: React.FC = () => {
         >
           Ledgers
         </Text>
-      </View> */}
+      </View>
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,

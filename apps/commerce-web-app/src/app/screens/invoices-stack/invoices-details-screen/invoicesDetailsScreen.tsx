@@ -1,6 +1,6 @@
 /* eslint-disable-next-line */
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
 import {
@@ -8,7 +8,6 @@ import {
   getConfigByTableKey,
   useLazyGetInvoiceDetailsQuery,
   useLazyGetCustomerInviteDetailsQuery,
-  useDownloadOrderInvoiceMutation,
   dispatch,
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
@@ -25,7 +24,6 @@ import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 import {
   CustomHeader,
-  AppliedSmartFilterView,
 } from '@zonofi/seller-design-system';
 
 export interface InvoiceDetailsProps {}
@@ -49,8 +47,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const invoiceId = searchParams.get('id') ?? '';
 
-  const [download, downloadResponse] = useDownloadOrderInvoiceMutation();
-
   const getData = () => {
     const inviteId = searchParams.get('inviteId');
     getPaymentInvoiceById({
@@ -64,23 +60,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-  React.useEffect(() => {
-    if (downloadResponse?.isSuccess) {
-      const blob = new Blob([downloadResponse?.data], { type: 'text/csv' });
-      const filename = `${response?.data?.docNumber}.csv`;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-  }, [downloadResponse]);
 
-  const isDownLoading = useMemo(
-    () => downloadResponse.isLoading,
-    [downloadResponse]
-  );
 
   const getSortingList = (sortBy) => {
     let sortList;
@@ -100,18 +80,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     if (response?.data && response?.isSuccess)
       setInvoiceLines(response?.data?.lines);
   }, [response]);
-
-  const onDownload = () =>
-    download({
-      workspaceId: selectedPrincipal.sellerId,
-      body: {
-        invoiceIds: [invoiceId],
-        downloadType: 'IL',
-        downloadFormat: 'text/csv',
-        startDate: '',
-        endDate: '',
-      },
-    });
 
   React.useEffect(() => {
     if (searchParams.get('id')) {
@@ -150,8 +118,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           }
         }}
         status={response?.data?.invoiceStatus}
-        onDownload={onDownload}
-        isDownloading={isDownLoading}
       />
       <InvoiceDetailsSummary
         invoiceDetails={response?.data}
@@ -196,9 +162,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           sortDirection={sortDirection}
           setSortDirection={setSortDirection}
           setSortBy={setSortBy}
-          paymentData={inviteResponse?.data}
-          handleDownload={onDownload}
-          isDownloading={isDownLoading}
           invoiceId={response?.data?.id ?? ''}
         />
       </LinearGradient>

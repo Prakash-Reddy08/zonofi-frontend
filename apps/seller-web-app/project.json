@@ -94,6 +94,12 @@
           "buildTarget": "seller-web-app:build:production"
         }
       }
+    },
+    "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js seller && node scripts/rename-build-files.js seller"
+      }
     }
   },
   "tags": [],

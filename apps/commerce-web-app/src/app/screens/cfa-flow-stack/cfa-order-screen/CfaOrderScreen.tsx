@@ -51,12 +51,20 @@ import _ from 'lodash';
 export const CfaOrderScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const defaultInitialDates = {
+    startDate:
+      loggedInUserType?.toLowerCase() === 'distributor'
+        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
+    endDate: new Date(moment().format('YYYY-MM-DD')),
+  };
 
   const navigate = useNavigate();
   const location = useLocation();
   const searchTerm = useAppSelector(getSearchKey);
   const searchActive = useAppSelector(getSearchActive);
-  const loggedInUserType = useGetLoggedInUserType();
 
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
@@ -70,13 +78,8 @@ export const CfaOrderScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
   const [pageNo, setPageNo] = useState(location?.state?.pageNo ?? 1);
   const [pageSize, setPageSize] = useState(location?.state?.pageSize ?? 20);
-  const [dateSelectionRange, setDateSelectionRange] = useState({
-    startDate:
-      loggedInUserType?.toLowerCase() === 'distributor'
-        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  });
+  const [dateSelectionRange, setDateSelectionRange] =
+    useState(defaultInitialDates);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [openCalender, setOpenCalender] = useState(false);
   const [sortBy, setSortBy] = useState('orderPlacedAt');
@@ -90,19 +93,9 @@ export const CfaOrderScreen: React.FC = () => {
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
-  const startDate =
-    loggedInUserType?.toLowerCase() === 'distributor'
-      ? moment(
-          new Date(
-            moment().subtract(30, 'days').format('YYYY-MM-DD')
-          ).toString()
-        ).format('YYYY-MM-DD')
-      : moment(
-          new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')).toString()
-        ).format('YYYY-MM-DD');
-  const endDate = moment(
-    new Date(moment().format('YYYY-MM-DD')).toString()
-  ).format('YYYY-MM-DD');
+
+  const startDate = moment(defaultInitialDates.startDate).format('YYYY-MM-DD');
+  const endDate = moment(defaultInitialDates.endDate).format('YYYY-MM-DD');
 
   const handleNavigate = (
     id: number,
@@ -158,7 +151,7 @@ export const CfaOrderScreen: React.FC = () => {
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: getSelectedIds(ListInputItemOptions.orderStatus),
-          customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
+          customerIds: getSelectedIds(ListInputItemOptions.customers),
         },
         skip: pageNo,
       },
@@ -205,7 +198,7 @@ export const CfaOrderScreen: React.FC = () => {
         filterModel: {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: ['SubmittedByCustomer'],
-          customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
+          customerIds: getSelectedIds(ListInputItemOptions.customers),
         },
         skip: pageNo,
       },
@@ -288,17 +281,8 @@ export const CfaOrderScreen: React.FC = () => {
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
-    if (
-      selectedDateFilters?.length > 0 &&
-      selectedDateFilters[0]?.length === 0
-    ) {
-      setDateSelectionRange({
-        startDate:
-          loggedInUserType?.toLocaleLowerCase() === 'distributor'
-            ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-            : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-        endDate: new Date(moment().format('YYYY-MM-DD')),
-      });
+    if (_.isEmpty(selectedDateFilters)) {
+      setDateSelectionRange(defaultInitialDates);
     }
   }, [appliedFilters?.calendarInputItem]);
 
@@ -329,20 +313,20 @@ export const CfaOrderScreen: React.FC = () => {
       endDate: !_.isEmpty(selectedDateFilters)
         ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
         : endDate,
-      includeProductInfo: true,
-      includeCFA: true,
-      includeDivision: true,
+      filterModel: {
+        divisionIds: getSelectedIds(ListInputItemOptions.divisions),
+        headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
+        cfaIds: getSelectedIds(ListInputItemOptions.cfa),
+        status: getSelectedIds(ListInputItemOptions.orderStatus),
+        customerIds: getSelectedIds(ListInputItemOptions.customers),
+      },
     };
     fetchOrderFilters(body);
   };
 
   useEffect(() => {
     getFilters();
-  }, [
-    selectedTab,
-    selectedPrincipal.sellerId,
-    appliedFilters.calendarInputItem,
-  ]);
+  }, [selectedTab, selectedPrincipal.sellerId, appliedFilters]);
 
   useEffect(() => {
     if (selectedTab === 0 && searchTerm?.length > 1) {
@@ -357,6 +341,8 @@ export const CfaOrderScreen: React.FC = () => {
   }, [responseSearch]);
 
   useEffect(() => {
+    dispatch(clearAppliedFilter());
+    setDateSelectionRange(defaultInitialDates);
     return () => {
       dispatch(clearAppliedFilter());
     };
@@ -431,7 +417,7 @@ export const CfaOrderScreen: React.FC = () => {
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.headDivision,
                 ListInputItemOptions.orderStatus,
-                ListInputItemOptions.cfaCustomers,
+                ListInputItemOptions.customers,
               ],
               stringInputItemOptions: [],
             }}
