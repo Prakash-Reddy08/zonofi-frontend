@@ -1,4 +1,11 @@
-import { Alert, Platform, SafeAreaView, Text, View } from 'react-native';
+import {
+  Alert,
+  Platform,
+  SafeAreaView,
+  StatusBar,
+  Text,
+  View,
+} from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import {
   colors,
@@ -13,9 +20,7 @@ import {
   UploadProfileModal,
   Encoding,
   uploadToS3,
-  androidCameraPermission,
   ACTUAL_WIDTH,
-  useGetLoggedInUserType,
 } from '@zonofi/zono-app';
 import React from 'react';
 import {
@@ -341,6 +346,10 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
+      <StatusBar
+        backgroundColor={colors['lightTheme'].white}
+        barStyle="dark-content"
+      />
       <View style={[globalStyles.flexColJcSpaceBetn, globalStyles.mT16]}>
         <View style={[globalStyles.alignItemsCenter]}>
           <AvatarView

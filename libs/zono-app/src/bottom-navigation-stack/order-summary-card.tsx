@@ -25,8 +25,8 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
         globalStyles.shadowLight,
         globalStyles.gap12,
         globalStyles.borderRd8,
-        globalStyles.pV12,
-        globalStyles.pH16,
+        globalStyles.pV16,
+        globalStyles.pH20,
         globalStyles.mL10,
         { backgroundColor: colors['lightTheme'].white },
       ]}
@@ -35,7 +35,7 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
         style={[
           globalStyles.poppinMedium14,
           globalStyles.lineHeight18,
-          { color: colors['lightTheme'].textSecondary },
+          { color: colors['lightTheme'].grey87Opacity },
         ]}
       >
         {headerText}
@@ -44,7 +44,8 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
       <View>
         <Text
           style={[
-            globalStyles.poppinMedium24,
+            globalStyles.poppinBold20,
+            globalStyles.pB2,
             {
               color: amountColor,
             },
@@ -54,8 +55,7 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
         </Text>
         <Text
           style={[
-            globalStyles.poppinRegular12,
-            globalStyles.lineHeight14,
+            globalStyles.poppinMedium12,
             {
               color: subTextColor,
             },

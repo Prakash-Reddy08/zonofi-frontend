@@ -158,6 +158,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
               resendCode: false,
               locked: { timeLeft, uom },
             });
+            setTimerKey((prev) => prev + 1);
           }
         }
       }
@@ -241,12 +242,12 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                 timeLeft={error?.locked?.timeLeft}
                 uom={error?.locked?.uom}
                 onFinish={() => {
+                  navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
                   setError({
                     ...error,
                     errorMessage: '',
                     disabled: false,
                   });
-                  navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
                 }}
               />
             ) : (
