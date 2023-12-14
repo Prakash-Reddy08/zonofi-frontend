@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -246,6 +246,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                     errorMessage: '',
                     disabled: false,
                   });
+                  navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
                 }}
               />
             ) : (
@@ -273,7 +274,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
               //@ts-ignore
               <CountDown
                 key={timerKey}
-                until={error?.locked?.timeLeft ? 0 : 30}
+                until={error?.locked?.timeLeft ? 0 : 120}
                 digitStyle={styles.digitStyle}
                 digitTxtStyle={[
                   globalStyles.poppinRegular12,

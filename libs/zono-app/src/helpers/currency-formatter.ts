@@ -23,8 +23,8 @@ export const getFormattedAmount = (amt?: number | null) => {
   return Strings.RUPEE_X.replace('X', '0');
 };
 
-export const getCalculatedAmount = (val: number) => {
-  let amount = parseFloat(val?.toString());
+export const getCalculatedAmount = (val: string) => {
+  let amount = parseFloat(val);
   const units = ['', 'K', 'M', 'B', 'T'];
   let i = 0;
 

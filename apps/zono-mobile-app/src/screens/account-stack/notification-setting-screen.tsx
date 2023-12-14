@@ -1,144 +1,52 @@
-import { SafeAreaView, Text, View } from 'react-native';
+import { ActivityIndicator, SafeAreaView, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import {
-  CheckBoxWithLabel,
+  AppId,
+  NotificationCard,
   Strings,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { Switch } from 'react-native-paper';
 import React from 'react';
+import {
+  NotificationPreferences,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetNotificationsQuery,
+  useUpdateNotificationsMutation,
+} from '@zonofi/seller-rtk-store';
 
-interface UpdateCard {
-  label: string;
-  infoMessage: string;
-}
-
-const UpdateCard: React.FC<UpdateCard> = ({ label, infoMessage }) => {
-  const initialNotifificationSelection = {
-    isEmailSelected: true,
-    isWebSelected: false,
-    isAppSelected: false,
-    isSmsSelected: false,
-  };
-  const [isSwitchOn, setIsSwitchOn] = React.useState(true);
-  const [notificationSelection, setNotificationSelection] = React.useState(
-    initialNotifificationSelection
-  );
-  const onToggleSwitch = () => setIsSwitchOn(!isSwitchOn);
-  const notificationOptions = [
-    [
-      {
-        label: Strings.EMAIL,
-        isSelected: notificationSelection.isEmailSelected,
-        onPress: () =>
-          setNotificationSelection((prevState) => ({
-            ...prevState,
-            isEmailSelected: !prevState.isEmailSelected,
-          })),
-      },
-      {
-        label: Strings.WEB,
-        isSelected: notificationSelection.isWebSelected,
-        onPress: () =>
-          setNotificationSelection((prevState) => ({
-            ...prevState,
-            isWebSelected: !prevState.isWebSelected,
-          })),
-      },
-    ],
-    [
-      {
-        label: Strings.APP,
-        isSelected: notificationSelection.isAppSelected,
-        onPress: () =>
-          setNotificationSelection((prevState) => ({
-            ...prevState,
-            isAppSelected: !prevState.isAppSelected,
-          })),
-      },
-      {
-        label: Strings.SMS,
-        isSelected: notificationSelection.isSmsSelected,
-        onPress: () =>
-          setNotificationSelection((prevState) => ({
-            ...prevState,
-            isSmsSelected: !prevState.isSmsSelected,
-          })),
-      },
-    ],
-  ];
-
-  return (
-    <View
-      style={[
-        globalStyles.p16,
-        globalStyles.mT14,
-        { backgroundColor: colors['lightTheme'].white },
-      ]}
-    >
-      <View style={[globalStyles.flexRowAlStartJcSpaceBetn, globalStyles.mV16]}>
-        <Text
-          style={[
-            globalStyles.poppinMedium16,
-            { color: colors['lightTheme'].lightBlack },
-          ]}
-        >
-          {label}
-        </Text>
-        <Switch
-          disabled={true}
-          trackColor={{
-            false: colors['lightTheme'].grey,
-            true: colors['lightTheme'].crayolaBlue,
-          }}
-          thumbColor={
-            isSwitchOn ? colors['lightTheme'].white : colors['lightTheme'].white
-          }
-          onValueChange={onToggleSwitch}
-          value={isSwitchOn}
-          style={{ height: 20 }}
-        />
-      </View>
-      <Text
-        style={[
-          globalStyles.poppinRegular12,
-          { color: colors['lightTheme'].spanishGray },
-        ]}
-      >
-        {infoMessage}
-      </Text>
-      <View style={[globalStyles.gap12, globalStyles.m16]}>
-        {notificationOptions.map((notification) => (
-          <View style={[globalStyles.flexRow]}>
-            {notification.map((item, index) => (
-              <CheckBoxWithLabel
-                key={index}
-                label={item.label}
-                isSelected={item.isSelected}
-                onPress={item.onPress}
-              />
-            ))}
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-};
-
-export const NotificationSettingScreen: React.FC<
+const NotificationSettingView: React.FC<
   AccountStackNavProps<'NotificationSettingScreen'>
 > = () => {
+  const [getNotifications, notificationsResponse] =
+    useLazyGetNotificationsQuery();
+  const [updateNotifications] = useUpdateNotificationsMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const onUpdateNotification = (notification: NotificationPreferences) => {
+    updateNotifications({
+      workspaceId,
+      NotificationPreferences: [notification],
+    });
+  };
+
   const cardOptions = [
     {
+      appId: AppId.order,
       label: Strings.ORDER_UPDATES,
       infoMessage: Strings.ORDER_UPDATES_INFO,
     },
     {
+      appId: AppId.claim,
       label: Strings.RETURNS_UPDATES,
       infoMessage: Strings.RETURNS_UPDATES_INFO,
     },
   ];
+
+  React.useEffect(() => {
+    getNotifications({ workspaceId });
+  }, []);
 
   return (
     <SafeAreaView
@@ -147,13 +55,27 @@ export const NotificationSettingScreen: React.FC<
         { backgroundColor: colors['lightTheme'].grey97Opacity },
       ]}
     >
-      {cardOptions.map((option) => (
-        <UpdateCard
-          key={option.label}
-          label={option.label}
-          infoMessage={option.infoMessage}
-        />
-      ))}
+      {notificationsResponse.isFetching ||
+      notificationsResponse.isUninitialized ? (
+        <View style={[globalStyles.flex1, globalStyles.justifyContentCenter]}>
+          <ActivityIndicator size={'large'} />
+        </View>
+      ) : (
+        cardOptions.map((option) => (
+          <NotificationCard
+            key={option.label}
+            appId={option.appId}
+            label={option.label}
+            infoMessage={option.infoMessage}
+            allNotifications={
+              notificationsResponse.data?.NotificationPreferences ?? []
+            }
+            onUpdateNotification={onUpdateNotification}
+          />
+        ))
+      )}
     </SafeAreaView>
   );
 };
+
+export const NotificationSettingScreen = React.memo(NotificationSettingView);
