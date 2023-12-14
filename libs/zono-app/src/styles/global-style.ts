@@ -839,6 +839,9 @@ export const globalStyles = StyleSheet.create({
   posBottom0: {
     bottom: 0,
   },
+  posBottom10: {
+    bottom: 10,
+  },
   posBottom20: {
     bottom: 20,
   },

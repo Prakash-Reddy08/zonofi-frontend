@@ -1,11 +1,10 @@
 import React from 'react';
-import { Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { StatusBar, StyleSheet, Text, View } from 'react-native';
 import { PrincipalStackNavProps } from '../../navigation';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AsyncStorageKeys,
-  Avatar,
   EmitterKeys,
   ForwardedModalMethods,
   GuidedTourStartModal,
@@ -20,14 +19,16 @@ import {
   colors,
   getDataFromAsyncStorage,
   globalStyles,
-  getConfigValue,
+  AvatarView,
 } from '@zonofi/zono-app';
 import {
   dispatch,
   getLinkedWorkspaces,
   getUserData,
+  getWorkspaceId,
   updateSelectedPrincipal,
   useAppSelector,
+  useLazyGetDocumentsQuery,
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -56,15 +57,31 @@ export const PrincipalSelectionScreen: React.FC<
   );
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
-
+  const [getUserProfile, userProfileResponse] = useLazyGetDocumentsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userData = useAppSelector(getUserData);
   const ref = React.useRef<BottomSheetModal>();
   const guidedTourModalRef = React.useRef<ForwardedModalMethods>();
   const user = useAppSelector(getUserData);
+  const profilePicUrl = React.useMemo(
+    () => userProfileResponse.data?.[0]?.url,
+    [userProfileResponse]
+  );
 
   const onPressInvite = (details: InviteModalDetails) => {
     setSelectedInviteDetails({ ...details });
     ref?.current?.present();
   };
+
+  React.useEffect(() => {
+    getUserProfile({
+      sequenceNo: Strings.ONE,
+      subType: Strings.PASSPORT_PHOTO,
+      entityId: userData.id,
+      workspaceId,
+      documentType: Strings.CUSTOMAR,
+    });
+  }, []);
 
   React.useEffect(() => {
     getData();
@@ -169,22 +186,13 @@ export const PrincipalSelectionScreen: React.FC<
               globalStyles.mT16,
             ]}
           >
-            {user?.profilePic ? (
-              <Avatar
-                profileUrl={user?.profilePic}
-                title={user?.firstName}
-                size={80}
-                styles={[globalStyles.posAbsolute, styles.avatar]}
-              />
-            ) : (
-              <View style={[styles?.profilePic]}>
-                <SVGS.ProfilePic />
-              </View>
-            )}
+            <View style={[styles.avatar]}>
+              <AvatarView profilePicUrl={profilePicUrl} hideCameraIcon={true} />
+            </View>
             <Text
               style={[
                 globalStyles.montserratAlternatesMedium20,
-                globalStyles.mT30,
+                globalStyles.mT60,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
@@ -228,7 +236,7 @@ export const PrincipalSelectionScreen: React.FC<
 };
 
 const styles = StyleSheet.create({
-  avatar: { top: -55 },
+  avatar: { position: 'absolute', top: -75 },
   profilePic: {
     position: 'absolute',
     top: -65,

@@ -3,14 +3,15 @@ import {
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { LoggedInUserType } from '../types';
 
-export type loggedInUserType = 'principal' | 'distributor' | 'cfa';
-
-export const useGetLoggedInUserType = (): loggedInUserType => {
+export const useGetLoggedInUserType = (): LoggedInUserType => {
   const userData = useAppSelector(getUserData);
   const workspaceData = useAppSelector(getWorkspace);
   if (userData.inviteUserType === 'CFA') {
-    return 'cfa';
+    return LoggedInUserType.CFA;
   }
-  return workspaceData.isSeller ? 'principal' : 'distributor';
+  return workspaceData.isSeller
+    ? LoggedInUserType.PRINCIPAL
+    : LoggedInUserType.DISTRIBUTOR;
 };

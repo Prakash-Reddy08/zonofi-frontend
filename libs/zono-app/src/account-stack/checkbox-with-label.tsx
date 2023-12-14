@@ -1,23 +1,28 @@
-import { Text, View } from 'react-native';
-import { CheckBox } from '../common';
+import { Pressable, Text, View } from 'react-native';
+import { AnimatedCheckbox } from '../common';
 import { colors, globalStyles } from '../styles';
+import React from 'react';
 
 interface CheckBoxWithLabel {
   label: string;
   isSelected: boolean;
   onPress: () => void;
+  disabled: boolean;
 }
 
 export const CheckBoxWithLabel: React.FC<CheckBoxWithLabel> = ({
   label,
   isSelected,
   onPress,
+  disabled,
 }) => {
   return (
     <View
       style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.gap12]}
     >
-      <CheckBox disabled={true} isSelected={isSelected} onPress={onPress} />
+      <Pressable onPress={onPress} disabled={disabled}>
+        <AnimatedCheckbox checked={isSelected} />
+      </Pressable>
       <Text
         style={[
           globalStyles.poppinMedium16,
