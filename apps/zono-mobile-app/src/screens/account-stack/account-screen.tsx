@@ -1,4 +1,11 @@
-import { SafeAreaView, Text, View } from 'react-native';
+import {
+  Alert,
+  Platform,
+  SafeAreaView,
+  StatusBar,
+  Text,
+  View,
+} from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import {
   colors,
@@ -13,7 +20,6 @@ import {
   UploadProfileModal,
   Encoding,
   uploadToS3,
-  androidCameraPermission,
   ACTUAL_WIDTH,
 } from '@zonofi/zono-app';
 import React from 'react';
@@ -34,6 +40,13 @@ import ImagePicker, {
   Image as CropRectImage,
 } from 'react-native-image-crop-picker';
 import RNFetchBlob from 'react-native-blob-util';
+import {
+  check,
+  openSettings,
+  PERMISSIONS,
+  request,
+  RESULTS,
+} from 'react-native-permissions';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -99,22 +112,155 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   };
 
   const onOpenUploadModal = async () => {
-    const permissionStatus = await androidCameraPermission();
-    if (permissionStatus) {
-      uploadProfileModalRef.current?.present();
-    }
+    uploadProfileModalRef.current?.present();
   };
 
   const onCloseProfileModal = () => {
     uploadProfileModalRef.current?.close();
   };
 
+  const showAlert = (type: 'Gallery' | 'Camera') => {
+    Alert.alert(
+      Strings.X_PERMISSION.replace('X', type),
+      Strings.X_OPEN_SETTINGS.replace('X', type),
+      [
+        {
+          text: Strings.OPEN_SETTINGS,
+          style: 'cancel',
+          onPress: () => {
+            openSettings().catch(() => {});
+          },
+        },
+
+        {
+          text: Strings.OK,
+          onPress: () => {
+            uploadProfileModalRef.current?.dismiss();
+          },
+        },
+      ],
+      { cancelable: false }
+    );
+  };
+
+  const requestCameraPermission = () => {
+    request(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA).then((result) => {
+      switch (result) {
+        case RESULTS.GRANTED:
+          ImagePicker.openCamera(pickerProps).then(
+            onUploadPic,
+            onCloseProfileModal
+          );
+          break;
+        case RESULTS.LIMITED:
+          ImagePicker.openCamera(pickerProps).then(
+            onUploadPic,
+            onCloseProfileModal
+          );
+          break;
+        case RESULTS.BLOCKED:
+          showAlert('Camera');
+          break;
+        default:
+          uploadProfileModalRef.current?.dismiss();
+          break;
+      }
+    });
+  };
+
   const onCameraOpen = () => {
-    ImagePicker.openCamera(pickerProps).then(onUploadPic, onCloseProfileModal);
+    check(PERMISSIONS[Platform.OS.toUpperCase()].CAMERA)
+      .then((result) => {
+        switch (result) {
+          case RESULTS.UNAVAILABLE:
+            Alert.alert('Feature is unavailable');
+            uploadProfileModalRef.current?.dismiss();
+            break;
+          case RESULTS.DENIED:
+            requestCameraPermission();
+            break;
+          case RESULTS.LIMITED:
+            ImagePicker.openCamera(pickerProps).then(
+              onUploadPic,
+              onCloseProfileModal
+            );
+            break;
+          case RESULTS.GRANTED:
+            ImagePicker.openCamera(pickerProps).then(
+              onUploadPic,
+              onCloseProfileModal
+            );
+            break;
+          case RESULTS.BLOCKED:
+            showAlert('Camera');
+            break;
+        }
+      })
+      .catch((error) => {});
+  };
+
+  const requestGalleryPermission = () => {
+    request(
+      Platform.OS === 'android'
+        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
+        : PERMISSIONS.IOS.PHOTO_LIBRARY
+    ).then((result) => {
+      switch (result) {
+        case RESULTS.GRANTED:
+          ImagePicker.openPicker(pickerProps).then(
+            onUploadPic,
+            onCloseProfileModal
+          );
+          break;
+        case RESULTS.LIMITED:
+          ImagePicker.openPicker(pickerProps).then(
+            onUploadPic,
+            onCloseProfileModal
+          );
+          break;
+        case RESULTS.BLOCKED:
+          showAlert('Gallery');
+          break;
+        default:
+          uploadProfileModalRef.current?.dismiss();
+          break;
+      }
+    });
   };
 
   const onGalleryOpen = () => {
-    ImagePicker.openPicker(pickerProps).then(onUploadPic, onCloseProfileModal);
+    check(
+      Platform.OS === 'android'
+        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
+        : PERMISSIONS.IOS.PHOTO_LIBRARY
+    )
+      .then((result) => {
+        switch (result) {
+          case RESULTS.UNAVAILABLE:
+            Alert.alert('Feature is unavailable');
+            uploadProfileModalRef.current?.dismiss();
+            break;
+          case RESULTS.DENIED:
+            requestGalleryPermission();
+            break;
+          case RESULTS.LIMITED:
+            ImagePicker.openPicker(pickerProps).then(
+              onUploadPic,
+              onCloseProfileModal
+            );
+            break;
+          case RESULTS.GRANTED:
+            ImagePicker.openPicker(pickerProps).then(
+              onUploadPic,
+              onCloseProfileModal
+            );
+            break;
+          case RESULTS.BLOCKED:
+            showAlert('Gallery');
+            break;
+        }
+      })
+      .catch((error) => {});
   };
 
   React.useEffect(() => {
@@ -129,27 +275,21 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       Icon: <SVGS.BlueAvatarIcon />,
       text: Strings.PERSONAL_DETAILS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
-        });
+        navigation.navigate(ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN);
       },
     },
     {
       Icon: <SVGS.FirmIcon />,
       text: Strings.FIRM_DETAILS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
-        });
+        navigation.navigate(ZONOAPPROUTES.FIRM_DETAILS_SCREEN);
       },
     },
     {
       Icon: <SVGS.BellStraight />,
       text: Strings.NOTIFICATION_SETTINGS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
-        });
+        navigation.navigate(ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN);
       },
     },
   ];
@@ -159,9 +299,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       isArrowDiagonal: true,
       text: Strings.ABOUT,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.ABOUT_SCREEN,
-        });
+        navigation.navigate(ZONOAPPROUTES.ABOUT_SCREEN);
       },
     },
     {
@@ -208,6 +346,10 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >
+      <StatusBar
+        backgroundColor={colors['lightTheme'].white}
+        barStyle="dark-content"
+      />
       <View style={[globalStyles.flexColJcSpaceBetn, globalStyles.mT16]}>
         <View style={[globalStyles.alignItemsCenter]}>
           <AvatarView

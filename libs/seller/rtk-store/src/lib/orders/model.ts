@@ -398,6 +398,8 @@ export interface ListOrderResponse {
   divisions: DivisionSummary[];
   fulfillments: Fulfillments[];
   customers: CFACustomers[];
+  invoicedTotalAmount?: string;
+  invoicedTotalQuantity?: string;
 }
 
 export interface DivisionSummary {
@@ -1384,4 +1386,10 @@ export interface OrderFilterResponse {
     customerId: string;
     customerName: string;
   }[];
+}
+
+export enum OrderStatusEnumVal {
+  SubmittedByCustomer = 'Submitted',
+  Approved = 'Acknowledged by CFA',
+  WaitingForCNF = 'Waiting For CNF',
 }

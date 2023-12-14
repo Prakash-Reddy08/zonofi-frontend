@@ -217,3 +217,33 @@ export enum AddToCartVariant {
   LIST = 'list',
   DETAILS = 'details',
 }
+
+export enum OrderVariants {
+  PO = 'po',
+  ORDERS = 'orders',
+  RETURNS = 'returns',
+  INVOICES = 'invoices',
+}
+
+export enum PartyType {
+  BUYER = 'BUYER',
+  SELLER = 'SELLER',
+}
+
+export enum AppId {
+  order = 'ORDAPP01',
+  claim = 'CLMAPP01',
+}
+
+export enum NotificationPreference {
+  IS_EMAIL = 'isEmail',
+  IS_NATIVE = 'isNative',
+  IS_WEB = 'isWeb',
+  IS_SMS = 'isSms',
+}
+
+export enum LoggedInUserType {
+  PRINCIPAL = 'principal',
+  DISTRIBUTOR = 'distributor',
+  CFA = 'cfa',
+}

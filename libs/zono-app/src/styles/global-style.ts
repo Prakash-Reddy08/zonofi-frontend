@@ -378,11 +378,17 @@ export const globalStyles = StyleSheet.create({
   p12: {
     padding: 12,
   },
+  p20: {
+    padding: 20,
+  },
   p16: {
     padding: 16,
   },
   p24: {
     padding: 24,
+  },
+  p30: {
+    padding: 30,
   },
   pL4: {
     paddingLeft: 4,
@@ -456,6 +462,9 @@ export const globalStyles = StyleSheet.create({
   pH30: {
     paddingHorizontal: 30,
   },
+  pH40: {
+    paddingHorizontal: 40,
+  },
   pV7: {
     paddingVertical: 7,
   },
@@ -504,6 +513,9 @@ export const globalStyles = StyleSheet.create({
   pT10: {
     paddingTop: 10,
   },
+  pT50: {
+    paddingTop: 50,
+  },
   pB2: {
     paddingBottom: 2,
   },
@@ -550,6 +562,9 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 24,
   },
   /* --- Gap --- */
+  gap2: {
+    gap: 2,
+  },
   gap6: {
     gap: 6,
   },
@@ -740,6 +755,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 20,
     ...fonts.poppinsSemiBold,
   },
+  poppinSemiBold24: {
+    fontSize: 24,
+    ...fonts.poppinsSemiBold,
+  },
   poppinBold10: {
     fontSize: 10,
     ...fonts.poppinsBold,
@@ -758,6 +777,10 @@ export const globalStyles = StyleSheet.create({
   },
   poppinBold20: {
     fontSize: 20,
+    ...fonts.poppinsBold,
+  },
+  poppinBold24: {
+    fontSize: 24,
     ...fonts.poppinsBold,
   },
   sfProMedium10: {
@@ -822,6 +845,9 @@ export const globalStyles = StyleSheet.create({
   },
   posBottom0: {
     bottom: 0,
+  },
+  posBottom10: {
+    bottom: 10,
   },
   posBottom20: {
     bottom: 20,
@@ -898,6 +924,8 @@ export const globalStyles = StyleSheet.create({
   /* --- Letter Spacing --- */
   letterSpaceOneAndtwoTenth: { letterSpacing: 1.2 },
   /* --- Line Height --- */
-  lineHeight16: { lineHeight: 16 },
   lineHeight12: { lineHeight: 12 },
+  lineHeight14: { lineHeight: 14 },
+  lineHeight16: { lineHeight: 16 },
+  lineHeight18: { lineHeight: 18 },
 });

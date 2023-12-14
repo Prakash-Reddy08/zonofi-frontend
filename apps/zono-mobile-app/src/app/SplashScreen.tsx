@@ -21,6 +21,7 @@ import { StatusBar, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
+import { checkNotifications, RESULTS } from 'react-native-permissions';
 
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   navigation,
@@ -33,13 +34,31 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
     getData();
   }, []);
 
+  const checkNotificationPermission = async () => {
+    checkNotifications()
+      .then(({ status, settings }) => {
+        switch (status) {
+          case RESULTS.GRANTED:
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+              screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+            });
+            break;
+          default:
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+              screen: ZONOAPPROUTES.NOTIFICATION_ENABLE_SCREEN,
+            });
+            break;
+        }
+      })
+      .catch((err) => console.log(err));
+  };
+
   React.useEffect(() => {
     if (animationFinished) {
       if (isAuthenticated) {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-          screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-        });
+        checkNotificationPermission();
       } else {
         if (showIntroScreens) {
           //@ts-ignore
@@ -65,7 +84,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       const value = await getDataFromAsyncStorage(
         AsyncStorageKeys.HIDEINTROSCREENS
       );
-
       if (value !== null) {
         setShowIntroScreens(false);
       } else {

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Strings } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -53,7 +53,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
     } else {
       return {
         sent_otp_on: Strings.WE_SENT_FOUR_DIGIT,
-        inputValue: inputValue,
+        inputValue: channel === 'mobile' ? inputValue.slice(3) : inputValue,
       };
     }
   }, [mfaStatus, channel]);
@@ -158,6 +158,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
               resendCode: false,
               locked: { timeLeft, uom },
             });
+            setTimerKey((prev) => prev + 1);
           }
         }
       }
@@ -172,8 +173,9 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
   useEffect(() => {
     if (authState.firstVerified) {
       setTimerKey((prev) => prev + 1);
+      setError({ ...error, errorMessage: '' });
     }
-  }, [authState]);
+  }, [authState.firstVerified]);
 
   return (
     <React.Fragment>
@@ -195,7 +197,9 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
           ]}
         >
           {channel === 'mobile'
-            ? `${Strings.MOBILE_NUM_PREFIX} ${displayTexts.inputValue}`
+            ? `${Strings.MOBILE_NUM_PREFIX} ${displayTexts?.inputValue?.slice(
+                3
+              )}`
             : displayTexts.inputValue}
         </Text>
         <CodeField
@@ -238,6 +242,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
                 timeLeft={error?.locked?.timeLeft}
                 uom={error?.locked?.uom}
                 onFinish={() => {
+                  navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
                   setError({
                     ...error,
                     errorMessage: '',
@@ -270,7 +275,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
               //@ts-ignore
               <CountDown
                 key={timerKey}
-                until={error?.locked?.timeLeft ? 0 : 30}
+                until={error?.locked?.timeLeft ? 0 : 120}
                 digitStyle={styles.digitStyle}
                 digitTxtStyle={[
                   globalStyles.poppinRegular12,
