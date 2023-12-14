@@ -5,6 +5,7 @@ import { OrderedProductsListItem } from './ordered-products-list-item';
 import _ from 'lodash';
 import { useGroupPoData } from '../helpers';
 import { OrderVariants } from '../types';
+import { ZONOAPPROUTES } from '../constants';
 
 interface PoLinesListProps {
   data: POLines[];
@@ -15,7 +16,16 @@ export const PoLinesList: React.FC<PoLinesListProps> = ({
   data,
   importSource,
 }) => {
+  const navigateToProductDetails = (id: number) => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+      params: { id: id },
+    });
+  };
+
   const { polines } = useGroupPoData<POLines>(data, importSource);
+
   return polines.map((val) => {
     return (
       <CfaDivisionListItem
@@ -24,6 +34,10 @@ export const PoLinesList: React.FC<PoLinesListProps> = ({
         list={val.subRows}
         renderListItem={({ item }) => (
           <OrderedProductsListItem
+            navigateToProduct={() =>
+              item?.productVariant?.id &&
+              navigateToProductDetails(item?.productVariant?.id)
+            }
             code={item.productVariant?.sku}
             gstPercent={
               item.taxLines && !_.isEmpty(item.taxLines)

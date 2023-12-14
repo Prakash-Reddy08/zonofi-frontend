@@ -18,9 +18,9 @@
 		14281D5D94E24E86B92FADEB /* Poppins-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */; };
 		2491836A38EC426CA2DEFD26 /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */; };
 		396F7E9A673842D087F55550 /* Poppins-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */; };
+		4973AE5C221AB24B7CC6C03C /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E116D193C36C7411911D6E32 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework */; };
 		4A08014F390F4A68B1F628FD /* Poppins-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */; };
 		4F453ECCEBC742FB8CD71D6D /* Poppins-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */; };
-		5A3C51875EC2A9B48F8F4AFE /* Pods_ZonoMobileApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 90E2850697C3AD608F6EF3DB /* Pods_ZonoMobileApp.framework */; };
 		705AFC5F2A7B6F6E00F2F906 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */; };
 		705AFC6F2A7B6F9600F2F906 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC602A7B6F9500F2F906 /* Feather.ttf */; };
 		705AFC702A7B6F9600F2F906 /* EvilIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC612A7B6F9500F2F906 /* EvilIcons.ttf */; };
@@ -37,16 +37,136 @@
 		705AFC7B2A7B6F9600F2F906 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */; };
 		705AFC7C2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */; };
 		705AFC7D2A7B6F9600F2F906 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */; };
-		709073F32B0DE65600519563 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 709073F22B0DE65600519563 /* GoogleService-Info.plist */; };
+		7088B0BE2B28C13200608E51 /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
+		7088B0BF2B28C13200608E51 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		7088B0C32B28C13200608E51 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC642A7B6F9500F2F906 /* Ionicons.ttf */; };
+		7088B0C42B28C13200608E51 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */; };
+		7088B0C52B28C13200608E51 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		7088B0C62B28C13200608E51 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		7088B0C72B28C13200608E51 /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */; };
+		7088B0C82B28C13200608E51 /* Poppins-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */; };
+		7088B0C92B28C13200608E51 /* EvilIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC612A7B6F9500F2F906 /* EvilIcons.ttf */; };
+		7088B0CA2B28C13200608E51 /* Poppins-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */; };
+		7088B0CB2B28C13200608E51 /* FontAwesome.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC672A7B6F9600F2F906 /* FontAwesome.ttf */; };
+		7088B0CC2B28C13200608E51 /* Zocial.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6A2A7B6F9600F2F906 /* Zocial.ttf */; };
+		7088B0CD2B28C13200608E51 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */; };
+		7088B0CE2B28C13200608E51 /* Poppins-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */; };
+		7088B0CF2B28C13200608E51 /* FontAwesome5_Brands.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC682A7B6F9600F2F906 /* FontAwesome5_Brands.ttf */; };
+		7088B0D02B28C13200608E51 /* Fontisto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC632A7B6F9500F2F906 /* Fontisto.ttf */; };
+		7088B0D12B28C13200608E51 /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */; };
+		7088B0D22B28C13200608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */; };
+		7088B0D32B28C13200608E51 /* Poppins-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */; };
+		7088B0D42B28C13200608E51 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */; };
+		7088B0D52B28C13200608E51 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
+		7088B0D62B28C13200608E51 /* MaterialIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6B2A7B6F9600F2F906 /* MaterialIcons.ttf */; };
+		7088B0D72B28C13200608E51 /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */; };
+		7088B0D82B28C13200608E51 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC602A7B6F9500F2F906 /* Feather.ttf */; };
+		7088B0D92B28C13200608E51 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */; };
+		7088B0DA2B28C13200608E51 /* Poppins-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */; };
+		7088B0DB2B28C13200608E51 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
+		7088B0DC2B28C13200608E51 /* Poppins-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */; };
+		7088B0DD2B28C13200608E51 /* FontAwesome5_Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC622A7B6F9500F2F906 /* FontAwesome5_Regular.ttf */; };
+		7088B0DE2B28C13200608E51 /* FontAwesome5_Solid.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC662A7B6F9600F2F906 /* FontAwesome5_Solid.ttf */; };
+		7088B0DF2B28C13200608E51 /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
+		7088B0E02B28C13200608E51 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
+		7088B0E12B28C13200608E51 /* SimpleLineIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC692A7B6F9600F2F906 /* SimpleLineIcons.ttf */; };
+		7088B0E22B28C13200608E51 /* Poppins-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */; };
+		7088B0E32B28C13200608E51 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
+		7088B0E42B28C13200608E51 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */; };
+		7088B0E52B28C13200608E51 /* Entypo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC652A7B6F9600F2F906 /* Entypo.ttf */; };
+		7088B0E62B28C13200608E51 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
+		7088B0F42B28C13C00608E51 /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
+		7088B0F52B28C13C00608E51 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		7088B0F92B28C13C00608E51 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC642A7B6F9500F2F906 /* Ionicons.ttf */; };
+		7088B0FA2B28C13C00608E51 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */; };
+		7088B0FB2B28C13C00608E51 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		7088B0FC2B28C13C00608E51 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		7088B0FD2B28C13C00608E51 /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */; };
+		7088B0FE2B28C13C00608E51 /* Poppins-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */; };
+		7088B0FF2B28C13C00608E51 /* EvilIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC612A7B6F9500F2F906 /* EvilIcons.ttf */; };
+		7088B1002B28C13C00608E51 /* Poppins-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */; };
+		7088B1012B28C13C00608E51 /* FontAwesome.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC672A7B6F9600F2F906 /* FontAwesome.ttf */; };
+		7088B1022B28C13C00608E51 /* Zocial.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6A2A7B6F9600F2F906 /* Zocial.ttf */; };
+		7088B1032B28C13C00608E51 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */; };
+		7088B1042B28C13C00608E51 /* Poppins-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */; };
+		7088B1052B28C13C00608E51 /* FontAwesome5_Brands.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC682A7B6F9600F2F906 /* FontAwesome5_Brands.ttf */; };
+		7088B1062B28C13C00608E51 /* Fontisto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC632A7B6F9500F2F906 /* Fontisto.ttf */; };
+		7088B1072B28C13C00608E51 /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */; };
+		7088B1082B28C13C00608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */; };
+		7088B1092B28C13C00608E51 /* Poppins-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */; };
+		7088B10A2B28C13C00608E51 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */; };
+		7088B10B2B28C13C00608E51 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
+		7088B10C2B28C13C00608E51 /* MaterialIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6B2A7B6F9600F2F906 /* MaterialIcons.ttf */; };
+		7088B10D2B28C13C00608E51 /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */; };
+		7088B10E2B28C13C00608E51 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC602A7B6F9500F2F906 /* Feather.ttf */; };
+		7088B10F2B28C13C00608E51 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */; };
+		7088B1102B28C13C00608E51 /* Poppins-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */; };
+		7088B1112B28C13C00608E51 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
+		7088B1122B28C13C00608E51 /* Poppins-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */; };
+		7088B1132B28C13C00608E51 /* FontAwesome5_Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC622A7B6F9500F2F906 /* FontAwesome5_Regular.ttf */; };
+		7088B1142B28C13C00608E51 /* FontAwesome5_Solid.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC662A7B6F9600F2F906 /* FontAwesome5_Solid.ttf */; };
+		7088B1152B28C13C00608E51 /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
+		7088B1162B28C13C00608E51 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
+		7088B1172B28C13C00608E51 /* SimpleLineIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC692A7B6F9600F2F906 /* SimpleLineIcons.ttf */; };
+		7088B1182B28C13C00608E51 /* Poppins-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */; };
+		7088B1192B28C13C00608E51 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
+		7088B11A2B28C13C00608E51 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */; };
+		7088B11B2B28C13C00608E51 /* Entypo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC652A7B6F9600F2F906 /* Entypo.ttf */; };
+		7088B11C2B28C13C00608E51 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
+		7088B12A2B28C14C00608E51 /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
+		7088B12B2B28C14C00608E51 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		7088B12F2B28C14C00608E51 /* Ionicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC642A7B6F9500F2F906 /* Ionicons.ttf */; };
+		7088B1302B28C14C00608E51 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */; };
+		7088B1312B28C14C00608E51 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		7088B1322B28C14C00608E51 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		7088B1332B28C14C00608E51 /* Poppins-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */; };
+		7088B1342B28C14C00608E51 /* Poppins-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */; };
+		7088B1352B28C14C00608E51 /* EvilIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC612A7B6F9500F2F906 /* EvilIcons.ttf */; };
+		7088B1362B28C14C00608E51 /* Poppins-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */; };
+		7088B1372B28C14C00608E51 /* FontAwesome.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC672A7B6F9600F2F906 /* FontAwesome.ttf */; };
+		7088B1382B28C14C00608E51 /* Zocial.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6A2A7B6F9600F2F906 /* Zocial.ttf */; };
+		7088B1392B28C14C00608E51 /* Octicons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */; };
+		7088B13A2B28C14C00608E51 /* Poppins-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */; };
+		7088B13B2B28C14C00608E51 /* FontAwesome5_Brands.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC682A7B6F9600F2F906 /* FontAwesome5_Brands.ttf */; };
+		7088B13C2B28C14C00608E51 /* Fontisto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC632A7B6F9500F2F906 /* Fontisto.ttf */; };
+		7088B13D2B28C14C00608E51 /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */; };
+		7088B13E2B28C14C00608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */; };
+		7088B13F2B28C14C00608E51 /* Poppins-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */; };
+		7088B1402B28C14C00608E51 /* AntDesign.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */; };
+		7088B1412B28C14C00608E51 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
+		7088B1422B28C14C00608E51 /* MaterialIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6B2A7B6F9600F2F906 /* MaterialIcons.ttf */; };
+		7088B1432B28C14C00608E51 /* Poppins-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */; };
+		7088B1442B28C14C00608E51 /* Feather.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC602A7B6F9500F2F906 /* Feather.ttf */; };
+		7088B1452B28C14C00608E51 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */; };
+		7088B1462B28C14C00608E51 /* Poppins-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */; };
+		7088B1472B28C14C00608E51 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
+		7088B1482B28C14C00608E51 /* Poppins-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */; };
+		7088B1492B28C14C00608E51 /* FontAwesome5_Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC622A7B6F9500F2F906 /* FontAwesome5_Regular.ttf */; };
+		7088B14A2B28C14C00608E51 /* FontAwesome5_Solid.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC662A7B6F9600F2F906 /* FontAwesome5_Solid.ttf */; };
+		7088B14B2B28C14C00608E51 /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
+		7088B14C2B28C14C00608E51 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
+		7088B14D2B28C14C00608E51 /* SimpleLineIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC692A7B6F9600F2F906 /* SimpleLineIcons.ttf */; };
+		7088B14E2B28C14C00608E51 /* Poppins-SemiBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */; };
+		7088B14F2B28C14C00608E51 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
+		7088B1502B28C14C00608E51 /* Foundation.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */; };
+		7088B1512B28C14C00608E51 /* Entypo.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 705AFC652A7B6F9600F2F906 /* Entypo.ttf */; };
+		7088B1522B28C14C00608E51 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
+		7088B1622B28C5C600608E51 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7088B1612B28C5C600608E51 /* GoogleService-Info.plist */; };
+		7088B1642B28C5E000608E51 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7088B1632B28C5E000608E51 /* GoogleService-Info.plist */; };
+		7088B1662B28C5F600608E51 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7088B1652B28C5F600608E51 /* GoogleService-Info.plist */; };
+		7088B1682B28C60F00608E51 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 7088B1672B28C60F00608E51 /* GoogleService-Info.plist */; };
+		71072C5BD599B9DF9D4A3A40 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D0684C7303B81B108E885E7 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework */; };
 		7913F805B7E940C6A40E3354 /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */; };
 		7F73E4E992CD4578A675EDF5 /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		85C6341C80F85B0BCE130F68 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D83F8D6C4DC3B20EBC662064 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework */; };
+		878B6D725ED0EE42AD67CDCD /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 64DA66F1F51DFEC5FBA5E18A /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework */; };
 		87CE64F5B09040A98ED9F182 /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */; };
 		8984310FF64D41C88FDCD945 /* Poppins-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */; };
 		9E3FB4E969144CDFA3164DB0 /* Poppins-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */; };
+		9FC4E31AE290AE02D27EEA64 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 59ED65AAD9027F85FF393F62 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework */; };
 		A0D742F982B34A7B800361D1 /* Poppins-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */; };
 		B136C949A54D4645A814F599 /* Poppins-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */; };
-		B646EC0349CB8F216623BA2C /* Pods_ZonoMobileApp_ZonoMobileAppTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BAD354561648AF1FA03D6747 /* Pods_ZonoMobileApp_ZonoMobileAppTests.framework */; };
 		C10C816AA4E9493A9CD26B12 /* Poppins-ExtraLightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */; };
 		CF23418825A94B9594435FDA /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */; };
 /* End PBXBuildFile section */
@@ -57,32 +177,40 @@
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 13B07F861A680F5B00A75B9A;
-			remoteInfo = "Pharmconnect2";
+			remoteInfo = Pharmconnect2;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		00E356EE1AD99517003FC87E /* Pharmconnect2Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Pharmconnect2Tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		00E356EE1AD99517003FC87E /* Pharmconnect2Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Pharmconnect2Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		00E356F21AD99517003FC87E /* Pharmconnect2Tests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Pharmconnect2Tests.m"; sourceTree = "<group>"; };
+		00E356F21AD99517003FC87E /* Pharmconnect2Tests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Pharmconnect2Tests.m; sourceTree = "<group>"; };
 		08885F46325844D4BF51442D /* Poppins-ThinItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ThinItalic.ttf"; path = "../src/assets/fonts/Poppins-ThinItalic.ttf"; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* Pharmconnect2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Pharmconnect2.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = "Pharmconnect2/AppDelegate.h"; sourceTree = "<group>"; };
-		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = "Pharmconnect2/AppDelegate.mm"; sourceTree = "<group>"; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = "Pharmconnect2/Images.xcassets"; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = "Pharmconnect2/Info.plist"; sourceTree = "<group>"; };
-		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = "Pharmconnect2/main.m"; sourceTree = "<group>"; };
+		08BC7578D630CBE8A2AE0C5F /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig"; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* Pharmconnect2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = Pharmconnect2/AppDelegate.h; sourceTree = "<group>"; };
+		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = Pharmconnect2/AppDelegate.mm; sourceTree = "<group>"; };
+		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Pharmconnect2/Images.xcassets; sourceTree = "<group>"; };
+		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Pharmconnect2/Info.plist; sourceTree = "<group>"; };
+		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = Pharmconnect2/main.m; sourceTree = "<group>"; };
 		14AB3D6151A6432FAAC0007A /* Poppins-Italic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Italic.ttf"; path = "../src/assets/fonts/Poppins-Italic.ttf"; sourceTree = "<group>"; };
+		1C8C140122F68C9AD6F033AD /* Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig"; sourceTree = "<group>"; };
 		3054EAC4BE6B4070884DD4C3 /* Poppins-MediumItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-MediumItalic.ttf"; path = "../src/assets/fonts/Poppins-MediumItalic.ttf"; sourceTree = "<group>"; };
 		378D4F92336647A1AD880A00 /* Poppins-ExtraBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBold.ttf"; path = "../src/assets/fonts/Poppins-ExtraBold.ttf"; sourceTree = "<group>"; };
+		3CBD208548BCEAAD7C561241 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig"; sourceTree = "<group>"; };
 		3D5C6122535995161D258975 /* Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig"; sourceTree = "<group>"; };
 		410483C3F02B83DE7E51D56E /* Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig"; sourceTree = "<group>"; };
 		4565085809A64ADAA0BDA7E1 /* Poppins-Black.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Black.ttf"; path = "../src/assets/fonts/Poppins-Black.ttf"; sourceTree = "<group>"; };
 		4814DEFB17A742A78B9793CE /* Poppins-ExtraLight.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraLight.ttf"; path = "../src/assets/fonts/Poppins-ExtraLight.ttf"; sourceTree = "<group>"; };
+		4C6C98A07ECF18184A0DB47E /* Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig"; sourceTree = "<group>"; };
+		4D0684C7303B81B108E885E7 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D80EE6517AF450EB5A74D5D /* Poppins-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-SemiBold.ttf"; path = "../src/assets/fonts/Poppins-SemiBold.ttf"; sourceTree = "<group>"; };
+		58DA790AE994F2A26834DDD6 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig"; sourceTree = "<group>"; };
+		59ED65AAD9027F85FF393F62 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5BB5997F582A4042931B3CDA /* Poppins-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Bold.ttf"; path = "../src/assets/fonts/Poppins-Bold.ttf"; sourceTree = "<group>"; };
 		5C8D91E5A6CD45C6A4511C21 /* Poppins-ExtraLightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraLightItalic.ttf"; path = "../src/assets/fonts/Poppins-ExtraLightItalic.ttf"; sourceTree = "<group>"; };
 		6355CE2034A64652BB361421 /* Poppins-SemiBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-SemiBoldItalic.ttf"; path = "../src/assets/fonts/Poppins-SemiBoldItalic.ttf"; sourceTree = "<group>"; };
+		64DA66F1F51DFEC5FBA5E18A /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		69B7277320174DBFA92163D9 /* Poppins-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Medium.ttf"; path = "../src/assets/fonts/Poppins-Medium.ttf"; sourceTree = "<group>"; };
 		6B59681FE8534243B7B7A3CC /* Poppins-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Regular.ttf"; path = "../src/assets/fonts/Poppins-Regular.ttf"; sourceTree = "<group>"; };
 		705AFC5E2A7B6F6E00F2F906 /* AntDesign.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = AntDesign.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/AntDesign.ttf"; sourceTree = "<group>"; };
@@ -101,18 +229,32 @@
 		705AFC6C2A7B6F9600F2F906 /* Foundation.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Foundation.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/Foundation.ttf"; sourceTree = "<group>"; };
 		705AFC6D2A7B6F9600F2F906 /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = MaterialCommunityIcons.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"; sourceTree = "<group>"; };
 		705AFC6E2A7B6F9600F2F906 /* Octicons.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Octicons.ttf; path = "../../../node_modules/react-native-vector-icons/Fonts/Octicons.ttf"; sourceTree = "<group>"; };
-		709073F22B0DE65600519563 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		7088B0EE2B28C13200608E51 /* Pharmconnect2Qa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2Qa.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7088B0EF2B28C13300608E51 /* Pharmconnect2 qa-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Pharmconnect2 qa-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/Pharmconnect2 qa-Info.plist"; sourceTree = "<absolute>"; };
+		7088B1242B28C13C00608E51 /* Pharmconnect2Uat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2Uat.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7088B1252B28C13D00608E51 /* Pharmconnect2 uat-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Pharmconnect2 uat-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/Pharmconnect2 uat-Info.plist"; sourceTree = "<absolute>"; };
+		7088B15A2B28C14C00608E51 /* Pharmconnect2Dev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pharmconnect2Dev.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7088B15B2B28C14C00608E51 /* Pharmconnect2 dev-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Pharmconnect2 dev-Info.plist"; path = "/Users/symplrr/Desktop/zonofi/apps/zono-mobile-app/ios/Pharmconnect2 dev-Info.plist"; sourceTree = "<absolute>"; };
+		7088B1612B28C5C600608E51 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		7088B1632B28C5E000608E51 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		7088B1652B28C5F600608E51 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		7088B1672B28C60F00608E51 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		70DC822A2B0E2A8500354ED0 /* Pharmconnect2.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Pharmconnect2.entitlements; path = Pharmconnect2/Pharmconnect2.entitlements; sourceTree = "<group>"; };
 		7EE7790B11854EBCBA36936C /* Poppins-ExtraBoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-ExtraBoldItalic.ttf"; path = "../src/assets/fonts/Poppins-ExtraBoldItalic.ttf"; sourceTree = "<group>"; };
-		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = "Pharmconnect2/LaunchScreen.storyboard"; sourceTree = "<group>"; };
-		90E2850697C3AD608F6EF3DB /* Pods_ZonoMobileApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ZonoMobileApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Pharmconnect2/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		8E92F9AEB089D5BDE2B01C55 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig"; sourceTree = "<group>"; };
+		8FA62BB86650FDDF1E0E0151 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig"; sourceTree = "<group>"; };
 		9620658F5EDF4C13842C9FF5 /* Poppins-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Light.ttf"; path = "../src/assets/fonts/Poppins-Light.ttf"; sourceTree = "<group>"; };
+		988CBFF0F7A4B63755929B9D /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig"; sourceTree = "<group>"; };
 		9BE4F700AF9141CC949F3F20 /* Poppins-LightItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-LightItalic.ttf"; path = "../src/assets/fonts/Poppins-LightItalic.ttf"; sourceTree = "<group>"; };
-		BAD354561648AF1FA03D6747 /* Pods_ZonoMobileApp_ZonoMobileAppTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ZonoMobileApp_ZonoMobileAppTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		BBDEB240849B4B9CE4F8D9B5 /* Pods-Pharmconnect2.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2.release.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2.release.xcconfig"; sourceTree = "<group>"; };
+		C11F4F0E2305AB1FFDD1754B /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig"; sourceTree = "<group>"; };
 		D6F9ADD9F66741D19340478F /* Poppins-Thin.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Thin.ttf"; path = "../src/assets/fonts/Poppins-Thin.ttf"; sourceTree = "<group>"; };
+		D83F8D6C4DC3B20EBC662064 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		E116D193C36C7411911D6E32 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E9D9B74D9AB949F48B0DE038 /* Poppins-BlackItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BlackItalic.ttf"; path = "../src/assets/fonts/Poppins-BlackItalic.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		EDA2A89A38BBFE6B5B3C4E78 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig"; sourceTree = "<group>"; };
 		FE3B2CC97C8949E1BD887458 /* Poppins-BoldItalic.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-BoldItalic.ttf"; path = "../src/assets/fonts/Poppins-BoldItalic.ttf"; sourceTree = "<group>"; };
 		FF30E675D3B4ABEBCC987170 /* Pods-Pharmconnect2.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Pharmconnect2.debug.xcconfig"; path = "Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -122,7 +264,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B646EC0349CB8F216623BA2C /* Pods_ZonoMobileApp_ZonoMobileAppTests.framework in Frameworks */,
+				4973AE5C221AB24B7CC6C03C /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -130,7 +272,31 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5A3C51875EC2A9B48F8F4AFE /* Pods_ZonoMobileApp.framework in Frameworks */,
+				85C6341C80F85B0BCE130F68 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7088B0C02B28C13200608E51 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				878B6D725ED0EE42AD67CDCD /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7088B0F62B28C13C00608E51 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9FC4E31AE290AE02D27EEA64 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7088B12C2B28C14C00608E51 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				71072C5BD599B9DF9D4A3A40 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -143,7 +309,7 @@
 				00E356F21AD99517003FC87E /* Pharmconnect2Tests.m */,
 				00E356F01AD99517003FC87E /* Supporting Files */,
 			);
-			path = "Pharmconnect2Tests";
+			path = Pharmconnect2Tests;
 			sourceTree = "<group>";
 		};
 		00E356F01AD99517003FC87E /* Supporting Files */ = {
@@ -166,15 +332,18 @@
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB71A68108700A75B9A /* main.m */,
 			);
-			name = "Pharmconnect2";
+			name = Pharmconnect2;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				90E2850697C3AD608F6EF3DB /* Pods_ZonoMobileApp.framework */,
-				BAD354561648AF1FA03D6747 /* Pods_ZonoMobileApp_ZonoMobileAppTests.framework */,
+				D83F8D6C4DC3B20EBC662064 /* Pods_Pharmconnect2CommonPods_Pharmconnect2.framework */,
+				4D0684C7303B81B108E885E7 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Dev.framework */,
+				64DA66F1F51DFEC5FBA5E18A /* Pods_Pharmconnect2CommonPods_Pharmconnect2Qa.framework */,
+				E116D193C36C7411911D6E32 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Tests.framework */,
+				59ED65AAD9027F85FF393F62 /* Pods_Pharmconnect2CommonPods_Pharmconnect2Uat.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -202,6 +371,38 @@
 			name = Fonts;
 			sourceTree = "<group>";
 		};
+		7088B15D2B28C56B00608E51 /* Prod */ = {
+			isa = PBXGroup;
+			children = (
+				7088B1612B28C5C600608E51 /* GoogleService-Info.plist */,
+			);
+			path = Prod;
+			sourceTree = "<group>";
+		};
+		7088B15E2B28C57600608E51 /* Uat */ = {
+			isa = PBXGroup;
+			children = (
+				7088B1632B28C5E000608E51 /* GoogleService-Info.plist */,
+			);
+			path = Uat;
+			sourceTree = "<group>";
+		};
+		7088B15F2B28C57D00608E51 /* Dev */ = {
+			isa = PBXGroup;
+			children = (
+				7088B1652B28C5F600608E51 /* GoogleService-Info.plist */,
+			);
+			path = Dev;
+			sourceTree = "<group>";
+		};
+		7088B1602B28C58300608E51 /* Qa */ = {
+			isa = PBXGroup;
+			children = (
+				7088B1672B28C60F00608E51 /* GoogleService-Info.plist */,
+			);
+			path = Qa;
+			sourceTree = "<group>";
+		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
 			isa = PBXGroup;
 			children = (
@@ -212,7 +413,10 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
-				709073F22B0DE65600519563 /* GoogleService-Info.plist */,
+				7088B1602B28C58300608E51 /* Qa */,
+				7088B15F2B28C57D00608E51 /* Dev */,
+				7088B15E2B28C57600608E51 /* Uat */,
+				7088B15D2B28C56B00608E51 /* Prod */,
 				13B07FAE1A68108700A75B9A /* Pharmconnect2 */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				00E356EF1AD99517003FC87E /* Pharmconnect2Tests */,
@@ -220,6 +424,9 @@
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
 				B33C3FED1126491898822A8E /* Resources */,
+				7088B0EF2B28C13300608E51 /* Pharmconnect2 qa-Info.plist */,
+				7088B1252B28C13D00608E51 /* Pharmconnect2 uat-Info.plist */,
+				7088B15B2B28C14C00608E51 /* Pharmconnect2 dev-Info.plist */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -231,6 +438,9 @@
 			children = (
 				13B07F961A680F5B00A75B9A /* Pharmconnect2.app */,
 				00E356EE1AD99517003FC87E /* Pharmconnect2Tests.xctest */,
+				7088B0EE2B28C13200608E51 /* Pharmconnect2Qa.app */,
+				7088B1242B28C13C00608E51 /* Pharmconnect2Uat.app */,
+				7088B15A2B28C14C00608E51 /* Pharmconnect2Dev.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -267,6 +477,16 @@
 				BBDEB240849B4B9CE4F8D9B5 /* Pods-Pharmconnect2.release.xcconfig */,
 				410483C3F02B83DE7E51D56E /* Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig */,
 				3D5C6122535995161D258975 /* Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig */,
+				4C6C98A07ECF18184A0DB47E /* Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig */,
+				1C8C140122F68C9AD6F033AD /* Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig */,
+				58DA790AE994F2A26834DDD6 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig */,
+				3CBD208548BCEAAD7C561241 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig */,
+				C11F4F0E2305AB1FFDD1754B /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig */,
+				988CBFF0F7A4B63755929B9D /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig */,
+				08BC7578D630CBE8A2AE0C5F /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig */,
+				8E92F9AEB089D5BDE2B01C55 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig */,
+				EDA2A89A38BBFE6B5B3C4E78 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig */,
+				8FA62BB86650FDDF1E0E0151 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -290,8 +510,8 @@
 			dependencies = (
 				00E356F51AD99517003FC87E /* PBXTargetDependency */,
 			);
-			name = "Pharmconnect2Tests";
-			productname = "Pharmconnect2Tests";
+			name = Pharmconnect2Tests;
+			productName = Pharmconnect2Tests;
 			productReference = 00E356EE1AD99517003FC87E /* Pharmconnect2Tests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
@@ -307,15 +527,80 @@
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				5262FEF0B901A9B17B3E1D6B /* [CP] Embed Pods Frameworks */,
 				CEAE27F615BA51F7DA405272 /* [CP] Copy Pods Resources */,
-				0660CB85094AA02D7BF77636 /* [CP-User] [RNFB] Core Configuration */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = "Pharmconnect2";
-			productName = "Pharmconnect2";
+			name = Pharmconnect2;
+			productName = Pharmconnect2;
 			productReference = 13B07F961A680F5B00A75B9A /* Pharmconnect2.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7088B0BA2B28C13200608E51 /* Pharmconnect2Qa */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7088B0EB2B28C13200608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Qa" */;
+			buildPhases = (
+				7088B0BB2B28C13200608E51 /* [CP] Check Pods Manifest.lock */,
+				7088B0BC2B28C13200608E51 /* Start Packager */,
+				7088B0BD2B28C13200608E51 /* Sources */,
+				7088B0C02B28C13200608E51 /* Frameworks */,
+				7088B0C22B28C13200608E51 /* Resources */,
+				7088B0E72B28C13200608E51 /* Bundle React Native code and images */,
+				7088B0E82B28C13200608E51 /* [CP] Embed Pods Frameworks */,
+				7088B0E92B28C13200608E51 /* [CP] Copy Pods Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Pharmconnect2Qa;
+			productName = Pharmconnect2;
+			productReference = 7088B0EE2B28C13200608E51 /* Pharmconnect2Qa.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7088B0F02B28C13C00608E51 /* Pharmconnect2Uat */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7088B1212B28C13C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Uat" */;
+			buildPhases = (
+				7088B0F12B28C13C00608E51 /* [CP] Check Pods Manifest.lock */,
+				7088B0F22B28C13C00608E51 /* Start Packager */,
+				7088B0F32B28C13C00608E51 /* Sources */,
+				7088B0F62B28C13C00608E51 /* Frameworks */,
+				7088B0F82B28C13C00608E51 /* Resources */,
+				7088B11D2B28C13C00608E51 /* Bundle React Native code and images */,
+				7088B11E2B28C13C00608E51 /* [CP] Embed Pods Frameworks */,
+				7088B11F2B28C13C00608E51 /* [CP] Copy Pods Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Pharmconnect2Uat;
+			productName = Pharmconnect2;
+			productReference = 7088B1242B28C13C00608E51 /* Pharmconnect2Uat.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7088B1262B28C14C00608E51 /* Pharmconnect2Dev */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7088B1572B28C14C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Dev" */;
+			buildPhases = (
+				7088B1272B28C14C00608E51 /* [CP] Check Pods Manifest.lock */,
+				7088B1282B28C14C00608E51 /* Start Packager */,
+				7088B1292B28C14C00608E51 /* Sources */,
+				7088B12C2B28C14C00608E51 /* Frameworks */,
+				7088B12E2B28C14C00608E51 /* Resources */,
+				7088B1532B28C14C00608E51 /* Bundle React Native code and images */,
+				7088B1542B28C14C00608E51 /* [CP] Embed Pods Frameworks */,
+				7088B1552B28C14C00608E51 /* [CP] Copy Pods Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Pharmconnect2Dev;
+			productName = Pharmconnect2;
+			productReference = 7088B15A2B28C14C00608E51 /* Pharmconnect2Dev.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -350,6 +635,9 @@
 			targets = (
 				13B07F861A680F5B00A75B9A /* Pharmconnect2 */,
 				00E356ED1AD99517003FC87E /* Pharmconnect2Tests */,
+				7088B0BA2B28C13200608E51 /* Pharmconnect2Qa */,
+				7088B0F02B28C13C00608E51 /* Pharmconnect2Uat */,
+				7088B1262B28C14C00608E51 /* Pharmconnect2Dev */,
 			);
 		};
 /* End PBXProject section */
@@ -372,7 +660,7 @@
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				0218A9DF6C104B42A246544D /* Poppins-Black.ttf in Resources */,
 				089CA2C5FEA64064A2A8F64F /* Poppins-BlackItalic.ttf in Resources */,
-				709073F32B0DE65600519563 /* GoogleService-Info.plist in Resources */,
+				7088B1622B28C5C600608E51 /* GoogleService-Info.plist in Resources */,
 				705AFC702A7B6F9600F2F906 /* EvilIcons.ttf in Resources */,
 				396F7E9A673842D087F55550 /* Poppins-Bold.ttf in Resources */,
 				705AFC762A7B6F9600F2F906 /* FontAwesome.ttf in Resources */,
@@ -406,6 +694,138 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7088B0C22B28C13200608E51 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7088B0C32B28C13200608E51 /* Ionicons.ttf in Resources */,
+				7088B0C42B28C13200608E51 /* MaterialCommunityIcons.ttf in Resources */,
+				7088B0C52B28C13200608E51 /* LaunchScreen.storyboard in Resources */,
+				7088B0C62B28C13200608E51 /* Images.xcassets in Resources */,
+				7088B0C72B28C13200608E51 /* Poppins-Black.ttf in Resources */,
+				7088B0C82B28C13200608E51 /* Poppins-BlackItalic.ttf in Resources */,
+				7088B1682B28C60F00608E51 /* GoogleService-Info.plist in Resources */,
+				7088B0C92B28C13200608E51 /* EvilIcons.ttf in Resources */,
+				7088B0CA2B28C13200608E51 /* Poppins-Bold.ttf in Resources */,
+				7088B0CB2B28C13200608E51 /* FontAwesome.ttf in Resources */,
+				7088B0CC2B28C13200608E51 /* Zocial.ttf in Resources */,
+				7088B0CD2B28C13200608E51 /* Octicons.ttf in Resources */,
+				7088B0CE2B28C13200608E51 /* Poppins-BoldItalic.ttf in Resources */,
+				7088B0CF2B28C13200608E51 /* FontAwesome5_Brands.ttf in Resources */,
+				7088B0D02B28C13200608E51 /* Fontisto.ttf in Resources */,
+				7088B0D12B28C13200608E51 /* Poppins-ExtraBold.ttf in Resources */,
+				7088B0D22B28C13200608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */,
+				7088B0D32B28C13200608E51 /* Poppins-ExtraLight.ttf in Resources */,
+				7088B0D42B28C13200608E51 /* AntDesign.ttf in Resources */,
+				7088B0D52B28C13200608E51 /* Poppins-ExtraLightItalic.ttf in Resources */,
+				7088B0D62B28C13200608E51 /* MaterialIcons.ttf in Resources */,
+				7088B0D72B28C13200608E51 /* Poppins-Italic.ttf in Resources */,
+				7088B0D82B28C13200608E51 /* Feather.ttf in Resources */,
+				7088B0D92B28C13200608E51 /* Poppins-Light.ttf in Resources */,
+				7088B0DA2B28C13200608E51 /* Poppins-LightItalic.ttf in Resources */,
+				7088B0DB2B28C13200608E51 /* Poppins-Medium.ttf in Resources */,
+				7088B0DC2B28C13200608E51 /* Poppins-MediumItalic.ttf in Resources */,
+				7088B0DD2B28C13200608E51 /* FontAwesome5_Regular.ttf in Resources */,
+				7088B0DE2B28C13200608E51 /* FontAwesome5_Solid.ttf in Resources */,
+				7088B0DF2B28C13200608E51 /* Poppins-Regular.ttf in Resources */,
+				7088B0E02B28C13200608E51 /* Poppins-SemiBold.ttf in Resources */,
+				7088B0E12B28C13200608E51 /* SimpleLineIcons.ttf in Resources */,
+				7088B0E22B28C13200608E51 /* Poppins-SemiBoldItalic.ttf in Resources */,
+				7088B0E32B28C13200608E51 /* Poppins-Thin.ttf in Resources */,
+				7088B0E42B28C13200608E51 /* Foundation.ttf in Resources */,
+				7088B0E52B28C13200608E51 /* Entypo.ttf in Resources */,
+				7088B0E62B28C13200608E51 /* Poppins-ThinItalic.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7088B0F82B28C13C00608E51 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7088B0F92B28C13C00608E51 /* Ionicons.ttf in Resources */,
+				7088B0FA2B28C13C00608E51 /* MaterialCommunityIcons.ttf in Resources */,
+				7088B0FB2B28C13C00608E51 /* LaunchScreen.storyboard in Resources */,
+				7088B0FC2B28C13C00608E51 /* Images.xcassets in Resources */,
+				7088B0FD2B28C13C00608E51 /* Poppins-Black.ttf in Resources */,
+				7088B0FE2B28C13C00608E51 /* Poppins-BlackItalic.ttf in Resources */,
+				7088B1642B28C5E000608E51 /* GoogleService-Info.plist in Resources */,
+				7088B0FF2B28C13C00608E51 /* EvilIcons.ttf in Resources */,
+				7088B1002B28C13C00608E51 /* Poppins-Bold.ttf in Resources */,
+				7088B1012B28C13C00608E51 /* FontAwesome.ttf in Resources */,
+				7088B1022B28C13C00608E51 /* Zocial.ttf in Resources */,
+				7088B1032B28C13C00608E51 /* Octicons.ttf in Resources */,
+				7088B1042B28C13C00608E51 /* Poppins-BoldItalic.ttf in Resources */,
+				7088B1052B28C13C00608E51 /* FontAwesome5_Brands.ttf in Resources */,
+				7088B1062B28C13C00608E51 /* Fontisto.ttf in Resources */,
+				7088B1072B28C13C00608E51 /* Poppins-ExtraBold.ttf in Resources */,
+				7088B1082B28C13C00608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */,
+				7088B1092B28C13C00608E51 /* Poppins-ExtraLight.ttf in Resources */,
+				7088B10A2B28C13C00608E51 /* AntDesign.ttf in Resources */,
+				7088B10B2B28C13C00608E51 /* Poppins-ExtraLightItalic.ttf in Resources */,
+				7088B10C2B28C13C00608E51 /* MaterialIcons.ttf in Resources */,
+				7088B10D2B28C13C00608E51 /* Poppins-Italic.ttf in Resources */,
+				7088B10E2B28C13C00608E51 /* Feather.ttf in Resources */,
+				7088B10F2B28C13C00608E51 /* Poppins-Light.ttf in Resources */,
+				7088B1102B28C13C00608E51 /* Poppins-LightItalic.ttf in Resources */,
+				7088B1112B28C13C00608E51 /* Poppins-Medium.ttf in Resources */,
+				7088B1122B28C13C00608E51 /* Poppins-MediumItalic.ttf in Resources */,
+				7088B1132B28C13C00608E51 /* FontAwesome5_Regular.ttf in Resources */,
+				7088B1142B28C13C00608E51 /* FontAwesome5_Solid.ttf in Resources */,
+				7088B1152B28C13C00608E51 /* Poppins-Regular.ttf in Resources */,
+				7088B1162B28C13C00608E51 /* Poppins-SemiBold.ttf in Resources */,
+				7088B1172B28C13C00608E51 /* SimpleLineIcons.ttf in Resources */,
+				7088B1182B28C13C00608E51 /* Poppins-SemiBoldItalic.ttf in Resources */,
+				7088B1192B28C13C00608E51 /* Poppins-Thin.ttf in Resources */,
+				7088B11A2B28C13C00608E51 /* Foundation.ttf in Resources */,
+				7088B11B2B28C13C00608E51 /* Entypo.ttf in Resources */,
+				7088B11C2B28C13C00608E51 /* Poppins-ThinItalic.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7088B12E2B28C14C00608E51 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7088B12F2B28C14C00608E51 /* Ionicons.ttf in Resources */,
+				7088B1302B28C14C00608E51 /* MaterialCommunityIcons.ttf in Resources */,
+				7088B1312B28C14C00608E51 /* LaunchScreen.storyboard in Resources */,
+				7088B1322B28C14C00608E51 /* Images.xcassets in Resources */,
+				7088B1332B28C14C00608E51 /* Poppins-Black.ttf in Resources */,
+				7088B1342B28C14C00608E51 /* Poppins-BlackItalic.ttf in Resources */,
+				7088B1662B28C5F600608E51 /* GoogleService-Info.plist in Resources */,
+				7088B1352B28C14C00608E51 /* EvilIcons.ttf in Resources */,
+				7088B1362B28C14C00608E51 /* Poppins-Bold.ttf in Resources */,
+				7088B1372B28C14C00608E51 /* FontAwesome.ttf in Resources */,
+				7088B1382B28C14C00608E51 /* Zocial.ttf in Resources */,
+				7088B1392B28C14C00608E51 /* Octicons.ttf in Resources */,
+				7088B13A2B28C14C00608E51 /* Poppins-BoldItalic.ttf in Resources */,
+				7088B13B2B28C14C00608E51 /* FontAwesome5_Brands.ttf in Resources */,
+				7088B13C2B28C14C00608E51 /* Fontisto.ttf in Resources */,
+				7088B13D2B28C14C00608E51 /* Poppins-ExtraBold.ttf in Resources */,
+				7088B13E2B28C14C00608E51 /* Poppins-ExtraBoldItalic.ttf in Resources */,
+				7088B13F2B28C14C00608E51 /* Poppins-ExtraLight.ttf in Resources */,
+				7088B1402B28C14C00608E51 /* AntDesign.ttf in Resources */,
+				7088B1412B28C14C00608E51 /* Poppins-ExtraLightItalic.ttf in Resources */,
+				7088B1422B28C14C00608E51 /* MaterialIcons.ttf in Resources */,
+				7088B1432B28C14C00608E51 /* Poppins-Italic.ttf in Resources */,
+				7088B1442B28C14C00608E51 /* Feather.ttf in Resources */,
+				7088B1452B28C14C00608E51 /* Poppins-Light.ttf in Resources */,
+				7088B1462B28C14C00608E51 /* Poppins-LightItalic.ttf in Resources */,
+				7088B1472B28C14C00608E51 /* Poppins-Medium.ttf in Resources */,
+				7088B1482B28C14C00608E51 /* Poppins-MediumItalic.ttf in Resources */,
+				7088B1492B28C14C00608E51 /* FontAwesome5_Regular.ttf in Resources */,
+				7088B14A2B28C14C00608E51 /* FontAwesome5_Solid.ttf in Resources */,
+				7088B14B2B28C14C00608E51 /* Poppins-Regular.ttf in Resources */,
+				7088B14C2B28C14C00608E51 /* Poppins-SemiBold.ttf in Resources */,
+				7088B14D2B28C14C00608E51 /* SimpleLineIcons.ttf in Resources */,
+				7088B14E2B28C14C00608E51 /* Poppins-SemiBoldItalic.ttf in Resources */,
+				7088B14F2B28C14C00608E51 /* Poppins-Thin.ttf in Resources */,
+				7088B1502B28C14C00608E51 /* Foundation.ttf in Resources */,
+				7088B1512B28C14C00608E51 /* Entypo.ttf in Resources */,
+				7088B1522B28C14C00608E51 /* Poppins-ThinItalic.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
@@ -425,34 +845,294 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		0660CB85094AA02D7BF77636 /* [CP-User] [RNFB] Core Configuration */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
-			);
-			name = "[CP-User] [RNFB] Core Configuration";
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "#!/usr/bin/env bash\n#\n# Copyright (c) 2016-present Invertase Limited & Contributors\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this library except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#   http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\nset -e\n\n_MAX_LOOKUPS=2;\n_SEARCH_RESULT=''\n_RN_ROOT_EXISTS=''\n_CURRENT_LOOKUPS=1\n_JSON_ROOT=\"'react-native'\"\n_JSON_FILE_NAME='firebase.json'\n_JSON_OUTPUT_BASE64='e30=' # { }\n_CURRENT_SEARCH_DIR=${PROJECT_DIR}\n_PLIST_BUDDY=/usr/libexec/PlistBuddy\n_TARGET_PLIST=\"${BUILT_PRODUCTS_DIR}/${INFOPLIST_PATH}\"\n_DSYM_PLIST=\"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist\"\n\n# plist arrays\n_PLIST_ENTRY_KEYS=()\n_PLIST_ENTRY_TYPES=()\n_PLIST_ENTRY_VALUES=()\n\nfunction setPlistValue {\n  echo \"info:      setting plist entry '$1' of type '$2' in file '$4'\"\n  ${_PLIST_BUDDY} -c \"Add :$1 $2 '$3'\" $4 || echo \"info:      '$1' already exists\"\n}\n\nfunction getFirebaseJsonKeyValue () {\n  if [[ ${_RN_ROOT_EXISTS} ]]; then\n    ruby -Ku -e \"require 'rubygems';require 'json'; output=JSON.parse('$1'); puts output[$_JSON_ROOT]['$2']\"\n  else\n    echo \"\"\n  fi;\n}\n\nfunction jsonBoolToYesNo () {\n  if [[ $1 == \"false\" ]]; then\n    echo \"NO\"\n  elif [[ $1 == \"true\" ]]; then\n    echo \"YES\"\n  else echo \"NO\"\n  fi\n}\n\necho \"info: -> RNFB build script started\"\necho \"info: 1) Locating ${_JSON_FILE_NAME} file:\"\n\nif [[ -z ${_CURRENT_SEARCH_DIR} ]]; then\n  _CURRENT_SEARCH_DIR=$(pwd)\nfi;\n\nwhile true; do\n  _CURRENT_SEARCH_DIR=$(dirname \"$_CURRENT_SEARCH_DIR\")\n  if [[ \"$_CURRENT_SEARCH_DIR\" == \"/\" ]] || [[ ${_CURRENT_LOOKUPS} -gt ${_MAX_LOOKUPS} ]]; then break; fi;\n  echo \"info:      ($_CURRENT_LOOKUPS of $_MAX_LOOKUPS) Searching in '$_CURRENT_SEARCH_DIR' for a ${_JSON_FILE_NAME} file.\"\n  _SEARCH_RESULT=$(find \"$_CURRENT_SEARCH_DIR\" -maxdepth 2 -name ${_JSON_FILE_NAME} -print | /usr/bin/head -n 1)\n  if [[ ${_SEARCH_RESULT} ]]; then\n    echo \"info:      ${_JSON_FILE_NAME} found at $_SEARCH_RESULT\"\n    break;\n  fi;\n  _CURRENT_LOOKUPS=$((_CURRENT_LOOKUPS+1))\ndone\n\nif [[ ${_SEARCH_RESULT} ]]; then\n  _JSON_OUTPUT_RAW=$(cat \"${_SEARCH_RESULT}\")\n  _RN_ROOT_EXISTS=$(ruby -Ku -e \"require 'rubygems';require 'json'; output=JSON.parse('$_JSON_OUTPUT_RAW'); puts output[$_JSON_ROOT]\" || echo '')\n\n  if [[ ${_RN_ROOT_EXISTS} ]]; then\n    if ! python3 --version >/dev/null 2>&1; then echo \"python3 not found, firebase.json file processing error.\" && exit 1; fi\n    _JSON_OUTPUT_BASE64=$(python3 -c 'import json,sys,base64;print(base64.b64encode(bytes(json.dumps(json.loads(open('\"'${_SEARCH_RESULT}'\"', '\"'rb'\"').read())['${_JSON_ROOT}']), '\"'utf-8'\"')).decode())' || echo \"e30=\")\n  fi\n\n  _PLIST_ENTRY_KEYS+=(\"firebase_json_raw\")\n  _PLIST_ENTRY_TYPES+=(\"string\")\n  _PLIST_ENTRY_VALUES+=(\"$_JSON_OUTPUT_BASE64\")\n\n  # config.app_data_collection_default_enabled\n  _APP_DATA_COLLECTION_ENABLED=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"app_data_collection_default_enabled\")\n  if [[ $_APP_DATA_COLLECTION_ENABLED ]]; then\n    _PLIST_ENTRY_KEYS+=(\"FirebaseDataCollectionDefaultEnabled\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_APP_DATA_COLLECTION_ENABLED\")\")\n  fi\n\n  # config.analytics_auto_collection_enabled\n  _ANALYTICS_AUTO_COLLECTION=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"analytics_auto_collection_enabled\")\n  if [[ $_ANALYTICS_AUTO_COLLECTION ]]; then\n    _PLIST_ENTRY_KEYS+=(\"FIREBASE_ANALYTICS_COLLECTION_ENABLED\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_ANALYTICS_AUTO_COLLECTION\")\")\n  fi\n\n  # config.analytics_collection_deactivated\n  _ANALYTICS_DEACTIVATED=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"analytics_collection_deactivated\")\n  if [[ $_ANALYTICS_DEACTIVATED ]]; then\n    _PLIST_ENTRY_KEYS+=(\"FIREBASE_ANALYTICS_COLLECTION_DEACTIVATED\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_ANALYTICS_DEACTIVATED\")\")\n  fi\n\n  # config.analytics_idfv_collection_enabled\n  _ANALYTICS_IDFV_COLLECTION=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"analytics_idfv_collection_enabled\")\n  if [[ $_ANALYTICS_IDFV_COLLECTION ]]; then\n    _PLIST_ENTRY_KEYS+=(\"GOOGLE_ANALYTICS_IDFV_COLLECTION_ENABLED\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_ANALYTICS_IDFV_COLLECTION\")\")\n  fi\n\n  # config.analytics_default_allow_ad_personalization_signals\n  _ANALYTICS_PERSONALIZATION=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"analytics_default_allow_ad_personalization_signals\")\n  if [[ $_ANALYTICS_PERSONALIZATION ]]; then\n    _PLIST_ENTRY_KEYS+=(\"GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_ANALYTICS_PERSONALIZATION\")\")\n  fi\n\n  # config.analytics_registration_with_ad_network_enabled\n  _ANALYTICS_REGISTRATION_WITH_AD_NETWORK=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"google_analytics_registration_with_ad_network_enabled\")\n  if [[ $_ANALYTICS_REGISTRATION_WITH_AD_NETWORK ]]; then\n    _PLIST_ENTRY_KEYS+=(\"GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_ANALYTICS_REGISTRATION_WITH_AD_NETWORK\")\")\n  fi\n\n  # config.google_analytics_automatic_screen_reporting_enabled\n  _ANALYTICS_AUTO_SCREEN_REPORTING=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"google_analytics_automatic_screen_reporting_enabled\")\n  if [[ $_ANALYTICS_AUTO_SCREEN_REPORTING ]]; then\n    _PLIST_ENTRY_KEYS+=(\"FirebaseAutomaticScreenReportingEnabled\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_ANALYTICS_AUTO_SCREEN_REPORTING\")\")\n  fi\n\n  # config.perf_auto_collection_enabled\n  _PERF_AUTO_COLLECTION=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"perf_auto_collection_enabled\")\n  if [[ $_PERF_AUTO_COLLECTION ]]; then\n    _PLIST_ENTRY_KEYS+=(\"firebase_performance_collection_enabled\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_PERF_AUTO_COLLECTION\")\")\n  fi\n\n  # config.perf_collection_deactivated\n  _PERF_DEACTIVATED=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"perf_collection_deactivated\")\n  if [[ $_PERF_DEACTIVATED ]]; then\n    _PLIST_ENTRY_KEYS+=(\"firebase_performance_collection_deactivated\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_PERF_DEACTIVATED\")\")\n  fi\n\n  # config.messaging_auto_init_enabled\n  _MESSAGING_AUTO_INIT=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"messaging_auto_init_enabled\")\n  if [[ $_MESSAGING_AUTO_INIT ]]; then\n    _PLIST_ENTRY_KEYS+=(\"FirebaseMessagingAutoInitEnabled\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_MESSAGING_AUTO_INIT\")\")\n  fi\n\n  # config.in_app_messaging_auto_colllection_enabled\n  _FIAM_AUTO_INIT=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"in_app_messaging_auto_collection_enabled\")\n  if [[ $_FIAM_AUTO_INIT ]]; then\n    _PLIST_ENTRY_KEYS+=(\"FirebaseInAppMessagingAutomaticDataCollectionEnabled\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_FIAM_AUTO_INIT\")\")\n  fi\n\n  # config.app_check_token_auto_refresh\n  _APP_CHECK_TOKEN_AUTO_REFRESH=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"app_check_token_auto_refresh\")\n  if [[ $_APP_CHECK_TOKEN_AUTO_REFRESH ]]; then\n    _PLIST_ENTRY_KEYS+=(\"FirebaseAppCheckTokenAutoRefreshEnabled\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"$(jsonBoolToYesNo \"$_APP_CHECK_TOKEN_AUTO_REFRESH\")\")\n  fi\n\n  # config.crashlytics_disable_auto_disabler - undocumented for now - mainly for debugging, document if becomes useful\n  _CRASHLYTICS_AUTO_DISABLE_ENABLED=$(getFirebaseJsonKeyValue \"$_JSON_OUTPUT_RAW\" \"crashlytics_disable_auto_disabler\")\n  if [[ $_CRASHLYTICS_AUTO_DISABLE_ENABLED == \"true\" ]]; then\n    echo \"Disabled Crashlytics auto disabler.\" # do nothing\n  else\n    _PLIST_ENTRY_KEYS+=(\"FirebaseCrashlyticsCollectionEnabled\")\n    _PLIST_ENTRY_TYPES+=(\"bool\")\n    _PLIST_ENTRY_VALUES+=(\"NO\")\n  fi\nelse\n  _PLIST_ENTRY_KEYS+=(\"firebase_json_raw\")\n  _PLIST_ENTRY_TYPES+=(\"string\")\n  _PLIST_ENTRY_VALUES+=(\"$_JSON_OUTPUT_BASE64\")\n  echo \"warning:   A firebase.json file was not found, whilst this file is optional it is recommended to include it to configure firebase services in React Native Firebase.\"\nfi;\n\necho \"info: 2) Injecting Info.plist entries: \"\n\n# Log out the keys we're adding\nfor i in \"${!_PLIST_ENTRY_KEYS[@]}\"; do\n  echo \"    ->  $i) ${_PLIST_ENTRY_KEYS[$i]}\" \"${_PLIST_ENTRY_TYPES[$i]}\" \"${_PLIST_ENTRY_VALUES[$i]}\"\ndone\n\nfor plist in \"${_TARGET_PLIST}\" \"${_DSYM_PLIST}\" ; do\n  if [[ -f \"${plist}\" ]]; then\n\n    # paths with spaces break the call to setPlistValue. temporarily modify\n    # the shell internal field separator variable (IFS), which normally\n    # includes spaces, to consist only of line breaks\n    oldifs=$IFS\n    IFS=\"\n\"\n\n    for i in \"${!_PLIST_ENTRY_KEYS[@]}\"; do\n      setPlistValue \"${_PLIST_ENTRY_KEYS[$i]}\" \"${_PLIST_ENTRY_TYPES[$i]}\" \"${_PLIST_ENTRY_VALUES[$i]}\" \"${plist}\"\n    done\n\n    # restore the original internal field separator value\n    IFS=$oldifs\n  else\n    echo \"warning:   A Info.plist build output file was not found (${plist})\"\n  fi\ndone\n\necho \"info: <- RNFB build script finished\"\n";
-		};
 		5262FEF0B901A9B17B3E1D6B /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B0BB2B28C13200608E51 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B0BC2B28C13200608E51 /* Start Packager */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Start Packager";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > \"${SRCROOT}/../node_modules/react-native/scripts/.packager.env\"\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open \"$SRCROOT/../node_modules/react-native/scripts/launchPackager.command\" || echo \"Can't start packager automatically\"\n  fi\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B0E72B28C13200608E51 /* Bundle React Native code and images */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/.xcode.env.local",
+				"$(SRCROOT)/.xcode.env",
+			);
+			name = "Bundle React Native code and images";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
+		};
+		7088B0E82B28C13200608E51 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B0E92B28C13200608E51 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa/Pods-Pharmconnect2CommonPods-Pharmconnect2Qa-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B0F12B28C13C00608E51 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B0F22B28C13C00608E51 /* Start Packager */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Start Packager";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > \"${SRCROOT}/../node_modules/react-native/scripts/.packager.env\"\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open \"$SRCROOT/../node_modules/react-native/scripts/launchPackager.command\" || echo \"Can't start packager automatically\"\n  fi\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B11D2B28C13C00608E51 /* Bundle React Native code and images */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/.xcode.env.local",
+				"$(SRCROOT)/.xcode.env",
+			);
+			name = "Bundle React Native code and images";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
+		};
+		7088B11E2B28C13C00608E51 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B11F2B28C13C00608E51 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat/Pods-Pharmconnect2CommonPods-Pharmconnect2Uat-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B1272B28C14C00608E51 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B1282B28C14C00608E51 /* Start Packager */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Start Packager";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "export RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > \"${SRCROOT}/../node_modules/react-native/scripts/.packager.env\"\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open \"$SRCROOT/../node_modules/react-native/scripts/launchPackager.command\" || echo \"Can't start packager automatically\"\n  fi\nfi\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B1532B28C14C00608E51 /* Bundle React Native code and images */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/.xcode.env.local",
+				"$(SRCROOT)/.xcode.env",
+			);
+			name = "Bundle React Native code and images";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
+		};
+		7088B1542B28C14C00608E51 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		7088B1552B28C14C00608E51 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev/Pods-Pharmconnect2CommonPods-Pharmconnect2Dev-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		75EFE82A8CA0358435C407BA /* [CP] Embed Pods Frameworks */ = {
@@ -461,15 +1141,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		83D7EB4B6D43F284A7C6E6C0 /* [CP] Check Pods Manifest.lock */ = {
@@ -487,7 +1167,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2CommonPods-Pharmconnect2-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -500,15 +1180,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2-Pharmconnect2Tests/Pods-Pharmconnect2-Pharmconnect2Tests-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		CEAE27F615BA51F7DA405272 /* [CP] Copy Pods Resources */ = {
@@ -517,15 +1197,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2/Pods-Pharmconnect2-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Pharmconnect2CommonPods-Pharmconnect2/Pods-Pharmconnect2CommonPods-Pharmconnect2-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		D414514E7E506179660380FE /* [CP] Check Pods Manifest.lock */ = {
@@ -543,7 +1223,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2-Pharmconnect2Tests-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-Pharmconnect2CommonPods-Pharmconnect2Tests-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -589,6 +1269,33 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7088B0BD2B28C13200608E51 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7088B0BE2B28C13200608E51 /* AppDelegate.mm in Sources */,
+				7088B0BF2B28C13200608E51 /* main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7088B0F32B28C13C00608E51 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7088B0F42B28C13C00608E51 /* AppDelegate.mm in Sources */,
+				7088B0F52B28C13C00608E51 /* main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7088B1292B28C14C00608E51 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7088B12A2B28C14C00608E51 /* AppDelegate.mm in Sources */,
+				7088B12B2B28C14C00608E51 /* main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -602,7 +1309,7 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 410483C3F02B83DE7E51D56E /* Pods-Pharmconnect2-Pharmconnect2Tests.debug.xcconfig */;
+			baseConfigurationReference = 08BC7578D630CBE8A2AE0C5F /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				DEAD_CODE_STRIPPING = YES;
@@ -610,7 +1317,7 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				INFOPLIST_FILE = "Pharmconnect2Tests/Info.plist";
+				INFOPLIST_FILE = Pharmconnect2Tests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -628,7 +1335,7 @@
 					"$(inherited)",
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.pharmarack.pharmconnect2";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pharmconnect2.app/Pharmconnect2";
 			};
@@ -636,12 +1343,12 @@
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3D5C6122535995161D258975 /* Pods-Pharmconnect2-Pharmconnect2Tests.release.xcconfig */;
+			baseConfigurationReference = 8E92F9AEB089D5BDE2B01C55 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Tests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
-				INFOPLIST_FILE = "Pharmconnect2Tests/Info.plist";
+				INFOPLIST_FILE = Pharmconnect2Tests/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 12.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -659,7 +1366,7 @@
 					"$(inherited)",
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.pharmarack.pharmconnect2";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Pharmconnect2.app/Pharmconnect2";
 			};
@@ -667,7 +1374,7 @@
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = FF30E675D3B4ABEBCC987170 /* Pods-Pharmconnect2.debug.xcconfig */;
+			baseConfigurationReference = 4C6C98A07ECF18184A0DB47E /* Pods-Pharmconnect2CommonPods-Pharmconnect2.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -676,8 +1383,8 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = "Pharmconnect2/Info.plist";
-             INFOPLIST_KEY_CFBundleDisplayName = "Pharmconnect2";
+				INFOPLIST_FILE = Pharmconnect2/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -687,15 +1394,15 @@
 					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
 					"$(inherited)",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.pharmarack.pharmconnect2";
-				PRODUCT_NAME = "Pharmconnect2";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2;
+				PRODUCT_NAME = Pharmconnect2;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -704,7 +1411,7 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BBDEB240849B4B9CE4F8D9B5 /* Pods-Pharmconnect2.release.xcconfig */;
+			baseConfigurationReference = 1C8C140122F68C9AD6F033AD /* Pods-Pharmconnect2CommonPods-Pharmconnect2.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -712,8 +1419,44 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = M5QR5862BR;
-				INFOPLIST_FILE = "Pharmconnect2/Info.plist";
-             INFOPLIST_KEY_CFBundleDisplayName = "Pharmconnect2";
+				INFOPLIST_FILE = Pharmconnect2/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(SDKROOT)/usr/lib/swift",
+					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
+					"$(inherited)",
+				);
+				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2;
+				PRODUCT_NAME = Pharmconnect2;
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		7088B0EC2B28C13200608E51 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C11F4F0E2305AB1FFDD1754B /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = M5QR5862BR;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = "Pharmconnect2 qa-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Qa;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -730,8 +1473,188 @@
 					"-lc++",
 				);
 				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.pharmarack.pharmconnect2";
-				PRODUCT_NAME = "Pharmconnect2";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.qa;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		7088B0ED2B28C13200608E51 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 988CBFF0F7A4B63755929B9D /* Pods-Pharmconnect2CommonPods-Pharmconnect2Qa.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = M5QR5862BR;
+				INFOPLIST_FILE = "Pharmconnect2 qa-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Qa;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(SDKROOT)/usr/lib/swift",
+					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
+					"$(inherited)",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.qa;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		7088B1222B28C13C00608E51 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EDA2A89A38BBFE6B5B3C4E78 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = M5QR5862BR;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = "Pharmconnect2 uat-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Uat;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(SDKROOT)/usr/lib/swift",
+					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
+					"$(inherited)",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.uat;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		7088B1232B28C13C00608E51 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8FA62BB86650FDDF1E0E0151 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Uat.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = M5QR5862BR;
+				INFOPLIST_FILE = "Pharmconnect2 uat-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Uat;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(SDKROOT)/usr/lib/swift",
+					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
+					"$(inherited)",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.uat;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		7088B1582B28C14C00608E51 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 58DA790AE994F2A26834DDD6 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = M5QR5862BR;
+				ENABLE_BITCODE = NO;
+				INFOPLIST_FILE = "Pharmconnect2 dev-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Dev;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(SDKROOT)/usr/lib/swift",
+					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
+					"$(inherited)",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.dev;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		7088B1592B28C14C00608E51 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3CBD208548BCEAAD7C561241 /* Pods-Pharmconnect2CommonPods-Pharmconnect2Dev.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Pharmconnect2/Pharmconnect2.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = M5QR5862BR;
+				INFOPLIST_FILE = "Pharmconnect2 dev-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pharmconnect2Dev;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(SDKROOT)/usr/lib/swift",
+					"$(SDKROOT)/System/iOSSupport/usr/lib/swift",
+					"$(inherited)",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRESERVE_DEAD_CODE_INITS_AND_TERMS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pharmarack.pharmconnect2.dev;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -909,6 +1832,33 @@
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
 				13B07F951A680F5B00A75B9A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7088B0EB2B28C13200608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Qa" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7088B0EC2B28C13200608E51 /* Debug */,
+				7088B0ED2B28C13200608E51 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7088B1212B28C13C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Uat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7088B1222B28C13C00608E51 /* Debug */,
+				7088B1232B28C13C00608E51 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7088B1572B28C14C00608E51 /* Build configuration list for PBXNativeTarget "Pharmconnect2Dev" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7088B1582B28C14C00608E51 /* Debug */,
+				7088B1592B28C14C00608E51 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

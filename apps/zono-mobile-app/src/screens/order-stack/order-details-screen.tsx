@@ -14,6 +14,7 @@ import {
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
   OrderVariants,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -56,6 +57,14 @@ export const OrderDetailsScreen: React.FC<
     orderDetailsModalGroupRef?.current?.showSearchModal();
   };
 
+  const navigateToProductDetails = (id: number) => {
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+      screen: ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN,
+      params: { id: id },
+    });
+  };
+
   const [fetch, response] = useGetOrderDetailsMutation();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -76,9 +85,9 @@ export const OrderDetailsScreen: React.FC<
     );
 
     const filter = {
-      ...(selectedScheme ? { scheme: selectedScheme } : {}),
-      ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
-      divisionIds,
+      ...(selectedScheme && { scheme: selectedScheme }),
+      ...(selectedInvoice && { invoice: selectedInvoice }),
+      ...(divisionIds?.length && { divisionIds }),
     };
 
     const body = {
@@ -95,7 +104,7 @@ export const OrderDetailsScreen: React.FC<
     fetch({
       workspaceId,
       orderId,
-      dispatchFilters: divisionIds?.length === 0,
+      dispatchFilters: Object.values(filter)?.length === 0,
       body,
     });
   }, [appliedFilters, orderId]);
@@ -177,6 +186,10 @@ export const OrderDetailsScreen: React.FC<
           <View style={[globalStyles.pH12]}>
             {response?.data?.lines?.map((item, index) => (
               <OrderedProductsListItem
+                navigateToProduct={() =>
+                  item?.productVariant?.id &&
+                  navigateToProductDetails(item?.productVariant?.id)
+                }
                 code={item.productVariant?.sku}
                 gstPercent={
                   item.taxLines && !_.isEmpty(item.taxLines)

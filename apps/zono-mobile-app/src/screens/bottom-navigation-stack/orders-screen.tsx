@@ -145,7 +145,7 @@ export const OrdersScreen: React.FC<
         ref={bottomSheetModalRef}
         listInputItemOptions={[
           ListInputItemOptions.cfa,
-          ListInputItemOptions.divisions,
+          ListInputItemOptions.headDivisions,
           ListInputItemOptions.orderStatus,
         ]}
         sortFilters={[

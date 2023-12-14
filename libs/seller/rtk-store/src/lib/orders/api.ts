@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Api } from '../api';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import {
@@ -35,6 +36,7 @@ import {
   CartSummary,
   OrderFilterResponse,
   OrderFilterRequest,
+  OrderStatusEnumVal,
 } from './model';
 import {
   updateCurrentPoFile,
@@ -42,6 +44,7 @@ import {
   updatePOFile,
   updatePOFileLine,
 } from './slice';
+import { OrderStatusEnum } from '../helpers';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -150,14 +153,14 @@ export const ordersApi = Api.injectEndpoints({
 
             const getStatus = (status: string) => {
               switch (status) {
-                case 'SubmittedByCustomer':
-                  return 'Submitted';
-                case 'Approved':
-                  return 'Acknowledged by CFA';
-                case 'WaitingForCNF':
-                  return 'Waiting For CNF';
+                case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
+                  return OrderStatusEnumVal.SubmittedByCustomer;
+                case OrderStatusEnum.APPROVED:
+                  return OrderStatusEnumVal.Approved;
+                case OrderStatusEnum.WAITING_FOR_CONFIRMATION:
+                  return OrderStatusEnumVal.WaitingForCNF;
                 default:
-                  return status;
+                  return _.startCase(_.camelCase(status));
               }
             };
 
@@ -235,11 +238,24 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
+              const getStatus = (status: string) => {
+                switch (status) {
+                  case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
+                    return OrderStatusEnumVal.SubmittedByCustomer;
+                  case OrderStatusEnum.APPROVED:
+                    return OrderStatusEnumVal.Approved;
+                  case OrderStatusEnum.WAITING_FOR_CONFIRMATION:
+                    return OrderStatusEnumVal.WaitingForCNF;
+                  default:
+                    return _.startCase(_.camelCase(status));
+                }
+              };
+
               const statusInputItems = response?.data?.summary?.orderStates
                 .split(',')
                 .map((status) => ({
                   id: status,
-                  value: status,
+                  value: getStatus(status),
                   selected: false,
                 }));
               dispatch(
