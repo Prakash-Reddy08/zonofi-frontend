@@ -139,7 +139,6 @@ export const NotificationCard: React.FC<NotificationCard> = ({
             setIsSwitchOn(value);
           }}
           value={isSwitchOn}
-          style={{ height: 20 }}
         />
       </View>
       <Text
