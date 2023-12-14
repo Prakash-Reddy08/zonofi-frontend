@@ -4,6 +4,7 @@ import { CfaDivisionListItem } from './cfa-division-list-item';
 import { OrderedProductsListItem } from './ordered-products-list-item';
 import _ from 'lodash';
 import { useGroupPoData } from '../helpers';
+import { OrderVariants } from '../types';
 
 interface PoLinesListProps {
   data: POLines[];
@@ -29,7 +30,7 @@ export const PoLinesList: React.FC<PoLinesListProps> = ({
                 ? Number(item.taxLines[0]?.taxCategory.split('-')[1])
                 : 0
             }
-            variant="po"
+            variant={OrderVariants.PO}
             gstPrice={Number(item.linePriceWithTax) - Number(item.linePrice)}
             orderedAmt={Number(item.proratedLinePriceWithTax)}
             invoicedAmt={Number(item?.invoiceLineSummary?.totalAmount)}

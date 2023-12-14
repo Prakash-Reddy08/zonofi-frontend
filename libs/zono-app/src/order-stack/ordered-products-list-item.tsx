@@ -12,6 +12,7 @@ import {
 import React, { useEffect } from 'react';
 import { PromotionItem, PromotionTag } from '../cart-stack';
 import { Divider } from 'react-native-paper';
+import { OrderVariants } from '../types';
 
 interface OrderedProductsListItemProps {
   code: string;
@@ -143,7 +144,7 @@ export const OrderedProductsListItem: React.FC<
                 />
               </View>
             )}
-            {variant === 'po' && (
+            {variant === OrderVariants.PO && (
               <>
                 <View style={[globalStyles.flexRowAlCenter, globalStyles.mT2]}>
                   <Icon name="dot-single" type="entypo" color="black" />

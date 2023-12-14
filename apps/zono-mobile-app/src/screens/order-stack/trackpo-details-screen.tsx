@@ -9,6 +9,7 @@ import {
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
   OrderLedgerDetails,
+  OrderVariants,
   OrderedProductsListItem,
   PoLinesList,
   Strings,
@@ -220,8 +221,8 @@ export const TrackPODetailsScreen: React.FC<
           firstItemDisabled={true}
           type={
             response?.data?.invoiceSummary?.invoices?.length > 0
-              ? 'invoices'
-              : 'track po'
+              ? OrderVariants.INVOICES
+              : OrderVariants.PO
           }
         />
         <View

@@ -3,13 +3,14 @@ import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { globalStyles, colors } from '../styles';
 import { IconWithTextButton } from './icon-with-text-button';
+import { OrderVariants } from '../types';
 
 interface IconButtonGroupProps {
   onFirstItemPress?: () => void;
   firstItemDisabled?: boolean;
   onSecondItemPress?: () => void;
   secondItemDisabled?: boolean;
-  type?: 'invoices' | 'returns' | 'orders' | 'track po';
+  type?: OrderVariants;
 }
 export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
   onFirstItemPress,
@@ -20,13 +21,13 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
 }) => {
   const getText = (type) => {
     switch (type) {
-      case 'invoices':
+      case OrderVariants.INVOICES:
         return Strings.SAVE_INV;
-      case 'orders':
+      case OrderVariants.ORDERS:
         return Strings.SAVE_ORDER_SUMMARY;
-      case 'track po':
+      case OrderVariants.PO:
         return Strings.SAVE_ORDER_SUMMARY;
-      case 'returns':
+      case OrderVariants.RETURNS:
         return Strings.SAVE_RETURNS;
       default:
         return Strings.SAVE;

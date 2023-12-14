@@ -21,6 +21,7 @@ import {
   globalStyles,
   useGetFilteredData,
   useGetSearchedData,
+  OrderVariants,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
@@ -185,7 +186,7 @@ export const ReturnDetailsScreen: React.FC<
           }}
           onSecondItemPress={showInvoiceDownloadModal}
           secondItemDisabled={_.isEmpty(response?.data?.refOrderNumber)}
-          type="returns"
+          type={OrderVariants.RETURNS}
         />
         <View
           style={[

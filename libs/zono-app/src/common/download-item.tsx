@@ -33,7 +33,7 @@ export const DownloadItem: React.FC<DownloadItemProps> = ({
   subText = '',
 }) => {
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
-  const filename = `${fileName.replace(/\//g, '_')}.${format}`;
+  const filename = `${fileName?.replace(/\//g, '_')}.${format}`;
   const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${filename}`;
 
   const checkFileExists = async () => {

@@ -13,6 +13,7 @@ import {
   globalStyles,
   OrderDetailsModalGroup,
   OrderDetailsModalGroupRefObject,
+  OrderVariants,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -126,8 +127,8 @@ export const OrderDetailsScreen: React.FC<
           onSecondItemPress={showInvoiceDownloadModal}
           type={
             response?.data?.invoiceSummary?.invoices?.length > 0
-              ? 'invoices'
-              : 'orders'
+              ? OrderVariants.INVOICES
+              : OrderVariants.ORDERS
           }
         />
         <View

@@ -217,3 +217,10 @@ export enum AddToCartVariant {
   LIST = 'list',
   DETAILS = 'details',
 }
+
+export enum OrderVariants {
+  PO = 'po',
+  ORDERS = 'orders',
+  RETURNS = 'returns',
+  INVOICES = 'invoices',
+}
