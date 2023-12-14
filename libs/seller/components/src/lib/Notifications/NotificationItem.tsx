@@ -3,7 +3,7 @@ import { Text, View, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Switch } from 'react-native-paper';
 import { ThemeContext } from '@zonofi/shared';
 import { Notification_, NotificationType } from '@zonofi/seller-rtk-store';
-import { SVGS } from '../../Assets';
+import { SVGS } from '../Assets'; 
 
 interface NotificationItemProps {
   notificationType: NotificationType | any;

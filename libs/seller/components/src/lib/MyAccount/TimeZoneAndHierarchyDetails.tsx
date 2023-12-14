@@ -2,13 +2,13 @@ import { getHierarchyItems } from '@zonofi/seller-rtk-store';
 import React, { useContext, useEffect, useState } from 'react';
 import { Workspace } from '@zonofi/seller-rtk-store';
 import { View, Text } from 'react-native';
-import { SelectDropDown } from './selectDropDown';
+import { SelectDropDown } from './SelectDropDown';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   FirmDetailsConstants,
   timeZoneOptions,
   currencyOptions,
-} from './constants';
+} from './Constants';
 import { ThemeContext } from '@zonofi/shared';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import _ from 'lodash';

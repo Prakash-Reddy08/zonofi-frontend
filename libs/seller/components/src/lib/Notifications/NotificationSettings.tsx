@@ -1,19 +1,11 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Text, View, StyleSheet, ScrollView } from 'react-native';
 
 import _ from 'lodash';
-import {
-  ThemeContext,
-  LinearGradientCard,
-  isWeb,
-  colors,
-} from '@zonofi/shared';
+import { ThemeContext, LinearGradientCard } from '@zonofi/shared';
 
-import LinearGradient from 'react-native-linear-gradient';
-import { Button } from 'react-native-paper';
 import { NotificationItem } from './NotificationItem';
 import {
-  getUserPreferencesState,
   useAppSelector,
   getWorkspaceId,
   useLazyGetNotificationsQuery,
@@ -25,18 +17,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
-const isWebPlatform = isWeb();
-
 export const NotificationSettings: React.FC = () => {
-  const userData = useAppSelector(getUserPreferencesState);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getNotifications, notificationsResponse] =
     useLazyGetNotificationsQuery();
   const [updateNotifications] = useUpdateNotificationsMutation();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [open, setOpen] = useState(false);
-  const [isSaveActive, setIsSaveActive] = useState(false);
   const userType = useGetLoggedInUserType();
 
   const isDistributor = userType === 'distributor';
@@ -47,8 +34,6 @@ export const NotificationSettings: React.FC = () => {
   const returnText = isDistributor
     ? 'Keep your returns hassle-free with real-time updates, set up your notification preferences.'
     : 'Refine return notifications and establish customised preferences to cater brand-specific requirements';
-
-
 
   const APP_IDS = [
     NotificationType.SELECT_ALL_UPDATES,
@@ -179,40 +164,6 @@ export const NotificationSettings: React.FC = () => {
     }
   };
 
-  const renderButton = () => {
-    const gradientColor = isSaveActive
-      ? ['#4481B4', '#22415A']
-      : ['#999', '#999'];
-    return (
-      <LinearGradient
-        colors={gradientColor}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 0.0, x: 1.0 }}
-        style={styles.linearGradient}
-      >
-        <Button
-          uppercase={false}
-          style={[styles.button]}
-          disabled={!isSaveActive}
-          onPress={() => {}}
-        >
-          <Text
-            style={[
-              {
-                color: colors.white.color,
-                letterSpacing: 0,
-                fontSize: 16,
-                fontFamily: theme.fontConfig.medium.fontFamily,
-              },
-            ]}
-          >
-            Save Changes
-          </Text>
-        </Button>
-      </LinearGradient>
-    );
-  };
-
   const getDescription = (appId) => {
     switch (appId) {
       case AppId.claim:
@@ -221,18 +172,15 @@ export const NotificationSettings: React.FC = () => {
         return orderText;
       default:
         return '';
-        break;
     }
   };
 
   return (
-    <LinearGradientCard
-      cardStyle={[styles.modalContent]}
-    >
+    <LinearGradientCard cardStyle={[styles.modalContent]}>
       <ScrollView
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.container}
-        scrollEnabled={!open}
+        scrollEnabled={true}
       >
         <Text
           style={{
@@ -278,7 +226,7 @@ export const NotificationSettings: React.FC = () => {
                     ? theme.input.border
                     : '#DFE0E0',
                   height: 72.8 * sellerNotifications?.length,
-                  width : '116.5%',
+                  width: '116.5%',
                 },
               ]}
             >
@@ -288,7 +236,6 @@ export const NotificationSettings: React.FC = () => {
                   notificationType={getNotificationType(item.appId)}
                   notificationDescription={getDescription(item?.appId)}
                   setNotification={(item) => {
-                    setIsSaveActive(true);
                     updateNotificationsList(
                       item,
                       PartyType.SELLER,
@@ -323,7 +270,7 @@ export const NotificationSettings: React.FC = () => {
                     ? theme.input.border
                     : '#DFE0E0',
                   height: 72.8 * buyerNotifications?.length,
-                  width : '116.5%',
+                  width: '116.5%',
                 },
               ]}
             >
@@ -333,7 +280,6 @@ export const NotificationSettings: React.FC = () => {
                   notificationType={getNotificationType(item.appId)}
                   notificationDescription={getDescription(item?.appId)}
                   setNotification={(item) => {
-                    setIsSaveActive(true);
                     updateNotificationsList(
                       item,
                       PartyType.BUYER,
@@ -354,7 +300,7 @@ const styles = StyleSheet.create({
   modalContent: {
     marginLeft: 10,
     marginRight: 'auto',
-    marginTop: isWebPlatform ? 10 : 30,
+    marginTop: 10,
     paddingHorizontal: 20,
     width: '100%',
     height: '99%',

@@ -13,7 +13,6 @@ import {
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CircleIcon, CheckCircleIcon } from '../Icons';
-import { isWeb } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
   colors,
@@ -112,7 +111,7 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
     return {
       top: position.interpolate({
         inputRange: [0, 1],
-        outputRange: [20, 7],
+        outputRange: [30, 7],
       }),
       fontSize: isFieldActive ? 12 : 14,
       color: theme.text.primary,
@@ -142,14 +141,14 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
                   styles.dropDownTextInputStyle,
                   {
                     color: theme.input.placeHolder,
-                    opacity: isFieldActive ? 0.8 : 1
                   },
                   labelStyles,
-                  selectedValue?.length > 0
+                  isFieldActive || !_.isEmpty(options)
                   ? {
                     ...fontConfig.default.segoeBold,
                       fontSize: 12,
                       backgroundColor: colors.white.color,
+                      color: '#000000CC'
                     }
                   : {
                     ...fontConfig.default.segoeRegular,
@@ -167,6 +166,7 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
                       flexDirection: 'row',
                       alignItems: 'center',
                       width: 173,
+                      marginBottom: 15
                     },
                     multiSelectStyle,
                   ]}

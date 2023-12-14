@@ -14,7 +14,12 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Picker } from '@react-native-picker/picker';
 import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-utilities';
-import { ThemeContext, colors, fontConfig, textInputValidate } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  fontConfig,
+  textInputValidate,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -190,19 +195,20 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             {
               marginLeft: secureTextEntry ? 18 : 10,
               fontfamily: theme.fontConfig.regular.fontFamily,
-              opacity: isFieldActive ? 0.8 : 1
             },
-            isFieldActive ? {
-              ...fontConfig.default.segoeBold,
-              fontSize: 12,
-              backgroundColor: colors.white.color,
-            }
-          : {
-            ...fontConfig.default.segoeRegular,
-             fontSize: 14,
-              backgroundColor: colors.transparent.color,
-            },
-      
+            isFieldActive
+              ? {
+                  ...fontConfig.default.segoeBold,
+                  fontSize: 12,
+                  backgroundColor: colors.white.color,
+                  color: '#000000CC'
+                }
+              : {
+                  ...fontConfig.default.segoeRegular,
+                  marginTop: -21,
+                  fontSize: 14,
+                  backgroundColor: colors.transparent.color,
+                },
           ]}
         >
           {title}

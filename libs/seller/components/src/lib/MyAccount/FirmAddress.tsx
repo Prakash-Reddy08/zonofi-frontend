@@ -6,10 +6,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import FloatingTextInput from '../FloatingTextInput';
 import { View, Text } from 'react-native';
-import { SelectDropDown } from './selectDropDown';
+import { SelectDropDown } from './SelectDropDown';
 import { ErrorMessage } from './ErrroMessage';
 import { fontConfig, ThemeContext } from '@zonofi/shared';
-import { FirmDetailsConstants, stateOptions } from './constants';
+import { FirmDetailsConstants, stateOptions } from './Constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Effects } from './TimeZoneAndHierarchyDetails';
 
