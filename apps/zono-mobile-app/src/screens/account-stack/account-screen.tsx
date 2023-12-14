@@ -270,27 +270,21 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       Icon: <SVGS.BlueAvatarIcon />,
       text: Strings.PERSONAL_DETAILS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN,
-        });
+        navigation.navigate(ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN);
       },
     },
     {
       Icon: <SVGS.FirmIcon />,
       text: Strings.FIRM_DETAILS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
-        });
+        navigation.navigate(ZONOAPPROUTES.FIRM_DETAILS_SCREEN);
       },
     },
     {
       Icon: <SVGS.BellStraight />,
       text: Strings.NOTIFICATION_SETTINGS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
-        });
+        navigation.navigate(ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN);
       },
     },
   ];
@@ -300,9 +294,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       isArrowDiagonal: true,
       text: Strings.ABOUT,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.ABOUT_SCREEN,
-        });
+        navigation.navigate(ZONOAPPROUTES.ABOUT_SCREEN);
       },
     },
     {
