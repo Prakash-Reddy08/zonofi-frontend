@@ -31,27 +31,18 @@ const NotificationSettingView: React.FC<
     });
   };
 
-  const cardOptions = React.useMemo(
-    () => [
-      {
-        appId: AppId.order,
-        label: Strings.ORDER_UPDATES,
-        infoMessage: Strings.ORDER_UPDATES_INFO,
-        allNotifications:
-          notificationsResponse.data?.NotificationPreferences ?? [],
-        onUpdateNotification: onUpdateNotification,
-      },
-      {
-        appId: AppId.claim,
-        label: Strings.RETURNS_UPDATES,
-        infoMessage: Strings.RETURNS_UPDATES_INFO,
-        allNotifications:
-          notificationsResponse.data?.NotificationPreferences ?? [],
-        onUpdateNotification: onUpdateNotification,
-      },
-    ],
-    [notificationsResponse]
-  );
+  const cardOptions = [
+    {
+      appId: AppId.order,
+      label: Strings.ORDER_UPDATES,
+      infoMessage: Strings.ORDER_UPDATES_INFO,
+    },
+    {
+      appId: AppId.claim,
+      label: Strings.RETURNS_UPDATES,
+      infoMessage: Strings.RETURNS_UPDATES_INFO,
+    },
+  ];
 
   React.useEffect(() => {
     getNotifications({ workspaceId });
@@ -76,8 +67,10 @@ const NotificationSettingView: React.FC<
             appId={option.appId}
             label={option.label}
             infoMessage={option.infoMessage}
-            allNotifications={option.allNotifications}
-            onUpdateNotification={option.onUpdateNotification}
+            allNotifications={
+              notificationsResponse.data?.NotificationPreferences ?? []
+            }
+            onUpdateNotification={onUpdateNotification}
           />
         ))
       )}
