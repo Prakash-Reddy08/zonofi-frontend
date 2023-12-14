@@ -67,7 +67,7 @@ export const PrincipalSelectionScreen: React.FC<
     () => userProfileResponse.data?.[0]?.url,
     [userProfileResponse]
   );
-  
+
   const onPressInvite = (details: InviteModalDetails) => {
     setSelectedInviteDetails({ ...details });
     ref?.current?.present();
@@ -187,10 +187,7 @@ export const PrincipalSelectionScreen: React.FC<
             ]}
           >
             <View style={[styles.avatar]}>
-              <AvatarView
-                profilePicUrl={profilePicUrl}
-                hideCameraIcon={false}
-              />
+              <AvatarView profilePicUrl={profilePicUrl} hideCameraIcon={true} />
             </View>
             <Text
               style={[

@@ -20,7 +20,7 @@ const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.3;
 export const AvatarView: React.FC<AvatarProps> = ({
   onPress = () => {},
   profilePicUrl,
-  hideCameraIcon = true,
+  hideCameraIcon = false,
 }) => {
   const userData = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
@@ -86,7 +86,7 @@ export const AvatarView: React.FC<AvatarProps> = ({
           ]}
         />
       )}
-      {hideCameraIcon && (
+      {!hideCameraIcon && (
         <View
           style={[
             globalStyles.posAbsolute,
