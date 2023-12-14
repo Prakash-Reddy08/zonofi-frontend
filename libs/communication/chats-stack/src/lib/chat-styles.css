@@ -1,0 +1,27 @@
+.pn-msg-input {
+  --msg-input__background: #ffffff;
+  --msg-input__padding: 0px;
+  --msg-input__emoji-picker__margin: 10px 10px;
+  --msg-input__emoji-picker__bottom: 0;
+  --msg-input__emoji-picker__left: 0;
+  --msg-input__emoji-picker__right: 0;
+  --msg-input__icon__color: #ffb700;
+  --msg-input__icon__margin: 0 4px;
+  --msg-input__icon__padding: 4px 0 0 0;
+  --msg-input__icon__fontSize: 14px;
+  --msg-input__send__color: #808285;
+  --msg-input__send--active__color: #4481b4;
+  --msg-input__send__margin: 0 8px;
+  --msg-input__placeholder__color: #bfc0c2;
+  --msg-input__textarea__background: transparent;
+  --msg-input__textarea__color: #000000;
+  --msg-input__textarea__fontFamily: 'Segoe-UI', sans-serif;
+  --msg-input__textarea__fontSize: 14px;
+  --msg-input__textarea__height: auto;
+  --msg-input__textarea__padding: 13px 8px;
+  --msg-input__textarea__margin: 0px;
+}
+
+.pn-msg-list {
+  --msg-list__background: #ffffff;
+}

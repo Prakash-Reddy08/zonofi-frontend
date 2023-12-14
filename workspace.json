@@ -11,6 +11,7 @@
     "commerce-web-app": "apps/commerce-web-app",
     "commerce-web-app-e2e": "apps/commerce-web-app-e2e",
     "comms-web-app": "apps/comms-web-app",
+    "communication-chats-stack": "libs/communication/chats-stack",
     "communication-web-app-e2e": "apps/communication-web-app-e2e",
     "communication-web-app-old": "apps/communication-web-app-old",
     "communication-web-app-old-e2e": "apps/communication-web-app-old-e2e",

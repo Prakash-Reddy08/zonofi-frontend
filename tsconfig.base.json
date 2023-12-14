@@ -39,6 +39,9 @@
       "@zonofi/commerce-schemes-stack": [
         "libs/commerce/schemes-stack/src/index.ts"
       ],
+      "@zonofi/communication-chats-stack": [
+        "libs/communication/chats-stack/src/index.ts"
+      ],
       "@zonofi/field-collection": ["libs/field-collection/src/index.ts"],
       "@zonofi/field-collection-auth-stack": [
         "libs/field-collection/auth-stack/src/index.ts"

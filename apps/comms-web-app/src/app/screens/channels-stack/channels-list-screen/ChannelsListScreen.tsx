@@ -1,10 +1,18 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
-import { ListingPageBaseLayout, ThemeContext } from '@zonofi/shared';
-import * as React from 'react';
+import {
+  ListingPageBaseLayout,
+  ThemeContext,
+  globalStyles,
+} from '@zonofi/shared';
+import React from 'react';
+import { Chat } from '@pubnub/react-chat-components';
+import { MessageInput, MessageList } from '@zonofi/communication-chats-stack';
+import { View } from 'react-native';
 
-interface ChannelsListScreenProps {}
+const currentChannel = 'Default';
+const pnTheme = 'light';
 
-export const ChannelsListScreen = (props: ChannelsListScreenProps) => {
+export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   return (
     <>
@@ -37,12 +45,22 @@ export const ChannelsListScreen = (props: ChannelsListScreenProps) => {
           <div
             style={{
               flex: 0.7,
-              alignItems: 'center',
-              justifyContent: 'center',
               display: 'flex',
+              alignSelf: 'stretch',
             }}
           >
-            Right
+            <View
+              style={[
+                globalStyles.alignSelfStretch,
+                globalStyles.flex1,
+                globalStyles.pH16,
+              ]}
+            >
+              <Chat {...{ currentChannel, theme: pnTheme }}>
+                <MessageList />
+                <MessageInput />
+              </Chat>
+            </View>
           </div>
         </div>
       </ListingPageBaseLayout>
