@@ -21,6 +21,7 @@ import { Divider } from 'react-native-paper';
 import React, { useCallback } from 'react';
 import _ from 'lodash';
 import {
+  LineData,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
@@ -35,6 +36,14 @@ export const OrderDetailsScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ route, navigation }) => {
   const orderId = route?.params?.id;
+  const [fetch, response] = useGetOrderDetailsMutation();
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = selectedPrincipal?.principalWorkspaceId;
+  const [currPage, setCurrPage] = React.useState(1);
+  const [data, setData] = React.useState<LineData[]>([]);
+  const itemsPerPage = 5;
+  const maxPage = Math.ceil(response?.data?.lines?.length / itemsPerPage);
 
   // ref
   const orderDetailsModalGroupRef =
@@ -65,10 +74,26 @@ export const OrderDetailsScreen: React.FC<
     });
   };
 
-  const [fetch, response] = useGetOrderDetailsMutation();
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = selectedPrincipal?.principalWorkspaceId;
+  const handleEndReached = () => {
+    // If the current page is less than the maximum page, increment the page
+    if (currPage < maxPage) {
+      setCurrPage(currPage + 1);
+    }
+  };
+
+  React.useEffect(() => {
+    if (response.isSuccess) {
+      if (
+        !_.isNil(response?.data?.lines) &&
+        !_.isEmpty(response?.data?.lines)
+      ) {
+        // Calculate the start and end indices for the current page
+        const endIndex = currPage * itemsPerPage;
+        const d = response?.data?.lines?.slice(0, endIndex); // Get the items for the current page
+        setData([...d]);
+      }
+    }
+  }, [currPage, response]);
 
   React.useEffect(() => {
     const selectedScheme = getSelectedFilterIds(
@@ -184,7 +209,7 @@ export const OrderDetailsScreen: React.FC<
           </View>
           <Divider style={[globalStyles.divider, globalStyles.mT10]} />
           <View style={[globalStyles.pH12]}>
-            {response?.data?.lines?.map((item, index) => (
+            {data?.map((item, index) => (
               <OrderedProductsListItem
                 navigateToProduct={() =>
                   item?.productVariant?.id &&
@@ -211,6 +236,28 @@ export const OrderDetailsScreen: React.FC<
                 showDivider={index !== response?.data?.lines?.length - 1}
               />
             ))}
+            {currPage < maxPage && (
+              <TouchableOpacity
+                onPress={handleEndReached}
+                style={[
+                  globalStyles.alignSelfCenter,
+                  globalStyles.borderRd16,
+                  globalStyles.pV4,
+                  globalStyles.pH8,
+                  globalStyles.mB10,
+                  { backgroundColor: colors['lightTheme'].persianBlue },
+                ]}
+              >
+                <Text
+                  style={[
+                    globalStyles.poppinSemiBold14,
+                    { color: colors['lightTheme'].textTertiary },
+                  ]}
+                >
+                  {Strings.LOAD_MORE}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </ScrollView>

@@ -26,6 +26,7 @@ export const FeedsModal = forwardRef(
       useEventsPagination(entityTypes);
     const snapPoints = React.useMemo(() => ['75%', '96%'], []);
     const activeOffsetY = [-300, 300];
+
     return (
       <BottomSheetModalWrapper
         index={1}

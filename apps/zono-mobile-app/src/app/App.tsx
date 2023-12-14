@@ -14,7 +14,6 @@ import {
   getConfigValue,
   getSvgMaskPath,
   globalStyles,
-  useNotificationServices,
 } from '@zonofi/zono-app';
 import { CopilotProvider } from 'react-native-copilot';
 import mitt from 'mitt';
@@ -35,12 +34,6 @@ const fridaIndicator = 'frida-server';
 export const emitter = mitt();
 
 const App = () => {
-  const {
-    foregroundEventListener,
-    onAppBootstrap,
-    onAppOpenedInitialiNotification,
-    onNotificationListener,
-  } = useNotificationServices();
   const inAppUpdates = new SpInAppUpdates(false);
   const [riskDetected, setRiskDetected] = useState(false);
   const [risk, setRisk] = useState('');
@@ -96,18 +89,6 @@ const App = () => {
       }
     }
   }, [riskDetected, risk]);
-
-  React.useEffect(() => {
-    onAppBootstrap();
-    onAppOpenedInitialiNotification();
-    const unsubforegroundEventListener = foregroundEventListener();
-    const unsubNotificationListener = onNotificationListener();
-
-    return () => {
-      unsubforegroundEventListener();
-      unsubNotificationListener();
-    };
-  }, []);
 
   React.useEffect(() => {
     inAppUpdates.checkNeedsUpdate().then((result) => {

@@ -1,4 +1,5 @@
 import { Api } from '../api';
+import { updateNewFeedsAdded } from '../miscellaneous';
 import { Event, EventRequestParams } from './model';
 
 export const eventsApi = Api.injectEndpoints({
@@ -13,6 +14,14 @@ export const eventsApi = Api.injectEndpoints({
           method: 'GET',
           params: inputParams?.params,
         };
+      },
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          dispatch(updateNewFeedsAdded(true));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
   }),

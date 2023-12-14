@@ -51,6 +51,7 @@ export interface Miscellaneous {
     [screen: string]: number;
   };
   selectedPos: string[];
+  isNewFeedsAdded: boolean;
 }
 
 export interface AppParams {

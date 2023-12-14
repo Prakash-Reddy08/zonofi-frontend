@@ -18,6 +18,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
+import React from 'react';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -65,7 +66,25 @@ export const AppNavigator = () => {
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const { onMessagingInitialNotification } = useNotificationServices();
+  const {
+    onMessagingInitialNotification,
+    foregroundEventListener,
+    onAppBootstrap,
+    onAppOpenedInitialiNotification,
+    onNotificationListener,
+  } = useNotificationServices();
+
+  React.useEffect(() => {
+    onAppBootstrap();
+    onAppOpenedInitialiNotification();
+    const unsubforegroundEventListener = foregroundEventListener();
+    const unsubNotificationListener = onNotificationListener();
+
+    return () => {
+      unsubforegroundEventListener();
+      unsubNotificationListener();
+    };
+  }, []);
 
   return (
     <NavigationContainer

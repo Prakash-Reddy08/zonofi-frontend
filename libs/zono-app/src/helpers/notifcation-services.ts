@@ -2,8 +2,15 @@ import notifee, { AuthorizationStatus, EventType } from '@notifee/react-native';
 import { NavigationService } from './navigation-service';
 import { ZONOAPPROUTES } from '../constants';
 import messaging from '@react-native-firebase/messaging';
+import {
+  getSelectedPrincipalAccount,
+  store,
+  useLazyGetEventsQuery,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 export const useNotificationServices = () => {
+  const [fetchEvents] = useLazyGetEventsQuery();
   async function onDisplayNotification(title: string, body: string, data: any) {
     const permissions = await notifee.requestPermission();
 
@@ -65,6 +72,14 @@ export const useNotificationServices = () => {
         remoteMessage.notification.body,
         { ...remoteMessage.data }
       );
+      const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+      await fetchEvents({
+        workspaceId: selectedPrincipal.workspaceId,
+        params: {
+          startDate: moment().format('MM-DD-YYYY'),
+          pageNo: 1,
+        },
+      }).unwrap();
     });
   };
 

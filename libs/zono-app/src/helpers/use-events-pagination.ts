@@ -36,15 +36,13 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
   React.useEffect(() => {
     if (!_.isUndefined(events) && !_.isEmpty(events)) {
       const eventValues: Event[] = _.flatten(Object.values(events));
-      const appliedNotifications: Event[] = applyReadNotification(
-        !_.isUndefined(entityTypes)
-          ? eventValues?.filter(
-              (x) =>
-                entityTypes.includes(x.entity) &&
-                orderStatusTypes.includes(x?.addInfo?.status)
-            )
-          : eventValues
-      );
+      const appliedNotifications: Event[] = !_.isUndefined(entityTypes)
+        ? eventValues?.filter(
+            (x) =>
+              entityTypes.includes(x.entity) &&
+              orderStatusTypes.includes(x?.addInfo?.status)
+          )
+        : eventValues;
       setNotifications(appliedNotifications);
     }
   }, [events, lastRefreshedDateTime]);
@@ -65,20 +63,7 @@ export const useEventsPagination = (entityTypes: EntityType[]) => {
     }
   }, [response]);
 
-  const applyReadNotification = (data: any) => {
-    return data?.map((item) => {
-      return {
-        ...item,
-        isRead: moment(lastRefreshedDateTime).diff(item?.date) > 0,
-      };
-    });
-  };
-
-  const markAllAsRead = () => {
-    const temp = notifications;
-    temp.map((val) => (val.isRead = true));
-    setNotifications([...temp]);
-  };
+  const markAllAsRead = () => {};
 
   const onFetchNewData = () => {
     if (!stopFetching) {

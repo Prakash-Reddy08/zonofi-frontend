@@ -13,7 +13,6 @@ import moment from 'moment';
 import { Strings } from '../constants';
 import { FeedsItemIcon } from './feeds-item-icon';
 import { FeedsItemTitle } from './feeds-item-title';
-import Icon from 'react-native-easy-icon';
 
 interface FeedsListItem {
   item: Event;
@@ -36,15 +35,6 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
         style={[globalStyles.p4, globalStyles.borderRd8, globalStyles.mR16]}
       >
         <FeedsItemIcon addInfo={item.addInfo} />
-        {!item.isRead && (
-          <Icon
-            name="dot-single"
-            type="entypo"
-            color="red"
-            size={25}
-            style={styles.dot}
-          />
-        )}
       </View>
       <View style={[globalStyles.flex1]}>
         <Text
@@ -81,7 +71,3 @@ export const FeedsListItem: React.FC<FeedsListItem> = ({ item }) => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  dot: { position: 'absolute', right: -6, top: -6 },
-});

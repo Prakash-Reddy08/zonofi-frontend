@@ -59,7 +59,6 @@ export const userApi = Api.injectEndpoints({
           if (fcmEnabled && data.token) {
             const fcmDevicetoken = await messaging().getToken();
             const fcmReduxStoreToken = getFCMToken(store.getState());
-
             if (fcmDevicetoken !== fcmReduxStoreToken) {
               dispatch(
                 userApi.endpoints.updateFCMToken.initiate({

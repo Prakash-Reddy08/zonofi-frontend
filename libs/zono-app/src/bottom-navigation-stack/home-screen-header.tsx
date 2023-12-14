@@ -9,12 +9,13 @@ import {
   getSelectedPrincipalAccount,
   useAppSelector,
   useLazyListCartQuery,
-  getHomePageLastRefreshedDateTime,
+  getIsNewFeedsAdded,
+  updateNewFeedsAdded,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { CopilotStep, walkthroughable } from 'react-native-copilot';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import moment from 'moment';
 import { Copilot } from '../types';
 import { TourGuideConfig } from '../constants';
 
@@ -132,7 +133,10 @@ const NofiticationBell: React.FC<NofiticationBell> = ({
   return (
     <TouchableOpacity
       {...copilot}
-      onPress={onPress}
+      onPress={() => {
+        dispatch(updateNewFeedsAdded(false));
+        onPress();
+      }}
       style={[
         globalStyles.p8,
         globalStyles.borderRd20,
@@ -148,12 +152,10 @@ const NofiticationBell: React.FC<NofiticationBell> = ({
 interface NotificationIconProps {}
 
 const NotificationIcon: React.FC<NotificationIconProps> = () => {
-  const lastRefreshedDateTime = useAppSelector(
-    getHomePageLastRefreshedDateTime
-  );
-  const isRead = moment(lastRefreshedDateTime).diff(moment()) > 0;
+  const isNewsFeedAdded = useAppSelector(getIsNewFeedsAdded);
+
   return (
-    isRead && (
+    isNewsFeedAdded && (
       <Icon
         name="dot-single"
         type="entypo"
@@ -170,4 +172,5 @@ const styles = StyleSheet.create({
     top: -10,
     right: -1,
   },
+  dot: { position: 'absolute', right: -1, top: -13 },
 });

@@ -35,6 +35,7 @@ export const initialMiscellaneousState: Miscellaneous = {
     ProductsScreen: 0,
   },
   selectedPos: [],
+  isNewFeedsAdded: false,
 };
 
 export const miscellaneousSlice = createSlice({
@@ -150,6 +151,9 @@ export const miscellaneousSlice = createSlice({
     clearSelectedPos(state) {
       state.selectedPos = [];
     },
+    updateNewFeedsAdded(state, action: PayloadAction<boolean>) {
+      state.isNewFeedsAdded = action.payload;
+    },
   },
 });
 
@@ -177,6 +181,7 @@ export const {
   updateTabsCurrentIndex,
   updateSelectedPos,
   clearSelectedPos,
+  updateNewFeedsAdded,
 } = miscellaneousSlice.actions;
 
 export const getMiscellaneousSliceState = (
@@ -267,4 +272,9 @@ export const getTabsCurrentIndex = createSelector(
 export const getSelectedPos = createSelector(
   getMiscellaneousSliceState,
   (state) => state.selectedPos
+);
+
+export const getIsNewFeedsAdded = createSelector(
+  getMiscellaneousSliceState,
+  (state) => state.isNewFeedsAdded
 );
