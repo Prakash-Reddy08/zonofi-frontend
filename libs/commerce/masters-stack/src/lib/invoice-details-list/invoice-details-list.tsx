@@ -19,9 +19,6 @@ interface InvoiceDetailsListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-  handleDownload: () => void;
-  paymentData: CustomerInviteResponse;
-  isDownloading?: boolean;
 }
 
 export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
@@ -31,9 +28,6 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
-  handleDownload,
-  paymentData,
-  isDownloading,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -155,9 +149,6 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
         closeDrawer={() => setOpenDrawer(false)}
         lineData={selectedLine}
         invoiceId={invoiceId}
-        paymentData={paymentData}
-        handleDownload={handleDownload}
-        isDownloading={isDownloading}
       />
     </View>
   );

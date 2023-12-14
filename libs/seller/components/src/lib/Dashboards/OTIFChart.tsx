@@ -197,7 +197,7 @@ export const OTIFChart = (props) => {
 
     const distributor_name = getSelectedValues(
       ListInputItemOptions.distributors
-    )[0];
+    );
     const workspaceId =
       loggedInUserType === 'distributor'
         ? !_.isEmpty(selectedPrincipal.sellerId)

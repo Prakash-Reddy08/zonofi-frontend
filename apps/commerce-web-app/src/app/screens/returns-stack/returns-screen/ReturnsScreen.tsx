@@ -532,7 +532,7 @@ export const ReturnsScreen: React.FC = () => {
         }}
       >
         <ComingSoon featureName="Returns" />
-        {/* <View style={{ paddingHorizontal: 20 }}>
+        {/*<View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             left={principalView ? [] : ['tabs']}
             right={[
@@ -625,7 +625,8 @@ export const ReturnsScreen: React.FC = () => {
               subHeader={''}
             />
           )}
-        </View> */}
+        </View>
+        */}
       </LinearGradientCard>
       <CfaSelectionModal
         open={openSelectionModal}

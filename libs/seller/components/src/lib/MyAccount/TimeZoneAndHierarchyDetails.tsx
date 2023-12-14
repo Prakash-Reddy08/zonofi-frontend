@@ -38,6 +38,7 @@ export interface TimeZoneAndHierarchyDetailsProps {
   setEffects: React.Dispatch<React.SetStateAction<Effects>>;
   setShowState: React.Dispatch<React.SetStateAction<boolean>>;
   setIsSaveActive: React.Dispatch<React.SetStateAction<boolean>>;
+  screenWidth: number;
 }
 
 export const TimeZoneAndHierarchyDetails: React.FC<
@@ -50,6 +51,7 @@ export const TimeZoneAndHierarchyDetails: React.FC<
   setEffects,
   setShowState,
   setIsSaveActive,
+  screenWidth,
 }) => {
   const hierarchyList = getHierarchyItems();
   const hierachyData = hierarchyList.map((item) => item.name);
@@ -151,7 +153,10 @@ export const TimeZoneAndHierarchyDetails: React.FC<
             title="Time Zone"
             showDropdown={showTimeZone}
             setShowDropdown={setShowTimeZone}
-            containerStyles={styles.selectContainerStyle}
+            containerStyles={[
+              styles.selectContainerStyle,
+              { marginTop: screenWidth <= 1010 ? 10 : undefined },
+            ]}
             dropDownContainerStyles={styles.dropDownContainerStyles}
             selectedValue={details.timeZone}
             changeSelected={(v) => {

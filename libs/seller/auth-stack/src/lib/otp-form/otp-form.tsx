@@ -401,7 +401,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               />
             )}
           </View>
-          <Text style={styles.regular14Light}>{Strings.FOUR_DIGIT_BELOW}</Text>
+          <Text style={styles.regular14Light}>
+            {Strings.FOUR_DIGIT_BELOW.replace(
+              'X',
+              isMobile ? 'mobile number' : 'email'
+            )}
+          </Text>
         </View>
         <CodeField
           {...props}

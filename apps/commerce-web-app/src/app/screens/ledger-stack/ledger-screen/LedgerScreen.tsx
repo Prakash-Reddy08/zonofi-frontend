@@ -457,7 +457,7 @@ export const LedgerScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      {/* <SummaryCardHeader heading={'Ledger'} cards={cards} /> */}
+      {/*  <SummaryCardHeader heading={'Ledger'} cards={cards} />  */}
       <View
         style={{
           flexDirection: 'row',
@@ -487,7 +487,7 @@ export const LedgerScreen: React.FC = () => {
         }}
       >
         <ComingSoon featureName="Ledger" />
-        {/* <View style={{ paddingHorizontal: 12 }}>
+        {/*   <View style={{ paddingHorizontal: 12 }}>
           <CustomHeader
             heading={{ text: '' }}
             left={['heading']}
@@ -577,7 +577,8 @@ export const LedgerScreen: React.FC = () => {
             header={'No Transaction Found'}
             subHeader={''}
           />
-        )} */}
+        )}
+        */}
       </LinearGradientCard>
     </View>
   );

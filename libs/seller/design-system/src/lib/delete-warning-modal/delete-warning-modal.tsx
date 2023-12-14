@@ -11,6 +11,7 @@ export interface DeleteWarningModalProps {
   onClose: () => void;
   warningMessage: JSX.Element;
   deleteHandler: () => void;
+  buttonText?: string;
 }
 
 export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
@@ -18,6 +19,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
   onClose,
   warningMessage,
   deleteHandler,
+  buttonText = 'Delete'
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -97,7 +99,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
             />
             <Button
               variant="plain"
-              text="Delete"
+              text={buttonText}
               outerStyle={{ width: '49%' }}
               style={{
                 borderRadius: 6,
