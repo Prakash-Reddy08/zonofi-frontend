@@ -82,7 +82,7 @@ export const AvatarView: React.FC<AvatarProps> = ({
             globalStyles.borderRd50,
             globalStyles.borderSolid,
             globalStyles.pV2,
-            { borderColor: colors['lightTheme'].cosmicLatte, bottom: 10 },
+            { borderColor: colors['lightTheme'].cosmicLatte },
           ]}
         />
       )}
