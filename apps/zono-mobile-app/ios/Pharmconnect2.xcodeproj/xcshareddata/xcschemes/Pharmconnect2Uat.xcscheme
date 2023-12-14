@@ -11,6 +11,15 @@
             <ActionContent
                title = "Run Script"
                scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;echo &quot;../../environments/.env.pharma.uat&quot; &gt; /tmp/envfile&#10;">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "7088B0F02B28C13C00608E51"
+                     BuildableName = "Pharmconnect2Uat.app"
+                     BlueprintName = "Pharmconnect2Uat"
+                     ReferencedContainer = "container:Pharmconnect2.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
             </ActionContent>
          </ExecutionAction>
       </PreActions>
@@ -54,6 +63,15 @@
             <ActionContent
                title = "Run Script"
                scriptText = "# Type a script or drag a script file from your workspace to insert its path.&#10;echo &quot;../../environments/.env.pharma.uat&quot; &gt; /tmp/envfile&#10;">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "7088B0F02B28C13C00608E51"
+                     BuildableName = "Pharmconnect2Uat.app"
+                     BlueprintName = "Pharmconnect2Uat"
+                     ReferencedContainer = "container:Pharmconnect2.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
             </ActionContent>
          </ExecutionAction>
       </PreActions>
