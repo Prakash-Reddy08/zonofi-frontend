@@ -30,7 +30,9 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       e.preventDefault();
       RNExitApp.exitApp();
     });
-    return action;
+    return () => {
+      action();
+    };
   }, [navigation]);
 
   return (
