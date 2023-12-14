@@ -36,7 +36,7 @@ export enum FilterType {
 }
 
 export enum DocumentSubType {
-  GST = 'gst',
+  GST = 'gst_doc',
   DRUG_LICENSE = 'drug_license',
   SAMPLE_ORDER = 'sample_order',
   SAMPLE_RETURN_ORDER = 'sample_return_order',

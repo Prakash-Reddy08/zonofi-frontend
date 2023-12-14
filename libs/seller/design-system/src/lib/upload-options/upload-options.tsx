@@ -35,18 +35,18 @@ import {
   useLazyGetDocumentsQuery,
   DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
+import { ResizeImages } from '@zonofi/seller-utilities';
 import { WarningModal } from '../warning-modal/warning-modal';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
   label: string;
   docSubType: DocumentSubType;
-  docType?: string;
   edit?: boolean;
   customDownload?: boolean;
   fileSizeLimit?: number;
   containerStyles?: StyleProp<ViewStyle>;
-  documentMimeTypes: DocumentMimeTypes[]
+  documentMimeTypes: DocumentMimeTypes[];
 }
 
 export const getFileSize = (bytes: number) => {
@@ -64,12 +64,11 @@ export const getFileSize = (bytes: number) => {
 export const UploadOption: React.FC<UploadOptionProps> = ({
   label,
   docSubType,
-  docType,
   edit = false,
   customDownload = false,
   fileSizeLimit = 5,
   containerStyles,
-  documentMimeTypes
+  documentMimeTypes,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -86,6 +85,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
   const [cancelUpload, setCancelUpload] = useState(false);
+  const [docName, setDocName] = useState('');
 
   const getfileSize_ = async (url: string) => {
     const size_ = await getS3FileSize(url);
@@ -131,7 +131,14 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
       getDocumentResponse?.data?.length > 0
     ) {
       setFileuploaded(true);
-      getfileSize_(getDocumentResponse?.data[0]?.url);
+      const url = getDocumentResponse?.data[0]?.url;
+      getfileSize_(url);
+      const fileName = url.substring(
+        url.lastIndexOf('/') + 1,
+        url.indexOf('?')
+      );
+      const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1);
+      setDocName(`${docSubType}.${fileExtension}`);
     }
   }, [getDocumentResponse]);
 
@@ -199,7 +206,6 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     const url = response?.data ? response?.data[0].url : '';
     const fileName = url.substring(url.lastIndexOf('/') + 1, url.indexOf('?'));
     const fileExtension = fileName.substring(fileName.lastIndexOf('.') + 1);
-
     if (url.length > 0) {
       downloadFile(url, `${docSubType}-document.${fileExtension}`);
     }
@@ -221,9 +227,18 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
         const success = result.type === 'success';
         if (success && result?.output) {
           const file = result?.output[0];
+          const resizedPics = await ResizeImages([file]);
           setOutPut(file);
-          console.log('type', file.file.type)
+          console.log('type', file.file.type);
+          const extension = file.name?.split('.')[1];
+          setDocName(`${docSubType}.${extension}`);
           const fileSize = getFileSize(file.size);
+
+          const path =
+            file.file.type === 'application/pdf'
+              ? file.uri
+              : //@ts-ignore
+                resizedPics[0].path;
           if (fileSize.size > fileSizeLimit && fileSize.unit === 'mb') {
             setStatus(
               fileSizeLimit === 2
@@ -234,13 +249,14 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
           } else if (!checkIsValidFile_(file.file, documentMimeTypes)) {
             setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
             setSuccess(false);
+            setFileuploaded(true);
           } else {
             const presignedUrl = await getPresignedUrl(file.file.type);
-            await UploadToS3(
-              presignedUrl,
-              { ...file, ...file.file },
-              onUploadProgress
-            );
+            const mediaItem = {
+              uri: path,
+              type: file.file.type,
+            };
+            await UploadToS3(presignedUrl, { ...mediaItem }, onUploadProgress);
             setIsUploaded(true);
             setSuccess(success);
             setStatus(
@@ -333,6 +349,8 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     </TouchableOpacity>
   );
 
+  console.log('fileUploaded', fileUploaded, loading);
+
   const isSuccess = success || _.isUndefined(success);
 
   return (
@@ -391,7 +409,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
                 <Text
                   style={[styles.regularText, { color: theme.text.primary }]}
                 >
-                  {docType}
+                  {docName}
                 </Text>
                 <Text
                   style={[

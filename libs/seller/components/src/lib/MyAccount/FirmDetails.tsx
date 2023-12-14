@@ -272,7 +272,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   marginTop: screenWidth <= 1431 ? 1 : undefined,
                 }}
                 fileSizeLimit={2}
-                docType={'GST_doc.pdf'}
                 customDownload
                 documentMimeTypes={allowedDocumentTypes}
                 edit={user.workspaceRoles?.includes('adm') ? true : false}
@@ -372,7 +371,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               customDownload
               documentMimeTypes={allowedDocumentTypes}
               edit={user.workspaceRoles?.includes('adm') ? true : false}
-              docType={'drug_license.pdf'}
             />
           </View>
         </View>
