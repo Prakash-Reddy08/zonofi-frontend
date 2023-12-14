@@ -11,15 +11,65 @@ import {
   valueRequired,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+
 interface CreateSupportUser {
   fullName: string;
   mobileNumber: string;
   emailAdress: string;
 }
 
-export const AddUserAction: React.FC = () => {
+interface ClipBoardLine {
+  header: string;
+  text: string;
+}
+
+const ClipBoardLine = ({ header, text }) => {
   const { theme } = useContext(ThemeContext);
-  const [createUser, userCreatedResponse] = useAddSupportUserMutation();
+
+  const handleCopy = async (text: string) => {
+    Clipboard.setString(text);
+  };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', marginTop: 13 }}>
+      <div
+        style={{
+          fontSize: 12,
+          fontWeight: '800',
+          color: colors.eerieBlack.opacity40,
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
+        }}
+      >
+        {header}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'row' }}>
+        <div
+          style={{
+            color: colors.pianoBlack.color,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontWeight: '400',
+            fontSize: 16,
+            marginTop: 2,
+            marginRight: 6,
+          }}
+        >
+          {text}
+        </div>
+        <div
+          onClick={() => handleCopy(text)}
+          style={{ height: 20, width: 20, marginTop: 5, cursor: 'pointer' }}
+        >
+          <img src={Z_SVGS.Copy} style={{ width: 13, height: 16 }} alt="copy" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export const AddSupportUserAction: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
+  const [createUser, createUserResponse] = useAddSupportUserMutation();
 
   const [userDetails, setuserDetails] = React.useState<CreateSupportUser>({
     fullName: '',
@@ -31,11 +81,14 @@ export const AddUserAction: React.FC = () => {
     mobileNumber: false,
     emailAdress: false,
   });
+  const [showInviteDetails, setShowInviteDetails] = React.useState(false);
 
-  const [userInputListElement, setUserInputListElement] = React.useState<null | HTMLElement>(null);
+  const [userInputListElement, setUserInputListElement] =
+    React.useState<null | HTMLElement>(null);
   const open = Boolean(userInputListElement);
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setUserInputListElement(event.currentTarget);
+    setShowInviteDetails(false);
   };
   const handleClose = () => {
     setUserInputListElement(null);
@@ -48,7 +101,6 @@ export const AddUserAction: React.FC = () => {
       email: userDetails?.emailAdress,
     };
     createUser(body);
-    handleClose();
   };
 
   const styles: Record<string, React.CSSProperties> = {
@@ -157,6 +209,96 @@ export const AddUserAction: React.FC = () => {
       !userInputError.mobileNumber,
     [userInputError]
   );
+
+  const inviteDetails = React.useMemo(
+    () => [
+      { header: 'Login URL', text: 'https://app-qa.beta.pharmconnect.com' },
+      {
+        header: 'Mobile Number (Login Id)',
+        text: createUserResponse.data?.user?.mobile ?? '',
+      },
+      {
+        header: 'Email Address (Login Id)',
+        text: createUserResponse.data?.user?.email ?? '',
+      },
+    ],
+    [createUserResponse]
+  );
+
+  const createUserContent = () => {
+    return (
+      <div
+        style={{
+          padding: '16px',
+          paddingBottom: '10px',
+          backgroundColor: 'white',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '2px',
+        }}
+      >
+        <div>
+          <div style={styles.createUserText}>Create Support User</div>
+          <div style={styles.detailsInfo}>
+            Get started by entering the support user details you want to create.
+          </div>
+        </div>
+        {inputList.map((inputProps) => (
+          <InputField {...inputProps} />
+        ))}
+        <Button
+          variant={isUserActionDisable ? 'plain' : 'gradient'}
+          text={createUserResponse.isLoading ? 'Loading...' : 'Create'}
+          onPress={onCreateUser}
+          gradientColors={Object.values(theme.gradientButton)}
+          plainColor={theme.disabledButton.background}
+          textStyle={{
+            ...theme.fontConfig.regular,
+            color: isUserActionDisable
+              ? theme.disabledButton.text
+              : colors.white.color,
+            fontSize: 16,
+            textAlign: 'center',
+          }}
+          disabled={isUserActionDisable}
+          outerStyle={{ marginTop: 10 }}
+        />
+      </div>
+    );
+  };
+
+  const inviteDetailsContent = () => {
+    return (
+      <div
+        style={{
+          padding: '16px',
+          paddingBottom: '10px',
+          backgroundColor: 'white',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '2px',
+        }}
+      >
+        <div style={styles.createUserText}>
+          You have successfully created user
+        </div>
+        <div style={styles.detailsInfo}>
+          Share the below credentials with support user to access the
+          PharmConncet.
+        </div>
+        {inviteDetails.map((inviteDetailsProps) => (
+          <ClipBoardLine {...inviteDetailsProps} />
+        ))}
+      </div>
+    );
+  };
+
+  React.useEffect(() => {
+    if (createUserResponse.isSuccess) {
+      setShowInviteDetails(true);
+    }
+  }, [createUserResponse]);
+
   return (
     <div>
       <div
@@ -176,44 +318,7 @@ export const AddUserAction: React.FC = () => {
           'aria-labelledby': 'basic-button',
         }}
       >
-        <div
-          style={{
-            padding: '16px',
-            paddingBottom: '10px',
-            backgroundColor: 'white',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '2px',
-          }}
-        >
-          <div>
-            <div style={styles.createUserText}>Create Support User</div>
-            <div style={styles.detailsInfo}>
-              Get started by entering the support user details you want to
-              create.
-            </div>
-          </div>
-          {inputList.map((inputProps) => (
-            <InputField {...inputProps} />
-          ))}
-          <Button
-            variant={isUserActionDisable ? 'plain' : 'gradient'}
-            text={'Create'}
-            onPress={onCreateUser}
-            gradientColors={Object.values(theme.gradientButton)}
-            plainColor={theme.disabledButton.background}
-            textStyle={{
-              ...theme.fontConfig.regular,
-              color: isUserActionDisable
-                ? theme.disabledButton.text
-                : colors.white.color,
-              fontSize: 16,
-              textAlign: 'center',
-            }}
-            disabled={isUserActionDisable}
-            outerStyle={{ marginTop: 10 }}
-          />
-        </div>
+        {showInviteDetails ? inviteDetailsContent() : createUserContent()}
       </Menu>
     </div>
   );

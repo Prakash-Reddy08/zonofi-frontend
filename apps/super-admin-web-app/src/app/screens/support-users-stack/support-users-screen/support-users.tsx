@@ -1,6 +1,6 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
-  LinearGradientCard,
+  ListingPageBaseLayout,
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
@@ -13,10 +13,8 @@ import {
   useLazyGetUserSupportListQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import { AddSupportUserAction } from './add-support-user-action';
 import './style.css';
-import { AddUserAction } from './add-user-action';
 
 export const SupportUsers: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -63,51 +61,35 @@ export const SupportUsers: React.FC = () => {
   }, [searchTerm]);
 
   return (
-    <LinearGradient
-      colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      // style={{
-      //   flex: 1,
-      // }}
+    <ListingPageBaseLayout
+      colors={Object.values([
+        theme.table.linearGradient.primary,
+        theme.table.linearGradient.secondary,
+      ])}
     >
-      <LinearGradientCard
-        cardStyle={{
-          borderRadius: 4,
-          marginHorizontal: 10,
-          position: 'relative',
-          zIndex: 0,
-          marginTop: 10,
-          width: '98.6%',
-          height: '97.5%',
+      <CustomHeader
+        heading={{ text: 'User' }}
+        left={['heading']}
+        right={['search', 'filter', 'break', 'other']}
+        filter={{}}
+        search={{
+          searchData: [],
+          handleKeyEnter: () => {},
+          showSearchCard: false,
+          placeholderText: 'Search by user, mobile number and email Id',
+          searchKeyboardHandler: false,
         }}
-      >
-        <View style={{ paddingVertical: 8, marginHorizontal: 12 }}>
-          <CustomHeader
-            heading={{ text: 'User' }}
-            left={['heading']}
-            right={['search', 'filter', 'break', 'other']}
-            filter={{}}
-            search={{
-              searchData: [],
-              handleKeyEnter: () => {},
-              showSearchCard: false,
-              placeholderText: 'Search by user, mobile number and email Id',
-              searchKeyboardHandler: false,
-            }}
-            extraJSXElements={[<AddUserAction />]}
-          />
-        </View>
-        {supportListResponse?.isUninitialized ||
-        supportListResponse?.isLoading ? (
-          <TableSkeleton columnCount={5} />
-        ) : (
-          <SupportUserList
-            teamInvitesList={supportUserList}
-            columnConfig={columnConfig}
-          />
-        )}
-      </LinearGradientCard>
-    </LinearGradient>
+        extraJSXElements={[<AddSupportUserAction />]}
+      />
+      {supportListResponse?.isUninitialized ||
+      supportListResponse?.isLoading ? (
+        <TableSkeleton columnCount={5} />
+      ) : (
+        <SupportUserList
+          teamInvitesList={supportUserList}
+          columnConfig={columnConfig}
+        />
+      )}
+    </ListingPageBaseLayout>
   );
 };

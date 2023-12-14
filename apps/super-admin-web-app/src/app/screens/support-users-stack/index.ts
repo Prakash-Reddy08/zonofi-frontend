@@ -6,4 +6,4 @@ export * from './support-users-screen/support-user-details';
 export * from './support-users-screen/TabNavigator';
 export * from './support-users-screen/support-user-assigned-customers';
 export * from './support-users-screen/support-users';
-export * from './support-users-screen/add-user-action';
+export * from './support-users-screen/add-support-user-action';
