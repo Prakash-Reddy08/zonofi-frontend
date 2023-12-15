@@ -402,7 +402,7 @@ export const Orders: React.FC<OrdersProps> = ({
       isLoading={latestOrderResponse?.isLoading}
       isEmpty={getEmptyState()}
       navigateToDetails={() => {
-        connectedPOD.pod === 'Zono' &&
+        connectedPOD.pod === 'zono-india' &&
           navigate(
             `${ALL_ROUTES.ORDER_LIST.method(
               selectedPrincipal?.spaceName
