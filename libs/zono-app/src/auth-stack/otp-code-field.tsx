@@ -196,9 +196,7 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
           ]}
         >
           {channel === 'mobile'
-            ? `${Strings.MOBILE_NUM_PREFIX} ${displayTexts?.inputValue?.slice(
-                3
-              )}`
+            ? `${Strings.MOBILE_NUM_PREFIX} ${displayTexts?.inputValue}`
             : displayTexts.inputValue}
         </Text>
         <CodeField
