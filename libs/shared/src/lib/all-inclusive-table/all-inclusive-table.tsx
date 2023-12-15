@@ -78,6 +78,7 @@ export const AllInclusiveTable = (props: any) => {
     isFixed,
     customStyles,
     TableStyles,
+    minHeight = '80vh',
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -160,7 +161,8 @@ export const AllInclusiveTable = (props: any) => {
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
         maxWidth: '110vw',
-        maxHeight: '80vh',
+        maxHeight: '84vh',
+        minHeight,
       }}
       className={wrapperClassName}
       ref={containerRef}
@@ -171,7 +173,7 @@ export const AllInclusiveTable = (props: any) => {
           borderSpacing: 0,
           width: '100%',
           borderCollapse: 'collapse',
-          ...TableStyles
+          ...TableStyles,
         }}
       >
         <thead
@@ -191,8 +193,12 @@ export const AllInclusiveTable = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: 12,
                     paddingRight: 20,
-                    borderTop:  customStyles?.borderTop  ?? `2px solid ${theme.table.highlight}`,
-                    borderBottom: customStyles?.borderBottom ?? `2px solid ${theme.table.highlight}`,
+                    borderTop:
+                      customStyles?.borderTop ??
+                      `2px solid ${theme.table.highlight}`,
+                    borderBottom:
+                      customStyles?.borderBottom ??
+                      `2px solid ${theme.table.highlight}`,
                     minWidth: 100,
                     backgroundColor: theme.dropDown.background,
                   }}
