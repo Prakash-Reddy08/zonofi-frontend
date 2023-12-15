@@ -33,6 +33,8 @@ interface EditCodeFieldProps {
   resendCodeEnabled: boolean;
 }
 
+const RESEND_COUNTER_SECONDS = 120;
+
 export const EditCodeField: React.FC<EditCodeFieldProps> = ({
   codeFieldProps,
   ref,
@@ -130,7 +132,7 @@ export const EditCodeField: React.FC<EditCodeFieldProps> = ({
                 {`${Strings.RESEND_OTP_IN} `}
                 <CountDown
                   key={key}
-                  until={locked ? 0 : 30}
+                  until={locked ? 0 : RESEND_COUNTER_SECONDS}
                   digitStyle={styles.digitBackgroundStyle}
                   digitTxtStyle={styles.digitTextStyle}
                   onFinish={() => {

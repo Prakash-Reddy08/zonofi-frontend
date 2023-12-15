@@ -1,39 +1,27 @@
 import React, { useContext } from 'react';
-import {
-  LinearGradientCard,
-  ThemeContext,
-} from '@zonofi/shared';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { getStatus } from '../invoices-list/invoices-list';
-import DownloadButton from '../download-button/download-button';
+import InvoiceDownloadAction from '../invoice-download-action/invoice-download-action';
+import { useSearchParams } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface InvoiceDetailsHeaderProps {
   title?: string;
   goBack: () => void;
   status?: string;
-  onDownload?: () => void;
-  isDownloading?: boolean;
-  invoices?: { id: string; invoiceNumber: string }[];
 }
 
 export const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
   title,
   goBack,
   status,
-  isDownloading = false,
-  onDownload,
-  invoices,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [searchParams] = useSearchParams();
+  const invoiceId = searchParams.get('id') ?? '';
 
   return (
     <LinearGradientCard cardStyle={styles.container}>
@@ -60,24 +48,26 @@ export const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
         )}
       </View>
       <View style={styles.right}>
-        {isDownloading && (
-          <ActivityIndicator color={theme?.text.primary} size={20} />
-        )}
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TouchableOpacity disabled={isDownloading}>
-            <DownloadButton
-              invoices={invoices}
-              summaryText={'Invoice Summary'}
-              onSubmit={() => onDownload && onDownload()}
-              id={0}
-            />
-          </TouchableOpacity>
+          <InvoiceDownloadAction
+            fromDetails={true}
+            selectedInvoiceIds={[]}
+            docNumber={title}
+            downLoadOptions={{
+              invoiceIds: [invoiceId],
+              downloadType: 'IL',
+              downloadFormat: 'text/csv',
+              includePayment: true,
+              startDate: '',
+              endDate: '',
+            }}
+          />
           <Text
             style={{
               color: theme.enableEdit ? theme.text.primary : '#4481B4',
               fontFamily: theme.fontConfig.regular.fontFamily,
               fontSize: 16,
-              marginLeft: -10,
+              marginLeft: 0,
             }}
           >
             Download

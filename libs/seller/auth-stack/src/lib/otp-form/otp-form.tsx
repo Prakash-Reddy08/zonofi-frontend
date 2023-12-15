@@ -54,6 +54,7 @@ export interface OtpFormProps {
 }
 
 const CELL_COUNT = 4;
+const RESEND_COUNTER_SECONDS = 120;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
   navigateFunction,
@@ -400,7 +401,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               />
             )}
           </View>
-          <Text style={styles.regular14Light}>{Strings.FOUR_DIGIT_BELOW}</Text>
+          <Text style={styles.regular14Light}>
+            {Strings.FOUR_DIGIT_BELOW.replace(
+              'X',
+              isMobile ? 'mobile number' : 'email'
+            )}
+          </Text>
         </View>
         <CodeField
           {...props}
@@ -454,7 +460,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               {`${Strings.RESEND_OTP_IN} `}
               <CountDown
                 key={key}
-                until={locked ? 0 : 30}
+                until={locked ? 0 : RESEND_COUNTER_SECONDS}
                 digitStyle={styles.digitBackgroundStyle}
                 digitTxtStyle={styles.digitTextStyle}
                 onFinish={() => {

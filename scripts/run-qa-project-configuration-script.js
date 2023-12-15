@@ -99,6 +99,12 @@ const commerceContent = `
           "buildTarget": "commerce-web-app:build:production"
         }
       }
+    },
+     "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js commerce && node scripts/rename-build-files.js commerce"
+      }
     }
   },
   "tags": []
@@ -206,6 +212,12 @@ const superAdminContent = `
           "buildTarget": "super-admin-web-app:build:production"
         }
       }
+    },
+     "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js super-admin && node scripts/rename-build-files.js super-admin"
+      }
     }
   },
   "tags": []
@@ -312,6 +324,12 @@ const supportContent = `
         "production": {
           "buildTarget": "support-web-app:build:production"
         }
+      }
+    },
+     "compress-before-publish": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/compress-build-files.js support && node scripts/rename-build-files.js support"
       }
     }
   },

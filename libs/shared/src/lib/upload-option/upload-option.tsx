@@ -1,6 +1,5 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
-  Animated,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -16,32 +15,32 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
-import {
-  Strings,
-  checkIsValidFile,
-  getDocumentAsync,
-  titleTruncate,
-} from '../helpers';
+import { Strings, checkIsValidFile, getDocumentAsync } from '../helpers';
 import { FileUploadOutput } from '../types';
 import { UploadToS3 } from '../helpers';
-import { ProgressBar } from 'react-native-paper';
 import _ from 'lodash';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { SHARED_SVGS } from '../assets';
+import { LoadingSpinner } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
   label: string;
   getPresignedUrl: (mimeType: string) => Promise<string>;
   checkUpload?: (state: boolean) => void;
-  input?: boolean;
-  docIcon?: any;
   onDownload?: () => void;
   isFileUploded?: boolean;
   docType?: string;
   edit?: boolean;
-  onDelete?: () => void;
+  onDelete?: (val: boolean) => void;
   customDownload?: boolean;
+  fileSizeLimit?: number;
+  fileSize_?: number;
+  setCancelUpload?: React.Dispatch<React.SetStateAction<boolean>>;
+  cancelUpload?: boolean;
+  containerStyles?: StyleProp<ViewStyle>;
+  fileFormat?: string;
 }
 
 export const getFileSize = (bytes: number) => {
@@ -60,14 +59,18 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   label,
   getPresignedUrl,
   checkUpload,
-  input,
-  docIcon,
   onDownload,
   isFileUploded,
   docType,
   edit = false,
   onDelete,
   customDownload = false,
+  fileSizeLimit = 5,
+  fileSize_,
+  setCancelUpload,
+  cancelUpload,
+  containerStyles,
+  fileFormat,
 }) => {
   const [fileUploaded, setFileuploaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -76,7 +79,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   const [status, setStatus] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const position = useRef(new Animated.Value(1)).current;
+  const [isUploaded, setIsUploaded] = useState(false);
 
   const [percentCompleted, setPercentCompleted] = useState(0);
 
@@ -85,21 +88,47 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
   };
 
   useEffect(() => {
+    if (isUploaded && cancelUpload) {
+      onDelete && onDelete(false);
+      setIsUploaded(false);
+      setSuccess(false);
+    }
+  }, [success]);
+
+  useEffect(() => {
+    if (!_.isUndefined(fileSize_) && fileSize_ !== 0) {
+      const { size, unit } = getFileSize(fileSize_);
+      setStatus(`File size ${size}${unit}`);
+    }
+  }, [fileSize_]);
+
+  useEffect(() => {
     setFileuploaded(isFileUploded ? isFileUploded : false);
+    cancelUpload && setFileuploaded(false);
+    setCancelUpload && setCancelUpload(false);
   }, [isFileUploded]);
 
   const upload = async () => {
-    setLoading(true);
     try {
       const result = await getDocumentAsync({});
       if (result) {
+        setLoading(true);
+        setSuccess(undefined);
         const success = result.type === 'success';
         if (success && result?.output) {
           const file = result?.output[0];
           setOutPut(file);
+          const format = file.name?.split('.')[1];
           const fileSize = getFileSize(file.size);
-          if (fileSize.size > 5 && fileSize.unit === 'mb') {
-            setStatus(Strings.FILE_SIZE_EXCEEDED_ERROR);
+          if (fileSize.size > fileSizeLimit && fileSize.unit === 'mb') {
+            setStatus(
+              fileSizeLimit === 2
+                ? Strings.FILE_SIZE_EXCEEDED_ERROR_
+                : Strings.FILE_SIZE_EXCEEDED_ERROR
+            );
+            setSuccess(false);
+          } else if (!_.isUndefined(fileFormat) && fileFormat !== format) {
+            setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
             setSuccess(false);
           } else if (!checkIsValidFile(file.file)) {
             setStatus(Strings.INVALID_FILE_FORMAT_ERROR);
@@ -111,14 +140,21 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
               { ...file, ...file.file },
               onUploadProgress
             );
+            setIsUploaded(true);
             setSuccess(success);
-            setStatus(success ? Strings.UPLOADED : Strings.UPLOAD_ERROR);
+            setStatus(
+              success
+                ? `File size ${fileSize.size}${fileSize.unit}`
+                : Strings.UPLOAD_ERROR
+            );
+            setPercentCompleted(0);
           }
           setFileuploaded(true);
         }
       } else {
         setStatus(Strings.UPLOAD_ERROR);
         setSuccess(false);
+        setLoading(false);
       }
     } catch (error) {
       console.error(error);
@@ -133,294 +169,198 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     }
   }, [success]);
 
-  const fileSize = getFileSize(output ? output.file.size : 0);
-
-  const _returnAnimatedTitleStyles = () => {
-    return {
-      top: position.interpolate({
-        inputRange: [0, 1],
-        outputRange: [34, 10],
-      }),
-      fontSize: 12,
-      color: '#9295a5',
-      backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-    };
+  const renderLabel = () => {
+    return (
+      <Text style={[styles.regularText, { color: theme.input.label }]}>
+        {`${Strings.UPLOAD} ${label}`}
+      </Text>
+    );
   };
+
+  const renderReUpload = () => (
+    <CustomPopUp
+      icon={
+        <Icon
+          type="ionicon"
+          name="reload"
+          color={colors.apple.color}
+          size={16}
+          onPress={upload}
+          style={{ marginRight: 5 }}
+        />
+      }
+      arrow={true}
+      color={colors.manatee.primary}
+      event={'hover'}
+      content={
+        <Text style={[styles.regularTextWhite, { fontSize: 14 }]}>
+          Re-Upload
+        </Text>
+      }
+      padding={'5px'}
+      border={{
+        borderRadius: 3,
+      }}
+    />
+  );
 
   const renderFileUpload = (containerStyles: StyleProp<ViewStyle>) => (
     <TouchableOpacity style={containerStyles} onPress={upload}>
-      <View
-        style={[
-          styles.row,
-          {
-            justifyContent: 'center',
-          },
-        ]}
-      >
-        <Icon
-          type="feather"
-          name="upload"
-          size={14}
-          color={colors.eerieBlack.teritiary}
+      <View style={[styles.row]}>
+        <Image
+          source={{ uri: SHARED_SVGS.UploadIcon }}
+          style={{
+            height: 32,
+            width: 32,
+            marginHorizontal: 9,
+          }}
         />
-        <Text style={[styles.regularText, { color: theme.input.label }]}>
-          {Strings.UPLOAD}
-        </Text>
+        <View style={styles.column}>
+          {renderLabel()}
+          <Text style={[styles.italicText, { textAlign: 'left' }]}>
+            {customDownload
+              ? Strings.UPLOAD_PDF_FORMAT
+              : Strings.UPLOAD_FORMAT_LIMIT}
+          </Text>
+        </View>
       </View>
-      <Text style={styles.italicText}>
-        {_.isUndefined(success)
-          ? customDownload
-            ? Strings.UPLOAD_PDF_FORMAT
-            : Strings.UPLOAD_FORMAT_LIMIT
-          : status}
-      </Text>
     </TouchableOpacity>
   );
 
-  const renderTitle = () => (
-    <View>
-      {output
-        ? output.name &&
-          (output.name.length < 25 ? (
-            <Text style={[styles.regularText, { color: theme.text.primary }]}>
-              {output?.name}
-            </Text>
-          ) : (
-            <CustomPopUp
-              icon={
-                <Text
-                  style={[styles.regularText, { color: theme.text.primary }]}
-                >
-                  {titleTruncate(output.name, 25)}
-                </Text>
-              }
-              arrow={true}
-              color={colors.manatee.primary}
-              event={'hover'}
-              content={
-                <Text
-                  style={[
-                    styles.regularTextWhite,
-                    { color: theme.text.primary },
-                  ]}
-                >
-                  {output.name}
-                </Text>
-              }
-              padding={3}
-              border={{
-                borderRadius: 3,
-              }}
-            />
-          ))
-        : docType && (
-            <Text style={[styles.regularText, { color: theme.text.primary }]}>
-              {docType}
-            </Text>
-          )}
-    </View>
-  );
+  const isSuccess = success || _.isUndefined(success);
 
   return (
-    <View>
-      {input ? (
+    <View
+      style={[
+        styles.inputContainer,
+        {
+          backgroundColor: theme.enableEdit ? 'transparent' : '#F7F9FD',
+          borderColor: theme.input.border,
+          borderStyle: 'dashed',
+        },
+        containerStyles,
+      ]}
+    >
+      {fileUploaded || loading ? (
         <View
-          style={[
-            styles.inputContainer,
-            {
-              backgroundColor: theme.enableEdit ? 'transparent' : '#F7F9FD',
-              borderColor: theme.input.border,
-            },
-          ]}
+          style={{
+            flexDirection: 'row',
+            height: '100%',
+            alignItems: 'center',
+            width: '100%',
+            justifyContent: 'space-between',
+            zIndex: 1000,
+          }}
         >
-          <Animated.Text
-            style={[
-              { color: theme.input.placeHolder, marginLeft: 10 },
-              _returnAnimatedTitleStyles(),
-              styles.titleStyles,
-            ]}
+          <View
+            style={{
+              height: '100%',
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
           >
-            {label}
-          </Animated.Text>
-          {fileUploaded ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                marginTop: -6,
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                zIndex: 1000,
-              }}
-            >
-              <View
-                style={{
-                  height: '100%',
-                  flexDirection: 'row',
-                  alignItems: 'center',
+            {loading ? (
+              <LoadingSpinner
+                size={'small'}
+                color="#6ABE4D"
+                containerStyle={{ marginHorizontal: 10 }}
+              />
+            ) : (
+              <Image
+                source={{
+                  uri: isSuccess ? SHARED_SVGS.DocIcon : SHARED_SVGS.UploadIcon,
                 }}
-              >
-                <Image
-                  source={{ uri: docIcon }}
-                  style={{
-                    height: 15,
-                    width: 15,
-                    marginHorizontal: 6,
-                  }}
-                />
-                {renderTitle()}
-              </View>
-              <View
                 style={{
-                  flexDirection: 'row',
-                  marginRight: 6,
-                  height: '100%',
-                  alignItems: 'center',
+                  height: isSuccess ? 26 : 32,
+                  width: isSuccess ? 19.81 : 32,
+                  marginRight: 10,
+                  marginLeft: 13,
                 }}
+              />
+            )}
+            <View style={{ flexDirection: 'column' }}>
+              <Text style={[styles.regularText, { color: theme.text.primary }]}>
+                {docType}
+              </Text>
+              <Text
+                style={[
+                  styles.italicText,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: isSuccess
+                      ? colors.grey.primary
+                      : colors.venetianRed.color,
+                    textAlign: 'left',
+                  },
+                ]}
               >
-                <TouchableOpacity
-                  style={{ marginRight: 6 }}
-                  onPress={() => onDownload && onDownload()}
-                >
-                  <Icon
-                    type={'antdesign'}
-                    name={'download'}
-                    size={15}
-                    color={
-                      theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
-                    }
-                  />
-                </TouchableOpacity>
-                {edit && (
+                {loading ? `Uploading ${percentCompleted}% of 100%` : status}
+              </Text>
+            </View>
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              marginRight: 6,
+              height: '100%',
+              alignItems: 'center',
+            }}
+          >
+            {isSuccess && !loading && (
+              <>
+                {!_.isUndefined(fileFormat) && (
                   <TouchableOpacity
-                    onPress={() => {
-                      onDelete && onDelete();
-                    }}
+                    style={{ marginRight: 10 }}
+                    onPress={() => onDownload && onDownload()}
                   >
                     <Icon
-                      type={'material'}
-                      name={'delete-outline'}
-                      size={18}
+                      type={'antdesign'}
+                      name={'download'}
+                      size={16}
                       color={
                         theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
                       }
                     />
                   </TouchableOpacity>
                 )}
-              </View>
-            </View>
-          ) : (
-            renderFileUpload({ marginTop: -18 })
-          )}
+
+                {edit && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      onDelete && onDelete(true);
+                    }}
+                    style={{ marginRight: 5 }}
+                  >
+                    <Image
+                      source={{ uri: SHARED_SVGS.DeleteIcon }}
+                      style={{ height: 17, width: 17 }}
+                    />
+                  </TouchableOpacity>
+                )}
+              </>
+            )}
+            {isSuccess === false && !loading && renderReUpload()}
+            {loading && (
+              <TouchableOpacity
+                onPress={() => {
+                  setCancelUpload && setCancelUpload(true);
+                  setLoading(false);
+                  setFileuploaded(false);
+                }}
+                style={{ marginRight: 3 }}
+              >
+                <Icon
+                  type="antdesign"
+                  name="closecircle"
+                  color={'#808285'}
+                  size={16}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       ) : (
-        <View style={styles.outerContainer}>
-          <Text style={styles.boldText}>{label}</Text>
-          {!fileUploaded ? (
-            renderFileUpload(styles.container)
-          ) : (
-            <View>
-              <View
-                style={[
-                  styles.container,
-                  !success && {
-                    borderColor: colors.mediumCarmine.opacity50,
-                    backgroundColor: colors.mediumCarmine.opacity5,
-                  },
-                ]}
-              >
-                <View style={[styles.row, { justifyContent: 'space-between' }]}>
-                  <View>
-                    <View style={styles.row}>
-                      <Icon
-                        type="antdesign"
-                        name="file1"
-                        size={16}
-                        color={colors.eerieBlack.teritiary}
-                        style={{ paddingRight: 10 }}
-                      />
-                      {renderTitle()}
-                    </View>
-                    <View style={styles.row}>
-                      <Text style={styles.italicText}>
-                        {`${fileSize.size} ${fileSize.unit} `}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.italicText,
-                          {
-                            color: success
-                              ? colors.apple.color
-                              : colors.venetianRed.color,
-                          },
-                        ]}
-                      >
-                        {status}
-                      </Text>
-                    </View>
-                  </View>
-                  {success ? (
-                    <CustomPopUp
-                      icon={
-                        <Icon
-                          type="ionicon"
-                          name="close"
-                          color={colors.gray.primary}
-                          size={16}
-                          onPress={() => {
-                            setFileuploaded(false);
-                            setSuccess(undefined);
-                          }}
-                        />
-                      }
-                      arrow={true}
-                      color={colors.manatee.primary}
-                      event={'hover'}
-                      content={
-                        <Text style={styles.regularTextWhite}>Remove</Text>
-                      }
-                      padding={'10px'}
-                      border={{
-                        borderRadius: 3,
-                      }}
-                    />
-                  ) : (
-                    <CustomPopUp
-                      icon={
-                        <Icon
-                          type="ionicon"
-                          name="reload"
-                          color={colors.apple.color}
-                          size={16}
-                          onPress={upload}
-                        />
-                      }
-                      arrow={true}
-                      color={colors.manatee.primary}
-                      event={'hover'}
-                      content={
-                        <Text style={styles.regularTextWhite}>Reupload</Text>
-                      }
-                      padding={'10px'}
-                      border={{
-                        borderRadius: 3,
-                      }}
-                    />
-                  )}
-                </View>
-              </View>
-              {loading && percentCompleted > 0 && (
-                <ProgressBar
-                  progress={percentCompleted}
-                  style={{
-                    backgroundColor: colors.lightMossGreen.opacity50,
-                    marginBottom: hp(-1),
-                  }}
-                  color={colors.apple.color}
-                />
-              )}
-            </View>
-          )}
-        </View>
+        renderFileUpload({ marginTop: 0 })
       )}
     </View>
   );
@@ -442,19 +382,21 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderRadius: 4,
-    paddingHorizontal: wp(2),
     justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
   },
+  column: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+  },
   regularText: {
     ...fontConfig.default.segoeRegular,
     fontSize: 16,
     lineHeight: 20,
     color: colors.eerieBlack.teritiary,
-    textAlign: 'center',
   },
   regularTextWhite: {
     ...fontConfig.default.segoeRegular,
@@ -464,10 +406,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   italicText: {
-    ...fontConfig.default.segoeItalic,
-    fontSize: 12,
+    ...fontConfig.default.segoeRegular,
+    fontSize: 11,
     lineHeight: 16,
-    color: colors.manatee.color,
+    color: colors.grey.primary,
     textAlign: 'center',
   },
   titleStyles: {
@@ -481,7 +423,8 @@ const styles = StyleSheet.create({
   inputContainer: {
     borderStyle: 'solid',
     marginVertical: 4,
-    paddingTop: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
     borderColor: '#29346280',
     borderWidth: 1,
     height: 50,
