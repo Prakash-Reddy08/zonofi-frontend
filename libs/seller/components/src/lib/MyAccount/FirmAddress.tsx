@@ -89,7 +89,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
           fontSize: 16,
           color: theme.enableEdit ? theme.input.label : '#808285',
           fontFamily: theme.fontConfig.semiBold.fontFamily,
-          marginVertical: 20,
+          marginVertical: 26,
         }}
       >
         {FirmDetailsConstants.ADDRESS_DETAILS}

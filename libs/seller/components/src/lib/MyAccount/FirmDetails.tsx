@@ -50,7 +50,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           fontSize: 16,
           color: theme.enableEdit ? '#9295A5' : theme.text.primary,
           fontFamily: theme.fontConfig.semiBold.fontFamily,
-          marginBottom: 20,
+          marginBottom: 28,
         }}
       >
         {FirmDetailsConstants.FIRM_DETAILS}

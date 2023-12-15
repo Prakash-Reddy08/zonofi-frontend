@@ -36,6 +36,7 @@ export const FirmLicense: React.FC<FirmLicenseProps> = ({
             fontSize: 16,
             color: theme.enableEdit ? theme.input.label : '#808285',
             marginVertical: 20,
+            marginBottom: 28,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
