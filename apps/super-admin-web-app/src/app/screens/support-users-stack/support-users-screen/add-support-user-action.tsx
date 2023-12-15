@@ -19,8 +19,6 @@ interface CreateSupportUser {
   emailAdress: string;
 }
 
-const intial;
-
 export const AddSupportUserAction: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [createUser, createUserResponse] = useAddSupportUserMutation();
