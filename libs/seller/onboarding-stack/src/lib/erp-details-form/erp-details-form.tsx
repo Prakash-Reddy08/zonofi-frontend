@@ -78,6 +78,7 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
           <InputField
             label={Strings.ERP_NAME}
             initialValue={data.erpName}
+            containerStyle={{width: 362}}
             onValidate={(isValid, text) => {
               if (isValid) {
                 setData({ ...data, erpName: text });
@@ -90,7 +91,6 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
 
           <UploadOption
             label={Strings.SAMPLE_ORDER_FILE}
-            customDownload
             documentMimeTypes={allowedDocumentTypes}
             docSubType={DocumentSubType.SAMPLE_ORDER}
             containerStyles={{ width: 362, marginTop: 10 }}
@@ -108,6 +108,7 @@ export const ErpDetailsForm: React.FC<ErpDetailsFormProps> = ({
           <InputField
             label={Strings.ERP_VERSION}
             initialValue={data.erpVersion}
+            containerStyle={{width: 362}}
             onValidate={(isValid, text) => {
               if (isValid) {
                 setData({ ...data, erpVersion: text });
@@ -155,9 +156,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     marginHorizontal: wp(5),
+    marginLeft: 20
   },
-  left: { paddingRight: wp(1), width: wp(25) },
-  right: { paddingLeft: wp(1), width: wp(25) },
+  left: { paddingRight: wp(1), width: wp(30) },
+  right: { paddingLeft: wp(0), width: wp(20) },
   button: {
     paddingVertical: hp(2),
     marginHorizontal: wp(25),
