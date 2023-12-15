@@ -459,81 +459,93 @@ export const OrdersCart: React.FC = () => {
     let ctrl = new AbortController();
     if (showModal) {
       const fetchData = async () => {
-        await fetchEventSource(
-          getConfigValue('API_ENDPOINT') + 'communication/listen',
-          {
-            headers: {
-              Accept: 'text/event-stream',
-              Authorization: 'Bearer ' + accessToken,
-            },
-            signal: ctrl.signal,
-            onopen: async (res) => {
-              console.log('res: ', res);
-              const contentType = res.headers.get('content-type');
-              console.log('contentType: ', contentType);
-              if (!contentType && !contentType?.includes('text/event-stream')) {
-                console.log('Content type is not event stream');
+        try {
+          await fetchEventSource(
+            getConfigValue('API_ENDPOINT') + 'communication/listen',
+            {
+              headers: {
+                Accept: 'text/event-stream',
+                Authorization: 'Bearer ' + accessToken,
+              },
+              signal: ctrl.signal,
+              onopen: async (res) => {
+                console.log('connection established');
+                console.log('res: ', res);
+                const contentType = res.headers.get('content-type');
+                console.log('contentType: ', contentType);
+                if (
+                  !contentType &&
+                  !contentType?.includes('text/event-stream')
+                ) {
+                  console.log('Content type is not event stream');
+                  console.log('aborting connection');
+                  ctrl.abort();
+                }
+              },
+              onmessage(event) {
+                console.log('received event');
+                console.log('event: ', event);
+                const activePOOrderList = getActivePOOrder(store.getState());
+                if (!event?.data?.length) {
+                  return;
+                }
+                const eventData: MappingEventResponse = JSON.parse(event?.data);
+                if (eventData && eventData?.data?.length) {
+                  eventData?.data?.forEach((obj) => {
+                    console.log('obj: ', obj);
+                    let poFileIndex = activePOOrderList?.findIndex(
+                      (poFile) => poFile?.id === obj?.poFileId
+                    );
+                    if (
+                      poFileIndex !== -1 &&
+                      activePOOrderList &&
+                      activePOOrderList[poFileIndex] &&
+                      activePOOrderList[poFileIndex]?.lines
+                    ) {
+                      let poFileLineIndex = activePOOrderList[
+                        poFileIndex
+                      ]?.lines?.findIndex((line) => line?.id === obj?.id);
+
+                      if (
+                        poFileLineIndex !== undefined &&
+                        poFileLineIndex >= 0
+                      ) {
+                        dispatch(
+                          updatePOFileLineByEvent({
+                            mappingEventData: obj,
+                            poFileIndex: poFileIndex,
+                            poFileLineIndex: poFileLineIndex,
+                          })
+                        );
+                      }
+                    }
+                  });
+                }
+              },
+              onclose() {
+                console.log('Connection closed by the server');
                 console.log('aborting connection');
                 ctrl.abort();
-              }
-            },
-            onmessage(event) {
-              console.log('event: ', event);
-              const activePOOrderList = getActivePOOrder(store.getState());
-              if (!event?.data?.length) {
-                return;
-              }
-              const eventData: MappingEventResponse = JSON.parse(event?.data);
-              if (eventData && eventData?.data?.length) {
-                eventData?.data?.forEach((obj) => {
-                  console.log('obj: ', obj);
-                  let poFileIndex = activePOOrderList?.findIndex(
-                    (poFile) => poFile?.id === obj?.poFileId
-                  );
-                  if (
-                    poFileIndex !== -1 &&
-                    activePOOrderList &&
-                    activePOOrderList[poFileIndex] &&
-                    activePOOrderList[poFileIndex]?.lines
-                  ) {
-                    let poFileLineIndex = activePOOrderList[
-                      poFileIndex
-                    ]?.lines?.findIndex((line) => line?.id === obj?.id);
-
-                    if (poFileLineIndex !== undefined && poFileLineIndex >= 0) {
-                      dispatch(
-                        updatePOFileLineByEvent({
-                          mappingEventData: obj,
-                          poFileIndex: poFileIndex,
-                          poFileLineIndex: poFileLineIndex,
-                        })
-                      );
-                    }
-                  }
-                });
-              }
-            },
-            onclose() {
-              console.log('Connection closed by the server');
-              console.log('aborting connection');
-              ctrl.abort();
-              // New instance of ctrl will discard the earlier connection completely
-              ctrl = new AbortController();
-            },
-            onerror(err) {
-              console.log('There was an error from server', err);
-              throw err;
-            },
-          }
-        );
+                // New instance of ctrl will discard the earlier connection completely
+                ctrl = new AbortController();
+              },
+              onerror(err) {
+                console.log('onerror triggered');
+                console.log('err', err);
+                throw new Error(err);
+              },
+            }
+          );
+        } catch (error) {
+          console.log('error: ', error);
+          console.log('aborting connection');
+          ctrl.abort();
+          // New instance of ctrl will discard the earlier connection completely
+          ctrl = new AbortController();
+          fetchData();
+        }
       };
-      try {
-        fetchData();
-      } catch (error) {
-        console.log('error: ', error);
-        console.log('aborting connection');
-        ctrl.abort();
-      }
+      fetchData();
     }
     return () => {
       console.log('aborting connection');

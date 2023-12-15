@@ -755,82 +755,85 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     let ctrl = new AbortController();
     const fetchData = async () => {
       console.log('establishing connection');
-      await fetchEventSource(
-        getConfigValue('API_ENDPOINT') + 'communication/listen',
-        {
-          headers: {
-            Accept: 'text/event-stream',
-            Authorization: 'Bearer ' + accessToken,
-          },
-          signal: ctrl.signal,
-          onopen: async (res) => {
-            console.log('res: ', res);
-            const contentType = res.headers.get('content-type');
-            console.log('contentType: ', contentType);
-            if (!contentType && !contentType?.includes('text/event-stream')) {
-              console.log('Content type is not event stream');
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') + 'communication/listen',
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              console.log('event.data: ', event?.data);
+              if (!event?.data?.length) {
+                return;
+              }
+              const eventData: MappingEventResponse = JSON.parse(event?.data);
+              console.log(eventData?.data);
+              if (eventData && eventData?.data?.length) {
+                const modifiedResponse = [...mappedResponse];
+                eventData?.data?.forEach((obj) => {
+                  const indexToUpdate = mappedResponse?.findIndex(
+                    (x) => x.id === obj?.id
+                  );
+                  if (indexToUpdate !== -1) {
+                    modifiedResponse[indexToUpdate] = {
+                      ...modifiedResponse[indexToUpdate],
+                      isMapped: true,
+                      productVariantId: obj?.productVariantId,
+                      pts: Number(obj?.pts) / 100,
+                      principalErpSku: obj?.principalErpSku ?? '',
+                      principalProductName: obj?.principalProductName ?? '',
+                      minQty: obj?.minQty ?? 0,
+                      currentStock: obj?.currentStock ?? 'NA',
+                      unitQuantity: obj?.unitQuantity,
+                      packSize: obj?.packing?.toString() ?? '',
+                      packing: obj?.packing ?? '0',
+                      quantity: obj?.quantity,
+                    };
+                  }
+                });
+                setMappedResponse(modifiedResponse);
+              }
+            },
+            onclose() {
+              console.log('Connection closed by the server');
               console.log('aborting connection');
               ctrl.abort();
-            }
-          },
-          onmessage(event) {
-            console.log('event: ', event);
-            console.log('event.data: ', event?.data);
-            if (!event?.data?.length) {
-              return;
-            }
-            const eventData: MappingEventResponse = JSON.parse(event?.data);
-            console.log(eventData?.data);
-            if (eventData && eventData?.data?.length) {
-              const modifiedResponse = [...mappedResponse];
-              eventData?.data?.forEach((obj) => {
-
-                const indexToUpdate = mappedResponse?.findIndex(
-                  (x) => x.id === obj?.id
-                );
-                if (indexToUpdate !== -1) {
-                  modifiedResponse[indexToUpdate] = {
-                    ...modifiedResponse[indexToUpdate],
-                    isMapped: true,
-                    productVariantId: obj?.productVariantId,
-                    pts: Number(obj?.pts) / 100,
-                    principalErpSku: obj?.principalErpSku ?? '',
-                    principalProductName: obj?.principalProductName ?? '',
-                    minQty: obj?.minQty ?? 0,
-                    currentStock: obj?.currentStock ?? 'NA',
-                    unitQuantity: obj?.unitQuantity,
-                    packSize: obj?.packing?.toString() ?? '',
-                    packing: obj?.packing ?? '0',
-                    quantity: obj?.quantity,
-                  };
-                }
-              });
-              setMappedResponse(modifiedResponse);
-            }
-          },
-          onclose() {
-            console.log('Connection closed by the server');
-            console.log('aborting connection');
-            ctrl.abort();
-            // New instance of ctrl will discard the earlier connection completely
-            ctrl = new AbortController();
-          },
-          onerror(err) {
-            console.log('There was an error from server', err);
-            console.log('aborting connection');
-            ctrl.abort();
-            ctrl = new AbortController();
-          },
-        }
-      );
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        fetchData();
+      }
     };
-    try {
-      fetchData();
-    } catch (error) {
-      console.log('error: ', error);
-      console.log('aborting connection');
-      ctrl.abort();
-    }
+    fetchData();
     return () => {
       console.log('aborting connection');
       ctrl.abort();
