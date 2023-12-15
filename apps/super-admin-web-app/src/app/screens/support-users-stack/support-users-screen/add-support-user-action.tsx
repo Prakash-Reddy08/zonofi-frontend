@@ -11,8 +11,7 @@ import {
   valueRequired,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { ClipBoardLine } from '@zonofi/super-admin-components';
 
 interface CreateSupportUser {
   fullName: string;
@@ -20,72 +19,31 @@ interface CreateSupportUser {
   emailAdress: string;
 }
 
-interface ClipBoardLine {
-  header: string;
-  text: string;
-}
-
-const ClipBoardLine = ({ header, text }) => {
-  const { theme } = useContext(ThemeContext);
-
-  const handleCopy = async (text: string) => {
-    Clipboard.setString(text);
-  };
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', marginTop: 13 }}>
-      <div
-        style={{
-          fontSize: 12,
-          fontWeight: '800',
-          color: colors.eerieBlack.opacity40,
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-        }}
-      >
-        {header}
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'row' }}>
-        <div
-          style={{
-            color: colors.pianoBlack.color,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontWeight: '400',
-            fontSize: 16,
-            marginTop: 2,
-            marginRight: 6,
-          }}
-        >
-          {text}
-        </div>
-        <div
-          onClick={() => handleCopy(text)}
-          style={{ height: 20, width: 20, marginTop: 5, cursor: 'pointer' }}
-        >
-          <img src={Z_SVGS.Copy} style={{ width: 13, height: 16 }} alt="copy" />
-        </div>
-      </div>
-    </div>
-  );
-};
+const intial;
 
 export const AddSupportUserAction: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const [createUser, createUserResponse] = useAddSupportUserMutation();
-
-  const [userDetails, setuserDetails] = React.useState<CreateSupportUser>({
+  const initialUserDetails = {
     fullName: '',
     mobileNumber: '',
     emailAdress: '',
-  });
-  const [userInputError, setUserInputError] = React.useState({
+  };
+  const initialUserInputError = {
     fullName: false,
     mobileNumber: false,
     emailAdress: false,
-  });
+  };
+  const [userDetails, setUserDetails] =
+    React.useState<CreateSupportUser>(initialUserDetails);
+  const [userInputError, setUserInputError] = React.useState(
+    initialUserInputError
+  );
   const [showInviteDetails, setShowInviteDetails] = React.useState(false);
 
   const [userInputListElement, setUserInputListElement] =
     React.useState<null | HTMLElement>(null);
-  const open = Boolean(userInputListElement);
+  const isOpenActionPop = Boolean(userInputListElement);
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setUserInputListElement(event.currentTarget);
     setShowInviteDetails(false);
@@ -151,7 +109,7 @@ export const AddSupportUserAction: React.FC = () => {
       onValidate: (isValid: boolean) =>
         setUserInputError((prev) => ({ ...prev, fullName: isValid })),
       onChangeText: (item: string) => {
-        setuserDetails((prevState) => ({
+        setUserDetails((prevState) => ({
           ...prevState,
           fullName: item,
         }));
@@ -171,7 +129,7 @@ export const AddSupportUserAction: React.FC = () => {
       onValidate: (isValid: boolean) =>
         setUserInputError((prev) => ({ ...prev, mobileNumber: isValid })),
       onChangeText: (item: string) => {
-        setuserDetails((prevState) => ({
+        setUserDetails((prevState) => ({
           ...prevState,
           mobileNumber: item,
         }));
@@ -195,7 +153,7 @@ export const AddSupportUserAction: React.FC = () => {
       onValidate: (isValid: boolean) =>
         setUserInputError((prev) => ({ ...prev, emailAdress: isValid })),
       onChangeText: (item: string) => {
-        setuserDetails((prevState) => ({
+        setUserDetails((prevState) => ({
           ...prevState,
           emailAdress: item,
         }));
@@ -297,22 +255,25 @@ export const AddSupportUserAction: React.FC = () => {
     if (createUserResponse.isSuccess) {
       setShowInviteDetails(true);
     }
+    if(createUserResponse.isSuccess || createUserResponse.isError) {
+      setUserInputError(initialUserInputError);
+      setUserDetails(initialUserDetails);
+    }
   }, [createUserResponse]);
 
   return (
     <div>
       <div
-        style={open ? styles.addUserTextFocus : styles.addUserText}
+        style={isOpenActionPop ? styles.addUserTextFocus : styles.addUserText}
         // @ts-ignore
         onClick={handleClick}
-        className="add-user"
       >
         + Add New User
       </div>
       <Menu
         id="basic-menu"
         anchorEl={userInputListElement}
-        open={open}
+        open={isOpenActionPop}
         onClose={handleClose}
         MenuListProps={{
           'aria-labelledby': 'basic-button',
