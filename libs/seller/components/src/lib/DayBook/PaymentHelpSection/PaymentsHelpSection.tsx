@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 200,
     height: 121,
-    marginRight: 15,
+    marginRight: 10,
   },
   submitButton: {
     width: '100%',
