@@ -299,13 +299,11 @@ export const NotificationSettings: React.FC = () => {
 const styles = StyleSheet.create({
   modalContent: {
     marginLeft: 10,
-    marginRight: 'auto',
     marginTop: 10,
     paddingHorizontal: 20,
-    width: '100%',
+    width: '98.6%',
     height: '99%',
-    borderRadius: 5,
-    marginHorizontal: 10,
+    borderRadius: 4,
     position: 'relative',
     zIndex: 0,
   },
@@ -321,7 +319,7 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 5,
     marginTop: 20,
-    width: '75vw',
+    width: '85.5%',
     marginBottom: '2%',
   },
 

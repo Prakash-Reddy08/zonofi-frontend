@@ -446,7 +446,6 @@ const styles = EStyleSheet.create({
   },
   cardStyle: {
     marginLeft: 10,
-    marginRight: 'auto',
     marginTop: 10,
     paddingHorizontal: 20,
     width: '98.6%',

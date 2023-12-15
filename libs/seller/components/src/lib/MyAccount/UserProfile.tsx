@@ -8,7 +8,6 @@ import {
   getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { useTheme } from 'react-native-paper';
 import { ThemeContext, fontConfig } from '@zonofi/shared';
 import { View, Text } from 'react-native';
 import FloatingTextInput from '../FloatingTextInput';

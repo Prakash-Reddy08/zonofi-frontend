@@ -23,6 +23,7 @@ import {
   RemoveFromS3,
   downloadFile,
   getS3FileSize,
+  ResizeImages,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { LoadingSpinner } from '@zonofi/shared';
@@ -35,7 +36,6 @@ import {
   useLazyGetDocumentsQuery,
   DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
-import { ResizeImages } from '@zonofi/seller-utilities';
 import { WarningModal } from '../warning-modal/warning-modal';
 
 /* eslint-disable-next-line */
@@ -228,7 +228,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
         const success = result.type === 'success';
         if (success && result?.output) {
           const file = result?.output[0];
-          const resizedPics = await ResizeImages([file]);
+          const resizedPics: any = await ResizeImages([file]);
           setOutPut(file);
           console.log('type', file.file.type);
           const extension = file.name?.split('.')[1];
@@ -351,8 +351,6 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
     </TouchableOpacity>
   );
 
-  console.log('fileUploaded', fileUploaded, loading);
-
   const isSuccess = success || _.isUndefined(success);
 
   return (
@@ -439,19 +437,22 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             >
               {isSuccess && !loading && (
                 <>
-                  <TouchableOpacity
-                    style={{ marginRight: 10 }}
-                    onPress={() => onDownload && onDownload()}
-                  >
-                    <Icon
-                      type={'antdesign'}
-                      name={'download'}
-                      size={16}
-                      color={
-                        theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
-                      }
-                    />
-                  </TouchableOpacity>
+                  {customDownload && (
+                    <TouchableOpacity
+                      style={{ marginRight: 10 }}
+                      onPress={() => onDownload && onDownload()}
+                    >
+                      <Icon
+                        type={'antdesign'}
+                        name={'download'}
+                        size={16}
+                        color={
+                          theme.enableEdit ? theme.input.placeHolder : '#a1a3b4'
+                        }
+                      />
+                    </TouchableOpacity>
+                  )}
+
                   {edit && (
                     <TouchableOpacity
                       onPress={() => {

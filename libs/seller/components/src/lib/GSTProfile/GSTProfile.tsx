@@ -266,7 +266,6 @@ export const GSTProfile: React.FC = () => {
 const styles = EStyleSheet.create({
   modalContent: {
     marginLeft: 10,
-    marginRight: 'auto',
     marginTop: 10,
     padding: 20,
     width: '98.6%',

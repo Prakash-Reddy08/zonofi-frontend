@@ -244,13 +244,13 @@ export default DivisionsScreen;
 
 const styles = StyleSheet.create({
   cardStyle: {
-    flex: 1,
-    justifyContent: 'space-between',
-    width: '99%',
-    height: '98%',
-    borderRadius: 4,
-    marginHorizontal: 10,
-    marginBottom: 10,
+    marginLeft: 10,
     marginTop: 10,
+    paddingHorizontal: 20,
+    width: '98.6%',
+    height: '99%',
+    borderRadius: 4,
+    position: 'relative',
+    zIndex: 0,
   },
 });
