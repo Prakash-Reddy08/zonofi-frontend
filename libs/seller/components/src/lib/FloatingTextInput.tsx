@@ -201,7 +201,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                   ...fontConfig.default.segoeBold,
                   fontSize: 12,
                   backgroundColor: colors.white.color,
-                  color: '#000000CC'
+                  color: colors.black.opacity80
                 }
               : {
                   ...fontConfig.default.segoeRegular,
