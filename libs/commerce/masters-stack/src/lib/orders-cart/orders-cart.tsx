@@ -484,7 +484,7 @@ export const OrdersCart: React.FC = () => {
                 return;
               }
               const eventData: MappingEventResponse = JSON.parse(event?.data);
-              if (eventData && eventData?.entityType === 'orderLine') {
+              if (eventData && eventData?.data?.length) {
                 eventData?.data?.forEach((obj) => {
                   console.log('obj: ', obj);
                   let poFileIndex = activePOOrderList?.findIndex(

@@ -754,6 +754,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
   useEffect(() => {
     let ctrl = new AbortController();
     const fetchData = async () => {
+      console.log('establishing connection');
       await fetchEventSource(
         getConfigValue('API_ENDPOINT') + 'communication/listen',
         {
@@ -780,10 +781,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             }
             const eventData: MappingEventResponse = JSON.parse(event?.data);
             console.log(eventData?.data);
-            if (eventData && eventData?.entityType === 'poFile') {
+            if (eventData && eventData?.data?.length) {
               const modifiedResponse = [...mappedResponse];
               eventData?.data?.forEach((obj) => {
-                console.log('obj: ', obj);
 
                 const indexToUpdate = mappedResponse?.findIndex(
                   (x) => x.id === obj?.id
@@ -792,16 +792,16 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
                   modifiedResponse[indexToUpdate] = {
                     ...modifiedResponse[indexToUpdate],
                     isMapped: true,
-                    productVariantId: obj.productVariantId,
+                    productVariantId: obj?.productVariantId,
                     pts: Number(obj?.pts) / 100,
-                    principalErpSku: obj?.sku ?? '',
+                    principalErpSku: obj?.principalErpSku ?? '',
                     principalProductName: obj?.principalProductName ?? '',
                     minQty: obj?.minQty ?? 0,
                     currentStock: obj?.currentStock ?? 'NA',
-                    unitQuantity: obj.unitQuantity,
-                    packSize: obj?.packSize.toString() ?? '',
+                    unitQuantity: obj?.unitQuantity,
+                    packSize: obj?.packing?.toString() ?? '',
                     packing: obj?.packing ?? '0',
-                    quantity: obj.quantity,
+                    quantity: obj?.quantity,
                   };
                 }
               });
@@ -817,7 +817,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           },
           onerror(err) {
             console.log('There was an error from server', err);
-            throw err;
+            console.log('aborting connection');
+            ctrl.abort();
+            ctrl = new AbortController();
           },
         }
       );
@@ -833,7 +835,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
       console.log('aborting connection');
       ctrl.abort();
     };
-  }, []);
+  }, [mappedResponse]);
 
   return (
     <>
