@@ -1,0 +1,24 @@
+import { ColumnConfig, SupportUserManageAccessColumnKey } from '@zonofi/shared';
+
+export const supportUserManageAccessConfig: Record<
+  SupportUserManageAccessColumnKey,
+  ColumnConfig
+> = {
+  access: {
+    name: 'Access',
+    isComponent: true,
+  },
+  role: {
+    name: 'Role',
+  },
+  cfaLocation: {
+    name: 'CFA Location',
+  },
+  expiryDate: {
+    name: 'Expiry Date',
+  },
+  action: {
+    name: '',
+    isComponent: true,
+  },
+};
