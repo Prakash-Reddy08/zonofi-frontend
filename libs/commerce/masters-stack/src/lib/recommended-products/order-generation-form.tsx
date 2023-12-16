@@ -286,7 +286,9 @@ export const OrderGenerationForm = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     flexDirection: 'row',
     paddingHorizontal: 15,

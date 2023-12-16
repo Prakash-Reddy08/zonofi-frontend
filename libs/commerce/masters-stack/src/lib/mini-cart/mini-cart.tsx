@@ -384,7 +384,9 @@ export const MiniCart: React.FC<MiniCartProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     flex: 1,
     position: 'absolute',

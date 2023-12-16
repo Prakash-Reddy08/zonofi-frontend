@@ -365,7 +365,9 @@ export const CfaCustomerList: React.FC<CfaCustomerListProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   tagContainer: {
     borderRadius: 3,
     paddingHorizontal: 4,

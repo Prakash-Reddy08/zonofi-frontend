@@ -554,7 +554,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     />
   );
 };;
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   ptsWrapper: {
     display: 'flex',
     flexDirection: 'column',

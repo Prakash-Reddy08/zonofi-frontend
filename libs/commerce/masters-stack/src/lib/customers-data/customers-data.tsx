@@ -721,7 +721,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   shareLinkContainer: {
     padding: 20,
     backgroundColor: 'white',

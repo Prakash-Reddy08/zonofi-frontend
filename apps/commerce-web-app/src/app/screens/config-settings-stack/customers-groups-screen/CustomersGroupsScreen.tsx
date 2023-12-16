@@ -194,7 +194,9 @@ export const CustomersGroupsScreen: React.FC = () => {
 
 export default CustomersGroupsScreen;
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   cardStyle: {
     flex: 1,
     justifyContent: 'space-between',

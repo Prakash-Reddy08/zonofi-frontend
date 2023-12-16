@@ -60,7 +60,9 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   selectedTab: {
     ...fontConfig.default.semiBold,
     fontSize: 14,

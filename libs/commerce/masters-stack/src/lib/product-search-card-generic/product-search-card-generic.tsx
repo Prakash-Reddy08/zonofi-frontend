@@ -233,7 +233,9 @@ export const ProductSearchCardGeneric: React.FC<
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   card: {
     textAlign: 'left',
     paddingHorizontal: 12,

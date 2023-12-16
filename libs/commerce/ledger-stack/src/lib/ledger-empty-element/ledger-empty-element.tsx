@@ -28,7 +28,9 @@ export const LedgerEmptyElement: React.FC<LedgerEmptyElementProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     height: '80%',
     width: '100%',

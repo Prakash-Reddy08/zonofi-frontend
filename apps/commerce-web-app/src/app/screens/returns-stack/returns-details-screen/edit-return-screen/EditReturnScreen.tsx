@@ -613,7 +613,9 @@ export const EditReturnScreen: React.FC<EditReturnScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: { paddingHorizontal: 10, flex: 1, paddingBottom: 10 },
   cardContainer: {
     paddingVertical: 10,

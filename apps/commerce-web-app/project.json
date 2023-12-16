@@ -12,7 +12,7 @@
         "outputPath": "dist/apps/commerce-web-app",
         "index": "apps/commerce-web-app/src/index.html",
         "baseHref": "/",
-        "main": "apps/commerce-web-app/src/main.tsx",
+        "main": "apps/commerce-web-app/src/main.ts",
         "tsConfig": "apps/commerce-web-app/tsconfig.app.json",
         "assets": [
           "apps/commerce-web-app/src/favicon.ico",

@@ -45,7 +45,9 @@ export const ProductSummaryItem: React.FC<ProductSummaryItemProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   mainContainer: {
     marginTop: '3%',
     paddingHorizontal: '1%',

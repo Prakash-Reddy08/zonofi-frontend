@@ -161,7 +161,9 @@ export const ReturnCommentPopUp: React.FC<ReturnCommentPopUpProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     position: 'absolute',
     top: 20,

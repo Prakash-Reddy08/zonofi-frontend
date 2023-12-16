@@ -381,7 +381,9 @@ export const SchemesDetailsDrawer: React.FC<SchemesDetailsDrawerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   drawer: {
     width: '35%',
     flex: 1,

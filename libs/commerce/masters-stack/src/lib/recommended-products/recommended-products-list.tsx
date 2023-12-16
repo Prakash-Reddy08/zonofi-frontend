@@ -421,7 +421,9 @@ export const RecommendedProductsList: React.FC<Props> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   productTitleContainer: {
     flexDirection: 'column',
   },

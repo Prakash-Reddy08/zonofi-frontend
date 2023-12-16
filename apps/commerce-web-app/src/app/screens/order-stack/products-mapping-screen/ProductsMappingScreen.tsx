@@ -7,6 +7,7 @@ import { ProductMappingList } from '@zonofi/commerce-masters-stack';
 import { UploadOrderFileResponse } from '@zonofi/seller-rtk-store';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
+import EStyleSheet from 'react-native-extended-stylesheet';
 export interface ProductsMappingScreenProps {
   mappingProducts: boolean;
   goBack: () => void;
@@ -153,7 +154,7 @@ export const ProductsMappingScreen: React.FC<ProductsMappingScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   contentContainer: {
     margin: 10,
     marginTop: 0,

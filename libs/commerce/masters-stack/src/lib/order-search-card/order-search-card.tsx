@@ -205,7 +205,9 @@ export const OrderSearchCard: React.FC<OrderSearchCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   right: {
     gap: 20,
     flexDirection: 'row',

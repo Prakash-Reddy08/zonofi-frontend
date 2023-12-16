@@ -989,7 +989,9 @@ export const ProductsDisplayList: React.FC<ProductsDisplayListProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   counterContainer: {
     flexDirection: 'row',
     backgroundColor: colors.onyx.color,

@@ -261,7 +261,9 @@ export const OrderSummaryHeader: React.FC<OrderSummaryHeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   cfaSelectedView: {
     marginTop: 11,
   },

@@ -192,7 +192,9 @@ export const ProductFacets: React.FC<ProductFacetsProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   text: {
     ...fontConfig.default.regular,
     fontSize: 13,

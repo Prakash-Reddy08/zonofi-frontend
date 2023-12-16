@@ -433,7 +433,9 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
 
 export default BatchNumberLookupList;
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   filters: {
     marginBottom: '1%',
     height: '8%',

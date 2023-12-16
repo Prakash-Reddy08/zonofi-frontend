@@ -772,7 +772,9 @@ export const ReturnDetailsSummary: React.FC<ReturnDetailsSummaryProps> = ({
 
 export default ReturnDetailsSummary;
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   message: {
     flexDirection: 'column',
     alignItems: 'center',

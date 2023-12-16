@@ -127,7 +127,9 @@ export const ReturnTooltipTag: React.FC<ReturnTooltipTagProps> = ({
   );
 }
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     flexDirection: 'row',
     marginHorizontal: 4,

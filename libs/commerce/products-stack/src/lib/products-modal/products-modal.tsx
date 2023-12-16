@@ -307,7 +307,9 @@ export const ProductsModal: React.FC<ProductsModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   productsListModal: {
     width: '80%',
     height: '75%',

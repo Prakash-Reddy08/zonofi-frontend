@@ -26,7 +26,9 @@ export const ProductFeaturesItem: React.FC<ProductFeaturesItemProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',

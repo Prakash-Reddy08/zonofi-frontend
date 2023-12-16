@@ -330,7 +330,9 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   warningModalContentSectionOne: {
     width: '80%',
     marginHorizontal: 'auto',

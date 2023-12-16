@@ -404,7 +404,9 @@ export const SchemeDetails: React.FC<SchemeDetailsProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     marginLeft: 20,
   },

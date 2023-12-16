@@ -26,6 +26,7 @@ import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 export const UploadOrderProductsMappingScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -307,7 +308,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   warningModalContentSectionOne: {
     width: '80%',
     marginHorizontal: 'auto',

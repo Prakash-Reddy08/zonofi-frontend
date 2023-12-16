@@ -254,7 +254,9 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     borderRadius: 4,
     marginTop: 10,

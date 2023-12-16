@@ -681,7 +681,9 @@ export const ProductsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   buttonText: {
     color: colors.white.color,
     fontSize: 16,

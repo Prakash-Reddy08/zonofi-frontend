@@ -38,7 +38,9 @@ export const DrawerListItem: React.FC<DrawerListItemProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     backgroundColor: colors.gunMetal.opacity50,
     borderRadius: 6,

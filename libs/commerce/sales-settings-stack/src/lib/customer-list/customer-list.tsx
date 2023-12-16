@@ -335,7 +335,9 @@ export const CustomerList: React.FC<CustomerListProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   tagContainer: {
     borderWidth: 0.5,
     borderRadius: 3,

@@ -82,7 +82,9 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     paddingHorizontal: 20,
     height: '80vh',

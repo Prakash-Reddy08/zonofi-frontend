@@ -27,7 +27,9 @@ export const AddOrderButton: React.FC<AddOrderButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     justifyContent: 'center',
     alignItems: 'center',

@@ -52,7 +52,9 @@ export const SummaryCardHeader: React.FC<SummaryCardHeaderProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     justifyContent: 'space-between',
     alignItems: 'center',

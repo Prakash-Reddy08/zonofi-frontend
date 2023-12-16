@@ -398,7 +398,9 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     alignItems: 'flex-end',
   },

@@ -90,7 +90,9 @@ const getToolTip = (scheme: Scheme) => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   header: {
     justifyContent: 'space-between',
     flexDirection: 'row',

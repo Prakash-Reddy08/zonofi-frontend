@@ -208,7 +208,9 @@ export const Calendar: React.FC<CalendarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   linearGradient: {
     borderRadius: 4,
     marginBottom: 10,

@@ -223,7 +223,9 @@ export const ProductEditDetails: React.FC<ProductEditDetailsProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   rowStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',

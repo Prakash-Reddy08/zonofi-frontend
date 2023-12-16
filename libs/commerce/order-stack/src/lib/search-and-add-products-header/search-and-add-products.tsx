@@ -51,7 +51,9 @@ export const SearchAndAddProductsHeader: React.FC<SearchAndAddProductsHeaderProp
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   headerContainer: {
     margin: 10,
     paddingHorizontal: '1%',

@@ -347,7 +347,9 @@ export const PrincipalCard = (props: principalCardProps) => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     borderRadius: 6,
     borderWidth: 1,

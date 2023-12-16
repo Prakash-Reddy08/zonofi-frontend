@@ -329,7 +329,9 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     paddingHorizontal: 10,
     paddingVertical: 20,

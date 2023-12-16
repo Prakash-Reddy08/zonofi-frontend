@@ -328,7 +328,9 @@ export const UploadReturnScreen: React.FC<UploadReturnScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   contentContainer: {
     margin: 10,
     marginTop: 0,

@@ -910,7 +910,9 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
 
 export default ProductMappingList;
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   filters: {
     marginBottom: '1%',
     height: '8%',

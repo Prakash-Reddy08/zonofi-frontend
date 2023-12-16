@@ -244,6 +244,8 @@ export const CreateSchemesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: { paddingHorizontal: '3%', paddingTop: '1%' },
 });

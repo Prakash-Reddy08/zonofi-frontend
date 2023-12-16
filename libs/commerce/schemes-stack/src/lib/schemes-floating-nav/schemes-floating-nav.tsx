@@ -37,7 +37,9 @@ export const SchemesFloatingNav: React.FC<SchemesFloatingNavProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'flex-end',

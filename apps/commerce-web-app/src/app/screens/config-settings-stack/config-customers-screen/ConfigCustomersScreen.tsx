@@ -262,7 +262,9 @@ export const ConfigCustomersScreen: React.FC = () => {
 
 export default ConfigCustomersScreen;
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   cardStyle: {
     flex: 1,
     justifyContent: 'space-between',

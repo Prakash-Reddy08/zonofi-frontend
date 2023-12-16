@@ -356,7 +356,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   tagContainer: {
     borderRadius: 3,
     flexDirection: 'row',

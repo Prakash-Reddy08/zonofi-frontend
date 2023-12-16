@@ -43,7 +43,9 @@ export const ProductDetailsSection: React.FC<ProductDetailsSectionProps> = ({
     </View>
   );
 };
-const styles = StyleSheet.create({
+import EStyleSheet from 'react-native-extended-stylesheet';
+
+const styles = EStyleSheet.create({
   heading: {
     fontSize: 16,
     paddingLeft: 10
