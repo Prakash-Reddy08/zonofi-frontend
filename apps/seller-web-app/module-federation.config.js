@@ -7,6 +7,10 @@ module.exports = {
     'support-web-app',
   ],
   shared: (libraryName, libraryConfig) => {
-    return { ...libraryConfig, eager: true, requiredVersion: false };
+    return {
+      ...libraryConfig,
+      singleton: false,
+      eager: true,
+    };
   },
 };

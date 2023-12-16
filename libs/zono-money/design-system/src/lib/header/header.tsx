@@ -8,6 +8,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import BackButton from '../back-button/back-button';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
@@ -53,7 +54,7 @@ export const Header: React.FC<HeaderProps> = ({
 
 export default Header;
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   leftSide: {
     flexDirection: 'row',
     minWidth: wp('30%'),

@@ -27,7 +27,6 @@ import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 import {
   Image,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -36,6 +35,7 @@ import {
 import _ from 'lodash';
 import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig> | undefined,
@@ -184,7 +184,7 @@ export const useReactTableCell = (
 
     const extraElement = headerConfig.headerExtra;
 
-    const headerStyles = StyleSheet.create({
+    const headerStyles = EStyleSheet.create({
       standardHeaderStyle: {
         display: 'flex',
         flexDirection: 'row',
@@ -271,7 +271,7 @@ export const useReactTableCell = (
 
     const value: any = original[columnKey];
 
-    const cellStyles = StyleSheet.create({
+    const cellStyles = EStyleSheet.create({
       standardCellStyle: {
         display: 'flex',
         flexDirection: flexDirection ? flexDirection : 'row',

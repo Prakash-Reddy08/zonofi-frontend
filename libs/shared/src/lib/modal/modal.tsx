@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 export interface ModalProps {
   open: boolean;
@@ -60,7 +61,7 @@ export const Modal: React.FC<ModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   modalContainer: {
     width: '100%',
     height: '100%',

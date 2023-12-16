@@ -135,7 +135,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = forwardRef(
     return (
       <BottomSheetModal
         ref={ref}
-        snapPoints={animatedSnapPoints}
+        // snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
         activeOffsetX={activeOffsetX}

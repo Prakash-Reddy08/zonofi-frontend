@@ -35,6 +35,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import EmptyView from '../empty-view/empty-view';
 import { Z_SVGS } from '../assets';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 /* eslint-disable-next-line */
 export interface CustomSearchBarProps {
@@ -448,7 +449,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   container: {
     // height: 35,
     borderWidth: 1,
