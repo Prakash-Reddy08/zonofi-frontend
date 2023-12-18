@@ -35,6 +35,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
       fontFamily: theme.fontConfig.regular.fontFamily,
       fontSize: 14,
       color: colors.pianoBlack.color,
+      paddingRight: '30px',
     },
   };
 

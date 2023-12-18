@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef } from 'react';
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -20,11 +20,9 @@ import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import Popup from 'reactjs-popup';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
-import { he } from 'date-fns/locale';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -38,45 +36,6 @@ const sidebarKeyDisplayTextMapForSuperAdmin = {
   [SUPER_ADMIN_ROUTES?.ROLES_LIST]: 'Roles & Access',
   [USERS_LIST?.USERS]: 'Platform Support Users',
 };
-
-const renderHeaderTitle = (
-  selectedSidebarKey,
-  loggedInUserType,
-  theme,
-  selectedPrincipalName,
-  workspace,
-  location
-) => {
-  let displayText =
-    selectedSidebarKey === 'principals'
-      ? selectedPrincipalName
-      : sidebarKeyDisplayTextMap[selectedSidebarKey];
-  if (loggedInUserType !== 'distributor' && selectedSidebarKey === 'sales') {
-    displayText = workspace;
-  }
-  if (loggedInUserType === 'super-admin') {
-    console.log(
-      sidebarKeyDisplayTextMapForSuperAdmin,
-      location.pathname,
-      'super admin header'
-    );
-    displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
-  }
-
-  return (
-    <Text
-      style={{
-        color: '#1D1D22',
-        fontFamily: 'Segoe-UI-Bold',
-        fontSize: 24,
-        fontWeight: 'bold',
-      }}
-    >
-      {displayText}
-    </Text>
-  );
-};
-
 export const AppHeader = ({
   selectedSidebarKey,
   toggleKeyboardShortcutsModal = () => {},
@@ -111,6 +70,46 @@ export const AppHeader = ({
 
   const loggedInUserType = useGetLoggedInUserType();
 
+  const renderHeaderLeft = () => {
+    let displayText =
+      selectedSidebarKey === 'principals'
+        ? selectedPrincipalName
+        : sidebarKeyDisplayTextMap[selectedSidebarKey];
+    if (loggedInUserType !== 'distributor' && selectedSidebarKey === 'sales') {
+      displayText = workspace;
+    }
+    if (loggedInUserType === 'super-admin') {
+      displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
+    }
+    if (location?.state?.headerText) {
+      displayText = location.state.headerText;
+    }
+    return (
+      <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
+        {location?.state?.headerText && (
+          <Icon
+            type={'entypo'}
+            name={'chevron-thin-left'}
+            onPress={() => navigate(-1)}
+            size={16}
+          />
+        )}
+        <Text
+          style={[
+            {
+              color: '#1D1D22',
+              fontSize: location?.state?.headerText ? 16 : 24,
+            },
+            location?.state?.headerText
+              ? theme.fontConfig.regular
+              : theme.fontConfig.bold,
+          ]}
+        >
+          {displayText}
+        </Text>
+      </View>
+    );
+  };
   const renderHeaderRight = () => {
     return (
       <View style={[styles.flexRow, styles.gap10, { alignItems: 'center' }]}>
@@ -150,17 +149,7 @@ export const AppHeader = ({
           { backgroundColor: theme.header.primary },
         ]}
       >
-        <Text style={[{ flexDirection: 'row' }]}>
-          {renderHeaderTitle(
-            selectedSidebarKey,
-            loggedInUserType,
-            theme,
-            selectedPrincipalName,
-            workspace.businessDetails?.legalName,
-            location
-          )}
-        </Text>
-
+        {renderHeaderLeft()}
         <View style={{ display: 'flex', flexDirection: 'row' }}>
           {renderHeaderRight()}
           {loggedInUserType === 'distributor' &&
