@@ -67,6 +67,7 @@ export const AddSupportUserAction: React.FC = () => {
       color: theme.secondary,
       border: '1px solid white',
       padding: '8px',
+      cursor: 'pointer',
     },
     createUserText: {
       fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -91,6 +92,7 @@ export const AddSupportUserAction: React.FC = () => {
       borderRadius: '4px',
       backgroundColor: '#4481B41A',
       padding: '8px',
+      cursor: 'pointer',
     },
   };
   const inputList = [
@@ -253,7 +255,7 @@ export const AddSupportUserAction: React.FC = () => {
     if (createUserResponse.isSuccess) {
       setShowInviteDetails(true);
     }
-    if(createUserResponse.isSuccess || createUserResponse.isError) {
+    if (createUserResponse.isSuccess || createUserResponse.isError) {
       setUserInputError(initialUserInputError);
       setUserDetails(initialUserDetails);
     }
