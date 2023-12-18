@@ -7,8 +7,8 @@ import Popup from 'reactjs-popup';
 import { TouchableOpacity } from 'react-native';
 export interface AvatarNameProps {
   companyName: string;
-  profilePic: string;
-  onClick: () => void;
+  profilePic?: string;
+  onClick?: () => void;
   textStyle?: React.CSSProperties;
   textOverflowLimit?: number;
 }
@@ -31,7 +31,7 @@ export function AvatarName(props: AvatarNameProps) {
         <Avatar
           title={props.companyName}
           cfa={true}
-          profileUrl={props.profilePic}
+          profileUrl={props?.profilePic}
           size={32}
         />
       </span>
@@ -74,7 +74,7 @@ export function AvatarName(props: AvatarNameProps) {
                   cursor: 'pointer',
                   ...(props.textStyle ? props.textStyle : {}),
                 }}
-                onClick={() => props.onClick()}
+                onClick={() => props?.onClick?.()}
               >
                 {titleTruncate(
                   props.companyName ?? '-',
@@ -100,7 +100,7 @@ export function AvatarName(props: AvatarNameProps) {
                 shadowOpacity: 0.6,
                 shadowRadius: 6,
               }}
-              onPress={() => props.onClick()}
+              onPress={() => props?.onClick?.()}
             >
               <span
                 style={{

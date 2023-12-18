@@ -10,6 +10,7 @@ export const supportUserManageAccessConfig: Record<
   },
   role: {
     name: 'Role',
+    field: 'NavigateLink',
   },
   cfaLocation: {
     name: 'CFA Location',

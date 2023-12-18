@@ -446,7 +446,7 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
-  distributors ='Distributors',
+  distributors = 'Distributors',
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
@@ -493,4 +493,9 @@ export enum Operator {
 export enum ReturnOrderLineStatusEnum {
   Accepted = 'ACCEPTED',
   Rejected = 'REJECTED',
+}
+
+export enum ModalType {
+  NATIVE = 'Native',
+  MUI = 'Mui',
 }

@@ -3,22 +3,26 @@ import { ColumnConfig, SupportUserColumnKey } from '@zonofi/shared';
 export const supportUserConfig: Record<SupportUserColumnKey, ColumnConfig> = {
   user: {
     name: 'User',
-    isComponent: true,
+    field: 'avatarName',
+  },
+  mobile: {
+    name: 'Mobile Number',
   },
   email: {
     name: 'Email ID',
-    field: 'email',
   },
-  assignedCustomers: {
-    name: 'Assigned Customers',
+  access: {
+    name: 'Access',
   },
   manage: {
     name: '',
     field: 'NavigateLink',
-    alignment: 'flex-end'
+    alignment: 'flex-end',
   },
-  actions: {
+  action: {
     name: '',
-    flexDirection: 'row-reverse',
+    alignment: 'flex-end',
+    flexDirection: 'row',
+    isComponent: true,
   },
 };

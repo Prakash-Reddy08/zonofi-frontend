@@ -143,10 +143,11 @@ export type PrincipalTeamInvitesColumnKey =
 
 export type SupportUserColumnKey =
   | 'user'
+  | 'mobile'
   | 'email'
-  | 'assignedCustomers'
+  | 'access'
   | 'manage'
-  | 'actions';
+  | 'action';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
@@ -561,7 +562,8 @@ export type TableKey =
   | 'principalProductsCfa'
   | 'principalSchemesCfa'
   | 'supportUser'
-  | 'assignedCustomers';
+  | 'assignedCustomers'
+  | 'supportUserManageAccess'
 
 export type BankAccountColumnKey =
   | 'bankName'

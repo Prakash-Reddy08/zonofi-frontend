@@ -4,7 +4,6 @@ import {
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { SupportUserList } from './supportUsersList';
 import {
   TeamMember,
   getConfigByTableKey,
@@ -15,6 +14,7 @@ import {
 import React, { useContext } from 'react';
 import { AddSupportUserAction } from './add-support-user-action';
 import './style.css';
+import { NewSupportUserList } from './support-users-list';
 
 export const SupportUsers: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -67,25 +67,27 @@ export const SupportUsers: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <CustomHeader
-        heading={{ text: 'User' }}
-        left={['heading']}
-        right={['search', 'filter', 'break', 'other']}
-        filter={{}}
-        search={{
-          searchData: [],
-          handleKeyEnter: () => {},
-          showSearchCard: false,
-          placeholderText: 'Search by user, mobile number and email Id',
-          searchKeyboardHandler: false,
-        }}
-        extraJSXElements={[<AddSupportUserAction />]}
-      />
+      <div style={{ paddingLeft: '16px' }}>
+        <CustomHeader
+          heading={{ text: 'Support User' }}
+          left={['heading']}
+          right={['search', 'filter', 'break', 'other']}
+          filter={{}}
+          search={{
+            searchData: [],
+            handleKeyEnter: () => {},
+            showSearchCard: false,
+            placeholderText: 'Search by user, mobile number and email Id',
+            searchKeyboardHandler: false,
+          }}
+          extraJSXElements={[<AddSupportUserAction />]}
+        />
+      </div>
       {supportListResponse?.isUninitialized ||
       supportListResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
       ) : (
-        <SupportUserList
+        <NewSupportUserList
           teamInvitesList={supportUserList}
           columnConfig={columnConfig}
         />
