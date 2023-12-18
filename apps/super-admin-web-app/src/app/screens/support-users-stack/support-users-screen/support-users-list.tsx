@@ -8,7 +8,9 @@ import {
   colors,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
+import { USERS_LIST } from '@zonofi/shared';
 
 interface NewSupportUserList {
   teamInvitesList: TeamMember[];
@@ -20,7 +22,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
   columnConfig,
 }) => {
   const { theme } = useContext(ThemeContext);
-
+  const navigation = useNavigate();
   const supportListStyle: Record<string, React.CSSProperties> = {
     actionMenu: {
       backgroundColor: colors.zonoWhite.color,
@@ -64,7 +66,9 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
       manage: {
         title: 'Manage',
         isHyperLink: true,
-        navigate: () => {},
+        navigate: () => {
+          navigation(USERS_LIST.MANAGE_ACCESS);
+        },
       },
       action: (
         <Popup

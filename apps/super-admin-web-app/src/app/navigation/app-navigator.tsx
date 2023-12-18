@@ -12,6 +12,10 @@ export const AppNavigator = () => {
     <Routes>
       <Route path={SUPER_ADMIN_ROUTES.ROLES_LIST} element={<RolesScreen />} />
       <Route path={USERS_LIST.USERS} element={<SupportUserScreen />} />
+      <Route
+        path={USERS_LIST.MANAGE_ACCESS}
+        element={<SupportUserManageAccessScreen />}
+      />
     </Routes>
   );
 };
