@@ -1,6 +1,7 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withModuleFederation } = require('@nx/react/module-federation');
 const { withReact } = require('@nx/react');
+const webpack = require('webpack');
 
 const moduleFederationConfig = require('./module-federation.config');
 
@@ -14,7 +15,7 @@ module.exports = composePlugins(
 
     config = fromModuleFederation(config, { options, context });
 
-    console.log('using dev webpack');
+    console.log('using dev webpack - supper-admin');
 
     const babelPlugins = [
       [
@@ -29,6 +30,7 @@ module.exports = composePlugins(
           },
         },
       ],
+      ['react-native-web'],
       ['@babel/plugin-proposal-private-methods', { loose: true }],
       ['@babel/plugin-proposal-private-property-in-object', { loose: true }],
       ['@babel/plugin-proposal-class-properties', { loose: true }],
@@ -37,20 +39,26 @@ module.exports = composePlugins(
     ];
 
     config.resolve.alias = {
-      'react-native': 'react-native-web',
+      'react-native$': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
       'react-native-localization': 'react-localization',
       'react-native-maps': 'react-native-web-maps',
       'victory-native': 'victory',
     };
 
+    config.plugins.push(
+      new webpack.DefinePlugin({
+        __DEV__: process.env.NODE_ENV !== 'production',
+      })
+    );
+
     config.resolve.extensions.unshift('.web.js');
     config.resolve.extensions.unshift('.ts');
     config.resolve.extensions.unshift('.tsx');
 
-    (config.experiments = { outputModule: true }),
-      (config.externalsType = 'import'),
-      (config.output.environment = { module: true, dynamicImport: true });
+    config.experiments = { outputModule: true };
+    config.externalsType = 'import';
+    config.output.environment = { module: true, dynamicImport: true };
 
     config.module.rules.push(
       {

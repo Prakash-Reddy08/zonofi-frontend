@@ -3,8 +3,7 @@ module.exports = {
   exposes: {
     './Module': './src/remote-entry.ts',
   },
-  // additionalShared: {
-  //   // ...deps,
-  //   react: { singleton: true, eager: true },
-  // },
+  shared: (libraryName, libraryConfig) => {
+    return { ...libraryConfig, eager: true, singleton: false };
+  },
 };

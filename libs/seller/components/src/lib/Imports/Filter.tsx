@@ -14,7 +14,7 @@ export function SelectColumnFilter({
   };
 
   const options = useMemo(() => {
-    const options = new Set();
+    const options: Set<any> = new Set();
     preFilteredRows.forEach((row) => {
       options.add(row.values[id]);
     });

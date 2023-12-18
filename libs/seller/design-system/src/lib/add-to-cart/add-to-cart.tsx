@@ -13,7 +13,6 @@ import {
   TextInput,
   ActivityIndicator,
   StyleSheet,
-  DimensionValue,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -42,7 +41,7 @@ import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 interface AddToCartProps {
   selectedOrder?: any;
-  minWidth?: DimensionValue;
+  minWidth?: any;
   isDisabled?: boolean;
   defaultMOQ?: number;
   fromCart?: boolean;

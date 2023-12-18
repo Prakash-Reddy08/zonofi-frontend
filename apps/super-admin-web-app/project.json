@@ -7,7 +7,6 @@
     "build": {
       "executor": "@nx/webpack:webpack",
       "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/super-admin-web-app",
@@ -22,7 +21,6 @@
         ],
         "styles": [],
         "scripts": [],
-        "webpackConfig": "apps/super-admin-web-app/webpack.config.dev.js",
         "progress": true
       },
       "configurations": {
@@ -31,7 +29,8 @@
           "optimization": false,
           "sourceMap": true,
           "vendorChunk": true,
-          "outputHashing": "none"
+          "outputHashing": "none",
+          "webpackConfig": "apps/super-admin-web-app/webpack.config.dev.js"
         },
         "production": {
           "fileReplacements": [
@@ -56,7 +55,7 @@
       "options": {
         "buildTarget": "super-admin-web-app:build",
         "hmr": false,
-        "port": 4207
+        "port": 4203
       },
       "configurations": {
         "development": {
@@ -86,7 +85,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "port": 4207
+        "port": 4203
       },
       "configurations": {
         "development": {
