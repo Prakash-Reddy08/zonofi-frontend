@@ -155,6 +155,7 @@ export const OrderDetailsScreen: React.FC<
         <OrderInformationDetailsCard
           summary={response?.data}
           navigation={navigation}
+          isLoading={response?.isLoading}
         />
         <IconButtonGroup
           onFirstItemPress={handlePresentModalPress}

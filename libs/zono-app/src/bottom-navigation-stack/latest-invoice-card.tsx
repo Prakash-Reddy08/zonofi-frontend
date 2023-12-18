@@ -24,21 +24,22 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
   onLatestPress,
   onDownloadPress,
 }) => {
-  return isLoading ? (
-    <View
-      style={[
-        globalStyles.pH12,
-        globalStyles.pV16,
-        globalStyles.mV12,
-        globalStyles.borderRd8,
-        {
-          backgroundColor: colors['lightTheme'].secondary,
-        },
-      ]}
-    >
-      <ActivityIndicator />
-    </View>
-  ) : (
+  return (
+    // isLoading ? (
+    //   <View
+    //     style={[
+    //       globalStyles.pH12,
+    //       globalStyles.pV16,
+    //       globalStyles.mV12,
+    //       globalStyles.borderRd8,
+    //       {
+    //         backgroundColor: colors['lightTheme'].secondary,
+    //       },
+    //     ]}
+    //   >
+    //     <ActivityIndicator />
+    //   </View>
+    // ) : (
     <ThreeVerticalSectionsCard
       border={true}
       firstSection={
@@ -107,6 +108,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               header={Strings.INVOICE_QTY}
               sub={'0'}
               alignContents="flex-end"
+              isLoading={isLoading}
             />
           </View>
         </>
@@ -122,6 +124,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 ? invoiceItem?.refOrderNumber[0]
                 : '-'
             }
+            isLoading={isLoading}
           />
 
           <HeaderWithSub
@@ -129,6 +132,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
             sub={getFormattedAmount(invoiceItem?.invoiceAmount)}
             alignContents="flex-end"
             isAmount={true}
+            isLoading={isLoading}
           />
         </View>
       }

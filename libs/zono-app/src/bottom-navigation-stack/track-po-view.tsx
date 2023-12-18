@@ -156,6 +156,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
             onPress={navigate}
             item={item}
             onDownloadPress={() => onPoDownload(item)}
+            isLoading={poResponse?.isLoading}
           />
         )}
         onEndReached={() => handleEndReached()}

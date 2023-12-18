@@ -15,7 +15,11 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { AnimatedTextInput, GradientButton } from '../common';
-import { emailOrMobileValidate, emailOrMobileValueRequired } from '../helpers';
+import {
+  emailOrMobileValidate,
+  emailOrMobileValueRequired,
+  getConfigValue,
+} from '../helpers';
 import { OtpLockMessage } from './otp-lock';
 import { PoweredBy } from './powered-by';
 
@@ -100,6 +104,11 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   };
 
   React.useEffect(() => {
+    console.log(
+      JSON.stringify(response),
+      getConfigValue('API_ENDPOINT'),
+      'REPONSE'
+    );
     if (response.isSuccess && response.data) {
       const { data } = response;
       const { mfaStatus, mobile, email, channel } = data;

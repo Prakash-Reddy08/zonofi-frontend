@@ -14,10 +14,11 @@ import { ImportSourceEnum } from '../types';
 interface OrderInformationDetailsCardProps {
   summary?: CreateOrderResponse;
   navigation?: any;
+  isLoading?: boolean;
 }
 export const OrderInformationDetailsCard: React.FC<
   OrderInformationDetailsCardProps
-> = ({ summary, navigation }) => {
+> = ({ summary, navigation, isLoading }) => {
   const orderedUserTypeLookup: { [key: string]: string } = {
     C: Strings.CUSTOMER,
     CFA: Strings.CFA,
@@ -49,6 +50,7 @@ export const OrderInformationDetailsCard: React.FC<
             sub={summary?.refOrderNumber}
             subColor={colors['lightTheme'].crayolaBlue}
             subFontStyle={globalStyles.poppinSemiBold16}
+            isLoading={isLoading}
           />
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
             <Text
@@ -87,6 +89,7 @@ export const OrderInformationDetailsCard: React.FC<
             header={Strings.PO_NUMBER}
             sub={!_.isEmpty(poFile) && poFile?.poNumber ? poFile.poNumber : '-'}
             subFontStyle={globalStyles.poppinMedium16}
+            isLoading={isLoading}
           />
           {poFile?.importSource !== ImportSourceEnum.MANUAL && (
             <TouchableOpacity
@@ -125,6 +128,7 @@ export const OrderInformationDetailsCard: React.FC<
             header={Strings.CO_NUM}
             sub="-"
             subFontStyle={globalStyles.poppinMedium16}
+            isLoading={isLoading}
           />
           <HeaderWithSub
             header={Strings.INVOICE_NUMBER}
@@ -135,6 +139,7 @@ export const OrderInformationDetailsCard: React.FC<
             }
             subFontStyle={globalStyles.poppinMedium16}
             containerStyle={[globalStyles.mT20]}
+            isLoading={isLoading}
           />
         </View>
         <View style={[globalStyles.flexColumnAlFlexStart]}>
@@ -142,12 +147,14 @@ export const OrderInformationDetailsCard: React.FC<
             header={Strings.SKU_COUNT}
             sub={summary?.skucount?.toString() || '-'}
             subFontStyle={globalStyles.poppinMedium16}
+            isLoading={isLoading}
           />
           <HeaderWithSub
             header={Strings.INVD_SKUS}
             sub={summary?.invoiceSummary?.invoicedItem.toString() || '0'}
             subFontStyle={globalStyles.poppinMedium16}
             containerStyle={[globalStyles.mT20]}
+            isLoading={isLoading}
           />
         </View>
         <View style={[globalStyles.flexColumnAlFlexStart]}>
@@ -156,6 +163,7 @@ export const OrderInformationDetailsCard: React.FC<
             sub={getFormattedAmount(Number(summary?.subTotalWithTax))}
             subFontStyle={globalStyles.poppinMedium16}
             isAmount={true}
+            isLoading={isLoading}
           />
           <HeaderWithSub
             header={Strings.INV_AMT_LABEL}
@@ -165,6 +173,7 @@ export const OrderInformationDetailsCard: React.FC<
             subFontStyle={globalStyles.poppinMedium16}
             containerStyle={[globalStyles.mT20]}
             isAmount={true}
+            isLoading={isLoading}
           />
         </View>
       </View>

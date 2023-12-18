@@ -39,21 +39,23 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     FileTypeEnum.ORDER
   );
 
-  return isLoading ? (
-    <View
-      style={[
-        globalStyles.pH12,
-        globalStyles.pV16,
-        globalStyles.mV12,
-        globalStyles.borderRd8,
-        {
-          backgroundColor: colors['lightTheme'].secondary,
-        },
-      ]}
-    >
-      <ActivityIndicator />
-    </View>
-  ) : (
+  return (
+    // isLoading ? (
+    //   <View
+    //     style={[
+    //       globalStyles.pH12,
+    //       globalStyles.pV16,
+    //       globalStyles.mV12,
+    //       globalStyles.borderRd8,
+    //       {
+    //         backgroundColor: colors['lightTheme'].secondary,
+    //       },
+    //     ]}
+    //   >
+    //     <ActivityIndicator />
+    //   </View>
+    // ) :
+
     <ThreeVerticalSectionsCard
       border={isLatest}
       onPress={() => onPress(orderItem?.id)}
@@ -135,6 +137,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   : '-'
               }
               alignContents="flex-end"
+              isLoading={isLoading}
             />
           </View>
         </>
@@ -147,17 +150,20 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
             header={Strings.ERP_NUMBER}
             sub={orderItem?.erpOrderNumber?.toString() ?? '-'}
             alignContents="flex-start"
+            isLoading={isLoading}
           />
           <HeaderWithSub
             header={Strings.SKU_COUNT}
             sub={orderItem?.skucount?.toString()}
             alignContents="center"
+            isLoading={isLoading}
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
             sub={getFormattedAmount(parseFloat(orderItem?.totalWithTax))}
             alignContents="flex-end"
             isAmount={true}
+            isLoading={isLoading}
           />
         </View>
       }

@@ -141,6 +141,7 @@ export const TrackPODetailsScreen: React.FC<
                 sub={response?.data?.poNumber || '-'}
                 subColor={colors['lightTheme'].crayolaBlue}
                 subFontStyle={globalStyles.poppinSemiBold16}
+                isLoading={response?.isLoading}
               />
               <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
                 <Text
@@ -179,6 +180,7 @@ export const TrackPODetailsScreen: React.FC<
                 header={Strings.SKU_COUNT}
                 sub={response?.data?.skuCount}
                 subFontStyle={globalStyles.poppinMedium16}
+                isLoading={response?.isLoading}
               />
             </View>
           </View>
@@ -198,6 +200,7 @@ export const TrackPODetailsScreen: React.FC<
               netOrderValue: Number(response?.data?.totalWithTax),
               tax: Number(response?.data?.tax),
             }}
+            isLoading={response?.isLoading}
           />
           <InvoiceLedgerAccordion
             legderData={{

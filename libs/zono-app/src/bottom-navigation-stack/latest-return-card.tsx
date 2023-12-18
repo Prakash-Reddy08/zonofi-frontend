@@ -40,21 +40,23 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   const showDownload =
     !_.isEmpty(item?.refOrderNumber) && item?.lines?.length !== 0;
 
-  return isLoading ? (
-    <View
-      style={[
-        globalStyles.pH12,
-        globalStyles.pV16,
-        globalStyles.mV12,
-        globalStyles.borderRd8,
-        {
-          backgroundColor: colors['lightTheme'].tertiary,
-        },
-      ]}
-    >
-      <ActivityIndicator />
-    </View>
-  ) : (
+  return (
+    // isLoading ?
+
+    //   <View
+    //     style={[
+    //       globalStyles.pH12,
+    //       globalStyles.pV16,
+    //       globalStyles.mV12,
+    //       globalStyles.borderRd8,
+    //       {
+    //         backgroundColor: colors['lightTheme'].tertiary,
+    //       },
+    //     ]}
+    //   >
+    //     <ActivityIndicator />
+    //   </View>
+    // ) : (
     <ThreeVerticalSectionsCard
       border={isLatest}
       onPress={() => {
@@ -137,6 +139,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               header={Strings.BATCH_CNT}
               sub={item?.skucount.toString()}
               alignContents="flex-end"
+              isLoading={isLoading}
             />
           </View>
         </>
@@ -150,6 +153,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             <HeaderWithSub
               header={Strings.RETURN_X.replace('X', 'CFA')}
               sub={titleTruncate(item?.cfaName, 16)}
+              isLoading={isLoading}
             />
           </View>
           <HeaderWithSub
@@ -157,6 +161,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             sub={getFormattedAmount(item?.grossTotal)}
             alignContents="flex-end"
             isAmount={true}
+            isLoading={isLoading}
           />
         </View>
       }

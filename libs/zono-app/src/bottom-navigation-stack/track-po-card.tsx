@@ -21,6 +21,7 @@ interface TrackPOCardProps {
   item?: PoFile;
   showDownloadButton?: boolean;
   onDownloadPress?: () => void;
+  isLoading?: boolean;
 }
 
 const ICON_SIZE = 12;
@@ -30,6 +31,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
   item,
   onDownloadPress,
   showDownloadButton = true,
+  isLoading = false,
 }) => {
   const poNumber = item.number
     ? `PO ${item.number}`
@@ -79,6 +81,7 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
             header={Strings.SKU_COUNT}
             sub={item.skuCount?.toString()}
             alignContents="flex-end"
+            isLoading={isLoading}
           />
         </View>
       }
@@ -89,18 +92,21 @@ export const TrackPOCard: React.FC<TrackPOCardProps> = ({
           <HeaderWithSub
             header={Strings.INVOICE_QTY}
             sub={item.invoice.totalQty.toString()}
+            isLoading={isLoading}
           />
           <HeaderWithSub
             header={Strings.INV_AMT_LABEL}
             sub={getFormattedAmount(Number(item.invoice?.totalAmount))}
             alignContents="center"
             isAmount={true}
+            isLoading={isLoading}
           />
           <HeaderWithSub
             header={Strings.ORDER_AMOUNT}
             sub={getFormattedAmount(Math.round(Number(item.totalWithTax)))}
             alignContents="flex-end"
             isAmount={true}
+            isLoading={isLoading}
           />
         </View>
       }
