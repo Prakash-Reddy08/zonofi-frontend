@@ -58,7 +58,10 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   React.useEffect(() => {
     if (animationFinished) {
       if (isAuthenticated) {
-        checkNotificationPermission();
+        // checkNotificationPermission();
+        navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+          screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+        });
       } else {
         if (showIntroScreens) {
           //@ts-ignore
