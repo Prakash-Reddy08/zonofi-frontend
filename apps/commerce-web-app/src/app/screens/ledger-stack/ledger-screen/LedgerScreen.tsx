@@ -565,6 +565,7 @@ export const LedgerScreen: React.FC = () => {
             {customersResponse.isFetching ||
             ledgerTransactionResponse.isFetching ||
             response.isLoading ? (
+              
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
                 columnCount={5}

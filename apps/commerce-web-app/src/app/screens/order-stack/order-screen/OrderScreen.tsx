@@ -751,10 +751,12 @@ export const OrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
+              <View style={{ height: '72vh' }}>
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
+                />
+              </View>
             ) : !_.isEmpty(ordersList) ? (
               <OrdersList
                 //@ts-ignore

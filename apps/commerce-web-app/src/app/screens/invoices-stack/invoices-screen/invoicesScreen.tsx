@@ -35,7 +35,7 @@ import {
   updateColumnToggleState,
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext} from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
@@ -247,7 +247,7 @@ export const InvoicesScreen: React.FC = () => {
   };
 
   useEffect(() => {
-      getInvoiceSummary();
+    getInvoiceSummary();
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
@@ -390,10 +390,12 @@ export const InvoicesScreen: React.FC = () => {
           }}
         >
           {invoicesResponse?.isLoading || searchEnterResponse?.isLoading ? (
-            <TableSkeleton
-              // columnCount={Object?.keys(columnConfig)?.length}
-              columnCount={5}
-            />
+            <View style={{height: '72vh'}}>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            </View>
           ) : listData?.length > 0 ? (
             <InvoicesList
               invoicesList={listData ?? []}

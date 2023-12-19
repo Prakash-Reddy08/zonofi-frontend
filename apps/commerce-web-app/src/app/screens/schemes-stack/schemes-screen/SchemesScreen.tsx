@@ -208,8 +208,8 @@ export const SchemesScreen: React.FC = () => {
   };
 
   useEffect(() => {
-   setPageNo(1)
-  },[Object.keys(appliedFilters)?.length && appliedFilters])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(
     () => {
@@ -459,10 +459,12 @@ export const SchemesScreen: React.FC = () => {
           }}
         >
           {response?.isUninitialized || response?.isLoading ? (
-            <TableSkeleton
-              // columnCount={Object?.keys(columnConfig)?.length}
-              columnCount={5}
-            />
+            <View style={{ height: '82vh' }}>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            </View>
           ) : hasPromotions && !_.isEmpty(schemesData) ? (
             <SchemesList
               schemes={schemesData}

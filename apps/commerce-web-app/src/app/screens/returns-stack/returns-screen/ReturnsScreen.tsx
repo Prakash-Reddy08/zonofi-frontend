@@ -600,7 +600,9 @@ export const ReturnsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {isLoading ? (
-            <TableSkeleton columnCount={5} />
+            <View style={{ height: '72vh' }}>
+              <TableSkeleton columnCount={5} />
+            </View>
           ) : !_.isEmpty(allReturns?.returnOrders) ? (
             <ReturnsAllList
               data={allReturns?.returnOrders}
