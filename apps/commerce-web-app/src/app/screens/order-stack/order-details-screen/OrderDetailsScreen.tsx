@@ -61,6 +61,7 @@ import {
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { AddProductDrawer } from '@zonofi/commerce-order-stack';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -91,7 +92,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpenProductDetails, setIsOpenProductDetails] = useState(false);
+  const [isOpenAddProduct, setIsOpenAddProduct] = useState(true);
   const [reorderSuccessToast, setReorderSuccessToast] = useState(false);
   const [reorderFailToast, setReorderFailToast] = useState(false);
   const path = location?.pathname?.split('/');
@@ -106,7 +108,7 @@ export const OrderDetailsScreen: React.FC = () => {
     location?.state?.importSource === 'manual' ? 'pts' : ''
   );
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const [isEdit, setIsEdit] = useState(false);
+  const [isEdit, setIsEdit] = useState(true);
 
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -585,7 +587,7 @@ export const OrderDetailsScreen: React.FC = () => {
               isEdit
                 ? [
                     <Pressable
-                      onPress={() => {}}
+                      onPress={() => setIsOpenAddProduct(true)}
                       style={{
                         flexDirection: 'row',
                         paddingHorizontal: 15,
@@ -646,7 +648,7 @@ export const OrderDetailsScreen: React.FC = () => {
                 setSelectedId={setSelectedId}
                 selectedIds={selectedIds}
                 setSelectedIds={setSelectedIds}
-                setIsOpen={setIsOpen}
+                setIsOpen={setIsOpenProductDetails}
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
@@ -668,13 +670,19 @@ export const OrderDetailsScreen: React.FC = () => {
         </View>
       </LinearGradientCard>
       <ProductDetailsDrawer
-        open={isOpen}
+        open={isOpenProductDetails}
         closeDrawer={() => {
-          setIsOpen(false);
+          setIsOpenProductDetails(false);
           setSelectedId(0);
         }}
         selectedId={selectedId}
         includeSku={false}
+      />
+      <AddProductDrawer
+        open={isOpenAddProduct}
+        closeDrawer={() => {
+          setIsOpenAddProduct(false);
+        }}
       />
     </LinearGradient>
   );
