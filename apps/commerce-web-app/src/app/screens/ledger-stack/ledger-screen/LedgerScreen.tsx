@@ -460,9 +460,8 @@ export const LedgerScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-       {
-        isProdEnv ? (
-          <View
+      {isProdEnv ? (
+        <View
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
@@ -481,10 +480,9 @@ export const LedgerScreen: React.FC = () => {
             Ledgers
           </Text>
         </View>
-        ) : (
-          <SummaryCardHeader heading={'Ledger'} cards={cards} /> 
-        )
-       }     
+      ) : (
+        <SummaryCardHeader heading={'Ledger'} cards={cards} />
+      )}
 
       <LinearGradientCard
         cardStyle={{
@@ -565,11 +563,12 @@ export const LedgerScreen: React.FC = () => {
             {customersResponse.isFetching ||
             ledgerTransactionResponse.isFetching ||
             response.isLoading ? (
-              
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
+              <View style={{ height: '72vh' }}>
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
+                />
+              </View>
             ) : !isEmpty(response.data?.partyAccountBook) ? (
               <LedgerList
                 ledgers={
