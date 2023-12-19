@@ -188,7 +188,7 @@ export const userSlice = createSlice({
     updateUserRoles(state, action: any) {
       state.userRoles = action.payload;
     },
-    updateOtp(state, action: any) {
+    updateOtp(state, action: PayloadAction<string>) {
       state.otp = action.payload;
     },
     updateInviteUserType(state, action: any) {

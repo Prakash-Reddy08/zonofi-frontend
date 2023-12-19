@@ -115,18 +115,18 @@ module.exports = new Promise((resolve) => {
             );
           },
           use: [
-            // {
-            //   loader: 'thread-loader',
-            //   options: {
-            //     // Number of worker threads to use, default is the number of CPU cores
-            //     workers: require('os').cpus.length,
-            //     workerParallelJobs: 2000,
-            //     poolRespawn: false,
-            //     poolTimeout: 4000,
-            //     poolParallelJobs: 200,
-            //     workerNodeArgs: ['--max-old-space-size=16384'],
-            //   },
-            // },
+            {
+              loader: 'thread-loader',
+              options: {
+                // Number of worker threads to use, default is the number of CPU cores
+                workers: require('os').cpus.length,
+                workerParallelJobs: 2000,
+                poolRespawn: false,
+                poolTimeout: 4000,
+                poolParallelJobs: 200,
+                workerNodeArgs: ['--max-old-space-size=16384'],
+              },
+            },
             {
               loader: require.resolve('babel-loader'),
               options: {

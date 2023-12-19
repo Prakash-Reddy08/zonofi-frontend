@@ -17,8 +17,7 @@
         "assets": [
           "apps/communication-web-app/src/favicon.ico",
           "apps/communication-web-app/src/assets"
-        ],
-        "progress": true
+        ]
       },
       "configurations": {
         "production": {

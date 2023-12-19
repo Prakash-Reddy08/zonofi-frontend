@@ -21,7 +21,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
-import { useLocation } from 'react-router';
+import { useLocation } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {

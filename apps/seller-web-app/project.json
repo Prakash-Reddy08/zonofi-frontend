@@ -12,7 +12,7 @@
         "outputPath": "dist/apps/seller-web-app",
         "index": "apps/seller-web-app/src/index.html",
         "baseHref": "/",
-        "main": "apps/seller-web-app/src/main.tsx",
+        "main": "apps/seller-web-app/src/main.ts",
         "tsConfig": "apps/seller-web-app/tsconfig.app.json",
         "assets": [
           "apps/seller-web-app/src/zono_pod_favicon.ico",

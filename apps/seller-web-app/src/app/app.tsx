@@ -33,7 +33,7 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
   });
 };
 
-export default () => {
+const App = () => {
   return (
     <SharedDataProvider>
       <Suspense fallback={null}>
@@ -62,3 +62,5 @@ export default () => {
     </SharedDataProvider>
   );
 };
+
+export default App;

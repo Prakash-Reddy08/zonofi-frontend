@@ -17,8 +17,7 @@
         "assets": [
           "apps/commerce-web-app/src/favicon.ico",
           "apps/commerce-web-app/src/assets"
-        ],
-        "progress": true
+        ]
       },
       "configurations": {
         "production": {

@@ -1,11 +1,11 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
 const { withModuleFederation } = require('@nx/react/module-federation');
+const webpack = require('webpack');
 
 const moduleFederationConfig = require('./module-federation.config');
 
 const CircularDependencyPlugin = require('circular-dependency-plugin');
-const packageJson = require('../../package.json');
 
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
@@ -14,7 +14,6 @@ module.exports = composePlugins(
   withNx(),
   withReact(),
   async (config, { options, context }) => {
-    
     const fromModuleFederation = await withModuleFederation({
       ...moduleFederationConfig,
     });
@@ -36,6 +35,7 @@ module.exports = composePlugins(
           },
         },
       ],
+      ['react-native-web'],
       ['@babel/plugin-proposal-private-methods', { loose: true }],
       ['@babel/plugin-proposal-private-property-in-object', { loose: true }],
       ['@babel/plugin-proposal-class-properties', { loose: true }],
@@ -44,30 +44,26 @@ module.exports = composePlugins(
     ];
 
     config.resolve.alias = {
-      'react-native': 'react-native-web',
+      'react-native$': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
       'react-native-localization': 'react-localization',
       'react-native-maps': 'react-native-web-maps',
       'victory-native': 'victory',
     };
 
+    config.plugins.push(
+      new webpack.DefinePlugin({
+        __DEV__: process.env.NODE_ENV !== 'production',
+      })
+    );
+
     config.resolve.extensions.unshift('.web.js');
     config.resolve.extensions.unshift('.ts');
     config.resolve.extensions.unshift('.tsx');
 
-    (config.experiments = { outputModule: true }),
-      (config.externalsType = 'import'),
-      (config.output.environment = { module: true, dynamicImport: true });
-
-    // config.plugins.push(
-    //   new webpack.DefinePlugin({
-    //     'process.env.NODE_ENV': JSON.stringify(
-    //       process.env.NODE_ENV || 'development'
-    //     ),
-    //     __DEV__: process.env.NODE_ENV !== 'production',
-    //     'process.env.VERSION': JSON.stringify(packageJson.version),
-    //   })
-    // );
+    config.experiments = { outputModule: true };
+    config.externalsType = 'import';
+    config.output.environment = { module: true, dynamicImport: true };
 
     config.plugins.push(
       new CircularDependencyPlugin({
@@ -111,18 +107,18 @@ module.exports = composePlugins(
         //   );
         // },
         use: [
-          // {
-          //   loader: 'thread-loader',
-          //   options: {
-          //     // Number of worker threads to use, default is the number of CPU cores
-          //     workers: require('os').cpus.length,
-          //     workerParallelJobs: 2000,
-          //     poolRespawn: false,
-          //     poolTimeout: 4000,
-          //     poolParallelJobs: 200,
-          //     workerNodeArgs: ['--max-old-space-size=16384'],
-          //   },
-          // },
+          {
+            loader: 'thread-loader',
+            options: {
+              // Number of worker threads to use, default is the number of CPU cores
+              workers: require('os').cpus.length,
+              workerParallelJobs: 2000,
+              poolRespawn: false,
+              poolTimeout: 4000,
+              poolParallelJobs: 200,
+              workerNodeArgs: ['--max-old-space-size=16384'],
+            },
+          },
           {
             loader: require.resolve('babel-loader'),
             options: {
