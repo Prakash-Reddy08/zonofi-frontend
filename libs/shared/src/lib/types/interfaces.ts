@@ -28,7 +28,8 @@ export type ColumnKey =
   | CfaProductColumnKey
   | PrincipalProductColumnKey
   | CustomerProductColumnKey
-  | AssignedCustomersColumnKey;
+  | AssignedCustomersColumnKey
+  | OrderEditColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -330,6 +331,19 @@ export type OrderDetailsColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
+export type OrderEditColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'modifyQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'orderSaving'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  | 'actions';
+
 export type UploadOrderDetailsColumnKey =
   | 'sequence'
   | 'skuCode'
@@ -560,7 +574,8 @@ export type TableKey =
   | 'principalProductsCfa'
   | 'principalSchemesCfa'
   | 'supportUser'
-  | 'assignedCustomers';
+  | 'assignedCustomers'
+  | 'orderEdit';
 
 export type BankAccountColumnKey =
   | 'bankName'

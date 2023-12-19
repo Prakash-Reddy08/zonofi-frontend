@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   ErrorVariants,
   LinearGradientCard,
@@ -11,6 +11,8 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   TableSkeleton,
+  colors,
+  CustomSvg,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -48,8 +50,9 @@ import {
   OrderDetailsSummary,
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
+  OrderEditList,
 } from '@zonofi/commerce-masters-stack';
-import { Linking, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -67,6 +70,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const [filteredData, setFilteredData] = useState<LineData[]>([]);
+  const [editableData, setEditableData] = useState<LineData[]>([]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
@@ -102,6 +106,7 @@ export const OrderDetailsScreen: React.FC = () => {
     location?.state?.importSource === 'manual' ? 'pts' : ''
   );
   const [filterEmpty, setFilterEmpty] = useState(false);
+  const [isEdit, setIsEdit] = useState(false);
 
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -131,7 +136,9 @@ export const OrderDetailsScreen: React.FC = () => {
   ];
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
+  let columnConfig = isEdit
+    ? useAppSelector(getConfigByTableKey('orderEdit'))
+    : useAppSelector(getConfigByTableKey('orderDetails'));
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -475,7 +482,12 @@ export const OrderDetailsScreen: React.FC = () => {
       </View>
     );
   };
-  console.log('response', response?.data?.poFile?.importSource);
+
+  useEffect(() => {
+    if (isEdit) {
+      setEditableData(response?.data?.lines);
+    }
+  }, [isEdit]);
 
   return (
     <LinearGradient
@@ -500,6 +512,9 @@ export const OrderDetailsScreen: React.FC = () => {
         onReorder={onReorder}
         isReordering={addToCartAPIResponse?.isLoading}
         showReOrderIcon={loggedInUserType !== 'principal' ? true : false}
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
+        isDataEmpty={response?.data?.lines?.length === 0}
       />
       <MultiToast
         toastsInfoList={[
@@ -541,12 +556,17 @@ export const OrderDetailsScreen: React.FC = () => {
         cardStyle={{
           flex: 1,
           borderRadius: 4,
+          marginBottom: 8,
         }}
       >
         <View style={{ paddingLeft: 18, paddingRight: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'columns']}
+            right={
+              isEdit
+                ? ['search', 'filter', 'other']
+                : ['search', 'filter', 'columns']
+            }
             heading={{ text: 'Order Details' }}
             filter={{
               listInputItemOptions: listInputItems,
@@ -561,6 +581,37 @@ export const OrderDetailsScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by SKU and Product Title',
             }}
+            extraJSXElements={
+              isEdit
+                ? [
+                    <Pressable
+                      onPress={() => {}}
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
             columnsFilter={{
               columns: additionalColumns,
               setColumns: (val) => {
@@ -582,19 +633,27 @@ export const OrderDetailsScreen: React.FC = () => {
             // </View>
             <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(filteredData) ? (
-            <OrderDetailsList
-              data={filteredData}
-              response={response}
-              setSelectedId={setSelectedId}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              setIsOpen={setIsOpen}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              defaultSelectOrderItems={defaultSelectOrderItems}
-            />
+            isEdit ? (
+              <OrderEditList
+                data={editableData}
+                setData={setEditableData}
+                columnConfig={columnConfig}
+              />
+            ) : (
+              <OrderDetailsList
+                data={filteredData}
+                response={response}
+                setSelectedId={setSelectedId}
+                selectedIds={selectedIds}
+                setSelectedIds={setSelectedIds}
+                setIsOpen={setIsOpen}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
+                defaultSelectOrderItems={defaultSelectOrderItems}
+              />
+            )
           ) : (
             <EmptyView
               image={SVGS.NoProducts}

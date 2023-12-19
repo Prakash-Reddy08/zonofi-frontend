@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { Children, useContext, useState } from 'react';
 import {
   colors,
   CustomSvg,
@@ -6,6 +6,7 @@ import {
   OrderStatusEnum,
   ThemeContext,
   CustomPopUp,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import {
   View,
@@ -35,6 +36,16 @@ export interface OrderDetailsHeaderProps {
   onReorder?: () => void;
   isReordering?: boolean;
   showReOrderIcon?: boolean;
+  isEdit?: boolean;
+  setIsEdit?: (value: boolean) => void;
+  isDataEmpty?: boolean;
+}
+
+interface HoverableButtonProps {
+  child: any;
+  id: number;
+  disabled: boolean;
+  onClick: any;
 }
 
 export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
@@ -51,14 +62,17 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   onReorder,
   isReordering,
   showReOrderIcon = true,
+  isEdit,
+  setIsEdit,
+  isDataEmpty = true,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [hoverId, setHoverId] = useState(-1);
 
   const [highlight, setHighlight] = useState(false);
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
-    console.log('hui', selectedIds);
     if (selectedIds && selectedIds.length > 0) {
       return isReordering ? (
         <View style={styles.reorderButton}>
@@ -83,7 +97,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         </TouchableOpacity>
       );
     }
-    console.log(selectedIds, 'selectedIds', selectedIds);
+
     return (
       <CustomPopUp
         icon={
@@ -126,6 +140,41 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           </View>
         }
       />
+    );
+  };
+
+  const HoverableButton = ({
+    child,
+    id,
+    disabled,
+    onClick,
+  }: HoverableButtonProps) => {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderRadius: 4,
+          borderWidth: 1,
+          paddingTop: 8,
+          paddingBottom: 8,
+          paddingRight: 12,
+          paddingLeft: 12,
+          marginRight: 10,
+          backgroundColor:
+            hoverId === id ? colors.steelBlue.opacity10 : 'transparent',
+          borderColor:
+            hoverId === id ? colors.steelBlue.opacity50 : 'transparent',
+          cursor: 'pointer',
+        }}
+        onMouseEnter={() => setHoverId(id)}
+        onMouseLeave={() => setHoverId(-1)}
+        onClick={onClick}
+        aria-disabled={disabled}
+      >
+        {child}
+      </div>
     );
   };
 
@@ -199,38 +248,127 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           <>
             {isCfaView &&
               (status === OrderStatusEnum.SUBMITTED ||
-                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) && (
-                <TouchableOpacity
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: colors.middleGreen.color,
-                    borderRadius: 4,
-                    paddingVertical: 8,
-                    paddingHorizontal: 12,
-                  }}
-                  onPress={onSubmit}
-                >
-                  <Text
-                    style={{
-                      ...theme.fontConfig.bold,
-                      fontSize: 16,
-                      color: colors.white.color,
-                    }}
-                  >
-                    Acknowledge Order
-                  </Text>
-                  <Icon
-                    type="material"
-                    name="check-circle"
-                    color={colors.white.color}
-                    size={16}
-                    style={{ marginLeft: 8 }}
+                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
+              (isEdit ? (
+                <>
+                  <HoverableButton
+                    child={
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Cancel
+                      </Text>
+                    }
+                    id={1}
+                    disabled={false}
+                    onClick={() => setIsEdit && setIsEdit(false)}
                   />
-                </TouchableOpacity>
-              )}
+
+                  <TouchableOpacity
+                    style={{
+                      backgroundColor: colors.steelBlue.color,
+                      ...styles.actionButton,
+                    }}
+                    disabled={false}
+                    onPress={() => {}}
+                  >
+                    {false ? (
+                      <LoadingSpinner
+                        size={'small'}
+                        color={colors.white.color}
+                      />
+                    ) : (
+                      <>
+                        <Text
+                          style={{
+                            ...theme.fontConfig.bold,
+                            fontSize: 16,
+                            color: false
+                              ? theme.disabledButton.text
+                              : colors.white.color,
+                          }}
+                        >
+                          Save Changes
+                        </Text>
+                        <Icon
+                          type="material"
+                          name="check-circle"
+                          color={
+                            false
+                              ? theme.disabledButton.text
+                              : colors.white.color
+                          }
+                          size={16}
+                          style={{ marginLeft: 8 }}
+                        />
+                      </>
+                    )}
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <HoverableButton
+                    child={
+                      <>
+                        <CustomSvg
+                          svg={SVGS.CreateIcon}
+                          colors={{ fill: theme.filter.highlight }}
+                        />
+                        <Text
+                          style={{
+                            ...theme.fontConfig.regular,
+                            fontSize: 16,
+                            color: theme.filter.highlight,
+                            lineHeight: 21,
+                            marginLeft: 8,
+                          }}
+                        >
+                          Edit
+                        </Text>
+                      </>
+                    }
+                    id={0}
+                    disabled={isDataEmpty}
+                    onClick={() => setIsEdit && setIsEdit(true)}
+                  />
+                  <TouchableOpacity
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      backgroundColor: colors.middleGreen.color,
+                      borderRadius: 4,
+                      paddingVertical: 8,
+                      paddingHorizontal: 12,
+                    }}
+                    onPress={onSubmit}
+                    disabled={isDataEmpty}
+                  >
+                    <Text
+                      style={{
+                        ...theme.fontConfig.bold,
+                        fontSize: 16,
+                        color: colors.white.color,
+                      }}
+                    >
+                      Acknowledge Order
+                    </Text>
+                    <Icon
+                      type="material"
+                      name="check-circle"
+                      color={colors.white.color}
+                      size={16}
+                      style={{ marginLeft: 8 }}
+                    />
+                  </TouchableOpacity>
+                </>
+              ))}
 
             {showReOrderIcon &&
+              !isEdit &&
               renderReorderButton(
                 SVGS.ReOrder,
                 0,
@@ -240,13 +378,15 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             {isDownloading && (
               <ActivityIndicator color={theme?.text.primary} size={20} />
             )}
-            <TouchableOpacity disabled={isDownloading}>
-              <DownloadButton
-                invoices={invoices}
-                onSubmit={() => onDownload && onDownload()}
-                id={0}
-              />
-            </TouchableOpacity>
+            {!isEdit && (
+              <TouchableOpacity disabled={isDownloading}>
+                <DownloadButton
+                  invoices={invoices}
+                  onSubmit={() => onDownload && onDownload()}
+                  id={0}
+                />
+              </TouchableOpacity>
+            )}
           </>
         )}
       </View>
@@ -288,6 +428,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     marginVertical: 10,
     marginHorizontal: 7,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    minWidth: 160,
+    justifyContent: 'center',
   },
 });
 export default OrderDetailsHeader;

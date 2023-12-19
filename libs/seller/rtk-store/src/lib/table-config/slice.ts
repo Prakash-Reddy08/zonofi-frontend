@@ -46,6 +46,7 @@ import {
   schemesCfaConfig,
   supportUserConfig,
   assignedCustomersConfig,
+  orderEditConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -100,6 +101,7 @@ export const initialTableConfigState: TableConfig = {
     principalSchemesCfa: schemesCfaConfig,
     supportUser: supportUserConfig,
     assignedCustomers: assignedCustomersConfig,
+    orderEdit: orderEditConfig
   },
 };
 
