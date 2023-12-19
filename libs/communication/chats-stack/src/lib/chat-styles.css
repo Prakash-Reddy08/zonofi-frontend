@@ -1,4 +1,4 @@
-.pn-msg-input {
+:root {
   --msg-input__background: #ffffff;
   --msg-input__padding: 0px;
   --msg-input__emoji-picker__margin: 10px 10px;
@@ -20,8 +20,13 @@
   --msg-input__textarea__height: auto;
   --msg-input__textarea__padding: 13px 8px;
   --msg-input__textarea__margin: 0px;
+  --msg-list__background: #ffffff;
+  --msg--hover__background: #e8e9ee66;
+  --msg__actions__border: none;
+  --msg__actions__color: #808285;
+  --msg__actions--hover__border: none;
 }
 
-.pn-msg-list {
-  --msg-list__background: #ffffff;
+.pn-msg {
+  border-radius: 4px;
 }

@@ -1,5 +1,6 @@
 import { StyleSheet, Dimensions } from 'react-native';
 import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 
 export const ACTUAL_WIDTH = Dimensions.get('screen').width;
 export const ACTUAL_HEIGHT = Dimensions.get('screen').height;
@@ -350,6 +351,7 @@ export const globalStyles = StyleSheet.create({
   mH10: { marginHorizontal: 10 },
   mH20: { marginHorizontal: 20 },
   mH24: { marginHorizontal: 24 },
+  mH6: { marginHorizontal: 6 },
   mH8: { marginHorizontal: 8 },
   mH16: { marginHorizontal: 16 },
   mH18: { marginHorizontal: 18 },
@@ -739,4 +741,11 @@ export const globalStyles = StyleSheet.create({
   /* --- Line Height --- */
   lineHeight16: { lineHeight: 16 },
   lineHeight12: { lineHeight: 12 },
+  /* --- Fonts --- */
+  segoeBold14: { fontSize: 14, ...fontConfig.default.segoeBold },
+  segoeBold24: { fontSize: 24, ...fontConfig.default.segoeBold },
+  segoeRegular12: { fontSize: 12, ...fontConfig.default.segoeRegular },
+  segoeRegular14: { fontSize: 14, ...fontConfig.default.segoeRegular },
+  segoeRegular16: { fontSize: 16, ...fontConfig.default.segoeRegular },
+  segoeRegular24: { fontSize: 24, ...fontConfig.default.segoeRegular },
 });
