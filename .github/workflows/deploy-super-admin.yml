@@ -27,7 +27,7 @@ jobs:
   build-and-publish:
     name: Super-Admin-Web-App-${{inputs.env}}
     runs-on: ubuntu-latest
-    environment: pharmconnect-${{ github.event.inputs.env}}
+    environment: ${{ github.event.inputs.pod == 'pharmConnect' && 'pharmconnect' || 'zono-digital' }}-${{ github.event.inputs.env}}
 
     steps:
       - name: Print Environment
