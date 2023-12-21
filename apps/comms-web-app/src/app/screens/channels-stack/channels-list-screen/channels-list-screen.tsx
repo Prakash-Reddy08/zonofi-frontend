@@ -8,8 +8,9 @@ import React from 'react';
 import { Chat } from '@pubnub/react-chat-components';
 import { MessageInput, MessageList } from '@zonofi/communication-chats-stack';
 import { View } from 'react-native';
+import { ChannelsListLeftContainer } from '../index';
 
-const currentChannel = 'Default';
+const currentChannel = '9c393703-9d4d-4e4a-9aa4-98d8e4ce10bd';
 const pnTheme = 'light';
 
 export const ChannelsListScreen: React.FC = () => {
@@ -25,28 +26,26 @@ export const ChannelsListScreen: React.FC = () => {
       >
         <div
           style={{
-            display: 'flex',
-            flexDirection: 'row',
-            height: '100%',
-            width: '100%',
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRow,
+            ...globalStyles.flex1,
           }}
         >
           <div
             style={{
-              flex: 0.3,
+              ...globalStyles.flex22Percent,
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenterJcCenter,
               borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
-              alignItems: 'center',
-              justifyContent: 'center',
-              display: 'flex',
             }}
           >
-            Left
+            <ChannelsListLeftContainer />
           </div>
           <div
             style={{
-              flex: 0.7,
-              display: 'flex',
-              alignSelf: 'stretch',
+              ...globalStyles.flex78Percent,
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignSelfStretch,
             }}
           >
             <View
@@ -56,7 +55,7 @@ export const ChannelsListScreen: React.FC = () => {
                 globalStyles.pH16,
               ]}
             >
-              <Chat {...{ currentChannel, theme: pnTheme }}>
+              <Chat {...{ currentChannel: currentChannel, theme: pnTheme }}>
                 <MessageList />
                 <MessageInput />
               </Chat>

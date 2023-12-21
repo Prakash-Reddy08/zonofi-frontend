@@ -71,7 +71,7 @@ const renderHeaderTitle = (
       style={{
         color: '#1D1D22',
         fontFamily: 'Segoe-UI-Bold',
-        fontSize: 24,
+        fontSize: 16,
         fontWeight: 'bold',
       }}
     >

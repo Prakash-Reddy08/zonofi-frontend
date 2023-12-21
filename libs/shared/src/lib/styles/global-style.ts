@@ -6,6 +6,9 @@ export const ACTUAL_HEIGHT = Dimensions.get('screen').height;
 
 export const globalStyles = StyleSheet.create({
   /*  ---  Flex --- */
+  displayFlex: {
+    display: 'flex',
+  },
   flex1: {
     flex: 1,
   },
@@ -20,6 +23,12 @@ export const globalStyles = StyleSheet.create({
   },
   flex90Percent: {
     flex: 0.9,
+  },
+  flex22Percent: {
+    flex: 0.22,
+  },
+  flex78Percent: {
+    flex: 0.78,
   },
   flexRow: {
     flexDirection: 'row',
