@@ -1,24 +1,38 @@
 {
-  "devCloudfronts": {
-    "commerce": "d27mg4ubdh0xu1",
-    "support": "dpdt6ekw8aitz",
-    "super-admin": "d862y2cao4rfl"
-  },
+  "pharmConnect": {
+    "devCloudfronts": {
+      "commerce": "d27mg4ubdh0xu1",
+      "support": "dpdt6ekw8aitz",
+      "super-admin": "d862y2cao4rfl"
+    },
 
-  "qaCloudfronts": {
-    "commerce": "d1ocgw3prj5dp2",
-    "support": "d2ct2suxggqa8s",
-    "super-admin": "d228ti1llry7i0"
-  },
+    "qaCloudfronts": {
+      "commerce": "d1ocgw3prj5dp2",
+      "support": "d2ct2suxggqa8s",
+      "super-admin": "d228ti1llry7i0"
+    },
 
-  "uatCloudfronts": {
-    "commerce": "d29r5ohn6srjgi",
-    "support": "d1aknkgufvdgkp",
-    "super-admin": "d47vuevx6sghq"
+    "uatCloudfronts": {
+      "commerce": "d29r5ohn6srjgi",
+      "support": "d1aknkgufvdgkp",
+      "super-admin": "d47vuevx6sghq"
+    },
+    "prodCloudfronts": {
+      "commerce": "d3dqhra0jpi6ov",
+      "support": "d1laxede1t746n",
+      "super-admin": "d2huqknrve3k35"
+    }
   },
-  "prodCloudfronts": {
-    "commerce": "d3dqhra0jpi6ov",
-    "support": "d1laxede1t746n",
-    "super-admin": "d2huqknrve3k35"
+  "zono-digital": {
+    "qaCloudfronts": {
+      "commerce": "d1zdrwk5cl2yz4",
+      "support": "d27auggpy3wbyi",
+      "super-admin": "dn7mvfq2zxejd"
+    },
+    "prodCloudfronts": {
+      "commerce": "d1zdrwk5cl2yz4",
+      "support": "d27auggpy3wbyi",
+      "super-admin": "dn7mvfq2zxejd"
+    }
   }
 }

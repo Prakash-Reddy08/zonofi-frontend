@@ -21,6 +21,15 @@ export const useGetConnectedPOD = (): ConnectedPOD => {
     return { pod: 'zono-india',};
   }
 
+
+  if (env === Environment.ZONO_DIGITAL) {
+    return { pod: 'zono-digital' };
+  }
+
   return { pod: 'zono-digital' };
+
+  
+
+ 
 };
 
