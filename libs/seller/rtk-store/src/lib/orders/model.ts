@@ -707,7 +707,7 @@ export interface ListOrderRequest {
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
-      headDivisionIds?:  string[],
+      headDivisionIds?: string[];
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
@@ -1211,9 +1211,9 @@ export interface POLines {
     totalItems: number;
     totalAmount: number;
   };
-  MOQ?: number
-  packSize?: number,
-  productVariantId?: number
+  MOQ?: number;
+  packSize?: number;
+  productVariantId?: number;
   poFileLineId?: string;
 }
 
@@ -1499,4 +1499,24 @@ export interface OrderSchemeSummaryRequest {
   workspaceId: string;
   customerId: string;
   body: { customerWorkspaceId: string; sellerWorkspaceId: string };
+}
+
+export interface EditLineData {
+  skuCode: string;
+  productTitle: ProductTitle;
+  pts: string;
+  orderedQty: number;
+  modifyQty: string;
+  orderedAmt: string;
+  orderSaving: string;
+  division: string;
+  headerDivision: string;
+  scheme: string;
+  productVariantId: number;
+  id: number | string;
+}
+
+export interface ProductTitle {
+  text: string;
+  promotionId: number[] | any;
 }

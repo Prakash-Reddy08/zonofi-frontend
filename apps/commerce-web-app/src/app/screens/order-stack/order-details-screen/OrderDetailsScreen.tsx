@@ -39,6 +39,7 @@ import {
   updateDefaultSelectOrderItems,
   LineData,
   useLazyDownloadPOFileDetailsQuery,
+  EditLineData,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -71,7 +72,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const [filteredData, setFilteredData] = useState<LineData[]>([]);
-  const [editableData, setEditableData] = useState<LineData[]>([]);
+  const [editableData, setEditableData] = useState<EditLineData[]>([]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
@@ -402,6 +403,33 @@ export const OrderDetailsScreen: React.FC = () => {
     dispatch(updateDefaultSelectOrderItems(false));
   };
 
+  const updateEditableData = (
+    actionType: string,
+    lineId: number,
+    updatedLineData: EditLineData
+  ) => {
+    switch (actionType) {
+      case 'addLine':
+        console.log('updatedLineData: ', updatedLineData);
+        setEditableData((prevState) => {
+          return [...prevState, updatedLineData];
+        });
+        break;
+      case 'updateQty':
+        setEditableData((prevState) => {
+          return [...prevState];
+        });
+        break;
+      case 'delete':
+        setEditableData((prevState) => {
+          return [...prevState];
+        });
+        break;
+      default:
+        return;
+    }
+  };
+
   useEffect(() => {
     if (
       addToCartAPIResponse?.isSuccess &&
@@ -487,7 +515,34 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (isEdit) {
-      setEditableData(response?.data?.lines);
+      const editData: EditLineData[] = response?.data?.lines?.map((line) => {
+        return {
+          skuCode: line?.productVariant?.sku,
+          productTitle: {
+            text: line?.productVariant?.translations[0]?.name,
+            promotionId:
+              line?.promotionIds && !_.isEmpty(line?.promotionIds)
+                ? Number(line?.promotionIds[0])
+                : [],
+          },
+          pts: getFormattedAmount(Number(line?.unitPrice)),
+          orderedQty: line?.quantity,
+          modifyQty: '',
+          orderedAmt: getFormattedAmount(
+            Number(line?.proratedLinePriceWithTax)
+          ),
+          orderSaving: `${getFormattedAmount(
+            Number(line?.linePrice) - Number(line?.discountedLinePrice)
+          )}`,
+          division: line?.divisionName,
+          headerDivision: line?.orderLineMetaData?.headDivisonName,
+          scheme: '-',
+          productVariantId: line?.productVariant?.id,
+          quantity: line?.quantity,
+          id: line?.id,
+        };
+      });
+      setEditableData(editData);
     }
   }, [isEdit]);
 
@@ -684,6 +739,7 @@ export const OrderDetailsScreen: React.FC = () => {
           setIsOpenAddProduct(false);
         }}
         editableData={editableData}
+        updateEditableData={updateEditableData}
       />
     </LinearGradient>
   );

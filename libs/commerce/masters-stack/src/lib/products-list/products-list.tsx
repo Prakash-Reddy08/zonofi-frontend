@@ -24,7 +24,7 @@ import {
   getSearchActive,
   dispatch,
   updateSearchActive,
-  LineData,
+  EditLineData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -49,7 +49,12 @@ export interface ProductsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  orderData?: LineData[];
+  orderData?: EditLineData[];
+  setOrderData?: (
+    actionType: string,
+    lineId: number,
+    updatedLineData: EditLineData
+  ) => void;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -63,7 +68,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   selectedRows,
   setSelectedRows,
   columnConfig,
-  orderData
+  orderData,
+  setOrderData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -208,6 +214,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           (x: POLineData) => Number(x?.productVariantId) === product?.id
         )?.quantity || 0;
 
+      const productInOrder = orderData?.find(
+        (line) => line?.productVariantId === product?.id
+      );
       const promotion = product.promotions && product.promotions[0];
 
       let allOffers = [
@@ -486,6 +495,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           defaultMOQ:
             product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
         },
+        addToOrder: {
+          product: product,
+          productInOrder: productInOrder,
+          setOrderData: setOrderData,
+        },
       };
     });
   };
@@ -556,7 +570,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       wrapperClassName="fixActionColumn"
     />
   );
-};;
+};
 const styles = StyleSheet.create({
   ptsWrapper: {
     display: 'flex',

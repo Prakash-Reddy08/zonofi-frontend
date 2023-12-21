@@ -8,13 +8,13 @@ import {
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { LineData } from '@zonofi/seller-rtk-store';
+import { EditLineData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ReplaceProduct } from '../replace-product/replace-product';
 
 export interface OrderEditListProps {
-  data: LineData[];
-  setData: (value: LineData[]) => void;
+  data: EditLineData[];
+  setData: (value: EditLineData[]) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
@@ -23,26 +23,25 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   setData,
   columnConfig,
 }) => {
-  const getRowCellDataMap = (orderLines: LineData[]) => {
-    return orderLines.map((item) => {
+  const getRowCellDataMap = (orderLines: EditLineData[]) => {
+    return orderLines?.map((item) => {
       return {
-        skuCode: item?.productVariant?.sku ?? '-',
+        skuCode: item?.skuCode ?? '-',
         productTitle: {
-          text: item?.productVariant?.translations[0]?.name,
+          text: item?.productTitle?.text,
           promotionId:
-            item?.promotionIds && !_.isEmpty(item?.promotionIds)
-              ? Number(item?.promotionIds[0])
+            item?.productTitle?.promotionId &&
+            !_.isEmpty(item?.productTitle?.promotionId)
+              ? Number(item?.productTitle?.promotionId[0])
               : 0,
         },
-        pts: getFormattedAmount(Number(item?.unitPrice)),
-        orderedQty: item?.quantity,
+        pts: item?.pts,
+        orderedQty: item?.orderedQty,
         modifyQty: '',
-        orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
-        orderSaving: `${getFormattedAmount(
-          Number(item?.linePrice) - Number(item?.discountedLinePrice)
-        )}`,
-        division: item?.divisionName,
-        headerDivision: item?.orderLineMetaData?.headDivisonName,
+        orderedAmt: item?.orderedAmt,
+        orderSaving: item?.orderSaving,
+        division: item?.division,
+        headerDivision: item?.headerDivision,
         scheme: '-',
         actions: (
           <>

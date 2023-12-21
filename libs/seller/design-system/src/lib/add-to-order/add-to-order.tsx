@@ -1,23 +1,63 @@
-import { ThemeContext } from '@zonofi/shared';
+import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
+import { ThemeContext, getFormattedAmount } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, Text, TouchableOpacity, View } from 'react-native';
 
-interface AddToOrderProps {}
+interface AddToOrderProps {
+  product: ProductVariants;
+  productInOrder: EditLineData;
+  setOrderData?: (
+    actionType: string,
+    lineId: number,
+    updatedLineData: EditLineData
+  ) => void;
+}
 
-export const AddToOrder: React.FC<AddToOrderProps> = ({}) => {
+export const AddToOrder: React.FC<AddToOrderProps> = ({
+  product,
+  productInOrder,
+  setOrderData,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [quanity, setQuantity] = useState(0);
+  const onAdd = () => {
+    //@ts-ignore
+    const disc = Number(product?.promotions[0]?.discount);
+    const newLineData: EditLineData = {
+      skuCode: product?.sku,
+      productTitle: {
+        text: product?.name,
+        promotionId:
+          product?.promotions && !_.isEmpty(product?.promotions)
+            ? Number(product?.promotions[0])
+            : 0,
+      },
+      pts: getFormattedAmount((product.price ?? 0) / (100 - disc)),
+      orderedQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
+      modifyQty: '',
+      orderedAmt: '0',
+      orderSaving: '0',
+      division: '',
+      headerDivision: '',
+      scheme: '-',
+      id: '',
+      productVariantId: product?.productVariantId,
+    };
+    setOrderData &&
+      setOrderData('addLine', productInOrder?.productVariantId, newLineData);
+  };
+
   return (
     <View>
-      {quanity ? (
+      {productInOrder?.orderedQty ? (
         <View>
-          <Text>123</Text>
+          <Text>{productInOrder?.orderedQty}</Text>
         </View>
       ) : (
         <Pressable
-          onPress={() => {}}
+          onPress={onAdd}
           disabled={false}
           style={[{ padding: 10, alignItems: 'flex-end' }]}
         >

@@ -2,7 +2,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { ProductsList } from '@zonofi/commerce-masters-stack';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
-  LineData,
+  EditLineData,
   POLineData,
   ProductVariants,
   getActivePOOrderLines,
@@ -22,21 +22,30 @@ import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { Modal, Text, View } from 'react-native';
+import { useSearchParams } from 'react-router-dom';
 
 interface AddProductDrawerProps {
   open: boolean;
   closeDrawer: () => void;
-  editableData: LineData[];
+  editableData: EditLineData[];
+  updateEditableData: (
+    actionType: string,
+    lineId: number,
+    updatedLineData: EditLineData
+  ) => void;
 }
 
 export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   open,
   closeDrawer,
-  editableData
+  editableData,
+  updateEditableData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const columnConfig = UseTableConfigSelector('AddProductToOrder');
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
 
   const [fetchProducts, productsResponse] = useGetCfaProductsListMutation();
   const [productSearch, productSearchResponse] =
@@ -57,23 +66,25 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   const [sortBy, setSortBy] = useState('');
 
   useEffect(() => {
-    fetchProducts({
-      workspaceId: selectedPrincipal?.sellerId,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageSize,
-        customerId: selectedCustomer?.id || selectedPrincipal?.inviteId,
-      },
-      body: {
-        includeFacets: true,
-        includeDivisions: true,
-        includeCfas: true,
-        skuCode: skuCode,
-        sortDirection: sortDirection,
-        sortBy: sortBy,
-        customerId: selectedCustomer?.id,
-      },
-    });
+    if (customerId) {
+      fetchProducts({
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageSize,
+          customerId: customerId,
+        },
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          skuCode: skuCode,
+          sortDirection: sortDirection,
+          sortBy: sortBy,
+          customerId: customerId,
+        },
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -204,9 +215,10 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
               setSortBy={(value) => {}}
               sortDirection={''}
               setSortDirection={(value) => {}}
+              orderData={editableData}
+              setOrderData={updateEditableData}
               //@ts-ignore
               columnConfig={columnConfig}
-              orderData={editableData}
             />
           </View>
         </View>
