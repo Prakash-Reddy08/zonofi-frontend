@@ -25,7 +25,7 @@ on:
 
 jobs:
   build-and-publish:
-    name: Support-Web-App-${{inputs.env}}
+    name: ${{inputs.pod}}-Support-Web-App-${{inputs.env}}
     runs-on: ubuntu-latest
     environment: ${{ github.event.inputs.pod == 'pharmConnect' && 'pharmconnect' || 'zono-digital' }}-${{ github.event.inputs.env}}
 
