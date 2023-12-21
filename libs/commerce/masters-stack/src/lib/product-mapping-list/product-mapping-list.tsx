@@ -7,6 +7,7 @@ import {
   OrderImportSourceEnum,
   AllInclusiveTable,
   getFormattedAmount,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -378,7 +379,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
                 height: 100,
                 width: 100,

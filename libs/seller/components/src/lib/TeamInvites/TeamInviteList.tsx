@@ -12,6 +12,7 @@ import {
   fontConfig,
   CustomPopUp,
   Button,
+  WarningModal
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
@@ -30,7 +31,6 @@ import {
   getUserData,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import WarningModal from '../Settings/warningModal';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];

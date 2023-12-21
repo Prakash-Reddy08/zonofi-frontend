@@ -68,7 +68,11 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
         title: 'Manage',
         isHyperLink: true,
         navigate: () => {
-          navigation(USERS_LIST.MANAGE_ACCESS);
+          navigation(USERS_LIST.MANAGE_ACCESS, {
+            state: {
+              headerText: user.firstName,
+            },
+          });
         },
       },
       action: (

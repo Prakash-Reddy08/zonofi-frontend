@@ -1,11 +1,13 @@
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Button, Modal, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { Modal } from './modal';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { Button } from '../button/button';
+import { colors } from '../colors/colors';
+import { SHARED_SVGS } from '../assets';
 
-/* eslint-disable-next-line */
 export interface WarningModalProps {
   open: boolean;
   width?: string;
@@ -59,7 +61,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
         <View style={{ padding: 20, marginTop: contentMarginTop }}>
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
                 height: 100,
                 width: 100,
@@ -132,13 +134,13 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 paddingVertical: 18,
-                backgroundColor: buttonBackground,
+                // backgroundColor: buttonBackground,
               }}
               textStyle={[
                 theme.fontConfig.bold,
                 { fontSize: 16, color: colors.white.color },
               ]}
-              plainColor={theme.status.danger}
+              plainColor={colors.blueGray.color}
               onPress={() => deleteHandler()}
               isLoading={isLoading ? isLoading : false}
             />

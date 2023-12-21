@@ -56,7 +56,7 @@ export * from './lib/data-context/data-context';
 export * from './lib/dropdown-search/dropdown-search';
 export * from './lib/contexts/ThemeContext';
 export * from './lib/pagination-drop-down/pagination-drop-down';
-export * from './lib/modal/modal';
+export * from './lib/modal';
 export * from './lib/all-inclusive-table/all-inclusive-table';
 export * from './lib/tool-tip/tool-tip';
 export * from './lib/text-with-image/text-with-image';

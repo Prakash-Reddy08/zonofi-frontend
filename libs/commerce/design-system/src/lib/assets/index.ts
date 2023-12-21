@@ -74,7 +74,6 @@ import Descending from './svgs/Decending.svg';
 import Search from './svgs/search.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import Ticket from './svgs/ticket.svg';
-import WarningSymbol from './svgs/warning.svg';
 import DownArrow from './svgs/downArrow.svg';
 import ThreeDotsHorizontal from './svgs/three-dot-horizontal.svg';
 import Bot from './svgs/bot.svg';
@@ -195,7 +194,6 @@ export const SVGS = {
   Search: Search,
   NoSearchResults: NoSearchResults,
   Ticket: Ticket,
-  WarningSymbol: WarningSymbol,
   DownArrow: DownArrow,
   ThreeDotsHorizontal: ThreeDotsHorizontal,
   Bot: Bot,

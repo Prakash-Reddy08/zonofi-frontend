@@ -10,10 +10,10 @@ import {
   RemoveFromS3,
   imageTitle,
   isWeb,
+  WarningModal
 } from '@zonofi/shared';
 import { pickImagesWeb } from '@zonofi/seller-utilities';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { WarningModal } from './warningModal';
 import {
   useUploadWorkspaceDocumentsMutation,
   getWorkspaceId,

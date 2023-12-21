@@ -18,7 +18,6 @@ import {
   getWorkspace,
   getUserData,
 } from '@zonofi/seller-rtk-store';
-import { WarningModal } from '../warningModal';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import {
@@ -29,6 +28,7 @@ import {
   UploadOption,
   downloadFile,
   RemoveFromS3,
+  WarningModal,
 } from '@zonofi/shared';
 import {
   stateOptions,
@@ -136,8 +136,6 @@ export default (props) => {
     ? theme.text.primary
     : '#BFC0C2';
   const isDisabled = !user?.workspaceRoles?.includes('adm');
-
-  
 
   useEffect(() => {
     const payload = {
@@ -557,7 +555,7 @@ export default (props) => {
               placeholderTextstyle={[
                 theme2.fonts.regular,
                 styles.placeholderTextstyle,
-                { color: placeHolderColor},
+                { color: placeHolderColor },
               ]}
               titleActiveColor="#9295a5"
               titleInactiveColor="#9295a5"

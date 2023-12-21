@@ -49,8 +49,7 @@ export const SupportUserManageAccessScreen: React.FC = () => {
   const columnConfig = useAppSelector(
     getConfigByTableKey('supportUserManageAccess')
   );
-  console.log('columnConfig => ', columnConfig);
-  console.log('columnConfig2');
+  
   return (
     <ListingPageBaseLayout
       colors={[
@@ -58,19 +57,21 @@ export const SupportUserManageAccessScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ]}
     >
-      <CustomHeader
-        heading={{ text: 'Manage Access' }}
-        left={['heading']}
-        right={['search', 'filter', 'break', 'other']}
-        filter={{}}
-        search={{
-          searchData: [],
-          handleKeyEnter: () => {},
-          showSearchCard: false,
-          placeholderText: 'Search by user, mobile number and email Id',
-          searchKeyboardHandler: false,
-        }}
-      />
+      <div style={{ paddingLeft: 16, paddingBlock: 16 }}>
+        <CustomHeader
+          heading={{ text: 'Manage Access' }}
+          left={['heading']}
+          right={['search']}
+          filter={{}}
+          search={{
+            searchData: [],
+            handleKeyEnter: () => {},
+            showSearchCard: false,
+            placeholderText: 'Search by user, mobile number and email Id',
+            searchKeyboardHandler: false,
+          }}
+        />
+      </div>
       <SupportUserManageAccessList
         columnConfig={columnConfig}
         accessList={dummyAccessList}

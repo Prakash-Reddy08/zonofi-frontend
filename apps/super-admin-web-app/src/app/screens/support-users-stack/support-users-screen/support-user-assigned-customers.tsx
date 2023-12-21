@@ -25,6 +25,7 @@ import {
   AssignedCustomersColumnKey,
   SelectDropDown,
   LoadingSpinner,
+  WarningModal,
 } from '@zonofi/shared';
 import dayjs from 'dayjs';
 import Icon from 'react-native-easy-icon';
@@ -68,7 +69,6 @@ import { TextInput } from 'react-native';
 import { timeZoneOptions } from 'libs/seller/components/src/lib/FirmDetails/constants';
 import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
 import MuiModal from '@mui/material/Modal';
-import WarningModal from 'libs/seller/components/src/lib/Settings/warningModal';
 import { SVGS } from '@zonofi/seller-components';
 import { Popper } from '@mui/material';
 import moment from 'moment';
@@ -1170,7 +1170,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
   //     <View>
   //     <View style={{ alignItems: 'center', justifyContent: 'center' }}>
   //       <Image
-  //         source={{ uri: SVGS.WarningSymbol }}
+  //         source={{ uri: SHARED_SVGS.WarningIcon }}
   //         style={{
   //           height: 100,
   //           width: 100,
@@ -1382,7 +1382,7 @@ export const SupportUserAssignedCustomers: React.FC<TeamInvitesListProps> = ({
       />
     </View>
   );
-};;;;;;;;;;;;;;;;;
+};
 
 const styles = StyleSheet.create({
   dropDownContainerStyles: {
