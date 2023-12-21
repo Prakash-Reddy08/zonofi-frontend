@@ -94,7 +94,7 @@ jobs:
       - name: Build Seller
         run: |
           yarn nx reset
-          yarn build-seller-web-app-pharma:${{ github.event.inputs.env }}
+          yarn build-seller-web-app-${{ github.event.inputs.pod == 'pharmConnect' && 'pharma' || 'zono-digital' }}:${{ github.event.inputs.env }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
