@@ -1,4 +1,10 @@
-import { useRef, useEffect, useState, MutableRefObject, MouseEvent } from "react";
+import {
+  useRef,
+  useEffect,
+  useState,
+  MutableRefObject,
+  MouseEvent,
+} from 'react';
 
 export const useOuterClick = (
   callback: (e: MouseEvent) => unknown
@@ -12,14 +18,18 @@ export const useOuterClick = (
 
   useEffect(() => {
     const handleClick = (e) => {
-      if (innerRef.current && callbackRef.current && !innerRef.current.contains(e.target))
+      if (
+        innerRef.current &&
+        callbackRef.current &&
+        !innerRef.current.contains(e.target)
+      )
         callbackRef.current(e);
     };
 
-    document.addEventListener("click", handleClick);
+    document.addEventListener('click', handleClick);
 
     return () => {
-      document.removeEventListener("click", handleClick);
+      document.removeEventListener('click', handleClick);
     };
   }, []);
 
@@ -58,7 +68,8 @@ export const useMutationObserver = (
 
   useEffect(() => {
     const observer = new MutationObserver(updateEntry);
-    if (elementRef?.current) observer.observe(elementRef.current, observerParams);
+    if (elementRef?.current)
+      observer.observe(elementRef.current, observerParams);
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [elementRef, JSON.stringify(observerParams)]);
@@ -66,7 +77,9 @@ export const useMutationObserver = (
   return entry;
 };
 
-export const useResizeObserver = (elementRef: MutableRefObject<Element>): ResizeObserverEntry => {
+export const useResizeObserver = (
+  elementRef: MutableRefObject<Element>
+): ResizeObserverEntry => {
   const [entry, setEntry] = useState<ResizeObserverEntry>();
 
   const updateEntry = ([entry]: ResizeObserverEntry[]): void => {
@@ -80,4 +93,41 @@ export const useResizeObserver = (elementRef: MutableRefObject<Element>): Resize
   }, [elementRef]);
 
   return entry;
+};
+
+export const displayDateTime = (timestamp: string) => {
+  const dateTime = new Date(parseInt(timestamp) / 10000);
+  const dt = dateTime.toISOString();
+  const date = new Date(dt);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+
+  const isToday =
+    date.getDate() === today.getDate() &&
+    date.getMonth() === today.getMonth() &&
+    date.getFullYear() === today.getFullYear();
+
+  const isYesterday =
+    date.getDate() === yesterday.getDate() &&
+    date.getMonth() === yesterday.getMonth() &&
+    date.getFullYear() === yesterday.getFullYear();
+
+  let formattedDate;
+  let options: Intl.DateTimeFormatOptions = {};
+
+  if (isToday || isYesterday) {
+    options = {
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: true,
+    };
+    formattedDate =
+      (isToday ? 'Today at ' : 'Yesterday at ') +
+      date.toLocaleString('en-US', options);
+  } else {
+    options = { ...options, day: '2-digit', month: 'short', year: '2-digit' };
+    formattedDate = date.toLocaleString('en-US', options);
+  }
+  return formattedDate;
 };

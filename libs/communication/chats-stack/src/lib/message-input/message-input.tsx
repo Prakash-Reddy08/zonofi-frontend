@@ -197,36 +197,32 @@ export const MessageInput: FC<MessageInputProps> = (
   const renderFileUpload = () => {
     const addTitle = 'Add a file';
     const removeTitle = 'Remove the file';
-    return (
+    return file ? (
+      <button
+        aria-label={removeTitle}
+        title={removeTitle}
+        onClick={handleRemoveFile}
+      >
+        {/* <XCircleIcon /> */}
+      </button>
+    ) : (
       <>
-        {file ? (
-          <button
-            aria-label={removeTitle}
-            title={removeTitle}
-            onClick={handleRemoveFile}
-          >
-            {/* <XCircleIcon /> */}
-          </button>
-        ) : (
-          <>
-            <button
-              aria-label={addTitle}
-              title={addTitle}
-              onClick={() => fileRef.current.click()}
-            >
-              {/* {fileUpload === 'image' ? <ImageIcon /> : <FileIcon />} */}
-            </button>
-            <input
-              accept={fileUpload === 'image' ? 'image/*' : '*'}
-              className="pn-msg-input__fileInput"
-              data-testid="file-upload"
-              id="file-upload"
-              onChange={handleFileChange}
-              ref={fileRef}
-              type="file"
-            />
-          </>
-        )}
+        <button
+          aria-label={addTitle}
+          title={addTitle}
+          onClick={() => fileRef.current.click()}
+        >
+          {/* {fileUpload === 'image' ? <ImageIcon /> : <FileIcon />} */}
+        </button>
+        <input
+          accept={fileUpload === 'image' ? 'image/*' : '*'}
+          className="pn-msg-input__fileInput"
+          data-testid="file-upload"
+          id="file-upload"
+          onChange={handleFileChange}
+          ref={fileRef}
+          type="file"
+        />
       </>
     );
   };

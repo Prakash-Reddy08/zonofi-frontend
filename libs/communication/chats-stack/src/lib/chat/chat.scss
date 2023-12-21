@@ -8,17 +8,17 @@
 * inside of the actual CSS. To goal of this is to introduce alpha channels on some of the colors
 */
 :root {
-  --chat--light__background--1: #f0f3f7;
+  --chat--light__background--1: #ffffff;
   --chat--light__background--2: #ffffff;
   --chat--light__background--3: #eaeef3;
   --chat--light__background--4: #01bd4c;
   --chat--light__background--5-rgb: #{hexToRGB(#ef3a43)};
   --chat--light__background--6: #{rgba(#1c1c1c, 0.8)};
-  --chat--light__color--1: #585858;
-  --chat--light__color--2: #999999;
+  --chat--light__color--1: #1d1d22;
+  --chat--light__color--2: #808285;
   --chat--light__color--2-rgb: #{hexToRGB(#999999)};
   --chat--light__color--3: #eeeeee;
-  --chat--light__border--1: #ced6e0;
+  --chat--light__border--1: #dfe0e0;
   --chat--light__border--2: #bcc6d1;
   --chat--light__hover--1: #de2440;
   --chat--light__hover--2: #e4e9f0;
@@ -89,7 +89,7 @@
     border: var(--tooltip__arrow__size) solid;
     margin-bottom: var(--tooltip__arrow__margin);
     border-color: var(--tooltip__background) transparent transparent transparent;
-    content: "";
+    content: '';
   }
 
   &:hover:before,

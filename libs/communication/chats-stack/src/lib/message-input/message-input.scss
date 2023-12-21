@@ -3,6 +3,7 @@
 ** ********************* */
 :root {
   --msg-input__background: var(--chat--light__background--1);
+  --msg-input__border: var(--chat--light__border--1);
   --msg-input__padding: 10px 9px;
   --msg-input__emoji-picker__bottom: 16px;
   --msg-input__emoji-picker__left: 16px;
@@ -25,12 +26,17 @@
   --msg-input__send__minWidth: 0;
   --msg-input__send__padding: 0;
   --msg-input__file-preview-container__margin: 0 0 8px 10px;
-  --msg-input--disabled__placeholder__color: rgba(var(--chat--light__color--2-rgb), 0.5);
+  --msg-input--disabled__placeholder__color: rgba(
+    var(--chat--light__color--2-rgb),
+    0.5
+  );
   --msg-input__placeholder__color: var(--chat--light__color--2);
   --msg-input__textarea--focus__border: 1px solid transparent;
   --msg-input__textarea--focus__outline: none;
   --msg-input__textarea__background: var(--chat--light__hover--2);
-  --msg-input--disabled__textarea__background: var(--chat--light__background--3);
+  --msg-input--disabled__textarea__background: var(
+    --chat--light__background--3
+  );
   --msg-input__textarea__border: 1px solid transparent;
   --msg-input--disabled__textarea__border: 1px solid transparent;
   --msg-input__textarea__borderRadius: 20px;
@@ -57,6 +63,8 @@
 .pn-msg-input {
   background: var(--msg-input__background);
   padding: var(--msg-input__padding);
+  border: 1px solid var(--msg-input__border);
+  border-radius: 4px;
 
   &__wrapper {
     align-items: center;
@@ -172,10 +180,16 @@
   --msg-input__icon__color: var(--chat--dark__color--2);
   --msg-input__send__color: var(--chat--dark__color--2);
   --msg-input__send--active__color: var(--chat--dark__hover--1);
-  --msg-input--disabled__placeholder__color: rgba(var(--chat--dark__hover--4-rgb), 0.5);
+  --msg-input--disabled__placeholder__color: rgba(
+    var(--chat--dark__hover--4-rgb),
+    0.5
+  );
   --msg-input__placeholder__color: var(--chat--dark__hover--4);
   --msg-input__textarea__background: var(--chat--dark__background--2);
-  --msg-input--disabled__textarea__background: rgba(var(--chat--dark__background--2-rgb), 0.5);
+  --msg-input--disabled__textarea__background: rgba(
+    var(--chat--dark__background--2-rgb),
+    0.5
+  );
   --msg-input__textarea__color: var(--chat--dark__color--1);
   --msg__preview__color: var(--chat--dark__color--1);
 }

@@ -33,9 +33,12 @@
   --msg__actions__right: 10px;
   --msg__actions__top: 10px;
   --msg__author__color: var(--chat--light__color--1);
-  --msg__author__fontSize: 15px;
-  --msg__author__fontWeight: 500;
+  --msg__author__fontSize: 14px;
+  --msg__author__fontWeight: 900;
   --msg__author__padding: 0;
+  --msg__author__details__color: var(--chat--light__color--2);
+  --msg__author__details__fontSize: 12px;
+  --msg__author__details__fontWeight: 400;
   --msg__avatar__display: flex;
   --msg__avatar__fontSize: 10px;
   --msg__avatar__margin: 2px 18px 0 0;
@@ -45,8 +48,8 @@
   --msg__bubble__boxShadow: none;
   --msg__bubble__borderRadius: 0;
   --msg__bubble__color: var(--chat--light__color--1);
-  --msg__bubble__fontSize: 13px;
-  --msg__bubble__fontWeight: 400;
+  --msg__bubble__fontSize: 14px;
+  --msg__bubble__fontWeight: 500;
   --msg__bubble__margin: 0;
   --msg__bubble__padding: 0;
   --msg__content__alignItems: flex-start;
@@ -64,26 +67,35 @@
   --msg__main__margin: 0;
   --msg__main__maxWidth: 60%;
   --msg__time__display: block;
-  --msg__time__color: var(--chat--light__color--1);
-  --msg__time__fontSize: 11px;
-  --msg__time__fontWeight: 300;
-  --msg__time__padding: 0 10px;
+  --msg__time__color: var(--chat--light__color--2);
+  --msg__time__fontSize: 12px;
+  --msg__time__fontWeight: 500;
+  --msg__time__padding: 0;
   --msg__title__alignItems: baseline;
   --msg__title__display: flex;
   --msg__title__flexDirection: row;
   --msg__title__margin: 0 0 10px;
+  --msg__title__fontSize: 14px;
   --msg__reaction--hover__background: var(--chat--light__hover--4);
   --msg__reaction--hover__border: 1px solid var(--chat--light__border--2);
-  --msg__reaction--active__background: rgba(var(--chat--light__background--5-rgb), 0.2);
+  --msg__reaction--active__background: rgba(
+    var(--chat--light__background--5-rgb),
+    0.2
+  );
   --msg__reaction--active__border: 1px solid transparent;
-  --msg__reaction--active--hover__background: rgba(var(--chat--light__background--5-rgb), 0.24);
-  --msg__reaction--active--hover__border: 1px solid rgba(var(--chat--light__background--5-rgb), 0.4);
+  --msg__reaction--active--hover__background: rgba(
+    var(--chat--light__background--5-rgb),
+    0.24
+  );
+  --msg__reaction--active--hover__border: 1px solid
+    rgba(var(--chat--light__background--5-rgb), 0.4);
   --msg__reaction__background: transparent;
   --msg__reaction__border: 1px solid var(--chat--light__border--1);
   --msg__reaction__borderRadius: 15px;
   --msg__reaction__margin: 10px 5px 0 0;
   --msg__reaction__padding: 0 7px 0 3px;
   --msg__reaction__wordSpacing: 2px;
+  --msg__fontFamily: var(--chat__fontFamily);
 }
 
 /* ************************
@@ -220,6 +232,7 @@
     display: flex;
     flex-direction: var(--msg__content__flexDirection);
     padding: var(--msg__content__margin);
+    font-family: var(--msg__fontFamily);
   }
 
   &__title {
@@ -239,6 +252,7 @@
     font-weight: var(--msg__bubble__fontWeight);
     margin: var(--msg__bubble__margin);
     padding: var(--msg__bubble__padding);
+    font-family: var(--msg__fontFamily);
     word-break: break-word;
   }
 
@@ -247,6 +261,12 @@
     font-size: var(--msg__author__fontSize);
     font-weight: var(--msg__author__fontWeight);
     padding: var(--msg__author__padding);
+
+    &__details {
+      color: var(--msg__author__details__color);
+      font-size: var(--msg__author__details__fontSize);
+      font-weight: var(--msg__author__details__fontWeight);
+    }
   }
 
   &__time {
@@ -255,6 +275,7 @@
     font-size: var(--msg__time__fontSize);
     font-weight: var(--msg__time__fontWeight);
     padding: var(--msg__time__padding);
+    font-family: var(--msg__fontFamily);
   }
 
   &__avatar {
@@ -392,11 +413,21 @@
   --msg__link-description__color: var(--chat--dark__color--2);
   --msg__link-title__color: var(--chat--dark__color--1);
   --msg__time__color: var(--chat--dark__color--1);
-  --msg__reaction--hover__background: rgba(var(--chat--dark__hover--4-rgb), 0.3);
+  --msg__reaction--hover__background: rgba(
+    var(--chat--dark__hover--4-rgb),
+    0.3
+  );
   --msg__reaction--hover__border: 1px solid var(--chat--dark__hover--4);
-  --msg__reaction--active__background: rgba(var(--chat--dark__background--5), 0.3);
-  --msg__reaction--active--hover__background: rgba(var(--chat--dark__background--5), 0.4);
-  --msg__reaction--active--hover__border: 1px solid rgba(var(--chat--dark__background--5), 0.4);
+  --msg__reaction--active__background: rgba(
+    var(--chat--dark__background--5),
+    0.3
+  );
+  --msg__reaction--active--hover__background: rgba(
+    var(--chat--dark__background--5),
+    0.4
+  );
+  --msg__reaction--active--hover__border: 1px solid
+    rgba(var(--chat--dark__background--5), 0.4);
   --msg__reaction__background: var(--chat--dark__background--1);
   --msg__reaction__border: 1px solid var(--chat--dark__border--1);
 }
@@ -430,7 +461,7 @@
 
   .pn-msg {
     &__author:after {
-      content: ":";
+      content: ':';
     }
   }
 }

@@ -11,7 +11,11 @@ import { ChannelsListLeftContainer } from '../index';
 const currentChannel = '9c393703-9d4d-4e4a-9aa4-98d8e4ce10bd';
 const pnTheme = 'light';
 import { Chat } from '@zonofi/communication-components';
-import { MessageInput, MessageList } from '@zonofi/communication-chats-stack';
+import {
+  MessageInput,
+  MessageList,
+  TypingIndicator,
+} from '@zonofi/communication-chats-stack';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -61,6 +65,7 @@ export const ChannelsListScreen: React.FC = () => {
                 channels={['9c393703-9d4d-4e4a-9aa4-98d8e4ce10bd']}
               >
                 <MessageList fetchMessages={25} />
+                <TypingIndicator />
                 <MessageInput />
               </Chat>
             </View>
