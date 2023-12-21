@@ -10,7 +10,6 @@ on:
         options:
           - pharmConnect
           - zono-digital
-          - zono-india
         default: pharmConnect
       env:
         type: choice

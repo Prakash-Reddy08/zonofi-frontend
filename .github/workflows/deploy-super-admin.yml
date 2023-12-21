@@ -1,9 +1,17 @@
-name: Build and Publish Super Admin Web App
+name: Build and Publish Super-Admin Web App
 
 on:
   workflow_dispatch:
     inputs:
-      podenv:
+      pod:
+        type: choice
+        description: 'Pod for deployment'
+        required: true
+        options:
+          - pharmConnect
+          - zono-digital
+        default: pharmConnect
+      env:
         type: choice
         description: 'Environment for deployment'
         required: true
@@ -13,19 +21,20 @@ on:
           - uat
           - prod
         default: qa
+      
 
 jobs:
   build-and-publish:
-    name: Super-Admin-Web-App-${{inputs.podenv}}
+    name: Super-Admin-Web-App-${{inputs.env}}
     runs-on: ubuntu-latest
-    environment: pharmconnect-${{ github.event.inputs.podenv == 'prod' && 'prod' || 'qa' }}
+    environment: pharmconnect-${{ github.event.inputs.env}}
 
     steps:
       - name: Print Environment
-        run: echo ${{ github.event.inputs.podenv }}
+        run: echo ${{ github.event.inputs.env }}
 
       - name: Check Branch for PROD Deployment
-        if: github.event.inputs.podenv == 'prod' && github.ref != 'refs/heads/pc-main'
+        if: github.event.inputs.env == 'prod' && github.ref != 'refs/heads/pc-main'
         run: exit 1
 
       - name: Check out code
@@ -38,20 +47,20 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
           aws-region: ap-south-1
 
-      - name: Map environment to correct value
-        id: map_environment
-        run: |
-          if [ "${{ github.event.inputs.podenv }}" == "dev" ]; then
-            echo "::set-output name=mapped::pharma.dev"
-          elif [ "${{ github.event.inputs.podenv }}" == "qa" ]; then
-            echo "::set-output name=mapped::pharma.qa"
-          elif [ "${{ github.event.inputs.podenv }}" == "uat" ]; then
-            echo "::set-output name=mapped::pharma.uat"
-          elif [ "${{ github.event.inputs.podenv }}" == "prod" ]; then
-            echo "::set-output name=mapped::pharma.prod"
-          else
-            echo "::set-output name=mapped::pharma.qa"
-          fi
+      # - name: Map environment to correct value
+      #   id: map_environment
+      #   run: |
+      #     if [ "${{ github.event.inputs.env }}" == "dev" ]; then
+      #       echo "::set-output name=mapped::pharma.dev"
+      #     elif [ "${{ github.event.inputs.env }}" == "qa" ]; then
+      #       echo "::set-output name=mapped::pharma.qa"
+      #     elif [ "${{ github.event.inputs.env }}" == "uat" ]; then
+      #       echo "::set-output name=mapped::pharma.uat"
+      #     elif [ "${{ github.event.inputs.env }}" == "prod" ]; then
+      #       echo "::set-output name=mapped::pharma.prod"
+      #     else
+      #       echo "::set-output name=mapped::pharma.qa"
+      #     fi
 
       - name: Use Node.js
         uses: actions/setup-node@v2
@@ -78,30 +87,30 @@ jobs:
 
       - name: ADD project.json files
         run: |
-          node scripts/run-${{ github.event.inputs.podenv }}-project-configuration-script.js
+          node scripts/run-${{ github.event.inputs.env }}-project-configuration-script.js ${{ github.event.inputs.pod }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
-      - name: Build Super Admin
+      - name: Build Super-Admin
         run: |
           yarn nx reset
-          yarn build-super-admin-web-app-pharma:${{ github.event.inputs.podenv }}
+          yarn build-super-admin-web-app-pharma:${{ github.event.inputs.env }}
         env:
           NODE_OPTIONS: '--max_old_space_size=4096'
 
       - name: Publish PharmConnect DEV
-        if: github.event.inputs.podenv == 'dev'
+        if: github.event.inputs.env == 'dev'
         run: |
           yarn publish-super-admin-web-app-pharma:dev
       - name: Publish PharmConnect QA
-        if: github.event.inputs.podenv == 'qa'
+        if: github.event.inputs.env == 'qa'
         run: |
           yarn publish-super-admin-web-app-pharma:qa
       - name: Publish PharmConnect UAT
-        if: github.event.inputs.podenv == 'uat'
+        if: github.event.inputs.env == 'uat'
         run: |
           yarn publish-super-admin-web-app-pharma:uat
       - name: Publish PharmConnect PROD
-        if: github.event.inputs.podenv == 'prod'
+        if: github.event.inputs.env == 'prod'
         run: |
           yarn publish-super-admin-web-app-pharma:prod
