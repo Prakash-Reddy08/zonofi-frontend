@@ -22,7 +22,8 @@ export type ColumnKey =
   | CustomerSchemesColumnKey
   | CFASchemesColumnKey
   | CustomersColumnKey
-  | OrderDetailsColumnKey
+  | OrderDetailsUploadColumnKey
+  | OrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
   | CfaProductColumnKey
@@ -300,7 +301,38 @@ export type CfaSelectCustomerColumnKey =
   | 'gstNumber'
   | 'placeOrder';
 
-export type OrderDetailsColumnKey =
+export type OrderDetailsUploadColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'uploadedQty'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  // | 'invoicedValue'
+  // | 'fulfilledOrderQuantity'
+  // | 'fulFilledOrderValue'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  // | 'recommendedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  // | 'cfaName'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  // | 'numberOfFulfilledItems'
+  // | 'valueOfFulfilledItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems'
+  // | 'erpOrderNumber'
+  | 'invoiceNumber'
+  | 'CO';
+
+  export type OrderDetailsDefaultColumnKey =
   | 'skuCode'
   | 'productTitle'
   | 'orderedQty'
@@ -329,6 +361,9 @@ export type OrderDetailsColumnKey =
   // | 'erpOrderNumber'
   | 'invoiceNumber'
   | 'CO';
+
+
+
 
 export type UploadOrderDetailsColumnKey =
   | 'sequence'
@@ -387,6 +422,7 @@ export type CartColumnKey =
   | 'savings'
   | 'total'
   | 'packSize'
+  | 'uploadedQty'
   | 'moq'
   | 'action';
 
@@ -409,6 +445,7 @@ export type ProductsMappingColumnKey =
   | 'dtProductTitle'
   | 'pts'
   // | 'currentStock'
+  | 'uploadedQty'
   | 'orderedQty'
   | 'packSize'
   | 'status';
@@ -524,7 +561,8 @@ export type TableKey =
   | 'customerSchemes'
   | 'cfaSchemes'
   | 'customers'
-  | 'orderDetails'
+  | 'orderDetailsUpload'
+  | 'orderDetailsDefault'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'

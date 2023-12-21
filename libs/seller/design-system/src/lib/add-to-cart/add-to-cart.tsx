@@ -19,7 +19,9 @@ import {
   ErrorVariants,
   KeyboardAction,
   KeyboardItemMetaData,
+  Strings,
   ThemeContext,
+  TogglePopUp,
   colors,
 } from '@zonofi/shared';
 import _, { isFinite } from 'lodash';
@@ -46,6 +48,7 @@ interface AddToCartProps {
   defaultMOQ?: number;
   fromCart?: boolean;
   keyboardItemMetaData?: KeyboardItemMetaData;
+  isQtyInfo?: boolean;
 }
 
 enum Action {
@@ -61,6 +64,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   fromCart,
   defaultMOQ,
   keyboardItemMetaData,
+  isQtyInfo,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
@@ -262,6 +266,48 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     [deleteRequest, getQuantity, minOrderQty, sendPostRequest]
   );
 
+  const renderProductQtyInfo = () => {
+    const systemModifiedQty =
+      selectedOrder?.uploadedQty / minOrderQty + selectedOrder?.uploadedQty;
+    console.log(
+      'systemModifiedQty',
+      systemModifiedQty,
+      selectedOrder?.uploadedQty,
+      product?.quantity
+    );
+    if (product?.quantity > systemModifiedQty) {
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`Order quantity has been modified from ${product?.quantity} to ${systemModifiedQty}.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+        />
+      );
+    } else if (systemModifiedQty > selectedOrder?.uploadedQty) {
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${product?.quantity} to ${selectedOrder?.uploadedQty}.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+        />
+      );
+    } else return null;
+  };
+
   const handleKeyPress = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
       e.nativeEvent.preventDefault();
@@ -328,16 +374,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   useEffect(() => {
-    if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      !_.isEmpty(response?.data?.errors)
-    ) {
-      dispatchToast(
-        `${response?.data?.errors[0]?.msg}`,
-        'WARNING',
-        ErrorVariants.WARNING
-      );
+    if (response?.isSuccess && response?.data?.errors) {
+      if (!_.isEmpty(response?.data?.errors)) {
+        dispatchToast(
+          `${response?.data?.errors[0]?.msg}`,
+          'WARNING',
+          ErrorVariants.WARNING
+        );
+      }
     } else if (response?.isError) {
       if (
         (response?.error as any)?.data?.statusCode === 422 &&
@@ -463,7 +507,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       )}
     </View>
   ) : (
-    <>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {isQtyInfo && renderProductQtyInfo()}
       <View style={styles.cartContainer}>
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
           {!response?.isLoading && baseUOM}
@@ -611,7 +656,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           changeQuantityToCart(Action.remove);
         }}
       />
-    </>
+    </View>
   );
 };
 

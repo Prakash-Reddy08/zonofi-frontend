@@ -1,6 +1,6 @@
-import { ColumnConfig, OrderDetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, OrderDetailsUploadColumnKey } from '@zonofi/shared';
 
-export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
+export const orderDetailsUploadConfig: Record<OrderDetailsUploadColumnKey, ColumnConfig> = {
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
@@ -12,10 +12,14 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end' },
+  uploadedQty: {
+    name: 'Uploaded Qty',
+  },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
+    isComponent: true
   },
   orderedAmt: {
     name: 'Ordered Amt',

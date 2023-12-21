@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React, { useContext, useRef, useState } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, TextStyle, StyleProp } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
@@ -9,8 +9,17 @@ import { colors } from '../colors/colors';
 interface TogglePopUpProps {
   heading: string;
   value: any;
+  color?: string;
+  headingStyles?: StyleProp<TextStyle>;
+  contentStyles?: StyleProp<TextStyle>;
 }
-export const TogglePopUp: React.FC<TogglePopUpProps> = ({ heading, value }) => {
+export const TogglePopUp: React.FC<TogglePopUpProps> = ({
+  heading,
+  value,
+  color,
+  headingStyles,
+  contentStyles,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const popupRef = useRef() as any;
@@ -24,7 +33,7 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({ heading, value }) => {
             name="info"
             type="foundation"
             size={16}
-            color={modal ? '#4481B4' : colors.manatee.color}
+            color={color ? color : modal ? '#4481B4' : colors.manatee.color}
           />
         </View>
       }
@@ -60,17 +69,21 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({ heading, value }) => {
               color: theme.text.primary,
               fontFamily: theme.fontConfig.semiBold.fontFamily,
             },
+            headingStyles,
           ]}
         >
           {heading}
         </Text>
         <Text
-          style={{
-            color: '#808285',
-            fontSize: 14,
-            marginTop: 3,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
+          style={[
+            {
+              color: '#808285',
+              fontSize: 14,
+              marginTop: 3,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            },
+            contentStyles,
+          ]}
         >
           {value}
         </Text>

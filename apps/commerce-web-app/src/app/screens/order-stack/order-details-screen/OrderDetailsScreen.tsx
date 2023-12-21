@@ -37,6 +37,7 @@ import {
   updateDefaultSelectOrderItems,
   LineData,
   useLazyDownloadPOFileDetailsQuery,
+  BooleanInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -131,7 +132,11 @@ export const OrderDetailsScreen: React.FC = () => {
   ];
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
+  const columnKey =
+    response?.data?.poFile?.importSource === 'upload'
+      ? 'orderDetailsUpload'
+      : 'orderDetailsDefault';
+  const columnConfig = useAppSelector(getConfigByTableKey(columnKey));
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -185,6 +190,10 @@ export const OrderDetailsScreen: React.FC = () => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
     const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
+    const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
+
+    const regexPattern = new RegExp('true');
+    const isMultiMappingAvailable = regexPattern.test(multiMappingId);
 
     const filter = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
@@ -192,7 +201,7 @@ export const OrderDetailsScreen: React.FC = () => {
       divisionIds,
     };
 
-    const body = {
+    const body_ = {
       filter,
       searchKey: searchTerm,
       includeInvoice: true,
@@ -203,6 +212,11 @@ export const OrderDetailsScreen: React.FC = () => {
       sortDirection,
       customerId: customerId || selectedPrincipal?.inviteId,
     };
+
+    const body =
+      loggedInUserType === 'cfa'
+        ? { ...body_, isMultiMappingAvailable }
+        : body_;
 
     const payload = {
       workspaceId,
@@ -549,7 +563,10 @@ export const OrderDetailsScreen: React.FC = () => {
             right={['search', 'filter', 'columns']}
             heading={{ text: 'Order Details' }}
             filter={{
-              listInputItemOptions: listInputItems,
+              listInputItemOptions:
+                loggedInUserType === 'cfa'
+                  ? [...listInputItems, ListInputItemOptions.multiMapping]
+                  : listInputItems,
               stringInputItemOptions: [],
             }}
             search={{
@@ -566,7 +583,13 @@ export const OrderDetailsScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: 'orderDetails',
+                    key: 'orderDetailsDefault',
+                    toggleColumn: val.key,
+                  })
+                );
+                dispatch(
+                  updateColumnToggleState({
+                    key: 'orderDetailsUpload',
                     toggleColumn: val.key,
                   })
                 );

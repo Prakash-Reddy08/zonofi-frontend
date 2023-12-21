@@ -17,12 +17,14 @@ interface CheckListItemProps {
   };
   containerStyle: StyleProp<ViewStyle>;
   setSelectedValue: (id: string, value: string, isSelected: boolean) => void;
+  eitherOr: boolean;
 }
 
 export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
   listItem,
   setSelectedValue,
   containerStyle,
+  eitherOr = false,
 }) => {
   const [select, setSelect] = React.useState(listItem.selected);
   const currentTheme = useContext(ThemeContext);
@@ -33,7 +35,9 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
         {
           justifyContent: 'flex-start',
           flexDirection: 'row',
+          alignItems: 'center',
           padding: 5,
+          paddingLeft: eitherOr ? 9 : 7, 
         },
         containerStyle,
       ]}
@@ -44,19 +48,19 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
     >
       {select ? (
         <Icon
-          type="material"
-          name="check-circle"
+          type={eitherOr ? 'fontisto' : 'material'}
+          name={eitherOr ? 'radio-btn-active' : 'check-circle'}
           color={theme.status.success}
-          size={20}
-          style={{ paddingRight: 10 }}
+          size={eitherOr ? 16.5 : 20}
+          style={{ paddingRight: 6 }}
         />
       ) : (
         <Icon
-          type="material"
-          name="circle"
+          type={eitherOr ? 'fontisto' : 'material'}
+          name={eitherOr ? 'radio-btn-passive' : 'circle'}
           color={'#4481B480'}
-          size={20}
-          style={{ paddingRight: 10 }}
+          size={eitherOr ? 16.5 : 20}
+          style={{ paddingRight: 6 }}
         />
       )}
       <Text

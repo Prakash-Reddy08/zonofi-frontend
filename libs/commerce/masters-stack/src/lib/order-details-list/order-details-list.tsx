@@ -9,7 +9,9 @@ import {
   titleTruncate,
   colors,
   ThemeContext,
-  OrderDetailsColumnKey,
+  OrderDetailsDefaultColumnKey,
+  TogglePopUp,
+  Strings,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import { LineData, OrderData } from '@zonofi/seller-rtk-store';
@@ -39,6 +41,12 @@ export interface OrderDetailsListProps {
   defaultSelectOrderItems: boolean;
 }
 
+interface QuantityInfo {
+  uploadedQty: number;
+  orderedQty: number;
+  minOrderQty: number;
+}
+
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   data,
   response,
@@ -57,6 +65,51 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+
+  const renderProductQtyInfo = (quantityInfo: QuantityInfo) => {
+    const { uploadedQty, minOrderQty, orderedQty } = quantityInfo;
+    const systemModifiedQty = uploadedQty / minOrderQty + uploadedQty;
+    console.log(
+      'systemModifiedQty',
+      systemModifiedQty,
+      uploadedQty,
+      orderedQty
+    );
+    if (orderedQty > systemModifiedQty) {
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`Order quantity has been modified from ${systemModifiedQty} to ${orderedQty}.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+        />
+      );
+    } else if (
+      systemModifiedQty > uploadedQty &&
+      response?.data?.poFile?.importSource === 'upload'
+    ) {
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${orderedQty} to ${uploadedQty}.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+        />
+      );
+    } else return null;
+  };
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -148,7 +201,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       );
     };
 
-    return orderItems.map((item) => {
+    const lineData = orderItems.map((item) => {
       return {
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
@@ -243,7 +296,24 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ? `(${item.taxLines[0]?.taxCategory})`
             : ''
         }`,
-        orderedQty: item?.quantity,
+        orderedQty: (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+              }}
+            >
+              {item?.quantity}
+            </Text>
+            {renderProductQtyInfo({
+              orderedQty: item?.quantity,
+              uploadedQty: item.uploadedQty,
+              minOrderQty: 0,
+            })}
+          </View>
+        ),
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
         invoicedAmt: getFormattedAmount(
@@ -299,19 +369,26 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             : '-',
       };
     });
+    const modifiedLineData = orderItems.map((item, index) => ({
+      ...lineData[index],
+      uploadedQty: item.uploadedQty,
+    }));
+    return response?.data?.poFile?.importSource === 'upload'
+      ? modifiedLineData
+      : lineData;
   };
 
-    const selectAllRows = () => {
-      if (loggedInUserType === 'principal') {
-        return;
-      }
-      const temp = data?.map((x: any) => x?.id);
-      if (selectedIds?.length !== 0) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(temp);
-      }
-    };
+  const selectAllRows = () => {
+    if (loggedInUserType === 'principal') {
+      return;
+    }
+    const temp = data?.map((x: any) => x?.id);
+    if (selectedIds?.length !== 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(temp);
+    }
+  };
 
   useEffect(() => {
     if (defaultSelectOrderItems) {
@@ -336,7 +413,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       ...columnConfig.skuCode,
       isCheckboxField: false,
     };
-    const columnKey: OrderDetailsColumnKey = 'skuCode';
+    const columnKey: OrderDetailsDefaultColumnKey = 'skuCode';
     columnConfig[columnKey] = newColumnConfigKeyValue;
   }
   const columns = useReactTableCell(
