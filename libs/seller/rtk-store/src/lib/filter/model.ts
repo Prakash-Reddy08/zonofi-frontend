@@ -1,3 +1,5 @@
+import { WorkspaceRoleEntry } from "../auth";
+
 export enum ListInputItemOptions {
   customers = 'Customers',
   status = 'status',
@@ -207,7 +209,7 @@ export interface TeamMember {
   endDate?: string;
   startDate?: string;
   workspaceRole?: any;
-  workspaceRoles?: any;
+  workspaceRoles?: WorkspaceRoleEntry[];
   workspace?: any;
   firstName: string;
   lastName: string;

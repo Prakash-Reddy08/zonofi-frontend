@@ -343,6 +343,7 @@ interface WorkspaceRole {
 export interface WorkspaceRoleEntry {
   startDate: string;
   endDate: string;
+  id?: string;
   cfaId: string | null;
   userType: string;
   workspace: Workspace;
@@ -356,7 +357,8 @@ export interface MappedWorskpaceForSupportResponse {
   email: string;
   mobile: string;
   role: string;
+  profilePic?: string;
   workspaceRoles: WorkspaceRoleEntry[];
-  statusCode: number;
-  responseStatus: string;
+  statusCode?: number;
+  responseStatus?: string;
 }
