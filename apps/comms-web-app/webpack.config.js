@@ -127,6 +127,8 @@ module.exports = new Promise((resolve) => {
                     '@babel/plugin-proposal-export-default-from',
                     { loose: true },
                   ],
+                  'jotai/babel/plugin-react-refresh',
+                  'jotai/babel/plugin-debug-label',
                 ],
               },
             },

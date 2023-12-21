@@ -1,23 +1,68 @@
-import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { persistor, store } from '@zonofi/seller-rtk-store';
 import { AppNavigator } from './navigation/app-navigator';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
-import { getConfigValue } from '@zonofi/shared';
-import _ from 'lodash';
 import React from 'react';
+import { getUnixTime } from 'date-fns';
+import { DevTools } from 'jotai-devtools';
+import { useAtomsDebugValue } from 'jotai-devtools';
+import { Provider, createStore } from 'jotai';
+
+// Function to convert PubNub timetoken to JavaScript Date
+function timetokenToDate(timetoken: string): Date {
+  const timestamp = parseInt(timetoken) / 1_000_000; // Convert microseconds to milliseconds
+  return new Date(timestamp);
+}
+
+// Function to convert JavaScript Date to PubNub timetoken
+function dateToTimetoken(date: Date): string {
+  return (getUnixTime(date) * 1_000_000).toString(); // Convert to microseconds and then to string
+}
 
 const pubnub = new PubNub({
-  publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
-  subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
-  secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
-  uuid: _.uniqueId(),
+  publishKey: 'pub-c-adcaf030-d82b-4c08-aeed-533ad31f2eb6',
+  subscribeKey: 'sub-c-d5bdba18-b415-11ec-8a86-d29fac035801',
+  userId: 'd6099a4c-9d6f-11ee-8c90-0242ac120002_CGD',
 });
+
+const today = new Date();
+
+// Subtract one day from the current date
+today.setDate(today.getDate() - 1);
+
+// Output the new date, which will be yesterday's date
+console.log(today);
+
+pubnub.addListener({
+  messageAction: function (status) {
+    console.log(status);
+
+    pubnub.getMessageActions(
+      {
+        channel: '9c393703-9d4d-4e4a-9aa4-98d8e4ce10bd',
+        start: dateToTimetoken(new Date()),
+        end: dateToTimetoken(today),
+        limit: 100,
+      },
+      function (status, response) {
+        console.log(status, response);
+      }
+    );
+  },
+});
+
+const DebugAtoms = () => {
+  useAtomsDebugValue();
+  return null;
+};
+
+const customStore = createStore();
 
 function App(): JSX.Element {
   return (
-    <Provider store={store}>
+    <Provider store={customStore}>
+      <DevTools />
       <PersistGate loading={null} persistor={persistor}>
         <PubNubProvider client={pubnub}>
           <AppNavigator />
