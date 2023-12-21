@@ -23,10 +23,10 @@ export const useGetConnectedPOD = (): ConnectedPOD => {
 
 
   if (env === Environment.ZONO_DIGITAL) {
-    return { pod: 'zono-digital' };
+    return { pod: 'pharmConnect' };
   }
 
-  return { pod: 'zono-digital' };
+  return { pod: 'pharmConnect' };
 
   
 

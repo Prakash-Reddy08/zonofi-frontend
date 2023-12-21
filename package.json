@@ -51,6 +51,7 @@
     "publish-communication-web-app:qa": "aws s3 cp dist/apps/communication-web-app/ s3://stage.app.zonoapp.com/apps/communication/ --cache-control max-age=2592000 --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E3TX4YYDQVT0BP --paths \"/*\"",
     "publish-seller-web-app:prod": "aws s3 cp dist/apps/commerce-web-app/ s3://stagev2.app.zonoapp.com --cache-control max-age=2592000 --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E1SIYFYKBW3N58 --paths /index.html",
     "_comment9": "==========================================> ZONO DIGITAL QA BUILD COMMANDS",
+    "start-seller-web-app-zono-digital:qa": "npx env-cmd -f .env.seller.zono-digital.qa nx serve seller-web-app --configuration=development",
     "build-seller-web-app-zono-digital:qa": "npx env-cmd -f .env.seller.zono-digital.qa nx build seller-web-app --configuration=production",
     "build-commerce-web-app-zono-digital:qa": "npx env-cmd -f .env.seller.zono-digital.qa nx build commerce-web-app --configuration=production",
     "build-support-web-app-zono-digital:qa": "npx env-cmd -f .env.seller.zono-digital.qa nx build support-web-app --configuration=production",
