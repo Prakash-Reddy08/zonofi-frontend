@@ -6,7 +6,7 @@ export const supportUserManageAccessConfig: Record<
 > = {
   access: {
     name: 'Access',
-    isComponent: true,
+    field: 'avatarName'
   },
   role: {
     name: 'Role',

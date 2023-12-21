@@ -15,6 +15,7 @@ import {
   UpdateTeamEmailResponse,
   UpdateTeamMobileNumberResponse,
   UpdateTeamMobileNumberRequest,
+  GetCustomersResponse,
 } from './model';
 
 export const sentTeamsInvitesApi = Api.injectEndpoints({
@@ -134,7 +135,7 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomers: builder.query<any, any>({
+    getCustomers: builder.query<GetCustomersResponse, any>({
       query(args) {
         return {
           url: 'admin/workspaces',
@@ -143,12 +144,11 @@ export const sentTeamsInvitesApi = Api.injectEndpoints({
         };
       },
     }),
-    deleteCustomer: builder.mutation<any, any>({
+    deleteCustomer: builder.mutation<any, { id: string }>({
       query: (args) => {
         return {
           url: `admin/user/delete/${args.id}`,
           method: 'DELETE',
-          // responseHandler: (response) => response,
         };
       },
     }),

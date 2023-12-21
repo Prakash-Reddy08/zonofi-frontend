@@ -230,7 +230,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
         roles: [item.workspaceRole?.slug],
         startDate: item.startDate,
         userType: item.userType,
-        CFAId: item.CFAId,
+        CFAId: item.cfaId,
       };
     });
     const body = {
