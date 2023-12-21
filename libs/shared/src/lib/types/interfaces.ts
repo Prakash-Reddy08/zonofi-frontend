@@ -26,6 +26,7 @@ export type ColumnKey =
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
   | CfaProductColumnKey
+  | CfaAddProductToOrderConfig
   | PrincipalProductColumnKey
   | CustomerProductColumnKey
   | AssignedCustomersColumnKey
@@ -442,6 +443,18 @@ export type CfaProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type CfaAddProductToOrderConfig =
+  | 'skuCode'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize'
+  | 'addToOrder';
+
 export type PrincipalProductColumnKey =
   | 'skuCode'
   | 'status'
@@ -575,7 +588,8 @@ export type TableKey =
   | 'principalSchemesCfa'
   | 'supportUser'
   | 'assignedCustomers'
-  | 'orderEdit';
+  | 'orderEdit'
+  | 'cfaAddProductToOrder';
 
 export type BankAccountColumnKey =
   | 'bankName'

@@ -93,7 +93,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpenProductDetails, setIsOpenProductDetails] = useState(false);
-  const [isOpenAddProduct, setIsOpenAddProduct] = useState(true);
+  const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
   const [reorderSuccessToast, setReorderSuccessToast] = useState(false);
   const [reorderFailToast, setReorderFailToast] = useState(false);
   const path = location?.pathname?.split('/');
@@ -108,7 +108,7 @@ export const OrderDetailsScreen: React.FC = () => {
     location?.state?.importSource === 'manual' ? 'pts' : ''
   );
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const [isEdit, setIsEdit] = useState(true);
+  const [isEdit, setIsEdit] = useState(false);
 
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -683,6 +683,7 @@ export const OrderDetailsScreen: React.FC = () => {
         closeDrawer={() => {
           setIsOpenAddProduct(false);
         }}
+        editableData={editableData}
       />
     </LinearGradient>
   );

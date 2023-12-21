@@ -24,6 +24,7 @@ import {
   getSearchActive,
   dispatch,
   updateSearchActive,
+  LineData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -48,6 +49,7 @@ export interface ProductsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  orderData?: LineData[];
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -61,6 +63,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   selectedRows,
   setSelectedRows,
   columnConfig,
+  orderData
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

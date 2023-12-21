@@ -23,7 +23,7 @@ import {
   textInputValidate,
   Button,
 } from '@zonofi/shared';
-import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
+import { AddToCart, AddToOrder, TextWithOffer } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 import {
   Image,
@@ -507,6 +507,10 @@ export const useReactTableCell = (
               alignment={alignment}
             />
           </View>
+        );
+      case 'addToOrder':
+        return(
+          <AddToOrder />
         );
 
       default:

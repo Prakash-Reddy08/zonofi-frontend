@@ -2,6 +2,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { ProductsList } from '@zonofi/commerce-masters-stack';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
+  LineData,
   POLineData,
   ProductVariants,
   getActivePOOrderLines,
@@ -25,15 +26,17 @@ import { Modal, Text, View } from 'react-native';
 interface AddProductDrawerProps {
   open: boolean;
   closeDrawer: () => void;
+  editableData: LineData[];
 }
 
 export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   open,
   closeDrawer,
+  editableData
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const columnConfig = UseTableConfigSelector('Products');
+  const columnConfig = UseTableConfigSelector('AddProductToOrder');
 
   const [fetchProducts, productsResponse] = useGetCfaProductsListMutation();
   const [productSearch, productSearchResponse] =
@@ -203,6 +206,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
               setSortDirection={(value) => {}}
               //@ts-ignore
               columnConfig={columnConfig}
+              orderData={editableData}
             />
           </View>
         </View>
