@@ -37,7 +37,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
         },
         pts: item?.pts,
         orderedQty: item?.orderedQty,
-        modifyQty: '',
+        modifyQty: item?.newQty,
         orderedAmt: item?.orderedAmt,
         orderSaving: item?.orderSaving,
         division: item?.division,

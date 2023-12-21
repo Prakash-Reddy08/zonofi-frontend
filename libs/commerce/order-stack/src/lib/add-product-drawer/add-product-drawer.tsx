@@ -14,10 +14,14 @@ import {
   getSelectedCustomerDetails,
   useAppSelector,
   useGetCfaProductsListMutation,
-  useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, ThemeContext, colors } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  TableSkeleton,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
@@ -30,7 +34,7 @@ interface AddProductDrawerProps {
   editableData: EditLineData[];
   updateEditableData: (
     actionType: string,
-    lineId: number,
+    productVariantId: number,
     updatedLineData: EditLineData
   ) => void;
 }
@@ -66,7 +70,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   const [sortBy, setSortBy] = useState('');
 
   useEffect(() => {
-    if (customerId) {
+    if (customerId && open) {
       fetchProducts({
         workspaceId: selectedPrincipal?.sellerId,
         params: {
@@ -85,7 +89,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
         },
       });
     }
-  }, []);
+  }, [customerId, open]);
 
   useEffect(() => {
     if (productsResponse?.data && productsResponse?.data?.products) {
@@ -205,21 +209,25 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                 }}
               />
             </View>
-            <ProductsList
-              data={productsData}
-              onOpenDrawer={() => {}}
-              selectedIds={[]}
-              setSelectedIds={(ids) => {}}
-              selectedRows={[]}
-              setSelectedRows={(row) => {}}
-              setSortBy={(value) => {}}
-              sortDirection={''}
-              setSortDirection={(value) => {}}
-              orderData={editableData}
-              setOrderData={updateEditableData}
-              //@ts-ignore
-              columnConfig={columnConfig}
-            />
+            {productsResponse?.isLoading ? (
+              <TableSkeleton columnCount={5} />
+            ) : (
+              <ProductsList
+                data={productsData}
+                onOpenDrawer={() => {}}
+                selectedIds={[]}
+                setSelectedIds={(ids) => {}}
+                selectedRows={[]}
+                setSelectedRows={(row) => {}}
+                setSortBy={(value) => {}}
+                sortDirection={''}
+                setSortDirection={(value) => {}}
+                orderData={editableData}
+                setOrderData={updateEditableData}
+                //@ts-ignore
+                columnConfig={columnConfig}
+              />
+            )}
           </View>
         </View>
       </Drawer>

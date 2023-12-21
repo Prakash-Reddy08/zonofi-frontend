@@ -52,7 +52,7 @@ export interface ProductsListProps {
   orderData?: EditLineData[];
   setOrderData?: (
     actionType: string,
-    lineId: number,
+    productVariantId: number,
     updatedLineData: EditLineData
   ) => void;
 }

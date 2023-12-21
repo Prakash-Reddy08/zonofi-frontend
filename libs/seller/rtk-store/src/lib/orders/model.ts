@@ -1506,7 +1506,6 @@ export interface EditLineData {
   productTitle: ProductTitle;
   pts: string;
   orderedQty: number;
-  modifyQty: string;
   orderedAmt: string;
   orderSaving: string;
   division: string;
@@ -1514,6 +1513,7 @@ export interface EditLineData {
   scheme: string;
   productVariantId: number;
   id: number | string;
+  newQty?: number;
 }
 
 export interface ProductTitle {

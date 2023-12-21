@@ -405,20 +405,27 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const updateEditableData = (
     actionType: string,
-    lineId: number,
+    productVariantId: number,
     updatedLineData: EditLineData
   ) => {
+    console.log('updatedLineData: ', updatedLineData);
     switch (actionType) {
       case 'addLine':
-        console.log('updatedLineData: ', updatedLineData);
         setEditableData((prevState) => {
           return [...prevState, updatedLineData];
         });
         break;
-      case 'updateQty':
-        setEditableData((prevState) => {
-          return [...prevState];
-        });
+      case 'updateLine':
+        const selectedLineIndex = editableData?.findIndex(
+          (line) => line?.productVariantId === productVariantId
+        );
+        if (selectedLineIndex !== -1) {
+          let newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
+          };
+          setEditableData(newEditableData);
+        }
         break;
       case 'delete':
         setEditableData((prevState) => {
@@ -527,7 +534,6 @@ export const OrderDetailsScreen: React.FC = () => {
           },
           pts: getFormattedAmount(Number(line?.unitPrice)),
           orderedQty: line?.quantity,
-          modifyQty: '',
           orderedAmt: getFormattedAmount(
             Number(line?.proratedLinePriceWithTax)
           ),
@@ -538,8 +544,8 @@ export const OrderDetailsScreen: React.FC = () => {
           headerDivision: line?.orderLineMetaData?.headDivisonName,
           scheme: '-',
           productVariantId: line?.productVariant?.id,
-          quantity: line?.quantity,
           id: line?.id,
+          newQty: line?.quantity,
         };
       });
       setEditableData(editData);
