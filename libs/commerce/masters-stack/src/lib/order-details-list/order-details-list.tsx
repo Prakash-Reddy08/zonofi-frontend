@@ -308,7 +308,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             >
               {item?.quantity}
             </Text>
-            {renderProductQtyInfo({
+            {loggedInUserType !== 'principal' && renderProductQtyInfo({
               orderedQty: item?.quantity,
               uploadedQty: item.uploadedQty,
               minOrderQty: item?.minOrderQty ?? 0,

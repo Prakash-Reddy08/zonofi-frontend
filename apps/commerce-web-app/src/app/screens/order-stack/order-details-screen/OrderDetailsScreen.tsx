@@ -97,6 +97,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const path = location?.pathname?.split('/');
   const orderId = Number(path[path.length - 1]);
   const [successfulReorderCount, setSuccessfulReorderCount] = useState(0);
+  const [importSource, setImportSource] = useState('');
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
@@ -153,7 +154,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const defaultColumnConfig = UseTableConfigSelector('OrderDetailsDefault');
 
   const columnConfig =
-    location?.state?.importSource === 'upload'
+    location?.state?.importSource === 'upload' || importSource === 'upload'
       ? uploadColumnConfig
       : defaultColumnConfig;
 
@@ -245,7 +246,8 @@ export const OrderDetailsScreen: React.FC = () => {
         return x;
       } else if (
         systemModifiedQty > x?.uploadedQty &&
-        location?.state?.importSource === 'upload'
+        (location?.state?.importSource === 'upload' ||
+          importSource === 'upload')
       ) {
         return x;
       }
@@ -376,6 +378,7 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (!_.isEmpty(response?.data?.lines) && _.isUndefined(multiMappingId)) {
       setFilteredData(response?.data?.lines);
+      setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
     } else if (
       sortBy !== 'orderedQty' &&
@@ -568,8 +571,6 @@ export const OrderDetailsScreen: React.FC = () => {
     );
   };
 
-  console.log('filteredData', filteredData);
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -644,7 +645,8 @@ export const OrderDetailsScreen: React.FC = () => {
             filter={{
               listInputItemOptions:
                 loggedInUserType === 'cfa' &&
-                location?.state?.importSource === 'upload'
+                (location?.state?.importSource === 'upload' ||
+                  importSource === 'upload')
                   ? [...listInputItems, ListInputItemOptions.multiMapping]
                   : listInputItems,
               stringInputItemOptions: [],
