@@ -5,6 +5,7 @@ import {
   Button,
   ColumnConfig,
   ColumnKey,
+  DropDownOptions,
   Modal,
   ModalType,
   SelectDropDown,
@@ -104,9 +105,9 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       !accessDetails?.role ||
       !accessDetails.userType ||
       !accessDetails.expiryDate ||
-      (isWorkspacePrincipal ? !accessDetails?.cfaLocationId : false)
+      (accessDetails?.role === 'cfa' ? !accessDetails?.cfaLocationId : false)
     );
-  }, [accessDetails, isWorkspacePrincipal]);
+  }, [accessDetails]);
 
   const cfaLocationList = React.useMemo(() => {
     return (
@@ -123,7 +124,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
     const existingWorkspacesRole = Object.values(
       selectedSupportUser.mappedWorkspaces
     ).map((item) => ({
-      workspaceId: item.id,
+      workspaceId: item.workspace.id,
       roles: [item.workspaceRole.slug],
       userType: item.userType,
       cfaId: item.cfaId,
@@ -134,7 +135,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
     const newWorkspaceRole = {
       workspaceId: selectedWorkspace.id,
       roles: [accessDetails.role],
-      userType: accessDetails.role === 'cfa' ? 'CFA' : 'M',
+      userType: accessDetails.role === 'cfa' ? 'CFA' : 'Member',
       cfaId: accessDetails.cfaLocationId,
       startDate: new Date().toISOString(),
       endDate: accessDetails?.expiryDate,
@@ -152,12 +153,11 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
     }
 
     const body = {
-      firstName: selectedSupportUser?.user?.firstName ?? '',
-      mobile: selectedSupportUser?.user?.mobile
-        ? selectedSupportUser?.user?.mobile
-        : '',
+      userId: selectedSupportUser.user?.id,
+      firstName: selectedSupportUser.user?.firstName,
+      mobile: selectedSupportUser.user?.mobile,
       role: 'support',
-      email: selectedSupportUser?.user?.email ?? '',
+      email: selectedSupportUser.user?.email,
       workspaceRoles: existingWorkspacesRole,
     };
 
@@ -214,6 +214,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
             ...prev,
             role,
             userType: role === 'cfa' ? 'CFA' : 'Member',
+            cfaLocationId: role === 'cfa' ? '' : accessDetails.cfaLocationId,
           }));
         },
       },
@@ -232,6 +233,10 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         title: 'Select CFA Location*',
         enableSearch: true,
         optionList: cfaLocationList,
+        initialValue: cfaLocationList.filter(
+          (cfaLocation: DropDownOptions) =>
+            cfaLocation?.id === accessDetails?.cfaLocationId
+        ),
         onSelect: (cfaLocationId: string) => {
           setAccessDetails((prev) => ({ ...prev, cfaLocationId }));
         },
@@ -267,8 +272,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         </div>
         {inputList
           .filter((inputItem) =>
-            selectedWorkspace?.isBuyer &&
-            !selectedWorkspace?.isSeller &&
+            accessDetails.role !== 'cfa' &&
             inputItem.title === 'Select CFA Location*'
               ? false
               : true
@@ -533,8 +537,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         onClose={() => setShowWarningModal(false)}
         deleteHandler={() => {
           deleteCustomer({
-            id: selectedSupportUser.mappedWorkspaces[selectedWorkspace?.id]
-              .workspace.id,
+            id: selectedSupportUser.mappedWorkspaces[selectedWorkspace?.id].id,
           });
           setShowWarningModal(false);
         }}
