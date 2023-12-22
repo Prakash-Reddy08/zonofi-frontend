@@ -10,8 +10,8 @@ import {
 } from '@zonofi/communication-components';
 import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
-// import EmojiIcon from '../icons/emoji.svg';
-// import DownloadIcon from '../icons/download.svg';
+import { ReactComponent as EmojiIcon } from '../icons/emoji.svg';
+import { ReactComponent as DownloadIcon } from '../icons/download.svg';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -147,7 +147,7 @@ function Item({
                       download
                     >
                       {file.name}
-                      {/* <DownloadIcon /> */}
+                      <DownloadIcon />
                     </a>
                   </div>
                 )}
@@ -215,7 +215,7 @@ function Item({
                 : handleOpenReactions(e, envelope.timetoken);
             }}
           >
-            {/* <EmojiIcon /> */}
+            <EmojiIcon />
           </div>
         ) : null}
       </div>

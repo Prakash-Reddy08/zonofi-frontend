@@ -16,12 +16,12 @@ import {
 } from '@zonofi/communication-components';
 import { EmojiPickerElementProps } from '../types';
 import { useOuterClick, useResizeObserver } from '../helpers';
-// import EmojiIcon from '../icons/emoji.svg';
-// import SpinnerIcon from '../icons/spinner.svg';
-// import AirplaneIcon from '../icons/airplane.svg';
-// import FileIcon from '../icons/file.svg';
-// import XCircleIcon from '../icons/x-circle.svg';
-// import ImageIcon from '../icons/image.svg';
+import { ReactComponent as EmojiIcon } from '../icons/emoji.svg';
+import { ReactComponent as SpinnerIcon } from '../icons/spinner.svg';
+import { ReactComponent as AirplaneIcon } from '../icons/airplane.svg';
+import { ReactComponent as FileIcon } from '../icons/file.svg';
+import { ReactComponent as XCircleIcon } from '../icons/x-circle.svg';
+import { ReactComponent as ImageIcon } from '../icons/image.svg';
 import './message-input.scss';
 
 export type MessageInputProps = CommonMessageInputProps & {
@@ -203,7 +203,7 @@ export const MessageInput: FC<MessageInputProps> = (
         title={removeTitle}
         onClick={handleRemoveFile}
       >
-        {/* <XCircleIcon /> */}
+        <XCircleIcon />
       </button>
     ) : (
       <>
@@ -212,7 +212,7 @@ export const MessageInput: FC<MessageInputProps> = (
           title={addTitle}
           onClick={() => fileRef.current.click()}
         >
-          {/* {fileUpload === 'image' ? <ImageIcon /> : <FileIcon />} */}
+          {fileUpload === 'image' ? <ImageIcon /> : <FileIcon />}
         </button>
         <input
           accept={fileUpload === 'image' ? 'image/*' : '*'}
@@ -236,7 +236,7 @@ export const MessageInput: FC<MessageInputProps> = (
           title={title}
           onClick={() => setEmojiPickerShown(true)}
         >
-          {/* <EmojiIcon /> */}
+          <EmojiIcon />
         </button>
 
         {emojiPickerShown && (
@@ -315,8 +315,7 @@ export const MessageInput: FC<MessageInputProps> = (
             onClick={handleSendClick}
             title="Send"
           >
-            SEND
-            {/* {loader ? <SpinnerIcon /> : sendButton} */}
+            {loader ? <SpinnerIcon /> : sendButton}
           </button>
         )}
       </div>
@@ -329,7 +328,7 @@ MessageInput.defaultProps = {
   fileUpload: undefined,
   hideSendButton: false,
   placeholder: 'Type message...',
-  // sendButton: <AirplaneIcon />,
+  sendButton: <AirplaneIcon />,
   senderInfo: false,
   typingIndicator: false,
 };

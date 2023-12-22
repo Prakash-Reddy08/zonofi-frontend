@@ -19,8 +19,8 @@ import {
   useResizeObserver,
 } from '../helpers';
 import { EmojiPickerElementProps } from '../types';
-// import SpinnerIcon from '../icons/spinner.svg';
-// import ArrowDownIcon from '../icons/arrow-down.svg';
+import { ReactComponent as SpinnerIcon } from '../icons/spinner.svg';
+import { ReactComponent as ArrowDownIcon } from '../icons/arrow-down.svg';
 import { MessageListItem } from './message-item';
 import './message-list.scss';
 
@@ -234,7 +234,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
           {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}{' '}
-          {/* <ArrowDownIcon /> */}
+          <ArrowDownIcon />
         </div>
       )}
 
@@ -244,7 +244,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ref={listRef}
       >
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {/* {!!props.fetchMessages && !paginationEnd && <SpinnerIcon />} */}
+          {!!props.fetchMessages && !paginationEnd && <SpinnerIcon />}
         </span>
 
         <div className="pn-msg-list__spacer" />
