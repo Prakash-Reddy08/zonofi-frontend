@@ -845,7 +845,7 @@ export interface ThemeContextInterface {
 }
 
 export const ThemeContext = createContext<ThemeContextInterface>({
-  theme: appTheme.dark,
+  theme: appTheme.light,
   toggleTheme: () => {},
 });
 

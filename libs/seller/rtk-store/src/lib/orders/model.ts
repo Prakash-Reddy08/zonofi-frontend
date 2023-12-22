@@ -710,7 +710,7 @@ export interface ListOrderRequest {
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
-      headDivisionIds?:  string[],
+      headDivisionIds?: string[];
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
@@ -1215,9 +1215,9 @@ export interface POLines {
     totalItems: number;
     totalAmount: number;
   };
-  MOQ?: number
-  packSize?: number,
-  productVariantId?: number
+  MOQ?: number;
+  packSize?: number;
+  productVariantId?: number;
   poFileLineId?: string;
 }
 
@@ -1503,4 +1503,118 @@ export interface OrderSchemeSummaryRequest {
   workspaceId: string;
   customerId: string;
   body: { customerWorkspaceId: string; sellerWorkspaceId: string };
+}
+
+export interface MappingEventResponse {
+  userId: string;
+  entityType: string;
+  eventStatus: string;
+  data: MappingEventData[];
+}
+
+export interface MappingEventData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  distributorErpSku: string;
+  principalErpSku: string;
+  principalProductName: string;
+  distributorProductName: string;
+  errorMessage: string;
+  sku: string;
+  moq: number;
+  taxCategory: string;
+  promotionId: number;
+  sequence: number;
+  isMapped: boolean;
+  isLocked: boolean;
+  mappedBy: string;
+  mappedAt: string;
+  status: string;
+  manualMappingSync: boolean;
+  manualMappingResponse: string;
+  orderLineId: any;
+  poFileId: string;
+  productVariantId: number;
+  boxQuantity: number;
+  caseQuantity: any;
+  unitQuantity: number;
+  packing: string;
+  freeQty: number;
+  distributorProductCode: any;
+  isDivisionCFAMappingNotExist: any;
+  divisionCode: any;
+  cfaCode: any;
+  boxPacking: any;
+  casePacking: any;
+  isArchived: boolean;
+  mrp: any;
+  ptr: any;
+  pts: string;
+  minQty: number;
+  packSize: number;
+  composition: any;
+  hsnCode: any;
+  category: any;
+  locked: any;
+  divisionName: any;
+  gstClassification: any;
+  conversionQty: any;
+  isNew: boolean;
+  isSpecial: boolean;
+  isTaxExempted: boolean;
+  currentStock: any;
+  currentStockDate: any;
+  quantity: number;
+  divisionId: string;
+  headDivisionId: string;
+  headDivisionName: string;
+  refOrderNumber: string;
+  schemeType: string;
+  orderLine: OrderLine;
+}
+
+export interface OrderLine {
+  createdAt: string;
+  updatedAt: string;
+  initialListPrice: number;
+  listPrice: number;
+  listPriceIncludesTax: boolean;
+  quantity: number;
+  cancelledQuantity: number;
+  sequence: number;
+  divisionId: string;
+  headDivisionId: string;
+  orderId: number;
+  productVariantId: number;
+  unitPrice: number;
+  unitPriceWithTax: number;
+  discountedUnitPrice: number;
+  discountedUnitPriceWithTax: string;
+  proratedUnitPrice: number;
+  proratedUnitPriceWithTax: string;
+  linePrice: number;
+  linePriceWithTax: number;
+  discountedLinePrice: number;
+  discountedLinePriceWithTax: number;
+  lineTax: string;
+  proratedLinePrice: number;
+  proratedLinePriceWithTax: number;
+  proratedLineTax: any;
+  isDeleted: boolean;
+  orderPlacedAt: any;
+  id: number;
+  refundId: any;
+  channelId: number;
+  customFields: CustomFields;
+  unitPriceWithTaxChangeSinceAdded: number;
+  totalLi: number;
+  discounts: any[];
+  CFAId: string;
+  CFA: string;
+}
+
+export interface CustomFields {
+  perItemPrice: any;
+  skuType: any;
 }

@@ -313,6 +313,7 @@ export enum Environment {
   SELLERQA = 'QA',
   SELLERPROD = 'production',
   PHARM_CONNECT = 'PHARM_CONNECT',
+  ZONO_DIGITAL = 'zono-digital',
 }
 
 export enum OrderStatusEnum {
