@@ -449,7 +449,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const updateEditableData = (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
+    newLines?: EditLineData[]
   ) => {
     switch (actionType) {
       case 'addLine':
@@ -474,6 +475,11 @@ export const OrderDetailsScreen: React.FC = () => {
           return prevState?.filter(
             (line) => line?.productVariantId !== productVariantId
           );
+        });
+        break;
+      case 'addMultipleLines':
+        setEditableData((prevState) => {
+          return [...prevState, ...newLines];
         });
         break;
       default:
@@ -776,6 +782,16 @@ export const OrderDetailsScreen: React.FC = () => {
           )}
         </View>
       </LinearGradientCard>
+      <AddProductDrawer
+        open={isOpenAddProduct}
+        closeDrawer={() => {
+          setIsOpenAddProduct(false);
+        }}
+        editableData={editableData}
+        updateEditableData={updateEditableData}
+        setSelectedId={setSelectedId}
+        setIsOpen={setIsOpenProductDetails}
+      />
       <ProductDetailsDrawer
         open={isOpenProductDetails}
         closeDrawer={() => {
@@ -784,14 +800,6 @@ export const OrderDetailsScreen: React.FC = () => {
         }}
         selectedId={selectedId}
         includeSku={false}
-      />
-      <AddProductDrawer
-        open={isOpenAddProduct}
-        closeDrawer={() => {
-          setIsOpenAddProduct(false);
-        }}
-        editableData={editableData}
-        updateEditableData={updateEditableData}
       />
     </LinearGradient>
   );

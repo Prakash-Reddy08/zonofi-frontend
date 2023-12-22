@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TextInputChangeEventData,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -42,7 +41,6 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   const { theme } = currentTheme;
 
   const onAdd = () => {
-    console.log('adding product: ', product);
 
     let disc = 0;
     if (product?.promotions) {
@@ -62,9 +60,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       },
       pts: product?.price / 100 - disc,
       orderedQty: 0,
-      orderedAmt:
-        (product?.price / 100 - disc) *
-        (product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC),
+      orderedAmt: 0,
+        // (product?.price / 100 - disc) *
+        // (product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC),
       orderSaving: 0,
       division: '',
       headerDivision: '',
@@ -81,7 +79,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     const newLineData: EditLineData = { ...productInOrder };
     if (productInOrder?.newQty) {
       newLineData.newQty = productInOrder?.newQty + 1;
-      newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
+      // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
     }
     setOrderData &&
       setOrderData('updateLine', productInOrder?.productVariantId, newLineData);
@@ -95,7 +93,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       !(productInOrder?.newQty - 1 < 0)
     ) {
       newLineData.newQty = productInOrder?.newQty - 1;
-      newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
+      // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
     }
     if (newLineData.newQty === 0) {
       setOrderData &&

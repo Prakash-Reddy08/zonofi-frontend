@@ -444,7 +444,7 @@ export type CfaProductColumnKey =
   | 'packSize';
 
 export type CfaAddProductToOrderConfig =
-  | 'skuCode'
+  | 'skuCodeSelection'
   | 'status'
   | 'productTitle'
   | 'pts'

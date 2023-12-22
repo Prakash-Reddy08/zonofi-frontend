@@ -53,8 +53,9 @@ export interface ProductsListProps {
   setOrderData?: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
   ) => void;
+  editOrder?: boolean;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -70,6 +71,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   columnConfig,
   orderData,
   setOrderData,
+  editOrder = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -243,7 +245,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             <ProtectedTouchableOpacity
               permissions={['order_write']}
               onPress={() => {
-                if (productInACart === 0) {
+                if (editOrder) {
+                  if (!productInOrder) {
+                    if (selectedIds?.includes(product?.id)) {
+                      setSelectedIds(
+                        selectedIds.filter((x) => x !== product?.id)
+                      );
+                      setSelectedRows(
+                        selectedRows.filter((x) => x?.id !== product?.id)
+                      );
+                    } else {
+                      setSelectedIds([...selectedIds, product?.id]);
+                      setSelectedRows([...selectedRows, product]);
+                    }
+                  }
+                } else if (productInACart === 0) {
                   if (selectedIds?.includes(product?.id)) {
                     setSelectedIds(
                       selectedIds.filter((x) => x !== product?.id)
@@ -264,12 +280,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             >
               <Image
                 source={{
-                  uri:
-                    productInACart === 0
+                  uri: editOrder
+                    ? !productInOrder
                       ? selectedIds?.includes(product?.id)
                         ? SVGS.Checked
                         : SVGS.DefaultCheck
-                      : SVGS.DefaultCheck,
+                      : SVGS.DefaultCheck
+                    : productInACart === 0
+                    ? selectedIds?.includes(product?.id)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck
+                    : SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -512,16 +533,34 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           : SVGS.Neutral
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
-      const temp = data
-        ?.filter((x: any) => x?.productInCart === 0 && x?.id)
-        ?.map((x: any) => x?.id);
-      const tempRow = data?.filter((x: any) => x?.productInCart === 0 && x?.id);
-      if (selectedIds?.length !== 0) {
-        setSelectedIds([]);
-        setSelectedRows([]);
+      if (editOrder) {
+        const temp = data
+          ?.filter((x: ProductVariants) => !x?.productInOrder && x?.id)
+          ?.map((x: any) => x?.id);
+        const tempRow = data?.filter(
+          (x: ProductVariants) => !x?.productInOrder && x?.id
+        );
+        if (selectedIds?.length !== 0) {
+          setSelectedIds([]);
+          setSelectedRows([]);
+        } else {
+          setSelectedIds(temp);
+          setSelectedRows(tempRow);
+        }
       } else {
-        setSelectedIds(temp);
-        setSelectedRows(tempRow);
+        const temp = data
+          ?.filter((x: ProductVariants) => x?.productInCart === 0 && x?.id)
+          ?.map((x: any) => x?.id);
+        const tempRow = data?.filter(
+          (x: ProductVariants) => x?.productInCart === 0 && x?.id
+        );
+        if (selectedIds?.length !== 0) {
+          setSelectedIds([]);
+          setSelectedRows([]);
+        } else {
+          setSelectedIds(temp);
+          setSelectedRows(tempRow);
+        }
       }
     },
   };

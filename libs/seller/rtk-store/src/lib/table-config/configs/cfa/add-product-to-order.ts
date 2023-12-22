@@ -4,9 +4,10 @@ export const cfaAddProductToOrderConfig: Record<
   CfaAddProductToOrderConfig,
   ColumnConfig
 > = {
-  skuCode: {
+  skuCodeSelection: {
     name: 'SKU Code',
-    isHyperlink: true,
+    field: 'checkboxNavigate',
+    isCheckboxField: true,
   },
   status: {
     name: 'Status',

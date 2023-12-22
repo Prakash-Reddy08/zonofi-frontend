@@ -1,10 +1,11 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { ProductsList } from '@zonofi/commerce-masters-stack';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   EditLineData,
   POLineData,
   ProductVariants,
+  Products,
   getActivePOOrderLines,
   getAppliedFilters,
   getConfigByTableKey,
@@ -18,6 +19,7 @@ import {
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
+  LoadingSpinner,
   TableSkeleton,
   ThemeContext,
   colors,
@@ -25,7 +27,7 @@ import {
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
-import { Modal, Text, View } from 'react-native';
+import { Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { useSearchParams } from 'react-router-dom';
 
 interface AddProductDrawerProps {
@@ -35,8 +37,11 @@ interface AddProductDrawerProps {
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
+    addMultipleLines?: EditLineData[]
   ) => void;
+  setSelectedId: (id: number) => void;
+  setIsOpen: (state: boolean) => void;
 }
 
 export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
@@ -44,6 +49,8 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   closeDrawer,
   editableData,
   updateEditableData,
+  setSelectedId,
+  setIsOpen,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -60,7 +67,6 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchKey = useAppSelector(getSearchKey);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const orderLines = useAppSelector(getActivePOOrderLines);
 
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -68,6 +74,10 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   const [skuCode, setSkuCode] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
+  const [activeResponse, setActiveResponse] = useState<Products>();
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [selectedRows, setSelectedRows] = useState<any>([]);
+  const [footer, setFooter] = useState(false);
 
   useEffect(() => {
     if (customerId && open) {
@@ -89,7 +99,27 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
         },
       });
     }
-  }, [customerId, open]);
+  }, [
+    customerId,
+    open,
+    selectedPrincipal.sellerId,
+    pageNo,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    pageSize,
+    skuCode,
+    sortBy,
+    sortDirection,
+    searchKey,
+  ]);
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setSelectedRows([]);
+  }, [pageNo]);
+
+  useEffect(() => {
+    selectedIds.length > 0 ? setFooter(true) : setFooter(false);
+  }, [selectedIds]);
 
   useEffect(() => {
     if (productsResponse?.data && productsResponse?.data?.products) {
@@ -103,20 +133,87 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
         : [];
 
       const data = stateList?.map((object) => {
-        const productInCart =
-          orderLines.find(
-            (x: POLineData) =>
-              x?.productVariantId === (object?.id || object?.productVariantId)
-          )?.quantity || 0;
-        return { ...object, id: object.id, productInCart };
+        const productInOrder = editableData.find(
+          (x: EditLineData) =>
+            x?.productVariantId === (object?.id || object?.productVariantId)
+        )
+          ? true
+          : false;
+        return {
+          ...object,
+          id: object.id,
+          productInCart: 0,
+          productInOrder,
+        };
       });
       setProductsData(data);
+      setActiveResponse(productsResponse?.data);
     }
   }, [productsResponse]);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
+  };
+
+  const onAddMultipleProducts = () => {
+    if (selectedRows?.length !== 0) {
+      let newLines: EditLineData[] = [];
+      selectedRows?.map((row: ProductVariants) => {
+        let disc = 0;
+        if (row?.promotions) {
+          disc = row?.promotions[0]?.discount
+            ? Number(row?.promotions[0]?.discount)
+            : 0;
+        }
+        newLines.push({
+          skuCode: row?.sku,
+          productTitle: {
+            text: row?.name,
+            promotionId:
+              row?.promotions && !_.isEmpty(row?.promotions)
+                ? Number(row?.promotions[0])
+                : 0,
+          },
+          pts: row?.price / 100 - disc,
+          orderedQty: 0,
+          orderedAmt:
+            (row?.price / 100 - disc) *
+            (row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC),
+          orderSaving: 0,
+          division: '',
+          headerDivision: '',
+          scheme: '-',
+          id: '',
+          productVariantId: row?.productVariantId,
+          newQty: row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC,
+        });
+      });
+      updateEditableData(
+        'addMultipleLines',
+        0,
+        {
+          skuCode: '',
+          productTitle: {
+            promotionId: '',
+            text: '',
+          },
+          pts: 0,
+          orderedQty: 0,
+          orderedAmt: 0,
+          orderSaving: 0,
+          division: '',
+          headerDivision: '',
+          scheme: '',
+          productVariantId: 0,
+          id: '',
+        },
+        newLines
+      );
+
+      setSelectedIds([]);
+      setSelectedRows([]);
+    }
   };
 
   return (
@@ -128,7 +225,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
         style={{
           backgroundColor: theme.drawer.background,
           width: '70%',
-          zIndex: 999999,
+          zIndex: 9999,
           display: 'flex',
           flexDirection: 'column',
         }}
@@ -192,17 +289,18 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
             >
               <CustomHeader
                 left={['heading']}
-                right={['search', 'filter', 'break', 'pagination']}
+                right={['pagination']}
+                // right={['search', 'filter', 'break', 'pagination']}
                 heading={{ text: 'Products' }}
                 pagination={{
-                  startRecord: productsResponse?.data?.startRecord ?? 0,
-                  endRecord: productsResponse?.data?.endRecord ?? 0,
-                  totalRecords: productsResponse?.data?.total ?? 0,
+                  startRecord: activeResponse?.startRecord ?? 0,
+                  endRecord: activeResponse?.endRecord ?? 0,
+                  totalRecords: activeResponse?.total ?? 0,
                   setPageNo: setPageNo,
                   pageNo: pageNo,
                   lastPage:
-                    productsResponse?.data?.total && pageSize
-                      ? Math.ceil(productsResponse?.data?.total / pageSize) ?? 0
+                    activeResponse?.total && pageSize
+                      ? Math.ceil(activeResponse?.total / pageSize) ?? 0
                       : 0,
                   setPageSize: onSelectPage,
                   pageSize: pageSize,
@@ -214,11 +312,14 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
             ) : (
               <ProductsList
                 data={productsData}
-                onOpenDrawer={() => {}}
-                selectedIds={[]}
-                setSelectedIds={(ids) => {}}
-                selectedRows={[]}
-                setSelectedRows={(row) => {}}
+                onOpenDrawer={(id: number) => {
+                  setIsOpen(true);
+                  setSelectedId(id);
+                }}
+                selectedIds={selectedIds}
+                setSelectedIds={setSelectedIds}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
                 setSortBy={(value) => {}}
                 sortDirection={''}
                 setSortDirection={(value) => {}}
@@ -226,10 +327,77 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                 setOrderData={updateEditableData}
                 //@ts-ignore
                 columnConfig={columnConfig}
+                editOrder={true}
               />
             )}
           </View>
         </View>
+
+        {footer && (
+          <CustomFooter
+            left={
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                }}
+              >{`${selectedIds.length} Products Selected`}</Text>
+            }
+            right={
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Pressable
+                  style={{ marginRight: 10 }}
+                  onPress={() => {
+                    setSelectedIds([]);
+                    setSelectedRows([]);
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: colors.steelBlue.color,
+                      fontSize: 16,
+                      ...theme.fontConfig.bold,
+                    }}
+                  >
+                    Cancel
+                  </Text>
+                </Pressable>
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: colors.steelBlue.color,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    borderRadius: 4,
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    minWidth: 160,
+                    justifyContent: 'center',
+                  }}
+                  disabled={false}
+                  onPress={() => onAddMultipleProducts()}
+                >
+                  {false ? (
+                    <LoadingSpinner size={'small'} color={colors.white.color} />
+                  ) : (
+                    <>
+                      <Text
+                        style={{
+                          ...theme.fontConfig.bold,
+                          fontSize: 16,
+                          color: false
+                            ? theme.disabledButton.text
+                            : colors.white.color,
+                        }}
+                      >
+                        Add to Order
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+            }
+          />
+        )}
       </Drawer>
     </Modal>
   );
