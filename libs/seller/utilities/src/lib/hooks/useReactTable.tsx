@@ -517,6 +517,9 @@ export const useReactTableCell = (
             product={value?.product}
             productInOrder={value?.productInOrder}
             setOrderData={value?.setOrderData}
+            showDelete={value?.showDelete}
+            //@ts-ignore
+            alignment={alignment}
           />
         );
 

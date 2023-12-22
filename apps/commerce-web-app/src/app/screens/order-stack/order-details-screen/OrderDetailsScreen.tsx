@@ -40,6 +40,8 @@ import {
   LineData,
   useLazyDownloadPOFileDetailsQuery,
   EditLineData,
+  useUpdateOrderByCfaMutation,
+  UpdatedLine,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -87,6 +89,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [getOrderDetailsSummary, OrderDetailsSummaryRes] =
     useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
+  const [saveChanges, saveChangesResponse] = useUpdateOrderByCfaMutation();
   const loggedInUserType = useGetLoggedInUserType();
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
@@ -272,6 +275,37 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const onSaveChanges = () => {
+    const oldLines = response?.data?.lines;
+    const newLines = [...editableData];
+    let updatedLines: UpdatedLine[] = [];
+    oldLines?.forEach((line) => {
+      let index = newLines?.findIndex(
+        (newLine) => newLine?.productVariantId === line?.productVariant?.id
+      );
+      if (index === -1) {
+        updatedLines?.push({
+          productVariantId: line?.productVariant?.id,
+          quantity: '0',
+        });
+      }
+    });
+    newLines?.forEach((line) => {
+      updatedLines?.push({
+        productVariantId: line?.productVariantId,
+        quantity: line?.newQty?.toString(),
+      });
+    });
+    saveChanges({
+      workspaceId: workspaceId,
+      body: {
+        orderId: orderId?.toString(),
+        customerId: customerId,
+        lines: updatedLines,
+      },
+    });
+  };
+
   useEffect(() => {
     if (submitResponse.isSuccess) {
       dispatch(
@@ -294,6 +328,15 @@ export const OrderDetailsScreen: React.FC = () => {
       );
     }
   }, [submitResponse]);
+
+  useEffect(() => {
+    if (saveChangesResponse?.isSuccess) {
+      setIsEdit(false);
+      fetch(getPayload());
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+    }
+  }, [saveChangesResponse]);
 
   useEffect(() => {
     if (!_.isEmpty(response?.data?.lines)) {
@@ -408,7 +451,6 @@ export const OrderDetailsScreen: React.FC = () => {
     productVariantId: number,
     updatedLineData: EditLineData
   ) => {
-    console.log('updatedLineData: ', updatedLineData);
     switch (actionType) {
       case 'addLine':
         setEditableData((prevState) => {
@@ -427,9 +469,11 @@ export const OrderDetailsScreen: React.FC = () => {
           setEditableData(newEditableData);
         }
         break;
-      case 'delete':
+      case 'deleteLine':
         setEditableData((prevState) => {
-          return [...prevState];
+          return prevState?.filter(
+            (line) => line?.productVariantId !== productVariantId
+          );
         });
         break;
       default:
@@ -532,14 +576,11 @@ export const OrderDetailsScreen: React.FC = () => {
                 ? Number(line?.promotionIds[0])
                 : [],
           },
-          pts: getFormattedAmount(Number(line?.unitPrice)),
+          pts: Number(line?.unitPrice),
           orderedQty: line?.quantity,
-          orderedAmt: getFormattedAmount(
-            Number(line?.proratedLinePriceWithTax)
-          ),
-          orderSaving: `${getFormattedAmount(
-            Number(line?.linePrice) - Number(line?.discountedLinePrice)
-          )}`,
+          orderedAmt: Number(line?.proratedLinePriceWithTax),
+          orderSaving:
+            Number(line?.linePrice) - Number(line?.discountedLinePrice),
           division: line?.divisionName,
           headerDivision: line?.orderLineMetaData?.headDivisonName,
           scheme: '-',
@@ -578,6 +619,8 @@ export const OrderDetailsScreen: React.FC = () => {
         isEdit={isEdit}
         setIsEdit={setIsEdit}
         isDataEmpty={response?.data?.lines?.length === 0}
+        onSaveChanges={onSaveChanges}
+        savingChanges={saveChangesResponse?.isLoading}
       />
       <MultiToast
         toastsInfoList={[
@@ -701,6 +744,9 @@ export const OrderDetailsScreen: React.FC = () => {
                 data={editableData}
                 setData={setEditableData}
                 columnConfig={columnConfig}
+                updateEditableData={updateEditableData}
+                setSelectedId={setSelectedId}
+                setIsOpen={setIsOpenProductDetails}
               />
             ) : (
               <OrderDetailsList

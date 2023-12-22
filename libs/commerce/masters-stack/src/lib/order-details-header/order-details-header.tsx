@@ -39,6 +39,8 @@ export interface OrderDetailsHeaderProps {
   isEdit?: boolean;
   setIsEdit?: (value: boolean) => void;
   isDataEmpty?: boolean;
+  onSaveChanges?: () => void;
+  savingChanges?: boolean;
 }
 
 interface HoverableButtonProps {
@@ -65,6 +67,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   isEdit,
   setIsEdit,
   isDataEmpty = true,
+  onSaveChanges,
+  savingChanges
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -274,9 +278,9 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                       ...styles.actionButton,
                     }}
                     disabled={false}
-                    onPress={() => {}}
+                    onPress={() => onSaveChanges && onSaveChanges()}
                   >
-                    {false ? (
+                    {savingChanges ? (
                       <LoadingSpinner
                         size={'small'}
                         color={colors.white.color}

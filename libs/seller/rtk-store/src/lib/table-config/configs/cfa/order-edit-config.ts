@@ -3,6 +3,7 @@ import { ColumnConfig, OrderEditColumnKey } from '@zonofi/shared';
 export const orderEditConfig: Record<OrderEditColumnKey, ColumnConfig> = {
   skuCode: {
     name: 'SKU Code',
+    field: 'textWithImage'
   },
   productTitle: {
     name: 'Product Title',
@@ -20,6 +21,7 @@ export const orderEditConfig: Record<OrderEditColumnKey, ColumnConfig> = {
   },
   modifyQty: {
     name: 'Modify Qty',
+    field: 'addToOrder',
     alignment: 'flex-end',
   },
   orderedAmt: {
