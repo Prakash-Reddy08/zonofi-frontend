@@ -279,6 +279,7 @@ export const ordersSlice = createSlice({
             unitPrice: x?.unitPrice ?? 0,
             CFA: x.cfa,
             quantity: x.quantity,
+            uploadedQty: x?.uploadedQty,
             divisionId: x.divisionId,
             orderId: x.orderId ?? 0,
             product: {

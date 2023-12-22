@@ -7,6 +7,8 @@ import {
   OrderImportSourceEnum,
   AllInclusiveTable,
   getFormattedAmount,
+  TogglePopUp,
+  Strings,
   getConfigValue,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
@@ -197,7 +199,33 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             ? item?.currentStock
             : '-'
           : '-',
-        orderedQty: item?.isMapped ? item?.unitQuantity : item?.quantity || '-',
+        uploadedQty: item?.quantity || '-',
+        orderedQty: (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginRight: item?.quantity !== item?.unitQuantity ? -15 : 0,
+            }}
+          >
+            <Text>{item?.unitQuantity || '-'}</Text>
+            {item?.quantity !== item?.unitQuantity && (
+              <TogglePopUp
+                heading={Strings.ORDER_QUANTITY_MODIFIED}
+                value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${item?.quantity} to ${item?.unitQuantity}.`}
+                color={'#ca3530'}
+                headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+                contentStyles={{
+                  fontSize: 15,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  width: 240,
+                  marginTop: 8,
+                }}
+              />
+            )}
+          </View>
+        ),
         packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item, index),
       };
@@ -643,6 +671,18 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         sortedData = filteredData.sort(
           (a, b) => Number(b.sequence) - Number(a.sequence)
         );
+      }
+    } else if (sortBy === 'orderedQty') {
+      const orderedQty = filteredData?.filter(
+        (x: MappingData) => x?.quantity !== x?.unitQuantity
+      );
+      const uploadedQty = filteredData?.filter(
+        (x: MappingData) => x?.quantity === x?.unitQuantity
+      );
+      if (sortDirection === 'ASC') {
+        sortedData = [...uploadedQty, ...orderedQty];
+      } else {
+        sortedData = [...orderedQty, ...uploadedQty];
       }
     }
     return sortedData;

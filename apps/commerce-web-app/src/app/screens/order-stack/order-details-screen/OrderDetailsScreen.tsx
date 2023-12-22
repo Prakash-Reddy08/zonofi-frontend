@@ -37,6 +37,7 @@ import {
   updateDefaultSelectOrderItems,
   LineData,
   useLazyDownloadPOFileDetailsQuery,
+  BooleanInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -57,7 +58,10 @@ import {
   MultiToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -93,6 +97,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const path = location?.pathname?.split('/');
   const orderId = Number(path[path.length - 1]);
   const [successfulReorderCount, setSuccessfulReorderCount] = useState(0);
+  const [importSource, setImportSource] = useState('');
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
@@ -131,7 +136,27 @@ export const OrderDetailsScreen: React.FC = () => {
   ];
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
+
+  const loginType =
+    loggedInUserType === 'principal'
+      ? 'principal'
+      : loggedInUserType === 'cfa'
+      ? 'cfa'
+      : 'customer';
+
+  const uploadColumnConfigKey =
+    loggedInUserType === 'cfa' ? 'cfaOrderDetailsUpload' : 'orderDetailsUpload';
+
+  const uploadColumnConfig = useAppSelector(
+    getConfigByTableKey(uploadColumnConfigKey)
+  );
+
+  const defaultColumnConfig = UseTableConfigSelector('OrderDetailsDefault');
+
+  const columnConfig =
+    location?.state?.importSource === 'upload' || importSource === 'upload'
+      ? uploadColumnConfig
+      : defaultColumnConfig;
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -180,6 +205,7 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
 
   const getPayload = () => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
@@ -191,7 +217,6 @@ export const OrderDetailsScreen: React.FC = () => {
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
       divisionIds,
     };
-
     const body = {
       filter,
       searchKey: searchTerm,
@@ -199,8 +224,8 @@ export const OrderDetailsScreen: React.FC = () => {
       includeTax: true,
       ...(cfaView ? { includeCustomer: true } : {}),
       includePromotions: true,
-      sortBy,
       sortDirection,
+      sortBy,
       customerId: customerId || selectedPrincipal?.inviteId,
     };
 
@@ -214,7 +239,72 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (workspaceId && orderId) {
+    const modifiedData = filteredData?.filter((x) => {
+      const systemModifiedQty =
+        Math.ceil(x?.uploadedQty / x?.minOrderQty) * x?.minOrderQty;
+      if (x?.quantity > systemModifiedQty || x?.quantity < systemModifiedQty) {
+        return x;
+      } else if (
+        systemModifiedQty > x?.uploadedQty &&
+        (location?.state?.importSource === 'upload' ||
+          importSource === 'upload')
+      ) {
+        return x;
+      }
+    });
+    const modifiedLineIds = modifiedData?.map((x) => x?.id);
+    const remainData = filteredData?.filter(
+      (x) => !modifiedLineIds?.includes(x?.id)
+    );
+
+    if (
+      sortBy === 'orderedQty' &&
+      loggedInUserType !== 'principal' &&
+      sortDirection === 'ASC'
+    ) {
+      setFilteredData([...modifiedData, ...remainData]);
+      return;
+    } else if (
+      sortBy === 'orderedQty' &&
+      loggedInUserType !== 'principal' &&
+      sortDirection === 'DESC'
+    ) {
+      setFilteredData([...remainData, ...modifiedData]);
+      return;
+    }
+    const isMultiMappingAvailable = filteredData?.filter(
+      (x) => x?.isMultiMappingAvailable
+    );
+    const isMultiMappingNotAvailable = filteredData?.filter(
+      (x) => !x?.isMultiMappingAvailable
+    );
+
+    if (sortBy === 'multiMapping') {
+      if (sortDirection === 'ASC') {
+        setFilteredData([
+          ...isMultiMappingAvailable,
+          ...isMultiMappingNotAvailable,
+        ]);
+      } else if (sortDirection === 'DESC') {
+        setFilteredData([
+          ...isMultiMappingNotAvailable,
+          ...isMultiMappingAvailable,
+        ]);
+      }
+      return;
+    }
+    const regexPattern = new RegExp('true');
+    const isTrue = regexPattern.test(multiMappingId);
+    if (!_.isUndefined(multiMappingId)) {
+      if (isTrue) {
+        setFilteredData([...isMultiMappingAvailable]);
+      } else {
+        setFilteredData([...isMultiMappingNotAvailable]);
+      }
+      return;
+    }
+
+    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -228,7 +318,7 @@ export const OrderDetailsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (workspaceId && orderId) {
+    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
       getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -286,10 +376,15 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [submitResponse]);
 
   useEffect(() => {
-    if (!_.isEmpty(response?.data?.lines)) {
+    if (!_.isEmpty(response?.data?.lines) && _.isUndefined(multiMappingId)) {
       setFilteredData(response?.data?.lines);
+      setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
-    } else {
+    } else if (
+      sortBy !== 'orderedQty' &&
+      sortBy !== 'multiMapping' &&
+      _.isUndefined(multiMappingId)
+    ) {
       setFilteredData([]);
       setFilterEmpty(true);
     }
@@ -475,7 +570,6 @@ export const OrderDetailsScreen: React.FC = () => {
       </View>
     );
   };
-  console.log('response', response?.data?.poFile?.importSource);
 
   return (
     <LinearGradient
@@ -549,7 +643,12 @@ export const OrderDetailsScreen: React.FC = () => {
             right={['search', 'filter', 'columns']}
             heading={{ text: 'Order Details' }}
             filter={{
-              listInputItemOptions: listInputItems,
+              listInputItemOptions:
+                loggedInUserType === 'cfa' &&
+                (location?.state?.importSource === 'upload' ||
+                  importSource === 'upload')
+                  ? [...listInputItems, ListInputItemOptions.multiMapping]
+                  : listInputItems,
               stringInputItemOptions: [],
             }}
             search={{
@@ -566,7 +665,14 @@ export const OrderDetailsScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: 'orderDetails',
+                    key: `${loginType}OrderDetailsDefault`,
+                    toggleColumn: val.key,
+                  })
+                );
+
+                dispatch(
+                  updateColumnToggleState({
+                    key: uploadColumnConfigKey,
                     toggleColumn: val.key,
                   })
                 );

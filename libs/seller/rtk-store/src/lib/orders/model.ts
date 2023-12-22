@@ -492,13 +492,16 @@ export interface LineData {
   listPrice: number;
   listPriceIncludesTax: boolean;
   quantity: number;
+  uploadedQty: number;
   cancelledQuantity: number;
   taxLines?: TaxRates[];
   sequence: any;
   subOrderNumber?: string;
+  minOrderQty?: number;
   erpOrderNumber: any;
   orderId: number;
   unitPrice: string;
+  isMultiMappingAvailable: boolean;
   unitPriceWithTax: string;
   discountedUnitPrice: string;
   discountedUnitPriceWithTax: string;
@@ -1057,6 +1060,7 @@ export interface POLineData {
   modeOfOrder: string;
   schemeType: string;
   discountedUnitPrice: number;
+  uploadedQty?: number;
   taxCategory?: string;
   errorMessage?: string;
   poFileId?: string;
@@ -1162,7 +1166,7 @@ export interface POLines {
     invoicedItem?: number;
     invoiceLines?: never[];
   };
-
+  uploadedQty?: number;
   POFileId?: string;
   POLineId?: string;
   distributorErpSku?: string;
