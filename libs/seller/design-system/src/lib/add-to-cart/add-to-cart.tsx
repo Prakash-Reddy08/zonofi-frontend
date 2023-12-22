@@ -289,6 +289,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           heading={Strings.ORDER_QUANTITY_MODIFIED}
           value={`Order quantity has been modified from ${previousQty} to ${product?.quantity}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
           contentStyles={{
             fontSize: 15,
             color: theme.text.primary,
@@ -304,6 +305,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           heading={Strings.ORDER_QUANTITY_MODIFIED}
           value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${selectedOrder?.uploadedQty} to ${product?.quantity}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
           contentStyles={{
             fontSize: 15,
             color: theme.text.primary,
@@ -470,8 +472,6 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       setTimeout(() => setMoqError(false), 2300);
     }
   }, [moqError]);
-
-  console.log('isQtyInfo', isQtyInfo, selectedOrder);
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>

@@ -204,22 +204,40 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
 
   const getPayload = () => {
     const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
     const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
-    const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
 
-    const regexPattern = new RegExp('true');
-    const isMultiMappingAvailable = regexPattern.test(multiMappingId);
     const filter = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
       divisionIds,
     };
+    const body = {
+      filter,
+      searchKey: searchTerm,
+      includeInvoice: true,
+      includeTax: true,
+      ...(cfaView ? { includeCustomer: true } : {}),
+      includePromotions: true,
+      sortDirection,
+      sortBy,
+      customerId: customerId || selectedPrincipal?.inviteId,
+    };
 
-    console.log('isMultiMappingAvailable', isMultiMappingAvailable);
+    const payload = {
+      workspaceId,
+      orderId,
+      dispatchFilters: Object.keys(appliedFilters).length === 0,
+      body,
+    };
+    return payload;
+  };
+
+  useEffect(() => {
     const modifiedData = filteredData?.filter((x) => {
       const systemModifiedQty =
         Math.ceil(x?.uploadedQty / x?.minOrderQty) * x?.minOrderQty;
@@ -252,14 +270,14 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData([...remainData, ...modifiedData]);
       return;
     }
+    const isMultiMappingAvailable = filteredData?.filter(
+      (x) => x?.isMultiMappingAvailable
+    );
+    const isMultiMappingNotAvailable = filteredData?.filter(
+      (x) => !x?.isMultiMappingAvailable
+    );
 
     if (sortBy === 'multiMapping') {
-      const isMultiMappingAvailable = filteredData?.filter(
-        (x) => x?.isMultiMappingAvailable
-      );
-      const isMultiMappingNotAvailable = filteredData?.filter(
-        (x) => !x?.isMultiMappingAvailable
-      );
       if (sortDirection === 'ASC') {
         setFilteredData([
           ...isMultiMappingAvailable,
@@ -273,30 +291,18 @@ export const OrderDetailsScreen: React.FC = () => {
       }
       return;
     }
+    const regexPattern = new RegExp('true');
+    const isTrue = regexPattern.test(multiMappingId);
+    if (!_.isUndefined(multiMappingId)) {
+      if (isTrue) {
+        setFilteredData([...isMultiMappingAvailable]);
+      } else {
+        setFilteredData([...isMultiMappingNotAvailable]);
+      }
+      return;
+    }
 
-    const body = {
-      filter,
-      searchKey: searchTerm,
-      includeInvoice: true,
-      includeTax: true,
-      ...(cfaView ? { includeCustomer: true } : {}),
-      includePromotions: true,
-      sortDirection,
-      sortBy,
-      customerId: customerId || selectedPrincipal?.inviteId,
-    };
-
-    const payload = {
-      workspaceId,
-      orderId,
-      dispatchFilters: Object.keys(appliedFilters).length === 0,
-      body,
-    };
-    return payload;
-  };
-
-  useEffect(() => {
-    if (workspaceId && orderId) {
+    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -310,7 +316,7 @@ export const OrderDetailsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (workspaceId && orderId) {
+    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
       getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -368,10 +374,14 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [submitResponse]);
 
   useEffect(() => {
-    if (!_.isEmpty(response?.data?.lines)) {
+    if (!_.isEmpty(response?.data?.lines) && _.isUndefined(multiMappingId)) {
       setFilteredData(response?.data?.lines);
       setFilterEmpty(false);
-    } else if (sortBy !== 'orderedQty' && sortBy !== 'multiMapping') {
+    } else if (
+      sortBy !== 'orderedQty' &&
+      sortBy !== 'multiMapping' &&
+      _.isUndefined(multiMappingId)
+    ) {
       setFilteredData([]);
       setFilterEmpty(true);
     }
@@ -633,7 +643,8 @@ export const OrderDetailsScreen: React.FC = () => {
             heading={{ text: 'Order Details' }}
             filter={{
               listInputItemOptions:
-                loggedInUserType === 'cfa'
+                loggedInUserType === 'cfa' &&
+                location?.state?.importSource === 'upload'
                   ? [...listInputItems, ListInputItemOptions.multiMapping]
                   : listInputItems,
               stringInputItemOptions: [],

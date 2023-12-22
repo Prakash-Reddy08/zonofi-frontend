@@ -77,6 +77,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           heading={Strings.ORDER_QUANTITY_MODIFIED}
           value={`Order quantity has been modified from ${systemModifiedQty} to ${orderedQty}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
           contentStyles={{
             fontSize: 15,
             color: theme.text.primary,
@@ -96,6 +97,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           heading={Strings.ORDER_QUANTITY_MODIFIED}
           value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${uploadedQty} to ${orderedQty}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
           contentStyles={{
             fontSize: 15,
             color: theme.text.primary,
