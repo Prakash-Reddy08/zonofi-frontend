@@ -3,8 +3,11 @@
 ** ********************* */
 :root {
   --msg-input__background: var(--chat--light__background--1);
-  --msg-input__border: var(--chat--light__border--1);
-  --msg-input__padding: 10px 9px;
+  --msg-input__border: 1px solid var(--chat--light__border--1);
+  --msg-input__padding: 8px;
+  --msg-input__margin: 12px 0px;
+  --msg-input--focus__border: 1px solid var(--chat--light__color--2);
+  --msg-input__boxShadow: inset 0px 1px 2px var(--chat--dark-shadow);
   --msg-input__emoji-picker__bottom: 16px;
   --msg-input__emoji-picker__left: 16px;
   --msg-input__emoji-picker__right: 95px;
@@ -30,10 +33,9 @@
     var(--chat--light__color--2-rgb),
     0.5
   );
-  --msg-input__placeholder__color: var(--chat--light__color--2);
-  --msg-input__textarea--focus__border: 1px solid transparent;
+  --msg-input__placeholder__color: var(--chat--light__color--3);
   --msg-input__textarea--focus__outline: none;
-  --msg-input__textarea__background: var(--chat--light__hover--2);
+  --msg-input__textarea__background: transparent;
   --msg-input--disabled__textarea__background: var(
     --chat--light__background--3
   );
@@ -42,13 +44,13 @@
   --msg-input__textarea__borderRadius: 20px;
   --msg-input__textarea__boxShadow: none;
   --msg-input__textarea__color: var(--chat--light__color--1);
-  --msg-input__textarea__fontFamily: inherit;
-  --msg-input__textarea__fontSize: 13px;
-  --msg-input__textarea__height: 32px;
-  --msg-input__textarea__lineHeight: 18px;
+  --msg-input__textarea__fontFamily: var(--chat__fontFamily);
+  --msg-input__textarea__fontSize: 14px;
+  --msg-input__textarea__height: 46px;
+  --msg-input__textarea__lineHeight: 28px;
   --msg-input__textarea__outline: none;
-  --msg-input__textarea__padding: 6px 14px 8px;
-  --msg-input__textarea__margin: 0 9px;
+  --msg-input__textarea__padding: 0px 8px;
+  --msg-input__textarea__margin: 0px;
   --msg-input__textarea__resize: none;
   --msg-input__textarea__width: 100%;
   --msg-input__textarea__overflow: hidden;
@@ -63,8 +65,15 @@
 .pn-msg-input {
   background: var(--msg-input__background);
   padding: var(--msg-input__padding);
-  border: 1px solid var(--msg-input__border);
+  border: var(--msg-input__border);
   border-radius: 4px;
+  box-shadow: var(--msg-input__boxShadow);
+  margin: var(--msg-input__margin);
+
+  &:focus-within {
+    outline: var(--msg-input__textarea--focus__outline);
+    border: var(--msg-input--focus__border);
+  }
 
   &__wrapper {
     align-items: center;
@@ -89,11 +98,6 @@
     padding: var(--msg-input__textarea__padding);
     resize: var(--msg-input__textarea__resize);
     width: var(--msg-input__textarea__width);
-
-    &:focus-within {
-      outline: var(--msg-input__textarea--focus__outline);
-      border: var(--msg-input__textarea--focus__border);
-    }
 
     &::placeholder {
       color: var(--msg-input__placeholder__color);

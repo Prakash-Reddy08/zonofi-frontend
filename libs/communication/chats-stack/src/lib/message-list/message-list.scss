@@ -3,6 +3,7 @@
 ** ********************* */
 
 :root {
+  --msg__fontFamily: var(--chat__fontFamily);
   --msg-list__background: var(--chat--light__background--1);
   --msg-list__padding: 0;
   --msg-list__unread__background: var(--chat--light__color--2);
@@ -95,7 +96,6 @@
   --msg__reaction__margin: 10px 5px 0 0;
   --msg__reaction__padding: 0 7px 0 3px;
   --msg__reaction__wordSpacing: 2px;
-  --msg__fontFamily: var(--chat__fontFamily);
 }
 
 /* ************************
@@ -252,7 +252,6 @@
     font-weight: var(--msg__bubble__fontWeight);
     margin: var(--msg__bubble__margin);
     padding: var(--msg__bubble__padding);
-    font-family: var(--msg__fontFamily);
     word-break: break-word;
   }
 

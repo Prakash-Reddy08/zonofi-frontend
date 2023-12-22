@@ -328,7 +328,7 @@ MessageInput.defaultProps = {
   disabled: false,
   fileUpload: undefined,
   hideSendButton: false,
-  placeholder: 'Send message',
+  placeholder: 'Type message...',
   // sendButton: <AirplaneIcon />,
   senderInfo: false,
   typingIndicator: false,
