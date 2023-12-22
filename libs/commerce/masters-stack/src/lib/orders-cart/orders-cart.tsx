@@ -5,9 +5,7 @@ import {
   dispatch,
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
-  showToast,
   useAppSelector,
-  useDeletePoFileMutation,
   useLazyListCartQuery,
   POLineData,
   CartPOFileDisplayData,
@@ -18,14 +16,18 @@ import {
   getExtendedCartState,
   closeCartModal,
   closeExtendedCartModal,
+  MappingEventResponse,
+  getToken,
+  store,
+  updatePOFileLineByEvent,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
-  ErrorVariants,
   OrderStatusEnum,
   Tag,
   ThemeContext,
   colors,
+  getConfigValue,
   getFormattedAmount,
   hash,
   titleTruncate,
@@ -36,11 +38,14 @@ import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 export const OrdersCart: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const showModal = useAppSelector(getCartModalState);
 
+  const accessToken = useAppSelector(getToken);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetch, cartResponse] = useLazyListCartQuery();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -52,7 +57,6 @@ export const OrdersCart: React.FC = () => {
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
-  // const [filteredCartData, setFilteredCartData] = useState<PoFile[]>([]);
   const getCustomerId = () => {
     let customerId = null;
     if (selectedPrincipal.isCfa && selectedCustomer?.id) {
@@ -63,18 +67,6 @@ export const OrdersCart: React.FC = () => {
 
     return customerId;
   };
-
-  // const filteredCartData = React.useMemo(() => {
-  //   return (
-  //     activePOOrder?.filter((file) =>
-  //       !['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED', 'MAPPING'].includes(
-  //         file.status
-  //       )
-  //         ? (file?.lines?.length || 0) > 0
-  //         : true
-  //     ) ?? []
-  //   );
-  // }, [activePOOrder]);
 
   const createFetchBody = (customerId: string) => ({
     customerId,
@@ -462,6 +454,99 @@ export const OrdersCart: React.FC = () => {
       document.removeEventListener('keydown', keyboardHandler);
     };
   }, [miniCartState, extendedCartState]);
+
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') + 'communication/listen',
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              const activePOOrderList = getActivePOOrder(store.getState());
+              if (!event?.data?.length) {
+                return;
+              }
+              const eventData: MappingEventResponse = JSON.parse(event?.data);
+              if (eventData && eventData?.data?.length) {
+                eventData?.data?.forEach((obj) => {
+                  console.log('obj: ', obj);
+                  let poFileIndex = activePOOrderList?.findIndex(
+                    (poFile) => poFile?.id === obj?.poFileId
+                  );
+                  if (
+                    poFileIndex !== -1 &&
+                    activePOOrderList &&
+                    activePOOrderList[poFileIndex] &&
+                    activePOOrderList[poFileIndex]?.lines
+                  ) {
+                    let poFileLineIndex = activePOOrderList[
+                      poFileIndex
+                    ]?.lines?.findIndex((line) => line?.id === obj?.id);
+
+                    if (poFileLineIndex !== undefined && poFileLineIndex >= 0) {
+                      dispatch(
+                        updatePOFileLineByEvent({
+                          mappingEventData: obj,
+                          poFileIndex: poFileIndex,
+                          poFileLineIndex: poFileLineIndex,
+                        })
+                      );
+                    }
+                  }
+                });
+              }
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        fetchData();
+      }
+    };
+    if (showModal) {
+      fetchData();
+    }
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, [showModal]);
 
   return (
     <>

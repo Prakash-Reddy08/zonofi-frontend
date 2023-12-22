@@ -110,6 +110,7 @@
     "@emotion/react": "^11.10.5",
     "@emotion/styled": "^11.10.5",
     "@gorhom/bottom-sheet": "^4",
+    "@microsoft/fetch-event-source": "^2.0.1",
     "@mui/lab": "^5.0.0-alpha.144",
     "@mui/material": "^5.10.12",
     "@mui/x-date-pickers": "^6.13.0",
