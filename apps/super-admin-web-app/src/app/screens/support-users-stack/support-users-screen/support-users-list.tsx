@@ -1,4 +1,9 @@
-import { TeamMember } from '@zonofi/seller-rtk-store';
+import {
+  MappedWorskpaceForSupportResponse,
+  WorkspaceRoleEntry,
+  dispatch,
+  updateSelectedSupportUser,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
@@ -13,12 +18,12 @@ import Popup from 'reactjs-popup';
 import { USERS_LIST } from '@zonofi/shared';
 
 interface NewSupportUserList {
-  teamInvitesList: TeamMember[];
+  userList: MappedWorskpaceForSupportResponse[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
 export const NewSupportUserList: React.FC<NewSupportUserList> = ({
-  teamInvitesList,
+  userList,
   columnConfig,
 }) => {
   const { theme } = useContext(ThemeContext);
@@ -54,8 +59,24 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
     },
   ];
 
-  const getRowCellDataMap = (teamInvitesList: TeamMember[]) => {
-    return teamInvitesList.map((user: TeamMember) => ({
+  const onNavigate = (user: MappedWorskpaceForSupportResponse) => {
+    const mappedWorkspaces: Record<string, WorkspaceRoleEntry> =
+      user.workspaceRoles.reduce((selectedWorkspacesObj, currentWorkSpace) => {
+        selectedWorkspacesObj[currentWorkSpace.workspace.id] = currentWorkSpace;
+
+        return selectedWorkspacesObj;
+      }, {});
+
+    dispatch(updateSelectedSupportUser({ user, mappedWorkspaces }));
+    navigation(USERS_LIST.MANAGE_ACCESS, {
+      state: {
+        headerText: user.firstName,
+      },
+    });
+  };
+
+  const getRowCellDataMap = (userList: MappedWorskpaceForSupportResponse[]) => {
+    return userList.map((user: MappedWorskpaceForSupportResponse) => ({
       user: {
         companyName: user.firstName,
         profilePic: user.profilePic,
@@ -67,13 +88,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
       manage: {
         title: 'Manage',
         isHyperLink: true,
-        navigate: () => {
-          navigation(USERS_LIST.MANAGE_ACCESS, {
-            state: {
-              headerText: user.firstName,
-            },
-          });
-        },
+        navigate: () => onNavigate(user),
       },
       action: (
         <Popup
@@ -114,7 +129,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
   return (
     <AllInclusiveTable
       columns={columns}
-      data={getRowCellDataMap(teamInvitesList ?? [])}
+      data={getRowCellDataMap(userList ?? [])}
     />
   );
 };

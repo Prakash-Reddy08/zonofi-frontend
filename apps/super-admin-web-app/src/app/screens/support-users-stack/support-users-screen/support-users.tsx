@@ -5,7 +5,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import {
-  TeamMember,
+  MappedWorskpaceForSupportResponse,
   getConfigByTableKey,
   getSearchKey,
   useAppSelector,
@@ -22,9 +22,9 @@ export const SupportUsers: React.FC = () => {
   const [fetchsupportList, supportListResponse] =
     useLazyGetUserSupportListQuery();
   const columnConfig = useAppSelector(getConfigByTableKey('supportUser'));
-  const [supportUserList, setSupportUserList] = React.useState<TeamMember[]>(
-    []
-  );
+  const [supportUserList, setSupportUserList] = React.useState<
+    MappedWorskpaceForSupportResponse[]
+  >([]);
   const getSupportListData = () => {
     return Object.values(supportListResponse.data ?? {})?.filter(
       (user) => user.role === 'support'
@@ -88,7 +88,7 @@ export const SupportUsers: React.FC = () => {
         <TableSkeleton columnCount={5} />
       ) : (
         <NewSupportUserList
-          teamInvitesList={supportUserList}
+          userList={supportUserList}
           columnConfig={columnConfig}
         />
       )}

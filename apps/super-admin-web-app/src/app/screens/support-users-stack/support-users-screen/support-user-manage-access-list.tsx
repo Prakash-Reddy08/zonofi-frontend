@@ -2,27 +2,41 @@ import React, { useContext } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
-  Avatar,
   Button,
   ColumnConfig,
   ColumnKey,
-  InputField,
   Modal,
-  ModalType as ModelType,
+  ModalType,
   SelectDropDown,
   ThemeContext,
+  WarningModal,
   colors,
-  valueRequired,
 } from '@zonofi/shared';
 import { SHARED_SVGS as SVGS } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { Popper } from '@mui/material';
 import dayjs from 'dayjs';
+import {
+  CustomerWorkspace,
+  getSelectedSupportUser,
+  useAddSupportUserMutation,
+  useAppSelector,
+  useDeleteCustomerMutation,
+  useLazyGetAllCfaLocationsQuery,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import { useLocation } from 'react-router-dom';
+import { Toast, ToastType } from '@zonofi/seller-design-system';
+
+const initialRoleList = [
+  { id: 'cfa', mainText: 'CFA' },
+  { id: 'member', mainText: 'Member' },
+  { id: 'adm', mainText: 'Admin' },
+];
 
 interface Props {
-  accessList: any[];
+  accessList: CustomerWorkspace[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
@@ -32,132 +46,201 @@ enum ActionType {
   ADD_ACCESS = 'add',
 }
 
+interface AccessDetails {
+  customerName: string;
+  role: string;
+  userType: string;
+  cfaLocationId: string;
+  expiryDate: string;
+  actionType: ActionType;
+}
+
 export const SupportUserManageAccessList: React.FC<Props> = ({
   accessList,
   columnConfig,
 }) => {
+  const initialAccessDetails = {
+    customerName: '',
+    role: '',
+    userType: '',
+    cfaLocationId: '',
+    expiryDate: '',
+    actionType: ActionType.ADD_ACCESS,
+  };
+
+  const initialToastState = {
+    isOpen: false,
+    title: '',
+    description: '',
+    type: ToastType.SUCCESS,
+  };
+
   const { theme } = useContext(ThemeContext);
-  const [isOpenModal, setIsOpenModal] = React.useState(true);
-  const [actionType, setActionType] = React.useState(ActionType.ADD_ACCESS);
-  const [accessDetails, setAccessDetails] = React.useState();
-  const isUserActionDisable = false;
-  const styles: Record<string, React.CSSProperties> = {
-    underline: {
-      fontSize: 16,
-      fontFamily: theme.fontConfig.regular.fontFamily,
-      color: theme.table.underline,
-      textDecorationLine: 'underline',
-    },
-  };
-  const manageAccess = {
-    access: 'Sun Pharma',
-    role: 'Admin',
-    cfaLocation: 'Gwalior',
-    expiryDate: '12/09/2023',
-  };
+  const [isOpenModal, setIsOpenModal] = React.useState(false);
+  const selectedSupportUser = useAppSelector(getSelectedSupportUser);
+  const [showWarningModal, setShowWarningModal] = React.useState(false);
+  const [deleteCustomer, deletedCustomerResponse] = useDeleteCustomerMutation();
+  const [createUser, createUserResponse] = useAddSupportUserMutation();
 
-  const ActionComponent = () => {
+  const [fetchCFA, CFAResponse] = useLazyGetAllCfaLocationsQuery();
+  const [roleList, setRoleList] = React.useState(initialRoleList);
+
+  const [toastState, setToastState] = React.useState(initialToastState);
+  const [selectedWorkspace, setSelectedWorkspace] =
+    React.useState<CustomerWorkspace>();
+  const location = useLocation();
+  const [accessDetails, setAccessDetails] =
+    React.useState<AccessDetails>(initialAccessDetails);
+
+  //  principal & cfa
+  const isWorkspacePrincipal =
+    selectedWorkspace?.id &&
+    !selectedWorkspace?.isBuyer &&
+    selectedWorkspace?.isSeller;
+
+  const isUserActionDisable = React.useMemo(() => {
     return (
-      <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-        <img src={SVGS.CreateIcon} alt="" style={{ cursor: 'pointer' }} />
-        <img src={SVGS.SmallDeleteIcon} alt="" style={{ cursor: 'pointer' }} />
-      </div>
+      !accessDetails?.customerName ||
+      !accessDetails?.role ||
+      !accessDetails.userType ||
+      !accessDetails.expiryDate ||
+      (isWorkspacePrincipal ? !accessDetails?.cfaLocationId : false)
     );
-  };
+  }, [accessDetails, isWorkspacePrincipal]);
 
-  const accessContent = (title) => {
+  const cfaLocationList = React.useMemo(() => {
     return (
-      <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-        <Avatar title={title} />
-        <div
-          style={{
-            color: theme.text.primary,
-            fontSize: 16,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-        >
-          {title}
-        </div>
-      </div>
+      CFAResponse?.data?.cfas?.cfas?.map((cfa) => {
+        return {
+          mainText: cfa?.supplierName,
+          id: cfa?.id,
+        };
+      }) ?? []
     );
+  }, [CFAResponse]);
+
+  const onUpdateUser = () => {
+    const existingWorkspacesRole = Object.values(
+      selectedSupportUser.mappedWorkspaces
+    ).map((item) => ({
+      workspaceId: item.id,
+      roles: [item.workspaceRole.slug],
+      userType: item.userType,
+      cfaId: item.cfaId,
+      startDate: item.startDate,
+      endDate: item.endDate,
+    }));
+
+    const newWorkspaceRole = {
+      workspaceId: selectedWorkspace.id,
+      roles: [accessDetails.role],
+      userType: accessDetails.role === 'cfa' ? 'CFA' : 'M',
+      cfaId: accessDetails.cfaLocationId,
+      startDate: new Date().toISOString(),
+      endDate: accessDetails?.expiryDate,
+    };
+
+    if (accessDetails.actionType === ActionType.ADD_ACCESS) {
+      existingWorkspacesRole.push(newWorkspaceRole);
+    } else {
+      const foundIndex = existingWorkspacesRole.findIndex(
+        (item) => item.workspaceId === selectedWorkspace.id
+      );
+      if (foundIndex !== -1) {
+        existingWorkspacesRole[foundIndex] = newWorkspaceRole;
+      }
+    }
+
+    const body = {
+      firstName: selectedSupportUser?.user?.firstName ?? '',
+      mobile: selectedSupportUser?.user?.mobile
+        ? selectedSupportUser?.user?.mobile
+        : '',
+      role: 'support',
+      email: selectedSupportUser?.user?.email ?? '',
+      workspaceRoles: existingWorkspacesRole,
+    };
+
+    createUser(body);
+    setIsOpenModal(false);
   };
 
-  const inputList = [
-    {
-      title: 'Customer Name*',
-      enableSearch: true,
-      containerStyle: {
-        flex: 1,
+  const onEditHandler = (customerWorkspace: CustomerWorkspace) => {
+    //  customer is principal or cfa
+    if (!customerWorkspace.isBuyer && customerWorkspace.isSeller) {
+      setRoleList(initialRoleList);
+    } else {
+      setRoleList(initialRoleList.filter((role) => role.id !== 'cfa'));
+    }
+
+    setAccessDetails({
+      actionType: ActionType.EDIT_ACCESS,
+      customerName: customerWorkspace.spaceName,
+      role: selectedSupportUser.mappedWorkspaces[customerWorkspace.id]
+        ?.workspaceRole?.slug,
+      userType:
+        selectedSupportUser.mappedWorkspaces[customerWorkspace.id]
+          ?.workspaceRole.title === 'CFA'
+          ? 'CFA'
+          : 'Member',
+      cfaLocationId:
+        selectedSupportUser.mappedWorkspaces[customerWorkspace.id]?.cfaId ?? '',
+      expiryDate:
+        selectedSupportUser.mappedWorkspaces[customerWorkspace.id]?.endDate,
+    });
+    setSelectedWorkspace(customerWorkspace);
+    setIsOpenModal(true);
+  };
+
+  const inputList = React.useMemo(
+    () => [
+      {
+        title: 'Customer Name*',
+        optionList: [],
+        initialValue: [
+          {
+            id: accessDetails.customerName,
+            mainText: accessDetails.customerName,
+          },
+        ],
+        disabled: true,
       },
-      textStyle: {
-        fontSize: 14,
+      {
+        title: 'Role*',
+        optionList: roleList,
+        initialValue: roleList.filter((role) => role.id === accessDetails.role),
+        onSelect: (role: string) => {
+          setAccessDetails((prev) => ({
+            ...prev,
+            role,
+            userType: role === 'cfa' ? 'CFA' : 'Member',
+          }));
+        },
       },
-      optionList: [{ mainText: 'Alkem - Principal', id: '12345' }],
-      arrowSize: 12,
-      inputHeight: 50,
-      onSelect: (customerData: any) => {},
-    },
-    {
-      title: 'Role*',
-      enableSearch: true,
-      containerStyle: {
-        flex: 1,
+      {
+        title: 'Type*',
+        optionList: [],
+        disabled: true,
+        initialValue: [
+          {
+            id: accessDetails.userType,
+            mainText: accessDetails.userType,
+          },
+        ],
       },
-      textStyle: {
-        fontSize: 14,
+      {
+        title: 'Select CFA Location*',
+        enableSearch: true,
+        optionList: cfaLocationList,
+        onSelect: (cfaLocationId: string) => {
+          setAccessDetails((prev) => ({ ...prev, cfaLocationId }));
+        },
       },
-      optionList: [{ mainText: 'CFA', id: '3212345' }],
-      arrowSize: 12,
-      inputHeight: 50,
-      onSelect: (customerData: any) => {},
-    },
-    {
-      title: 'Type*',
-      enableSearch: true,
-      containerStyle: {
-        flex: 1,
-      },
-      textStyle: {
-        fontSize: 14,
-      },
-      optionList: [{ mainText: 'CFA', id: 'afadfaj' }],
-      arrowSize: 12,
-      inputHeight: 50,
-      onSelect: (customerData: any) => {},
-    },
-    {
-      title: 'Select CFA Location*',
-      enableSearch: true,
-      containerStyle: {
-        flex: 1,
-      },
-      textStyle: {
-        fontSize: 14,
-      },
-      optionList: [{ mainText: '7412-CFA AIL VIJAYWADA', id: 'wewioe4' }],
-      arrowSize: 12,
-      inputHeight: 50,
-      onSelect: (customerData: any) => {},
-    },
-  ];
-  // <SelectDropDown
-  //   enableSearch={true}
-  //   title={'Customer*'}
-  //   containerStyle={{
-  //     flex: 1,
-  //     paddingRight: 6,
-  //     paddingVertical: 6,
-  //   }}
-  //   textStyle={{
-  //     borderRadius: 6,
-  //     fontSize: 14,
-  //   }}
-  //   optionList={customersList}
-  //   arrowSize={12}
-  //   inputHeight={50}
-  //   onSelect={(customerData: any) => {}}
-  // />;
-  const inputFieldContent = () => {
+    ],
+    [selectedWorkspace, accessDetails, cfaLocationList]
+  );
+
+  const inputFieldForm = () => {
     return (
       <div
         style={{
@@ -178,51 +261,93 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
             marginBottom: 2,
           }}
         >
-          Edit Access
+          {accessDetails.actionType === ActionType.EDIT_ACCESS
+            ? 'Edit Access'
+            : 'Add Access'}
         </div>
-        {inputList.map((inputProps) => (
-          <SelectDropDown {...inputProps} />
-        ))}
+        {inputList
+          .filter((inputItem) =>
+            selectedWorkspace?.isBuyer &&
+            !selectedWorkspace?.isSeller &&
+            inputItem.title === 'Select CFA Location*'
+              ? false
+              : true
+          )
+          .map((inputProps) => (
+            <SelectDropDown
+              {...inputProps}
+              inlineView={true}
+              containerStyle={{
+                flex: 1,
+              }}
+              textStyle={{
+                fontSize: 14,
+              }}
+              arrowSize={12}
+              inputHeight={50}
+            />
+          ))}
         <div style={{ flex: 1 }}>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DatePicker
               label={'Expiry Date*'}
-              value={null ? dayjs(null) : null}
-              // maxDate={dayjs(new Date())}
-              // onError={(newError) => setError(newError)}
-              // slotProps={{
-              //   textField: {
-              //     helperText: errorMessage,
-              //   },
-              // }}
-              // slots={{
-              //   popper: (props) => (
-              //     <Popper {...props} sx={{ ...props.sx, zIndex: 14000 }} />
-              //   ),
-              // }}
-              onChange={(newValue) => {}}
+              value={
+                isEmpty(
+                  selectedSupportUser.mappedWorkspaces[selectedWorkspace?.id]
+                    ?.endDate
+                )
+                  ? null
+                  : dayjs(
+                      selectedSupportUser.mappedWorkspaces[
+                        selectedWorkspace?.id
+                      ]?.endDate
+                    )
+              }
+              minDate={dayjs(new Date())}
+              onChange={(expiryDate) =>
+                setAccessDetails((prev) => ({
+                  ...prev,
+                  expiryDate: dayjs(expiryDate).format(
+                    'YYYY-MM-DDTHH:mm:ss.SSS[Z]'
+                  ),
+                }))
+              }
               format="DD/MM/YYYY"
               sx={{
                 width: '100%',
-                '& .MuiInputLabel-root.Mui-focused': {
-                  color: colors.indigo.opacity50,
-                }, //styles the label
+                '& .MuiInputLabel-root': {
+                  color: '#1D1D1D',
+                  fontWeight: '800',
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontSize: 12,
+                },
+                '& .MuiInputBase-root': {
+                  height: 50,
+                },
+                '& .MuiInputLabel-root.Mui-focused': { color: '#979797' }, //styles the label
                 '& .MuiOutlinedInput-root': {
                   '&:hover > fieldset': {
-                    borderColor: colors.indigo.opacity50,
+                    borderColor: '#29346280',
                   },
-                  borderRadius: '8px',
-                  borderWidth: '1px',
-                  fontSize: 14,
+                  borderRadius: '5px',
+                  borderWidth: '3px',
+                  fontSize: 15,
                 },
               }}
             />
           </LocalizationProvider>
         </div>
         <Button
-          variant={'gradient'}
-          text={'Add Access'}
-          onPress={() => {}}
+          variant={isUserActionDisable ? 'plain' : 'gradient'}
+          text={
+            accessDetails.actionType === ActionType.EDIT_ACCESS
+              ? 'Save'
+              : 'Add Access'
+          }
+          onPress={() => {
+            setIsOpenModal(false);
+            onUpdateUser();
+          }}
           gradientColors={Object.values(theme.gradientButton)}
           plainColor={theme.disabledButton.background}
           textStyle={{
@@ -239,34 +364,154 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       </div>
     );
   };
-  const getRowCellDataMap = (accessList: any[]) => {
-    return accessList.map((accessItem) => ({
-      access: accessContent(accessItem.access),
-      role: {
-        title: isEmpty(accessItem.role) ? '+ Add Access' : accessItem.role,
-        isHyperLink: isEmpty(accessItem.role),
-        navigate: () => {
-          if (isEmpty(accessItem.role)) {
-            setIsOpenModal(true);
-            setActionType(ActionType.ADD_ACCESS);
-            setAccessDetails(accessItem);
-          }
+
+  const ActionComponent = ({
+    customerWorkspace,
+  }: {
+    customerWorkspace: CustomerWorkspace;
+  }) => {
+    return (
+      <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
+        {selectedSupportUser.mappedWorkspaces[customerWorkspace?.id] ? (
+          <>
+            <img
+              src={SVGS.CreateIcon}
+              alt="edit"
+              style={{ cursor: 'pointer' }}
+              onClick={() => onEditHandler(customerWorkspace)}
+            />
+            <img
+              src={SVGS.SmallDeleteIcon}
+              alt="delete"
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                setShowWarningModal(true);
+                setSelectedWorkspace(customerWorkspace);
+              }}
+            />
+          </>
+        ) : (
+          <div style={{ height: '32px' }}></div>
+        )}
+      </div>
+    );
+  };
+  const getRowCellDataMap = (accessList: CustomerWorkspace[]) => {
+    return accessList.map((accessItem: CustomerWorkspace) => {
+      const foundWorkSpace =
+        selectedSupportUser.mappedWorkspaces[accessItem.id];
+      return {
+        access: {
+          companyName: accessItem?.spaceName,
+          textStyle: { color: theme.text.primary },
         },
-      },
-      cfaLocation: accessItem.cfaLocation,
-      expiryDate: accessItem.expiryDate,
-      action: <ActionComponent />,
-    }));
+        role: {
+          title: foundWorkSpace?.workspaceRole?.title ?? '+ Add Access',
+          isHyperLink: !foundWorkSpace,
+          navigate: () => {
+            if (!foundWorkSpace) {
+              //  customer is principal or cfa
+              if (!accessItem.isBuyer && accessItem.isSeller) {
+                setRoleList(initialRoleList);
+                setAccessDetails({
+                  ...initialAccessDetails,
+                  customerName: accessItem.spaceName,
+                  actionType: ActionType.ADD_ACCESS,
+                });
+              } else {
+                setRoleList(
+                  initialRoleList.filter((role) => role.id !== 'cfa')
+                );
+                setAccessDetails({
+                  ...initialAccessDetails,
+                  customerName: accessItem.spaceName,
+                  actionType: ActionType.ADD_ACCESS,
+                });
+              }
+              setSelectedWorkspace(accessItem);
+              setIsOpenModal(true);
+            }
+          },
+        },
+        cfaLocation: foundWorkSpace?.workspace?.location ?? '',
+        expiryDate: foundWorkSpace?.endDate
+          ? moment(foundWorkSpace?.endDate).format('DD/MM/YYYY')
+          : '',
+        action: <ActionComponent customerWorkspace={accessItem} />,
+      };
+    });
   };
 
-  const columns = useReactTableCell(
-    columnConfig,
-    () => {},
-    '',
-    () => {},
-    '',
-    () => {}
-  );
+  const columns = useReactTableCell(columnConfig);
+
+  React.useEffect(() => {
+    if (
+      selectedWorkspace?.id &&
+      !selectedWorkspace?.isBuyer &&
+      selectedWorkspace.isSeller
+    ) {
+      fetchCFA({
+        workspaceId: selectedWorkspace?.id,
+      });
+    }
+  }, [selectedWorkspace]);
+
+  React.useEffect(() => {
+    if (deletedCustomerResponse.isSuccess) {
+      setToastState({
+        isOpen: true,
+        title: 'Access Successful Removed',
+        description: `We have successfully removed ${selectedWorkspace?.spaceName} access for ${location.state.headerText} user. This user will no longer have access.`,
+        type: ToastType.SUCCESS,
+      });
+    }
+
+    if (deletedCustomerResponse.isError) {
+      setToastState({
+        isOpen: true,
+        title: 'Error',
+        description: 'Something went wrong. Please try again after sometime',
+        type: ToastType.ERROR,
+      });
+    }
+  }, [deletedCustomerResponse]);
+
+  React.useEffect(() => {
+    if (createUserResponse.isSuccess) {
+      const titleMessage =
+        accessDetails.actionType === ActionType.ADD_ACCESS
+          ? 'Access Successfully Added'
+          : 'Access Successfully Updated';
+      const descriptionMessage = `We have successfully ${
+        accessDetails.actionType === ActionType.ADD_ACCESS ? 'added' : 'updated'
+      } ${selectedWorkspace?.spaceName} access for ${
+        location.state.headerText
+      } user`;
+      setToastState({
+        isOpen: true,
+        title: titleMessage,
+        description: descriptionMessage,
+        type: ToastType.SUCCESS,
+      });
+    }
+    if (createUserResponse.isError) {
+      setToastState({
+        isOpen: true,
+        title: 'Error',
+        description: 'Something went wrong. Please try again after sometime',
+        type: ToastType.ERROR,
+      });
+    }
+  }, [createUserResponse]);
+
+  React.useEffect(() => {
+    if (toastState.isOpen) {
+      setTimeout(() => {
+        setToastState(initialToastState);
+      }, 2000);
+    }
+  }, [toastState]);
+
   return (
     <>
       <AllInclusiveTable
@@ -278,9 +523,37 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         onClickClose={() => {
           setIsOpenModal(false);
         }}
-        type={ModelType.MUI}
-        modalContent={inputFieldContent()}
+        type={ModalType.MUI}
+        modalContent={inputFieldForm()}
         customModalStyle={{ paddingVertical: 10 }}
+      />
+      <WarningModal
+        open={showWarningModal}
+        gradient={true}
+        onClose={() => setShowWarningModal(false)}
+        deleteHandler={() => {
+          deleteCustomer({
+            id: selectedSupportUser.mappedWorkspaces[selectedWorkspace?.id]
+              .workspace.id,
+          });
+          setShowWarningModal(false);
+        }}
+        buttonText="Remove Access"
+        warningMessage={
+          <div>
+            Do you want to remove{' '}
+            <b>{`${selectedWorkspace?.spaceName ?? ''}`}</b> access for
+            {` ${location.state.headerText}`}
+          </div>
+        }
+      />
+      <Toast
+        open={toastState.isOpen}
+        setToast={() => setToastState(initialToastState)}
+        showButton={false}
+        title={toastState.title}
+        toastType={toastState.type}
+        description={toastState.description}
       />
     </>
   );

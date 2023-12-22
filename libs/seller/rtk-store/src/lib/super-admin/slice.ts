@@ -1,16 +1,28 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { GetWorkspaceRolesResponse } from '../auth';
+import {
+  GetWorkspaceRolesResponse,
+  MappedWorskpaceForSupportResponse,
+  WorkspaceRoleEntry,
+} from '../auth';
 import { RootState } from '../root';
 import { superAdminApi } from './api';
 
 export const SUPER_ADMIN_FEATURE_KEY = 'supeAdmin';
-
+export interface SelectedSupportUser {
+  user: MappedWorskpaceForSupportResponse | null;
+  mappedWorkspaces: Record<string, WorkspaceRoleEntry>;
+}
 export interface SuperAdminState {
   rolesList: GetWorkspaceRolesResponse;
+  selectedSupportUser: SelectedSupportUser;
 }
 
 export const initialSuperAdminState: SuperAdminState = {
   rolesList: { roles: [] },
+  selectedSupportUser: {
+    user: null,
+    mappedWorkspaces: {},
+  },
 };
 
 export const superAdminSlice = createSlice({
@@ -29,6 +41,12 @@ export const superAdminSlice = createSlice({
     ) {
       state.rolesList = action?.payload;
     },
+    updateSelectedSupportUser(
+      state,
+      action: PayloadAction<SelectedSupportUser>
+    ) {
+      state.selectedSupportUser = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -42,7 +60,8 @@ export const superAdminSlice = createSlice({
 
 export const superAdminReducer = superAdminSlice.reducer;
 
-export const { updateWorkspaceRoles } = superAdminSlice.actions;
+export const { updateWorkspaceRoles, updateSelectedSupportUser } =
+  superAdminSlice.actions;
 
 export const getSuperAdminState = (rootState: RootState): SuperAdminState =>
   rootState[SUPER_ADMIN_FEATURE_KEY];
@@ -50,4 +69,9 @@ export const getSuperAdminState = (rootState: RootState): SuperAdminState =>
 export const getRolesList = createSelector(
   getSuperAdminState,
   (state) => state?.rolesList
+);
+
+export const getSelectedSupportUser = createSelector(
+  getSuperAdminState,
+  (state) => state.selectedSupportUser
 );
