@@ -78,7 +78,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () => <Text>Are you sure you want to delete this product?</Text>,
     []
   );
+  const [isQtyIncrease, setIsQuantityIncrease] = useState<boolean>();
   const [moqError, setMoqError] = useState(false);
+  const [action, setAction] = useState<Action>();
 
   const inputRef = useRef(null) as any;
 
@@ -240,10 +242,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
+          setAction(Action.add);
           return Number(product.quantity) + 1;
         case Action.delete:
+          setAction(Action.delete);
           return Number(product.quantity) - 1;
         case Action.remove:
+          setAction(Action.remove);
           return 0;
         default:
           throw new Error('invalid action');
@@ -268,18 +273,21 @@ export const AddToCart: React.FC<AddToCartProps> = ({
 
   const renderProductQtyInfo = () => {
     const systemModifiedQty =
-      selectedOrder?.uploadedQty / minOrderQty + selectedOrder?.uploadedQty;
-    console.log(
-      'systemModifiedQty',
-      systemModifiedQty,
-      selectedOrder?.uploadedQty,
-      product?.quantity
-    );
-    if (product?.quantity > systemModifiedQty) {
+      Math.ceil(selectedOrder?.uploadedQty / minOrderQty) * minOrderQty;
+
+    if (
+      product?.quantity > systemModifiedQty ||
+      systemModifiedQty < product?.quantity
+    ) {
+      const previousQty = !_.isUndefined(isQtyIncrease)
+        ? isQtyIncrease
+          ? product?.quantity - 20
+          : product?.quantity + 20
+        : systemModifiedQty;
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`Order quantity has been modified from ${product?.quantity} to ${systemModifiedQty}.`}
+          value={`Order quantity has been modified from ${previousQty} to ${product?.quantity}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           contentStyles={{
             fontSize: 15,
@@ -294,7 +302,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${product?.quantity} to ${selectedOrder?.uploadedQty}.`}
+          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${selectedOrder?.uploadedQty} to ${product?.quantity}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           contentStyles={{
             fontSize: 15,
@@ -305,7 +313,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           }}
         />
       );
-    } else return null;
+    } else return <View style={{ width: 16 }} />;
   };
 
   const handleKeyPress = (e: any) => {
@@ -381,6 +389,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           'WARNING',
           ErrorVariants.WARNING
         );
+      } else {
+        if (action === Action.add) {
+          setIsQuantityIncrease(true);
+        } else {
+          setIsQuantityIncrease(false);
+        }
       }
     } else if (response?.isError) {
       if (
@@ -456,6 +470,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       setTimeout(() => setMoqError(false), 2300);
     }
   }, [moqError]);
+
+  console.log('isQtyInfo', isQtyInfo, selectedOrder);
 
   return product.quantity === 0 ? (
     <View style={{ alignItems: 'flex-start' }}>
@@ -670,6 +686,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     minWidth: 35,
+    marginLeft: 5,
   },
   infoIcon: {
     cursor: 'pointer',

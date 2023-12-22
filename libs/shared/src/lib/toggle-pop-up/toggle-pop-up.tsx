@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import React, { useContext, useRef, useState } from 'react';
-import { View, Text, TextStyle, StyleProp } from 'react-native';
+import { View, Text, TextStyle, StyleProp, ViewStyle } from 'react-native';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
@@ -12,6 +12,7 @@ interface TogglePopUpProps {
   color?: string;
   headingStyles?: StyleProp<TextStyle>;
   contentStyles?: StyleProp<TextStyle>;
+  iconStyles?: StyleProp<ViewStyle>;
 }
 export const TogglePopUp: React.FC<TogglePopUpProps> = ({
   heading,
@@ -19,6 +20,7 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
   color,
   headingStyles,
   contentStyles,
+  iconStyles,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -28,7 +30,7 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
     <Popup
       ref={popupRef}
       trigger={
-        <View style={{ marginTop: 5, marginLeft: 4 }}>
+        <View style={[iconStyles, { marginTop: 5, marginLeft: 4 }]}>
           <Icon
             name="info"
             type="foundation"

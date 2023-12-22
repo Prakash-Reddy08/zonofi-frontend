@@ -364,6 +364,7 @@ export const OrdersCart: React.FC = () => {
                   minOrderQty: line?.product?.MOQ,
                   packSize: line?.product?.packSize,
                   modeOfOrder: line?.modeOfOrder,
+                  uploadedQty: line?.uploadedQty,
                   quantity:
                     line?.status === OrderStatusEnum.MAPPED
                       ? 0
@@ -373,6 +374,7 @@ export const OrdersCart: React.FC = () => {
                 fromCart={true}
                 minWidth={150}
                 defaultMOQ={line?.product?.MOQ}
+                isQtyInfo={true}
               />
             ) : (
               <FindAndMapProduct

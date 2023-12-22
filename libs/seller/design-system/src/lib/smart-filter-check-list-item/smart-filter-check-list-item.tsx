@@ -35,9 +35,8 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
         {
           justifyContent: 'flex-start',
           flexDirection: 'row',
-          alignItems: 'center',
           padding: 5,
-          paddingLeft: eitherOr ? 9 : 7, 
+          paddingLeft : eitherOr ? 9 : 7
         },
         containerStyle,
       ]}
@@ -52,7 +51,7 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
           name={eitherOr ? 'radio-btn-active' : 'check-circle'}
           color={theme.status.success}
           size={eitherOr ? 16.5 : 20}
-          style={{ paddingRight: 6 }}
+          style={{ paddingRight: 10 }}
         />
       ) : (
         <Icon
@@ -60,7 +59,7 @@ export const SmartFilterCheckListItem: React.FC<CheckListItemProps> = ({
           name={eitherOr ? 'radio-btn-passive' : 'circle'}
           color={'#4481B480'}
           size={eitherOr ? 16.5 : 20}
-          style={{ paddingRight: 6 }}
+          style={{ paddingRight: 10 }}
         />
       )}
       <Text

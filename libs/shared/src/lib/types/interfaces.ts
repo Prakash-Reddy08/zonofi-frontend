@@ -23,7 +23,9 @@ export type ColumnKey =
   | CFASchemesColumnKey
   | CustomersColumnKey
   | OrderDetailsUploadColumnKey
-  | OrderDetailsDefaultColumnKey
+  | CfaOrderDetailsDefaultColumnKey
+  | PrincipalOrderDetailsDefaultColumnKey
+  | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
   | CfaProductColumnKey
@@ -332,7 +334,11 @@ export type OrderDetailsUploadColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-  export type OrderDetailsDefaultColumnKey =
+export type CfaOrderDetailsUploadColumnKey =
+  | OrderDetailsUploadColumnKey
+  | 'multiMapping';
+
+export type CustomerOrderDetailsDefaultColumnKey =
   | 'skuCode'
   | 'productTitle'
   | 'orderedQty'
@@ -342,28 +348,23 @@ export type OrderDetailsUploadColumnKey =
   | 'invoicedAmt'
   | 'tax'
   | 'orderSaving'
-  // | 'invoicedValue'
-  // | 'fulfilledOrderQuantity'
-  // | 'fulFilledOrderValue'
   | 'bouncedOrderQuantity'
   | 'bouncedOrderValue'
-  // | 'recommendedOrderValue'
   | 'scheme'
   | 'division'
   | 'headerDivision'
-  // | 'cfaName'
   | 'actualNumberOfPlacedItems'
   | 'actualValueOfPlacedItems'
-  // | 'numberOfFulfilledItems'
-  // | 'valueOfFulfilledItems'
   | 'numberOfBouncedItems'
   | 'valueOfBouncedItems'
-  // | 'erpOrderNumber'
   | 'invoiceNumber'
   | 'CO';
 
+export type CfaOrderDetailsDefaultColumnKey =
+  | CustomerOrderDetailsDefaultColumnKey
 
-
+export type PrincipalOrderDetailsDefaultColumnKey =
+  CustomerOrderDetailsDefaultColumnKey;
 
 export type UploadOrderDetailsColumnKey =
   | 'sequence'
@@ -562,7 +563,10 @@ export type TableKey =
   | 'cfaSchemes'
   | 'customers'
   | 'orderDetailsUpload'
-  | 'orderDetailsDefault'
+  | 'cfaOrderDetailsUpload'
+  | 'cfaOrderDetailsDefault'
+  | 'principalOrderDetailsDefault'
+  | 'customerOrderDetailsDefault'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'

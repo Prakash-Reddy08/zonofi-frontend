@@ -58,7 +58,10 @@ import {
   MultiToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -132,11 +135,27 @@ export const OrderDetailsScreen: React.FC = () => {
   ];
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const columnKey =
-    response?.data?.poFile?.importSource === 'upload'
-      ? 'orderDetailsUpload'
-      : 'orderDetailsDefault';
-  const columnConfig = useAppSelector(getConfigByTableKey(columnKey));
+
+  const loginType =
+    loggedInUserType === 'principal'
+      ? 'principal'
+      : loggedInUserType === 'cfa'
+      ? 'cfa'
+      : 'customer';
+
+  const uploadColumnConfigKey =
+    loggedInUserType === 'cfa' ? 'cfaOrderDetailsUpload' : 'orderDetailsUpload';
+
+  const uploadColumnConfig = useAppSelector(
+    getConfigByTableKey(uploadColumnConfigKey)
+  );
+
+  const defaultColumnConfig = UseTableConfigSelector('OrderDetailsDefault');
+
+  const columnConfig =
+    location?.state?.importSource === 'upload'
+      ? uploadColumnConfig
+      : defaultColumnConfig;
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -194,29 +213,78 @@ export const OrderDetailsScreen: React.FC = () => {
 
     const regexPattern = new RegExp('true');
     const isMultiMappingAvailable = regexPattern.test(multiMappingId);
-
     const filter = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
       divisionIds,
     };
 
-    const body_ = {
+    console.log('isMultiMappingAvailable', isMultiMappingAvailable);
+    const modifiedData = filteredData?.filter((x) => {
+      const systemModifiedQty =
+        Math.ceil(x?.uploadedQty / x?.minOrderQty) * x?.minOrderQty;
+      if (x?.quantity > systemModifiedQty || x?.quantity < systemModifiedQty) {
+        return x;
+      } else if (
+        systemModifiedQty > x?.uploadedQty &&
+        location?.state?.importSource === 'upload'
+      ) {
+        return x;
+      }
+    });
+    const modifiedLineIds = modifiedData?.map((x) => x?.id);
+    const remainData = filteredData?.filter(
+      (x) => !modifiedLineIds?.includes(x?.id)
+    );
+
+    if (
+      sortBy === 'orderedQty' &&
+      loggedInUserType !== 'principal' &&
+      sortDirection === 'ASC'
+    ) {
+      setFilteredData([...modifiedData, ...remainData]);
+      return;
+    } else if (
+      sortBy === 'orderedQty' &&
+      loggedInUserType !== 'principal' &&
+      sortDirection === 'DESC'
+    ) {
+      setFilteredData([...remainData, ...modifiedData]);
+      return;
+    }
+
+    if (sortBy === 'multiMapping') {
+      const isMultiMappingAvailable = filteredData?.filter(
+        (x) => x?.isMultiMappingAvailable
+      );
+      const isMultiMappingNotAvailable = filteredData?.filter(
+        (x) => !x?.isMultiMappingAvailable
+      );
+      if (sortDirection === 'ASC') {
+        setFilteredData([
+          ...isMultiMappingAvailable,
+          ...isMultiMappingNotAvailable,
+        ]);
+      } else if (sortDirection === 'DESC') {
+        setFilteredData([
+          ...isMultiMappingNotAvailable,
+          ...isMultiMappingAvailable,
+        ]);
+      }
+      return;
+    }
+
+    const body = {
       filter,
       searchKey: searchTerm,
       includeInvoice: true,
       includeTax: true,
       ...(cfaView ? { includeCustomer: true } : {}),
       includePromotions: true,
-      sortBy,
       sortDirection,
+      sortBy,
       customerId: customerId || selectedPrincipal?.inviteId,
     };
-
-    const body =
-      loggedInUserType === 'cfa'
-        ? { ...body_, isMultiMappingAvailable }
-        : body_;
 
     const payload = {
       workspaceId,
@@ -303,7 +371,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (!_.isEmpty(response?.data?.lines)) {
       setFilteredData(response?.data?.lines);
       setFilterEmpty(false);
-    } else {
+    } else if (sortBy !== 'orderedQty' && sortBy !== 'multiMapping') {
       setFilteredData([]);
       setFilterEmpty(true);
     }
@@ -489,7 +557,8 @@ export const OrderDetailsScreen: React.FC = () => {
       </View>
     );
   };
-  console.log('response', response?.data?.poFile?.importSource);
+
+  console.log('filteredData', filteredData);
 
   return (
     <LinearGradient
@@ -583,13 +652,14 @@ export const OrderDetailsScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: 'orderDetailsDefault',
+                    key: `${loginType}OrderDetailsDefault`,
                     toggleColumn: val.key,
                   })
                 );
+
                 dispatch(
                   updateColumnToggleState({
-                    key: 'orderDetailsUpload',
+                    key: uploadColumnConfigKey,
                     toggleColumn: val.key,
                   })
                 );

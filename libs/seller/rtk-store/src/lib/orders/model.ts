@@ -497,9 +497,11 @@ export interface LineData {
   taxLines?: TaxRates[];
   sequence: any;
   subOrderNumber?: string;
+  minOrderQty?: number;
   erpOrderNumber: any;
   orderId: number;
   unitPrice: string;
+  isMultiMappingAvailable: boolean;
   unitPriceWithTax: string;
   discountedUnitPrice: string;
   discountedUnitPriceWithTax: string;

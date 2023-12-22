@@ -9,7 +9,7 @@ import {
   titleTruncate,
   colors,
   ThemeContext,
-  OrderDetailsDefaultColumnKey,
+  CfaOrderDetailsDefaultColumnKey,
   TogglePopUp,
   Strings,
 } from '@zonofi/shared';
@@ -68,14 +68,10 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
 
   const renderProductQtyInfo = (quantityInfo: QuantityInfo) => {
     const { uploadedQty, minOrderQty, orderedQty } = quantityInfo;
-    const systemModifiedQty = uploadedQty / minOrderQty + uploadedQty;
-    console.log(
-      'systemModifiedQty',
-      systemModifiedQty,
-      uploadedQty,
-      orderedQty
-    );
-    if (orderedQty > systemModifiedQty) {
+    const systemModifiedQty =
+      Math.ceil(uploadedQty / minOrderQty) * minOrderQty;
+
+    if (orderedQty > systemModifiedQty || orderedQty < systemModifiedQty) {
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
@@ -88,6 +84,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             width: 240,
             marginTop: 8,
           }}
+          iconStyles={{ marginRight: -15 }}
         />
       );
     } else if (
@@ -97,7 +94,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${orderedQty} to ${uploadedQty}.`}
+          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${uploadedQty} to ${orderedQty}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           contentStyles={{
             fontSize: 15,
@@ -106,6 +103,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             width: 240,
             marginTop: 8,
           }}
+          iconStyles={{ marginRight: -15 }}
         />
       );
     } else return null;
@@ -296,6 +294,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             ? `(${item.taxLines[0]?.taxCategory})`
             : ''
         }`,
+        uploadedQty: item.uploadedQty,
         orderedQty: (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
@@ -310,7 +309,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             {renderProductQtyInfo({
               orderedQty: item?.quantity,
               uploadedQty: item.uploadedQty,
-              minOrderQty: 0,
+              minOrderQty: item?.minOrderQty ?? 0,
             })}
           </View>
         ),
@@ -351,6 +350,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         actualValueOfPlacedItems: getFormattedAmount(
           Number(item?.quantity) * Number(item?.unitPrice)
         ),
+        multiMapping: item?.isMultiMappingAvailable?.toString(),
         invoiceNumber: renderinvoiceNumbers(
           item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
           item?.id?.toString()
@@ -369,13 +369,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             : '-',
       };
     });
-    const modifiedLineData = orderItems.map((item, index) => ({
-      ...lineData[index],
-      uploadedQty: item.uploadedQty,
-    }));
-    return response?.data?.poFile?.importSource === 'upload'
-      ? modifiedLineData
-      : lineData;
+
+    return lineData;
   };
 
   const selectAllRows = () => {
@@ -413,7 +408,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       ...columnConfig.skuCode,
       isCheckboxField: false,
     };
-    const columnKey: OrderDetailsDefaultColumnKey = 'skuCode';
+    const columnKey: CfaOrderDetailsDefaultColumnKey = 'skuCode';
     columnConfig[columnKey] = newColumnConfigKeyValue;
   }
   const columns = useReactTableCell(

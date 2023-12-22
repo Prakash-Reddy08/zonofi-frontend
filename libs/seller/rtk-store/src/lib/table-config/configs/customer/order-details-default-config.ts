@@ -1,6 +1,6 @@
-import { ColumnConfig, OrderDetailsDefaultColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomerOrderDetailsDefaultColumnKey } from '@zonofi/shared';
 
-export const orderDetailsDefaultConfig: Record<OrderDetailsDefaultColumnKey, ColumnConfig> = {
+export const customerOrderDetailsDefaultConfig: Record<CustomerOrderDetailsDefaultColumnKey, ColumnConfig> = {
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
