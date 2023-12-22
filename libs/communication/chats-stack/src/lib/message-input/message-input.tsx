@@ -11,6 +11,7 @@ import React, {
   TextareaHTMLAttributes,
 } from 'react';
 import {
+  COMMS_SVGS,
   CommonMessageInputProps,
   useMessageInputCore,
 } from '@zonofi/communication-components';
@@ -18,7 +19,6 @@ import { EmojiPickerElementProps } from '../types';
 import { useOuterClick, useResizeObserver } from '../helpers';
 import { ReactComponent as EmojiIcon } from '../icons/emoji.svg';
 import { ReactComponent as SpinnerIcon } from '../icons/spinner.svg';
-import { ReactComponent as AirplaneIcon } from '../icons/airplane.svg';
 import { ReactComponent as FileIcon } from '../icons/file.svg';
 import { ReactComponent as XCircleIcon } from '../icons/x-circle.svg';
 import { ReactComponent as ImageIcon } from '../icons/image.svg';
@@ -328,7 +328,7 @@ MessageInput.defaultProps = {
   fileUpload: undefined,
   hideSendButton: false,
   placeholder: 'Type message...',
-  sendButton: <AirplaneIcon />,
+  sendButton: <COMMS_SVGS.Airplane />,
   senderInfo: false,
   typingIndicator: false,
 };

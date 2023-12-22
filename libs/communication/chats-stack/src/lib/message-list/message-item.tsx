@@ -12,6 +12,7 @@ import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { ReactComponent as EmojiIcon } from '../icons/emoji.svg';
 import { ReactComponent as DownloadIcon } from '../icons/download.svg';
+import { Avatar } from '../avatar';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -95,16 +96,12 @@ function Item({
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
-      <div
-        className="pn-msg__avatar"
-        style={{ backgroundColor: getPredefinedColor(uuid) }}
-      >
-        {user?.profileUrl ? (
-          <img src={user.profileUrl} alt="User avatar" />
-        ) : (
-          getNameInitials(user?.name || uuid)
-        )}
-      </div>
+      <Avatar
+        size="small"
+        id={uuid}
+        title={user?.name}
+        imgUrl={user?.profileUrl}
+      />
 
       <div className="pn-msg__main">
         <div className="pn-msg__content">

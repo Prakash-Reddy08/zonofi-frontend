@@ -6,6 +6,7 @@
   --msg__fontFamily: var(--chat__fontFamily);
   --msg-list__background: var(--chat--light__background--1);
   --msg-list__padding: 0;
+  --msg-list__margin: 0 16px;
   --msg-list__unread__background: var(--chat--light__color--2);
   --msg-list__unread__borderRadius: 20px;
   --msg-list__unread__color: var(--chat--light__background--2);
@@ -40,17 +41,12 @@
   --msg__author__details__color: var(--chat--light__color--2);
   --msg__author__details__fontSize: 12px;
   --msg__author__details__fontWeight: 400;
-  --msg__avatar__display: flex;
-  --msg__avatar__fontSize: 10px;
-  --msg__avatar__margin: 2px 18px 0 0;
-  --msg__avatar__size: 36px;
-  --msg__avatar__borderRadius: 36px;
   --msg__bubble__background: transparent;
   --msg__bubble__boxShadow: none;
   --msg__bubble__borderRadius: 0;
   --msg__bubble__color: var(--chat--light__color--1);
   --msg__bubble__fontSize: 14px;
-  --msg__bubble__fontWeight: 500;
+  --msg__bubble__fontWeight: 400;
   --msg__bubble__margin: 0;
   --msg__bubble__padding: 0;
   --msg__content__alignItems: flex-start;
@@ -70,7 +66,7 @@
   --msg__time__display: block;
   --msg__time__color: var(--chat--light__color--2);
   --msg__time__fontSize: 12px;
-  --msg__time__fontWeight: 500;
+  --msg__time__fontWeight: 400;
   --msg__time__padding: 0;
   --msg__title__alignItems: baseline;
   --msg__title__display: flex;
@@ -277,25 +273,6 @@
     font-family: var(--msg__fontFamily);
   }
 
-  &__avatar {
-    align-items: center;
-    border-radius: var(--msg__avatar__borderRadius);
-    color: var(--msg-list__background);
-    display: var(--msg__avatar__display);
-    flex: none;
-    font-size: var(--msg__avatar__fontSize);
-    height: var(--msg__avatar__size);
-    justify-content: center;
-    margin: var(--msg__avatar__margin);
-    width: var(--msg__avatar__size);
-
-    img {
-      border-radius: var(--msg__avatar__borderRadius);
-      height: 100%;
-      width: 100%;
-    }
-  }
-
   &__reaction {
     background: var(--msg__reaction__background);
     border: var(--msg__reaction__border);
@@ -437,7 +414,6 @@
 
   .pn-msg--own {
     --msg__flexDirection: row-reverse;
-    --msg__avatar__display: none;
   }
 }
 
@@ -446,7 +422,6 @@
   --msg__alignItems: flex-start;
   --msg__actions__top: 0;
   --msg__author__fontSize: 13px;
-  --msg__avatar__display: none;
   --msg__bubble__background: transparent;
   --msg__bubble__padding: 0;
   --msg__content__alignItems: center;
@@ -461,6 +436,52 @@
   .pn-msg {
     &__author:after {
       content: ':';
+    }
+  }
+}
+
+.pn-msg-welcome {
+  font-family: var(--msg__fontFamily);
+  color: var(--chat--light__color--1);
+  font-weight: 300;
+  line-height: 28px;
+  padding: var(--msg__padding);
+
+  &__header {
+    font-size: 24px;
+
+    &__highlight {
+      font-weight: 900;
+    }
+  }
+
+  &__subText {
+    font-size: 16px;
+    color: var(--chat--light__color--2);
+
+    &__highlight {
+      color: var(--chat--light__color--1);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: var(--msg__flexDirection);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--chat--light__hover--1);
+
+    &__button {
+      display: flex;
+      align-items: center;
+      flex-direction: var(--msg__flexDirection);
+      margin-right: 24px;
+    }
+
+    &__icon {
+      display: flex;
+      align-items: center;
+      margin-right: 4px;
     }
   }
 }

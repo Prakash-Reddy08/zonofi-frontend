@@ -45,8 +45,6 @@ export const ChannelsListScreen: React.FC = () => {
             style={{
               ...globalStyles.alignSelfStretch,
               ...globalStyles.flex1,
-              ...globalStyles.pL16,
-              ...globalStyles.pR16,
               ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
             }}
