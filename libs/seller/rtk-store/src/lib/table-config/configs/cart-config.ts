@@ -21,6 +21,9 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
   total: { name: 'Total', alignment: 'flex-end' },
   packSize: { name: 'Pack Size', alignment: 'flex-end' },
   moq: { name: 'MOQ', alignment: 'flex-end' },
+  uploadedQty: {
+    name: 'Uploaded Qty',
+  },
   action: {
     name: 'Ordered Qty',
     field: 'component',
