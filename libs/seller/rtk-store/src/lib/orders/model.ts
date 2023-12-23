@@ -492,13 +492,16 @@ export interface LineData {
   listPrice: number;
   listPriceIncludesTax: boolean;
   quantity: number;
+  uploadedQty: number;
   cancelledQuantity: number;
   taxLines?: TaxRates[];
   sequence: any;
   subOrderNumber?: string;
+  minOrderQty?: number;
   erpOrderNumber: any;
   orderId: number;
   unitPrice: string;
+  isMultiMappingAvailable: boolean;
   unitPriceWithTax: string;
   discountedUnitPrice: string;
   discountedUnitPriceWithTax: string;
@@ -707,7 +710,7 @@ export interface ListOrderRequest {
     includeSummary?: boolean;
     filterModel?: {
       divisionIds?: string[];
-      headDivisionIds?:  string[],
+      headDivisionIds?: string[];
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
@@ -1057,6 +1060,7 @@ export interface POLineData {
   modeOfOrder: string;
   schemeType: string;
   discountedUnitPrice: number;
+  uploadedQty?: number;
   taxCategory?: string;
   errorMessage?: string;
   poFileId?: string;
@@ -1162,7 +1166,7 @@ export interface POLines {
     invoicedItem?: number;
     invoiceLines?: never[];
   };
-
+  uploadedQty?: number;
   POFileId?: string;
   POLineId?: string;
   distributorErpSku?: string;
@@ -1211,9 +1215,9 @@ export interface POLines {
     totalItems: number;
     totalAmount: number;
   };
-  MOQ?: number
-  packSize?: number,
-  productVariantId?: number
+  MOQ?: number;
+  packSize?: number;
+  productVariantId?: number;
   poFileLineId?: string;
 }
 
@@ -1499,4 +1503,258 @@ export interface OrderSchemeSummaryRequest {
   workspaceId: string;
   customerId: string;
   body: { customerWorkspaceId: string; sellerWorkspaceId: string };
+}
+
+export interface EditLineData {
+  skuCode: string;
+  productTitle: ProductTitle;
+  pts: number;
+  orderedQty: number;
+  orderedAmt: number;
+  orderSaving: number;
+  division: string;
+  headerDivision: string;
+  scheme: string;
+  productVariantId: number;
+  id: number | string;
+  newQty?: number;
+}
+
+export interface ProductTitle {
+  text: string;
+  promotionId: number[] | any;
+}
+
+export interface UpdateOrderRequest {
+  workspaceId: string;
+  body: {
+    orderId: string;
+    customerId: string;
+    lines: UpdatedLine[];
+  };
+}
+
+export interface UpdatedLine {
+  productVariantId: number;
+  quantity: string;
+}
+
+export interface UpdateOrderResponse {
+  message: string;
+  orderLines: OrderLine[];
+}
+
+export interface OrderLine {
+  productVariantId: number;
+  quantity: number;
+  productVariant: UpdatedProductVariant;
+  cfaId: string;
+  minOrderQty: number;
+  divisionId: string;
+  headDivisionId: string;
+}
+
+export interface UpdatedProductVariant {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: any;
+  enabled: boolean;
+  isDeleted: boolean;
+  ZINS: boolean;
+  sku: string;
+  sortOrder: number;
+  stockOnHand: number;
+  stockAllocated: number;
+  outOfStockThreshold: number;
+  useGlobalOutOfStockThreshold: boolean;
+  trackInventory: string;
+  id: number;
+  taxCategoryId: number;
+  productId: number;
+  productVariantPrices: ProductVariantPrice[];
+  taxCategory: TaxCategory;
+  divisionCFAProductVariants: DivisionCfaproductVariant[];
+  translations: UpdatedTranslation[];
+  price: number;
+  priceWithTax: number;
+  listPrice?: number;
+  listPriceIncludesTax?: boolean;
+  taxRateApplied?: UpdatedTaxRateApplied;
+  currencyCode?: string;
+}
+
+export interface ProductVariantPrice {
+  createdAt: string;
+  updatedAt: string;
+  price: number;
+  id: number;
+  channelId: number;
+}
+
+export interface TaxCategory {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  code: string;
+  isDefault: boolean;
+  id: number;
+}
+
+export interface DivisionCfaproductVariant {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  divisionId: string;
+  productVariantId: number;
+  cfaId: string;
+  isActive: boolean;
+  minOrderQty: number;
+  packSize: number;
+}
+
+export interface UpdatedTranslation {
+  name: string;
+  shortDescription: string;
+}
+
+export interface UpdatedTaxRateApplied {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  enabled: boolean;
+  value: number;
+  id: number;
+  categoryId: number;
+  category: Category;
+  zone: Zone;
+  customerGroup: any;
+}
+
+export interface Category {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  code: string;
+  isDefault: boolean;
+  id: number;
+}
+
+export interface Zone {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  id: number;
+}
+export interface MappingEventResponse {
+  userId: string;
+  entityType: string;
+  eventStatus: string;
+  data: MappingEventData[];
+}
+
+export interface MappingEventData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  distributorErpSku: string;
+  principalErpSku: string;
+  principalProductName: string;
+  distributorProductName: string;
+  errorMessage: string;
+  sku: string;
+  moq: number;
+  taxCategory: string;
+  promotionId: number;
+  sequence: number;
+  isMapped: boolean;
+  isLocked: boolean;
+  mappedBy: string;
+  mappedAt: string;
+  status: string;
+  manualMappingSync: boolean;
+  manualMappingResponse: string;
+  orderLineId: any;
+  poFileId: string;
+  productVariantId: number;
+  boxQuantity: number;
+  caseQuantity: any;
+  unitQuantity: number;
+  packing: string;
+  freeQty: number;
+  distributorProductCode: any;
+  isDivisionCFAMappingNotExist: any;
+  divisionCode: any;
+  cfaCode: any;
+  boxPacking: any;
+  casePacking: any;
+  isArchived: boolean;
+  mrp: any;
+  ptr: any;
+  pts: string;
+  minQty: number;
+  packSize: number;
+  composition: any;
+  hsnCode: any;
+  category: any;
+  locked: any;
+  divisionName: any;
+  gstClassification: any;
+  conversionQty: any;
+  isNew: boolean;
+  isSpecial: boolean;
+  isTaxExempted: boolean;
+  currentStock: any;
+  currentStockDate: any;
+  quantity: number;
+  divisionId: string;
+  headDivisionId: string;
+  headDivisionName: string;
+  refOrderNumber: string;
+  schemeType: string;
+  orderLine: OrderLine;
+}
+
+export interface OrderLine {
+  createdAt: string;
+  updatedAt: string;
+  initialListPrice: number;
+  listPrice: number;
+  listPriceIncludesTax: boolean;
+  quantity: number;
+  cancelledQuantity: number;
+  sequence: number;
+  divisionId: string;
+  headDivisionId: string;
+  orderId: number;
+  productVariantId: number;
+  unitPrice: number;
+  unitPriceWithTax: number;
+  discountedUnitPrice: number;
+  discountedUnitPriceWithTax: string;
+  proratedUnitPrice: number;
+  proratedUnitPriceWithTax: string;
+  linePrice: number;
+  linePriceWithTax: number;
+  discountedLinePrice: number;
+  discountedLinePriceWithTax: number;
+  lineTax: string;
+  proratedLinePrice: number;
+  proratedLinePriceWithTax: number;
+  proratedLineTax: any;
+  isDeleted: boolean;
+  orderPlacedAt: any;
+  id: number;
+  refundId: any;
+  channelId: number;
+  customFields: CustomFields;
+  unitPriceWithTaxChangeSinceAdded: number;
+  totalLi: number;
+  discounts: any[];
+  CFAId: string;
+  CFA: string;
+}
+
+export interface CustomFields {
+  perItemPrice: any;
+  skuType: any;
 }

@@ -180,7 +180,7 @@ export const TimeZoneAndHierarchyDetails: React.FC<
         </View>
       </View>
       <View>
-        {connectedPOD?.pod === 'Zono' && (
+        {connectedPOD?.pod === 'zono-india' && (
           <>
             <Text
               style={{

@@ -113,6 +113,7 @@ export interface ProductVariants {
   packingInfo?: any;
   upcCode?: null | string;
   productInCart: number;
+  productInOrder: boolean;
   margin: any;
   minRemShelfLife?: number;
 }

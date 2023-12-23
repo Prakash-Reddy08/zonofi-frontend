@@ -19,7 +19,9 @@ import {
   ErrorVariants,
   KeyboardAction,
   KeyboardItemMetaData,
+  Strings,
   ThemeContext,
+  TogglePopUp,
   colors,
 } from '@zonofi/shared';
 import _, { isFinite } from 'lodash';
@@ -46,6 +48,7 @@ interface AddToCartProps {
   defaultMOQ?: number;
   fromCart?: boolean;
   keyboardItemMetaData?: KeyboardItemMetaData;
+  isQtyInfo?: boolean;
 }
 
 enum Action {
@@ -61,6 +64,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   fromCart,
   defaultMOQ,
   keyboardItemMetaData,
+  isQtyInfo,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
@@ -74,7 +78,9 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     () => <Text>Are you sure you want to delete this product?</Text>,
     []
   );
+  const [isQtyIncrease, setIsQuantityIncrease] = useState<boolean>();
   const [moqError, setMoqError] = useState(false);
+  const [action, setAction] = useState<Action>();
 
   const inputRef = useRef(null) as any;
 
@@ -236,10 +242,13 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     (action: Action) => {
       switch (action) {
         case Action.add:
+          setAction(Action.add);
           return Number(product.quantity) + 1;
         case Action.delete:
+          setAction(Action.delete);
           return Number(product.quantity) - 1;
         case Action.remove:
+          setAction(Action.remove);
           return 0;
         default:
           throw new Error('invalid action');
@@ -261,6 +270,53 @@ export const AddToCart: React.FC<AddToCartProps> = ({
     },
     [deleteRequest, getQuantity, minOrderQty, sendPostRequest]
   );
+
+  const renderProductQtyInfo = () => {
+    const systemModifiedQty =
+      Math.ceil(selectedOrder?.uploadedQty / minOrderQty) * minOrderQty;
+
+    if (
+      product?.quantity > systemModifiedQty ||
+      systemModifiedQty < product?.quantity
+    ) {
+      const previousQty = !_.isUndefined(isQtyIncrease)
+        ? isQtyIncrease
+          ? product?.quantity - 20
+          : product?.quantity + 20
+        : systemModifiedQty;
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`Order quantity has been modified from ${previousQty} to ${product?.quantity}.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+        />
+      );
+    } else if (systemModifiedQty > selectedOrder?.uploadedQty) {
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${selectedOrder?.uploadedQty} to ${product?.quantity}.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+        />
+      );
+    } else return <View style={{ width: 16 }} />;
+  };
 
   const handleKeyPress = (e: any) => {
     if (e.nativeEvent.key === 'Enter') {
@@ -328,16 +384,20 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   };
 
   useEffect(() => {
-    if (
-      response?.isSuccess &&
-      response?.data?.errors &&
-      !_.isEmpty(response?.data?.errors)
-    ) {
-      dispatchToast(
-        `${response?.data?.errors[0]?.msg}`,
-        'WARNING',
-        ErrorVariants.WARNING
-      );
+    if (response?.isSuccess && response?.data?.errors) {
+      if (!_.isEmpty(response?.data?.errors)) {
+        dispatchToast(
+          `${response?.data?.errors[0]?.msg}`,
+          'WARNING',
+          ErrorVariants.WARNING
+        );
+      } else {
+        if (action === Action.add) {
+          setIsQuantityIncrease(true);
+        } else {
+          setIsQuantityIncrease(false);
+        }
+      }
     } else if (response?.isError) {
       if (
         (response?.error as any)?.data?.statusCode === 422 &&
@@ -463,7 +523,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       )}
     </View>
   ) : (
-    <>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {isQtyInfo && renderProductQtyInfo()}
       <View style={styles.cartContainer}>
         <Text style={[theme.fontConfig.regular, styles.uomText]}>
           {!response?.isLoading && baseUOM}
@@ -611,7 +672,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           changeQuantityToCart(Action.remove);
         }}
       />
-    </>
+    </View>
   );
 };
 
@@ -625,6 +686,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     minWidth: 35,
+    marginLeft: 5,
   },
   infoIcon: {
     cursor: 'pointer',
