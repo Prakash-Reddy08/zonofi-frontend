@@ -29,9 +29,11 @@ export type ColumnKey =
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
   | CfaProductColumnKey
+  | CfaAddProductToOrderConfig
   | PrincipalProductColumnKey
   | CustomerProductColumnKey
-  | AssignedCustomersColumnKey;
+  | AssignedCustomersColumnKey
+  | OrderEditColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -334,6 +336,18 @@ export type OrderDetailsUploadColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
+export type OrderEditColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'modifyQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'orderSaving'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  | 'actions';
 export type CfaOrderDetailsUploadColumnKey =
   | OrderDetailsUploadColumnKey
   | 'multiMapping';
@@ -361,7 +375,7 @@ export type CustomerOrderDetailsDefaultColumnKey =
   | 'CO';
 
 export type CfaOrderDetailsDefaultColumnKey =
-  | CustomerOrderDetailsDefaultColumnKey
+  CustomerOrderDetailsDefaultColumnKey;
 
 export type PrincipalOrderDetailsDefaultColumnKey =
   CustomerOrderDetailsDefaultColumnKey;
@@ -465,6 +479,18 @@ export type CfaProductColumnKey =
   | 'margin'
   | 'taxCategory'
   | 'packSize';
+
+export type CfaAddProductToOrderConfig =
+  | 'skuCodeSelection'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize'
+  | 'addToOrder';
 
 export type PrincipalProductColumnKey =
   | 'skuCode'
@@ -602,7 +628,9 @@ export type TableKey =
   | 'principalProductsCfa'
   | 'principalSchemesCfa'
   | 'supportUser'
-  | 'assignedCustomers';
+  | 'assignedCustomers'
+  | 'orderEdit'
+  | 'cfaAddProductToOrder';
 
 export type BankAccountColumnKey =
   | 'bankName'

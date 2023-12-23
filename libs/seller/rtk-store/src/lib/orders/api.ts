@@ -36,6 +36,8 @@ import {
   cartSummary,
   OrderSchemeSummaryRepsonse,
   OrderSchemeSummaryRequest,
+  UpdateOrderRequest,
+  UpdateOrderResponse,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
@@ -297,30 +299,32 @@ export const ordersApi = Api.injectEndpoints({
                 },
                 workspaceId: request?.workspaceId,
               })
-            ).unwrap().then(() => {
-              //  for orders other than manual
-              if (
-                request?.poFileImportSource &&
-                request.poFileImportSource !== 'manual'
-              ) {
-                dispatch(
-                  ordersApi.endpoints.getTrackPODetails.initiate({
-                    workspaceId: request.workspaceId ?? '',
-                    body: {
-                      pofileId: request.poFileId ?? '',
-                      includeInCartItemsOnly: true,
-                      includePromotion: true
-                    },
-                  })
-                )
-                  .unwrap()
-                  .then((response) => {
-                    if (response) {
-                      dispatch(updatePOFile({ response }));
-                    }
-                  });
-              }
-            });
+            )
+              .unwrap()
+              .then(() => {
+                //  for orders other than manual
+                if (
+                  request?.poFileImportSource &&
+                  request.poFileImportSource !== 'manual'
+                ) {
+                  dispatch(
+                    ordersApi.endpoints.getTrackPODetails.initiate({
+                      workspaceId: request.workspaceId ?? '',
+                      body: {
+                        pofileId: request.poFileId ?? '',
+                        includeInCartItemsOnly: true,
+                        includePromotion: true,
+                      },
+                    })
+                  )
+                    .unwrap()
+                    .then((response) => {
+                      if (response) {
+                        dispatch(updatePOFile({ response }));
+                      }
+                    });
+                }
+              });
             //dispatch(closeCartModal());
           })
           .catch((x) => {
@@ -365,7 +369,7 @@ export const ordersApi = Api.injectEndpoints({
                   body: {
                     pofileId: request.body.poFileId ?? '',
                     includeInCartItemsOnly: true,
-                    includePromotion: true
+                    includePromotion: true,
                   },
                 })
               )
@@ -437,7 +441,7 @@ export const ordersApi = Api.injectEndpoints({
                   body: {
                     pofileId: request.poFileId ?? '',
                     includeInCartItemsOnly: true,
-                    includePromotion: true
+                    includePromotion: true,
                   },
                 })
               )
@@ -721,6 +725,16 @@ export const ordersApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+
+    updateOrderByCfa: builder.mutation<UpdateOrderResponse, UpdateOrderRequest>(
+      {
+        query: (args) => ({
+          url: `commerce-v2/orders/updatedByCfa/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        }),
+      }
+    ),
   }),
 });
 
@@ -756,4 +770,5 @@ export const {
   useCartSummaryMutation,
   useOrderSchemeSummaryMutation,
   useLazyDownloadPOFileDetailsQuery,
+  useUpdateOrderByCfaMutation,
 } = ordersApi;

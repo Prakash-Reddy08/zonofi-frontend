@@ -96,5 +96,7 @@ export * from './lib/invoices-list/invoices-list';
 export * from './lib/invoice-details-list/invoice-details-list';
 export * from './lib/invoice-summary-card-group/invoice-summary-card-group';
 export * from './lib/invoices-search-card/invoices-search-card';
-export * from './lib/invoice-details-search-card/invoice-details-search-card'; 
+export * from './lib/invoice-details-search-card/invoice-details-search-card';
 export * from './lib/invoice-download-action/invoice-download-action';
+export * from './lib/order-edit-list/order-edit-list';
+export * from './lib/replace-product/replace-product';
