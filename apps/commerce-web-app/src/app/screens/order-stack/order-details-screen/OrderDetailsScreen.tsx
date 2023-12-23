@@ -147,9 +147,6 @@ export const OrderDetailsScreen: React.FC = () => {
   ];
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  // let columnConfig = isEdit
-  //   ? useAppSelector(getConfigByTableKey('orderEdit'))
-  //   : useAppSelector(getConfigByTableKey('orderDetails'));
 
   const loginType =
     loggedInUserType === 'principal'
@@ -161,16 +158,14 @@ export const OrderDetailsScreen: React.FC = () => {
   const uploadColumnConfigKey =
     loggedInUserType === 'cfa' ? 'cfaOrderDetailsUpload' : 'orderDetailsUpload';
 
-  const uploadColumnConfig = useAppSelector(
-    getConfigByTableKey(uploadColumnConfigKey)
+  const orderEditColumnConfig = useAppSelector(
+    getConfigByTableKey('orderEdit')
   );
-
-  const defaultColumnConfig = UseTableConfigSelector('OrderDetailsDefault');
 
   const columnConfig =
     location?.state?.importSource === 'upload' || importSource === 'upload'
-      ? uploadColumnConfig
-      : defaultColumnConfig;
+      ? useAppSelector(getConfigByTableKey(uploadColumnConfigKey))
+      : UseTableConfigSelector('OrderDetailsDefault');
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -246,7 +241,7 @@ export const OrderDetailsScreen: React.FC = () => {
     const payload = {
       workspaceId,
       orderId,
-      dispatchFilters: Object.keys(appliedFilters).length === 0,
+      dispatchFilters: Object.keys(appliedFilters)?.length === 0,
       body,
     };
     return payload;
@@ -326,7 +321,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [
     workspaceId,
     orderId,
-    Object.keys(appliedFilters).length && appliedFilters,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     sortBy,
     sortDirection,
   ]);
@@ -426,6 +421,27 @@ export const OrderDetailsScreen: React.FC = () => {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
+    } else if (saveChangesResponse?.isError) {
+      if ((saveChangesResponse?.error as any)?.data?.message?.message) {
+        dispatch(
+          showToast({
+            message: (saveChangesResponse?.error as any)?.data?.message
+              ?.message,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      } else {
+        dispatch(
+          showToast({
+            message: 'Something went wrong!',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      }
     }
   }, [saveChangesResponse]);
 
@@ -442,7 +458,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData([]);
       setFilterEmpty(true);
     }
-  }, [response, Object.keys(appliedFilters).length && appliedFilters]);
+  }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   // clear the applied filters on unmount
   useEffect(() => {
@@ -857,7 +873,7 @@ export const OrderDetailsScreen: React.FC = () => {
               <OrderEditList
                 data={editableData}
                 setData={setEditableData}
-                columnConfig={columnConfig}
+                columnConfig={orderEditColumnConfig}
                 updateEditableData={updateEditableData}
                 setSelectedId={setSelectedId}
                 setIsOpen={setIsOpenProductDetails}

@@ -1,14 +1,12 @@
+import React, { useContext, useEffect, useState } from 'react';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
 import { ProductsList } from '@zonofi/commerce-masters-stack';
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   EditLineData,
-  POLineData,
   ProductVariants,
   Products,
-  getActivePOOrderLines,
   getAppliedFilters,
-  getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -18,14 +16,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
-  AllInclusiveTable,
+  ListInputItemOptions,
   LoadingSpinner,
+  StringInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { useSearchParams } from 'react-router-dom';
@@ -305,6 +303,22 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                   setPageSize: onSelectPage,
                   pageSize: pageSize,
                 }}
+                filter={{
+                  stringInputItemOptions: [
+                    StringInputItemOptions.skuCode,
+                    // StringInputItemOptions.composition,
+                  ],
+                  listInputItemOptions: [
+                    ListInputItemOptions.activeStatus,
+                    ListInputItemOptions.divisions,
+                    // ListInputItemOptions.collections,
+                    // ListInputItemOptions.cfaInventory,
+                    // ListInputItemOptions.stockLevel,
+                    ListInputItemOptions.cfa,
+                    ListInputItemOptions.schemeType,
+                  ],
+                  sales: true,
+                }}
               />
             </View>
             {productsResponse?.isLoading ? (
@@ -320,9 +334,9 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                 setSelectedIds={setSelectedIds}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
-                setSortBy={(value) => {}}
-                sortDirection={''}
-                setSortDirection={(value) => {}}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
                 orderData={editableData}
                 setOrderData={updateEditableData}
                 //@ts-ignore
