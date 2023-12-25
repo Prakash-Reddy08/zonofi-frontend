@@ -19,10 +19,11 @@ import {
   useResizeObserver,
 } from '../helpers';
 import { EmojiPickerElementProps } from '../types';
-// import SpinnerIcon from '../icons/spinner.svg';
-// import ArrowDownIcon from '../icons/arrow-down.svg';
+import { ReactComponent as SpinnerIcon } from '../icons/spinner.svg';
+import { ReactComponent as ArrowDownIcon } from '../icons/arrow-down.svg';
 import { MessageListItem } from './message-item';
 import './message-list.scss';
+import { WelcomeMessage } from './welcome-message';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -88,12 +89,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const mutationEntry = useMutationObserver(listRef, { childList: true });
   const resizeEntry = useResizeObserver(listRef);
 
-  const welcomeMessages =
-    props.welcomeMessages &&
-    (Array.isArray(props.welcomeMessages)
-      ? props.welcomeMessages
-      : [props.welcomeMessages]);
-
   /*
   /* Commands
   */
@@ -155,12 +150,19 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     fetchMoreHistory();
 
     async function fetchMoreHistory() {
+      const welcomeMessage = listRef.current?.querySelector(
+        '.pn-msg-welcome'
+      ) as HTMLDivElement;
       const firstMessage = listRef.current?.querySelector(
         '.pn-msg'
       ) as HTMLDivElement;
       await fetchHistory();
-      if (firstMessage && listRef.current?.scroll)
-        listRef.current?.scroll({ top: firstMessage.offsetTop });
+      if (listRef.current?.scroll)
+        if (welcomeMessage) {
+          listRef.current?.scroll({ top: welcomeMessage.offsetTop });
+        } else if (firstMessage) {
+          listRef.current?.scroll({ top: firstMessage.offsetTop });
+        }
     }
   }, [
     fetchHistory,
@@ -234,7 +236,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
           {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}{' '}
-          {/* <ArrowDownIcon /> */}
+          <ArrowDownIcon />
         </div>
       )}
 
@@ -244,20 +246,14 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ref={listRef}
       >
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {/* {!!props.fetchMessages && !paginationEnd && <SpinnerIcon />} */}
+          {!!props.fetchMessages && !paginationEnd && <SpinnerIcon />}
         </span>
 
         <div className="pn-msg-list__spacer" />
 
-        {(!props.fetchMessages || (!fetchingMessages && !messages.length)) &&
-          welcomeMessages &&
-          welcomeMessages.map((m) => (
-            <MessageListItem
-              key={m.timetoken}
-              envelope={m}
-              {...messageItemProps}
-            />
-          ))}
+        {(!props.fetchMessages || !fetchingMessages) && (
+          <WelcomeMessage channel={channel} type="channel" />
+        )}
 
         {messages &&
           messages.map((m) => (

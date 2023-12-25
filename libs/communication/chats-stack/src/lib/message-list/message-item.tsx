@@ -8,8 +8,11 @@ import {
   getPredefinedColor,
   useMessageListCore,
 } from '@zonofi/communication-components';
-// import EmojiIcon from '../icons/emoji.svg';
-// import DownloadIcon from '../icons/download.svg';
+import { displayDateTime } from '../helpers';
+import Icon from 'react-native-easy-icon';
+import { ReactComponent as EmojiIcon } from '../icons/emoji.svg';
+import { ReactComponent as DownloadIcon } from '../icons/download.svg';
+import { Avatar } from '../avatar';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -82,7 +85,7 @@ function Item({
   const message = isFilePayload(envelope.message)
     ? envelope.message.message
     : envelope.message;
-  const time = getTime(envelope.timetoken as number);
+  const dateTime = displayDateTime(envelope.timetoken as string);
   const isOwn = isOwnMessage(uuid);
   const user = message?.sender || getUser(uuid);
   const file = isFilePayload(envelope.message) && envelope.message.file;
@@ -93,130 +96,109 @@ function Item({
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
-      {messageRenderer && (filter ? filter(envelope) : true) ? (
-        messageRenderer({ message: envelope, user, time, isOwn, editedText })
-      ) : (
-        <>
-          <div
-            className="pn-msg__avatar"
-            style={{ backgroundColor: getPredefinedColor(uuid) }}
-          >
-            {user?.profileUrl ? (
-              <img src={user.profileUrl} alt="User avatar" />
-            ) : (
-              getNameInitials(user?.name || uuid)
-            )}
-          </div>
+      <Avatar
+        size="small"
+        id={uuid}
+        title={user?.name}
+        imgUrl={user?.profileUrl}
+      />
 
-          <div className="pn-msg__main">
-            <div className="pn-msg__content">
-              <div className="pn-msg__title">
-                <span className="pn-msg__author">{user?.name || uuid}</span>
-                <span className="pn-msg__time">{time}</span>
-              </div>
-              {message?.text &&
-                (bubbleRenderer && (filter ? filter(envelope) : true) ? (
-                  bubbleRenderer({
-                    message: envelope,
-                    user,
-                    time,
-                    isOwn,
-                    editedText,
-                  })
+      <div className="pn-msg__main">
+        <div className="pn-msg__content">
+          <div className="pn-msg__title">
+            <span className="pn-msg__author">{user?.name || uuid}</span>
+            <span className="pn-msg__author__details">
+              <Icon name="dot-single" type="entypo" size={12} color="#808285" />
+              Workspace Name
+              <Icon name="dot-single" type="entypo" size={12} color="#808285" />
+            </span>
+            <span className="pn-msg__time">{dateTime}</span>
+          </div>
+          {message?.text && (
+            <div className="pn-msg__bubble">{editedText || message?.text}</div>
+          )}
+        </div>
+
+        <div className="pn-msg__extras">
+          {file && file.name ? (
+            fileRenderer ? (
+              fileRenderer(file)
+            ) : (
+              <div className="pn-msg__file">
+                {/\.(svg|gif|jpe?g|tiff?|png|webp|bmp)$/i.test(file.name) ? (
+                  <img
+                    alt={file.name}
+                    className="pn-msg__image"
+                    src={file.url}
+                    onLoad={() => {
+                      if (scrolledBottom) scrollToBottom();
+                    }}
+                  />
                 ) : (
                   <div className="pn-msg__bubble">
-                    {editedText || message?.text}
+                    <a
+                      className="pn-msg__nonImage"
+                      href={file.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                    >
+                      {file.name}
+                      <DownloadIcon />
+                    </a>
                   </div>
-                ))}
-            </div>
+                )}
+              </div>
+            )
+          ) : null}
 
-            <div className="pn-msg__extras">
-              {file && file.name ? (
-                fileRenderer ? (
-                  fileRenderer(file)
-                ) : (
-                  <div className="pn-msg__file">
-                    {/\.(svg|gif|jpe?g|tiff?|png|webp|bmp)$/i.test(
-                      file.name
-                    ) ? (
-                      <img
-                        alt={file.name}
-                        className="pn-msg__image"
-                        src={file.url}
-                        onLoad={() => {
-                          if (scrolledBottom) scrollToBottom();
-                        }}
-                      />
-                    ) : (
-                      <div className="pn-msg__bubble">
-                        <a
-                          className="pn-msg__nonImage"
-                          href={file.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          download
-                        >
-                          {file.name}
-                          {/* <DownloadIcon /> */}
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                )
-              ) : null}
-
-              {enableReactions && reactions ? (
-                <div className="pn-msg__reactions">
-                  {Object.entries(reactions)
-                    .sort(([, a], [, b]) => b.length - a.length)
-                    .map(([reaction, instances]) => {
-                      const instancesLimit = 99;
-                      const instancesLimited = instances.slice(
-                        0,
-                        instancesLimit
-                      );
-                      const instancesOverLimit =
-                        instances.length - instancesLimited.length;
-                      const userReaction = instances?.find(
-                        (i) => i.uuid === pubnub.getUUID()
-                      );
-                      const userNames = instancesLimited.map((i) => {
-                        const user = users.find((u) => u.id === i.uuid);
-                        return user ? user.name : i.uuid;
-                      });
-                      const tooltipContent = `
+          {enableReactions && reactions ? (
+            <div className="pn-msg__reactions">
+              {Object.entries(reactions)
+                .sort(([, a], [, b]) => b.length - a.length)
+                .map(([reaction, instances]) => {
+                  const instancesLimit = 99;
+                  const instancesLimited = instances.slice(0, instancesLimit);
+                  const instancesOverLimit =
+                    instances.length - instancesLimited.length;
+                  const userReaction = instances?.find(
+                    (i) => i.uuid === pubnub.getUUID()
+                  );
+                  const userNames = instancesLimited.map((i) => {
+                    const user = users.find((u) => u.id === i.uuid);
+                    return user ? user.name : i.uuid;
+                  });
+                  const tooltipContent = `
                   ${userNames.join(', ')}
                   ${instancesOverLimit ? `and ${instancesOverLimit} more` : ``}
                 `;
 
-                      return (
-                        <div
-                          className={`pn-tooltip pn-msg__reaction ${
-                            userReaction ? 'pn-msg__reaction--active' : ''
-                          }`}
-                          key={reaction}
-                          data-tooltip={tooltipContent}
-                          onClick={() => {
-                            userReaction
-                              ? removeReaction(
-                                  reaction,
-                                  envelope.timetoken,
-                                  userReaction.actionTimetoken
-                                )
-                              : addReaction(reaction, envelope.timetoken);
-                          }}
-                        >
-                          {reaction} {instancesLimited.length}
-                          {instancesOverLimit ? '+' : ''}
-                        </div>
-                      );
-                    })}
-                </div>
-              ) : null}
+                  return (
+                    <div
+                      className={`pn-tooltip pn-msg__reaction ${
+                        userReaction ? 'pn-msg__reaction--active' : ''
+                      }`}
+                      key={reaction}
+                      data-tooltip={tooltipContent}
+                      onClick={() => {
+                        userReaction
+                          ? removeReaction(
+                              reaction,
+                              envelope.timetoken,
+                              userReaction.actionTimetoken
+                            )
+                          : addReaction(reaction, envelope.timetoken);
+                      }}
+                    >
+                      {reaction} {instancesLimited.length}
+                      {instancesOverLimit ? '+' : ''}
+                    </div>
+                  );
+                })}
             </div>
-          </div>
-        </>
-      )}
+          ) : null}
+        </div>
+      </div>
 
       <div className="pn-msg__actions">
         {extraActionsRenderer && extraActionsRenderer(envelope)}
@@ -230,7 +212,7 @@ function Item({
                 : handleOpenReactions(e, envelope.timetoken);
             }}
           >
-            {/* <EmojiIcon /> */}
+            <EmojiIcon />
           </div>
         ) : null}
       </div>

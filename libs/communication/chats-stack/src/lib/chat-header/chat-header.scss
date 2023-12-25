@@ -1,0 +1,48 @@
+/* ************************
+** Variables
+** ********************* */
+
+:root {
+  --header__display: flex;
+  --header__justifyContent: space-between;
+  --header__flexDirection: row;
+  --header__alignItems: center;
+  --header__padding: 16px 20px;
+  --header__border: 1px solid var(--chat--light__border--1);
+  --header__fontFamily: var(--chat__fontFamily);
+}
+
+.pn-header {
+  display: var(--header__display);
+  flex-direction: var(--header__flexDirection);
+  align-items: var(--header__alignItems);
+  justify-content: var(--header__justifyContent);
+  padding: var(--header__padding);
+  border-bottom: var(--header__border);
+
+  &__left {
+    display: var(--header__display);
+    flex-direction: var(--header__flexDirection);
+    align-items: var(--header__alignItems);
+    font-family: var(--header__fontFamily);
+    line-height: 28px;
+
+    &__text {
+      color: var(--chat--light__color--1);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    &__about {
+      color: var(--chat--light__color--2);
+      font-size: 16px;
+      font-weight: 400;
+    }
+  }
+
+  &__right {
+    &__button {
+      margin: 0px 4px;
+    }
+  }
+}

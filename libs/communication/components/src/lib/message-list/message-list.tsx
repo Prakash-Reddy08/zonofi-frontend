@@ -88,7 +88,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   const getTime = (timestamp: number) => {
     const ts = String(timestamp);
     const date = new Date(parseInt(ts) / 10000);
-    return date.toLocaleTimeString([], { timeStyle: 'short' });
+    return date.toISOString();
     /* toLocaleTimeString internally uses Intl API if available
      * Otherwise the options passed to it will be ignored (e.g. on Android devices) */
   };

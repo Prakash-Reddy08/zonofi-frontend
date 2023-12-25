@@ -11,17 +11,17 @@ import React, {
   TextareaHTMLAttributes,
 } from 'react';
 import {
+  COMMS_SVGS,
   CommonMessageInputProps,
   useMessageInputCore,
 } from '@zonofi/communication-components';
 import { EmojiPickerElementProps } from '../types';
 import { useOuterClick, useResizeObserver } from '../helpers';
-// import EmojiIcon from '../icons/emoji.svg';
-// import SpinnerIcon from '../icons/spinner.svg';
-// import AirplaneIcon from '../icons/airplane.svg';
-// import FileIcon from '../icons/file.svg';
-// import XCircleIcon from '../icons/x-circle.svg';
-// import ImageIcon from '../icons/image.svg';
+import { ReactComponent as EmojiIcon } from '../icons/emoji.svg';
+import { ReactComponent as SpinnerIcon } from '../icons/spinner.svg';
+import { ReactComponent as FileIcon } from '../icons/file.svg';
+import { ReactComponent as XCircleIcon } from '../icons/x-circle.svg';
+import { ReactComponent as ImageIcon } from '../icons/image.svg';
 import './message-input.scss';
 
 export type MessageInputProps = CommonMessageInputProps & {
@@ -197,36 +197,32 @@ export const MessageInput: FC<MessageInputProps> = (
   const renderFileUpload = () => {
     const addTitle = 'Add a file';
     const removeTitle = 'Remove the file';
-    return (
+    return file ? (
+      <button
+        aria-label={removeTitle}
+        title={removeTitle}
+        onClick={handleRemoveFile}
+      >
+        <XCircleIcon />
+      </button>
+    ) : (
       <>
-        {file ? (
-          <button
-            aria-label={removeTitle}
-            title={removeTitle}
-            onClick={handleRemoveFile}
-          >
-            {/* <XCircleIcon /> */}
-          </button>
-        ) : (
-          <>
-            <button
-              aria-label={addTitle}
-              title={addTitle}
-              onClick={() => fileRef.current.click()}
-            >
-              {/* {fileUpload === 'image' ? <ImageIcon /> : <FileIcon />} */}
-            </button>
-            <input
-              accept={fileUpload === 'image' ? 'image/*' : '*'}
-              className="pn-msg-input__fileInput"
-              data-testid="file-upload"
-              id="file-upload"
-              onChange={handleFileChange}
-              ref={fileRef}
-              type="file"
-            />
-          </>
-        )}
+        <button
+          aria-label={addTitle}
+          title={addTitle}
+          onClick={() => fileRef.current.click()}
+        >
+          {fileUpload === 'image' ? <ImageIcon /> : <FileIcon />}
+        </button>
+        <input
+          accept={fileUpload === 'image' ? 'image/*' : '*'}
+          className="pn-msg-input__fileInput"
+          data-testid="file-upload"
+          id="file-upload"
+          onChange={handleFileChange}
+          ref={fileRef}
+          type="file"
+        />
       </>
     );
   };
@@ -240,7 +236,7 @@ export const MessageInput: FC<MessageInputProps> = (
           title={title}
           onClick={() => setEmojiPickerShown(true)}
         >
-          {/* <EmojiIcon /> */}
+          <EmojiIcon />
         </button>
 
         {emojiPickerShown && (
@@ -319,8 +315,7 @@ export const MessageInput: FC<MessageInputProps> = (
             onClick={handleSendClick}
             title="Send"
           >
-            SEND
-            {/* {loader ? <SpinnerIcon /> : sendButton} */}
+            {loader ? <SpinnerIcon /> : sendButton}
           </button>
         )}
       </div>
@@ -332,8 +327,8 @@ MessageInput.defaultProps = {
   disabled: false,
   fileUpload: undefined,
   hideSendButton: false,
-  placeholder: 'Send message',
-  // sendButton: <AirplaneIcon />,
+  placeholder: 'Type message...',
+  sendButton: <COMMS_SVGS.Airplane />,
   senderInfo: false,
   typingIndicator: false,
 };
