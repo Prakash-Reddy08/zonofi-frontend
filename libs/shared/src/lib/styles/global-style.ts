@@ -394,6 +394,9 @@ export const globalStyles = StyleSheet.create({
   p24: {
     padding: 24,
   },
+  p32: {
+    padding: 32,
+  },
   pL4: {
     paddingLeft: 4,
   },
@@ -519,6 +522,9 @@ export const globalStyles = StyleSheet.create({
   },
   pB4: {
     paddingBottom: 4,
+  },
+  pB6: {
+    paddingBottom: 6,
   },
   pB8: {
     paddingBottom: 8,
@@ -748,4 +754,14 @@ export const globalStyles = StyleSheet.create({
   /* --- Line Height --- */
   lineHeight16: { lineHeight: 16 },
   lineHeight12: { lineHeight: 12 },
+  modalBackdrop: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 99,
+    backdropFilter: 'blur(10px)',
+    backgroundColor: colors.eerieBlack.opacity40,
+  },
 });

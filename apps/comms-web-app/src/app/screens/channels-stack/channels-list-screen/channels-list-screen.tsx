@@ -3,18 +3,14 @@ import {
   ThemeContext,
   globalStyles,
 } from '@zonofi/shared';
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
-
-import { Chat } from '@zonofi/communication-components';
-import { MessageInput, MessageList } from '@zonofi/communication-chats-stack';
-const currentChannel = '9c393703-9d4d-4e4a-9aa4-98d8e4ce10bd';
-const pnTheme = 'light';
 import { Conversation } from '../../conversation/conversation';
+import { AddChannelMembers } from '@zonofi/comms-channels-stack';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
+  const [openModal, setOpenModal] = useState(false);
   return (
     <ListingPageBaseLayout
       colors={Object.values([
@@ -22,6 +18,9 @@ export const ChannelsListScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
+      <button onClick={() => setOpenModal(true)}>
+        ADD CHANNEL MEMBERS MODAL
+      </button>
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -65,6 +64,7 @@ export const ChannelsListScreen: React.FC = () => {
           </div>
         </div>
       </div>
+      <AddChannelMembers open={openModal} onClose={() => setOpenModal(false)} />
     </ListingPageBaseLayout>
   );
 };

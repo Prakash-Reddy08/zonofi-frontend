@@ -1,3 +1,4 @@
+export * from './lib/radio-button/radio-button';
 export * from './lib/hoverable-pop-up/hoverable-pop-up';
 export * from './lib/search-drop-down/search-drop-down';
 export * from './lib/details-item/details-item';

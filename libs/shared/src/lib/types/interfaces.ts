@@ -560,7 +560,9 @@ export type TableKey =
   | 'principalProductsCfa'
   | 'principalSchemesCfa'
   | 'supportUser'
-  | 'assignedCustomers';
+  | 'assignedCustomers'
+  | 'commsCustomers'
+  | 'commsTeamMembers';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -581,6 +583,21 @@ export type SupportCustomersColumnKey =
   | 'customerCode'
   | 'select'
   | 'role';
+
+export type CommsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+
+export type CommsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
 
 export interface ColumnConfig {
   name: string;
