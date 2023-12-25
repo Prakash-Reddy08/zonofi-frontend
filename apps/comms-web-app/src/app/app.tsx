@@ -62,7 +62,7 @@ const customStore = createStore();
 function App(): JSX.Element {
   return (
     <Provider store={customStore}>
-      <DevTools />
+      {/* <DevTools /> */}
       <PersistGate loading={null} persistor={persistor}>
         <PubNubProvider client={pubnub}>
           <AppNavigator />
