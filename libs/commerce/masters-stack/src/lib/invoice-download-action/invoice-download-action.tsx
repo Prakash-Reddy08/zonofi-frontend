@@ -129,7 +129,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const renderOptions = () => (
     <>
       <View style={{ marginLeft: -7, width: '100%' }}>
-        <CheckListItem
+        {/* <CheckListItem
           listItem={{
             id: DownloadType.IL,
             value: 'CSV',
@@ -140,13 +140,13 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
           }}
           selectedIds={[downloadType]}
           showCheckIcon={true}
-        />
+        /> */}
       </View>
       <View style={{ marginLeft: -7, width: '100%' }}>
         <CheckListItem
           listItem={{
             id: DownloadType.AIOCD,
-            value: 'AIOCD',
+            value: 'Universal CSV Invoice',
             fontSize: 13,
           }}
           onPress={() => {
@@ -184,7 +184,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
         <View
           style={{ flexDirection: 'row', alignItems: 'center', minWidth: 300 }}
         >
-          <CheckListItem
+          {/* <CheckListItem
             listItem={{
               id: DownloadType.IL,
               value: 'CSV',
@@ -206,11 +206,11 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
               setDownloadType(DownloadType.IL);
             }}
             selectedIds={[downloadType]}
-          />
+          /> */}
           <CheckListItem
             listItem={{
               id: DownloadType.AIOCD,
-              value: 'AIOCD',
+              value: 'Universal CSV Invoice',
               fontSize: 13,
               icon: (
                 <Image
@@ -308,7 +308,13 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
         onOpen={() => setHighlight(true)}
         onClose={() => setHighlight(false)}
         content={
-          <View style={{ backgroundColor: theme.primary, padding: 10 }}>
+          <View
+            style={{
+              backgroundColor: theme.primary,
+              padding: 10,
+              minWidth: 200,
+            }}
+          >
             {fromDetails ? (
               <>
                 <Text
@@ -356,7 +362,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                   style={{
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
                     fontSize: 16,
-                    textAlign: 'center',
+                    textAlign: 'left',
                     paddingBottom: 10,
                   }}
                 >
