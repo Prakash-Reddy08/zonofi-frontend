@@ -77,8 +77,13 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
               alignItems: 'center',
             }}
           >
-            {importSource !== 'manual' && (
-              <ReplaceProduct parentListData={data} poFileId={poFileId} />
+            {importSource !== 'manual' && item?.poFileLineId && (
+              <ReplaceProduct
+                currentLineData={item}
+                parentListData={data}
+                poFileId={poFileId}
+                updateEditableData={updateEditableData}
+              />
             )}
             <TouchableOpacity
               onPress={() =>

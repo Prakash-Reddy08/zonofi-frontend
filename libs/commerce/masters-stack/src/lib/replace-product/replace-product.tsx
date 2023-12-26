@@ -19,22 +19,35 @@ import {
 import {
   EditLineData,
   Product,
+  ProductVariants,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetCfaProductsListMutation,
   useManualProductMappingMutation,
+  useSuggestedMappingProductsMutation,
 } from '@zonofi/seller-rtk-store';
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
 import Icon from 'react-native-easy-icon';
+import { isEmpty } from 'lodash';
 
 interface ReplaceProductProps {
+  currentLineData: EditLineData;
   parentListData: EditLineData[];
   poFileId: string;
+  updateEditableData: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
 }
 
+const boxHeight = 350;
+
 export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
+  currentLineData,
   parentListData,
-  poFileId
+  poFileId,
+  updateEditableData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -50,7 +63,10 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   const [productsList, setProductsList] = useState<Product[]>([]);
   const [selectedId, setSelectedId] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
+  const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
+  const [fetchSuggestedProducts, suggestedProductsResponse] =
+    useSuggestedMappingProductsMutation();
   const [fetchProducts, productsResponse] = useGetCfaProductsListMutation();
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
@@ -69,7 +85,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
           py: number
         ) => {
           const imageBottom = py + 30;
-          const isVisible = imageBottom + 400 < window.innerHeight;
+          const isVisible = imageBottom + boxHeight < window.innerHeight;
           setIsVisible(isVisible);
           setPosition({ top: py, left: px });
         }
@@ -85,24 +101,25 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     )?.productVariants[0];
 
     if (currentSelectedProduct && customerId) {
-      // manualMapping({
-      //   inviteId: customerId,
-      //   body: {
-      //     workspaceId: selectedPrincipal.sellerId,
-      //     POLines: [
-      //       {
-      //         POFileId: poFileId,
-      //         POLineId: mappingData?.id,
-      //         distributorErpSku: mappingData?.distributorErpSku,
-      //         distributorProductName: mappingData?.distributorProductName,
-      //         principleProductName: currentSelectedProduct?.name,
-      //         productVariantId: currentSelectedProduct?.productVariantId,
-      //         principalErpSku: currentSelectedProduct?.sku,
-      //       },
-      //     ],
-      //   },
-      // });
-      // setSelectedProduct(currentSelectedProduct);
+      console.log('currentSelectedProduct: ', currentSelectedProduct);
+      console.log('customerId: ', customerId);
+      manualMapping({
+        inviteId: customerId,
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          POLines: [
+            {
+              POFileId: poFileId,
+              POLineId: currentLineData?.poFileLineId,
+              principleProductName: currentSelectedProduct?.name,
+              productVariantId: currentSelectedProduct?.productVariantId,
+              principalErpSku: currentSelectedProduct?.sku,
+              isOrderSubmitted: true,
+            },
+          ],
+        },
+      });
+      setSelectedProduct(currentSelectedProduct);
     }
   };
 
@@ -136,10 +153,70 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
 
   useEffect(() => {
     // Focus on the input field when the component mounts
-    if (open) {
+    if (open && currentLineData?.poFileLineId) {
       inputRef?.current?.focus();
+      fetchSuggestedProducts({
+        workspaceId: selectedPrincipal.sellerId,
+        poFileLineId: currentLineData?.poFileLineId,
+      });
     }
   }, [open]);
+
+  useEffect(() => {
+    if (suggestedProductsResponse?.isSuccess) {
+      console.log(
+        'suggestedProductsResponse: ',
+        suggestedProductsResponse?.data
+      );
+    }
+  }, [suggestedProductsResponse]);
+
+  useEffect(() => {
+    if (manualMappingResponse?.isSuccess && selectedProduct) {
+      console.log('manualMappingResponse: ', manualMappingResponse?.data);
+      const mappingData = manualMappingResponse.data?.records?.[0];
+      let newQty = Math.max(
+        mappingData?.unitQuantity || 0,
+        selectedProduct?.minOrderQty || 0
+      );
+      newQty =
+        Math.ceil(newQty / (selectedProduct?.packSize || 1)) *
+        (selectedProduct?.packSize || 1);
+
+      let disc = 0;
+      if (selectedProduct?.promotions) {
+        disc = selectedProduct?.promotions[0]?.discount
+          ? Number(selectedProduct?.promotions[0]?.discount)
+          : 0;
+      }
+      const updatedLineData: EditLineData = {
+        ...currentLineData,
+        skuCode: mappingData?.principalErpSku,
+        productTitle: {
+          text: selectedProduct?.name,
+          promotionId:
+            selectedProduct?.promotions && !isEmpty(selectedProduct?.promotions)
+              ? Number(selectedProduct?.promotions[0])
+              : 0,
+        },
+        pts: selectedProduct?.price / 100 - disc,
+        // (selectedProduct?.price / 100 - disc) *
+        // (selectedProduct?.minOrderQty ?? selectedProduct?.promotions?.[0]?.minQtyASC),
+        productVariantId: mappingData?.productVariantId,
+        newQty: newQty,
+        orderedAmt: 0,
+      };
+
+      updateEditableData(
+        'updateLine',
+        currentLineData?.productVariantId,
+        updatedLineData
+      );
+
+      setOpen(false);
+      setSearchedValue('');
+    }
+  }, [manualMappingResponse]);
 
   return (
     <View
@@ -152,7 +229,14 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
           openSearch();
         }}
         ref={ref}
-        style={open ? { ...styles.highlightButton } : { ...styles.button }}
+        style={[
+          open ? { ...styles.highlightButton } : { ...styles.button },
+          {
+            padding: 4,
+            borderStyle: 'solid',
+            borderWidth: 1,
+          },
+        ]}
       >
         <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
       </TouchableOpacity>
@@ -177,7 +261,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
             {
               backgroundColor: theme.dropDown.background,
               position: 'absolute',
-              height: 400,
+              height: boxHeight,
               width: wp(35),
               zIndex: 99,
               top: isVisible ? position.top + 30 : 'initial',
@@ -262,7 +346,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                 data={productsList}
                 renderItem={({ item }) => {
                   let buttonText = 'Map Product';
-                  let buttonOnClick = () => {};
+                  let buttonOnClick = mapProductManually;
                   let buttonTextStyle = {
                     color: colors.steelBlue.color,
                     fontSize: 13,
@@ -326,7 +410,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                         marginRight: 6,
                       }}
                       buttonLogo={buttonLogo}
-                      isLoading={false}
+                      isLoading={manualMappingResponse?.isLoading}
                       selectedId={selectedId}
                       buttonTextId={'product-search-card-btn-text'}
                     />
@@ -356,7 +440,9 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                   ...theme.fontConfig.semiBold,
                 }}
               >
-                3 Suggestions
+                {suggestedProductsResponse?.data?.length
+                  ? `${suggestedProductsResponse?.data?.length} Suggestions`
+                  : 'No Suggestions'}
               </Text>
             </View>
           )}
@@ -368,15 +454,9 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
 
 const styles = StyleSheet.create({
   button: {
-    padding: 3,
-    borderStyle: 'solid',
-    borderWidth: 1,
     borderColor: 'transparent',
   },
   highlightButton: {
-    padding: 4,
-    borderStyle: 'solid',
-    borderWidth: 1,
     borderColor: colors.steelBlue.color,
     borderRadius: 4,
     backgroundColor: colors.steelBlue.opacity10,

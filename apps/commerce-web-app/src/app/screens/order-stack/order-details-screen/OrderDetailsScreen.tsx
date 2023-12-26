@@ -705,6 +705,7 @@ export const OrderDetailsScreen: React.FC = () => {
           productVariantId: line?.productVariant?.id,
           id: line?.id,
           newQty: line?.quantity,
+          poFileLineId: line?.poFileLineId,
         };
       });
       setEditableData(editData);
