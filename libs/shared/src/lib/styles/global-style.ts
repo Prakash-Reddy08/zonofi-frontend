@@ -755,6 +755,7 @@ export const globalStyles = StyleSheet.create({
   lineHeight16: { lineHeight: 16 },
   lineHeight12: { lineHeight: 12 },
   modalBackdrop: {
+    display: 'flex',
     position: 'absolute',
     top: 0,
     bottom: 0,

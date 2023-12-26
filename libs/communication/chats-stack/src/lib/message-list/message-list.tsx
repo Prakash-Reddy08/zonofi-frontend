@@ -256,7 +256,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         {(!props.fetchMessages || !fetchingMessages) && (
           <WelcomeMessage
             channel={channel}
-            type="channel"
             addCustomerModal={props.addCustomerModal}
           />
         )}

@@ -36,11 +36,20 @@ console.log(today);
 
 pubnub.addListener({
   message: (msg) => {
-    pubnub.addMessageAction({
-      channel: msg.channel,
-      messageTimetoken: msg.timetoken,
-      action: { type: 'status', value: 'delivered' },
-    });
+    const pubnubUUID = pubnub.getUUID();
+
+    if (pubnubUUID !== msg.publisher) {
+      pubnub.addMessageAction(
+        {
+          channel: msg.channel,
+          messageTimetoken: msg.timetoken,
+          action: { type: 'status', value: 'delivered' },
+        },
+        function (status, response) {
+          console.log(status, response);
+        }
+      );
+    }
   },
 });
 

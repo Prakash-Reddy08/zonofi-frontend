@@ -2,10 +2,9 @@ import { AllInclusiveTable, ColumnConfig, ColumnKey } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useEffect, useMemo } from 'react';
 import {
-  getPrincipalWorkspaceDetails,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetChannelMembersSentInviteQuery,
+  useLazyFilterTeamMembersListQuery,
   useLazyGetCustomerSearchRecordsQuery,
 } from '@zonofi/seller-rtk-store';
 
@@ -20,23 +19,22 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
   type,
 }) => {
   const columns = useReactTableCell(columnConfig);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerSearchRecordsQuery();
   const [fetchTeamMember, teamMemberResponse] =
-    useLazyGetChannelMembersSentInviteQuery();
+    useLazyFilterTeamMembersListQuery();
 
   useEffect(() => {
     if (type === 'customers') {
       fetchCustomers({
-        workspaceId: selectedPrincipal?.sellerId,
+        workspaceId: workspaceId,
       });
     } else if (type === 'teamMembers') {
       fetchTeamMember({ workspaceId: workspaceId });
     }
-  }, [selectedPrincipal, type]);
+  }, [workspaceId, type]);
 
   const data = useMemo(() => {
     if (type === 'customers') {
@@ -60,7 +58,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
         return teamMemberResponse?.data?.map((item) => {
           return {
             teamMemberName: item?.name,
-            type: '',
+            type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
             customerCode: '',
             city: item?.cityName,
             state: '',

@@ -93,14 +93,20 @@ function Item({
   ).shift() as string;
   const reactions = envelope.actions?.reaction;
 
-  pubnub.addMessageAction({
-    channel: envelope.channel,
-    messageTimetoken: envelope.timetoken as string,
-    action: { type: 'status', value: 'seen' },
-  });
+  const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
+  const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
 
-  const deliveredMsg = envelope.actions?.['status']?.['delivered'].length;
-  const seenMsg = envelope.actions?.['status']?.['seen'].length;
+  if (!isOwn)
+    pubnub.addMessageAction(
+      {
+        channel: envelope.channel,
+        messageTimetoken: envelope.timetoken as string,
+        action: { type: 'status', value: 'seen' },
+      },
+      function (status, response) {
+        console.log(status, response);
+      }
+    );
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
@@ -124,7 +130,7 @@ function Item({
             <Icon name="dot-single" type="entypo" size={12} color="#808285" />
             <span className="pn-msg__status">
               <COMMS_SVGS.Eye />
-              {`${seenMsg}/${deliveredMsg}`}
+              {`${seen.length}/${receivers.length}`}
             </span>
           </div>
           {message?.text && (
