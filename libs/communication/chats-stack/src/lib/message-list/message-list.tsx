@@ -30,6 +30,8 @@ export type MessageListProps = CommonMessageListProps & {
   reactionsPicker?: ReactElement<EmojiPickerElementProps>;
   /** Callback run on a list scroll. */
   onScroll?: (event: UIEvent<HTMLDivElement>) => void;
+  /** Callback to open Add Customers Modal */
+  addCustomerModal?: () => void;
 };
 
 /**
@@ -252,7 +254,11 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         <div className="pn-msg-list__spacer" />
 
         {(!props.fetchMessages || !fetchingMessages) && (
-          <WelcomeMessage channel={channel} type="channel" />
+          <WelcomeMessage
+            channel={channel}
+            type="channel"
+            addCustomerModal={props.addCustomerModal}
+          />
         )}
 
         {messages &&

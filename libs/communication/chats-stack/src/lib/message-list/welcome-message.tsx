@@ -5,11 +5,13 @@ import { Avatar } from '../avatar';
 interface WelcomeMessageProps {
   channel: string;
   type: 'channel' | 'folder';
+  addCustomerModal?: () => void;
 }
 
 export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
   channel,
   type,
+  addCustomerModal,
 }) => {
   const actions = {
     folder: [
@@ -28,7 +30,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
       {
         icon: <COMMS_SVGS.AddCustomer />,
         text: 'Add Customers',
-        onPress: () => {},
+        onPress: addCustomerModal,
       },
       {
         icon: <COMMS_SVGS.LinkIcon />,

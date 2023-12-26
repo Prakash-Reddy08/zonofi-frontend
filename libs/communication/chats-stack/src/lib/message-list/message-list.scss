@@ -68,6 +68,11 @@
   --msg__time__fontSize: 12px;
   --msg__time__fontWeight: 400;
   --msg__time__padding: 0;
+  --msg__status__display: block;
+  --msg__status__color: var(--chat--light__color--2);
+  --msg__status__fontSize: 12px;
+  --msg__status__fontWeight: 400;
+  --msg__status__padding: 0;
   --msg__title__alignItems: baseline;
   --msg__title__display: flex;
   --msg__title__flexDirection: row;
@@ -270,6 +275,15 @@
     font-size: var(--msg__time__fontSize);
     font-weight: var(--msg__time__fontWeight);
     padding: var(--msg__time__padding);
+    font-family: var(--msg__fontFamily);
+  }
+
+  &__status {
+    display: var(--msg__status__display);
+    color: var(--msg__status__color);
+    font-size: var(--msg__status__fontSize);
+    font-weight: var(--msg__status__fontWeight);
+    padding: var(--msg__status__padding);
     font-family: var(--msg__fontFamily);
   }
 

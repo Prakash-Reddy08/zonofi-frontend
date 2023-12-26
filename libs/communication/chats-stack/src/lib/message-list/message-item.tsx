@@ -4,9 +4,8 @@ import type { MessageListProps } from './message-list';
 import {
   isFilePayload,
   MessageEnvelope,
-  getNameInitials,
-  getPredefinedColor,
   useMessageListCore,
+  COMMS_SVGS,
 } from '@zonofi/communication-components';
 import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
@@ -94,6 +93,15 @@ function Item({
   ).shift() as string;
   const reactions = envelope.actions?.reaction;
 
+  pubnub.addMessageAction({
+    channel: envelope.channel,
+    messageTimetoken: envelope.timetoken as string,
+    action: { type: 'status', value: 'seen' },
+  });
+
+  const deliveredMsg = envelope.actions?.['status']?.['delivered'].length;
+  const seenMsg = envelope.actions?.['status']?.['seen'].length;
+
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
       <Avatar
@@ -113,6 +121,11 @@ function Item({
               <Icon name="dot-single" type="entypo" size={12} color="#808285" />
             </span>
             <span className="pn-msg__time">{dateTime}</span>
+            <Icon name="dot-single" type="entypo" size={12} color="#808285" />
+            <span className="pn-msg__status">
+              <COMMS_SVGS.Eye />
+              {`${seenMsg}/${deliveredMsg}`}
+            </span>
           </div>
           {message?.text && (
             <div className="pn-msg__bubble">{editedText || message?.text}</div>
