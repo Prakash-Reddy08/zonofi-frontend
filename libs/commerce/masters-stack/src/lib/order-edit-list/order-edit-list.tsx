@@ -23,6 +23,8 @@ export interface OrderEditListProps {
   ) => void;
   setSelectedId: (id: number) => void;
   setIsOpen: (state: boolean) => void;
+  importSource: string;
+  poFileId: string;
 }
 
 export const OrderEditList: React.FC<OrderEditListProps> = ({
@@ -32,6 +34,8 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   updateEditableData,
   setSelectedId,
   setIsOpen,
+  importSource,
+  poFileId,
 }) => {
   const getRowCellDataMap = (orderLines: EditLineData[]) => {
     return orderLines?.map((item) => {
@@ -67,8 +71,15 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
         headerDivision: item?.headerDivision,
         scheme: '-',
         actions: (
-          <>
-            {/* <ReplaceProduct /> */}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            {importSource !== 'manual' && (
+              <ReplaceProduct parentListData={data} poFileId={poFileId} />
+            )}
             <TouchableOpacity
               onPress={() =>
                 updateEditableData('deleteLine', item?.productVariantId, item)
@@ -76,7 +87,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             >
               <Image source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }} />
             </TouchableOpacity>
-          </>
+          </View>
         ),
       };
     });

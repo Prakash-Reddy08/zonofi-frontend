@@ -1,19 +1,62 @@
-import React, { useContext, useRef, useState } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import {
+  LoadingSpinner,
+  Strings,
+  ThemeContext,
+  colors,
+  highlight,
+} from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
-import { Image, TouchableOpacity, View } from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { FlatList, Image, Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { StyleSheet } from 'react-native';
+import { TextInput } from 'react-native';
+import { useSearchParams } from 'react-router-dom';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import {
+  EditLineData,
+  Product,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useGetCfaProductsListMutation,
+  useManualProductMappingMutation,
+} from '@zonofi/seller-rtk-store';
+import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
+import Icon from 'react-native-easy-icon';
 
-interface ReplaceProductProps {}
+interface ReplaceProductProps {
+  parentListData: EditLineData[];
+  poFileId: string;
+}
 
-export const ReplaceProduct: React.FC<ReplaceProductProps> = ({}) => {
+export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
+  parentListData,
+  poFileId
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const ref = useRef(undefined) as any;
+  const inputRef = useRef(null) as any;
+
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
 
   const [open, setOpen] = useState(false);
-  const ref = useRef(undefined) as any;
-  const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
+  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [searchedValue, setSearchedValue] = useState('');
+  const [productsList, setProductsList] = useState<Product[]>([]);
+  const [selectedId, setSelectedId] = useState(0);
+  const [isVisible, setIsVisible] = useState(true);
+
+  const [fetchProducts, productsResponse] = useGetCfaProductsListMutation();
+  const [manualMapping, manualMappingResponse] =
+    useManualProductMappingMutation();
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
   const openSearch = () => {
     if (ref && ref.current) {
       ref?.current?.measure(
@@ -25,20 +68,93 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({}) => {
           px: number,
           py: number
         ) => {
-          setPosition({ top: py + h - 40, left: px, width: w });
+          const imageBottom = py + 30;
+          const isVisible = imageBottom + 400 < window.innerHeight;
+          setIsVisible(isVisible);
+          setPosition({ top: py, left: px });
         }
       );
     }
     setOpen(true);
   };
+
+  const mapProductManually = (id: number) => {
+    setSelectedId(id);
+    const currentSelectedProduct = productsResponse.data?.products.find(
+      (products) => products.productVariants[0].id === id
+    )?.productVariants[0];
+
+    if (currentSelectedProduct && customerId) {
+      // manualMapping({
+      //   inviteId: customerId,
+      //   body: {
+      //     workspaceId: selectedPrincipal.sellerId,
+      //     POLines: [
+      //       {
+      //         POFileId: poFileId,
+      //         POLineId: mappingData?.id,
+      //         distributorErpSku: mappingData?.distributorErpSku,
+      //         distributorProductName: mappingData?.distributorProductName,
+      //         principleProductName: currentSelectedProduct?.name,
+      //         productVariantId: currentSelectedProduct?.productVariantId,
+      //         principalErpSku: currentSelectedProduct?.sku,
+      //       },
+      //     ],
+      //   },
+      // });
+      // setSelectedProduct(currentSelectedProduct);
+    }
+  };
+
+  useEffect(() => {
+    if (customerId && searchedValue?.length) {
+      fetchProducts({
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          customerId: customerId,
+          pageNo: 1,
+          pageSize: 20,
+        },
+        body: {
+          searchKey: searchedValue,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCollections: true,
+          includeCfas: true,
+          customerId: customerId,
+        },
+        dispatchFilter: true,
+      });
+    }
+  }, [searchedValue, customerId]);
+
+  useEffect(() => {
+    if (productsResponse?.isSuccess) {
+      setProductsList(productsResponse?.data?.products);
+    }
+  }, [productsResponse]);
+
+  useEffect(() => {
+    // Focus on the input field when the component mounts
+    if (open) {
+      inputRef?.current?.focus();
+    }
+  }, [open]);
+
   return (
-    <View>
+    <View
+      style={{
+        marginHorizontal: 5,
+      }}
+    >
       <TouchableOpacity
         onPress={() => {
           openSearch();
         }}
+        ref={ref}
+        style={open ? { ...styles.highlightButton } : { ...styles.button }}
       >
-        <Image source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }} />
+        <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
       </TouchableOpacity>
 
       <Modal
@@ -57,16 +173,266 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({}) => {
       >
         <View
           style={[
+            styles.popupContainer,
             {
               backgroundColor: theme.dropDown.background,
               position: 'absolute',
-              top: position.top + 30,
-              left: position.left + position.width - wp(35),
+              height: 400,
+              width: wp(35),
               zIndex: 99,
+              top: isVisible ? position.top + 30 : 'initial',
+              bottom: isVisible
+                ? 'initial'
+                : window.innerHeight - position.top + 5,
+              left: position.left - wp(33),
             },
           ]}
-        ></View>
+        >
+          <View
+            style={{
+              ...styles.headingContainer,
+              ...styles.marginBottom,
+            }}
+          >
+            <Text
+              style={[
+                {
+                  ...styles.heading,
+                  ...theme.fontConfig.bold,
+                },
+              ]}
+            >
+              Replace Product
+            </Text>
+            <Text
+              style={{
+                ...styles.cancel,
+                ...theme.fontConfig.bold,
+              }}
+              onPress={() => setOpen(false)}
+            >
+              Cancel
+            </Text>
+          </View>
+          <Text
+            style={{
+              ...styles.description,
+              ...styles.marginBottom,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {Strings.SUGGESTED_PRODUCTS}
+          </Text>
+          <View
+            style={{
+              ...styles.textInputContainer,
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'search'}
+              size={18}
+              color={colors.gray.primary}
+            />
+            <TextInput
+              style={{
+                ...styles.textInput,
+              }}
+              ref={inputRef}
+              value={searchedValue}
+              onChangeText={(val) => setSearchedValue(val)}
+            />
+            {searchedValue?.length ? (
+              <TouchableOpacity onPress={() => setSearchedValue('')}>
+                <Icon
+                  type={'antdesign'}
+                  name={'close'}
+                  color={theme.text.primary}
+                  size={18}
+                />
+              </TouchableOpacity>
+            ) : null}
+          </View>
+
+          {searchedValue?.length ? (
+            productsResponse?.isLoading ? (
+              <LoadingSpinner size={'small'} />
+            ) : productsList?.length ? (
+              <FlatList
+                data={productsList}
+                renderItem={({ item }) => {
+                  let buttonText = 'Map Product';
+                  let buttonOnClick = () => {};
+                  let buttonTextStyle = {
+                    color: colors.steelBlue.color,
+                    fontSize: 13,
+                    ...theme.fontConfig.medium,
+                  };
+                  let buttonLogo = (
+                    <Icon
+                      type="font-awesome5"
+                      name="arrow-circle-right"
+                      size={13}
+                      style={{
+                        marginLeft: 6,
+                      }}
+                      color={colors.steelBlue.color}
+                      nativeID="product-search-card-btn-icon"
+                    />
+                  );
+                  parentListData?.forEach((itemInParentList) => {
+                    if (
+                      itemInParentList?.productVariantId ===
+                      item?.productVariants[0]?.productVariantId
+                    ) {
+                      buttonText = 'Already Added';
+                      buttonOnClick = () => {};
+                      buttonTextStyle = {
+                        color: theme.status.success,
+                        fontSize: 13,
+                        ...theme.fontConfig.boldItalic,
+                      };
+                      buttonLogo = <></>;
+                    }
+                  });
+                  return (
+                    <ProductSearchCardGeneric
+                      id={item?.productVariants[0]?.id}
+                      name={highlight(
+                        item?.productVariants[0]?.name,
+                        searchedValue
+                      )}
+                      sku={highlight(
+                        item?.productVariants[0]?.sku,
+                        searchedValue
+                      )}
+                      pts={(
+                        item?.productVariants[0]?.price / 100 ?? 0
+                      )?.toFixed(2)}
+                      currentStock={item?.productVariants[0]?.stock}
+                      moq={item?.productVariants[0]?.minOrderQty}
+                      collections={[
+                        ...(item?.productVariants[0]?.promotions ?? []),
+                        ...(item?.productVariants[0]?.collections ?? []),
+                      ]}
+                      buttonOnClick={buttonOnClick}
+                      buttonText={buttonText}
+                      buttonTextStyle={buttonTextStyle}
+                      buttonStyle={{
+                        // @ts-ignore
+                        cursor: 'pointer',
+                        flexDirection: 'row',
+                        alignItems: 'baseline',
+                        marginRight: 6,
+                      }}
+                      buttonLogo={buttonLogo}
+                      isLoading={false}
+                      selectedId={selectedId}
+                      buttonTextId={'product-search-card-btn-text'}
+                    />
+                  );
+                }}
+              />
+            ) : (
+              <Text
+                style={{
+                  ...styles.noResult,
+                  ...theme.fontConfig.regular,
+                }}
+              >
+                No Results Found
+              </Text>
+            )
+          ) : (
+            <View
+              style={{
+                ...styles.suggestionBox,
+              }}
+            >
+              <Text
+                style={{
+                  ...styles.subHeading,
+                  ...styles.marginBottom,
+                  ...theme.fontConfig.semiBold,
+                }}
+              >
+                3 Suggestions
+              </Text>
+            </View>
+          )}
+        </View>
       </Modal>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  button: {
+    padding: 3,
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  highlightButton: {
+    padding: 4,
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: colors.steelBlue.color,
+    borderRadius: 4,
+    backgroundColor: colors.steelBlue.opacity10,
+  },
+  popupContainer: {
+    borderRadius: 4,
+    flexDirection: 'column',
+    padding: '1em',
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 10px 10px',
+  },
+  headingContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  heading: {
+    fontSize: 15,
+  },
+  cancel: {
+    fontSize: 13,
+    color: colors.steelBlue.color,
+  },
+  description: {
+    color: colors.gray.color,
+    fontSize: 13,
+  },
+  subHeading: {
+    fontSize: 13,
+  },
+  textInputContainer: {
+    flexDirection: 'row',
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 6,
+    marginBottom: 10,
+  },
+  textInput: {
+    fontSize: 15,
+    paddingHorizontal: 5,
+    flex: 1,
+  },
+  noResult: {
+    flex: 1,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  suggestionBox: {
+    flex: 1,
+  },
+  marginBottom: {
+    marginBottom: 8,
+  },
+});

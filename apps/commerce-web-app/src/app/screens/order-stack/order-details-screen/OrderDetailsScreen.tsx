@@ -877,6 +877,8 @@ export const OrderDetailsScreen: React.FC = () => {
                 updateEditableData={updateEditableData}
                 setSelectedId={setSelectedId}
                 setIsOpen={setIsOpenProductDetails}
+                importSource={importSource}
+                poFileId={response?.data?.poFile?.id}
               />
             ) : (
               <OrderDetailsList
