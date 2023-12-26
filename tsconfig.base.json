@@ -42,6 +42,7 @@
       "@zonofi/comms-channels-stack": [
         "libs/communication/channels-stack/src/index.ts"
       ],
+      "@zonofi/comms-helpers": ["libs/communication/helpers/src/index.ts"],
       "@zonofi/communication-chats-stack": [
         "libs/communication/chats-stack/src/index.ts"
       ],

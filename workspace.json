@@ -14,6 +14,7 @@
     "communication-channels-stack": "libs/communication/channels-stack",
     "communication-chats-stack": "libs/communication/chats-stack",
     "communication-components": "libs/communication/components",
+    "communication-helpers": "libs/communication/helpers",
     "communication-web-app-e2e": "apps/communication-web-app-e2e",
     "communication-web-app-old": "apps/communication-web-app-old",
     "communication-web-app-old-e2e": "apps/communication-web-app-old-e2e",
