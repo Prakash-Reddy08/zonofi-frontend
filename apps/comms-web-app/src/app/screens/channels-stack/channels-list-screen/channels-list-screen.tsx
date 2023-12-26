@@ -6,7 +6,7 @@ import {
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
 import { Conversation } from '../../conversation/conversation';
-import { AddChannelMembers } from '@zonofi/comms-channels-stack';
+import { AddChannelMembers, WarningModal } from '@zonofi/comms-channels-stack';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
@@ -62,6 +62,16 @@ export const ChannelsListScreen: React.FC = () => {
         </div>
       </div>
       <AddChannelMembers open={openModal} onClose={() => setOpenModal(false)} />
+      <WarningModal
+        open={false}
+        onClose={() => {}}
+        heading={'Skip adding people?'}
+        content={
+          'You can always add members later by clicking the info button at the top of this channel.'
+        }
+        cancelButton={{ text: 'Go Back', onPress: () => {} }}
+        primaryButton={{ text: 'Close', onPress: () => {} }}
+      />
     </ListingPageBaseLayout>
   );
 };
