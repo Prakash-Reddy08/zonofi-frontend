@@ -7,7 +7,14 @@ import {
   highlight,
 } from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
-import { FlatList, Image, Text, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  Image,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { StyleSheet } from 'react-native';
 import { TextInput } from 'react-native';
@@ -29,6 +36,23 @@ import {
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+
+const dummy = {
+  data: [
+    {
+      companyProductCode: '000000000001119971',
+      productName: 'OLMEZESTBETA50',
+      mdmProductCode: 'MPC10164668',
+      pts: 1230,
+    },
+    {
+      companyProductCode: '000000000001119971',
+      productName: 'OLMEZESTBETA50',
+      mdmProductCode: 'MPC10164668',
+      pts: 2000,
+    },
+  ],
+};
 
 interface ReplaceProductProps {
   currentLineData: EditLineData;
@@ -64,6 +88,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   const [selectedId, setSelectedId] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+  const [hoveredItem, setHoveredItem] = useState(-1);
 
   const [fetchSuggestedProducts, suggestedProductsResponse] =
     useSuggestedMappingProductsMutation();
@@ -444,6 +469,54 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                   ? `${suggestedProductsResponse?.data?.length} Suggestions`
                   : 'No Suggestions'}
               </Text>
+              {dummy?.data?.map((item, index) => {
+                return (
+                  <div
+                    style={{
+                      ...styles.suggestionItem,
+                      backgroundColor:
+                        hoveredItem === index ? '#53799f21' : 'inherit',
+                    }}
+                    onMouseEnter={() => setHoveredItem(index)}
+                    onMouseLeave={() => setHoveredItem(-1)}
+                  >
+                    <View
+                      style={{
+                        ...styles.suggestionRow1,
+                        ...theme?.fontConfig?.regular,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          ...styles.suggestionRow1Text,
+                        }}
+                      >
+                        {item?.mdmProductCode}
+                      </Text>
+                      <Text
+                        style={{
+                          ...styles.suggestionRow1Text,
+                        }}
+                      >
+                        PTS
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        ...styles.suggestionRow2,
+                        ...theme?.fontConfig?.semiBold,
+                      }}
+                    >
+                      <Text style={{ ...styles.suggestionRow2Text }}>
+                        {item?.productName}
+                      </Text>
+                      <Text style={{ ...styles.suggestionRow2Text }}>
+                        {item?.pts}
+                      </Text>
+                    </View>
+                  </div>
+                );
+              })}
             </View>
           )}
         </View>
@@ -511,6 +584,34 @@ const styles = StyleSheet.create({
   },
   suggestionBox: {
     flex: 1,
+  },
+  suggestionItem: {
+    marginTop: 5,
+    marginBottom: 5,
+    paddingTop: 6,
+    paddingBottom: 6,
+    paddingLeft: 8,
+    paddingRight: 8,
+    borderRadius: 5,
+    cursor: 'pointer',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  suggestionRow1: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  suggestionRow1Text: {
+    color: colors.gray.color,
+    fontSize: 12,
+  },
+  suggestionRow2: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  suggestionRow2Text: {
+    fontSize: 13,
   },
   marginBottom: {
     marginBottom: 8,

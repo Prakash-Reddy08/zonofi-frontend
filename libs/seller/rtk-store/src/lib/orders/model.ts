@@ -1767,4 +1767,5 @@ export interface SuggestedProducts {
   companyProductCode: string;
   productName: string;
   mdmProductCode: string;
+  pts: number;
 }
