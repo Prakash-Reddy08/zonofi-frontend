@@ -23,9 +23,13 @@ import { Strings, ZONOAPPROUTES } from '../constants';
 
 interface TrackPOViewProps {
   navigate: (id: string) => void;
+  dateRange?: any;
 }
 
-export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
+export const TrackPOView: React.FC<TrackPOViewProps> = ({
+  navigate,
+  dateRange,
+}) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -46,10 +50,6 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
 
   const pageSize = 20;
-  const dateSelectionRange = {
-    startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
-  };
 
   const [poData, setPoData] = useState<PoFile[]>([]);
   const [selectedOrder, setSelectedOrder] = React.useState<{
@@ -122,12 +122,10 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
           sortDirection: sortField.direction,
           sortBy: sortField.field,
           includeSummary: true,
-          startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+          startDate: moment(dateRange?.startDate?.toString()).format(
             'YYYY-MM-DD'
           ),
-          endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-            'YYYY-MM-DD'
-          ),
+          endDate: moment(dateRange?.endDate?.toString()).format('YYYY-MM-DD'),
           orderState: getSelectedFilterIds(
             appliedFilters,
             ListInputItemOptions.orderStatus
@@ -137,7 +135,7 @@ export const TrackPOView: React.FC<TrackPOViewProps> = ({ navigate }) => {
         dispatchFilters: filter.length === 0,
       });
     }
-  }, [appliedFilters, selectedPrincipal, pageNo, currentTabIndex]);
+  }, [appliedFilters, selectedPrincipal, pageNo, currentTabIndex, dateRange]);
 
   return pageNo === 1 && poResponse?.isLoading ? (
     <ActivityIndicator

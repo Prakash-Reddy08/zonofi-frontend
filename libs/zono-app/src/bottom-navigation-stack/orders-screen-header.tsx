@@ -13,6 +13,7 @@ import { SVGS } from '../assets';
 interface OrdersScreenHeaderProps {
   onPressSearchBar: () => void;
   onSliderPress?: () => void;
+  onCalendarPress?: () => void;
 }
 const ICON_SIZE_1 = 28;
 const SLIDER_MARGIN = 60;
@@ -21,6 +22,7 @@ const SAFE_MARGINS = SLIDER_MARGIN * 2;
 export const OrdersScreenHeader: React.FC<OrdersScreenHeaderProps> = ({
   onPressSearchBar,
   onSliderPress,
+  onCalendarPress,
 }) => {
   return (
     <View style={[globalStyles.flexRowAlCenter, globalStyles.pV12]}>
@@ -48,6 +50,15 @@ export const OrdersScreenHeader: React.FC<OrdersScreenHeaderProps> = ({
         >
           {Strings.SEARCH_ORDER_NO}
         </Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={onCalendarPress}>
+        <Icon
+          name="calendar"
+          type="antdesign"
+          size={ICON_SIZE_1}
+          color={colors['lightTheme'].secondary}
+          style={[globalStyles.mH12]}
+        />
       </TouchableOpacity>
       <TouchableOpacity onPress={onSliderPress}>
         <Icon

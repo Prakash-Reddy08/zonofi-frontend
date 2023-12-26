@@ -25,9 +25,13 @@ import { Strings } from '../constants';
 
 interface OrdersViewProps {
   navigate: (id: number) => void;
+  dateRange: any;
 }
 
-export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
+export const OrdersView: React.FC<OrdersViewProps> = ({
+  navigate,
+  dateRange,
+}) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -48,6 +52,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
     endDate: new Date(moment().format('YYYY-MM-DD')),
   };
+
   const [ordersData, setOrdersData] = useState<OrderData[]>();
   const [selectedOrder, setSelectedOrder] = React.useState<{
     id: string;
@@ -112,12 +117,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
       includeCFA: true,
       includeDivision: true,
       includeProductInfo: true,
-      startDate: moment(dateSelectionRange?.startDate?.toString()).format(
-        'YYYY-MM-DD'
-      ),
-      endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-        'YYYY-MM-DD'
-      ),
+      startDate: moment(dateRange?.startDate?.toString()).format('YYYY-MM-DD'),
+      endDate: moment(dateRange?.endDate?.toString()).format('YYYY-MM-DD'),
     });
   }, []);
 
@@ -141,12 +142,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({ navigate }) => {
         includeCFA: true,
         includeDivision: true,
         includeStatus: true,
-        startDate: moment(dateSelectionRange?.startDate?.toString()).format(
+        startDate: moment(dateRange?.startDate?.toString()).format(
           'YYYY-MM-DD'
         ),
-        endDate: moment(dateSelectionRange?.endDate?.toString()).format(
-          'YYYY-MM-DD'
-        ),
+        endDate: moment(dateRange?.endDate?.toString()).format('YYYY-MM-DD'),
         filterModel: { cfaIds, headDivisionIds, status },
       },
     });

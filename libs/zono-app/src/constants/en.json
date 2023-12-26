@@ -21,6 +21,7 @@
   "SEARCH_BY_PO_NUMBER": "Search by PO number",
   "SEARCH_BY_ORDER_PO_CO_NUMBER": "Search by Order number, PO number and CO number",
   "SEARCH_BY_PO_SKU_PRODUCT": "Search by PO number, SKU, Product title",
+  "SEARCH_BY_SKU_PRODUCT": "Search by SKU, Product title",
   "SEARCH_BY_DOC_NUMBER": "Search by Document Number",
   "RECENT_SEARCH": "Recent Search",
   "X_RECORDS_FOUND": "X Y Found",
