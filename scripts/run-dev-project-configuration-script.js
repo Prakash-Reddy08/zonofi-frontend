@@ -6,7 +6,10 @@ const commerce = require('../apps/commerce-web-app/project.json');
 const superAdmin = require('../apps/super-admin-web-app/project.json');
 const support = require('../apps/support-web-app/project.json');
 
-const devCloudfronts = cloudfronts['devCloudfronts'];
+const podName = process.argv[2];
+
+const devCloudfronts = cloudfronts[podName]['devCloudfronts'];
+
 
 const getHostUrl = (CDN) => {
   return `https://${CDN}.cloudfront.net`;
