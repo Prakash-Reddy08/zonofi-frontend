@@ -1,5 +1,5 @@
 import { FormControl, Input, InputAdornment } from '@mui/material';
-import { globalStyles } from '@zonofi/shared';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import * as React from 'react';
 import './styles.css';
 import Icon from 'react-native-easy-icon';
@@ -11,6 +11,7 @@ interface IChannelsSidePanelSearchProps {
 export const ChannelsSidePanelSearch: React.FunctionComponent<
   IChannelsSidePanelSearchProps
 > = (props) => {
+  const { theme } = React.useContext(ThemeContext);
   return (
     <div
       style={{
@@ -30,6 +31,9 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
           borderColor: '#BFC0C2',
           borderLeft: 0,
           borderRight: 0,
+          ...theme.fontConfig.semiBold,
+          fontSize: 14,
+          color: '#BFC0C2',
         }}
       >
         <Input

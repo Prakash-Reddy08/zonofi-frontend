@@ -53,13 +53,21 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           <ListItemIcon style={listItemIconStyle}>
             <Icon name="globe" size={20} color="#5995C7" type="feather" />
           </ListItemIcon>
-          <ListItemText style={listItemTextStyle} primary="Andhra Pradesh" />
+          <ListItemText
+            disableTypography={true}
+            style={listItemTextStyle}
+            primary="Andhra Pradesh"
+          />
         </ListItemButton>
         <ListItemButton>
           <ListItemIcon style={listItemIconStyle}>
             <Icon name="globe" size={20} color="#5995C7" type="feather" />
           </ListItemIcon>
-          <ListItemText style={listItemTextStyle} primary="Telanagana" />
+          <ListItemText
+            disableTypography={true}
+            style={listItemTextStyle}
+            primary="Telanagana"
+          />
         </ListItemButton>
         <ListItemButton
           onClick={() => {
@@ -69,7 +77,11 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           <ListItemIcon style={listItemIconStyle}>
             <Icon name="folder" size={20} color="#5995C7" type="ionicon" />
           </ListItemIcon>
-          <ListItemText style={listItemTextStyle} primary="Divisions" />
+          <ListItemText
+            disableTypography={true}
+            style={listItemTextStyle}
+            primary="Divisions"
+          />
           {/* {true ? (
             <Icon name="globe" type="feather" />
           ) : (
@@ -82,19 +94,31 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               <ListItemIcon style={listItemIconStyle}>
                 <Emoji size={16} unified="1f449" />
               </ListItemIcon>
-              <ListItemText style={listItemTextStyle} primary="Skin Care" />
+              <ListItemText
+                disableTypography={true}
+                style={listItemTextStyle}
+                primary="Skin Care"
+              />
             </ListItemButton>
             <ListItemButton sx={{ pl: 4 }}>
               <ListItemIcon style={listItemIconStyle}>
                 <Emoji size={16} unified="1f48a" />
               </ListItemIcon>
-              <ListItemText style={listItemTextStyle} primary="Mom & baby" />
+              <ListItemText
+                disableTypography={true}
+                style={listItemTextStyle}
+                primary="Mom & baby"
+              />
             </ListItemButton>
             <ListItemButton sx={{ pl: 4 }}>
               <ListItemIcon style={listItemIconStyle}>
                 <Emoji size={16} unified="1f48a" />
               </ListItemIcon>
-              <ListItemText style={listItemTextStyle} primary="Healthcare" />
+              <ListItemText
+                disableTypography={true}
+                style={listItemTextStyle}
+                primary="Healthcare"
+              />
             </ListItemButton>
           </List>
         </Collapse>

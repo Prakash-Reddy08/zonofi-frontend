@@ -23,7 +23,7 @@ function dateToTimetoken(date: Date): string {
 const pubnub = new PubNub({
   publishKey: 'pub-c-adcaf030-d82b-4c08-aeed-533ad31f2eb6',
   subscribeKey: 'sub-c-d5bdba18-b415-11ec-8a86-d29fac035801',
-  userId: 'd6099a4c-9d6f-11ee-8c90-0242ac120002_CGD',
+  userId: 'def6d6ba-9d6f-11ee-8c90-0242ac120002_CGD',
 });
 
 const today = new Date();

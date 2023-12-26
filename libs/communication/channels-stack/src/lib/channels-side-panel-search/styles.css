@@ -1,3 +1,4 @@
-.MuiInputBase-input-MuiInput-input{
-    color: 'red'
+.MuiInputBase-input .MuiInput-input{
+    font: 'unset';
+    background: red;
  }
