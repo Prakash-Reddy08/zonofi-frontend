@@ -29,7 +29,6 @@ export const cfaOrderDetailsUploadConfig: Record<CfaOrderDetailsUploadColumnKey,
   multiMapping: {
     name: 'Multi Mapping',
     sortField: 'multiMapping',
-    alignment: 'flex-end',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
