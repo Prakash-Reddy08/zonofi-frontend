@@ -143,10 +143,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   if (!isUserPermitted) return null;
   return (
     <TouchableOpacity onPress={onPress} ref={tourRef}>
-      <LinearGradient
-        colors={Object.values(theme.gradientFilter)}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
+      <div
         style={{
           height: 32,
           width:
@@ -154,9 +151,11 @@ export const CartButton: React.FC<CartButtonProps> = ({
               ? 85
               : 65,
           borderRadius: 19,
+          display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
+          background: theme.cartButton.background,
         }}
       >
         <CustomPopUp
@@ -417,7 +416,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
             />
           </>
         )}
-      </LinearGradient>
+      </div>
     </TouchableOpacity>
   );
 };

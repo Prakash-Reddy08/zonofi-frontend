@@ -727,6 +727,9 @@ export interface FileUploadOutput {
 export interface AppTheme {
   dark: Theme;
   light: Theme;
+  zonoDigital: {
+    light: Theme;
+  };
 }
 export enum CurrentTheme {
   light = 'light',
@@ -749,6 +752,10 @@ export interface Theme {
   secondary: string;
   teritiary: string;
   linearGradient: {
+    primary: string;
+    secondary: string;
+  };
+  background?: {
     primary: string;
     secondary: string;
   };
@@ -1013,6 +1020,12 @@ export interface Theme {
       border: string;
     };
   };
+  cartButton: {
+    background: string;
+    iconColor: string;
+    bubbleColor: string;
+    textColor: string;
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;
@@ -1025,6 +1038,34 @@ export interface Theme {
     condensedRegular: Font;
     condensedSemiBold: Font;
     firaSansRegular: Font;
+    thin?: Font;
+    ultraThin?: Font;
+  };
+}
+
+export interface ZonoTheme {
+  background: {
+    primary: string;
+    secondary: string;
+  };
+  text: {
+    primary: string;
+    secondary: string;
+  };
+  cartButton: {
+    background: string;
+    iconColor: string;
+    bubbleColor: string;
+    textColor: string;
+  };
+  fontConfig: {
+    bold: Font;
+    medium: Font;
+    regular: Font;
+    italicRegular: Font;
+    light: Font;
+    thin: Font;
+    ultraThin: Font;
   };
 }
 
