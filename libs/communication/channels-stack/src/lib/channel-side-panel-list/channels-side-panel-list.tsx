@@ -34,6 +34,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     marginRight: 8,
     minWidth: 0,
     height: 24,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
   };
   return (
     <div
@@ -45,7 +48,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       }}
     >
       <List
-        sx={{ width: '100%', maxWidth: 360, bgcolor: 'background.paper' }}
+        sx={{ width: '100%' }}
         component="nav"
         aria-labelledby="nested-list-subheader"
       >
@@ -75,6 +78,13 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           }}
         >
           <ListItemIcon style={listItemIconStyle}>
+            <Icon
+              name="caretdown"
+              style={{ marginRight: 8 }}
+              size={8}
+              color="##BFC0C2"
+              type="antdesign"
+            />
             <Icon name="folder" size={20} color="#5995C7" type="ionicon" />
           </ListItemIcon>
           <ListItemText

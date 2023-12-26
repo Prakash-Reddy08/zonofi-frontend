@@ -23,9 +23,7 @@ export const sidebarLeftPrincipalList: SidebarItem[] = [
   {
     displayText: '',
     icon: SHARED_SVGS.SidebarHomeIcon,
-    iconHighlightPaths: [
-      ALL_ROUTES.HOME_PAGE.path
-    ],
+    iconHighlightPaths: [ALL_ROUTES.HOME_PAGE.path],
     key: 'home',
     path: ALL_ROUTES.HOME_PAGE.path,
   },
@@ -35,6 +33,7 @@ export const sidebarLeftPrincipalList: SidebarItem[] = [
     iconHighlightPaths: [
       ...Object.values(CFA_COMMERCE_APP_ROUTES),
       ...ALL_ROUTES.HOME_PAGE.path,
+      ...ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
     ],
     key: 'sales',
     path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
@@ -65,7 +64,7 @@ export const sidebarLeftPrincipalList: SidebarItem[] = [
       ALL_ROUTES.CUSTOMER_SETTINGS.path,
       ALL_ROUTES.WORKSPACE_SETTINGS.path,
       ALL_ROUTES.DIVISION_CONFIGURATION_SETTINGS.path,
-      ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.path
+      ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.path,
     ],
     key: 'settings',
     path: ALL_ROUTES.FIRM_DETAILS.path,

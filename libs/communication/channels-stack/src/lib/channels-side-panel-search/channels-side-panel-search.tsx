@@ -31,9 +31,6 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
           borderColor: '#BFC0C2',
           borderLeft: 0,
           borderRight: 0,
-          ...theme.fontConfig.semiBold,
-          fontSize: 14,
-          color: '#BFC0C2',
         }}
       >
         <Input
@@ -45,6 +42,7 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
             width: 'auto',
           }}
           disableUnderline={true}
+          sx={{ ...theme.fontConfig.semiBold, fontSize: 14, color: '#BFC0C2' }}
           placeholder="    Search channel or folder"
           endAdornment={
             <InputAdornment position="end" style={{ marginRight: 16 }}>
