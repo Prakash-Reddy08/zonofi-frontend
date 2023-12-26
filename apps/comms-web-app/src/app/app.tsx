@@ -35,20 +35,12 @@ today.setDate(today.getDate() - 1);
 console.log(today);
 
 pubnub.addListener({
-  messageAction: function (status) {
-    console.log(status);
-
-    pubnub.getMessageActions(
-      {
-        channel: '9c393703-9d4d-4e4a-9aa4-98d8e4ce10bd',
-        start: dateToTimetoken(new Date()),
-        end: dateToTimetoken(today),
-        limit: 100,
-      },
-      function (status, response) {
-        console.log(status, response);
-      }
-    );
+  message: (msg) => {
+    pubnub.addMessageAction({
+      channel: msg.channel,
+      messageTimetoken: msg.timetoken,
+      action: { type: 'status', value: 'delivered' },
+    });
   },
 });
 

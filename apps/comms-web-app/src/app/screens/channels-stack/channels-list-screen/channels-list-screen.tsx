@@ -18,9 +18,6 @@ export const ChannelsListScreen: React.FC = () => {
         theme.table.linearGradient.secondary,
       ])}
     >
-      <button onClick={() => setOpenModal(true)}>
-        ADD CHANNEL MEMBERS MODAL
-      </button>
       <div
         style={{
           ...globalStyles.displayFlex,
@@ -60,7 +57,7 @@ export const ChannelsListScreen: React.FC = () => {
               ...globalStyles.flexColumn,
             }}
           >
-            <Conversation />
+            <Conversation addCustomerModal={() => setOpenModal(true)} />
           </div>
         </div>
       </div>
