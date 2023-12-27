@@ -18,7 +18,7 @@ export const FavIcon: React.FC = () => {
     document.title =
       connectedPOD === Environment.PHARM_CONNECT
         ? 'Pharm Connect 2.0'
-        : 'ZONO India';
+        : 'ZONO Digital';
 
     document.head.appendChild(faviconElement);
 

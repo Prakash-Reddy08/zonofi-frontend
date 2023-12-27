@@ -18,6 +18,8 @@ import {
   ALL_ROUTES,
   colors,
   CustomSvg,
+  Environment,
+  getConfigValue,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -41,6 +43,7 @@ interface SideBarRightProps {
 
 export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
   const location = useLocation();
@@ -192,11 +195,14 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     };
 
     const isPrincipalsSelected = selectedSidebarKey === 'principals';
+    const isShowPrincipalDropDown =
+      selectedSidebarKey === 'principals' ||
+      (loggedInUser === 'distributor' && selectedSidebarKey === 'home');
 
     return sideBarList?.map((prop, key) => {
       return (
         <>
-          {isPrincipalsSelected && key === 0 && (
+          {isShowPrincipalDropDown && key === 0 && (
             <PrincipalSelectionDropDownButton
               dt_tour_ref={tourRefs.dt_principal_selection}
             />
