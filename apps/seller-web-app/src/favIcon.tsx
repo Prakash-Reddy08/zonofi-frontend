@@ -1,10 +1,8 @@
+import { Environment, getConfigValue } from '@zonofi/shared';
 import React, { useEffect } from 'react';
 
-interface FavIconProps {
-  connectedPOD?: string;
-}
-
-export const FavIcon: React.FC<FavIconProps> = ({ connectedPOD }) => {
+export const FavIcon: React.FC = () => {
+  const connectedPOD = getConfigValue('ENV');
   useEffect(() => {
     const faviconElement =
       (document.querySelector("link[rel='icon']") as HTMLLinkElement) ||
@@ -13,11 +11,14 @@ export const FavIcon: React.FC<FavIconProps> = ({ connectedPOD }) => {
     faviconElement.type = 'image/x-icon';
     faviconElement.rel = 'icon';
     faviconElement.href =
-      connectedPOD === 'pharmConnect'
+      connectedPOD === Environment.PHARM_CONNECT
         ? './pharm_connect_pod_favicon_new.png'
         : './zono_pod_favicon.ico';
 
-    document.title = connectedPOD === 'pharmConnect' ? 'Pharm Connect 2.0' : 'ZONO India';
+    document.title =
+      connectedPOD === Environment.PHARM_CONNECT
+        ? 'Pharm Connect 2.0'
+        : 'ZONO India';
 
     document.head.appendChild(faviconElement);
 

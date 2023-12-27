@@ -954,7 +954,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               trigger={
                 <View style={{ marginRight: 30 }}>
                   <LinearGradient
-                    colors={['#4481B4', '#22415A']}
+                    colors={Object.values(theme.gradientButton)}
                     start={{ y: 0.0, x: 0.0 }}
                     end={{ y: 0.0, x: 1.0 }}
                     style={[styles.linearGradient, { height: 36, width: 135 }]}

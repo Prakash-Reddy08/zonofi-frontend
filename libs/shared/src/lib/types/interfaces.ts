@@ -794,13 +794,24 @@ export interface FileUploadOutput {
   size: number;
 }
 
+interface CartButton {
+  background: string;
+  iconColor: string;
+  bubbleColor: string;
+  textColor: string;
+}
+
 export interface AppTheme {
   dark: Theme;
   light: Theme;
+  zonoDigital: {
+    light: Theme;
+  };
 }
 export enum CurrentTheme {
   light = 'light',
   dark = 'dark',
+  zonoDigital = 'zonoDigital',
 }
 
 export interface TagStyle {
@@ -819,6 +830,10 @@ export interface Theme {
   secondary: string;
   teritiary: string;
   linearGradient: {
+    primary: string;
+    secondary: string;
+  };
+  background?: {
     primary: string;
     secondary: string;
   };
@@ -844,6 +859,10 @@ export interface Theme {
     background: string;
     foreground: string;
     background2: string;
+    right: {
+      iconColor: string;
+      hoverIconColor: string;
+    };
   };
   feed: {
     background: string;
@@ -1083,6 +1102,11 @@ export interface Theme {
       border: string;
     };
   };
+  cartButton: CartButton;
+  headerCartButton: CartButton;
+  selectedTab: {
+    color: string;
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;
@@ -1095,6 +1119,34 @@ export interface Theme {
     condensedRegular: Font;
     condensedSemiBold: Font;
     firaSansRegular: Font;
+    thin?: Font;
+    ultraThin?: Font;
+  };
+}
+
+export interface ZonoTheme {
+  background: {
+    primary: string;
+    secondary: string;
+  };
+  text: {
+    primary: string;
+    secondary: string;
+  };
+  cartButton: {
+    background: string;
+    iconColor: string;
+    bubbleColor: string;
+    textColor: string;
+  };
+  fontConfig: {
+    bold: Font;
+    medium: Font;
+    regular: Font;
+    italicRegular: Font;
+    light: Font;
+    thin: Font;
+    ultraThin: Font;
   };
 }
 

@@ -16,7 +16,7 @@ import {
   ClaimsAppWebView,
   LoginLayout,
   SalesInvoicesLayout,
-  ClaimsDetailsAppWebView
+  ClaimsDetailsAppWebView,
 } from '../../screens';
 
 import {
@@ -110,7 +110,7 @@ const AppNavigator: React.FC = () => {
             );
           }
         }
-      } 
+      }
     }
   }
 
@@ -157,7 +157,7 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
-      <FavIcon connectedPOD={connectedPOD.pod} />
+      <FavIcon />
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
@@ -205,7 +205,11 @@ const AppNavigator: React.FC = () => {
               key={route.value[0]}
               path={getZonoMoneyRoute(route.value[0], route.value[1])}
               element={
-                <BaseLayout header={false} salesHeader={true} component={<route.element />} />
+                <BaseLayout
+                  header={false}
+                  salesHeader={true}
+                  component={<route.element />}
+                />
               }
             />
           ))}
@@ -247,17 +251,23 @@ const AppNavigator: React.FC = () => {
               <BaseLayout header={true} component={<SalesInvoicesLayout />} />
             }
           />
-          <Route 
-          path={ALL_ROUTES.CLAIM_DETAILS_SCREEN.path} 
-           element={
-             <BaseLayout header={false} component={<ClaimsDetailsAppWebView />} />
-          } 
+          <Route
+            path={ALL_ROUTES.CLAIM_DETAILS_SCREEN.path}
+            element={
+              <BaseLayout
+                header={false}
+                component={<ClaimsDetailsAppWebView />}
+              />
+            }
           />
-           <Route 
-          path={COMMUNICATION_WEB_APP_ROUTES.ORDER_DETAILS_SCREEN} 
-           element={
-             <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-          } 
+          <Route
+            path={COMMUNICATION_WEB_APP_ROUTES.ORDER_DETAILS_SCREEN}
+            element={
+              <BaseLayout
+                header={false}
+                component={<CommunicationWebAppScreen />}
+              />
+            }
           />
           {/* <Route
             path={ALL_ROUTES.INVOICES_LIST_CFA}

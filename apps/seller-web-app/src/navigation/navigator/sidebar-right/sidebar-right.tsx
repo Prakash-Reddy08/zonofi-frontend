@@ -33,6 +33,7 @@ import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-sele
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
 import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
 import { DtTourSidebarRightRefs } from '../base-layout/base-layout-new';
+import { PoweredBy } from '@zonofi/seller-design-system';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -153,8 +154,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                 <CustomSvg
                   colors={
                     isHighlighted
-                      ? { fill: colors.royalOrange.color }
-                      : { fill: theme.primary }
+                      ? { fill: theme.sideBar.right.hoverIconColor }
+                      : { fill: theme.sideBar.right.iconColor }
                   }
                   width={24}
                   height={24}
@@ -163,8 +164,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                 <Text
                   style={{
                     color: isHighlighted
-                      ? colors.royalOrange.color
-                      : theme.opacity.primary,
+                      ? theme.sideBar.right.hoverIconColor
+                      : theme.sideBar.right.iconColor,
                     textAlign: 'center',
                     fontSize: 12,
                     ...theme.fontConfig.semiBold,
@@ -225,7 +226,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         {renderAppSideBar()}
       </ScrollView>
 
-      <img src={SHARED_SVGS.brandLogoWhite} style={{ width: 55 }} />
+      <PoweredBy />
     </View>
   );
 };
