@@ -316,7 +316,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           </View>
         ),
         uploadedQty: item.uploadedQty
-          ? item.uploadedQty?.length > 0
+          ? item.uploadedQty > 0
             ? item.uploadedQty
             : '-'
           : '-',
