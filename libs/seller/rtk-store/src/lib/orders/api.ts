@@ -742,10 +742,11 @@ export const ordersApi = Api.injectEndpoints({
       {
         workspaceId: string;
         poFileLineId: string;
+        customerId: string;
       }
     >({
       query: (args) => ({
-        url: `commerce-v2/poFile/line/available-mapping/${args.workspaceId}?poFileLineId=${args.poFileLineId}`,
+        url: `commerce-v2/poFile/line/available-mapping/${args.workspaceId}?poFileLineId=${args.poFileLineId}&customerId=${args.customerId}`,
         method: 'GET',
       }),
     }),

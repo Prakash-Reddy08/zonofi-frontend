@@ -336,8 +336,6 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
     return <></>;
   };
 
-  console.log('disableSaveChanges: ', disableSaveChanges);
-
   return (
     <LinearGradientCard cardStyle={styles.container}>
       <View style={styles.left}>
@@ -569,6 +567,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         customModalStyle={{
           width: '30%',
           padding: '2%',
+          borderRadius: 15,
         }}
         customModalCloseButtonStyle={{
           color: '#9295A5',

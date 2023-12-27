@@ -129,6 +129,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [showWarningModal, setShowWarningModal] = useState(false);
+  const [activeModalType, setActiveModalType] = useState('');
 
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -432,6 +433,8 @@ export const OrderDetailsScreen: React.FC = () => {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
+      setActiveModalType('saveSuccess');
+      setShowWarningModal(true);
     } else if (saveChangesResponse?.isError) {
       if ((saveChangesResponse?.error as any)?.data?.message?.message) {
         dispatch(
@@ -752,7 +755,13 @@ export const OrderDetailsScreen: React.FC = () => {
             </Text>
           </View>
         </View>
-        <View style={styles.warningModalButtonContainer}>
+        <View
+          style={
+            content.singleBtn
+              ? styles.warningModalButtonContainerSingle
+              : styles.warningModalButtonContainer
+          }
+        >
           {content.singleBtn ? (
             <Button
               variant={'gradient'}
@@ -766,7 +775,7 @@ export const OrderDetailsScreen: React.FC = () => {
                 },
                 { ...styles.warningModalButton },
               ]}
-              outerStyle={styles.warningModalButtonOuterStyle}
+              outerStyle={styles.warningModalButtonOuterStyleSingle}
             />
           ) : (
             <>
@@ -827,8 +836,21 @@ export const OrderDetailsScreen: React.FC = () => {
     return false;
   }, [response]);
 
-  console.log('multiMappingAvailable: ', multiMappingAvailable);
-  console.log('editableData: ', editableData);
+  const getActiveModal = () => {
+    if (activeModalType === 'saveSuccess') {
+      return renderWarningModal({
+        type: 'success',
+        title: 'Success',
+        description: 'Order has been updated successfully.',
+        singleBtn: true,
+        btnLeftText: '',
+        btnLeftOnClick: undefined,
+        btnRightText: 'Done',
+        btnRightOnClick: () => setShowWarningModal(false),
+      });
+    }
+    return <></>;
+  };
 
   useEffect(() => {
     if (isEdit) {
@@ -1082,10 +1104,11 @@ export const OrderDetailsScreen: React.FC = () => {
       <Modal
         open={showWarningModal}
         onClickClose={() => setShowWarningModal(false)}
-        modalContent={<></>}
+        modalContent={getActiveModal()}
         customModalStyle={{
           width: '30%',
           padding: '2%',
+          borderRadius: 15,
         }}
         customModalCloseButtonStyle={{
           color: '#9295A5',
@@ -1127,6 +1150,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  warningModalButtonContainerSingle: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
   warningModalReturnButton: {
     width: '48%',
     marginRight: '1%',
@@ -1140,5 +1169,8 @@ const styles = StyleSheet.create({
   },
   warningModalButtonOuterStyle: {
     width: '48%',
+  },
+  warningModalButtonOuterStyleSingle: {
+    width: '85%',
   },
 });

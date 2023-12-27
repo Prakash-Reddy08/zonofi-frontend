@@ -1,10 +1,12 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Button,
   LoadingSpinner,
   Strings,
   ThemeContext,
   colors,
   highlight,
+  Modal as CustomModal,
 } from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
 import {
@@ -37,27 +39,6 @@ import {
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
-
-const dummy: {
-  data: SuggestedProducts[];
-} = {
-  data: [
-    // {
-    //   companyProductCode: '000000000001151328',
-    //   productName: `REVITAL H CAPS 10'S (TOWEL)`,
-    //   mdmProductCode: 'MPC10164668',
-    //   productVariantId: 35044,
-    //   pts: 6102,
-    // },
-    // {
-    //   companyProductCode: '000000000001119971',
-    //   productName: 'OLMEZESTBETA50',
-    //   mdmProductCode: 'MPC10164668',
-    //   productVariantId: 7899,
-    //   pts: 2000,
-    // },
-  ],
-};
 
 interface ReplaceProductProps {
   currentLineData: EditLineData;
@@ -96,6 +77,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   const [selectedSuggestedProduct, setSelectedSuggestedProduct] =
     useState<SuggestedProducts>();
   const [hoveredItem, setHoveredItem] = useState(-1);
+  const [showWarningModal, setShowWarningModal] = useState(false);
 
   const [fetchSuggestedProducts, suggestedProductsResponse] =
     useSuggestedMappingProductsMutation();
@@ -135,8 +117,6 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     )?.productVariants[0];
 
     if (currentSelectedProduct && customerId) {
-      console.log('currentSelectedProduct: ', currentSelectedProduct);
-      console.log('customerId: ', customerId);
       manualMapping({
         inviteId: customerId,
         body: {
@@ -179,6 +159,86 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     }
   };
 
+  const modelContent = () => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.WarningSymbol }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Warning
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Modifying the product will result in the loss of any applied
+              offers, and it will also alter the PTS, thereby affecting the Net
+              Order Value.
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warningModalButtonContainer}>
+          <TouchableOpacity
+            style={[styles.warningModalReturnButton]}
+            onPress={() => setShowWarningModal(false)}
+          >
+            <Text
+              style={[
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: '#5281B0',
+                },
+              ]}
+            >
+              Cancel
+            </Text>
+          </TouchableOpacity>
+          <Button
+            variant={'gradient'}
+            text={'Continue'}
+            onPress={() => {
+              setShowWarningModal(false);
+              openSearch();
+            }}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.warningModalButton },
+            ]}
+            outerStyle={styles.warningModalButtonOuterStyle}
+          />
+        </View>
+      </View>
+    );
+  };
+
   useEffect(() => {
     if (customerId && searchedValue?.length) {
       fetchProducts({
@@ -209,27 +269,18 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
 
   useEffect(() => {
     // Focus on the input field when the component mounts
-    if (open && currentLineData?.poFileLineId) {
+    if (open && currentLineData?.poFileLineId && customerId) {
       inputRef?.current?.focus();
       fetchSuggestedProducts({
         workspaceId: selectedPrincipal.sellerId,
         poFileLineId: currentLineData?.poFileLineId,
+        customerId: customerId,
       });
     }
   }, [open]);
 
   useEffect(() => {
-    if (suggestedProductsResponse?.isSuccess) {
-      console.log(
-        'suggestedProductsResponse: ',
-        suggestedProductsResponse?.data
-      );
-    }
-  }, [suggestedProductsResponse]);
-
-  useEffect(() => {
     if (manualMappingResponse?.isSuccess && selectedProduct) {
-      console.log('manualMappingResponse: ', manualMappingResponse?.data);
       const mappingData = manualMappingResponse.data?.records?.[0];
 
       let disc = 0;
@@ -270,10 +321,6 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
 
   useEffect(() => {
     if (manualMappingSuggestedResponse?.isSuccess && selectedSuggestedProduct) {
-      console.log(
-        'manualMappingSuggestedResponse: ',
-        manualMappingSuggestedResponse?.data
-      );
       const mappingData = manualMappingSuggestedResponse.data?.records?.[0];
 
       const updatedLineData: EditLineData = {
@@ -301,6 +348,12 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     }
   }, [manualMappingSuggestedResponse]);
 
+  const suggestedProducts = useMemo(() => {
+    return suggestedProductsResponse?.data?.filter(
+      (item) => item?.productVariantId?.toString() !== '' && item?.pts !== null
+    );
+  }, [suggestedProductsResponse]);
+
   return (
     <View
       style={{
@@ -308,9 +361,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       }}
     >
       <TouchableOpacity
-        onPress={() => {
-          openSearch();
-        }}
+        onPress={() => setShowWarningModal(true)}
         ref={ref}
         style={[
           open ? { ...styles.highlightButton } : { ...styles.button },
@@ -510,125 +561,141 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                 No Results Found
               </Text>
             )
+          ) : suggestedProductsResponse?.isLoading ? (
+            <LoadingSpinner size={'small'} />
           ) : (
-            <View
-              style={{
-                ...styles.suggestionBox,
-              }}
-            >
-              <Text
-                style={{
-                  ...styles.subHeading,
-                  ...styles.marginBottom,
-                  ...theme.fontConfig.semiBold,
-                }}
-              >
-                {suggestedProductsResponse?.data?.length
-                  ? `${suggestedProductsResponse?.data?.length} Suggestions`
-                  : 'No Suggestions'}
-              </Text>
-              {dummy?.data?.map((item, index) => {
-                if (
-                  manualMappingSuggestedResponse?.isLoading &&
-                  selectedSuggestedProduct?.productVariantId ===
-                    item?.productVariantId
-                ) {
+            <>
+              <View>
+                <Text
+                  style={{
+                    ...styles.subHeading,
+                    ...styles.marginBottom,
+                    ...theme.fontConfig.semiBold,
+                  }}
+                >
+                  {suggestedProducts?.length
+                    ? `${suggestedProducts?.length} Suggestions`
+                    : 'No Suggestions'}
+                </Text>
+              </View>
+              <View style={{ ...styles.suggestionList }}>
+                {suggestedProducts?.map((item, index) => {
+                  if (
+                    manualMappingSuggestedResponse?.isLoading &&
+                    selectedSuggestedProduct?.productVariantId ===
+                      item?.productVariantId
+                  ) {
+                    return (
+                      <div
+                        style={{
+                          ...styles.mappingSuggested,
+                          backgroundColor:
+                            hoveredItem === index ? '#53799f21' : 'inherit',
+                        }}
+                        onMouseEnter={() => setHoveredItem(index)}
+                        onMouseLeave={() => setHoveredItem(-1)}
+                      >
+                        <View
+                          style={{
+                            flex: 1,
+                            marginBottom: 2,
+                            ...theme?.fontConfig?.regular,
+                          }}
+                        >
+                          <Text
+                            style={{
+                              ...styles.suggestionRow1Text,
+                              ...theme?.fontConfig?.regular,
+                            }}
+                          >
+                            {item?.mdmProductCode}
+                          </Text>
+                          <Text
+                            style={{
+                              ...styles.suggestionRow2Text,
+                              ...theme?.fontConfig?.semiBold,
+                            }}
+                          >
+                            {item?.productName}
+                          </Text>
+                        </View>
+                        <View>
+                          <LoadingSpinner size={'small'} />
+                        </View>
+                      </div>
+                    );
+                  }
                   return (
                     <div
                       style={{
-                        ...styles.mappingSuggested,
+                        ...styles.suggestionItem,
                         backgroundColor:
                           hoveredItem === index ? '#53799f21' : 'inherit',
                       }}
                       onMouseEnter={() => setHoveredItem(index)}
                       onMouseLeave={() => setHoveredItem(-1)}
+                      onClick={() =>
+                        manualMappingSuggestedResponse?.isLoading
+                          ? {}
+                          : mapSuggestedProduct(item)
+                      }
                     >
                       <View
                         style={{
-                          flex: 1,
-                          marginBottom: 2,
+                          ...styles.suggestionRow1,
                           ...theme?.fontConfig?.regular,
                         }}
                       >
                         <Text
                           style={{
                             ...styles.suggestionRow1Text,
-                            ...theme?.fontConfig?.regular,
                           }}
                         >
                           {item?.mdmProductCode}
                         </Text>
                         <Text
                           style={{
-                            ...styles.suggestionRow2Text,
-                            ...theme?.fontConfig?.semiBold,
+                            ...styles.suggestionRow1Text,
                           }}
                         >
-                          {item?.productName}
+                          PTS
                         </Text>
                       </View>
-                      <View>
-                        <LoadingSpinner size={'small'} />
+                      <View
+                        style={{
+                          ...styles.suggestionRow2,
+                          ...theme?.fontConfig?.semiBold,
+                        }}
+                      >
+                        <Text style={{ ...styles.suggestionRow2Text }}>
+                          {item?.productName}
+                        </Text>
+                        <Text style={{ ...styles.suggestionRow2Text }}>
+                          {item?.pts}
+                        </Text>
                       </View>
                     </div>
                   );
-                }
-                return (
-                  <div
-                    style={{
-                      ...styles.suggestionItem,
-                      backgroundColor:
-                        hoveredItem === index ? '#53799f21' : 'inherit',
-                    }}
-                    onMouseEnter={() => setHoveredItem(index)}
-                    onMouseLeave={() => setHoveredItem(-1)}
-                    onClick={() =>
-                      manualMappingSuggestedResponse?.isLoading
-                        ? {}
-                        : mapSuggestedProduct(item)
-                    }
-                  >
-                    <View
-                      style={{
-                        ...styles.suggestionRow1,
-                        ...theme?.fontConfig?.regular,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          ...styles.suggestionRow1Text,
-                        }}
-                      >
-                        {item?.mdmProductCode}
-                      </Text>
-                      <Text
-                        style={{
-                          ...styles.suggestionRow1Text,
-                        }}
-                      >
-                        PTS
-                      </Text>
-                    </View>
-                    <View
-                      style={{
-                        ...styles.suggestionRow2,
-                        ...theme?.fontConfig?.semiBold,
-                      }}
-                    >
-                      <Text style={{ ...styles.suggestionRow2Text }}>
-                        {item?.productName}
-                      </Text>
-                      <Text style={{ ...styles.suggestionRow2Text }}>
-                        {item?.pts}
-                      </Text>
-                    </View>
-                  </div>
-                );
-              })}
-            </View>
+                })}
+              </View>
+            </>
           )}
         </View>
       </Modal>
+
+      <CustomModal
+        open={showWarningModal}
+        onClickClose={() => setShowWarningModal(false)}
+        modalContent={modelContent()}
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+          borderRadius: 15,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
     </View>
   );
 };
@@ -721,6 +788,10 @@ const styles = StyleSheet.create({
   suggestionRow2Text: {
     fontSize: 13,
   },
+  suggestionList: {
+    flex: 1,
+    overflow: 'scroll',
+  },
   mappingSuggested: {
     display: 'flex',
     flexDirection: 'row',
@@ -735,5 +806,48 @@ const styles = StyleSheet.create({
   },
   marginBottom: {
     marginBottom: 8,
+  },
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalReturnButton: {
+    width: '48%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '48%',
   },
 });
