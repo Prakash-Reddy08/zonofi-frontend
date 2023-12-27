@@ -315,7 +315,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             </Text>
           </View>
         ),
-        uploadedQty: item.uploadedQty ?? '-',
+        uploadedQty: item.uploadedQty
+          ? item.uploadedQty?.length > 0
+            ? item.uploadedQty
+            : '-'
+          : '-',
         orderedQty: (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
