@@ -1,4 +1,5 @@
 import WarningModal from '../warning-modal/warning-modal';
+import React from 'react';
 
 interface SkipModalProps {
   open: boolean;

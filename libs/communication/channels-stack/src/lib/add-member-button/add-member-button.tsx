@@ -8,6 +8,7 @@ import {
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect } from 'react';
 import Icon from 'react-native-easy-icon';
+import React from 'react';
 
 interface AddMemberButtonProps {
   channelId: string;
@@ -37,6 +38,8 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
       channelId: channelId,
       workspaceId: workspaceId,
       userId: userId,
+      customerIds: [],
+      memberIds: [],
     };
     if (type === 'customers') {
       addChannelMember({ ...payload, customerIds: [memberId] });

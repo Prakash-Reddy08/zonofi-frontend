@@ -6,6 +6,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useContext } from 'react';
+import React from 'react';
 
 interface AddChannelMembersHeaderProps {
   onClose: () => void;
