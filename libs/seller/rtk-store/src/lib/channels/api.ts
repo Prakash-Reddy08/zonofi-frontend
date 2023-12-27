@@ -186,6 +186,6 @@ export const {
   useCreateChannelMutation,
   usePublishMessageToChannelHierarchyMutation,
   useMakeMemberAsAdminMutation,
-  // useAddChannelMembersMutation,
+  useAddChannelMembersMutation,
   useDeleteChannelMutation,
 } = channelsApi;

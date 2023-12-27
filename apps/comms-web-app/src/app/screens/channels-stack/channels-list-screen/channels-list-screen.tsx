@@ -62,16 +62,6 @@ export const ChannelsListScreen: React.FC = () => {
         </div>
       </div>
       <AddChannelMembers open={openModal} onClose={() => setOpenModal(false)} />
-      <WarningModal
-        open={false}
-        onClose={() => {}}
-        heading={'Skip adding people?'}
-        content={
-          'You can always add members later by clicking the info button at the top of this channel.'
-        }
-        cancelButton={{ text: 'Go Back', onPress: () => {} }}
-        primaryButton={{ text: 'Close', onPress: () => {} }}
-      />
     </ListingPageBaseLayout>
   );
 };

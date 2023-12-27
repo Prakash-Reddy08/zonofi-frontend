@@ -1,6 +1,5 @@
 import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
-  CustomSvg,
   RadioButton,
   SHARED_SVGS,
   ThemeContext,
@@ -14,11 +13,14 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
+import { AddChannelMembersHeader } from '../add-channel-members-header/add-channel-members-header';
+import { SkipModal } from '../skip-modal/skip-modal';
 
 /* eslint-disable-next-line */
 export interface AddChannelMembersProps {
   open: boolean;
   onClose: () => void;
+  isNewChannel?: boolean;
 }
 
 const OPTIONS = [
@@ -29,10 +31,12 @@ const OPTIONS = [
 export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
   open,
   onClose,
+  isNewChannel = false,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const [selectedType, setSelectedType] = React.useState<string>('customers');
+  const [skipModal, setSkipModal] = React.useState<boolean>(false);
   const customersConfig = useAppSelector(getConfigByTableKey('commsCustomers'));
   const teamConfig = useAppSelector(getConfigByTableKey('commsTeamMembers'));
 
@@ -59,7 +63,13 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
           background: theme.primary,
         }}
       >
-        <AddChannelMembersHeader onClose={onClose} />
+        <AddChannelMembersHeader
+          onClose={onClose}
+          isNewChannel={isNewChannel}
+          openSkipModal={() => {
+            setSkipModal(true);
+          }}
+        />
         <div
           style={{
             ...globalStyles.displayFlex,
@@ -115,78 +125,17 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
           />
         </div>
       </div>
-    </Modal>
-  );
-};
-
-const AddChannelMembersHeader: React.FC<Partial<AddChannelMembersProps>> = ({
-  onClose,
-}) => {
-  const { theme } = useContext(ThemeContext);
-
-  return (
-    <div
-      style={{
-        ...globalStyles.displayFlex,
-        ...globalStyles.flexRowAlCenterJcSpaceBetn,
-        ...globalStyles.mB12,
-      }}
-    >
-      <div>
-        <div
-          style={{
-            ...theme.fontConfig.bold,
-            fontSize: 20,
-            color: theme.text.primary,
-          }}
-        >
-          Add Customers to Channel
-        </div>
-        <div
-          style={{
-            ...theme.fontConfig.semiBold,
-            fontSize: 14,
-            color: colors.gray.primary,
-          }}
-        >
-          Updates / Divisions / Skin Care
-        </div>
-      </div>
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexRowAlCenter,
+      <SkipModal
+        open={skipModal}
+        onClose={() => {
+          setSkipModal(false);
+          onClose();
         }}
-      >
-        <div
-          style={{
-            border: `1px solid ${theme.secondary}`,
-            borderRadius: 74,
-            ...globalStyles.pT6,
-            ...globalStyles.pB6,
-            ...globalStyles.pL20,
-            ...globalStyles.pR20,
-            ...globalStyles.mR12,
-          }}
-        >
-          <span
-            style={{
-              ...theme.fontConfig.semiBold,
-              fontSize: 14,
-              color: theme.secondary,
-            }}
-          >
-            Skip
-          </span>
-        </div>
-        <div onClick={onClose}>
-          <CustomSvg
-            svg={SHARED_SVGS.CloseIcon}
-            colors={{ fill: theme.closeIcon }}
-          />
-        </div>
-      </div>
-    </div>
+        onCancel={() => {
+          setSkipModal(false);
+        }}
+      />
+    </Modal>
   );
 };
 

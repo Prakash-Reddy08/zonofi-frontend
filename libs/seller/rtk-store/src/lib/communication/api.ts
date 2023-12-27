@@ -3,7 +3,7 @@ import { AddChannelMemberRequest } from './model';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    addChannelMembers: builder.mutation<void, AddChannelMemberRequest>({
+    addChannelMember: builder.mutation<void, AddChannelMemberRequest>({
       query: (arg) => ({
         url: `communication-v2/channel/member`,
         method: 'POST',
@@ -13,4 +13,4 @@ export const communicationApi = Api.injectEndpoints({
   }),
 });
 
-export const { useAddChannelMembersMutation } = communicationApi;
+export const { useAddChannelMemberMutation } = communicationApi;
