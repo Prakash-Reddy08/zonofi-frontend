@@ -8,7 +8,7 @@ import {
   SUPPORT_USER_ROUTES,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
