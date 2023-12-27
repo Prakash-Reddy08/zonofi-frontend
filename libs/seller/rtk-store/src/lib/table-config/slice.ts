@@ -9,7 +9,11 @@ import {
   cfaSchemeConfig,
   customerSchemeConfig,
   customerConfig,
-  orderDetailsConfig,
+  orderDetailsUploadConfig,
+  cfaOrderDetailsUploadConfig,
+  cfaOrderDetailsDefaultConfig,
+  customerOrderDetailsDefaultConfig,
+  principalOrderDetailsDefaultConfig,
   cfaCustomerConfig,
   cfaSelectCustomerConfig,
   cartConfig,
@@ -46,6 +50,8 @@ import {
   schemesCfaConfig,
   supportUserConfig,
   assignedCustomersConfig,
+  orderEditConfig,
+  cfaAddProductToOrderConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -64,7 +70,11 @@ export const initialTableConfigState: TableConfig = {
     cfaSchemes: cfaSchemeConfig,
     customerSchemes: customerSchemeConfig,
     customers: customerConfig,
-    orderDetails: orderDetailsConfig,
+    orderDetailsUpload: orderDetailsUploadConfig,
+    cfaOrderDetailsUpload: cfaOrderDetailsUploadConfig,
+    cfaOrderDetailsDefault: cfaOrderDetailsDefaultConfig,
+    principalOrderDetailsDefault: principalOrderDetailsDefaultConfig,
+    customerOrderDetailsDefault: customerOrderDetailsDefaultConfig,
     cfaCustomers: cfaCustomerConfig,
     cfaSelectCustomer: cfaSelectCustomerConfig,
     cart: cartConfig,
@@ -100,6 +110,8 @@ export const initialTableConfigState: TableConfig = {
     principalSchemesCfa: schemesCfaConfig,
     supportUser: supportUserConfig,
     assignedCustomers: assignedCustomersConfig,
+    orderEdit: orderEditConfig,
+    cfaAddProductToOrder: cfaAddProductToOrderConfig
   },
 };
 

@@ -31,6 +31,8 @@ import {
   getFormattedAmount,
   hash,
   titleTruncate,
+  TogglePopUp,
+  Strings,
 } from '@zonofi/shared';
 import _, { isEmpty } from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
@@ -64,7 +66,6 @@ export const OrdersCart: React.FC = () => {
     } else if (!selectedPrincipal.isCfa) {
       customerId = selectedPrincipal.inviteId;
     }
-
     return customerId;
   };
 
@@ -260,6 +261,7 @@ export const OrdersCart: React.FC = () => {
             ? line?.product?.MOQ
             : '-',
         quantity: line.quantity,
+        uploadedQty: line.uploadedQty,
         action: (
           <View
             style={{
@@ -284,11 +286,13 @@ export const OrdersCart: React.FC = () => {
                         line?.status === OrderStatusEnum.MAPPED
                           ? 0
                           : line?.quantity,
+                      uploadedQty: line.uploadedQty,
                       orderId: line?.orderId,
                     }}
                     fromCart={true}
                     minWidth={150}
                     defaultMOQ={line?.product?.MOQ}
+                    isQtyInfo={true}
                   />
                 ) : (
                   <FindAndMapProduct
@@ -352,6 +356,7 @@ export const OrdersCart: React.FC = () => {
                   minOrderQty: line?.product?.MOQ,
                   packSize: line?.product?.packSize,
                   modeOfOrder: line?.modeOfOrder,
+                  uploadedQty: line?.uploadedQty,
                   quantity:
                     line?.status === OrderStatusEnum.MAPPED
                       ? 0
@@ -361,6 +366,7 @@ export const OrdersCart: React.FC = () => {
                 fromCart={true}
                 minWidth={150}
                 defaultMOQ={line?.product?.MOQ}
+                isQtyInfo={true}
               />
             ) : (
               <FindAndMapProduct

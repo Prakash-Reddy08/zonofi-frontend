@@ -37,6 +37,7 @@ export interface CreateOrderResponse {
   invoiceSummary: OrderInvoiceSummary;
   customerName?: string;
   distributorName?: string;
+  poFileLineId?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -492,13 +493,16 @@ export interface LineData {
   listPrice: number;
   listPriceIncludesTax: boolean;
   quantity: number;
+  uploadedQty: number;
   cancelledQuantity: number;
   taxLines?: TaxRates[];
   sequence: any;
   subOrderNumber?: string;
+  minOrderQty?: number;
   erpOrderNumber: any;
   orderId: number;
   unitPrice: string;
+  isMultiMappingAvailable: boolean;
   unitPriceWithTax: string;
   discountedUnitPrice: string;
   discountedUnitPriceWithTax: string;
@@ -531,6 +535,7 @@ export interface LineData {
   divisionName: string;
   divisionId: string;
   refOrderNumber: string;
+  poFileLineId: string;
   invoiceLineSummary: invoiceLineSummary;
 }
 
@@ -1057,6 +1062,7 @@ export interface POLineData {
   modeOfOrder: string;
   schemeType: string;
   discountedUnitPrice: number;
+  uploadedQty?: number;
   taxCategory?: string;
   errorMessage?: string;
   poFileId?: string;
@@ -1162,7 +1168,7 @@ export interface POLines {
     invoicedItem?: number;
     invoiceLines?: never[];
   };
-
+  uploadedQty?: number;
   POFileId?: string;
   POLineId?: string;
   distributorErpSku?: string;
@@ -1215,6 +1221,7 @@ export interface POLines {
   packSize?: number;
   productVariantId?: number;
   poFileLineId?: string;
+  isOrderSubmitted?: boolean;
 }
 
 export interface ManualProductMappingRequest {
@@ -1501,6 +1508,147 @@ export interface OrderSchemeSummaryRequest {
   body: { customerWorkspaceId: string; sellerWorkspaceId: string };
 }
 
+export interface EditLineData {
+  skuCode: string;
+  productTitle: ProductTitle;
+  pts: number;
+  orderedQty: number;
+  orderedAmt: number;
+  orderSaving: number;
+  division: string;
+  headerDivision: string;
+  scheme: string;
+  productVariantId: number;
+  id: number | string;
+  newQty?: number;
+  poFileLineId?: string;
+}
+
+export interface ProductTitle {
+  text: string;
+  promotionId: number[] | any;
+}
+
+export interface UpdateOrderRequest {
+  workspaceId: string;
+  body: {
+    orderId: string;
+    customerId: string;
+    lines: UpdatedLine[];
+  };
+}
+
+export interface UpdatedLine {
+  productVariantId: number;
+  quantity: string;
+}
+
+export interface UpdateOrderResponse {
+  message: string;
+  orderLines: OrderLine[];
+}
+
+export interface OrderLine {
+  productVariantId: number;
+  quantity: number;
+  productVariant: UpdatedProductVariant;
+  cfaId: string;
+  minOrderQty: number;
+  divisionId: string;
+  headDivisionId: string;
+}
+
+export interface UpdatedProductVariant {
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: any;
+  enabled: boolean;
+  isDeleted: boolean;
+  ZINS: boolean;
+  sku: string;
+  sortOrder: number;
+  stockOnHand: number;
+  stockAllocated: number;
+  outOfStockThreshold: number;
+  useGlobalOutOfStockThreshold: boolean;
+  trackInventory: string;
+  id: number;
+  taxCategoryId: number;
+  productId: number;
+  productVariantPrices: ProductVariantPrice[];
+  taxCategory: TaxCategory;
+  divisionCFAProductVariants: DivisionCfaproductVariant[];
+  translations: UpdatedTranslation[];
+  price: number;
+  priceWithTax: number;
+  listPrice?: number;
+  listPriceIncludesTax?: boolean;
+  taxRateApplied?: UpdatedTaxRateApplied;
+  currencyCode?: string;
+}
+
+export interface ProductVariantPrice {
+  createdAt: string;
+  updatedAt: string;
+  price: number;
+  id: number;
+  channelId: number;
+}
+
+export interface TaxCategory {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  code: string;
+  isDefault: boolean;
+  id: number;
+}
+
+export interface DivisionCfaproductVariant {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  divisionId: string;
+  productVariantId: number;
+  cfaId: string;
+  isActive: boolean;
+  minOrderQty: number;
+  packSize: number;
+}
+
+export interface UpdatedTranslation {
+  name: string;
+  shortDescription: string;
+}
+
+export interface UpdatedTaxRateApplied {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  enabled: boolean;
+  value: number;
+  id: number;
+  categoryId: number;
+  category: Category;
+  zone: Zone;
+  customerGroup: any;
+}
+
+export interface Category {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  code: string;
+  isDefault: boolean;
+  id: number;
+}
+
+export interface Zone {
+  createdAt: string;
+  updatedAt: string;
+  name: string;
+  id: number;
+}
 export interface MappingEventResponse {
   userId: string;
   entityType: string;
@@ -1613,4 +1761,10 @@ export interface OrderLine {
 export interface CustomFields {
   perItemPrice: any;
   skuType: any;
+}
+
+export interface SuggestedProducts {
+  companyProductCode: string;
+  productName: string;
+  mdmProductCode: string;
 }
