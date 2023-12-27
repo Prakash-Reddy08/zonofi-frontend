@@ -36,7 +36,6 @@ export const CustomerInfoCard: React.FC = () => {
     formattedDatetime = moment(lastLoginTime).format('DD MMM YY, hh:mm A');
   }
 
-  
   return (
     <View
       style={[
@@ -46,6 +45,15 @@ export const CustomerInfoCard: React.FC = () => {
         },
       ]}
     >
+      <View
+        style={{
+          width: 8,
+          height: '100%',
+          backgroundColor: colors.zonoDigitalBlue.color,
+          borderTopLeftRadius: 8,
+          borderBottomLeftRadius: 8,
+        }}
+      ></View>
       <View
         style={[
           styles.flexRow,
@@ -72,36 +80,18 @@ export const CustomerInfoCard: React.FC = () => {
         )}
         <View style={[{ paddingLeft: 20 }]}>
           <Info
-            icon={
-              <Icon
-                name="account"
-                type="material-community"
-                size={fontSize?.md}
-                color={colors.gray.primary}
-                style={{ marginRight: 4 }}
-              />
-            }
             text={
               userData?.firstName
                 ? _.startCase(_.camelCase(userData.firstName))
                 : 'N/A'
             }
             fontStyle={{
-              ...theme.fontConfig.semiBold,
-              fontSize: fontSize?.lg,
+              ...theme.fontConfig.regular,
+              fontSize: fontSize?.md,
               color: theme.text.primary,
             }}
           />
           <Info
-            icon={
-              <Icon
-                name="phone"
-                type="entypo"
-                size={fontSize?.md}
-                color={colors.gray.primary}
-                style={{ marginRight: 4 }}
-              />
-            }
             text={`+91 ${userData?.mobile?.slice(3) ?? ''}`}
             fontStyle={{
               ...theme.fontConfig.regular,
@@ -109,59 +99,16 @@ export const CustomerInfoCard: React.FC = () => {
               color: colors.gray.primary,
             }}
           />
-          <Info
-            icon={
-              <Icon
-                name="mail"
-                type="entypo"
-                size={fontSize?.md}
-                color={colors.gray.primary}
-                style={{ marginRight: 4 }}
-              />
-            }
-            text={userData?.email ? userData.email : 'N/A'}
-            fontStyle={{
-              ...theme.fontConfig.regular,
-              fontSize: fontSize?.sm,
-              color: colors.gray.primary,
-            }}
-          />
-        </View>
-      </View>
-      <View
-        style={[
-          styles.flexRow,
-          styles.justifyBetween,
-          styles.alignCenter,
-          styles.padHorizontal10,
-          {
-            backgroundColor: colors.chineseWhite.opacity40,
-            alignContent: 'flex-end',
-          },
-        ]}
-      >
-        <Text
-          style={{
-            ...theme.fontConfig.regular,
-            fontSize: fontSize?.xs,
-            color: theme.text.primary,
-          }}
-        >
-          {`Last login : ${formattedDatetime}`}
-        </Text>
-        <TouchableOpacity
-          onPress={() => navigate('/admin/myAccount/firmDetails')}
-        >
           <Text
             style={{
-              ...theme.fontConfig.semiBold,
+              ...theme.fontConfig.regular,
               fontSize: fontSize?.xs,
-              color: colors.steelBlue.color,
+              color: colors.slateGray.color,
             }}
           >
-            My Account
+            {`Last login : ${formattedDatetime}`}
           </Text>
-        </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
@@ -180,6 +127,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   card: {
+    flexDirection: 'row',
     width: '32%',
     shadowColor: '#000000',
     shadowOpacity: 0.1,

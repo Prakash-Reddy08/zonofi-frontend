@@ -7,7 +7,7 @@ import Icon from 'react-native-easy-icon';
 import { colors } from '../colors/colors';
 
 interface TogglePopUpProps {
-  heading: string;
+  heading?: string;
   value: any;
 }
 export const TogglePopUp: React.FC<TogglePopUpProps> = ({ heading, value }) => {
@@ -53,17 +53,19 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({ heading, value }) => {
           borderRadius: 6,
         }}
       >
-        <Text
-          style={[
-            {
-              fontSize: 16,
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.semiBold.fontFamily,
-            },
-          ]}
-        >
-          {heading}
-        </Text>
+        {heading && (
+          <Text
+            style={[
+              {
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.semiBold.fontFamily,
+              },
+            ]}
+          >
+            {heading}
+          </Text>
+        )}
         <Text
           style={{
             color: '#808285',

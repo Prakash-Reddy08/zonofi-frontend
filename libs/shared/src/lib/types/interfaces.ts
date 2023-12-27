@@ -724,6 +724,13 @@ export interface FileUploadOutput {
   size: number;
 }
 
+interface CartButton {
+  background: string;
+  iconColor: string;
+  bubbleColor: string;
+  textColor: string;
+}
+
 export interface AppTheme {
   dark: Theme;
   light: Theme;
@@ -781,6 +788,10 @@ export interface Theme {
     background: string;
     foreground: string;
     background2: string;
+    right: {
+      iconColor: string;
+      hoverIconColor: string;
+    };
   };
   feed: {
     background: string;
@@ -1020,12 +1031,8 @@ export interface Theme {
       border: string;
     };
   };
-  cartButton: {
-    background: string;
-    iconColor: string;
-    bubbleColor: string;
-    textColor: string;
-  };
+  cartButton: CartButton;
+  headerCartButton: CartButton;
   fontConfig: {
     bold: Font;
     semiBold: Font;

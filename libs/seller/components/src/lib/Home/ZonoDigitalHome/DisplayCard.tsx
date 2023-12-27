@@ -57,184 +57,128 @@ export const DisplayCard: React.FC<DisplayCard> = ({ cardInfo, key }) => {
       style={[
         styles.card,
         styles.flexRow,
-        { justifyContent: 'space-between', alignItems: 'center' },
         {
           backgroundColor: cardInfo.backgroundColor,
-          paddingHorizontal: 16,
-          paddingVertical: 10,
         },
       ]}
     >
+      <View
+        style={{
+          width: 8,
+          height: '100%',
+          backgroundColor: cardInfo.leftBarColor,
+          borderTopLeftRadius: 8,
+          borderBottomLeftRadius: 8,
+        }}
+      ></View>
       {/* left section */}
-      <View>
-        <Text
+      <View style={{ flex: 1 }}>
+        <View
           style={{
-            fontSize: fontSize?.md,
-            ...theme.fontConfig.semiBold,
-            paddingHorizontal: 10,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingTop: 8,
           }}
         >
-          {cardInfo.heading}
-        </Text>
-        <DetailsItem
-          key={cardInfo.details[0].key}
-          heading={cardInfo.details[0].heading}
-          value={cardInfo.details[0].value}
-          fullAmount={cardInfo.details[0].fullAmount}
-          headingFontSize={fontSize.sm}
-          valueFontSize={fontSize.xl}
-          textColor={theme.text.primary}
-          headingFont={theme.fontConfig.regular}
-          valueFont={theme.fontConfig.bold}
-          padding={true}
-        />
-      </View>
-      {/* left section */}
-      <View>
-        {cardInfo.heading === 'Cumulative Claims' ? (
-          <span
+          <Text
             style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              flexDirection: 'row',
+              fontSize: fontSize?.md,
+              ...theme.fontConfig.regular,
+              paddingHorizontal: 10,
             }}
           >
-            <span></span>
-            <span
-              style={{
-                padding: 8,
-                borderRadius: 4,
-                width: 100,
-                textAlign: 'center',
-                backgroundColor: '#F9E9D4',
-                display: 'inline-block',
-                ...{
-                  fontSize: 12,
-                  ...theme.fontConfig.bold,
-                  color: '#A37151',
-                },
-              }}
+            {cardInfo.heading}
+          </Text>
+          <View>
+            <TouchableOpacity
+              style={[
+                styles.flexRow,
+                styles.alignCenter,
+                styles.justifyBetween,
+              ]}
             >
-              COMING SOON
-            </span>
-          </span>
-        ) : (
-          <TouchableOpacity
-            style={[styles.flexRow, styles.alignCenter, styles.justifyBetween]}
-          >
-            <CustomPopUp
-              popupRef={popupRef}
-              icon={
-                <View
-                  style={[
-                    styles.flexRow,
-                    styles.justifyBetween,
-                    { paddingHorizontal: 10, alignItems: 'center' },
-                  ]}
-                >
-                  <Text
-                    numberOfLines={1}
-                    style={{
-                      fontSize: fontSize?.md,
-                      textAlign: 'right',
-                      ...theme.fontConfig.semiBold,
-                    }}
+              <CustomPopUp
+                popupRef={popupRef}
+                icon={
+                  <View
+                    style={[
+                      styles.flexRow,
+                      styles.justifyBetween,
+                      { paddingHorizontal: 10, alignItems: 'center' },
+                    ]}
                   >
-                    {calenderTextContent}
-                  </Text>
-                  <View style={{ marginLeft: 4 }}>
-                    <Icon
-                      type={'entypo'}
-                      name={open ? 'chevron-thin-up' : 'chevron-thin-down'}
-                      size={fontSize?.md}
-                      color={colors.manatee.color}
-                    />
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontSize: fontSize?.md,
+                        textAlign: 'right',
+                        ...theme.fontConfig.regular,
+                        color: theme.text.primary,
+                      }}
+                    >
+                      {calenderTextContent}
+                    </Text>
+                    <View style={{ marginLeft: 4 }}>
+                      <Icon
+                        type={'entypo'}
+                        name={open ? 'chevron-thin-up' : 'chevron-thin-down'}
+                        size={fontSize?.sm}
+                        color={theme.text.primary}
+                      />
+                    </View>
                   </View>
-                </View>
-              }
-              event="click"
-              arrow={false}
-              content={
-                <DateRangeCalendar
-                  closeDialog={() => {
-                    setOpen(false);
-                    popupRef.current?.close();
-                  }}
-                  startDate={cardInfo.dateRange?.startDate}
-                  endDate={cardInfo.dateRange?.endDate}
-                  setDateSelectionRange={cardInfo.setDateRange}
-                  isGlobal={false}
-                  defaultDateRange={defaultDateRange}
-                  maxDate={new Date()}
-                />
-              }
-            />
-          </TouchableOpacity>
-        )}
-        {/* <TouchableOpacity
-          style={[styles.flexRow, styles.alignCenter, styles.justifyBetween]}
-        >
-          <CustomPopUp
-            popupRef={popupRef}
-            icon={
-              <View
-                style={[
-                  styles.flexRow,
-                  styles.justifyBetween,
-                  { paddingHorizontal: 10, alignItems: 'center' },
-                ]}
-              >
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    fontSize: fontSize?.md,
-                    textAlign: 'right',
-                    ...theme.fontConfig.semiBold,
-                  }}
-                >
-                  {calenderTextContent}
-                </Text>
-                <View style={{ marginLeft: 4 }}>
-                  <Icon
-                    type={'entypo'}
-                    name={open ? 'chevron-thin-up' : 'chevron-thin-down'}
-                    size={fontSize?.md}
-                    color={colors.manatee.color}
+                }
+                event="click"
+                arrow={false}
+                content={
+                  <DateRangeCalendar
+                    closeDialog={() => {
+                      setOpen(false);
+                      popupRef.current?.close();
+                    }}
+                    startDate={cardInfo.dateRange?.startDate}
+                    endDate={cardInfo.dateRange?.endDate}
+                    setDateSelectionRange={cardInfo.setDateRange}
+                    isGlobal={false}
+                    defaultDateRange={defaultDateRange}
+                    maxDate={new Date()}
                   />
-                </View>
-              </View>
-            }
-            event="click"
-            arrow={false}
-            content={
-              <DateRangeCalendar
-                closeDialog={() => {
-                  setOpen(false);
-                  popupRef.current?.close();
-                }}
-                startDate={cardInfo.dateRange?.startDate}
-                endDate={cardInfo.dateRange?.endDate}
-                setDateSelectionRange={cardInfo.setDateRange}
-                isGlobal={false}
-                defaultDateRange={defaultDateRange}
-                maxDate={new Date()}
+                }
               />
-            }
+            </TouchableOpacity>
+          </View>
+        </View>
+        <View
+          style={{
+            paddingVertical: 16,
+          }}
+        >
+          <DetailsItem
+            key={cardInfo.details[1].key}
+            value={cardInfo.details[1].value}
+            fullAmount={cardInfo.details[1].fullAmount}
+            headingFontSize={fontSize.sm}
+            valueFontSize={fontSize.md}
+            textColor={theme.text.primary}
+            headingFont={theme.fontConfig.regular}
+            valueFont={theme.fontConfig.bold}
+            marginVertical={0}
           />
-        </TouchableOpacity> */}
-        <DetailsItem
-          key={cardInfo.details[1].key}
-          heading={cardInfo.details[1].heading}
-          value={cardInfo.details[1].value}
-          fullAmount={cardInfo.details[1].fullAmount}
-          headingFontSize={fontSize.sm}
-          valueFontSize={fontSize.xl}
-          textColor={theme.text.primary}
-          headingFont={theme.fontConfig.regular}
-          valueFont={theme.fontConfig.bold}
-          padding={true}
-        />
+          <DetailsItem
+            key={cardInfo.details[0].key}
+            value={cardInfo.details[0].value}
+            fullAmount={cardInfo.details[0].fullAmount}
+            headingFontSize={fontSize.sm}
+            valueFontSize={fontSize.xs}
+            textColor={cardInfo.details[0].textColor}
+            headingFont={theme.fontConfig.regular}
+            valueFont={theme.fontConfig.regular}
+            marginVertical={0}
+          />
+        </View>
       </View>
+      {/* right section */}
     </View>
   );
 };
@@ -254,10 +198,9 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '32%',
-    shadowColor: '#000000',
-    shadowOpacity: 0.1,
+    shadowColor: '#0000000A',
     shadowRadius: 20,
-    borderColor: '#C9CCD6',
+    borderColor: '#C9CCD680',
     borderWidth: 1,
     borderRadius: 8,
     // marginHorizontal: 20,

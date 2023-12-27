@@ -18,11 +18,12 @@ import {
   ThemeContext,
   getFormattedAmount,
   getCalculatedAmount,
+  colors,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated, ScrollView } from 'react-native';
 import moment from 'moment';
 import { DisplayCard } from './DisplayCard';
 import { TopHeader } from '../DistributorHome/TopHeader';
@@ -107,7 +108,8 @@ export const ZonoDigitalHome: React.FC = () => {
   const summary = useMemo(
     () => [
       {
-        backgroundColor: '#E1F9DC',
+        backgroundColor: colors.zonoWhite.color,
+        leftBarColor: colors.zonoDigitalGreen.color,
         heading: 'Cumulative Orders',
         dateRange: orderTimeRange,
         setDateRange: setOrderTimeRange,
@@ -115,7 +117,8 @@ export const ZonoDigitalHome: React.FC = () => {
           {
             key: '0',
             heading: 'Total Orders',
-            value: cumulativeOrdersResponse.data?.totalOrders ?? 0,
+            value: ` ${cumulativeOrdersResponse.data?.totalOrders ?? 0} Orders`,
+            textColor: colors.zonoDigitalGreen.color,
           },
           {
             key: '1',
@@ -130,7 +133,8 @@ export const ZonoDigitalHome: React.FC = () => {
         ],
       },
       {
-        backgroundColor: '#D4DEF6',
+        backgroundColor: colors.zonoWhite.color,
+        leftBarColor: colors.electricViolet.color,
         heading: 'Cumulative Claims',
         dateRange: returnTimeRange,
         setDateRange: setReturnTimeRange,
@@ -138,20 +142,19 @@ export const ZonoDigitalHome: React.FC = () => {
           {
             key: '0',
             heading: 'Total Returns',
-            value:
-              // cumulativeReturnsResponse.data?.totalReturns ??
-              0,
+            value: `${
+              cumulativeReturnsResponse.data?.totalReturns ?? 0
+            } Claims`,
+            textColor: colors.electricViolet.color,
           },
           {
             key: '1',
             heading: 'Total Returns Amount',
             value: getCalculatedAmount(
-              // cumulativeReturnsResponse?.data?.totalReturnAmount ??
-              '0'
+              cumulativeReturnsResponse?.data?.totalReturnAmount ?? '0'
             ),
             fullAmount: getFormattedAmount(
-              // Number(cumulativeReturnsResponse.data?.totalReturnAmount) ??
-              0
+              Number(cumulativeReturnsResponse.data?.totalReturnAmount) ?? 0
             ),
           },
         ],
@@ -222,27 +225,23 @@ export const ZonoDigitalHome: React.FC = () => {
   }, [fetchMFADetailsResponse]);
 
   return (
-    <LinearGradient
-      colors={Object.values(theme.linearGradient)}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
+    <div
       style={{
         flex: 1,
-        paddingHorizontal: 15,
-        paddingVertical: 8,
+        overflowY: 'auto',
+        display: 'flex',
+        flexDirection: 'column',
+        paddingInline: 15,
+        paddingBlock: 8,
+        backgroundImage: `radial-gradient(circle 250px at  left 200px top 200px, rgba(52, 73, 232, 0.3), rgba(119, 138, 240, 0.3), transparent 70%),
+           radial-gradient(circle 250px at bottom 200px right 200px, rgba(52, 167, 232, 0.3), rgba(119, 196, 240, 0.3),transparent 70%)`,
       }}
     >
       <TopHeader
         scrollPosition={scrollPosition}
         toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
       />
-      <Animated.ScrollView
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
-          { useNativeDriver: false }
-        )}
-        contentInsetAdjustmentBehavior="automatic"
-      >
+      <ScrollView>
         <View
           style={{
             paddingBottom: 12,
@@ -257,26 +256,40 @@ export const ZonoDigitalHome: React.FC = () => {
         </View>
 
         <View>
-          <Text
-            style={[
-              {
-                ...theme.fontConfig.semiBold,
-                fontSize: 20,
-                paddingHorizontal: 20,
-                paddingBottom: 10,
-              },
-            ]}
+          <View
+            style={{
+              flexDirection: 'row',
+              marginBottom: 10,
+              alignItems: 'center',
+            }}
           >
-            Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
-          </Text>
+            <Text
+              style={[
+                {
+                  ...theme.fontConfig.semiBold,
+                  fontSize: 20,
+                  paddingLeft: 20,
+                  paddingRight: 10,
+                  letterSpacing: 0.4,
+                },
+              ]}
+            >
+              Connected Principals
+            </Text>
+            <View style={styles.principalCountTag}>
+              <Text style={{ ...theme.fontConfig.semiBold, fontSize: 12 }}>
+                {linkedWorkspaces?.length ?? 0}
+              </Text>
+            </View>
+          </View>
           <div className={'principalCardContainer'}>
             {linkedWorkspaces?.map((item) => (
               <PrincipalCard principal={item} />
             ))}
           </div>
         </View>
-      </Animated.ScrollView>
-    </LinearGradient>
+      </ScrollView>
+    </div>
   );
 };
 
@@ -296,5 +309,17 @@ const styles = StyleSheet.create({
     fontFamily: 'Fira Sans, SemiBold',
     fontWeight: 'bold',
     padding: 15,
+  },
+  principalCountTag: {
+    backgroundColor: colors.zonoWhite.color,
+    shadowColor: '#B5C1D829',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 20,
+    borderRadius: 50,
+    width: 24,
+    height: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

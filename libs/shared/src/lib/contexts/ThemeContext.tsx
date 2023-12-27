@@ -2,6 +2,7 @@ import React, { createContext, ReactNode } from 'react';
 import { colors } from '../colors/colors';
 import { AppTheme, CurrentTheme, Environment, Theme } from '../types';
 import { getConfigValue } from '../helpers';
+import { fontConfig } from '../fonts/fonts';
 
 const appTheme: AppTheme = {
   dark: {
@@ -34,6 +35,10 @@ const appTheme: AppTheme = {
       background: colors.gunMetal.teritiary,
       background2: '#285376',
       foreground: colors.queenBlue.primary,
+      right: {
+        iconColor: colors.white.color,
+        hoverIconColor: colors.royalOrange.color,
+      },
     },
     feed: {
       background: colors.darkGunmetal.color,
@@ -369,6 +374,18 @@ const appTheme: AppTheme = {
         border: colors.white.quaternary,
       },
     },
+    cartButton: {
+      background: `linear-gradient(to right, ${colors.darkBlueLinearGradient.firstColor}, ${colors.darkBlueLinearGradient.secondColor})`,
+      iconColor: colors.white.color,
+      bubbleColor: colors.royalOrange.color,
+      textColor: colors.eerieBlack.teritiary,
+    },
+    headerCartButton: {
+      background: `linear-gradient(to right, ${colors.darkBlueLinearGradient.firstColor}, ${colors.darkBlueLinearGradient.secondColor})`,
+      iconColor: colors.white.color,
+      bubbleColor: colors.royalOrange.color,
+      textColor: colors.eerieBlack.teritiary,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -448,6 +465,10 @@ const appTheme: AppTheme = {
       background: colors.steelBlue.color,
       foreground: colors.blueGray.color,
       background2: '#285376',
+      right: {
+        iconColor: colors.white.color,
+        hoverIconColor: colors.royalOrange.color,
+      },
     },
     feed: {
       background: colors.white.color,
@@ -790,6 +811,18 @@ const appTheme: AppTheme = {
         border: colors.white.quaternary,
       },
     },
+    cartButton: {
+      background: `linear-gradient(to right, ${colors.darkBlueLinearGradient.firstColor}, ${colors.darkBlueLinearGradient.secondColor})`,
+      iconColor: colors.white.color,
+      bubbleColor: colors.royalOrange.color,
+      textColor: colors.eerieBlack.teritiary,
+    },
+    headerCartButton: {
+      background: `linear-gradient(to right, ${colors.darkBlueLinearGradient.firstColor}, ${colors.darkBlueLinearGradient.secondColor})`,
+      iconColor: colors.white.color,
+      bubbleColor: colors.royalOrange.color,
+      textColor: colors.eerieBlack.teritiary,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',
@@ -837,6 +870,456 @@ const appTheme: AppTheme = {
       },
     },
   },
+  zonoDigital: {
+    light: {
+      primary: colors.white.color,
+      secondary: colors.steelBlue.color,
+      teritiary: colors.black.color,
+      linearGradient: {
+        primary: colors.brightGray.color,
+        secondary: colors.brightGray.color,
+      },
+      dropDown: {
+        background: colors.white.color,
+        primary: colors.antiFlashWhite.color,
+        arrow: colors.sonicSilver.color,
+        borderColor: colors.steelBlue.opacity50,
+      },
+      principalCard: {
+        background: colors.ghostWhite.color,
+        default: colors.eerieBlack.teritiary,
+        heading: colors.gray.primary,
+        success: colors.apple.secondary,
+        danger: colors.venetianRed.color,
+        divider: colors.lavender.color,
+      },
+      sideBar: {
+        background: colors.blackCrow.color,
+        foreground: colors.blueGray.color,
+        background2: colors.zonoWhite.color,
+        right: {
+          iconColor: '#9BA4B3',
+          hoverIconColor: colors.zonoDigitalBlue.color,
+        },
+      },
+      feed: {
+        background: colors.white.color,
+        itemBackground: colors.ghostWhite.color,
+        heading: colors.gray.primary,
+        highlight: colors.steelBlue.color,
+        icon: colors.gainsBoro.primary,
+        iconBackground: colors.antiFlashWhite.color,
+      },
+      graphs: {
+        header: colors.cultured.primary,
+        background: colors.white.color,
+        border: colors.cultured.primary,
+        stroke: colors.apple.secondary,
+        legend: colors.cultured.primary,
+        footer: colors.aliceBlue.color,
+      },
+      highlight: {
+        primary: colors.brightGray.primary,
+        secondary: colors.brightGray.primary,
+        teritiary: colors.mariGold.primary,
+        divider: {
+          primary: colors.onyx.primary,
+        },
+        underline: colors.mariGold.primary,
+        text: colors.black.color,
+      },
+      datepicker: {
+        background: colors.cultured.primary,
+        text: colors.eerieBlack.teritiary,
+      },
+      principalHeader: {
+        background: colors.white.color,
+        header: colors.white.color,
+        foreground: colors.ghostWhite.color,
+        border: colors.antiFlashWhite.primary,
+      },
+      table: {
+        firstRow: colors.white.color,
+        secondRow: colors.ghostWhite.color,
+        linearGradient: {
+          primary: colors.white.color,
+          secondary: colors.white.color,
+        },
+        card: colors.antiFlashWhite.color,
+        tag: colors.antiFlashWhite.color,
+        highlight: colors.brightGray.primary,
+        foreground: {
+          primary: colors.manatee.opacity10,
+          secondary: colors.manatee.opacity10,
+        },
+        underline: colors.steelBlue.color,
+      },
+      header: {
+        primary: colors.white.color,
+        secondary: colors.philippineGrey.color,
+      },
+      status: {
+        success: colors.apple.secondary,
+        danger: colors.persianRed.color,
+        default: colors.eerieBlack.teritiary,
+        neutral: colors.mariGold.primary,
+        accent: colors.maximumBlue.color,
+        background: {
+          success: colors.middleGreen.opacity10,
+          danger: colors.persianRed.opacity10,
+          default: colors.transparent.color,
+          neutral: colors.transparent.color,
+          accent: colors.babyBlueEyes.opacity20,
+        },
+      },
+      drawer: {
+        background: colors.white.color,
+        header: colors.antiFlashWhite.color,
+        border: colors.gainsBoro.primary,
+        foreground: colors.white.color,
+        expandedId: {
+          primary: colors.white.color,
+          secondary: colors.antiFlashWhite.color,
+        },
+        tab: colors.white.color,
+      },
+      tag: colors.white.color,
+      calendar: {
+        background: colors.white.color,
+        border: colors.cadetBlue.color,
+      },
+      filter: {
+        background: colors.ghostWhite.color,
+        text: colors.gray.primary,
+        foreground: colors.antiFlashWhite.color,
+        highlight: colors.steelBlue.color,
+        input: colors.white.color,
+        border: colors.gainsBoro.primary,
+        header: colors.white.color,
+        divider: colors.chineseWhite.primary,
+        tick: colors.apple.secondary,
+      },
+      columnFilter: {
+        background: colors.ghostWhite.color,
+        text: colors.gray.primary,
+        border: colors.brightGray.secondary,
+        checkBoxUnchecked: '#BFC0C250',
+      },
+      filterButton: {
+        selected: {
+          backgroundColor: colors.azureishWhite.primary,
+          borderColor: colors.cyanAzure.opacity25,
+        },
+        unselected: {
+          backgroundColor: 'transparent',
+          borderColor: 'transparent',
+        },
+      },
+      principalSelection: {
+        border: colors.brightGray.secondary,
+        background: colors.ghostWhite.color,
+        divider: colors.antiFlashWhite.color,
+        footer: colors.ghostWhite.color,
+        header: colors.white.color,
+        foreground: colors.white.color,
+        tag: colors.apple.opacity10,
+        text: colors.apple.secondary,
+      },
+      communication: {
+        border: colors.brightGray.secondary,
+        background: 'transparent',
+        foreground: '#ECF0F5',
+        primaryButton: { text: colors.white.color, background: '#4481B4' },
+        sideListBackground: colors.white.color,
+        underline: '#F39C26',
+        accordionIcon: '#4481B4',
+        containerBg: '#ECF0F5',
+        myChatBubbleBg: '#4481B415',
+        userChatBubbleBg: '#DFE0E0',
+        sendIcon: '#4481B4',
+      },
+      teamList: {
+        icon: '#E85B49',
+        button: {
+          primary: '#E85B49',
+          secondary: '#24252F',
+          background: '#ffffff',
+        },
+        text: '#000000',
+        backGround: {
+          primary: colors.ghostWhite.color,
+          secondary: '#FAF9F6',
+          bg03: '#FAF9F6',
+        },
+      },
+      listItems: {
+        listItemColor1: '#244091',
+        listItemColor2: '#492999',
+        listItemColor3: '#9C8743',
+        listItemColor4: '#853071',
+        listItemColor5: '#862E29',
+        listItemColor6: '#244091',
+        listItemColor7: '#492999',
+        listItemColor8: '#9C8743',
+        listItemColor9: '#853071',
+        listItemColor10: '#862E29',
+        listItemColor11: '#244091',
+      },
+      gradientButton: colors.zonoDigitalBlueLinearGradient,
+      button: {
+        primary: colors.gainsBoro.primary,
+        hover: '#ffffff33',
+      },
+      opacity: {
+        primary: colors.zonoWhite.opacity80,
+      },
+      opacity1: {
+        primary: colors.gunMetal.opacity50,
+      },
+      gradientFilter: colors.darkBlueLinearGradient,
+      menu: {
+        background: colors.white.color,
+      },
+      dateRangePicker: {
+        backdrop: colors.zonoWhite.opacity80,
+        background: colors.ghostWhite.color,
+        heading: colors.eerieBlack.teritiary,
+      },
+      enableEdit: false,
+      addToCart: {
+        input: colors.white.color,
+        backGround: colors.grey.color,
+      },
+      details: {
+        header: colors.darkGunmetal.color,
+        subheader: colors.charlestonGrey.color,
+      },
+      horizontalLine: {
+        primary: colors.lightGrey.secondColor,
+      },
+      active: {
+        primary: colors.mediumSeaGreen.secondColor,
+      },
+      input: {
+        border: colors.manatee.secondary,
+        placeHolder: colors.black.color,
+        label: colors.grey.tertiary,
+      },
+      closeIcon: colors.gainsBoro.primary,
+      orderTypeTags: {
+        reorder: {
+          backgroundColor: colors.paleLavender.color,
+          borderColor: colors.blueMagentaViolet.opacity20,
+          text: colors.blueMagentaViolet.color,
+          borderRadius: 32,
+        },
+        upload: {
+          backgroundColor: colors.lightGoldenrodYellow.color,
+          borderColor: colors.metallicSunburst.opacity20,
+          text: colors.metallicSunburst.color,
+          borderRadius: 32,
+        },
+        email: {
+          backgroundColor: colors.alabaster.color,
+          borderColor: colors.milkChocolate.opacity20,
+          text: colors.milkChocolate.color,
+          borderRadius: 32,
+        },
+        manual: {
+          backgroundColor: colors.azureishWhite.color,
+          borderColor: colors.darkCornflowerBlue.opacity20,
+          text: colors.darkCornflowerBlue.color,
+          borderRadius: 32,
+        },
+        dterp: {
+          backgroundColor: colors.allMadeUp.color,
+          borderColor: colors.hollyHock.opacity20,
+          text: colors.hollyHock.color,
+          borderRadius: 32,
+        },
+      },
+      orderStatusTags: {
+        submitted: {
+          backgroundColor: colors.mediumAquamarine.opacity10,
+          borderColor: colors.mediumAquamarine.opacity10,
+          text: colors.munsellGreen.color,
+          borderRadius: 4,
+        },
+        waiting: {
+          backgroundColor: colors.royalOrange.opacity10,
+          borderColor: colors.royalOrange.opacity10,
+          text: colors.royalOrange.color,
+          borderRadius: 4,
+        },
+        billed: {
+          backgroundColor: colors.steelBlue.opacity10,
+          borderColor: colors.steelBlue.opacity10,
+          text: colors.steelBlue.color,
+          borderRadius: 4,
+        },
+        cancelled: {
+          backgroundColor: colors.persianRed.opacity10,
+          borderColor: colors.persianRed.opacity10,
+          text: colors.persianRed.color,
+          borderRadius: 4,
+        },
+      },
+      returnTooltipTags: {
+        accepted: {
+          color: colors.munsellGreen.primary,
+          text: colors.munsellGreen.primary,
+        },
+        rejected: {
+          text: colors.venetianRed.color,
+          color: colors.venetianRed.color,
+        },
+        templateNotFound: {
+          text: colors.persianRed.color,
+          color: colors.persianRed.color,
+        },
+        ticketCreated: {
+          text: colors.royalOrange.color,
+          color: colors.royalOrange.color,
+        },
+      },
+      returnStatusTags: {
+        draft: {
+          backgroundColor: colors.gray.opacity10,
+          borderColor: colors.gray.opacity10,
+          text: colors.gray.primary,
+          borderRadius: 4,
+        },
+        submitted: {
+          backgroundColor: colors.mediumAquamarine.opacity10,
+          borderColor: colors.mediumAquamarine.opacity10,
+          text: colors.munsellGreen.color,
+          borderRadius: 4,
+        },
+        waiting: {
+          backgroundColor: colors.royalOrange.opacity10,
+          borderColor: colors.royalOrange.opacity10,
+          text: colors.royalOrange.color,
+          borderRadius: 4,
+        },
+        rejected: {
+          backgroundColor: colors.persianRed.opacity10,
+          borderColor: colors.persianRed.opacity10,
+          text: colors.persianRed.color,
+          borderRadius: 4,
+        },
+        transit: {
+          backgroundColor: colors.steelBlue.opacity10,
+          borderColor: colors.steelBlue.opacity10,
+          text: colors.steelBlue.color,
+          borderRadius: 4,
+        },
+        issued: {
+          backgroundColor: colors.paleLavender.opacity50,
+          borderColor: colors.paleLavender.opacity50,
+          text: colors.blueMagentaViolet.color,
+          borderRadius: 4,
+        },
+      },
+      searchKeyTags: {
+        backgroundColor: colors.steelBlue.opacity10,
+        borderColor: colors.steelBlue.opacity50,
+        text: colors.eerieBlack.teritiary,
+        borderRadius: 22,
+      },
+      disabledButton: {
+        background: colors.chineseWhite.primary,
+        text: colors.gray.primary,
+      },
+      accordian: {
+        openTitleBackground: colors.chineseWhite.opacity40,
+        closeTitleBackground: colors.white.color,
+      },
+      orderClaims: {
+        header: {
+          background: colors.ghostWhite.color,
+        },
+        card: {
+          background: colors.white.primary,
+          border: colors.white.quaternary,
+        },
+      },
+      background: {
+        primary: colors.white.color,
+        secondary: colors.steelBlue.color,
+      },
+      text: {
+        primary: colors.eerieBlack.teritiary,
+        secondary: colors.indigo.color,
+      },
+      cartButton: {
+        background: colors.lightSlateGrey.color,
+        iconColor: colors.slateGray.color,
+        bubbleColor: colors.white.color,
+        textColor: colors.slateGray.color,
+      },
+      headerCartButton: {
+        background:
+          'linear-gradient(76deg, #E83535 0%, #8135E8 52%, #35A7E8 100%)',
+        iconColor: colors.zonoWhite.color,
+        bubbleColor: colors.blackCrow.color,
+        textColor: colors.zonoWhite.color,
+      },
+      fontConfig: {
+        bold: {
+          fontFamily: 'HelveticaNeue',
+          fontWeight: '900' as const,
+        },
+        semiBold: {
+          fontFamily: 'HelveticaNeue',
+          fontWeight: '600' as const,
+        },
+        medium: {
+          fontFamily: 'HelveticaNeue-Medium',
+          fontWeight: '600' as const,
+        },
+        regular: {
+          fontFamily: 'HelveticaNeue-Regular',
+          fontWeight: '500' as const,
+        },
+        italic: {
+          fontFamily: 'HelveticaNeue-RegularItalic',
+          fontWeight: '500' as const,
+        },
+        light: {
+          fontFamily: 'HelveticaNeue-Light',
+          fontWeight: '500' as const,
+        },
+        thin: {
+          fontFamily: 'HelveticaNeue-Thin',
+          fontWeight: '500' as const,
+        },
+        ultraThin: {
+          fontFamily: 'HelveticaNeue-Ultralight',
+          fontWeight: '500' as const,
+        },
+        boldItalic: {
+          fontFamily: 'HelveticaNeue-Regular',
+          fontWeight: '900' as const,
+        },
+        semiBoldItalic: {
+          fontFamily: 'HelveticaNeue-RegularItalic',
+          fontWeight: '600' as const,
+        },
+        condensedRegular: {
+          fontFamily: 'Segoe-UI-Bold',
+          fontWeight: '500' as const,
+        },
+        condensedSemiBold: {
+          fontFamily: '',
+          fontWeight: '600' as const,
+        },
+        firaSansRegular: {
+          fontFamily: 'Fira Sans, Regular',
+          fontWeight: '500' as const,
+        },
+      },
+    },
+  },
 };
 
 export interface ThemeContextInterface {
@@ -858,7 +1341,9 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
   const env = getConfigValue('ENV');
 
   const [currentTheme, setCurrentTheme] = React.useState<Theme>(
-    env === Environment.PHARM_CONNECT ? appTheme.light : appTheme.dark
+    env === Environment.PHARM_CONNECT
+      ? appTheme.light
+      : appTheme.zonoDigital.light
   );
 
   // Retrieve the data from localStorage on initial load

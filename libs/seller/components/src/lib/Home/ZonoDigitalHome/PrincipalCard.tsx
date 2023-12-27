@@ -74,21 +74,6 @@ const MiniCard: React.FC<MiniCard> = ({
     justifyContent: 'space-between',
     cursor: 'pointer',
   };
-  const miniCardStyle2 = {
-    height: 75,
-    width: '25%',
-    padding: 0,
-    borderColor: isHovered ? '#35A7E8' : '#DFE0E080',
-    background: '#FFFFFF 0% 0% no-repeat padding-box',
-    boxShadow: '0px 0px 6px #00000014',
-    border: '1px solid #DFE0E080',
-    borderRadius: '4px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    cursor: 'pointer',
-  };
-  const isReturnCard = name === 'Credit Notes Issued';
-
   const getSVG = (name) => {
     switch (name) {
       case 'Order Placed':
@@ -101,60 +86,6 @@ const MiniCard: React.FC<MiniCard> = ({
         return '';
     }
   };
-  if (isReturnCard)
-    return (
-      <div
-        key={key}
-        style={{ ...miniCardStyle2, flexDirection: 'column' }}
-        // onMouseEnter={handleMouseEnter}
-        // onMouseLeave={handleMouseLeave}
-        // onClick={navigate}
-      >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            height: '100%',
-            padding: 10,
-          }}
-        >
-          <Text
-            numberOfLines={2}
-            style={{
-              fontSize: 12,
-              paddingTop: 5,
-              color: isHovered ? colors.steelBlue.color : colors.gray.primary,
-            //   textDecorationLine: isHovered ? 'underline' : 'none',
-            }}
-          >
-            {name}
-          </Text>
-          <CustomSvg
-            svg={getSVG(name)}
-            colors={{
-              fill: isHovered ? '#F39C26' : colors.grey.color,
-            }}
-          />{' '}
-        </div>
-
-        <div
-          style={{
-            borderRadius: 4,
-            textAlign: 'center',
-            backgroundColor: '#F9E9D4',
-            display: 'inline-block',
-            ...{
-              fontSize: 10,
-              ...theme.fontConfig.bold,
-              color: '#A37151',
-            },
-          }}
-        >
-          COMING SOON
-        </div>
-      </div>
-    );
 
   return (
     <div
@@ -202,7 +133,8 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
     () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
     [ledgerDetailsResponse]
   );
-  const [isPrincipalHover, setIsPrincipalHover] = useState(false);
+  const [isAvatarTextHover, setIsAvatarTextHover] = useState(false);
+  const [isPrincipalCardHover, setIsPrincipalCardHover] = useState(false);
   useEffect(() => {
     fetchCartSummary({
       sellerWorkspaceId: principal?.principalWorkspaceId ?? '',
@@ -414,7 +346,10 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         trigger={
           <View style={{ width: '40%' }}>
             <LinearGradient
-              colors={Object.values(theme.gradientFilter)}
+              colors={[
+                colors.lightSlateGrey.color,
+                colors.lightSlateGrey.color,
+              ]}
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 1 }}
               style={{
@@ -422,8 +357,6 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
                 height: '100%',
                 borderRadius: 4,
                 justifyContent: 'center',
-                borderColor: '#4481B433',
-                borderWidth: 1,
                 // @ts-ignore
                 cursor: 'pointer',
               }}
@@ -436,7 +369,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
                   },
                   {
                     ...theme.fontConfig.bold,
-                    color: colors.zonoWhite.color,
+                    color: colors.slateGray.color,
                   },
                 ]}
               >
@@ -456,6 +389,8 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       style={styles.container}
       className="principal-card"
       id="dt-tour-principal-card"
+      onMouseEnter={() => setIsPrincipalCardHover(true)}
+      onMouseLeave={() => setIsPrincipalCardHover(false)}
     >
       <View
         style={[
@@ -484,14 +419,14 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
             <div
               style={{ cursor: 'pointer' }}
               onClick={() => navigateToPrincipalScreen('Products')}
-              onMouseEnter={() => setIsPrincipalHover(true)}
-              onMouseLeave={() => setIsPrincipalHover(false)}
+              onMouseEnter={() => setIsAvatarTextHover(true)}
+              onMouseLeave={() => setIsAvatarTextHover(false)}
             >
               <Text
                 style={{
                   ...theme.fontConfig.semiBold,
                   fontSize: 20,
-                  textDecorationLine: isPrincipalHover ? 'underline' : 'none',
+                  textDecorationLine: isAvatarTextHover ? 'underline' : 'none',
                 }}
               >
                 {principal?.spaceName}
@@ -520,31 +455,65 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         </View>
       </View>
       {/* ledger strip */}
-      <View style={styles.ledgerStrip}>
-        {/* <View style={styles.flexRow}>
-        <Text
+      <div style={styles.ledgerStrip}>
+        <div
           style={{
-            ...theme.fontConfig.regular,
-            color: colors.eerieBlack.teritiary,
-            fontSize: 16,
+            ...styles.flexRow,
+            background: `transparent linear-gradient(270deg, ${
+              isPrincipalCardHover ? '#FFCCD000' : '#D4D8DE00'
+            } 0%, ${isPrincipalCardHover ? '#FFCCD0' : '#B8BEC933 '} 100%)`,
+            flex: 1,
+            paddingLeft: 20,
+            paddingBlock: 10,
           }}
         >
-          {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
-        </Text>
-        <Text
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              color: colors.eerieBlack.teritiary,
+              fontSize: 16,
+            }}
+          >
+            {ledgerClosingBalance < 0 ? 'To Receive' : 'To Pay'}:{' '}
+          </Text>
+          <Text
+            style={{
+              ...theme.fontConfig.semiBold,
+              color: isPrincipalCardHover
+                ? colors.persianRed.color
+                : colors.eerieBlack.color,
+              fontSize: 16,
+            }}
+          >
+            {getFormattedAmount(Math.abs(ledgerClosingBalance))}
+          </Text>
+        </div>
+        <div
+          onClick={() => navigateToPrincipalScreen('Ledgers')}
           style={{
-            ...theme.fontConfig.semiBold,
-            color: colors.persianRed.color,
-            fontSize: 16,
+            ...styles.flexRow,
+            flex: 1,
+            justifyContent: 'flex-end',
+            background:
+              'transparent linear-gradient(270deg, #34A7E81A 0%, #34A7E800 100%)',
+            paddingRight: 20,
+            paddingBlock: 10,
+            cursor: 'pointer'
           }}
         >
-          {getFormattedAmount(Math.abs(ledgerClosingBalance))}
-        </Text>
-        </View> */}
-        <TouchableOpacity onPress={() => navigateToPrincipalScreen('Ledgers')}>
-          <Text style={styles.linkText}> View Ledger</Text>
-        </TouchableOpacity>
-      </View>
+          <Text style={[theme.fontConfig.regular, styles.linkText]}>
+            {' '}
+            View Ledger
+          </Text>
+          <Icon
+            type={'entypo'}
+            name={'chevron-thin-right'}
+            size={14}
+            color={colors.zonoDigitalBlue.color}
+            style={{ paddingLeft: 4 }}
+          />
+        </div>
+      </div>
       <View
         style={[
           styles.justifyContentBetween,
@@ -604,7 +573,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               height: '100%',
               borderRadius: 4,
               justifyContent: 'center',
-              borderColor: '#4481B433',
+              borderColor: colors.lightSlateGrey.color,
               borderWidth: 1,
             }}
             textStyle={[
@@ -614,7 +583,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               },
               {
                 ...theme.fontConfig.bold,
-                color: colors.steelBlue.color,
+                color: colors.slateGray.color,
               },
             ]}
           />
@@ -627,6 +596,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
 
 const styles = StyleSheet.create({
   flexRow: {
+    display: 'flex',
     flexDirection: 'row',
   },
   justifyContentBetween: {
@@ -643,25 +613,18 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    // flex: 1,
     height: 300,
     marginBottom: 20,
     paddingTop: 20,
-    // backgroundColor: colors.zonoWhite.color,
-    // borderWidth: 1,
-    // borderColor: '#C9CCD6CC',
-    // borderRadius: 8,
   },
   ledgerStrip: {
+    display: 'flex',
     flexDirection: 'row',
     paddingHorizontal: 10,
     justifyContent: 'center',
     alignItems: 'center',
     height: '15%',
-    backgroundColor: colors.lightGoldenrodYellow.color,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: '#C9CCD6CC',
+    backgroundColor: colors.zonoWhite.color,
   },
   ledgerNumber: {
     height: 16,
@@ -669,8 +632,7 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: 14,
-    textDecorationLine: 'underline',
-    color: colors.steelBlue.color,
+    color: colors.zonoDigitalBlue.color,
   },
   miniCard: {
     width: 110,
