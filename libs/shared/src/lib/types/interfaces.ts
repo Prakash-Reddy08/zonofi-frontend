@@ -741,6 +741,7 @@ export interface AppTheme {
 export enum CurrentTheme {
   light = 'light',
   dark = 'dark',
+  zonoDigital = 'zonoDigital',
 }
 
 export interface TagStyle {
@@ -1033,6 +1034,9 @@ export interface Theme {
   };
   cartButton: CartButton;
   headerCartButton: CartButton;
+  selectedTab: {
+    color: string;
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;

@@ -1,9 +1,10 @@
 import React, { useContext } from 'react';
 import { Text, View, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Switch } from 'react-native-paper';
-import { ThemeContext } from '@zonofi/shared';
+import { Environment, ThemeContext, getConfigValue } from '@zonofi/shared';
 import { Notification_, NotificationType } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 interface NotificationItemProps {
   notificationType: NotificationType | any;
@@ -27,6 +28,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const notifications = [
     Notifications.EMAIL,
     Notifications.WEB,
@@ -49,7 +51,9 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
               isDisabled && selected
                 ? SVGS.ChechBoxGreySVG
                 : selected
-                ? SVGS.CheckBoxBlueSVG
+                ? isPharmConnect
+                  ? SVGS.CheckBoxBlueSVG
+                  : Z_SVGS.CheckSelected
                 : SVGS.CheckBox,
           }}
           style={styles.checkBox}
@@ -187,11 +191,13 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
           style={[
             styles.switch,
             {
-              backgroundColor: notification?.isSelected ? '#4481B4' : '#808285',
+              backgroundColor: notification?.isSelected
+                ? theme.selectedTab.color
+                : '#808285',
             },
           ]}
           color="#fff"
-          trackColor={{ false: '#808285', true: '#4481B4' }}
+          trackColor={{ false: '#808285', true: theme.selectedTab.color }}
           thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
         />
         <View style={{ flexDirection: 'column', width: '100%' }}>

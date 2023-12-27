@@ -386,6 +386,9 @@ const appTheme: AppTheme = {
       bubbleColor: colors.royalOrange.color,
       textColor: colors.eerieBlack.teritiary,
     },
+    selectedTab: {
+      color: colors.cyanAzure.color,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'FiraSans-Bold',
@@ -823,6 +826,9 @@ const appTheme: AppTheme = {
       bubbleColor: colors.royalOrange.color,
       textColor: colors.eerieBlack.teritiary,
     },
+    selectedTab: {
+      color: colors.cyanAzure.color,
+    },
     fontConfig: {
       bold: {
         fontFamily: 'Segoe-UI-Bold',
@@ -952,7 +958,7 @@ const appTheme: AppTheme = {
           primary: colors.manatee.opacity10,
           secondary: colors.manatee.opacity10,
         },
-        underline: colors.steelBlue.color,
+        underline: colors.zonoDigitalBlue.color,
       },
       header: {
         primary: colors.white.color,
@@ -1264,6 +1270,9 @@ const appTheme: AppTheme = {
         bubbleColor: colors.blackCrow.color,
         textColor: colors.zonoWhite.color,
       },
+      selectedTab: {
+        color: colors.zonoDigitalBlue.color,
+      },
       fontConfig: {
         bold: {
           fontFamily: 'HelveticaNeue',
@@ -1353,6 +1362,8 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
       setCurrentTheme(
         currentThemeString === CurrentTheme.dark
           ? appTheme.dark
+          : currentThemeString === CurrentTheme.zonoDigital
+          ? appTheme.zonoDigital.light
           : appTheme.light
       );
     }
@@ -1360,11 +1371,19 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
 
   const toggleTheme = () => {
     const newTheme =
-      currentTheme === appTheme.dark ? appTheme.light : appTheme.dark;
+      env === Environment.ZONO_DIGITAL
+        ? appTheme.zonoDigital.light
+        : currentTheme === appTheme.dark
+        ? appTheme.light
+        : appTheme.dark;
     setCurrentTheme(newTheme);
     localStorage.setItem(
       'currentTheme',
-      currentTheme === appTheme.dark ? CurrentTheme.light : CurrentTheme.dark
+      env === Environment.ZONO_DIGITAL
+        ? CurrentTheme.zonoDigital
+        : currentTheme === appTheme.dark
+        ? CurrentTheme.light
+        : CurrentTheme.dark
     );
   };
 
