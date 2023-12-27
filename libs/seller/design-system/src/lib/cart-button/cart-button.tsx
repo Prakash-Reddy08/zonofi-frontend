@@ -77,6 +77,10 @@ export const CartButton: React.FC<CartButtonProps> = ({
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null) as any;
+  const cartButtonStyle =
+    navigateToSearchAndOrderPath && navigateToUploadOrderFilePath
+      ? theme.headerCartButton
+      : theme.cartButton;
 
   const onPress = () => {
     onPressHandle && onPressHandle();
@@ -155,7 +159,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: theme.cartButton.background,
+          background: cartButtonStyle.background,
         }}
       >
         <CustomPopUp
@@ -172,7 +176,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
               <Icon
                 type="entypo"
                 name="shopping-cart"
-                color={colors.white.color}
+                color={cartButtonStyle.iconColor}
                 size={18}
               />
               <View
@@ -180,7 +184,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                   height: 14,
                   width: 24,
                   borderRadius: 10,
-                  backgroundColor: colors.royalOrange.color,
+                  backgroundColor: cartButtonStyle.bubbleColor,
                   position: 'absolute',
                   right: 10,
                   top: -1,
@@ -190,7 +194,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                 <Text
                   style={{
                     ...theme.fontConfig.bold,
-                    color: colors.eerieBlack.teritiary,
+                    color: cartButtonStyle.textColor,
                     fontSize: 10,
                     textAlign: 'center',
                     lineHeight: 14,
