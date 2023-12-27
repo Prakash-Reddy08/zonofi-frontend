@@ -6,6 +6,12 @@ import {
   ListItemText,
   ListSubheader,
 } from '@mui/material';
+import {
+  getUserData,
+  getWorkspace,
+  useAppSelector,
+  useLazyGetChannelsQuery,
+} from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 import * as React from 'react';
@@ -20,6 +26,10 @@ const sampleData = [{}];
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const { theme } = React.useContext(ThemeContext);
   const [open, setOpen] = React.useState(false);
+  const [getChannels, channelList] = useLazyGetChannelsQuery();
+  const inviteId = useAppSelector(getUserData).inviteId;
+  const workspaceId = useAppSelector(getWorkspace).id;
+  
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
     display: 'flex',
@@ -38,6 +48,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     flexDirection: 'row',
     alignItems: 'center',
   };
+
+  React.useEffect(() => {
+    getChannels({ params: { inviteId }, workspaceId });
+  }, []);
   return (
     <div
       style={{

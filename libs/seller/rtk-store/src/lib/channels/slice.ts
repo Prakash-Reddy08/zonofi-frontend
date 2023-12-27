@@ -53,7 +53,7 @@ export const channelsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder.addMatcher(
-      channelsApi.endpoints.createChannel.matchFulfilled,
+      channelsApi.endpoints.createOldChannel.matchFulfilled,
       (state, action) => {
         //@ts-ignore
         channelsSlice.caseReducers.addChannel(state, action);

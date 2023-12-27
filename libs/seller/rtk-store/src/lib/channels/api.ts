@@ -27,7 +27,7 @@ import {
 
 export const channelsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    createChannel: builder.mutation<Channel, CreateChannel>({
+    createOldChannel: builder.mutation<Channel, CreateChannel>({
       query: (CreateChannel) => {
         return {
           url: 'channel',
@@ -183,7 +183,6 @@ export const {
   useRemoveChannelMemberMutation,
   useEditChannelMutation,
   useChangeAccessTypeMutation,
-  useCreateChannelMutation,
   usePublishMessageToChannelHierarchyMutation,
   useMakeMemberAsAdminMutation,
   // useAddChannelMembersMutation,

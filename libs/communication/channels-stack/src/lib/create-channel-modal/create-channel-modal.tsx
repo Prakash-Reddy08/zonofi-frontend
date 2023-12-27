@@ -1,5 +1,6 @@
 import {
   FormControl,
+  FormHelperText,
   Input,
   InputAdornment,
   InputLabel,
@@ -7,12 +8,27 @@ import {
   OutlinedInput,
   TextField,
 } from '@mui/material';
-import { GradientButton, ThemeContext } from '@zonofi/shared';
+import {
+  Button,
+  GradientButton,
+  PlainButton,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import * as React from 'react';
-import InputEmoji from 'react-input-emoji';
+// import InputEmoji from 'react-input-emoji';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
 import './styles.css';
 import Icon from 'react-native-easy-icon';
+import { Picker } from 'emoji-picker-element';
+import {
+  CreateChannelRequest,
+  getLinkedWorkspaces,
+  getUserData,
+  getWorkspace,
+  useAppSelector,
+  useCreateChannelMutation,
+} from '@zonofi/seller-rtk-store';
 
 export interface ICreateChannelModalProps {
   createModalOpen: boolean;
@@ -21,11 +37,69 @@ export interface ICreateChannelModalProps {
 
 export const CreateChannelModal = (props: ICreateChannelModalProps) => {
   const { theme } = React.useContext(ThemeContext);
+  const [channelName, setChannelName] = React.useState('');
+  const [createClicked, setCreateClicked] = React.useState(false);
+  const [createChannel, createChannelResponse] = useCreateChannelMutation();
+  const inviteId = useAppSelector(getUserData).inviteId;
+  const workspaceId = useAppSelector(getWorkspace).id;
+
+  const validationError = !channelName && createClicked;
+
+  const handleCreateChannel = () => {
+    const payload: CreateChannelRequest = {
+      workspaceId: workspaceId,
+      inviteId: inviteId ? inviteId : '',
+      channelName: channelName,
+    };
+    createChannel(payload);
+  };
+
+  const StreamInput = (): JSX.Element => {
+    return (
+      <OutlinedInput
+        id="channel-name"
+        key="channel-name-2"
+        startAdornment={
+          <InputAdornment position="start">
+            {' '}
+            <Emoji unified="1f423" size={16} />
+          </InputAdornment>
+        }
+        endAdornment={
+          <InputAdornment position="end">
+            {channelName.length}/24
+          </InputAdornment>
+        }
+        inputProps={{
+          style: {
+            ...theme.fontConfig.regular,
+            fontSize: 16,
+          },
+        }}
+        value={channelName}
+        label="Channel Name"
+        style={{ width: '100%' }}
+        onChange={(e) => {
+          if (channelName.length < 24) {
+            setChannelName(e.target.value);
+            setCreateClicked(false);
+          }
+        }}
+        autoFocus={true}
+      />
+    );
+  };
 
   const nameInput = () => (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
       <div style={{ marginBottom: 8 }}>
-        <FormControl style={{ width: '100%' }} variant="outlined">
+        <FormControl
+          style={{ width: '100%' }}
+          error={validationError}
+          variant="outlined"
+          required
+          key={'channelNameInput2'}
+        >
           <InputLabel
             style={{
               ...theme.fontConfig.bold,
@@ -36,23 +110,16 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
           >
             Channel Name
           </InputLabel>
-          <OutlinedInput
-            startAdornment={
-              <InputAdornment position="start">
-                {' '}
-                <Emoji unified="1f423" size={16} />
-              </InputAdornment>
-            }
-            endAdornment={<InputAdornment position="end">0/24</InputAdornment>}
-            inputProps={{
-              style: {
-                ...theme.fontConfig.regular,
-                fontSize: 16,
-              },
-            }}
-            label="Channel Name"
-            style={{ width: '100%' }}
-          />
+          {StreamInput()}
+          {validationError && (
+            <FormHelperText
+              sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}
+              error={validationError}
+            >
+              Give your channel a name to continue. You can always change the
+              name later.
+            </FormHelperText>
+          )}
         </FormControl>
       </div>
       <div style={{ ...theme.fontConfig.regular, color: '#808285' }}>
@@ -70,8 +137,22 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         justifyContent: 'center',
         padding: 16,
       }}
+      onClick={() => {
+        !channelName && setCreateClicked(true);
+        channelName && handleCreateChannel();
+      }}
     >
-      <GradientButton width="360px" height="56px" text="Create" />
+      {channelName ? (
+        <GradientButton width="360px" height="56px" text="Create" />
+      ) : (
+        <PlainButton
+          color="#DFE0E0"
+          textColor="#808285"
+          width="360px"
+          height="56px"
+          text="Create"
+        />
+      )}
     </div>
   );
 
@@ -98,6 +179,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         Pick Channel icon of your choice
       </div>
       <div>
+        {}
         <EmojiPicker
           className="createChannelModalEmojiPicker"
           height={270}
@@ -165,7 +247,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       >
         {modalHeader()}
         {nameInput()}
-        {emojiInput()}
+        {/* {emojiInput()} */}
         {createButton()}
       </div>
     );
