@@ -3,6 +3,7 @@ import {
   colors,
   ColumnFilter,
   ColumnKey,
+  CustomSvg,
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
@@ -24,6 +25,7 @@ import { SmartFilter } from '../smart-filter/smart-filter';
 import _ from 'lodash';
 import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
+import { Hoverable } from 'react-native-web-hover';
 
 export type HeaderFeatures =
   | 'heading'
@@ -34,7 +36,8 @@ export type HeaderFeatures =
   | 'calendar'
   | 'pagination'
   | 'other'
-  | 'break';
+  | 'break'
+  | 'edit';
 
 export interface CustomHeaderProps {
   left: HeaderFeatures[];
@@ -89,6 +92,10 @@ export interface CustomHeaderProps {
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
+  edit?: {
+    editText?: string;
+    isEdit?: (val: boolean) => void;
+  };
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -104,6 +111,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   pagination,
   extraJSXElements,
   iconViewColor = colors.transparent.color,
+  edit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -194,6 +202,41 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             baseColor={iconViewColor}
           />
         </View>
+      ) : null,
+    },
+    {
+      id: 'edit',
+      content: edit?.editText ? (
+        <TouchableOpacity
+          onPress={() => edit?.isEdit && edit?.isEdit(true)}
+          style={{
+            flexDirection: 'row',
+            backgroundColor: colors.steelBlue.color,
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 150,
+            height: 38,
+            marginHorizontal: 10,
+            marginRight: 12,
+            borderRadius: 4,
+          }}
+        >
+          <CustomSvg
+            svg={Z_SVGS.CreateIcon}
+            colors={{ fill: colors.white.color }}
+          />
+          <Text
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 16,
+              color: colors.white.color,
+              lineHeight: 21,
+              marginLeft: 8,
+            }}
+          >
+            {edit?.editText}
+          </Text>
+        </TouchableOpacity>
       ) : null,
     },
     {

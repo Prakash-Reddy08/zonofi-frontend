@@ -77,3 +77,4 @@ export * from './lib/gradient-button/GradientButton';
 export * from './lib/toggle-pop-up/toggle-pop-up';
 export * from './lib/table-skeleton/table-skeleton';
 export * from './lib/coming-soon/ComingSoon';
+export * from './lib/floating-text-input/floating-text-input'

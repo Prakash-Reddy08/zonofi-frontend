@@ -44,6 +44,7 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
+  ProductEditMappingDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -51,7 +52,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
-import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -91,6 +91,7 @@ export const ProductsScreen: React.FC = () => {
   );
   const tabs = userType !== 'distributor' ? ['All'] : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
+  const [isEdit, setIsEdit] = useState(false);
 
   //Recommended Products Variables
   const [endRecordRecProducts, setEndRecordRecProducts] = useState(0);
@@ -505,7 +506,7 @@ export const ProductsScreen: React.FC = () => {
     selectedTab === 1
       ? ['search']
       : cfaView
-      ? ['search', 'filter', 'pagination']
+      ? ['search', 'filter', 'edit', 'pagination']
       : ['search', 'filter', 'break', 'pagination'];
 
   return (
@@ -578,6 +579,7 @@ export const ProductsScreen: React.FC = () => {
               placeholderText: 'Search by Product Name, SKU Code',
               searchKeyboardHandler: true,
             }}
+            edit={{ editText: 'Global Mapping', isEdit: setIsEdit }}
             iconViewColor={theme.table.linearGradient.primary}
           />
           <AppliedSmartFilterView />
@@ -680,6 +682,10 @@ export const ProductsScreen: React.FC = () => {
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
+      />
+      <ProductEditMappingDrawer
+        open={isEdit}
+        closeDrawer={() => setIsEdit(false)}
       />
     </>
   );

@@ -160,6 +160,7 @@ import CopyLinkGray from './svgs/copyGray.svg';
 import PeopleGreen from './svgs/people.svg';
 import People from './svgs/People';
 import Accessibility from './svgs/accessibility.svg';
+import CreateIcon from './svgs/createIcon.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -323,6 +324,7 @@ export const Z_SVGS = {
   PeopleGreen: PeopleGreen,
   People: People,
   Accessibility: Accessibility,
+  CreateIcon: CreateIcon,
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,

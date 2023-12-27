@@ -580,6 +580,14 @@ export type InvoiceDetailsColumnKey =
   | 'freeQuantity'
   | 'bouncedQuantity';
 
+export type ProductEditMappingColumnKey = 
+  | 'skuCode'
+  | 'productTitle'
+  | 'pts'
+  | 'packSize' 
+  | 'customers' 
+  | 'actions'
+
 export type TableKey =
   | 'trackPO'
   | 'principalOrders'
@@ -630,7 +638,9 @@ export type TableKey =
   | 'supportUser'
   | 'assignedCustomers'
   | 'orderEdit'
-  | 'cfaAddProductToOrder';
+  | 'cfaAddProductToOrder'
+  | 'productEditMapping'
+  ;
 
 export type BankAccountColumnKey =
   | 'bankName'
