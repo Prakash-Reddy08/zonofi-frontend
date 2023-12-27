@@ -23,6 +23,8 @@ export interface OrderEditListProps {
   ) => void;
   setSelectedId: (id: number) => void;
   setIsOpen: (state: boolean) => void;
+  importSource: string;
+  poFileId: string;
 }
 
 export const OrderEditList: React.FC<OrderEditListProps> = ({
@@ -32,6 +34,8 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   updateEditableData,
   setSelectedId,
   setIsOpen,
+  importSource,
+  poFileId,
 }) => {
   const getRowCellDataMap = (orderLines: EditLineData[]) => {
     return orderLines?.map((item) => {
@@ -54,8 +58,9 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
               : 0,
         },
         pts: getFormattedAmount(item?.pts),
-        orderedQty: item?.orderedQty,
-        modifyQty: {
+        uploadedQty: item?.uploadedQty ? item?.uploadedQty : '-',
+        multiMapping: item?.multiMapping ? item?.multiMapping : '-',
+        orderedQty: {
           product: {},
           productInOrder: item,
           setOrderData: updateEditableData,
@@ -67,16 +72,31 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
         headerDivision: item?.headerDivision,
         scheme: '-',
         actions: (
-          <>
-            {/* <ReplaceProduct /> */}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            {importSource !== 'manual' && item?.poFileLineId && (
+              <ReplaceProduct
+                currentLineData={item}
+                parentListData={data}
+                poFileId={poFileId}
+                updateEditableData={updateEditableData}
+              />
+            )}
             <TouchableOpacity
               onPress={() =>
-                updateEditableData('deleteLine', item?.productVariantId, item)
+                updateEditableData('deleteLine', item?.productVariantId, {
+                  ...item,
+                  isEdited: true,
+                })
               }
             >
               <Image source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }} />
             </TouchableOpacity>
-          </>
+          </View>
         ),
       };
     });

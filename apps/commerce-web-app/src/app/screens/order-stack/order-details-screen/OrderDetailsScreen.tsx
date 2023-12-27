@@ -13,6 +13,8 @@ import {
   TableSkeleton,
   colors,
   CustomSvg,
+  Modal,
+  Button,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -56,7 +58,15 @@ import {
   OrdersDetailsSearchCard,
   OrderEditList,
 } from '@zonofi/commerce-masters-stack';
-import { Linking, Pressable, Text, View } from 'react-native';
+import {
+  Image,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -118,6 +128,8 @@ export const OrderDetailsScreen: React.FC = () => {
   );
   const [filterEmpty, setFilterEmpty] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
+  const [showWarningModal, setShowWarningModal] = useState(false);
+  const [activeModalType, setActiveModalType] = useState('');
 
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -372,6 +384,7 @@ export const OrderDetailsScreen: React.FC = () => {
       if (index === -1) {
         updatedLines?.push({
           productVariantId: line?.productVariant?.id,
+          poFileLineId: line?.poFileLineId,
           quantity: '0',
         });
       }
@@ -379,6 +392,7 @@ export const OrderDetailsScreen: React.FC = () => {
     newLines?.forEach((line) => {
       updatedLines?.push({
         productVariantId: line?.productVariantId,
+        poFileLineId: line?.poFileLineId,
         quantity: line?.newQty?.toString(),
       });
     });
@@ -421,6 +435,8 @@ export const OrderDetailsScreen: React.FC = () => {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
+      setActiveModalType('saveSuccess');
+      setShowWarningModal(true);
     } else if (saveChangesResponse?.isError) {
       if ((saveChangesResponse?.error as any)?.data?.message?.message) {
         dispatch(
@@ -682,6 +698,162 @@ export const OrderDetailsScreen: React.FC = () => {
     );
   };
 
+  const renderWarningModal = (content: {
+    type: 'warning' | 'success';
+    title: string;
+    description: string;
+    singleBtn: boolean;
+    btnLeftText: string;
+    btnLeftOnClick: any;
+    btnRightText: string;
+    btnRightOnClick: any;
+  }) => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            {content.type === 'warning' ? (
+              <Image
+                source={{ uri: SVGS.WarningSymbol }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            ) : (
+              <Image
+                source={{ uri: SVGS.AcceptTick }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            )}
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.title}
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.description}
+            </Text>
+          </View>
+        </View>
+        <View
+          style={
+            content.singleBtn
+              ? styles.warningModalButtonContainerSingle
+              : styles.warningModalButtonContainer
+          }
+        >
+          {content.singleBtn ? (
+            <Button
+              variant={'gradient'}
+              text={content.btnRightText}
+              onPress={content.btnRightOnClick}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  color: colors.white.color,
+                },
+                { ...styles.warningModalButton },
+              ]}
+              outerStyle={styles.warningModalButtonOuterStyleSingle}
+            />
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[styles.warningModalReturnButton]}
+                onPress={content.btnLeftOnClick}
+              >
+                <Text
+                  style={[
+                    {
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: '#5281B0',
+                    },
+                  ]}
+                >
+                  {content.btnLeftText}
+                </Text>
+              </TouchableOpacity>
+              <Button
+                variant={'gradient'}
+                text={content.btnRightText}
+                onPress={content.btnRightOnClick}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  {
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    color: colors.white.color,
+                  },
+                  { ...styles.warningModalButton },
+                ]}
+                outerStyle={styles.warningModalButtonOuterStyle}
+              />
+            </>
+          )}
+        </View>
+      </View>
+    );
+  };
+
+  const disableSaveChanges = useMemo(() => {
+    if (response?.data?.lines?.length !== editableData?.length) {
+      return false;
+    }
+    for (let i = 0; i < editableData.length; i++) {
+      if (editableData[i].isEdited) {
+        return false;
+      }
+    }
+    return true;
+  }, [editableData]);
+
+  const multiMappingAvailable = useMemo(() => {
+    for (let i = 0; i < response?.data?.lines.length; i++) {
+      if (response?.data?.lines[i]?.isMultiMappingAvailable) {
+        return true;
+      }
+    }
+    return false;
+  }, [response]);
+
+  const getActiveModal = () => {
+    if (activeModalType === 'saveSuccess') {
+      return renderWarningModal({
+        type: 'success',
+        title: 'Success',
+        description: 'Order has been updated successfully.',
+        singleBtn: true,
+        btnLeftText: '',
+        btnLeftOnClick: undefined,
+        btnRightText: 'Done',
+        btnRightOnClick: () => setShowWarningModal(false),
+      });
+    }
+    return <></>;
+  };
+
   useEffect(() => {
     if (isEdit) {
       const editData: EditLineData[] = response?.data?.lines?.map((line) => {
@@ -695,7 +867,8 @@ export const OrderDetailsScreen: React.FC = () => {
                 : [],
           },
           pts: Number(line?.unitPrice),
-          orderedQty: line?.quantity,
+          uploadedQty: line?.uploadedQty,
+          multiMapping: line?.isMultiMappingAvailable?.toString(),
           orderedAmt: Number(line?.proratedLinePriceWithTax),
           orderSaving:
             Number(line?.linePrice) - Number(line?.discountedLinePrice),
@@ -705,6 +878,8 @@ export const OrderDetailsScreen: React.FC = () => {
           productVariantId: line?.productVariant?.id,
           id: line?.id,
           newQty: line?.quantity,
+          poFileLineId: line?.poFileLineId,
+          isEdited: false,
         };
       });
       setEditableData(editData);
@@ -739,6 +914,8 @@ export const OrderDetailsScreen: React.FC = () => {
         isDataEmpty={response?.data?.lines?.length === 0}
         onSaveChanges={onSaveChanges}
         savingChanges={saveChangesResponse?.isLoading}
+        disableSaveChanges={disableSaveChanges}
+        multiMappingAvailable={multiMappingAvailable}
       />
       <MultiToast
         toastsInfoList={[
@@ -873,10 +1050,23 @@ export const OrderDetailsScreen: React.FC = () => {
               <OrderEditList
                 data={editableData}
                 setData={setEditableData}
-                columnConfig={orderEditColumnConfig}
                 updateEditableData={updateEditableData}
                 setSelectedId={setSelectedId}
                 setIsOpen={setIsOpenProductDetails}
+                importSource={importSource}
+                poFileId={response?.data?.poFile?.id}
+                //@ts-ignore
+                columnConfig={
+                  importSource === 'manual'
+                    ? Object.fromEntries(
+                        Object.entries(orderEditColumnConfig).filter(
+                          ([key]) =>
+                            !key.includes('multiMapping') &&
+                            !key.includes('uploadedQty')
+                        )
+                      )
+                    : orderEditColumnConfig
+                }
               />
             ) : (
               <OrderDetailsList
@@ -925,8 +1115,76 @@ export const OrderDetailsScreen: React.FC = () => {
         selectedId={selectedId}
         includeSku={false}
       />
+      <Modal
+        open={showWarningModal}
+        onClickClose={() => setShowWarningModal(false)}
+        modalContent={getActiveModal()}
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+          borderRadius: 15,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
     </LinearGradient>
   );
 };
 
 export default OrderDetailsScreen;
+
+const styles = StyleSheet.create({
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalButtonContainerSingle: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  warningModalReturnButton: {
+    width: '48%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '48%',
+  },
+  warningModalButtonOuterStyleSingle: {
+    width: '85%',
+  },
+});

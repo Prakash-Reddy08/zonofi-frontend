@@ -32,7 +32,8 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
             borderTopRightRadius: index === tabs?.length - 1 ? 4 : 0,
             borderBottomRightRadius: index === tabs?.length - 1 ? 4 : 0,
             borderWidth: 1,
-            borderColor: selectedTab === index ? '#5281B0' : '#DFE0E0',
+            borderColor:
+              selectedTab === index ? theme.selectedTab.color : '#DFE0E0',
             alignItems: 'center',
             paddingHorizontal: 8,
           }}
@@ -40,12 +41,14 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
         >
           <View
             style={{
-              borderColor: selectedTab === index ? '#5281B0' : '#DFE0E040',
+              borderColor:
+                selectedTab === index ? theme.selectedTab.color : '#DFE0E040',
             }}
           >
             <Text
               style={{
-                color: selectedTab === index ? '#5281B0' : '#808285',
+                color:
+                  selectedTab === index ? theme.selectedTab.color : '#808285',
                 ...theme.fontConfig.bold,
               }}
             >

@@ -1,4 +1,4 @@
-// import { Z_SVGS } from '@zonofi/seller-design-system';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useSendOTPMutation } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -12,9 +12,12 @@ import {
   valueRequired,
   SUPPORT_USER_ROUTES,
   SHARED_SVGS,
+  getConfigValue,
+  Environment,
+  ThemeContext,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -39,6 +42,7 @@ const mobileNumberRegex = /^[0-9]{10}$/;
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isValid, setIsValid] = useState(false);
   const [value, setValue] = useState('');
@@ -46,10 +50,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [error, setError] = useState('');
   const [post, response] = useSendOTPMutation();
   const [locked, setLocked] = useState(false);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   // const [disableBtn, setDisableBtn] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
   const location = useLocation();
-
   const onSubmit = () => {
     isMobile
       ? post({ authChannel: 'mobile', mobile: `091${value}` })
@@ -216,8 +220,16 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       <View style={styles.container}>
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
-          <img src={SHARED_SVGS.brandLogo} style={styles.svg} />
-          <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3}</Text>
+          <img
+            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            style={{ ...styles.svg, width: isPharmConnect ? '15vw' : '8vw' }}
+            alt="logo"
+          />
+          <Text style={styles.regular16}>
+            {isPharmConnect
+              ? Strings.WELCOME_MESSAGE_3
+              : Strings.WELCOME_MESSAGE_ZONO_DIGITAL}
+          </Text>
         </View>
         <View style={styles.center}>
           <Text style={styles.bold20}>{Strings.LETS_GET_STARTED}</Text>
@@ -265,7 +277,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       <Button
         disabled={isBtnDisabled}
         variant={isBtnDisabled ? 'plain' : 'gradient'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
         text={response.isLoading ? 'Sending OTP...' : Strings.GENERATE_OTP}
         outerStyle={styles.buttonContainer}

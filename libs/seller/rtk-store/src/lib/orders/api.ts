@@ -38,6 +38,7 @@ import {
   OrderSchemeSummaryRequest,
   UpdateOrderRequest,
   UpdateOrderResponse,
+  SuggestedProducts,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
@@ -735,6 +736,20 @@ export const ordersApi = Api.injectEndpoints({
         }),
       }
     ),
+
+    suggestedMappingProducts: builder.mutation<
+      SuggestedProducts[],
+      {
+        workspaceId: string;
+        poFileLineId: string;
+        customerId: string;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/poFile/line/available-mapping/${args.workspaceId}?poFileLineId=${args.poFileLineId}&customerId=${args.customerId}`,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -771,4 +786,5 @@ export const {
   useOrderSchemeSummaryMutation,
   useLazyDownloadPOFileDetailsQuery,
   useUpdateOrderByCfaMutation,
+  useSuggestedMappingProductsMutation,
 } = ordersApi;
