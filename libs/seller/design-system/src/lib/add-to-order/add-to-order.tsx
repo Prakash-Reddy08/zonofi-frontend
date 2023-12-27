@@ -72,7 +72,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       productVariantId: product?.productVariantId,
       newQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
       isEdited: true,
-      multiMapping: '-'
+      multiMapping: '-',
     };
     setOrderData &&
       setOrderData('addLine', productInOrder?.productVariantId, newLineData);
@@ -130,8 +130,21 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       newLineData.newQty = Number(value);
       newLineData.isEdited = true;
     }
-    setOrderData &&
-      setOrderData('updateLine', productInOrder?.productVariantId, newLineData);
+    if (newLineData?.newQty === 0) {
+      setOrderData &&
+        setOrderData(
+          'deleteLine',
+          productInOrder?.productVariantId,
+          productInOrder
+        );
+    } else {
+      setOrderData &&
+        setOrderData(
+          'updateLine',
+          productInOrder?.productVariantId,
+          newLineData
+        );
+    }
   };
 
   return (

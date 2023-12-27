@@ -487,20 +487,35 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (searchTerm.length !== 0) {
-      setFilteredData(
-        response?.data?.lines?.filter((item) => {
-          return (
-            item?.productVariant?.sku
-              ?.toLowerCase()
-              .includes(searchTerm?.toLowerCase()) ||
-            item?.productVariant?.translations[0]?.name
-              ?.toLowerCase()
-              .includes(searchTerm?.toLowerCase())
-          );
-        })
-      );
+      if (isEdit) {
+        setEditableData(
+          editableData?.filter((item) => {
+            return (
+              item?.skuCode
+                ?.toLowerCase()
+                .includes(searchTerm?.toLowerCase()) ||
+              item?.productTitle?.text
+                ?.toLowerCase()
+                .includes(searchTerm?.toLowerCase())
+            );
+          })
+        );
+      } else {
+        setFilteredData(
+          response?.data?.lines?.filter((item) => {
+            return (
+              item?.productVariant?.sku
+                ?.toLowerCase()
+                .includes(searchTerm?.toLowerCase()) ||
+              item?.productVariant?.translations[0]?.name
+                ?.toLowerCase()
+                .includes(searchTerm?.toLowerCase())
+            );
+          })
+        );
+      }
     } else {
-      setFilteredData(response?.data?.lines);
+      isEdit ? createEditabledData() : setFilteredData(response?.data?.lines);
     }
   }, [searchTerm]);
 
@@ -854,35 +869,39 @@ export const OrderDetailsScreen: React.FC = () => {
     return <></>;
   };
 
+  const createEditabledData = () => {
+    const editData: EditLineData[] = response?.data?.lines?.map((line) => {
+      return {
+        skuCode: line?.productVariant?.sku,
+        productTitle: {
+          text: line?.productVariant?.translations[0]?.name,
+          promotionId:
+            line?.promotionIds && !_.isEmpty(line?.promotionIds)
+              ? Number(line?.promotionIds[0])
+              : [],
+        },
+        pts: Number(line?.unitPrice),
+        uploadedQty: line?.uploadedQty,
+        multiMapping: line?.isMultiMappingAvailable?.toString(),
+        orderedAmt: Number(line?.proratedLinePriceWithTax),
+        orderSaving:
+          Number(line?.linePrice) - Number(line?.discountedLinePrice),
+        division: line?.divisionName,
+        headerDivision: line?.orderLineMetaData?.headDivisonName,
+        scheme: '-',
+        productVariantId: line?.productVariant?.id,
+        id: line?.id,
+        newQty: line?.quantity,
+        poFileLineId: line?.poFileLineId,
+        isEdited: false,
+      };
+    });
+    setEditableData(editData);
+  };
+
   useEffect(() => {
     if (isEdit) {
-      const editData: EditLineData[] = response?.data?.lines?.map((line) => {
-        return {
-          skuCode: line?.productVariant?.sku,
-          productTitle: {
-            text: line?.productVariant?.translations[0]?.name,
-            promotionId:
-              line?.promotionIds && !_.isEmpty(line?.promotionIds)
-                ? Number(line?.promotionIds[0])
-                : [],
-          },
-          pts: Number(line?.unitPrice),
-          uploadedQty: line?.uploadedQty,
-          multiMapping: line?.isMultiMappingAvailable?.toString(),
-          orderedAmt: Number(line?.proratedLinePriceWithTax),
-          orderSaving:
-            Number(line?.linePrice) - Number(line?.discountedLinePrice),
-          division: line?.divisionName,
-          headerDivision: line?.orderLineMetaData?.headDivisonName,
-          scheme: '-',
-          productVariantId: line?.productVariant?.id,
-          id: line?.id,
-          newQty: line?.quantity,
-          poFileLineId: line?.poFileLineId,
-          isEdited: false,
-        };
-      });
-      setEditableData(editData);
+      createEditabledData();
     }
   }, [isEdit]);
 

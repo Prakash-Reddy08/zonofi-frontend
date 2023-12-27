@@ -147,7 +147,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
       setProductsData(data);
       setActiveResponse(productsResponse?.data);
     }
-  }, [productsResponse]);
+  }, [productsResponse, editableData]);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
