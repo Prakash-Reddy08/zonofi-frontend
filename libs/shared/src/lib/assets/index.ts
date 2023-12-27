@@ -43,6 +43,7 @@ import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
 import CloseIcon from './svgs/closeIcon.svg';
 import CopyIcon from './svgs/copy.svg';
+import Verified from './svgs/verified.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -85,4 +86,5 @@ export const SHARED_SVGS = {
   DeleteIcon: DeleteIcon,
   CloseIcon,
   CopyIcon,
+  Verified,
 };

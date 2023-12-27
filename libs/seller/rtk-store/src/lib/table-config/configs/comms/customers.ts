@@ -4,7 +4,7 @@ export const commsCustomerConfig: Record<
   CommsCustomersColumnKey,
   ColumnConfig
 > = {
-  customerName: { name: 'Customer Name' },
+  customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
   customerCode: { name: 'Customer ID' },
   city: { name: 'City' },
   state: { name: 'State' },

@@ -10,7 +10,10 @@ import {
 import React, { useContext } from 'react';
 import { Modal } from 'react-bootstrap';
 import AddChannelMembersTable from '../add-channel-members-table/add-channel-members-table';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface AddChannelMembersProps {
@@ -64,12 +67,15 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
             ...globalStyles.flexColumn,
             borderRadius: 4,
             border: '1px solid #DFE0E0',
+            overflow: 'scroll',
           }}
         >
           <div
             style={{
               ...globalStyles.pL16,
               ...globalStyles.pR16,
+              ...globalStyles.pT4,
+              ...globalStyles.pB4,
             }}
           >
             <CustomHeader
@@ -98,6 +104,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
                 </div>,
               ]}
             />
+            <AppliedSmartFilterView />
           </div>
           <AddChannelMembersTable
             // @ts-ignore

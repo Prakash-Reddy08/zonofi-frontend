@@ -4,7 +4,7 @@ export const commsTeamMembersConfig: Record<
   CommsTeamMembersColumnKey,
   ColumnConfig
 > = {
-  teamMemberName: { name: 'Team Members' },
+  teamMemberName: { name: 'Team Members', field: 'avatarNameStatus' },
   type: { name: 'Type' },
   customerCode: { name: 'Customer ID' },
   city: { name: 'City' },
