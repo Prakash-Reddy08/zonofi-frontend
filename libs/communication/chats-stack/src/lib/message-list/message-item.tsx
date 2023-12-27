@@ -96,20 +96,25 @@ function Item({
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
 
-  if (!isOwn)
-    pubnub.addMessageAction(
-      {
-        channel: envelope.channel,
-        messageTimetoken: envelope.timetoken as string,
-        action: { type: 'status', value: 'seen' },
-      },
-      function (status, response) {
-        console.log(status, response);
-      }
-    );
-
   return (
-    <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
+    <div
+      className={`pn-msg ${currentUserClass}`}
+      key={envelope.timetoken}
+      onFocus={() => {
+        if (!isOwn) {
+          pubnub.addMessageAction(
+            {
+              channel: envelope.channel,
+              messageTimetoken: envelope.timetoken as string,
+              action: { type: 'status', value: 'seen' },
+            },
+            function (status, response) {
+              console.log(status, response);
+            }
+          );
+        }
+      }}
+    >
       <Avatar
         size="small"
         id={uuid}
@@ -130,7 +135,7 @@ function Item({
             <Icon name="dot-single" type="entypo" size={12} color="#808285" />
             <span className="pn-msg__status">
               <COMMS_SVGS.Eye />
-              {`${seen.length}/${receivers.length}`}
+              {`${seen?.length || 0}/${receivers?.length || 0}`}
             </span>
           </div>
           {message?.text && (
