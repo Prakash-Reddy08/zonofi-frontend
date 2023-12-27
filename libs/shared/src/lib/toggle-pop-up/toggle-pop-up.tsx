@@ -35,7 +35,15 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
             name="info"
             type="foundation"
             size={16}
-            color={color ? color : modal ? '#4481B4' : colors.manatee.color}
+            color={
+              color
+                ? modal
+                  ? '#4481B4'
+                  : '#ca3530'
+                : modal
+                ? '#4481B4'
+                : colors.manatee.color
+            }
           />
         </View>
       }
