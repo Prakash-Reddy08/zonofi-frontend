@@ -1542,6 +1542,7 @@ export interface UpdateOrderRequest {
 
 export interface UpdatedLine {
   productVariantId: number;
+  poFileLineId?: string;
   quantity: string;
 }
 

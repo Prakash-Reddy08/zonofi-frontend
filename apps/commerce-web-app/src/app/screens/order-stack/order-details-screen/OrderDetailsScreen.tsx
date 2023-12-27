@@ -384,6 +384,7 @@ export const OrderDetailsScreen: React.FC = () => {
       if (index === -1) {
         updatedLines?.push({
           productVariantId: line?.productVariant?.id,
+          poFileLineId: line?.poFileLineId,
           quantity: '0',
         });
       }
@@ -391,6 +392,7 @@ export const OrderDetailsScreen: React.FC = () => {
     newLines?.forEach((line) => {
       updatedLines?.push({
         productVariantId: line?.productVariantId,
+        poFileLineId: line?.poFileLineId,
         quantity: line?.newQty?.toString(),
       });
     });
