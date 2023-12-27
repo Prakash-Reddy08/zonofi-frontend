@@ -87,7 +87,10 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             )}
             <TouchableOpacity
               onPress={() =>
-                updateEditableData('deleteLine', item?.productVariantId, item)
+                updateEditableData('deleteLine', item?.productVariantId, {
+                  ...item,
+                  isEdited: true,
+                })
               }
             >
               <Image source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }} />

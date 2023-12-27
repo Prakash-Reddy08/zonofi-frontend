@@ -27,6 +27,7 @@ import {
   EditLineData,
   Product,
   ProductVariants,
+  SuggestedProducts,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useGetCfaProductsListMutation,
@@ -37,20 +38,24 @@ import ProductSearchCardGeneric from '../product-search-card-generic/product-sea
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 
-const dummy = {
+const dummy: {
+  data: SuggestedProducts[];
+} = {
   data: [
-    {
-      companyProductCode: '000000000001119971',
-      productName: 'OLMEZESTBETA50',
-      mdmProductCode: 'MPC10164668',
-      pts: 1230,
-    },
-    {
-      companyProductCode: '000000000001119971',
-      productName: 'OLMEZESTBETA50',
-      mdmProductCode: 'MPC10164668',
-      pts: 2000,
-    },
+    // {
+    //   companyProductCode: '000000000001151328',
+    //   productName: `REVITAL H CAPS 10'S (TOWEL)`,
+    //   mdmProductCode: 'MPC10164668',
+    //   productVariantId: 35044,
+    //   pts: 6102,
+    // },
+    // {
+    //   companyProductCode: '000000000001119971',
+    //   productName: 'OLMEZESTBETA50',
+    //   mdmProductCode: 'MPC10164668',
+    //   productVariantId: 7899,
+    //   pts: 2000,
+    // },
   ],
 };
 
@@ -88,12 +93,16 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   const [selectedId, setSelectedId] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+  const [selectedSuggestedProduct, setSelectedSuggestedProduct] =
+    useState<SuggestedProducts>();
   const [hoveredItem, setHoveredItem] = useState(-1);
 
   const [fetchSuggestedProducts, suggestedProductsResponse] =
     useSuggestedMappingProductsMutation();
   const [fetchProducts, productsResponse] = useGetCfaProductsListMutation();
   const [manualMapping, manualMappingResponse] =
+    useManualProductMappingMutation();
+  const [manualMappingSuggested, manualMappingSuggestedResponse] =
     useManualProductMappingMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -145,6 +154,28 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         },
       });
       setSelectedProduct(currentSelectedProduct);
+    }
+  };
+
+  const mapSuggestedProduct = (product: SuggestedProducts) => {
+    if (customerId) {
+      manualMappingSuggested({
+        inviteId: customerId,
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          POLines: [
+            {
+              POFileId: poFileId,
+              POLineId: currentLineData?.poFileLineId,
+              principleProductName: product?.productName,
+              productVariantId: product?.productVariantId,
+              principalErpSku: product?.companyProductCode,
+              isOrderSubmitted: true,
+            },
+          ],
+        },
+      });
+      setSelectedSuggestedProduct(product);
     }
   };
 
@@ -200,13 +231,6 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     if (manualMappingResponse?.isSuccess && selectedProduct) {
       console.log('manualMappingResponse: ', manualMappingResponse?.data);
       const mappingData = manualMappingResponse.data?.records?.[0];
-      let newQty = Math.max(
-        mappingData?.unitQuantity || 0,
-        selectedProduct?.minOrderQty || 0
-      );
-      newQty =
-        Math.ceil(newQty / (selectedProduct?.packSize || 1)) *
-        (selectedProduct?.packSize || 1);
 
       let disc = 0;
       if (selectedProduct?.promotions) {
@@ -228,8 +252,9 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         // (selectedProduct?.price / 100 - disc) *
         // (selectedProduct?.minOrderQty ?? selectedProduct?.promotions?.[0]?.minQtyASC),
         productVariantId: mappingData?.productVariantId,
-        newQty: newQty,
+        newQty: mappingData?.unitQuantity,
         orderedAmt: 0,
+        isEdited: true,
       };
 
       updateEditableData(
@@ -242,6 +267,39 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       setSearchedValue('');
     }
   }, [manualMappingResponse]);
+
+  useEffect(() => {
+    if (manualMappingSuggestedResponse?.isSuccess && selectedSuggestedProduct) {
+      console.log(
+        'manualMappingSuggestedResponse: ',
+        manualMappingSuggestedResponse?.data
+      );
+      const mappingData = manualMappingSuggestedResponse.data?.records?.[0];
+
+      const updatedLineData: EditLineData = {
+        ...currentLineData,
+        skuCode: mappingData?.principalErpSku,
+        productTitle: {
+          text: selectedSuggestedProduct?.productName,
+          promotionId: 0,
+        },
+        pts: selectedSuggestedProduct?.pts / 100,
+        productVariantId: mappingData?.productVariantId,
+        newQty: mappingData?.unitQuantity,
+        orderedAmt: 0,
+        isEdited: true,
+      };
+
+      updateEditableData(
+        'updateLine',
+        currentLineData?.productVariantId,
+        updatedLineData
+      );
+
+      setOpen(false);
+      setSearchedValue('');
+    }
+  }, [manualMappingSuggestedResponse]);
 
   return (
     <View
@@ -470,6 +528,51 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                   : 'No Suggestions'}
               </Text>
               {dummy?.data?.map((item, index) => {
+                if (
+                  manualMappingSuggestedResponse?.isLoading &&
+                  selectedSuggestedProduct?.productVariantId ===
+                    item?.productVariantId
+                ) {
+                  return (
+                    <div
+                      style={{
+                        ...styles.mappingSuggested,
+                        backgroundColor:
+                          hoveredItem === index ? '#53799f21' : 'inherit',
+                      }}
+                      onMouseEnter={() => setHoveredItem(index)}
+                      onMouseLeave={() => setHoveredItem(-1)}
+                    >
+                      <View
+                        style={{
+                          flex: 1,
+                          marginBottom: 2,
+                          ...theme?.fontConfig?.regular,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            ...styles.suggestionRow1Text,
+                            ...theme?.fontConfig?.regular,
+                          }}
+                        >
+                          {item?.mdmProductCode}
+                        </Text>
+                        <Text
+                          style={{
+                            ...styles.suggestionRow2Text,
+                            ...theme?.fontConfig?.semiBold,
+                          }}
+                        >
+                          {item?.productName}
+                        </Text>
+                      </View>
+                      <View>
+                        <LoadingSpinner size={'small'} />
+                      </View>
+                    </div>
+                  );
+                }
                 return (
                   <div
                     style={{
@@ -479,6 +582,11 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                     }}
                     onMouseEnter={() => setHoveredItem(index)}
                     onMouseLeave={() => setHoveredItem(-1)}
+                    onClick={() =>
+                      manualMappingSuggestedResponse?.isLoading
+                        ? {}
+                        : mapSuggestedProduct(item)
+                    }
                   >
                     <View
                       style={{
@@ -612,6 +720,18 @@ const styles = StyleSheet.create({
   },
   suggestionRow2Text: {
     fontSize: 13,
+  },
+  mappingSuggested: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 5,
+    marginBottom: 5,
+    paddingTop: 6,
+    paddingBottom: 6,
+    paddingLeft: 8,
+    paddingRight: 8,
+    borderRadius: 5,
   },
   marginBottom: {
     marginBottom: 8,

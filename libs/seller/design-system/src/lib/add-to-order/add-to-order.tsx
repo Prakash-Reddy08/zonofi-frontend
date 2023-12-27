@@ -40,8 +40,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const onAdd = () => {
+  const [value, setValue] = useState(productInOrder?.newQty?.toString());
 
+  const onAdd = () => {
     let disc = 0;
     if (product?.promotions) {
       disc = product?.promotions[0]?.discount
@@ -61,8 +62,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       pts: product?.price / 100 - disc,
       orderedQty: 0,
       orderedAmt: 0,
-        // (product?.price / 100 - disc) *
-        // (product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC),
+      // (product?.price / 100 - disc) *
+      // (product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC),
       orderSaving: 0,
       division: '',
       headerDivision: '',
@@ -70,6 +71,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       id: '',
       productVariantId: product?.productVariantId,
       newQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
+      isEdited: true,
     };
     setOrderData &&
       setOrderData('addLine', productInOrder?.productVariantId, newLineData);
@@ -79,6 +81,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     const newLineData: EditLineData = { ...productInOrder };
     if (productInOrder?.newQty) {
       newLineData.newQty = productInOrder?.newQty + 1;
+      newLineData.isEdited = true;
       // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
     }
     setOrderData &&
@@ -86,7 +89,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   };
 
   const onDecrement = () => {
-    const newLineData: EditLineData = { ...productInOrder };
+    const newLineData: EditLineData = { ...productInOrder, isEdited: true };
     if (
       productInOrder?.newQty &&
       productInOrder?.newQty !== 0 &&
@@ -114,17 +117,17 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
   const onDelete = () => {
     setOrderData &&
-      setOrderData(
-        'deleteLine',
-        productInOrder?.productVariantId,
-        productInOrder
-      );
+      setOrderData('deleteLine', productInOrder?.productVariantId, {
+        ...productInOrder,
+        isEdited: true,
+      });
   };
 
-  const onEditQty = (val: string) => {
+  const onEditQty = () => {
     const newLineData: EditLineData = { ...productInOrder };
     if (productInOrder?.newQty) {
-      newLineData.newQty = Number(val);
+      newLineData.newQty = Number(value);
+      newLineData.isEdited = true;
     }
     setOrderData &&
       setOrderData('updateLine', productInOrder?.productVariantId, newLineData);
@@ -160,12 +163,13 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
               />
             </TouchableOpacity>
             <TextInput
-              value={productInOrder?.newQty?.toString()}
+              value={value}
               onChangeText={(val) => {
                 if (isFinite(Number(val)) && Number(val) >= 0) {
-                  onEditQty(val);
+                  setValue(val);
                 }
               }}
+              onBlur={onEditQty}
               style={[
                 styles.inputBox,
                 {

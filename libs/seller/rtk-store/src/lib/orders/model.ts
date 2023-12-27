@@ -1522,6 +1522,7 @@ export interface EditLineData {
   id: number | string;
   newQty?: number;
   poFileLineId?: string;
+  isEdited: boolean;
 }
 
 export interface ProductTitle {
@@ -1767,5 +1768,6 @@ export interface SuggestedProducts {
   companyProductCode: string;
   productName: string;
   mdmProductCode: string;
+  productVariantId: number;
   pts: number;
 }

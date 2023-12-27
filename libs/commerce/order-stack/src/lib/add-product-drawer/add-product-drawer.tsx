@@ -185,6 +185,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           id: '',
           productVariantId: row?.productVariantId,
           newQty: row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC,
+          isEdited: true,
         });
       });
       updateEditableData(
@@ -205,6 +206,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           scheme: '',
           productVariantId: 0,
           id: '',
+          isEdited: true,
         },
         newLines
       );
