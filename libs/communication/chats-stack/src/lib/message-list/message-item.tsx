@@ -9,7 +9,6 @@ import {
 } from '@zonofi/communication-components';
 import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
-import { ReactComponent as EmojiIcon } from '../icons/emoji.svg';
 import { ReactComponent as DownloadIcon } from '../icons/download.svg';
 import { Avatar } from '../avatar';
 
@@ -76,9 +75,13 @@ function Item({
     reactionsPicker,
   } = listProps;
 
+  const handleCopy = async (text: string) => {
+    navigator.clipboard.writeText(text);
+  };
+
   const actions = envelope.actions;
-  const deleted = !!Object.keys(actions?.deleted || {}).length;
-  if (deleted) return;
+  const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
+  if (deleted) return null;
   const uuid = envelope.uuid || envelope.publisher || '';
   const currentUserClass = isOwnMessage(uuid) ? 'pn-msg--own' : '';
   const message = isFilePayload(envelope.message)
@@ -89,9 +92,9 @@ function Item({
   const user = message?.sender || getUser(uuid);
   const file = isFilePayload(envelope.message) && envelope.message.file;
   const editedText = (
-    Object.entries(actions?.updated || {}).pop() || []
+    Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
-  const reactions = envelope.actions?.reaction;
+  const reactions = envelope.actions?.['reaction'];
 
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
@@ -225,7 +228,21 @@ function Item({
       </div>
 
       <div className="pn-msg__actions">
-        {extraActionsRenderer && extraActionsRenderer(envelope)}
+        {/* {isOwn && <COMMS_SVGS.EditIcon />} */}
+        <div onClick={() => handleCopy(message.text || '')}>
+          <COMMS_SVGS.CopyIcon />
+        </div>
+        {/* <COMMS_SVGS.ShareIcon />
+        <COMMS_SVGS.ReplyArrow /> */}
+        <COMMS_SVGS.DeleteIcon
+          onClick={() =>
+            pubnub.addMessageAction({
+              channel: envelope.channel,
+              messageTimetoken: envelope.timetoken as string,
+              action: { type: 'deleted', value: '.' },
+            })
+          }
+        />
         {reactionsPicker && message?.type !== 'welcome' ? (
           <div
             className="pn-msg__reactions-toggle"
@@ -236,7 +253,7 @@ function Item({
                 : handleOpenReactions(e, envelope.timetoken);
             }}
           >
-            <EmojiIcon />
+            <COMMS_SVGS.EmojiIcon />
           </div>
         ) : null}
       </div>

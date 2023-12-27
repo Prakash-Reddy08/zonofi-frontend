@@ -17,7 +17,6 @@ import {
 } from '@zonofi/communication-components';
 import { EmojiPickerElementProps } from '../types';
 import { useOuterClick, useResizeObserver } from '../helpers';
-import { ReactComponent as EmojiIcon } from '../icons/emoji.svg';
 import { ReactComponent as SpinnerIcon } from '../icons/spinner.svg';
 import { ReactComponent as FileIcon } from '../icons/file.svg';
 import { ReactComponent as XCircleIcon } from '../icons/x-circle.svg';
@@ -236,7 +235,7 @@ export const MessageInput: FC<MessageInputProps> = (
           title={title}
           onClick={() => setEmojiPickerShown(true)}
         >
-          <EmojiIcon />
+          <COMMS_SVGS.EmojiIcon />
         </button>
 
         {emojiPickerShown && (
