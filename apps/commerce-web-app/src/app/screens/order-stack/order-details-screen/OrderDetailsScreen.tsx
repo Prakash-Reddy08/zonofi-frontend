@@ -865,7 +865,8 @@ export const OrderDetailsScreen: React.FC = () => {
                 : [],
           },
           pts: Number(line?.unitPrice),
-          orderedQty: line?.quantity,
+          uploadedQty: line?.uploadedQty,
+          multiMapping: line?.isMultiMappingAvailable?.toString(),
           orderedAmt: Number(line?.proratedLinePriceWithTax),
           orderSaving:
             Number(line?.linePrice) - Number(line?.discountedLinePrice),
@@ -1047,12 +1048,23 @@ export const OrderDetailsScreen: React.FC = () => {
               <OrderEditList
                 data={editableData}
                 setData={setEditableData}
-                columnConfig={orderEditColumnConfig}
                 updateEditableData={updateEditableData}
                 setSelectedId={setSelectedId}
                 setIsOpen={setIsOpenProductDetails}
                 importSource={importSource}
                 poFileId={response?.data?.poFile?.id}
+                //@ts-ignore
+                columnConfig={
+                  importSource === 'manual'
+                    ? Object.fromEntries(
+                        Object.entries(orderEditColumnConfig).filter(
+                          ([key]) =>
+                            !key.includes('multiMapping') &&
+                            !key.includes('uploadedQty')
+                        )
+                      )
+                    : orderEditColumnConfig
+                }
               />
             ) : (
               <OrderDetailsList

@@ -1512,7 +1512,8 @@ export interface EditLineData {
   skuCode: string;
   productTitle: ProductTitle;
   pts: number;
-  orderedQty: number;
+  uploadedQty: number;
+  multiMapping: string;
   orderedAmt: number;
   orderSaving: number;
   division: string;
