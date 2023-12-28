@@ -369,6 +369,7 @@ export interface InvoiceLine {
   trackPONumber: string;
   sku: string;
   invoicedQuantity: number;
+  productTitle: string;
   bouncedQuantity: number;
   freeQuantity: null | number;
   listPriceWithTax: number;
