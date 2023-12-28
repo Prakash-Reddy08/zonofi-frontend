@@ -61,7 +61,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
   const [downloadType, setDownloadType] = useState<DownloadType>(
-    DownloadType.IL
+    DownloadType.AIOCD
   );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [downloadInvoice, downloadInvoiceResponse] =
