@@ -10,9 +10,9 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect } from 'react';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
+import { ActivityIndicator } from 'react-native';
 
 interface AddMemberButtonProps {
-  channelId: string;
   memberId: string;
   type: string;
   memberList: string[];
@@ -21,7 +21,6 @@ interface AddMemberButtonProps {
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
-  // channelId,
   memberId,
   type,
   memberList,
@@ -58,7 +57,9 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'row' }}>
-      {memberList?.includes(memberId) ? (
+      {addResponse?.isLoading ? (
+        <ActivityIndicator color={'#4481B4'} />
+      ) : memberList?.includes(memberId) ? (
         <span
           style={{
             ...theme.fontConfig.semiBold,
