@@ -75,7 +75,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   isDataEmpty = true,
   onSaveChanges,
   savingChanges,
-  openAuditLogs,,
+  openAuditLogs,
   disableSaveChanges,
   multiMappingAvailable,
 }) => {
