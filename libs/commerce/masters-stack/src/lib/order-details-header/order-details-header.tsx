@@ -427,7 +427,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                     </Text>
                   </>
                 }
-                id={0}
+                id={8}
                 disabled={false}
                 onClick={() => openAuditLogs && openAuditLogs(true)}
               />

@@ -57,6 +57,7 @@ import {
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
   OrderEditList,
+  OrderLogs,
 } from '@zonofi/commerce-masters-stack';
 import {
   Image,
@@ -118,6 +119,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const orderId = Number(path[path.length - 1]);
   const [successfulReorderCount, setSuccessfulReorderCount] = useState(0);
   const [importSource, setImportSource] = useState('');
+  const [openAuditLogs, setOpenAuditLogs] = useState(false);
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
@@ -916,6 +918,7 @@ export const OrderDetailsScreen: React.FC = () => {
         savingChanges={saveChangesResponse?.isLoading}
         disableSaveChanges={disableSaveChanges}
         multiMappingAvailable={multiMappingAvailable}
+        openAuditLogs={setOpenAuditLogs}
       />
       <MultiToast
         toastsInfoList={[
@@ -1114,6 +1117,13 @@ export const OrderDetailsScreen: React.FC = () => {
         }}
         selectedId={selectedId}
         includeSku={false}
+      />
+      <OrderLogs
+        open={openAuditLogs}
+        closeDrawer={() => {
+          setOpenAuditLogs(false);
+        }}
+        orderId={response?.data?.id}
       />
       <Modal
         open={showWarningModal}

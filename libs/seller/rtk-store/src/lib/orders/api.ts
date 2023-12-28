@@ -39,6 +39,8 @@ import {
   UpdateOrderRequest,
   UpdateOrderResponse,
   SuggestedProducts,
+  OrderLogsRequest,
+  OrderLogsResponse,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
@@ -750,6 +752,14 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+
+    getOrdersLogs: builder.mutation<OrderLogsResponse, OrderLogsRequest>({
+      query: (args) => ({
+        url: `commerce-v2/order-logs`,
+        method: 'POST',
+        body: args,
+      }),
+    }),
   }),
 });
 
@@ -787,4 +797,5 @@ export const {
   useLazyDownloadPOFileDetailsQuery,
   useUpdateOrderByCfaMutation,
   useSuggestedMappingProductsMutation,
+  useGetOrdersLogsMutation,
 } = ordersApi;

@@ -1,6 +1,9 @@
-import { InvoiceSummary } from '@zonofi/zono-money-store';
+export enum OrderLogsTypes {
+  UPDATE = 'update',
+  DELETE = 'delete',
+  INSERT = 'insert'
 
-/* eslint-disable @typescript-eslint/no-empty-interface */
+}
 export interface CreateOrderResponse {
   customerId: string;
   id: number;
@@ -1772,4 +1775,26 @@ export interface SuggestedProducts {
   mdmProductCode: string;
   productVariantId: number;
   pts: number;
+}
+export interface OrderLogsRequest {
+  workspaceId: string;
+  orderId: number;
+  action: string;
+}
+
+export interface OrderLogsData {
+  quantity: number;
+  oldQuantity: number;
+  timestamp: string;
+  action: OrderLogsTypes;
+} 
+
+export interface OrderLogsResponse {
+  orderId: number;
+  orderLineId: number;
+  Activequantity: number;
+  productName: string;
+  productVariantId: number;
+  poFileLineId: string;
+  data: OrderLogsData[];
 }
