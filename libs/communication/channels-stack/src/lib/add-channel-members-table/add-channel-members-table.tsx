@@ -46,7 +46,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     setChannelMemberList((prev) => prev.filter((val) => val !== id));
   };
 
-  const data = useMemo(() => {
+  const data: any[] = useMemo(() => {
     if (type === 'customers') {
       if (
         customersResponse?.isSuccess &&
@@ -61,7 +61,6 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
             state: item.stateName,
             added: (
               <AddMemberButton
-                channelId="9c393703-9d4d-4e4a-9aa4-98d8e4ce10bd"
                 memberId={item?.id}
                 type="customers"
                 memberList={channelMemberList}
@@ -83,7 +82,6 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
             state: '',
             added: (
               <AddMemberButton
-                channelId="9c393703-9d4d-4e4a-9aa4-98d8e4ce10bd"
                 memberId={item?.id}
                 type="teamMembers"
                 memberList={channelMemberList}
@@ -96,7 +94,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
       }
     }
     return [];
-  }, [type, customersResponse, teamMemberResponse]);
+  }, [type, customersResponse, teamMemberResponse, channelMemberList]);
 
   return <AllInclusiveTable columns={columns} data={data} />;
 };
