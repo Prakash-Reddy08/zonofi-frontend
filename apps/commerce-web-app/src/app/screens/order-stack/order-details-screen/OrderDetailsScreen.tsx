@@ -150,6 +150,23 @@ export const OrderDetailsScreen: React.FC = () => {
     },
   ];
 
+  const divisionFilterItems = useMemo(() => {
+    let divs = [];
+    const items = [];
+    editableData?.forEach((item) => {
+      if (!divs.includes(item?.divisionId)) {
+        divs.push(item?.divisionId);
+        items.push({
+          id: item?.divisionId,
+          value: item?.divisionName,
+          selected: false,
+          eitherOr: true,
+        });
+      }
+    });
+    return items;
+  }, [editableData]);
+
   useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
       Linking.openURL(downloadPoFileResponse?.data);
@@ -367,7 +384,13 @@ export const OrderDetailsScreen: React.FC = () => {
         key: ListInputItemOptions.scheme,
       })
     );
-  }, []);
+    dispatch(
+      addListInputItems({
+        inputItems: divisionFilterItems,
+        key: ListInputItemOptions.divisions,
+      })
+    );
+  }, [isEdit, editableData]);
 
   const onSubmitOrder = () => {
     submitOrder({
@@ -570,12 +593,26 @@ export const OrderDetailsScreen: React.FC = () => {
       }
       if (!_.isUndefined(selectedScheme)) {
         if (selectedScheme === 'Applied') {
-          tempData = tempData?.filter((item) => item?.multiMapping === 'true');
+          tempData = tempData?.filter(
+            (item) => item?.productTitle?.promotionId !== 0
+          );
         } else {
-          tempData = tempData?.filter((item) => item?.multiMapping === 'true');
+          tempData = tempData?.filter(
+            (item) => item?.productTitle?.promotionId === 0
+          );
         }
       }
+      if (!_.isUndefined(divisionIds) && divisionIds?.length) {
+        tempData = tempData?.filter((item) =>
+          divisionIds?.includes(item?.divisionId)
+        );
+      }
       setFilteredEditableData(tempData);
+    } else {
+      dispatch(updateSearchActive());
+      dispatch(updateSearchKey(''));
+      dispatch(clearAppliedFilter());
+      setSortBy('');
     }
   }, [
     isEdit,
@@ -961,10 +998,9 @@ export const OrderDetailsScreen: React.FC = () => {
           skuCode: line?.productVariant?.sku,
           productTitle: {
             text: line?.productVariant?.translations[0]?.name,
-            promotionId:
-              line?.promotionIds && !_.isEmpty(line?.promotionIds)
-                ? Number(line?.promotionIds[0])
-                : [],
+            promotionId: line?.promotionIds?.length
+              ? Number(line?.promotionIds[0])
+              : 0,
           },
           pts: Number(line?.unitPrice),
           uploadedQty: line?.uploadedQty,
@@ -976,6 +1012,7 @@ export const OrderDetailsScreen: React.FC = () => {
           poFileLineId: line?.poFileLineId,
           isEdited: false,
           divisionId: line?.divisionId,
+          divisionName: line?.divisionName,
         };
       });
       setEditableData(editData);

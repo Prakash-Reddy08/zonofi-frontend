@@ -168,10 +168,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           skuCode: row?.sku,
           productTitle: {
             text: row?.name,
-            promotionId:
-              row?.promotions && !_.isEmpty(row?.promotions)
-                ? Number(row?.promotions[0])
-                : 0,
+            promotionId: row?.promotions ? Number(row?.promotions[0]) : 0,
           },
           pts: row?.price / 100 - disc,
           uploadedQty: 0,
@@ -183,6 +180,8 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           newQty: row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC,
           isEdited: true,
           multiMapping: '-',
+          divisionId: row?.division && row?.division[0]?.divisionId,
+          divisionName: (row?.division && row?.division[0]?.name) || '',
         });
       });
       updateEditableData(
@@ -201,6 +200,8 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           id: '',
           isEdited: true,
           multiMapping: '-',
+          divisionId: '',
+          divisionName: '',
         },
         newLines
       );

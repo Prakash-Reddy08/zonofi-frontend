@@ -1521,6 +1521,7 @@ export interface EditLineData {
   poFileLineId?: string;
   isEdited: boolean;
   divisionId: string;
+  divisionName: string;
 }
 
 export interface ProductTitle {

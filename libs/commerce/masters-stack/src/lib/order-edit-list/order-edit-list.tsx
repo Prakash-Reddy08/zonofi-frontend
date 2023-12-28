@@ -41,7 +41,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   poFileId,
   setSortBy,
   sortDirection,
-  setSortDirection
+  setSortDirection,
 }) => {
   const getRowCellDataMap = (orderLines: EditLineData[]) => {
     return orderLines?.map((item) => {
@@ -57,11 +57,9 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
         },
         productTitle: {
           text: item?.productTitle?.text,
-          promotionId:
-            item?.productTitle?.promotionId &&
-            !_.isEmpty(item?.productTitle?.promotionId)
-              ? Number(item?.productTitle?.promotionId[0])
-              : 0,
+          promotionId: item?.productTitle?.promotionId
+            ? item?.productTitle?.promotionId
+            : 0,
         },
         pts: getFormattedAmount(item?.pts),
         uploadedQty: item?.uploadedQty ? item?.uploadedQty : '-',

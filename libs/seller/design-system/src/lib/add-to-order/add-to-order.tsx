@@ -55,7 +55,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       productTitle: {
         text: product?.name,
         promotionId:
-          product?.promotions && !_.isEmpty(product?.promotions)
+          !_.isUndefined(product?.promotions) &&
+          !_.isUndefined(product?.promotions[0])
             ? Number(product?.promotions[0])
             : 0,
       },
@@ -68,6 +69,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       isEdited: true,
       multiMapping: '-',
       divisionId: product?.division && product?.division[0]?.divisionId,
+      divisionName: (product?.division && product?.division[0]?.name) || '',
     };
     setOrderData &&
       setOrderData('addLine', productInOrder?.productVariantId, newLineData);
