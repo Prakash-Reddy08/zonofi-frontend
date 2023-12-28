@@ -147,7 +147,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
       setProductsData(data);
       setActiveResponse(productsResponse?.data);
     }
-  }, [productsResponse]);
+  }, [productsResponse, editableData]);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -168,23 +168,20 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           skuCode: row?.sku,
           productTitle: {
             text: row?.name,
-            promotionId:
-              row?.promotions && !_.isEmpty(row?.promotions)
-                ? Number(row?.promotions[0])
-                : 0,
+            promotionId: row?.promotions ? Number(row?.promotions[0]) : 0,
           },
           pts: row?.price / 100 - disc,
-          orderedQty: 0,
+          uploadedQty: 0,
           orderedAmt:
             (row?.price / 100 - disc) *
             (row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC),
-          orderSaving: 0,
-          division: '',
-          headerDivision: '',
-          scheme: '-',
           id: '',
           productVariantId: row?.productVariantId,
           newQty: row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC,
+          isEdited: true,
+          multiMapping: '-',
+          divisionId: row?.division && row?.division[0]?.divisionId,
+          divisionName: (row?.division && row?.division[0]?.name) || '',
         });
       });
       updateEditableData(
@@ -197,14 +194,14 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
             text: '',
           },
           pts: 0,
-          orderedQty: 0,
+          uploadedQty: 0,
           orderedAmt: 0,
-          orderSaving: 0,
-          division: '',
-          headerDivision: '',
-          scheme: '',
           productVariantId: 0,
           id: '',
+          isEdited: true,
+          multiMapping: '-',
+          divisionId: '',
+          divisionName: '',
         },
         newLines
       );
@@ -403,7 +400,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                             : colors.white.color,
                         }}
                       >
-                        Add to Order
+                        Attach to Order
                       </Text>
                     </>
                   )}

@@ -503,7 +503,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
           Share the below credentials with your team member to access the
           PharmConnect.
         </Text>
-        {renderContent('Login URL', getConfigValue('APP_ENDPOINT'), true)}
+        {renderContent('Login URL', window.location.hostname, true)}
         {renderContent(
           'Mobile Number (Login Id)',
           teamDetails.mobileNumber,
@@ -521,7 +521,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
 
   const renderButton = (text: string, height: number, width: number) => {
     const gradientColor = saveActive
-      ? ['#4481B4', '#22415A']
+      ? Object.values(theme.gradientButton)
       : ['#999', '#999'];
     return (
       <LinearGradient
@@ -921,7 +921,7 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
               trigger={
                 <View style={{ marginRight: 30 }}>
                   <LinearGradient
-                    colors={['#4481B4', '#22415A']}
+                    colors={Object.values(theme.gradientButton)}
                     start={{ y: 0.0, x: 0.0 }}
                     end={{ y: 0.0, x: 1.0 }}
                     style={[styles.linearGradient, { height: 36, width: 135 }]}

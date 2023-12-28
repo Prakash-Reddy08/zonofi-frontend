@@ -23,6 +23,11 @@ export interface OrderEditListProps {
   ) => void;
   setSelectedId: (id: number) => void;
   setIsOpen: (state: boolean) => void;
+  importSource: string;
+  poFileId: string;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
 }
 
 export const OrderEditList: React.FC<OrderEditListProps> = ({
@@ -32,6 +37,11 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   updateEditableData,
   setSelectedId,
   setIsOpen,
+  importSource,
+  poFileId,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
 }) => {
   const getRowCellDataMap = (orderLines: EditLineData[]) => {
     return orderLines?.map((item) => {
@@ -47,36 +57,46 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
         },
         productTitle: {
           text: item?.productTitle?.text,
-          promotionId:
-            item?.productTitle?.promotionId &&
-            !_.isEmpty(item?.productTitle?.promotionId)
-              ? Number(item?.productTitle?.promotionId[0])
-              : 0,
+          promotionId: item?.productTitle?.promotionId
+            ? item?.productTitle?.promotionId
+            : 0,
         },
         pts: getFormattedAmount(item?.pts),
-        orderedQty: item?.orderedQty,
-        modifyQty: {
+        uploadedQty: item?.uploadedQty ? item?.uploadedQty : '-',
+        multiMapping: item?.multiMapping ? item?.multiMapping : '-',
+        orderedQty: {
           product: {},
           productInOrder: item,
           setOrderData: updateEditableData,
           showDelete: false,
         },
         orderedAmt: getFormattedAmount(item?.orderedAmt),
-        orderSaving: item?.orderSaving,
-        division: item?.division,
-        headerDivision: item?.headerDivision,
-        scheme: '-',
         actions: (
-          <>
-            {/* <ReplaceProduct /> */}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            {importSource !== 'manual' && item?.poFileLineId && (
+              <ReplaceProduct
+                currentLineData={item}
+                parentListData={data}
+                poFileId={poFileId}
+                updateEditableData={updateEditableData}
+              />
+            )}
             <TouchableOpacity
               onPress={() =>
-                updateEditableData('deleteLine', item?.productVariantId, item)
+                updateEditableData('deleteLine', item?.productVariantId, {
+                  ...item,
+                  isEdited: true,
+                })
               }
             >
               <Image source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }} />
             </TouchableOpacity>
-          </>
+          </View>
         ),
       };
     });
@@ -84,9 +104,9 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
 
   const columns = useReactTableCell(
     columnConfig,
-    () => {},
-    '',
-    () => {},
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} }

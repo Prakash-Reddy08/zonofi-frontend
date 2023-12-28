@@ -88,3 +88,4 @@ export * from './lib/Dashboards';
 export * from './lib/PageNotFound/pageNotFound';
 export * from './lib/KeyboardShortcutInfo';
 export * from './lib/MyAccount';
+export * from './lib/Home/ZonoDigitalHome';

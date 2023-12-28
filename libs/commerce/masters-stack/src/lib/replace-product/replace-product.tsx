@@ -1,19 +1,94 @@
-import React, { useContext, useRef, useState } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Button,
+  LoadingSpinner,
+  Strings,
+  ThemeContext,
+  colors,
+  highlight,
+  Modal as CustomModal,
+} from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
-import { Image, TouchableOpacity, View } from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {
+  FlatList,
+  Image,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { StyleSheet } from 'react-native';
+import { TextInput } from 'react-native';
+import { useSearchParams } from 'react-router-dom';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import {
+  EditLineData,
+  Product,
+  ProductVariants,
+  SuggestedProducts,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useGetCfaProductsListMutation,
+  useManualProductMappingMutation,
+  useSuggestedMappingProductsMutation,
+} from '@zonofi/seller-rtk-store';
+import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
+import Icon from 'react-native-easy-icon';
+import { isEmpty } from 'lodash';
 
-interface ReplaceProductProps {}
+interface ReplaceProductProps {
+  currentLineData: EditLineData;
+  parentListData: EditLineData[];
+  poFileId: string;
+  updateEditableData: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
+}
 
-export const ReplaceProduct: React.FC<ReplaceProductProps> = ({}) => {
+const boxHeight = 350;
+
+export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
+  currentLineData,
+  parentListData,
+  poFileId,
+  updateEditableData,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const ref = useRef(undefined) as any;
+  const inputRef = useRef(null) as any;
+
+  const [searchParams] = useSearchParams();
+  const customerId = searchParams.get('customerId');
 
   const [open, setOpen] = useState(false);
-  const ref = useRef(undefined) as any;
-  const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
+  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const [searchedValue, setSearchedValue] = useState('');
+  const [productsList, setProductsList] = useState<Product[]>([]);
+  const [selectedId, setSelectedId] = useState(0);
+  const [isVisible, setIsVisible] = useState(true);
+  const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+  const [selectedSuggestedProduct, setSelectedSuggestedProduct] =
+    useState<SuggestedProducts>();
+  const [hoveredItem, setHoveredItem] = useState(-1);
+  const [showWarningModal, setShowWarningModal] = useState(false);
+
+  const [fetchSuggestedProducts, suggestedProductsResponse] =
+    useSuggestedMappingProductsMutation();
+  const [fetchProducts, productsResponse] = useGetCfaProductsListMutation();
+  const [manualMapping, manualMappingResponse] =
+    useManualProductMappingMutation();
+  const [manualMappingSuggested, manualMappingSuggestedResponse] =
+    useManualProductMappingMutation();
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
   const openSearch = () => {
     if (ref && ref.current) {
       ref?.current?.measure(
@@ -25,20 +100,279 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({}) => {
           px: number,
           py: number
         ) => {
-          setPosition({ top: py + h - 40, left: px, width: w });
+          const imageBottom = py + 30;
+          const isVisible = imageBottom + boxHeight < window.innerHeight;
+          setIsVisible(isVisible);
+          setPosition({ top: py, left: px });
         }
       );
     }
     setOpen(true);
   };
+
+  const mapProductManually = (id: number) => {
+    setSelectedId(id);
+    const currentSelectedProduct = productsResponse.data?.products.find(
+      (products) => products.productVariants[0].id === id
+    )?.productVariants[0];
+
+    if (currentSelectedProduct && customerId) {
+      manualMapping({
+        inviteId: customerId,
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          POLines: [
+            {
+              POFileId: poFileId,
+              POLineId: currentLineData?.poFileLineId,
+              principleProductName: currentSelectedProduct?.name,
+              productVariantId: currentSelectedProduct?.productVariantId,
+              principalErpSku: currentSelectedProduct?.sku,
+              isOrderSubmitted: true,
+            },
+          ],
+        },
+      });
+      setSelectedProduct(currentSelectedProduct);
+    }
+  };
+
+  const mapSuggestedProduct = (product: SuggestedProducts) => {
+    if (customerId) {
+      manualMappingSuggested({
+        inviteId: customerId,
+        body: {
+          workspaceId: selectedPrincipal.sellerId,
+          POLines: [
+            {
+              POFileId: poFileId,
+              POLineId: currentLineData?.poFileLineId,
+              principleProductName: product?.productName,
+              productVariantId: product?.productVariantId,
+              principalErpSku: product?.companyProductCode,
+              isOrderSubmitted: true,
+            },
+          ],
+        },
+      });
+      setSelectedSuggestedProduct(product);
+    }
+  };
+
+  const modelContent = () => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            <Image
+              source={{ uri: SVGS.WarningSymbol }}
+              style={{
+                height: 100,
+                width: 100,
+              }}
+            />
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Warning
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              Modifying the product will result in the loss of any applied
+              offers, and it will also alter the PTS, thereby affecting the Net
+              Order Value.
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warningModalButtonContainer}>
+          <TouchableOpacity
+            style={[styles.warningModalReturnButton]}
+            onPress={() => setShowWarningModal(false)}
+          >
+            <Text
+              style={[
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: '#5281B0',
+                },
+              ]}
+            >
+              Cancel
+            </Text>
+          </TouchableOpacity>
+          <Button
+            variant={'gradient'}
+            text={'Continue'}
+            onPress={() => {
+              setShowWarningModal(false);
+              openSearch();
+            }}
+            gradientColors={Object.values(theme.gradientButton)}
+            textStyle={[
+              {
+                fontFamily: theme.fontConfig.medium.fontFamily,
+                color: colors.white.color,
+              },
+              { ...styles.warningModalButton },
+            ]}
+            outerStyle={styles.warningModalButtonOuterStyle}
+          />
+        </View>
+      </View>
+    );
+  };
+
+  useEffect(() => {
+    if (customerId && searchedValue?.length) {
+      fetchProducts({
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          customerId: customerId,
+          pageNo: 1,
+          pageSize: 20,
+        },
+        body: {
+          searchKey: searchedValue,
+          includeFacets: true,
+          includeDivisions: true,
+          includeCollections: true,
+          includeCfas: true,
+          customerId: customerId,
+        },
+        dispatchFilter: true,
+      });
+    }
+  }, [searchedValue, customerId]);
+
+  useEffect(() => {
+    if (productsResponse?.isSuccess) {
+      setProductsList(productsResponse?.data?.products);
+    }
+  }, [productsResponse]);
+
+  useEffect(() => {
+    // Focus on the input field when the component mounts
+    if (open && currentLineData?.poFileLineId && customerId) {
+      inputRef?.current?.focus();
+      fetchSuggestedProducts({
+        workspaceId: selectedPrincipal.sellerId,
+        poFileLineId: currentLineData?.poFileLineId,
+        customerId: customerId,
+      });
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (manualMappingResponse?.isSuccess && selectedProduct) {
+      const mappingData = manualMappingResponse.data?.records?.[0];
+
+      let disc = 0;
+      if (selectedProduct?.promotions) {
+        disc = selectedProduct?.promotions[0]?.discount
+          ? Number(selectedProduct?.promotions[0]?.discount)
+          : 0;
+      }
+      const updatedLineData: EditLineData = {
+        ...currentLineData,
+        skuCode: mappingData?.principalErpSku,
+        productTitle: {
+          text: selectedProduct?.name,
+          promotionId:
+            selectedProduct?.promotions && !isEmpty(selectedProduct?.promotions)
+              ? Number(selectedProduct?.promotions[0])
+              : 0,
+        },
+        pts: selectedProduct?.price / 100 - disc,
+        // (selectedProduct?.price / 100 - disc) *
+        // (selectedProduct?.minOrderQty ?? selectedProduct?.promotions?.[0]?.minQtyASC),
+        productVariantId: mappingData?.productVariantId,
+        newQty: mappingData?.unitQuantity,
+        orderedAmt: 0,
+        isEdited: true,
+      };
+
+      updateEditableData(
+        'updateLine',
+        currentLineData?.productVariantId,
+        updatedLineData
+      );
+
+      setOpen(false);
+      setSearchedValue('');
+    }
+  }, [manualMappingResponse]);
+
+  useEffect(() => {
+    if (manualMappingSuggestedResponse?.isSuccess && selectedSuggestedProduct) {
+      const mappingData = manualMappingSuggestedResponse.data?.records?.[0];
+
+      const updatedLineData: EditLineData = {
+        ...currentLineData,
+        skuCode: mappingData?.principalErpSku,
+        productTitle: {
+          text: selectedSuggestedProduct?.productName,
+          promotionId: 0,
+        },
+        pts: selectedSuggestedProduct?.pts / 100,
+        productVariantId: mappingData?.productVariantId,
+        newQty: mappingData?.unitQuantity,
+        orderedAmt: 0,
+        isEdited: true,
+      };
+
+      updateEditableData(
+        'updateLine',
+        currentLineData?.productVariantId,
+        updatedLineData
+      );
+
+      setOpen(false);
+      setSearchedValue('');
+    }
+  }, [manualMappingSuggestedResponse]);
+
+  const suggestedProducts = useMemo(() => {
+    return suggestedProductsResponse?.data?.filter(
+      (item) => item?.productVariantId?.toString() !== '' && item?.pts !== null
+    );
+  }, [suggestedProductsResponse]);
+
   return (
-    <View>
+    <View
+      style={{
+        marginHorizontal: 5,
+      }}
+    >
       <TouchableOpacity
-        onPress={() => {
-          openSearch();
-        }}
+        onPress={() => setShowWarningModal(true)}
+        ref={ref}
+        style={[
+          open ? { ...styles.highlightButton } : { ...styles.button },
+          {
+            padding: 4,
+            borderStyle: 'solid',
+            borderWidth: 1,
+          },
+        ]}
       >
-        <Image source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }} />
+        <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
       </TouchableOpacity>
 
       <Modal
@@ -57,16 +391,463 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({}) => {
       >
         <View
           style={[
+            styles.popupContainer,
             {
               backgroundColor: theme.dropDown.background,
               position: 'absolute',
-              top: position.top + 30,
-              left: position.left + position.width - wp(35),
+              height: boxHeight,
+              width: wp(35),
               zIndex: 99,
+              top: isVisible ? position.top + 30 : 'initial',
+              bottom: isVisible
+                ? 'initial'
+                : window.innerHeight - position.top + 5,
+              left: position.left - wp(33),
             },
           ]}
-        ></View>
+        >
+          <View
+            style={{
+              ...styles.headingContainer,
+              ...styles.marginBottom,
+            }}
+          >
+            <Text
+              style={[
+                {
+                  ...styles.heading,
+                  ...theme.fontConfig.bold,
+                },
+              ]}
+            >
+              Replace Product
+            </Text>
+            <Text
+              style={{
+                ...styles.cancel,
+                ...theme.fontConfig.bold,
+              }}
+              onPress={() => setOpen(false)}
+            >
+              Cancel
+            </Text>
+          </View>
+          <Text
+            style={{
+              ...styles.description,
+              ...styles.marginBottom,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {Strings.SUGGESTED_PRODUCTS}
+          </Text>
+          <View
+            style={{
+              ...styles.textInputContainer,
+            }}
+          >
+            <Icon
+              type={'feather'}
+              name={'search'}
+              size={18}
+              color={colors.gray.primary}
+            />
+            <TextInput
+              style={{
+                ...styles.textInput,
+              }}
+              ref={inputRef}
+              value={searchedValue}
+              onChangeText={(val) => setSearchedValue(val)}
+            />
+            {searchedValue?.length ? (
+              <TouchableOpacity onPress={() => setSearchedValue('')}>
+                <Icon
+                  type={'antdesign'}
+                  name={'close'}
+                  color={theme.text.primary}
+                  size={18}
+                />
+              </TouchableOpacity>
+            ) : null}
+          </View>
+
+          {searchedValue?.length ? (
+            productsResponse?.isLoading ? (
+              <LoadingSpinner size={'small'} />
+            ) : productsList?.length ? (
+              <FlatList
+                data={productsList}
+                renderItem={({ item }) => {
+                  let buttonText = 'Map Product';
+                  let buttonOnClick = mapProductManually;
+                  let buttonTextStyle = {
+                    color: colors.steelBlue.color,
+                    fontSize: 13,
+                    ...theme.fontConfig.medium,
+                  };
+                  let buttonLogo = (
+                    <Icon
+                      type="font-awesome5"
+                      name="arrow-circle-right"
+                      size={13}
+                      style={{
+                        marginLeft: 6,
+                      }}
+                      color={colors.steelBlue.color}
+                      nativeID="product-search-card-btn-icon"
+                    />
+                  );
+                  parentListData?.forEach((itemInParentList) => {
+                    if (
+                      itemInParentList?.productVariantId ===
+                      item?.productVariants[0]?.productVariantId
+                    ) {
+                      buttonText = 'Already Added';
+                      buttonOnClick = () => {};
+                      buttonTextStyle = {
+                        color: theme.status.success,
+                        fontSize: 13,
+                        ...theme.fontConfig.boldItalic,
+                      };
+                      buttonLogo = <></>;
+                    }
+                  });
+                  return (
+                    <ProductSearchCardGeneric
+                      id={item?.productVariants[0]?.id}
+                      name={highlight(
+                        item?.productVariants[0]?.name,
+                        searchedValue
+                      )}
+                      sku={highlight(
+                        item?.productVariants[0]?.sku,
+                        searchedValue
+                      )}
+                      pts={(
+                        item?.productVariants[0]?.price / 100 ?? 0
+                      )?.toFixed(2)}
+                      currentStock={item?.productVariants[0]?.stock}
+                      moq={item?.productVariants[0]?.minOrderQty}
+                      collections={[
+                        ...(item?.productVariants[0]?.promotions ?? []),
+                        ...(item?.productVariants[0]?.collections ?? []),
+                      ]}
+                      buttonOnClick={buttonOnClick}
+                      buttonText={buttonText}
+                      buttonTextStyle={buttonTextStyle}
+                      buttonStyle={{
+                        // @ts-ignore
+                        cursor: 'pointer',
+                        flexDirection: 'row',
+                        alignItems: 'baseline',
+                        marginRight: 6,
+                      }}
+                      buttonLogo={buttonLogo}
+                      isLoading={manualMappingResponse?.isLoading}
+                      selectedId={selectedId}
+                      buttonTextId={'product-search-card-btn-text'}
+                    />
+                  );
+                }}
+              />
+            ) : (
+              <Text
+                style={{
+                  ...styles.noResult,
+                  ...theme.fontConfig.regular,
+                }}
+              >
+                No Results Found
+              </Text>
+            )
+          ) : suggestedProductsResponse?.isLoading ? (
+            <LoadingSpinner size={'small'} />
+          ) : (
+            <>
+              <View>
+                <Text
+                  style={{
+                    ...styles.subHeading,
+                    ...styles.marginBottom,
+                    ...theme.fontConfig.semiBold,
+                  }}
+                >
+                  {suggestedProducts?.length
+                    ? `${suggestedProducts?.length} Suggestions`
+                    : 'No Suggestions'}
+                </Text>
+              </View>
+              <View style={{ ...styles.suggestionList }}>
+                {suggestedProducts?.map((item, index) => {
+                  if (
+                    manualMappingSuggestedResponse?.isLoading &&
+                    selectedSuggestedProduct?.productVariantId ===
+                      item?.productVariantId
+                  ) {
+                    return (
+                      <div
+                        style={{
+                          ...styles.mappingSuggested,
+                          backgroundColor:
+                            hoveredItem === index ? '#53799f21' : 'inherit',
+                        }}
+                        onMouseEnter={() => setHoveredItem(index)}
+                        onMouseLeave={() => setHoveredItem(-1)}
+                      >
+                        <View
+                          style={{
+                            flex: 1,
+                            marginBottom: 2,
+                            ...theme?.fontConfig?.regular,
+                          }}
+                        >
+                          <Text
+                            style={{
+                              ...styles.suggestionRow1Text,
+                              ...theme?.fontConfig?.regular,
+                            }}
+                          >
+                            {item?.mdmProductCode}
+                          </Text>
+                          <Text
+                            style={{
+                              ...styles.suggestionRow2Text,
+                              ...theme?.fontConfig?.semiBold,
+                            }}
+                          >
+                            {item?.productName}
+                          </Text>
+                        </View>
+                        <View>
+                          <LoadingSpinner size={'small'} />
+                        </View>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div
+                      style={{
+                        ...styles.suggestionItem,
+                        backgroundColor:
+                          hoveredItem === index ? '#53799f21' : 'inherit',
+                      }}
+                      onMouseEnter={() => setHoveredItem(index)}
+                      onMouseLeave={() => setHoveredItem(-1)}
+                      onClick={() =>
+                        manualMappingSuggestedResponse?.isLoading
+                          ? {}
+                          : mapSuggestedProduct(item)
+                      }
+                    >
+                      <View
+                        style={{
+                          ...styles.suggestionRow1,
+                          ...theme?.fontConfig?.regular,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            ...styles.suggestionRow1Text,
+                          }}
+                        >
+                          {item?.mdmProductCode}
+                        </Text>
+                        <Text
+                          style={{
+                            ...styles.suggestionRow1Text,
+                          }}
+                        >
+                          PTS
+                        </Text>
+                      </View>
+                      <View
+                        style={{
+                          ...styles.suggestionRow2,
+                          ...theme?.fontConfig?.semiBold,
+                        }}
+                      >
+                        <Text style={{ ...styles.suggestionRow2Text }}>
+                          {item?.productName}
+                        </Text>
+                        <Text style={{ ...styles.suggestionRow2Text }}>
+                          {item?.pts}
+                        </Text>
+                      </View>
+                    </div>
+                  );
+                })}
+              </View>
+            </>
+          )}
+        </View>
       </Modal>
+
+      <CustomModal
+        open={showWarningModal}
+        onClickClose={() => setShowWarningModal(false)}
+        modalContent={modelContent()}
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+          borderRadius: 15,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  button: {
+    borderColor: 'transparent',
+  },
+  highlightButton: {
+    borderColor: colors.steelBlue.color,
+    borderRadius: 4,
+    backgroundColor: colors.steelBlue.opacity10,
+  },
+  popupContainer: {
+    borderRadius: 4,
+    flexDirection: 'column',
+    padding: '1em',
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 10px 10px',
+  },
+  headingContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  heading: {
+    fontSize: 15,
+  },
+  cancel: {
+    fontSize: 13,
+    color: colors.steelBlue.color,
+  },
+  description: {
+    color: colors.gray.color,
+    fontSize: 13,
+  },
+  subHeading: {
+    fontSize: 13,
+  },
+  textInputContainer: {
+    flexDirection: 'row',
+    borderStyle: 'solid',
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 6,
+    marginBottom: 10,
+  },
+  textInput: {
+    fontSize: 15,
+    paddingHorizontal: 5,
+    flex: 1,
+  },
+  noResult: {
+    flex: 1,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  suggestionBox: {
+    flex: 1,
+  },
+  suggestionItem: {
+    marginTop: 5,
+    marginBottom: 5,
+    paddingTop: 6,
+    paddingBottom: 6,
+    paddingLeft: 8,
+    paddingRight: 8,
+    borderRadius: 5,
+    cursor: 'pointer',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  suggestionRow1: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  suggestionRow1Text: {
+    color: colors.gray.color,
+    fontSize: 12,
+  },
+  suggestionRow2: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  suggestionRow2Text: {
+    fontSize: 13,
+  },
+  suggestionList: {
+    flex: 1,
+    overflow: 'scroll',
+  },
+  mappingSuggested: {
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 5,
+    marginBottom: 5,
+    paddingTop: 6,
+    paddingBottom: 6,
+    paddingLeft: 8,
+    paddingRight: 8,
+    borderRadius: 5,
+  },
+  marginBottom: {
+    marginBottom: 8,
+  },
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalReturnButton: {
+    width: '48%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '48%',
+  },
+});

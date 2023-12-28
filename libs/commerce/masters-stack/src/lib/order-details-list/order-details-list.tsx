@@ -70,12 +70,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     const { uploadedQty, minOrderQty, orderedQty } = quantityInfo;
     const systemModifiedQty =
       Math.ceil(uploadedQty / minOrderQty) * minOrderQty;
-
+    const uploadedQuantity = uploadedQty > 0 ? uploadedQty : '-';
     if (orderedQty > systemModifiedQty || orderedQty < systemModifiedQty) {
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`Order quantity has been modified from ${systemModifiedQty} to ${orderedQty}.`}
+          value={`Order quantity has been modified from ${uploadedQuantity} to ${orderedQty}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           color={'#4481B4'}
           contentStyles={{
@@ -95,7 +95,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${uploadedQty} to ${orderedQty}.`}
+          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${uploadedQuantity} to ${orderedQty}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           color={'#4481B4'}
           contentStyles={{
@@ -289,14 +289,37 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               : 0,
         },
         pts: getFormattedAmount(Number(item?.unitPrice)),
-        tax: `${getFormattedAmount(
-          Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${
-          item.taxLines && !_.isEmpty(item.taxLines)
-            ? `(${item.taxLines[0]?.taxCategory})`
-            : ''
-        }`,
-        uploadedQty: item.uploadedQty,
+        tax: (
+          <View style={{ flexDirection: 'column', alignItems: 'flex-end' }}>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 16,
+              }}
+            >
+              {getFormattedAmount(
+                Number(item.linePriceWithTax) - Number(item.linePrice)
+              )}
+            </Text>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 14,
+              }}
+            >
+              {item.taxLines && !_.isEmpty(item.taxLines)
+                ? `(${item.taxLines[0]?.taxCategory})`
+                : ''}
+            </Text>
+          </View>
+        ),
+        uploadedQty: item.uploadedQty
+          ? item.uploadedQty > 0
+            ? item.uploadedQty
+            : '-'
+          : '-',
         orderedQty: (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
@@ -308,9 +331,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             >
               {item?.quantity}
             </Text>
-            {loggedInUserType !== 'principal' && renderProductQtyInfo({
+            {renderProductQtyInfo({
               orderedQty: item?.quantity,
-              uploadedQty: item.uploadedQty,
+              uploadedQty: item.uploadedQty ?? 0,
               minOrderQty: item?.minOrderQty ?? 0,
             })}
           </View>

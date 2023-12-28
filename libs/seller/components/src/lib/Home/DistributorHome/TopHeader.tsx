@@ -6,7 +6,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  Environment,
+  Strings,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 import {
   dispatch,
   getUserData,
@@ -40,6 +46,10 @@ export const TopHeader: React.FC<Props> = ({
   const companyName = ['principal', 'cfa'].includes(loggedInUserType)
     ? workspaceDetails?.businessDetails?.legalName
     : workspaceDetails?.spaceName;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const welcomeText = isPharmConnect
+    ? Strings.WELCOME_MESSAGE_3
+    : Strings.WELCOME_MESSAGE_ZONO_DIGITAL;
   const [isOpen, setIsOpen] = useState(false);
   const onOpenFeed = () => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
@@ -117,6 +127,7 @@ export const TopHeader: React.FC<Props> = ({
                 ? theme.fontConfig.semiBold
                 : theme.fontConfig.bold),
               fontSize: animatedStyles.headingFontSize,
+              letterSpacing: 0.48,
             }}
           >
             {`${scrollValue === 0 ? `Hello, ` : ''}${_.startCase(
@@ -125,13 +136,17 @@ export const TopHeader: React.FC<Props> = ({
           </Animated.Text>
           {scrollValue === 0 && (
             <Animated.Text
-              style={{
-                ...theme.fontConfig.semiBold,
-                fontSize: 16,
-                color: '#808285',
-              }}
+              style={[
+                {
+                  fontSize: 16,
+                  color: '#808285',
+                },
+                isPharmConnect
+                  ? theme.fontConfig.semiBold
+                  : theme.fontConfig.regular,
+              ]}
             >
-              Welcome to PharmConnect 2.0
+              {welcomeText.slice(0, -1)}
             </Animated.Text>
           )}
         </View>

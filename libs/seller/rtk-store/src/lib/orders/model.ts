@@ -37,6 +37,7 @@ export interface CreateOrderResponse {
   invoiceSummary: OrderInvoiceSummary;
   customerName?: string;
   distributorName?: string;
+  poFileLineId?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -534,6 +535,7 @@ export interface LineData {
   divisionName: string;
   divisionId: string;
   refOrderNumber: string;
+  poFileLineId: string;
   invoiceLineSummary: invoiceLineSummary;
 }
 
@@ -1219,6 +1221,7 @@ export interface POLines {
   packSize?: number;
   productVariantId?: number;
   poFileLineId?: string;
+  isOrderSubmitted?: boolean;
 }
 
 export interface ManualProductMappingRequest {
@@ -1509,15 +1512,16 @@ export interface EditLineData {
   skuCode: string;
   productTitle: ProductTitle;
   pts: number;
-  orderedQty: number;
+  uploadedQty: number;
+  multiMapping: string;
   orderedAmt: number;
-  orderSaving: number;
-  division: string;
-  headerDivision: string;
-  scheme: string;
   productVariantId: number;
   id: number | string;
   newQty?: number;
+  poFileLineId?: string;
+  isEdited: boolean;
+  divisionId: string;
+  divisionName: string;
 }
 
 export interface ProductTitle {
@@ -1536,6 +1540,7 @@ export interface UpdateOrderRequest {
 
 export interface UpdatedLine {
   productVariantId: number;
+  poFileLineId?: string;
   quantity: string;
 }
 
@@ -1757,4 +1762,12 @@ export interface OrderLine {
 export interface CustomFields {
   perItemPrice: any;
   skuType: any;
+}
+
+export interface SuggestedProducts {
+  companyProductCode: string;
+  productName: string;
+  mdmProductCode: string;
+  productVariantId: number;
+  pts: number;
 }
