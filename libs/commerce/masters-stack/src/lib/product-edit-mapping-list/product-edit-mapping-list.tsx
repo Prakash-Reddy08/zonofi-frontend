@@ -1,5 +1,5 @@
-import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { View, TouchableOpacity, Image, Text, StyleSheet } from 'react-native';
+import React, { useContext} from 'react';
+import { View, Image, Text, StyleSheet } from 'react-native';
 import {
   colors,
   ThemeContext,
@@ -11,44 +11,21 @@ import {
   getFormattedAmount,
   SchemeTypes,
   Tag,
-  KeyboardItemMetaData,
-  scrollToItem,
-  KeyboardAction,
-  CustomerProductColumnKey,
 } from '@zonofi/shared';
 import {
-  useAppSelector,
-  ProductVariants,
-  getActivePOOrderLines,
-  POLineData,
-  getSearchActive,
+  Product,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   OfferTooltip,
-  ProtectedTouchableOpacity,
 } from '@zonofi/seller-design-system';
 import {
-  useGetIsUserPermitted,
-  useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 
-interface ProductEditMapping {
-    sku: string;
-    name: string;
-    promotions: string[];
-    collections: string[];
-    price: number;
-    packSize: number;
-    customers: number;
-}
-
-// ProductVariants[]
-
 export interface ProductEditMappingListProps {
-  data: ProductEditMapping[];
+  data: Product[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setSortBy: (value: string) => void;
   sortDirection: string;
@@ -60,114 +37,10 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
   columnConfig,
   setSortBy,
   sortDirection,
-  setSortDirection
+  setSortDirection,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const [keyboardItemMetaData, setKeyboardItemMetaData] =
-    useState<KeyboardItemMetaData>({
-      keyboardAction: KeyboardAction.null,
-      keyboardCallback: () => {},
-      keyboardActiveIndex: -1,
-      itemIndex: -1,
-    });
-  const containerRef = useRef<any>(null);
-  const listItemRefs = useRef<any[]>([]);
-  const isSearchActive = useAppSelector(getSearchActive);
-  const loggedInUserType = useGetLoggedInUserType();
-  const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
-
-  const handleKeyDown = (event: KeyboardEvent) => {
-    // Product list handler
-    const container = containerRef.current;
-
-    if (container) {
-      let newCurrentIndex = keyboardItemMetaData.keyboardActiveIndex;
-      if (event.shiftKey && event.code === 'Tab') {
-        event.preventDefault();
-        if (keyboardItemMetaData.keyboardActiveIndex !== 0) {
-          newCurrentIndex = Math.max(
-            keyboardItemMetaData.keyboardActiveIndex - 1,
-            -1
-          );
-          setKeyboardItemMetaData((prevState) => {
-            return {
-              ...prevState,
-              keyboardActiveIndex: newCurrentIndex,
-              keyboardAction: KeyboardAction.null,
-            };
-          });
-          scrollToItem(containerRef, listItemRefs, newCurrentIndex);
-        }
-      } else if (event.key === 'Tab') {
-        event.preventDefault();
-        newCurrentIndex = Math.min(
-          keyboardItemMetaData.keyboardActiveIndex + 1,
-          (data?.length ?? 0) - 1
-        );
-        setKeyboardItemMetaData((prevState) => {
-          return {
-            ...prevState,
-            keyboardActiveIndex: newCurrentIndex,
-            keyboardAction: KeyboardAction.null,
-          };
-        });
-        scrollToItem(containerRef, listItemRefs, newCurrentIndex);
-      } else if (event.code === 'Enter') {
-        event.preventDefault();
-        setKeyboardItemMetaData((prevState) => {
-          return {
-            ...prevState,
-            keyboardAction: KeyboardAction.Enter,
-          };
-        });
-      } else if (event.code === 'Delete') {
-        event.preventDefault();
-        setKeyboardItemMetaData((prevState) => {
-          return {
-            ...prevState,
-            keyboardAction: KeyboardAction.Delete,
-          };
-        });
-      }
-    }
-  };
-
-  useEffect(() => {
-    if (!isSearchActive && loggedInUserType !== 'principal') {
-      document.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [data, keyboardItemMetaData, isSearchActive]);
-
-  const keyboardCallback = (keyCombination: string, itemIndex: number) => {
-    if (keyCombination === 'escape' || keyCombination === 'delete') {
-      setKeyboardItemMetaData((prevState) => {
-        return {
-          ...prevState,
-          keyboardAction: KeyboardAction.null,
-        };
-      });
-    }
-    scrollToItem(
-      containerRef,
-      listItemRefs,
-      keyboardItemMetaData.keyboardActiveIndex
-    );
-  };
-
-  useEffect(() => {
-    setKeyboardItemMetaData((prevState) => {
-      return {
-        ...prevState,
-        keyboardCallback: keyboardCallback,
-        keyboardActiveIndex: 0,
-      };
-    });
-  }, []);
 
   const getTag = (text: string, image: string, index: number) => {
     return (
@@ -196,64 +69,66 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
     );
   };
 
-  const orderLines = useAppSelector(getActivePOOrderLines);
-
-  const getRowCellDataMap = (data: ProductEditMapping[]) => {
+  const getRowCellDataMap = (data: Product[]) => {
     return data.map((product, index) => {
-      const promotion = product.promotions && product.promotions[0];
+      const product_ = product?.productVariants[0];
 
       const allOffers = [
-        ...(product?.promotions ?? []),
-        ...(product?.collections ?? []),
+        ...(product_?.promotions ?? []),
+        ...(product_?.collections ?? []),
       ];
 
       const additionalOffers = allOffers.slice(2);
 
       //@ts-ignore
-      const disc = Number(product?.promotions[0]?.discount);
+      const disc = Number(product_?.discount);
       //@ts-ignore
-      const discType = product?.promotions[0]?.promotionType;
+      const discType = product_?.promotionType;
       return {
-        skuCode: product.sku,
+        skuCode: product_.sku,
         productTitle: [
-          product?.name && !_.isEmpty(product?.name) ? (
-            product?.name?.length < 30 ? (
-              product?.name
+          product ? (
+            _.name && !_.isEmpty(product_?.name) ? (
+              product_?.name?.length < 30 ? (
+                product_?.name
+              ) : (
+                <CustomPopUp
+                  icon={
+                    <p
+                      style={{
+                        fontSize: 16,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        padding: 0,
+                        margin: 0,
+                        marginBottom: 3,
+                      }}
+                    >
+                      {titleTruncate(product_.name ?? '-', 20)}
+                    </p>
+                  }
+                  arrow={true}
+                  color={'#9399B0'}
+                  event={'hover'}
+                  content={
+                    <span
+                      style={{
+                        color: colors.white.color,
+                        fontSize: 16,
+                        ...theme.fontConfig.regular,
+                      }}
+                    >
+                      {product_.name}
+                    </span>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+              )
             ) : (
-              <CustomPopUp
-                icon={
-                  <p
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      padding: 0,
-                      margin: 0,
-                      marginBottom: 3,
-                    }}
-                  >
-                    {titleTruncate(product.name ?? '-', 20)}
-                  </p>
-                }
-                arrow={true}
-                color={'#9399B0'}
-                event={'hover'}
-                content={
-                  <span
-                    style={{
-                      color: colors.white.color,
-                      fontSize: 16,
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    {product.name}
-                  </span>
-                }
-                padding={'10px'}
-                border={{
-                  borderRadius: 3,
-                }}
-              />
+              '-'
             )
           ) : (
             '-'
@@ -279,20 +154,19 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
                     : null;
                 } else
                   return (
-                    null
-                    // <OfferTooltip
-                    //   variant={
-                    //     item.promotionType === SchemeTypes.BUYXGETY
-                    //       ? 'Free Product'
-                    //       : 'Discount'
-                    //   }
-                    //   text={
-                    //     item.promotionType === SchemeTypes.BUYXGETY
-                    //       ? `Buy ${item.minQtyASC} Qty, get ${item.freeQtyASC} free`
-                    //       : `Buy ${item.minQtyASC} Qty, get ${item.discount} % off`
-                    //   }
-                    //   promotionId={item.id}
-                    // />
+                    <OfferTooltip
+                      variant={
+                        item.promotionType === SchemeTypes.BUYXGETY
+                          ? 'Free Product'
+                          : 'Discount'
+                      }
+                      text={
+                        item.promotionType === SchemeTypes.BUYXGETY
+                          ? `Buy ${item.minQtyASC} Qty, get ${item.freeQtyASC} free`
+                          : `Buy ${item.minQtyASC} Qty, get ${item.discount} % off`
+                      }
+                      promotionId={item.id}
+                    />
                   );
               })}
               {!_.isEmpty(additionalOffers) ? (
@@ -328,17 +202,16 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
                             index
                           );
                         } else {
-                          return null
-                        //   return (
-                        //     <OfferTooltip
-                        //       variant={
-                        //         item.promotionType === SchemeTypes.BUYXGETY
-                        //           ? 'Free Product'
-                        //           : 'Discount'
-                        //       }
-                        //       promotionId={item.id}
-                        //     />
-                        //   );
+                          return (
+                            <OfferTooltip
+                              variant={
+                                item.promotionType === SchemeTypes.BUYXGETY
+                                  ? 'Free Product'
+                                  : 'Discount'
+                              }
+                              promotionId={item.id}
+                            />
+                          );
                         }
                       })}
                     </div>
@@ -350,7 +223,7 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
         ],
         pts: (
           <View style={styles.ptsWrapper}>
-            <Text>{getFormattedAmount((product.price ?? 0) / 100)}</Text>
+            <Text>{getFormattedAmount((product_.price ?? 0) / 100)}</Text>
             {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' && (
               <Text
                 style={[
@@ -361,21 +234,18 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
                   },
                 ]}
               >
-                {getFormattedAmount((product.price ?? 0) / (100 - disc))}
+                {getFormattedAmount((product_.price ?? 0) / (100 - disc))}
               </Text>
             )}
           </View>
         ),
 
-        packSize: product.packSize ?? '1',
-        customers: product.customers,
-        actions: <View></View>
+        packSize: product_.packSize ?? '1',
+        customers: 50,
+        actions: <View></View>,
       };
     });
   };
-
-
-
 
   const columns = useReactTableCell(
     columnConfig,
@@ -383,9 +253,8 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    () => {},
+    () => {}
   );
-
 
   return (
     <AllInclusiveTable

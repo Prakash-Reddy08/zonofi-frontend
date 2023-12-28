@@ -1,20 +1,22 @@
 /* eslint-disable-next-line */
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
   getConfigByTableKey,
+  useGetProductsListMutation,
+  getSelectedCustomerDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
-  ColumnConfig,
   FloatingTextInput,
   fontConfig,
   LoadingSpinner,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import { Button } from 'react-native-paper';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';
 import _ from 'lodash';
@@ -34,11 +36,68 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
   const { theme } = currentTheme;
   const [isHovered, setIsHovered] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  const [oldProductSearch, oldProductSearchResponse] =
+    useGetProductsListMutation();
+  const [newProductSearch, newProductSearchResponse] =
+    useGetProductsListMutation();
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
 
   const [productCode, setProductCode] = useState({
     oldProductCode: '',
     newProductCode: '',
   });
+
+  const getProductSearch = (searchTerm: string, productsSearch: any) => {
+    let params: any = {
+      workspaceId: selectedPrincipal?.sellerId,
+      params: {
+        pageSize: 20,
+        customerId: selectedCustomer?.id,
+      },
+      body: {
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCFAs: true,
+      },
+      dispatchFilter: true,
+    };
+    if (searchTerm?.length > 2) {
+      params = { ...params, body: { ...params.body, searchKey: searchTerm } };
+    }
+    productsSearch(params);
+  };
+
+  console.log(
+    'productCode',
+    productCode,
+    !_.isUndefined(newProductSearchResponse?.data?.products)
+  );
+
+  useEffect(() => {
+    if (
+      productCode?.newProductCode?.length > 2 ||
+      (!_.isUndefined(newProductSearchResponse?.data?.products) &&
+        productCode?.newProductCode?.length < 3)
+    ) {
+      getProductSearch(productCode?.newProductCode, newProductSearch);
+    }
+  }, [productCode?.newProductCode]);
+
+  useEffect(() => {
+    if (
+      productCode?.oldProductCode?.length > 2 ||
+      (!_.isUndefined(oldProductSearchResponse?.data?.products) &&
+        productCode?.newProductCode?.length < 3)
+    ) {
+      getProductSearch(productCode?.oldProductCode, oldProductSearch);
+    }
+  }, [productCode?.oldProductCode]);
+
+  useEffect(() => {
+    getProductSearch('', productSearch);
+  }, []);
 
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
@@ -56,9 +115,7 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
   };
 
   const renderButton = () => {
-    const gradientColor = open
-      ? ['#4481B4', '#22415A']
-      : ['#999', '#999'];
+    const gradientColor = open ? ['#4481B4', '#22415A'] : ['#999', '#999'];
     return (
       <LinearGradient
         colors={gradientColor}
@@ -84,20 +141,10 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
       </LinearGradient>
     );
   };
-
-  const product = [
-    {
-      id: '1',
-      sku: 'SUN0000000001',
-      name: 'Sun Screen Lotion SPF 50',
-      promotions: [],
-      collections: ['new'],
-      price: 56.34,
-      packSize: 50,
-      customers: 50,
-    },
-  ];
-
+  console.log(
+    'oldProductSearchResponse',
+    oldProductSearchResponse?.data?.products
+  );
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -113,77 +160,78 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
         }}
         overlayOpacity={0.2}
       >
-        {!open ? (
+        {productSearchResponse?.isLoading ? (
           <View style={{ height: '100vh' }}>
             <LoadingSpinner size={'large'} />
           </View>
         ) : (
           <View style={{ height: '100vh' }}>
-              <View
-                style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  paddingHorizontal: '3%',
-                  marginBottom: '15%',
-                  height: 140,
-                  alignItems: 'center',
-                }}
-              >
-                <View style={{ flexDirection: 'column' }}>
-                  <Text
-                    style={{
-                      fontSize: 20,
-                      color: theme.enableEdit ? '#9295A5' : theme.text.primary,
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    }}
-                  >
-                    Global Mapping
-                  </Text>
-                  <Text
-                    style={[
-                      {
-                        color: '#808285',
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                        fontSize: 16,
-                        display: 'flex',
-                        flexDirection: 'row',
-                      },
-                    ]}
-                  >
-                    Find a product you’d like to add. This will be added at the
-                    bottom of the list.
-                  </Text>
-                </View>
-
-                {isHovered ? (
-                  <img
-                    src={SVGS.HoverActive}
-                    onMouseLeave={handlePressOut}
-                    onClick={() => closeDrawer()}
-                    alt=""
-                  />
-                ) : (
-                  <img
-                    src={SVGS.Default}
-                    onMouseEnter={handlePressIn}
-                    onClick={() => closeDrawer()}
-                    alt=""
-                  />
-                )}
+            <View
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                paddingHorizontal: 32,
+                marginTop: 33,
+                height: 245,
+              }}
+            >
+              <View style={{ flexDirection: 'column' }}>
+                <Text
+                  style={{
+                    fontSize: 20,
+                    color: theme.enableEdit ? '#9295A5' : theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  }}
+                >
+                  Global Mapping
+                </Text>
+                <Text
+                  style={[
+                    {
+                      color: '#808285',
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      fontSize: 16,
+                      display: 'flex',
+                      flexDirection: 'row',
+                    },
+                  ]}
+                >
+                  Find a product you’d like to add. This will be added at the
+                  bottom of the list.
+                </Text>
               </View>
+
+              {isHovered ? (
+                <img
+                  src={SVGS.HoverActive}
+                  onMouseLeave={handlePressOut}
+                  onClick={() => closeDrawer()}
+                  style={{ height: 25.3, width: 25.3, marginTop: 15 }}
+                  alt=""
+                />
+              ) : (
+                <img
+                  src={SVGS.Default}
+                  onMouseEnter={handlePressIn}
+                  onClick={() => closeDrawer()}
+                  style={{ height: 25.3, width: 25.3, marginTop: 15 }}
+                  alt=""
+                />
+              )}
+            </View>
             <View
               style={{
                 flexDirection: 'column',
-                marginHorizontal: '3%',
+                marginHorizontal: 32,
               }}
             >
               <View
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  minHeight: 220,
-                  height: 'auto'
+                  minHeight: 90,
+                  height: 'auto',
                 }}
               >
                 <FloatingTextInput
@@ -191,7 +239,7 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
                     styles.inputContainerStyle,
                     {
                       borderColor: theme.input.border,
-                      marginBottom: 25,
+                      marginBottom: 15,
                     },
                   ]}
                   placeholderTextstyle={[{ color: theme.input.placeHolder }]}
@@ -207,21 +255,49 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
                     setProductCode({ ...productCode, oldProductCode: v });
                   }}
                 />
-                <ProductEditMappingList
-                  data={product}
-                  //@ts-ignore
-                  columnConfig={columnConfig}
-                  setSortDirection={setSortDirection}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                />
+                <View style={{ maxHeight: 240 }}>
+                  {oldProductSearchResponse?.isLoading ||
+                  productSearchResponse?.isLoading ? (
+                    <View style={{ height: 240 }}>
+                      <LoadingSpinner size={'large'} />
+                    </View>
+                  ) : !_.isUndefined(oldProductSearchResponse?.data) &&
+                    oldProductSearchResponse?.data?.products?.length === 0 ? (
+                    <View style={{ height: 240 }}>
+                      <EmptyView
+                        image={SVGS.NoSearchResults}
+                        header={'No Search Results Found.'}
+                        subHeader={' '}
+                      />
+                    </View>
+                  ) : (
+                    <ProductEditMappingList
+                      data={
+                        oldProductSearchResponse?.data?.products ??
+                        productSearchResponse?.data?.products ??
+                        []
+                      }
+                      //@ts-ignore
+                      columnConfig={columnConfig}
+                      setSortDirection={setSortDirection}
+                      setSortBy={setSortBy}
+                      sortDirection={sortDirection}
+                    />
+                  )}
+                </View>
               </View>
               <View
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  minHeight: 220,
-                  height: 'auto'
+                  minHeight: 90,
+                  marginTop: oldProductSearchResponse?.data?.products
+                    ? oldProductSearchResponse?.data?.products?.length > 1 ||
+                      _.isEmpty(oldProductSearchResponse?.data?.products)
+                      ? 165
+                      : 110
+                    : 165,
+                  height: 'auto',
                 }}
               >
                 <FloatingTextInput
@@ -229,7 +305,7 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
                     styles.inputContainerStyle,
                     {
                       borderColor: theme.input.border,
-                      marginBottom: 25,
+                      marginBottom: 15,
                     },
                   ]}
                   placeholderTextstyle={[{ color: theme.input.placeHolder }]}
@@ -245,14 +321,36 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
                     setProductCode({ ...productCode, newProductCode: v });
                   }}
                 />
-                <ProductEditMappingList
-                  data={product}
-                  //@ts-ignore
-                  columnConfig={columnConfig}
-                  setSortDirection={setSortDirection}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                />
+                <View style={{ maxHeight: 240 }}>
+                  {newProductSearchResponse?.isLoading ||
+                  productSearchResponse?.isLoading ? (
+                    <View style={{ height: 240 }}>
+                      <LoadingSpinner size={'large'} />
+                    </View>
+                  ) : !_.isUndefined(newProductSearchResponse?.data) &&
+                    newProductSearchResponse?.data?.products?.length === 0 ? (
+                    <View style={{ height: 240 }}>
+                      <EmptyView
+                        image={SVGS.NoSearchResults}
+                        header={'No Search Results Found.'}
+                        subHeader={' '}
+                      />
+                    </View>
+                  ) : (
+                    <ProductEditMappingList
+                      data={
+                        newProductSearchResponse?.data?.products ??
+                        productSearchResponse?.data?.products ??
+                        []
+                      }
+                      //@ts-ignore
+                      columnConfig={columnConfig}
+                      setSortDirection={setSortDirection}
+                      setSortBy={setSortBy}
+                      sortDirection={sortDirection}
+                    />
+                  )}
+                </View>
               </View>
             </View>
             {renderButton()}
