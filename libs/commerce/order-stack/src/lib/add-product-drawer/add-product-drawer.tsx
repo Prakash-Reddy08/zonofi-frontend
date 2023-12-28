@@ -400,7 +400,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                             : colors.white.color,
                         }}
                       >
-                        Add to Order
+                        Attach to Order
                       </Text>
                     </>
                   )}
