@@ -1512,7 +1512,8 @@ export interface EditLineData {
   skuCode: string;
   productTitle: ProductTitle;
   pts: number;
-  orderedQty: number;
+  uploadedQty: number;
+  multiMapping: string;
   orderedAmt: number;
   orderSaving: number;
   division: string;
@@ -1522,6 +1523,7 @@ export interface EditLineData {
   id: number | string;
   newQty?: number;
   poFileLineId?: string;
+  isEdited: boolean;
 }
 
 export interface ProductTitle {
@@ -1540,6 +1542,7 @@ export interface UpdateOrderRequest {
 
 export interface UpdatedLine {
   productVariantId: number;
+  poFileLineId?: string;
   quantity: string;
 }
 
@@ -1767,4 +1770,6 @@ export interface SuggestedProducts {
   companyProductCode: string;
   productName: string;
   mdmProductCode: string;
+  productVariantId: number;
+  pts: number;
 }
