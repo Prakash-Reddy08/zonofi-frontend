@@ -57,7 +57,7 @@
       "options": {
         "buildTarget": "super-admin-web-app:build",
         "hmr": false,
-        "host": "https://dn7mvfq2zxejd.cloudfront.net",
+        "host": "https://d862y2cao4rfl.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -95,7 +95,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "host": "https://dn7mvfq2zxejd.cloudfront.net",
+        "host": "https://d862y2cao4rfl.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -107,7 +107,7 @@
         }
       }
     },
-     "compress-before-publish": {
+    "compress-before-publish": {
       "executor": "nx:run-commands",
       "options": {
         "command": "node scripts/compress-build-files.js super-admin && node scripts/rename-build-files.js super-admin"

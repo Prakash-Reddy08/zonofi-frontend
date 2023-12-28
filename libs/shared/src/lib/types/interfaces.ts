@@ -631,7 +631,7 @@ export type TableKey =
   | 'supportUser'
   | 'assignedCustomers'
   | 'commsCustomers'
-  | 'commsTeamMembers';
+  | 'commsTeamMembers'
   | 'orderEdit'
   | 'cfaAddProductToOrder';
 

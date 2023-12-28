@@ -6,7 +6,9 @@
   "targets": {
     "build": {
       "executor": "@nrwl/webpack:webpack",
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
@@ -55,7 +57,8 @@
       "options": {
         "buildTarget": "comms-web-app:build",
         "hmr": false,
-        "port": 4201
+        "port": 443,
+        "host": "https://d272hnwgb3u583.cloudfront.net"
       },
       "configurations": {
         "development": {
@@ -68,14 +71,20 @@
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
-      "outputs": ["{options.outputFile}"],
+      "outputs": [
+        "{options.outputFile}"
+      ],
       "options": {
-        "lintFilePatterns": ["apps/comms-web-app/**/*.{ts,tsx,js,jsx}"]
+        "lintFilePatterns": [
+          "apps/comms-web-app/**/*.{ts,tsx,js,jsx}"
+        ]
       }
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}"
+      ],
       "options": {
         "jestConfig": "apps/comms-web-app/jest.config.ts",
         "passWithNoTests": true
@@ -86,7 +95,8 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "comms-web-app:build",
-        "port": 4201
+        "port": 443,
+        "host": "https://d272hnwgb3u583.cloudfront.net"
       },
       "configurations": {
         "development": {
@@ -100,7 +110,7 @@
     "compress-before-publish": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node scripts/compress-build-files.js communication && node scripts/rename-build-files.js communication"
+        "command": "node scripts/compress-build-files.js comms && node scripts/rename-build-files.js comms"
       }
     }
   },

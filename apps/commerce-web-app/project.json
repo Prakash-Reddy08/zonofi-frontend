@@ -52,7 +52,7 @@
       "options": {
         "buildTarget": "commerce-web-app:build",
         "hmr": false,
-        "host": "https://d1zdrwk5cl2yz4.cloudfront.net",
+        "host": "https://d27mg4ubdh0xu1.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -89,7 +89,7 @@
       "executor": "@nrwl/web:file-server",
       "options": {
         "buildTarget": "commerce-web-app:build",
-        "host": "https://d1zdrwk5cl2yz4.cloudfront.net",
+        "host": "https://d27mg4ubdh0xu1.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -101,7 +101,7 @@
         }
       }
     },
-     "compress-before-publish": {
+    "compress-before-publish": {
       "executor": "nx:run-commands",
       "options": {
         "command": "node scripts/compress-build-files.js commerce && node scripts/rename-build-files.js commerce"
