@@ -51,6 +51,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     if (createChannelResponse.isSuccess) {
       props.addChannelMembersModalOpen();
       props.setCreateModalOpen(false);
+      //@ts-ignore
       dispatch(updateCurrentChannel(createChannelResponse?.data?.id));
     }
   }, [createChannelResponse]);
