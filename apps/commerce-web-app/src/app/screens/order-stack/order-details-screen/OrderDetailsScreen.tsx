@@ -89,6 +89,9 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const [filteredData, setFilteredData] = useState<LineData[]>([]);
   const [editableData, setEditableData] = useState<EditLineData[]>([]);
+  const [filteredEditableData, setFilteredEditableData] = useState<
+    EditLineData[]
+  >([]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
@@ -227,11 +230,11 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
+  const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
+  const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
   const getPayload = () => {
-    const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-    const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
     const filter = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
@@ -260,56 +263,7 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (isEdit) {
-      if (sortBy === 'pts') {
-        let tempData = [...editableData];
-        sortDirection === 'ASC'
-          ? setEditableData(tempData?.sort((a, b) => a.pts - b.pts))
-          : setEditableData(tempData?.sort((a, b) => b.pts - a.pts));
-        return;
-      }
-      if (sortBy === 'multiMapping') {
-        let tempData = [...editableData];
-        sortDirection === 'ASC'
-          ? setEditableData(
-              tempData?.sort((a, b) =>
-                a?.multiMapping > b?.multiMapping
-                  ? 1
-                  : b?.multiMapping > a?.multiMapping
-                  ? -1
-                  : 0
-              )
-            )
-          : setEditableData(
-              tempData?.sort((a, b) =>
-                a?.multiMapping > b?.multiMapping
-                  ? -1
-                  : b?.multiMapping > a?.multiMapping
-                  ? 1
-                  : 0
-              )
-            );
-        return;
-      }
-      const regexPattern = new RegExp('true');
-      const isTrue = regexPattern.test(multiMappingId);
-      if (!_.isUndefined(multiMappingId)) {
-        if (isTrue) {
-          setEditableData(
-            editableData?.filter((item) => item?.multiMapping === 'true')
-          );
-        } else {
-          setEditableData(
-            editableData?.filter((item) => item?.multiMapping === 'false')
-          );
-        }
-        return;
-      }
-      console.log('isEdit: ', isEdit);
-      return;
-    } else {
-      console.log('isEdit false: ', isEdit);
-
+    if (!isEdit) {
       const modifiedData = filteredData?.filter((x) => {
         const systemModifiedQty =
           Math.ceil(x?.uploadedQty / x?.minOrderQty) * x?.minOrderQty;
@@ -377,12 +331,12 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         return;
       }
-    }
 
-    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
-      fetch(getPayload());
-      dispatch(updateSearchActive(false));
-      dispatch(updateSearchKey(''));
+      if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+        fetch(getPayload());
+        dispatch(updateSearchActive(false));
+        dispatch(updateSearchKey(''));
+      }
     }
   }, [
     workspaceId,
@@ -390,11 +344,10 @@ export const OrderDetailsScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     sortBy,
     sortDirection,
-    isEdit,
   ]);
 
   useEffect(() => {
-    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+    if (workspaceId && orderId && _.isUndefined(multiMappingId) && !isEdit) {
       getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -543,7 +496,7 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (searchTerm.length !== 0) {
       if (isEdit) {
-        setEditableData(
+        setFilteredEditableData(
           editableData?.filter((item) => {
             return (
               item?.skuCode
@@ -570,9 +523,70 @@ export const OrderDetailsScreen: React.FC = () => {
         );
       }
     } else {
-      isEdit ? createEditabledData() : setFilteredData(response?.data?.lines);
+      isEdit
+        ? setFilteredEditableData(editableData)
+        : setFilteredData(response?.data?.lines);
     }
   }, [searchTerm]);
+
+  useEffect(() => {
+    if (isEdit) {
+      let tempData = [...editableData];
+      if (sortBy === 'pts') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort((a, b) => a.pts - b.pts);
+        } else {
+          tempData = tempData?.sort((a, b) => b.pts - a.pts);
+        }
+      }
+      if (sortBy === 'multiMapping') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort((a, b) =>
+            a?.multiMapping > b?.multiMapping
+              ? 1
+              : b?.multiMapping > a?.multiMapping
+              ? -1
+              : 0
+          );
+        } else {
+          tempData = tempData?.sort((a, b) =>
+            a?.multiMapping > b?.multiMapping
+              ? -1
+              : b?.multiMapping > a?.multiMapping
+              ? 1
+              : 0
+          );
+        }
+      }
+
+      if (!_.isUndefined(multiMappingId)) {
+        const regexPattern = new RegExp('true');
+        const isTrue = regexPattern.test(multiMappingId);
+        if (isTrue) {
+          tempData = tempData?.filter((item) => item?.multiMapping === 'true');
+        } else {
+          tempData = tempData?.filter((item) => item?.multiMapping === 'false');
+        }
+      }
+      if (!_.isUndefined(selectedScheme)) {
+        if (selectedScheme === 'Applied') {
+          tempData = tempData?.filter((item) => item?.multiMapping === 'true');
+        } else {
+          tempData = tempData?.filter((item) => item?.multiMapping === 'true');
+        }
+      }
+      setFilteredEditableData(tempData);
+    }
+  }, [
+    isEdit,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    sortBy,
+    sortDirection,
+  ]);
+
+  useEffect(() => {
+    setFilteredEditableData(editableData);
+  }, [editableData]);
 
   const [downloadOrderDetails, downloadOrderDetailsResponse] =
     useLazyDownloadOrderDetailsQuery();
@@ -761,7 +775,7 @@ export const OrderDetailsScreen: React.FC = () => {
       return [ListInputItemOptions.invoice, ListInputItemOptions.divisions];
     }
     return defaultItems;
-  }, [loggedInUserType, location, importSource]);
+  }, [loggedInUserType, location, importSource, isEdit]);
 
   const reorderFailList = () => {
     return (
@@ -940,34 +954,31 @@ export const OrderDetailsScreen: React.FC = () => {
     return <></>;
   };
 
-  const createEditabledData = () => {
-    const editData: EditLineData[] = response?.data?.lines?.map((line) => {
-      return {
-        skuCode: line?.productVariant?.sku,
-        productTitle: {
-          text: line?.productVariant?.translations[0]?.name,
-          promotionId:
-            line?.promotionIds && !_.isEmpty(line?.promotionIds)
-              ? Number(line?.promotionIds[0])
-              : [],
-        },
-        pts: Number(line?.unitPrice),
-        uploadedQty: line?.uploadedQty,
-        multiMapping: line?.isMultiMappingAvailable?.toString(),
-        orderedAmt: Number(line?.proratedLinePriceWithTax),
-        productVariantId: line?.productVariant?.id,
-        id: line?.id,
-        newQty: line?.quantity,
-        poFileLineId: line?.poFileLineId,
-        isEdited: false,
-      };
-    });
-    setEditableData(editData);
-  };
-
   useEffect(() => {
     if (isEdit) {
-      createEditabledData();
+      const editData: EditLineData[] = response?.data?.lines?.map((line) => {
+        return {
+          skuCode: line?.productVariant?.sku,
+          productTitle: {
+            text: line?.productVariant?.translations[0]?.name,
+            promotionId:
+              line?.promotionIds && !_.isEmpty(line?.promotionIds)
+                ? Number(line?.promotionIds[0])
+                : [],
+          },
+          pts: Number(line?.unitPrice),
+          uploadedQty: line?.uploadedQty,
+          multiMapping: line?.isMultiMappingAvailable?.toString(),
+          orderedAmt: Number(line?.proratedLinePriceWithTax),
+          productVariantId: line?.productVariant?.id,
+          id: line?.id,
+          newQty: line?.quantity,
+          poFileLineId: line?.poFileLineId,
+          isEdited: false,
+          divisionId: line?.divisionId,
+        };
+      });
+      setEditableData(editData);
     }
   }, [isEdit]);
 
@@ -1071,7 +1082,12 @@ export const OrderDetailsScreen: React.FC = () => {
               isEdit
                 ? [
                     <Pressable
-                      onPress={() => setIsOpenAddProduct(true)}
+                      onPress={() => {
+                        dispatch(updateSearchActive(false));
+                        dispatch(updateSearchKey(''));
+                        dispatch(clearAppliedFilter());
+                        setIsOpenAddProduct(true);
+                      }}
                       style={{
                         flexDirection: 'row',
                         paddingHorizontal: 15,
@@ -1128,7 +1144,7 @@ export const OrderDetailsScreen: React.FC = () => {
           ) : !_.isEmpty(filteredData) ? (
             isEdit ? (
               <OrderEditList
-                data={editableData}
+                data={filteredEditableData}
                 setData={setEditableData}
                 updateEditableData={updateEditableData}
                 setSelectedId={setSelectedId}

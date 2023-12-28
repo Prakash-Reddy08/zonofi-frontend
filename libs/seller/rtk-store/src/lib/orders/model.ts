@@ -1520,6 +1520,7 @@ export interface EditLineData {
   newQty?: number;
   poFileLineId?: string;
   isEdited: boolean;
+  divisionId: string;
 }
 
 export interface ProductTitle {

@@ -67,6 +67,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       newQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
       isEdited: true,
       multiMapping: '-',
+      divisionId: product?.division && product?.division[0]?.divisionId,
     };
     setOrderData &&
       setOrderData('addLine', productInOrder?.productVariantId, newLineData);
