@@ -7,10 +7,14 @@ import {
   ListSubheader,
 } from '@mui/material';
 import {
+  dispatch,
   getUserData,
   getWorkspace,
+  updateCurrentChannelName,
+  updateCurrentChannel,
   useAppSelector,
   useLazyGetChannelsQuery,
+  getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
@@ -26,10 +30,11 @@ const sampleData = [{}];
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const { theme } = React.useContext(ThemeContext);
   const [open, setOpen] = React.useState(false);
-  const [getChannels, channelList] = useLazyGetChannelsQuery();
+  const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
   const inviteId = useAppSelector(getUserData).inviteId;
   const workspaceId = useAppSelector(getWorkspace).id;
-  
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
     display: 'flex',
@@ -49,9 +54,33 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     alignItems: 'center',
   };
 
+  const channelItem = (channelName, channelId) => (
+    <ListItemButton
+      onClick={() => {
+        dispatch(updateCurrentChannelName(channelName));
+        dispatch(updateCurrentChannel(channelId));
+      }}
+      sx={channelId === currentChannelId ? { background: '#E0F1FF' } : {}}
+    >
+      <ListItemIcon style={listItemIconStyle}>
+        <Icon name="globe" size={20} color="#5995C7" type="feather" />
+      </ListItemIcon>
+      <ListItemText
+        disableTypography={true}
+        style={listItemTextStyle}
+        primary={channelName}
+      />
+    </ListItemButton>
+  );
+
   React.useEffect(() => {
     getChannels({ params: { inviteId }, workspaceId });
   }, []);
+
+  React.useEffect(() => {
+    console.log(channelListResponse);
+  }, [channelListResponse]);
+
   return (
     <div
       style={{
@@ -66,6 +95,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         component="nav"
         aria-labelledby="nested-list-subheader"
       >
+        {channelListResponse?.data?.map((item) => {
+          return channelItem(item.channelName, item.id);
+        })}
         <ListItemButton>
           <ListItemIcon style={listItemIconStyle}>
             <Icon name="globe" size={20} color="#5995C7" type="feather" />
@@ -106,11 +138,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             style={listItemTextStyle}
             primary="Divisions"
           />
-          {/* {true ? (
-            <Icon name="globe" type="feather" />
-          ) : (
-            <Icon name="globe" type="feather" />
-          )} */}
         </ListItemButton>
         <Collapse in={open} timeout="auto" unmountOnExit>
           <List component="div" disablePadding>

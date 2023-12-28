@@ -77,7 +77,7 @@ export const AddChannelMembersHeader: React.FC<
             </span>
           </div>
         )}
-        <div onClick={onClose}>
+        <div style={{ cursor: 'pointer' }} onClick={onClose}>
           <CustomSvg
             svg={SHARED_SVGS.CloseIcon}
             colors={{ fill: theme.closeIcon }}

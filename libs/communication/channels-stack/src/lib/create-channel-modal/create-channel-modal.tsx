@@ -23,9 +23,11 @@ import Icon from 'react-native-easy-icon';
 import { Picker } from 'emoji-picker-element';
 import {
   CreateChannelRequest,
+  dispatch,
   getLinkedWorkspaces,
   getUserData,
   getWorkspace,
+  updateCurrentChannel,
   useAppSelector,
   useCreateChannelMutation,
 } from '@zonofi/seller-rtk-store';
@@ -33,6 +35,7 @@ import {
 export interface ICreateChannelModalProps {
   createModalOpen: boolean;
   setCreateModalOpen: (val: boolean) => void;
+  addChannelMembersModalOpen: () => void;
 }
 
 export const CreateChannelModal = (props: ICreateChannelModalProps) => {
@@ -44,6 +47,14 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
   const workspaceId = useAppSelector(getWorkspace).id;
 
   const validationError = !channelName && createClicked;
+
+  React.useEffect(() => {
+    if (createChannelResponse.isSuccess) {
+      props.addChannelMembersModalOpen();
+      props.setCreateModalOpen(false);
+      dispatch(updateCurrentChannel(createChannelResponse?.data?.id));
+    }
+  }, [createChannelResponse]);
 
   const handleCreateChannel = () => {
     const payload: CreateChannelRequest = {
@@ -136,6 +147,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         alignItems: 'center',
         justifyContent: 'center',
         padding: 16,
+        cursor: 'pointer',
       }}
       onClick={() => {
         !channelName && setCreateClicked(true);

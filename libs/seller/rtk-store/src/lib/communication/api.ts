@@ -1,4 +1,5 @@
 import { Api } from '../api';
+import { dispatch } from '../root';
 import { AddChannelMemberRequest, CreateChannelRequest } from './model';
 
 export const communicationApi = Api.injectEndpoints({
@@ -30,7 +31,7 @@ export const communicationApi = Api.injectEndpoints({
 });
 
 export const {
-  useAddChannelMembersMutation,
+  useAddChannelMemberMutation,
   useCreateChannelMutation,
   useLazyGetChannelsQuery,
 } = communicationApi;

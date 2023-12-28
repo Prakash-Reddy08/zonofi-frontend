@@ -10,6 +10,7 @@ import Icon from 'react-native-easy-icon';
 
 export interface IChannelsListLeftContainerProps {
   test?: null;
+  addChannelMembersModalOpen: () => void;
 }
 
 export const ChannelsListLeftContainer = (
@@ -81,6 +82,7 @@ export const ChannelsListLeftContainer = (
       <CreateChannelModal
         createModalOpen={createModalOpen}
         setCreateModalOpen={setCreateModalOpen}
+        addChannelMembersModalOpen={props.addChannelMembersModalOpen}
       />
     </div>
   );

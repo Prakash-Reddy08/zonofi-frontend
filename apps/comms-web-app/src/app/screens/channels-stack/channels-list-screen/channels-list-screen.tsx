@@ -45,7 +45,9 @@ export const ChannelsListScreen: React.FC = () => {
               borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
             }}
           >
-            <ChannelsListLeftContainer />
+            <ChannelsListLeftContainer
+              addChannelMembersModalOpen={() => setOpenModal(true)}
+            />
           </div>
           <div
             style={{

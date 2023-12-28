@@ -1,5 +1,6 @@
 import {
   AddChannelMemberRequest,
+  getCurrentChannelId,
   getUser,
   getWorkspaceId,
   useAddChannelMemberMutation,
@@ -20,7 +21,7 @@ interface AddMemberButtonProps {
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
-  channelId,
+  // channelId,
   memberId,
   type,
   memberList,
@@ -32,6 +33,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
   const userId = useAppSelector(getUser).id;
   const workspaceId = useAppSelector(getWorkspaceId);
+  const channelId = useAppSelector(getCurrentChannelId);
 
   const onAddMember = () => {
     const payload: AddChannelMemberRequest = {
