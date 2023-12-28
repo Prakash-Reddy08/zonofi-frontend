@@ -25,6 +25,9 @@ export interface OrderEditListProps {
   setIsOpen: (state: boolean) => void;
   importSource: string;
   poFileId: string;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
 }
 
 export const OrderEditList: React.FC<OrderEditListProps> = ({
@@ -36,6 +39,9 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   setIsOpen,
   importSource,
   poFileId,
+  setSortBy,
+  sortDirection,
+  setSortDirection
 }) => {
   const getRowCellDataMap = (orderLines: EditLineData[]) => {
     return orderLines?.map((item) => {
@@ -67,10 +73,6 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
           showDelete: false,
         },
         orderedAmt: getFormattedAmount(item?.orderedAmt),
-        orderSaving: item?.orderSaving,
-        division: item?.division,
-        headerDivision: item?.headerDivision,
-        scheme: '-',
         actions: (
           <View
             style={{
@@ -104,9 +106,9 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
 
   const columns = useReactTableCell(
     columnConfig,
-    () => {},
-    '',
-    () => {},
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} }

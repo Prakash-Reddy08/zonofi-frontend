@@ -260,69 +260,123 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    const modifiedData = filteredData?.filter((x) => {
-      const systemModifiedQty =
-        Math.ceil(x?.uploadedQty / x?.minOrderQty) * x?.minOrderQty;
-      if (x?.quantity > systemModifiedQty || x?.quantity < systemModifiedQty) {
-        return x;
-      } else if (
-        systemModifiedQty > x?.uploadedQty &&
-        (location?.state?.importSource === 'upload' ||
-          importSource === 'upload')
+    if (isEdit) {
+      if (sortBy === 'pts') {
+        let tempData = [...editableData];
+        sortDirection === 'ASC'
+          ? setEditableData(tempData?.sort((a, b) => a.pts - b.pts))
+          : setEditableData(tempData?.sort((a, b) => b.pts - a.pts));
+        return;
+      }
+      if (sortBy === 'multiMapping') {
+        let tempData = [...editableData];
+        sortDirection === 'ASC'
+          ? setEditableData(
+              tempData?.sort((a, b) =>
+                a?.multiMapping > b?.multiMapping
+                  ? 1
+                  : b?.multiMapping > a?.multiMapping
+                  ? -1
+                  : 0
+              )
+            )
+          : setEditableData(
+              tempData?.sort((a, b) =>
+                a?.multiMapping > b?.multiMapping
+                  ? -1
+                  : b?.multiMapping > a?.multiMapping
+                  ? 1
+                  : 0
+              )
+            );
+        return;
+      }
+      const regexPattern = new RegExp('true');
+      const isTrue = regexPattern.test(multiMappingId);
+      if (!_.isUndefined(multiMappingId)) {
+        if (isTrue) {
+          setEditableData(
+            editableData?.filter((item) => item?.multiMapping === 'true')
+          );
+        } else {
+          setEditableData(
+            editableData?.filter((item) => item?.multiMapping === 'false')
+          );
+        }
+        return;
+      }
+      console.log('isEdit: ', isEdit);
+      return;
+    } else {
+      console.log('isEdit false: ', isEdit);
+
+      const modifiedData = filteredData?.filter((x) => {
+        const systemModifiedQty =
+          Math.ceil(x?.uploadedQty / x?.minOrderQty) * x?.minOrderQty;
+        if (
+          x?.quantity > systemModifiedQty ||
+          x?.quantity < systemModifiedQty
+        ) {
+          return x;
+        } else if (
+          systemModifiedQty > x?.uploadedQty &&
+          (location?.state?.importSource === 'upload' ||
+            importSource === 'upload')
+        ) {
+          return x;
+        }
+      });
+      const modifiedLineIds = modifiedData?.map((x) => x?.id);
+      const remainData = filteredData?.filter(
+        (x) => !modifiedLineIds?.includes(x?.id)
+      );
+
+      if (
+        sortBy === 'orderedQty' &&
+        loggedInUserType !== 'principal' &&
+        sortDirection === 'ASC'
       ) {
-        return x;
+        setFilteredData([...modifiedData, ...remainData]);
+        return;
+      } else if (
+        sortBy === 'orderedQty' &&
+        loggedInUserType !== 'principal' &&
+        sortDirection === 'DESC'
+      ) {
+        setFilteredData([...remainData, ...modifiedData]);
+        return;
       }
-    });
-    const modifiedLineIds = modifiedData?.map((x) => x?.id);
-    const remainData = filteredData?.filter(
-      (x) => !modifiedLineIds?.includes(x?.id)
-    );
+      const isMultiMappingAvailable = filteredData?.filter(
+        (x) => x?.isMultiMappingAvailable
+      );
+      const isMultiMappingNotAvailable = filteredData?.filter(
+        (x) => !x?.isMultiMappingAvailable
+      );
 
-    if (
-      sortBy === 'orderedQty' &&
-      loggedInUserType !== 'principal' &&
-      sortDirection === 'ASC'
-    ) {
-      setFilteredData([...modifiedData, ...remainData]);
-      return;
-    } else if (
-      sortBy === 'orderedQty' &&
-      loggedInUserType !== 'principal' &&
-      sortDirection === 'DESC'
-    ) {
-      setFilteredData([...remainData, ...modifiedData]);
-      return;
-    }
-    const isMultiMappingAvailable = filteredData?.filter(
-      (x) => x?.isMultiMappingAvailable
-    );
-    const isMultiMappingNotAvailable = filteredData?.filter(
-      (x) => !x?.isMultiMappingAvailable
-    );
-
-    if (sortBy === 'multiMapping') {
-      if (sortDirection === 'ASC') {
-        setFilteredData([
-          ...isMultiMappingAvailable,
-          ...isMultiMappingNotAvailable,
-        ]);
-      } else if (sortDirection === 'DESC') {
-        setFilteredData([
-          ...isMultiMappingNotAvailable,
-          ...isMultiMappingAvailable,
-        ]);
+      if (sortBy === 'multiMapping') {
+        if (sortDirection === 'ASC') {
+          setFilteredData([
+            ...isMultiMappingAvailable,
+            ...isMultiMappingNotAvailable,
+          ]);
+        } else if (sortDirection === 'DESC') {
+          setFilteredData([
+            ...isMultiMappingNotAvailable,
+            ...isMultiMappingAvailable,
+          ]);
+        }
+        return;
       }
-      return;
-    }
-    const regexPattern = new RegExp('true');
-    const isTrue = regexPattern.test(multiMappingId);
-    if (!_.isUndefined(multiMappingId)) {
-      if (isTrue) {
-        setFilteredData([...isMultiMappingAvailable]);
-      } else {
-        setFilteredData([...isMultiMappingNotAvailable]);
+      const regexPattern = new RegExp('true');
+      const isTrue = regexPattern.test(multiMappingId);
+      if (!_.isUndefined(multiMappingId)) {
+        if (isTrue) {
+          setFilteredData([...isMultiMappingAvailable]);
+        } else {
+          setFilteredData([...isMultiMappingNotAvailable]);
+        }
+        return;
       }
-      return;
     }
 
     if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
@@ -336,6 +390,7 @@ export const OrderDetailsScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     sortBy,
     sortDirection,
+    isEdit,
   ]);
 
   useEffect(() => {
@@ -683,14 +738,30 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [response]);
 
-  const listInputItems =
-    Number(response?.data?.discount) === 0
-      ? [ListInputItemOptions.invoice, ListInputItemOptions.divisions]
-      : [
-          ListInputItemOptions.invoice,
+  const listInputItems = useMemo(() => {
+    let defaultItems = [
+      ListInputItemOptions.invoice,
+      ListInputItemOptions.divisions,
+      ListInputItemOptions.scheme,
+    ];
+    if (
+      loggedInUserType === 'cfa' &&
+      (location?.state?.importSource === 'upload' || importSource === 'upload')
+    ) {
+      if (isEdit) {
+        return [
           ListInputItemOptions.divisions,
           ListInputItemOptions.scheme,
+          ListInputItemOptions.multiMapping,
         ];
+      }
+      return [...defaultItems, ListInputItemOptions.multiMapping];
+    }
+    if (Number(response?.data?.discount) === 0) {
+      return [ListInputItemOptions.invoice, ListInputItemOptions.divisions];
+    }
+    return defaultItems;
+  }, [loggedInUserType, location, importSource]);
 
   const reorderFailList = () => {
     return (
@@ -845,7 +916,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [editableData]);
 
   const multiMappingAvailable = useMemo(() => {
-    for (let i = 0; i < response?.data?.lines.length; i++) {
+    for (let i = 0; i < response?.data?.lines?.length; i++) {
       if (response?.data?.lines[i]?.isMultiMappingAvailable) {
         return true;
       }
@@ -884,11 +955,6 @@ export const OrderDetailsScreen: React.FC = () => {
         uploadedQty: line?.uploadedQty,
         multiMapping: line?.isMultiMappingAvailable?.toString(),
         orderedAmt: Number(line?.proratedLinePriceWithTax),
-        orderSaving:
-          Number(line?.linePrice) - Number(line?.discountedLinePrice),
-        division: line?.divisionName,
-        headerDivision: line?.orderLineMetaData?.headDivisonName,
-        scheme: '-',
         productVariantId: line?.productVariant?.id,
         id: line?.id,
         newQty: line?.quantity,
@@ -989,12 +1055,7 @@ export const OrderDetailsScreen: React.FC = () => {
             }
             heading={{ text: 'Order Details' }}
             filter={{
-              listInputItemOptions:
-                loggedInUserType === 'cfa' &&
-                (location?.state?.importSource === 'upload' ||
-                  importSource === 'upload')
-                  ? [...listInputItems, ListInputItemOptions.multiMapping]
-                  : listInputItems,
+              listInputItemOptions: listInputItems,
               stringInputItemOptions: [],
             }}
             search={{
@@ -1074,6 +1135,9 @@ export const OrderDetailsScreen: React.FC = () => {
                 setIsOpen={setIsOpenProductDetails}
                 importSource={importSource}
                 poFileId={response?.data?.poFile?.id}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
                 //@ts-ignore
                 columnConfig={
                   importSource === 'manual'

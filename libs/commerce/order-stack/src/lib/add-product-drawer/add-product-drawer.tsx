@@ -178,10 +178,6 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           orderedAmt:
             (row?.price / 100 - disc) *
             (row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC),
-          orderSaving: 0,
-          division: '',
-          headerDivision: '',
-          scheme: '-',
           id: '',
           productVariantId: row?.productVariantId,
           newQty: row?.minOrderQty ?? row?.promotions?.[0]?.minQtyASC,
@@ -201,10 +197,6 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           pts: 0,
           uploadedQty: 0,
           orderedAmt: 0,
-          orderSaving: 0,
-          division: '',
-          headerDivision: '',
-          scheme: '',
           productVariantId: 0,
           id: '',
           isEdited: true,

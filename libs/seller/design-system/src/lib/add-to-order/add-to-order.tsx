@@ -62,12 +62,6 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       pts: product?.price / 100 - disc,
       uploadedQty: 0,
       orderedAmt: 0,
-      // (product?.price / 100 - disc) *
-      // (product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC),
-      orderSaving: 0,
-      division: '',
-      headerDivision: '',
-      scheme: '-',
       id: '',
       productVariantId: product?.productVariantId,
       newQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,

@@ -1515,10 +1515,6 @@ export interface EditLineData {
   uploadedQty: number;
   multiMapping: string;
   orderedAmt: number;
-  orderSaving: number;
-  division: string;
-  headerDivision: string;
-  scheme: string;
   productVariantId: number;
   id: number | string;
   newQty?: number;
