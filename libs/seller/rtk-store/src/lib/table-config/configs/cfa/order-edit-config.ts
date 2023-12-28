@@ -17,7 +17,6 @@ export const orderEditConfig: Record<OrderEditColumnKey, ColumnConfig> = {
   uploadedQty: {
     name: 'Uploaded Qty',
     alignment: 'flex-end',
-    sortField: 'orderedQty',
   },
   orderedQty: {
     name: 'Ordered Qty',
@@ -27,31 +26,10 @@ export const orderEditConfig: Record<OrderEditColumnKey, ColumnConfig> = {
   orderedAmt: {
     name: 'Ordered Amt',
     alignment: 'flex-end',
-    sortField: 'proratedLinePriceWithTax',
   },
   multiMapping: {
     name: 'Multi Mapping',
-  },
-  orderSaving: {
-    name: 'Order Saving',
-    alignment: 'flex-end',
-    isAdditional: true,
-    isVisible: false,
-  },
-  headerDivision: {
-    name: 'Header Division',
-    isAdditional: true,
-    isVisible: false,
-  },
-  scheme: {
-    name: 'Scheme',
-    isAdditional: true,
-    isVisible: false,
-  },
-  division: {
-    name: 'Division',
-    isAdditional: true,
-    isVisible: false,
+    sortField: 'multiMapping',
   },
   actions: {
     name: '',
