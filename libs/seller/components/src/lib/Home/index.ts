@@ -14,3 +14,4 @@ export * from './AcceptInviteModal';
 export * from './DistributorHome';
 export * from './CompanyHome';
 export * from './MFAEnabledModal';
+export * from './ZonoDigitalHome';

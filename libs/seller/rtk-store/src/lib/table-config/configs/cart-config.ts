@@ -12,7 +12,7 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
   },
   division: { name: 'Division' },
   pts: { name: 'PTS', alignment: 'flex-end' },
-  tax: { name: 'Tax (GST)', alignment: 'flex-end' },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   savings: {
     name: 'Scheme Savings',
     color: colors.middleGreen.color,
@@ -23,6 +23,7 @@ export const cartConfig: Record<CartColumnKey, ColumnConfig> = {
   moq: { name: 'MOQ', alignment: 'flex-end' },
   uploadedQty: {
     name: 'Uploaded Qty',
+    alignment: 'flex-end',
   },
   action: {
     name: 'Ordered Qty',

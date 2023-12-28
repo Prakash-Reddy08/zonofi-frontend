@@ -212,7 +212,13 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             {item?.quantity !== item?.unitQuantity && (
               <TogglePopUp
                 heading={Strings.ORDER_QUANTITY_MODIFIED}
-                value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${item?.quantity} to ${item?.unitQuantity}.`}
+                value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${
+                  item?.quantity
+                    ? item?.quantity > 0
+                      ? item?.quantity
+                      : '-'
+                    : '-'
+                } to ${item?.unitQuantity}.`}
                 color={'#ca3530'}
                 headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
                 contentStyles={{
