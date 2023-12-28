@@ -101,24 +101,24 @@ jobs:
       - name: Publish PharmConnect DEV
         if: github.event.inputs.env == 'dev' && github.event.inputs.pod == 'pharmConnect'
         run: |
-          yarn publish-seller-web-app-pharma:dev
+          yarn publish-comms-web-app-pharma:dev
       - name: Publish PharmConnect QA
         if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'pharmConnect'
         run: |
-          yarn publish-seller-web-app-pharma:qa
+          yarn publish-comms-web-app-pharma:qa
       - name: Publish PharmConnect UAT
         if: github.event.inputs.env == 'uat' && github.event.inputs.pod == 'pharmConnect'
         run: |
-          yarn publish-seller-web-app-pharma:uat
+          yarn publish-comms-web-app-pharma:uat
       - name: Publish PharmConnect PROD
         if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'pharmConnect'
         run: |
-          yarn publish-seller-web-app-pharma:prod
+          yarn publish-comms-web-app-pharma:prod
       - name: Publish Zono Digital QA
         if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'zono-digital'
         run: |
-          yarn publish-seller-web-app-${{ github.event.inputs.pod  }}:qa
+          yarn publish-comms-web-app-${{ github.event.inputs.pod  }}:qa
       - name: Publish Zono Digital PROD
         if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'zono-digital'
         run: |
-          yarn publish-seller-web-app--${{ github.event.inputs.pod  }}:prod
+          yarn publish-comms-web-app--${{ github.event.inputs.pod  }}:prod
