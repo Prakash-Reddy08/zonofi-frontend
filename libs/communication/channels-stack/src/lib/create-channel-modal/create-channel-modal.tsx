@@ -20,7 +20,6 @@ import * as React from 'react';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
 import './styles.css';
 import Icon from 'react-native-easy-icon';
-import { Picker } from 'emoji-picker-element';
 import {
   CreateChannelRequest,
   dispatch,
