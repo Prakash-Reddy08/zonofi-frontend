@@ -174,10 +174,13 @@ export const OrderDetailsScreen: React.FC = () => {
     getConfigByTableKey('orderEdit')
   );
 
+  const uploadOrderConfig = useAppSelector(getConfigByTableKey(uploadColumnConfigKey))
+  const orderConfig = UseTableConfigSelector('OrderDetailsDefault')
+
   const columnConfig =
     location?.state?.importSource === 'upload' || importSource === 'upload'
-      ? useAppSelector(getConfigByTableKey(uploadColumnConfigKey))
-      : UseTableConfigSelector('OrderDetailsDefault');
+      ? uploadOrderConfig
+      : orderConfig;
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
