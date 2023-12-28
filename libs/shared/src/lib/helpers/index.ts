@@ -26,3 +26,4 @@ export * from './date-filter';
 export * from './get-selected-filter';
 export * from './is-null-or-undefined';
 export * from './check-is-valid-file';
+export * from './get-hash-code';

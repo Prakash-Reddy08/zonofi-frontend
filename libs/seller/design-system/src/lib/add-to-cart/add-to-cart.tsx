@@ -40,6 +40,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
+import mixpanel from 'mixpanel-browser';
 
 interface AddToCartProps {
   selectedOrder?: any;
@@ -56,6 +57,23 @@ enum Action {
   remove = 'remove',
   delete = 'delete',
 }
+
+const addToCartEventTriggerForMixPanel = () => {
+  console.log('add to cart mix panel event triggered');
+  mixpanel.init('41378897b64ed9fce06962c1abb6ce73', {
+    debug: true,
+    track_pageview: true,
+    persistence: 'localStorage',
+  });
+
+  // Set this to a unique identifier for the user performing the event.
+  mixpanel.identify('USER_ID12345');
+
+  // Track an event. It can be anything, but in this example, we're tracking a Sign Up event.
+  mixpanel.track('Add To Cart', {
+    'Add To Cart Type': 'Product add to Cart',
+  });
+};
 
 export const AddToCart: React.FC<AddToCartProps> = ({
   selectedOrder,
@@ -465,6 +483,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
         <TouchableOpacity
           onPress={async () => {
             sendPostRequest(defaultMOQ ? defaultMOQ : minOrderQty, fromCart);
+            addToCartEventTriggerForMixPanel();
           }}
           disabled={isDisabled ? isDisabled : false}
           style={[
