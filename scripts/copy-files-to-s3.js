@@ -4,11 +4,20 @@ const invalidationIds = require('./invalidationIds.json');
 // Retrieve command-line arguments
 const env = process.argv[2];
 const appName = process.argv[3];
-const invalidationId = invalidationIds[env][appName];
+const pod = process.argv[4];
+const invalidationId = invalidationIds[pod][env][appName];
 
 // Define S3 bucket and region
-let s3Bucket = `s3://app-${env}.beta.pharmconnect.com`;
+let s3Domain;
+if (pod === 'zono-digital') {
+  s3Domain = 'zono.digital';
+} else {
+  s3Domain = 'beta.pharmconnect.com';
+}
+
+let s3Bucket = `s3://app-${env}.${s3Domain}`;
 const region = 'ap-southeast-1';
+
 
 if (appName !== 'seller') {
   s3Bucket = s3Bucket + `/apps/${appName}`;

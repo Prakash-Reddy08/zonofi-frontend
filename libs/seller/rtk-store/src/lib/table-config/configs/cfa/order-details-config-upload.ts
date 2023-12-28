@@ -1,6 +1,9 @@
-import { ColumnConfig, OrderDetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CfaOrderDetailsUploadColumnKey } from '@zonofi/shared';
 
-export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
+export const cfaOrderDetailsUploadConfig: Record<
+  CfaOrderDetailsUploadColumnKey,
+  ColumnConfig
+> = {
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
@@ -11,16 +14,25 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     field: 'textWidOfferTooltip',
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
-  tax: { name: 'Tax (GST)', alignment: 'flex-end' },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
+  uploadedQty: {
+    name: 'Uploaded Qty',
+    alignment: 'flex-end',
+  },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
+    isComponent: true,
   },
   orderedAmt: {
     name: 'Ordered Amt',
     alignment: 'flex-end',
     sortField: 'proratedLinePriceWithTax',
+  },
+  multiMapping: {
+    name: 'Multi Mapping',
+    sortField: 'multiMapping',
   },
   invoicedQty: {
     name: 'Invoiced Qty',
@@ -71,7 +83,7 @@ export const orderDetailsConfig: Record<OrderDetailsColumnKey, ColumnConfig> = {
     isVisible: false,
   },
   invoiceNumber: {
-    name: "Invoice Number",
+    name: 'Invoice Number',
     isAdditional: true,
     isVisible: false,
     isComponent: true,

@@ -265,7 +265,7 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
-      <FavIcon connectedPOD={connectedPOD.pod} />
+      <FavIcon/>
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}

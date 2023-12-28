@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, Strings, colors } from '@zonofi/shared';
+import { ThemeContext, Strings, colors, TogglePopUp } from '@zonofi/shared';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ProductMappingList } from '@zonofi/commerce-masters-stack';

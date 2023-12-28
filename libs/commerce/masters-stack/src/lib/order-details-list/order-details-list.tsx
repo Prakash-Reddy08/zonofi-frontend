@@ -9,7 +9,9 @@ import {
   titleTruncate,
   colors,
   ThemeContext,
-  OrderDetailsColumnKey,
+  CfaOrderDetailsDefaultColumnKey,
+  TogglePopUp,
+  Strings,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import { LineData, OrderData } from '@zonofi/seller-rtk-store';
@@ -39,6 +41,12 @@ export interface OrderDetailsListProps {
   defaultSelectOrderItems: boolean;
 }
 
+interface QuantityInfo {
+  uploadedQty: number;
+  orderedQty: number;
+  minOrderQty: number;
+}
+
 export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   data,
   response,
@@ -57,6 +65,51 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+
+  const renderProductQtyInfo = (quantityInfo: QuantityInfo) => {
+    const { uploadedQty, minOrderQty, orderedQty } = quantityInfo;
+    const systemModifiedQty =
+      Math.ceil(uploadedQty / minOrderQty) * minOrderQty;
+    const uploadedQuantity = uploadedQty > 0 ? uploadedQty : '-';
+    if (orderedQty > systemModifiedQty || orderedQty < systemModifiedQty) {
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`Order quantity has been modified from ${uploadedQuantity} to ${orderedQty}.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+          iconStyles={{ marginRight: -15 }}
+        />
+      );
+    } else if (
+      systemModifiedQty > uploadedQty &&
+      response?.data?.poFile?.importSource === 'upload'
+    ) {
+      return (
+        <TogglePopUp
+          heading={Strings.ORDER_QUANTITY_MODIFIED}
+          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${uploadedQuantity} to ${orderedQty}.`}
+          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+          color={'#4481B4'}
+          contentStyles={{
+            fontSize: 15,
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            width: 240,
+            marginTop: 8,
+          }}
+          iconStyles={{ marginRight: -15 }}
+        />
+      );
+    } else return null;
+  };
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -148,7 +201,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       );
     };
 
-    return orderItems.map((item) => {
+    const lineData = orderItems.map((item) => {
       return {
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
@@ -236,14 +289,51 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               : 0,
         },
         pts: getFormattedAmount(Number(item?.unitPrice)),
-        tax: `${getFormattedAmount(
-          Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${
-          item.taxLines && !_.isEmpty(item.taxLines)
-            ? `(${item.taxLines[0]?.taxCategory})`
-            : ''
-        }`,
-        orderedQty: item?.quantity,
+        tax: (
+          <View style={{ flexDirection: 'column' }}>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 16,
+              }}
+            >
+              {getFormattedAmount(
+                Number(item.linePriceWithTax) - Number(item.linePrice)
+              )}
+            </Text>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 14,
+              }}
+            >
+              {item.taxLines && !_.isEmpty(item.taxLines)
+                ? `(${item.taxLines[0]?.taxCategory})`
+                : ''}
+            </Text>
+          </View>
+        ),
+        uploadedQty: item.uploadedQty ?? '-',
+        orderedQty: (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+              }}
+            >
+              {item?.quantity}
+            </Text>
+            {renderProductQtyInfo({
+              orderedQty: item?.quantity,
+              uploadedQty: item.uploadedQty ?? 0,
+              minOrderQty: item?.minOrderQty ?? 0,
+            })}
+          </View>
+        ),
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
         invoicedQty: item?.invoiceLineSummary?.totalQty || 0,
         invoicedAmt: getFormattedAmount(
@@ -281,6 +371,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         actualValueOfPlacedItems: getFormattedAmount(
           Number(item?.quantity) * Number(item?.unitPrice)
         ),
+        multiMapping: item?.isMultiMappingAvailable?.toString(),
         invoiceNumber: renderinvoiceNumbers(
           item?.invoiceLineSummary?.invoiceLines?.map((x) => x.invoiceNumber),
           item?.id?.toString()
@@ -299,19 +390,21 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             : '-',
       };
     });
+
+    return lineData;
   };
 
-    const selectAllRows = () => {
-      if (loggedInUserType === 'principal') {
-        return;
-      }
-      const temp = data?.map((x: any) => x?.id);
-      if (selectedIds?.length !== 0) {
-        setSelectedIds([]);
-      } else {
-        setSelectedIds(temp);
-      }
-    };
+  const selectAllRows = () => {
+    if (loggedInUserType === 'principal') {
+      return;
+    }
+    const temp = data?.map((x: any) => x?.id);
+    if (selectedIds?.length !== 0) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(temp);
+    }
+  };
 
   useEffect(() => {
     if (defaultSelectOrderItems) {
@@ -336,7 +429,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       ...columnConfig.skuCode,
       isCheckboxField: false,
     };
-    const columnKey: OrderDetailsColumnKey = 'skuCode';
+    const columnKey: CfaOrderDetailsDefaultColumnKey = 'skuCode';
     columnConfig[columnKey] = newColumnConfigKeyValue;
   }
   const columns = useReactTableCell(

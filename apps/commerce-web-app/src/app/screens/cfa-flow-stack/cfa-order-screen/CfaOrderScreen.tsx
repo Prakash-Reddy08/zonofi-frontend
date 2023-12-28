@@ -151,7 +151,7 @@ export const CfaOrderScreen: React.FC = () => {
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: getSelectedIds(ListInputItemOptions.orderStatus),
-          customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
+          customerIds: getSelectedIds(ListInputItemOptions.customers),
         },
         skip: pageNo,
       },
@@ -198,7 +198,7 @@ export const CfaOrderScreen: React.FC = () => {
         filterModel: {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: ['SubmittedByCustomer'],
-          customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
+          customerIds: getSelectedIds(ListInputItemOptions.customers),
         },
         skip: pageNo,
       },
@@ -318,7 +318,7 @@ export const CfaOrderScreen: React.FC = () => {
         headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         status: getSelectedIds(ListInputItemOptions.orderStatus),
-        customerIds: getSelectedIds(ListInputItemOptions.cfaCustomers),
+        customerIds: getSelectedIds(ListInputItemOptions.customers),
       },
     };
     fetchOrderFilters(body);
@@ -417,7 +417,7 @@ export const CfaOrderScreen: React.FC = () => {
                 ListInputItemOptions.cfa,
                 ListInputItemOptions.headDivision,
                 ListInputItemOptions.orderStatus,
-                ListInputItemOptions.cfaCustomers,
+                ListInputItemOptions.customers,
               ],
               stringInputItemOptions: [],
             }}

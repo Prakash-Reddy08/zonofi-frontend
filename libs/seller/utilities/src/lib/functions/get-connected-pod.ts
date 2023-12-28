@@ -3,9 +3,7 @@ import { Environment, getConfigValue } from '@zonofi/shared';
 
 
 type ConnectedPOD = {
-  pod: 'pharmConnect' | 'Zono',
-  version: 1 | 2,
-
+  pod: 'pharmConnect' | 'zono-india' | 'zono-digital',
 };
 
 export const useGetConnectedPOD = (): ConnectedPOD => {
@@ -14,14 +12,24 @@ export const useGetConnectedPOD = (): ConnectedPOD => {
   const env = getConfigValue('ENV');
 
   if (env === Environment.PHARM_CONNECT) {
-    return { pod: 'pharmConnect', version: 2 };
+    return { pod: 'pharmConnect'};
   }
 
   const zonoV1PrincipalWorkspaceIds = (getConfigValue('JNJ_PRINCIPAL_IDs')?.split(',') || []);
 
   if (zonoV1PrincipalWorkspaceIds?.includes(selectedPrincipal?.principalWorkspaceId ?? '')) {
-    return { pod: 'Zono', version: 1 };
+    return { pod: 'zono-india',};
   }
 
-  return { pod: 'Zono', version: 2 };
+
+  if (env === Environment.ZONO_DIGITAL) {
+    return { pod: 'pharmConnect' };
+  }
+
+  return { pod: 'pharmConnect' };
+
+  
+
+ 
 };
+

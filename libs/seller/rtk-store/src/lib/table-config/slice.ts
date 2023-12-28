@@ -9,7 +9,11 @@ import {
   cfaSchemeConfig,
   customerSchemeConfig,
   customerConfig,
-  orderDetailsConfig,
+  orderDetailsUploadConfig,
+  cfaOrderDetailsUploadConfig,
+  cfaOrderDetailsDefaultConfig,
+  customerOrderDetailsDefaultConfig,
+  principalOrderDetailsDefaultConfig,
   cfaCustomerConfig,
   cfaSelectCustomerConfig,
   cartConfig,
@@ -48,6 +52,8 @@ import {
   assignedCustomersConfig,
   commsCustomerConfig,
   commsTeamMembersConfig,
+  orderEditConfig,
+  cfaAddProductToOrderConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -66,7 +72,11 @@ export const initialTableConfigState: TableConfig = {
     cfaSchemes: cfaSchemeConfig,
     customerSchemes: customerSchemeConfig,
     customers: customerConfig,
-    orderDetails: orderDetailsConfig,
+    orderDetailsUpload: orderDetailsUploadConfig,
+    cfaOrderDetailsUpload: cfaOrderDetailsUploadConfig,
+    cfaOrderDetailsDefault: cfaOrderDetailsDefaultConfig,
+    principalOrderDetailsDefault: principalOrderDetailsDefaultConfig,
+    customerOrderDetailsDefault: customerOrderDetailsDefaultConfig,
     cfaCustomers: cfaCustomerConfig,
     cfaSelectCustomer: cfaSelectCustomerConfig,
     cart: cartConfig,
@@ -104,6 +114,8 @@ export const initialTableConfigState: TableConfig = {
     assignedCustomers: assignedCustomersConfig,
     commsCustomers: commsCustomerConfig,
     commsTeamMembers: commsTeamMembersConfig,
+    orderEdit: orderEditConfig,
+    cfaAddProductToOrder: cfaAddProductToOrderConfig
   },
 };
 

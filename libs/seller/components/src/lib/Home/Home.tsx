@@ -558,7 +558,7 @@ const Home = () => {
             {/* </OnHoverScrollContainer> */}
           </ScrollView>
           <View style={styles.timeline}>
-            {connectedPOD.pod !== 'Zono' && (
+            {connectedPOD.pod === 'pharmConnect' && (
               <View
                 style={[
                   styles.videoContainer,

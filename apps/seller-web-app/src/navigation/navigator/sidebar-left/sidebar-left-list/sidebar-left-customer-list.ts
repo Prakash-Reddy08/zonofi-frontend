@@ -19,12 +19,15 @@ interface SidebarItem {
   tourRef?: MutableRefObject<any>;
 }
 
-export const getSidebarLeftCustomerList = (tourRefs: DtTourSidebarLeftRefs) => {
+export const getSidebarLeftCustomerList = (
+  tourRefs: DtTourSidebarLeftRefs,
+  isPharmConect: boolean
+) => {
   const sidebarLeftCustomerList: SidebarItem[] = [
     {
       displayText: '',
       icon: SHARED_SVGS.SidebarHomeIcon,
-      iconHighlightPaths: [],
+      iconHighlightPaths: isPharmConect ? [] : [ALL_ROUTES.HOME_PAGE.path],
       key: 'home',
       path: ALL_ROUTES.HOME_PAGE.path,
       tourRef: tourRefs?.dt_home,
@@ -40,10 +43,10 @@ export const getSidebarLeftCustomerList = (tourRefs: DtTourSidebarLeftRefs) => {
         CUSTOMER_COMMERCE_APP_ROUTES.INVOICES_LIST.method,
         CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.method,
       ],
-      iconHighlightPaths: [
+      iconHighlightPaths: isPharmConect ?[
         ALL_ROUTES.HOME_PAGE.path,
         ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-      ],
+      ] : [],
       dynamicPath: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.method,
       key: 'principals',
       tourRef: tourRefs?.dt_principals,
