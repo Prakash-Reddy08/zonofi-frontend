@@ -371,6 +371,7 @@ export interface InvoiceLine {
   invoicedQuantity: number;
   bouncedQuantity: number;
   freeQuantity: null | number;
+  productTitle: string | null
   listPriceWithTax: number;
   lineTotalWithTax: number;
   SGSTAmount: number;
