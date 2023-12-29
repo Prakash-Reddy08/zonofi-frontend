@@ -95,8 +95,6 @@ export const AppNavigator = () => {
           CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path,
-          CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
-          PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
         ].map((path) => ({
           path,
           element: permissionWrapper(
