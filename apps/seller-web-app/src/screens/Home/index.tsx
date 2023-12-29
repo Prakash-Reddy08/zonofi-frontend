@@ -14,6 +14,7 @@ import {
   useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { AppName, DevicePlatform } from '@zonofi/shared';
+import { Environment, getConfigValue } from '@zonofi/shared';
 
 const LazyLoadedDistributorHome = lazy(() =>
   import('@zonofi/seller-components').then(({ DistributorHome }) => ({
@@ -32,6 +33,11 @@ const LazyLoadedHome = lazy(() =>
   }))
 );
 
+const LazyLoadedZonoDigitalHome = lazy(() =>
+  import('@zonofi/seller-components').then(({ ZonoDigitalHome }) => ({
+    default: ZonoDigitalHome,
+  }))
+);
 export const HomeLayout = () => {
   const userType = useGetLoggedInUserType();
   const connectedPOD = useGetConnectedPOD();
@@ -75,12 +81,19 @@ export const HomeLayout = () => {
       }
     }
   }, []);
+  const podEnv = getConfigValue('ENV');
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      {connectedPOD.pod === 'pharmConnect' ? (
+      {podEnv === Environment.PHARM_CONNECT ? (
         userType === 'distributor' ? (
           <LazyLoadedDistributorHome />
+        ) : (
+          <LazyLoadedCompanyHome />
+        )
+      ) : podEnv === Environment.ZONO_DIGITAL ? (
+        userType === 'distributor' ? (
+          <LazyLoadedZonoDigitalHome />
         ) : (
           <LazyLoadedCompanyHome />
         )

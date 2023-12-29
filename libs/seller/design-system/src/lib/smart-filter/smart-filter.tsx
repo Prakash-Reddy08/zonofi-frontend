@@ -112,6 +112,27 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           case ListInputItemOptions.teamMembers:
             workspaceId && teamMemberList({ workspaceId });
             break;
+          case ListInputItemOptions.multiMapping:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.multiMapping,
+                inputItems: [
+                  {
+                    id: 'true',
+                    value: 'True',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'false',
+                    value: 'False',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
           case ListInputItemOptions.distributors:
             workspaceId &&
               customersList({
@@ -500,6 +521,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   renderItem={({ item }) => (
                     <SmartFilterCheckListItem
                       key={listKey}
+                      eitherOr={
+                        storeFilterInputs.listInputItem[key][0].eitherOr
+                      }
                       setSelectedValue={(id, value, isSelected) => {
                         const newValue = storeFilterInputs.listInputItem[
                           key

@@ -120,6 +120,7 @@ import DTERPLarge from './svgs/dterpLarge.svg';
 import DTERP from './svgs/dterp.svg';
 import DownloadBlue from './svgs/downloadBlue.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
+import Replace from './svgs/replace.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -239,6 +240,7 @@ export const SVGS = {
   UserAccessActive: UserAccessActive,
   DTERP: DTERP,
   DTERPLarge: DTERPLarge,
+  ReplaceIcon: Replace
 };
 
 export const PNGS = {

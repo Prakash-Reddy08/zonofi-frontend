@@ -200,7 +200,7 @@ export const invoiceApi = Api.injectEndpoints({
       query(params) {
         return {
           url: `${getConfigValue(
-            'API_ENDPOINT_INTEGRATION'
+            'API_ENDPOINT'
           )}api/reports/get-invoice-aging-report`,
           method: 'GET',
           params: params,
@@ -214,7 +214,7 @@ export const invoiceApi = Api.injectEndpoints({
       query(params) {
         return {
           url: `${getConfigValue(
-            'API_ENDPOINT_INTEGRATION'
+            'API_ENDPOINT'
           )}api/reports/get-daily-invoice-reports`,
           method: 'GET',
           params: params,

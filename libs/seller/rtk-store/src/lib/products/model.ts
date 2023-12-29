@@ -113,6 +113,7 @@ export interface ProductVariants {
   packingInfo?: any;
   upcCode?: null | string;
   productInCart: number;
+  productInOrder: boolean;
   margin: any;
   minRemShelfLife?: number;
 }
@@ -411,6 +412,7 @@ export interface Divisions {
   createdDate: string;
   updatedDate: string;
   headDivisionId?: any;
+  divisionId?: any;
 }
 
 export interface AddDivisionsToProductResponse {

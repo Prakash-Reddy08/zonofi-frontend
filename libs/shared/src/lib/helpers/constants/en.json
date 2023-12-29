@@ -679,11 +679,12 @@
   "SAMPLE_RETURN_ORDER_FILE": "Sample Return Order File",
   "SAMPLE_STOCK_INVENTORY_FILE": "Sample Stock Inventory File",
   "FILE_SIZE_EXCEEDED_ERROR": "Upload Error - File size exceeded. Max File size 5 MB",
-  "FILE_SIZE_EXCEEDED_ERROR_":  "Upload Error - File size exceeded. Max File size 2 MB",
+  "FILE_SIZE_EXCEEDED_ERROR_": "Upload Error - File size exceeded. Max File size 2 MB",
   "INVALID_FILE_FORMAT_ERROR": "Upload Error - File format not supported",
   "UPLOADED": "Uploaded",
   "UPLOAD_ERROR": "Upload Error",
   "CONGRATULATIONS": "Congratulations!",
+  "ORDER_QUANTITY_MODIFIED": "ORDER QUANTITY MODIFIED",
   "PAGE_NOT_FOUND": "Page Not Found",
   "YOU_ARE_SUCCESSFULLY_CONNECTED": "You are successfully connected with",
   "SEAMLESS_COMMERCE_JOURNEY": "Seamless commerce journey is now at your fingertips. Enjoy the convenience of hassle-free transactions",
@@ -691,6 +692,7 @@
   "MANAGE_SETTINGS": "Manage Settings",
   "USER_SETTINGS": "User Settings",
   "WELCOME_MESSAGE_3": "Welcome to PharmConnect 2.0!",
+  "WELCOME_MESSAGE_ZONO_DIGITAL": "Welcome to Zono Digital 2.0!",
   "LOG_IN": "Log in",
   "TO_CONTINUE": "to continue to X Environment",
   "FOUR_DIGIT_CODE_SENT": "A 4 digit code will be sent",
@@ -754,5 +756,6 @@
   "MFA_CHANNEL_MANDATORY": "X is a mandatory requirement for 2-step authentication. Enter the x below and verify it",
   "PRINCIPAL_MFA_ENABLED": "Your principal X has activated MFA",
   "PRINCIPAL_MFA_ENABLED_DESCRIPTION": "Each time you log in, you’ll receive 2 OTP codes to your registered phone and email.",
-  "SESSION_EXPIRED": "Session expired! Please try logging in again."
+  "SESSION_EXPIRED": "Session expired! Please try logging in again.",
+  "SUGGESTED_PRODUCTS": "Choose or find a product you'd like to replace. Here are a few suggestions that are similar to the current product."
 }

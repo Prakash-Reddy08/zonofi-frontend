@@ -23,7 +23,11 @@ import {
   textInputValidate,
   Button,
 } from '@zonofi/shared';
-import { AddToCart, TextWithOffer } from '@zonofi/seller-design-system';
+import {
+  AddToCart,
+  AddToOrder,
+  TextWithOffer,
+} from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 import {
   Image,
@@ -178,7 +182,6 @@ export const useReactTableCell = (
       sortByColumns(headerText);
       setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
     };
-
 
     const extraElement = headerConfig.headerExtra;
 
@@ -507,6 +510,17 @@ export const useReactTableCell = (
               alignment={alignment}
             />
           </View>
+        );
+      case 'addToOrder':
+        return (
+          <AddToOrder
+            product={value?.product}
+            productInOrder={value?.productInOrder}
+            setOrderData={value?.setOrderData}
+            showDelete={value?.showDelete}
+            //@ts-ignore
+            alignment={alignment}
+          />
         );
 
       default:

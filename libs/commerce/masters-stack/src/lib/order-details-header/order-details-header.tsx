@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { Children, useContext, useState } from 'react';
 import {
   colors,
   CustomSvg,
@@ -6,6 +6,9 @@ import {
   OrderStatusEnum,
   ThemeContext,
   CustomPopUp,
+  LoadingSpinner,
+  Modal,
+  Button,
 } from '@zonofi/shared';
 import {
   View,
@@ -13,6 +16,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import OrderStatusTags from '../order-status-tags/order-status-tags';
@@ -35,6 +39,20 @@ export interface OrderDetailsHeaderProps {
   onReorder?: () => void;
   isReordering?: boolean;
   showReOrderIcon?: boolean;
+  isEdit?: boolean;
+  setIsEdit?: (value: boolean) => void;
+  isDataEmpty?: boolean;
+  onSaveChanges?: () => void;
+  savingChanges?: boolean;
+  disableSaveChanges?: boolean;
+  multiMappingAvailable?: boolean;
+}
+
+interface HoverableButtonProps {
+  child: any;
+  id: number;
+  disabled: boolean;
+  onClick: any;
 }
 
 export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
@@ -51,11 +69,21 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   onReorder,
   isReordering,
   showReOrderIcon = true,
+  isEdit,
+  setIsEdit,
+  isDataEmpty = true,
+  onSaveChanges,
+  savingChanges,
+  disableSaveChanges,
+  multiMappingAvailable,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [hoverId, setHoverId] = useState(-1);
 
   const [highlight, setHighlight] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [activeModalType, setActiveModalType] = useState('');
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
     if (selectedIds && selectedIds.length > 0) {
@@ -128,6 +156,186 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
     );
   };
 
+  const HoverableButton = ({
+    child,
+    id,
+    disabled,
+    onClick,
+  }: HoverableButtonProps) => {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderRadius: 4,
+          borderWidth: 1,
+          paddingTop: 8,
+          paddingBottom: 8,
+          paddingRight: 12,
+          paddingLeft: 12,
+          marginRight: 10,
+          backgroundColor:
+            hoverId === id ? colors.steelBlue.opacity10 : 'transparent',
+          borderColor:
+            hoverId === id ? colors.steelBlue.opacity50 : 'transparent',
+          cursor: 'pointer',
+        }}
+        onMouseEnter={() => setHoverId(id)}
+        onMouseLeave={() => setHoverId(-1)}
+        onClick={onClick}
+        aria-disabled={disabled}
+      >
+        {child}
+      </div>
+    );
+  };
+
+  const renderWarningModal = (content: {
+    type: 'warning' | 'success';
+    title: string;
+    description: string;
+    singleBtn: boolean;
+    btnLeftText: string;
+    btnLeftOnClick: any;
+    btnRightText: string;
+    btnRightOnClick: any;
+  }) => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            {content.type === 'warning' ? (
+              <Image
+                source={{ uri: SVGS.WarningSymbol }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            ) : (
+              <Image
+                source={{ uri: SVGS.AcceptTick }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            )}
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.title}
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.description}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warningModalButtonContainer}>
+          {content.singleBtn ? (
+            <Button
+              variant={'gradient'}
+              text={content.btnRightText}
+              onPress={content.btnRightOnClick}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  color: colors.white.color,
+                },
+                { ...styles.warningModalButton },
+              ]}
+              outerStyle={styles.warningModalButtonOuterStyle}
+            />
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[styles.warningModalReturnButton]}
+                onPress={content.btnLeftOnClick}
+              >
+                <Text
+                  style={[
+                    {
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: '#5281B0',
+                    },
+                  ]}
+                >
+                  {content.btnLeftText}
+                </Text>
+              </TouchableOpacity>
+              <Button
+                variant={'gradient'}
+                text={content.btnRightText}
+                onPress={content.btnRightOnClick}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  {
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    color: colors.white.color,
+                  },
+                  { ...styles.warningModalButton },
+                ]}
+                outerStyle={styles.warningModalButtonOuterStyle}
+              />
+            </>
+          )}
+        </View>
+      </View>
+    );
+  };
+
+  const getActiveModal = () => {
+    if (activeModalType === 'saveChanges') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description:
+          'You have made few changes in the order, which might effect in the total order value. Are you sure you want to save them?',
+        singleBtn: false,
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: () => setShowModal(false),
+        btnRightText: 'Save',
+        btnRightOnClick: () => {
+          onSaveChanges && onSaveChanges();
+          setShowModal(false);
+        },
+      });
+    } else if (activeModalType === 'acknowledge') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Multi Mapping Available',
+        description:
+          'One or more products contain multiple mapping. Are you sure you want to proceed to acknowledge the order?',
+        singleBtn: false,
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: () => setShowModal(false),
+        btnRightText: 'Proceed',
+        btnRightOnClick: onSubmit,
+      });
+    }
+    return <></>;
+  };
+
   return (
     <LinearGradientCard cardStyle={styles.container}>
       <View style={styles.left}>
@@ -198,38 +406,139 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           <>
             {isCfaView &&
               (status === OrderStatusEnum.SUBMITTED ||
-                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) && (
-                <TouchableOpacity
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: colors.middleGreen.color,
-                    borderRadius: 4,
-                    paddingVertical: 8,
-                    paddingHorizontal: 12,
-                  }}
-                  onPress={onSubmit}
-                >
-                  <Text
+                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
+              (isEdit ? (
+                <>
+                  <HoverableButton
+                    child={
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Cancel
+                      </Text>
+                    }
+                    id={1}
+                    disabled={false}
+                    onClick={() => setIsEdit && setIsEdit(false)}
+                  />
+
+                  <TouchableOpacity
                     style={{
-                      ...theme.fontConfig.bold,
-                      fontSize: 16,
-                      color: colors.white.color,
+                      backgroundColor: disableSaveChanges
+                        ? theme.disabledButton.background
+                        : colors.steelBlue.color,
+                      ...styles.actionButton,
+                    }}
+                    disabled={disableSaveChanges}
+                    onPress={() => {
+                      setShowModal(true);
+                      setActiveModalType('saveChanges');
                     }}
                   >
-                    Acknowledge Order
-                  </Text>
-                  <Icon
-                    type="material"
-                    name="check-circle"
-                    color={colors.white.color}
-                    size={16}
-                    style={{ marginLeft: 8 }}
+                    {savingChanges ? (
+                      <LoadingSpinner
+                        size={'small'}
+                        color={colors.white.color}
+                      />
+                    ) : (
+                      <>
+                        <Text
+                          style={{
+                            ...theme.fontConfig.bold,
+                            fontSize: 16,
+                            color: false
+                              ? theme.disabledButton.text
+                              : colors.white.color,
+                          }}
+                        >
+                          Save Changes
+                        </Text>
+                        <Icon
+                          type="material"
+                          name="check-circle"
+                          color={
+                            false
+                              ? theme.disabledButton.text
+                              : colors.white.color
+                          }
+                          size={16}
+                          style={{ marginLeft: 8 }}
+                        />
+                      </>
+                    )}
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <HoverableButton
+                    child={
+                      <>
+                        <CustomSvg
+                          svg={SVGS.CreateIcon}
+                          colors={{ fill: theme.filter.highlight }}
+                        />
+                        <Text
+                          style={{
+                            ...theme.fontConfig.regular,
+                            fontSize: 16,
+                            color: theme.filter.highlight,
+                            lineHeight: 21,
+                            marginLeft: 8,
+                          }}
+                        >
+                          Edit
+                        </Text>
+                      </>
+                    }
+                    id={0}
+                    disabled={isDataEmpty}
+                    onClick={() => setIsEdit && setIsEdit(true)}
                   />
-                </TouchableOpacity>
-              )}
+                  <TouchableOpacity
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      backgroundColor: colors.middleGreen.color,
+                      borderRadius: 4,
+                      paddingVertical: 8,
+                      paddingHorizontal: 12,
+                    }}
+                    onPress={() => {
+                      if (multiMappingAvailable) {
+                        setShowModal(true);
+                        setActiveModalType('acknowledge');
+                      } else {
+                        onSubmit && onSubmit();
+                      }
+                    }}
+                    disabled={isDataEmpty}
+                  >
+                    <Text
+                      style={{
+                        ...theme.fontConfig.bold,
+                        fontSize: 16,
+                        color: colors.white.color,
+                      }}
+                    >
+                      Acknowledge Order
+                    </Text>
+                    <Icon
+                      type="material"
+                      name="check-circle"
+                      color={colors.white.color}
+                      size={16}
+                      style={{ marginLeft: 8 }}
+                    />
+                  </TouchableOpacity>
+                </>
+              ))}
 
             {showReOrderIcon &&
+              !isEdit &&
               renderReorderButton(
                 SVGS.ReOrder,
                 0,
@@ -239,16 +548,31 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             {isDownloading && (
               <ActivityIndicator color={theme?.text.primary} size={20} />
             )}
-            <TouchableOpacity disabled={isDownloading}>
-              <DownloadButton
-                invoices={invoices}
-                onSubmit={() => onDownload && onDownload()}
-                id={0}
-              />
-            </TouchableOpacity>
+            {!isEdit && (
+              <TouchableOpacity disabled={isDownloading}>
+                <DownloadButton
+                  invoices={invoices}
+                  onSubmit={() => onDownload && onDownload()}
+                  id={0}
+                />
+              </TouchableOpacity>
+            )}
           </>
         )}
       </View>
+      <Modal
+        open={showModal}
+        onClickClose={() => setShowModal(false)}
+        modalContent={getActiveModal()}
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+          borderRadius: 15,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
     </LinearGradientCard>
   );
 };
@@ -287,6 +611,58 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     marginVertical: 10,
     marginHorizontal: 7,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    minWidth: 160,
+    justifyContent: 'center',
+  },
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalReturnButton: {
+    width: '48%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '48%',
   },
 });
 export default OrderDetailsHeader;

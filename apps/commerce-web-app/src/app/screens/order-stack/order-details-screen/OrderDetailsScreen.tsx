@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   ErrorVariants,
   LinearGradientCard,
@@ -11,6 +11,10 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   TableSkeleton,
+  colors,
+  CustomSvg,
+  Modal,
+  Button,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -37,6 +41,10 @@ import {
   updateDefaultSelectOrderItems,
   LineData,
   useLazyDownloadPOFileDetailsQuery,
+  EditLineData,
+  useUpdateOrderByCfaMutation,
+  UpdatedLine,
+  BooleanInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -48,8 +56,17 @@ import {
   OrderDetailsSummary,
   ProductDetailsDrawer,
   OrdersDetailsSearchCard,
+  OrderEditList,
 } from '@zonofi/commerce-masters-stack';
-import { Linking, Text, View } from 'react-native';
+import {
+  Image,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -57,7 +74,11 @@ import {
   MultiToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { AddProductDrawer } from '@zonofi/commerce-order-stack';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 export const OrderDetailsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -67,6 +88,10 @@ export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const [filteredData, setFilteredData] = useState<LineData[]>([]);
+  const [editableData, setEditableData] = useState<EditLineData[]>([]);
+  const [filteredEditableData, setFilteredEditableData] = useState<
+    EditLineData[]
+  >([]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
@@ -81,18 +106,21 @@ export const OrderDetailsScreen: React.FC = () => {
   const [getOrderDetailsSummary, OrderDetailsSummaryRes] =
     useGetOrderDetailsMutation();
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
+  const [saveChanges, saveChangesResponse] = useUpdateOrderByCfaMutation();
   const loggedInUserType = useGetLoggedInUserType();
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
 
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpenProductDetails, setIsOpenProductDetails] = useState(false);
+  const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
   const [reorderSuccessToast, setReorderSuccessToast] = useState(false);
   const [reorderFailToast, setReorderFailToast] = useState(false);
   const path = location?.pathname?.split('/');
   const orderId = Number(path[path.length - 1]);
   const [successfulReorderCount, setSuccessfulReorderCount] = useState(0);
+  const [importSource, setImportSource] = useState('');
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
 
@@ -102,6 +130,9 @@ export const OrderDetailsScreen: React.FC = () => {
     location?.state?.importSource === 'manual' ? 'pts' : ''
   );
   const [filterEmpty, setFilterEmpty] = useState(false);
+  const [isEdit, setIsEdit] = useState(false);
+  const [showWarningModal, setShowWarningModal] = useState(false);
+  const [activeModalType, setActiveModalType] = useState('');
 
   const [addToCartAPI, addToCartAPIResponse] =
     useUpdateActiveOrderItemMutation();
@@ -119,6 +150,23 @@ export const OrderDetailsScreen: React.FC = () => {
     },
   ];
 
+  const divisionFilterItems = useMemo(() => {
+    let divs = [];
+    const items = [];
+    editableData?.forEach((item) => {
+      if (!divs.includes(item?.divisionId)) {
+        divs.push(item?.divisionId);
+        items.push({
+          id: item?.divisionId,
+          value: item?.divisionName,
+          selected: false,
+          eitherOr: true,
+        });
+      }
+    });
+    return items;
+  }, [editableData]);
+
   useEffect(() => {
     if (downloadPoFileResponse?.data && downloadPoFileResponse?.isSuccess) {
       Linking.openURL(downloadPoFileResponse?.data);
@@ -131,7 +179,28 @@ export const OrderDetailsScreen: React.FC = () => {
   ];
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const columnConfig = useAppSelector(getConfigByTableKey('orderDetails'));
+
+  const loginType =
+    loggedInUserType === 'principal'
+      ? 'principal'
+      : loggedInUserType === 'cfa'
+      ? 'cfa'
+      : 'customer';
+
+  const uploadColumnConfigKey =
+    loggedInUserType === 'cfa' ? 'cfaOrderDetailsUpload' : 'orderDetailsUpload';
+
+  const orderEditColumnConfig = useAppSelector(
+    getConfigByTableKey('orderEdit')
+  );
+
+  const uploadOrderConfig = useAppSelector(getConfigByTableKey(uploadColumnConfigKey))
+  const orderConfig = UseTableConfigSelector('OrderDetailsDefault')
+
+  const columnConfig =
+    location?.state?.importSource === 'upload' || importSource === 'upload'
+      ? uploadOrderConfig
+      : orderConfig;
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -180,18 +249,18 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
+  const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
+  const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
   const getPayload = () => {
-    const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-    const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
     const filter = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
       divisionIds,
     };
-
     const body = {
       filter,
       searchKey: searchTerm,
@@ -199,36 +268,106 @@ export const OrderDetailsScreen: React.FC = () => {
       includeTax: true,
       ...(cfaView ? { includeCustomer: true } : {}),
       includePromotions: true,
-      sortBy,
       sortDirection,
+      sortBy,
       customerId: customerId || selectedPrincipal?.inviteId,
     };
 
     const payload = {
       workspaceId,
       orderId,
-      dispatchFilters: Object.keys(appliedFilters).length === 0,
+      dispatchFilters: Object.keys(appliedFilters)?.length === 0,
       body,
     };
     return payload;
   };
 
   useEffect(() => {
-    if (workspaceId && orderId) {
-      fetch(getPayload());
-      dispatch(updateSearchActive(false));
-      dispatch(updateSearchKey(''));
+    if (!isEdit) {
+      const modifiedData = filteredData?.filter((x) => {
+        const systemModifiedQty =
+          Math.ceil(x?.uploadedQty / x?.minOrderQty) * x?.minOrderQty;
+        if (
+          x?.quantity > systemModifiedQty ||
+          x?.quantity < systemModifiedQty
+        ) {
+          return x;
+        } else if (
+          systemModifiedQty > x?.uploadedQty &&
+          (location?.state?.importSource === 'upload' ||
+            importSource === 'upload')
+        ) {
+          return x;
+        }
+      });
+      const modifiedLineIds = modifiedData?.map((x) => x?.id);
+      const remainData = filteredData?.filter(
+        (x) => !modifiedLineIds?.includes(x?.id)
+      );
+
+      if (
+        sortBy === 'orderedQty' &&
+        loggedInUserType !== 'principal' &&
+        sortDirection === 'ASC'
+      ) {
+        setFilteredData([...modifiedData, ...remainData]);
+        return;
+      } else if (
+        sortBy === 'orderedQty' &&
+        loggedInUserType !== 'principal' &&
+        sortDirection === 'DESC'
+      ) {
+        setFilteredData([...remainData, ...modifiedData]);
+        return;
+      }
+      const isMultiMappingAvailable = filteredData?.filter(
+        (x) => x?.isMultiMappingAvailable
+      );
+      const isMultiMappingNotAvailable = filteredData?.filter(
+        (x) => !x?.isMultiMappingAvailable
+      );
+
+      if (sortBy === 'multiMapping') {
+        if (sortDirection === 'ASC') {
+          setFilteredData([
+            ...isMultiMappingAvailable,
+            ...isMultiMappingNotAvailable,
+          ]);
+        } else if (sortDirection === 'DESC') {
+          setFilteredData([
+            ...isMultiMappingNotAvailable,
+            ...isMultiMappingAvailable,
+          ]);
+        }
+        return;
+      }
+      const regexPattern = new RegExp('true');
+      const isTrue = regexPattern.test(multiMappingId);
+      if (!_.isUndefined(multiMappingId)) {
+        if (isTrue) {
+          setFilteredData([...isMultiMappingAvailable]);
+        } else {
+          setFilteredData([...isMultiMappingNotAvailable]);
+        }
+        return;
+      }
+
+      if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+        fetch(getPayload());
+        dispatch(updateSearchActive(false));
+        dispatch(updateSearchKey(''));
+      }
     }
   }, [
     workspaceId,
     orderId,
-    Object.keys(appliedFilters).length && appliedFilters,
+    Object.keys(appliedFilters)?.length && appliedFilters,
     sortBy,
     sortDirection,
   ]);
 
   useEffect(() => {
-    if (workspaceId && orderId) {
+    if (workspaceId && orderId && _.isUndefined(multiMappingId) && !isEdit) {
       getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -248,7 +387,13 @@ export const OrderDetailsScreen: React.FC = () => {
         key: ListInputItemOptions.scheme,
       })
     );
-  }, []);
+    dispatch(
+      addListInputItems({
+        inputItems: divisionFilterItems,
+        key: ListInputItemOptions.divisions,
+      })
+    );
+  }, [isEdit, editableData]);
 
   const onSubmitOrder = () => {
     submitOrder({
@@ -259,6 +404,39 @@ export const OrderDetailsScreen: React.FC = () => {
           status: OrderStatusEnum.APPROVED,
         },
       ],
+    });
+  };
+
+  const onSaveChanges = () => {
+    const oldLines = response?.data?.lines;
+    const newLines = [...editableData];
+    let updatedLines: UpdatedLine[] = [];
+    oldLines?.forEach((line) => {
+      let index = newLines?.findIndex(
+        (newLine) => newLine?.productVariantId === line?.productVariant?.id
+      );
+      if (index === -1) {
+        updatedLines?.push({
+          productVariantId: line?.productVariant?.id,
+          poFileLineId: line?.poFileLineId,
+          quantity: '0',
+        });
+      }
+    });
+    newLines?.forEach((line) => {
+      updatedLines?.push({
+        productVariantId: line?.productVariantId,
+        poFileLineId: line?.poFileLineId,
+        quantity: line?.newQty?.toString(),
+      });
+    });
+    saveChanges({
+      workspaceId: workspaceId,
+      body: {
+        orderId: orderId?.toString(),
+        customerId: customerId,
+        lines: updatedLines,
+      },
     });
   };
 
@@ -286,14 +464,51 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [submitResponse]);
 
   useEffect(() => {
-    if (!_.isEmpty(response?.data?.lines)) {
+    if (saveChangesResponse?.isSuccess) {
+      setIsEdit(false);
+      fetch(getPayload());
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
+      setActiveModalType('saveSuccess');
+      setShowWarningModal(true);
+    } else if (saveChangesResponse?.isError) {
+      if ((saveChangesResponse?.error as any)?.data?.message?.message) {
+        dispatch(
+          showToast({
+            message: (saveChangesResponse?.error as any)?.data?.message
+              ?.message,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      } else {
+        dispatch(
+          showToast({
+            message: 'Something went wrong!',
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      }
+    }
+  }, [saveChangesResponse]);
+
+  useEffect(() => {
+    if (!_.isEmpty(response?.data?.lines) && _.isUndefined(multiMappingId)) {
       setFilteredData(response?.data?.lines);
+      setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
-    } else {
+    } else if (
+      sortBy !== 'orderedQty' &&
+      sortBy !== 'multiMapping' &&
+      _.isUndefined(multiMappingId)
+    ) {
       setFilteredData([]);
       setFilterEmpty(true);
     }
-  }, [response, Object.keys(appliedFilters).length && appliedFilters]);
+  }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   // clear the applied filters on unmount
   useEffect(() => {
@@ -306,22 +521,112 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (searchTerm.length !== 0) {
-      setFilteredData(
-        response?.data?.lines?.filter((item) => {
-          return (
-            item?.productVariant?.sku
-              ?.toLowerCase()
-              .includes(searchTerm?.toLowerCase()) ||
-            item?.productVariant?.translations[0]?.name
-              ?.toLowerCase()
-              .includes(searchTerm?.toLowerCase())
-          );
-        })
-      );
+      if (isEdit) {
+        setFilteredEditableData(
+          editableData?.filter((item) => {
+            return (
+              item?.skuCode
+                ?.toLowerCase()
+                .includes(searchTerm?.toLowerCase()) ||
+              item?.productTitle?.text
+                ?.toLowerCase()
+                .includes(searchTerm?.toLowerCase())
+            );
+          })
+        );
+      } else {
+        setFilteredData(
+          response?.data?.lines?.filter((item) => {
+            return (
+              item?.productVariant?.sku
+                ?.toLowerCase()
+                .includes(searchTerm?.toLowerCase()) ||
+              item?.productVariant?.translations[0]?.name
+                ?.toLowerCase()
+                .includes(searchTerm?.toLowerCase())
+            );
+          })
+        );
+      }
     } else {
-      setFilteredData(response?.data?.lines);
+      isEdit
+        ? setFilteredEditableData(editableData)
+        : setFilteredData(response?.data?.lines);
     }
   }, [searchTerm]);
+
+  useEffect(() => {
+    if (isEdit) {
+      let tempData = [...editableData];
+      if (sortBy === 'pts') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort((a, b) => a.pts - b.pts);
+        } else {
+          tempData = tempData?.sort((a, b) => b.pts - a.pts);
+        }
+      }
+      if (sortBy === 'multiMapping') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort((a, b) =>
+            a?.multiMapping > b?.multiMapping
+              ? 1
+              : b?.multiMapping > a?.multiMapping
+              ? -1
+              : 0
+          );
+        } else {
+          tempData = tempData?.sort((a, b) =>
+            a?.multiMapping > b?.multiMapping
+              ? -1
+              : b?.multiMapping > a?.multiMapping
+              ? 1
+              : 0
+          );
+        }
+      }
+
+      if (!_.isUndefined(multiMappingId)) {
+        const regexPattern = new RegExp('true');
+        const isTrue = regexPattern.test(multiMappingId);
+        if (isTrue) {
+          tempData = tempData?.filter((item) => item?.multiMapping === 'true');
+        } else {
+          tempData = tempData?.filter((item) => item?.multiMapping === 'false');
+        }
+      }
+      if (!_.isUndefined(selectedScheme)) {
+        if (selectedScheme === 'Applied') {
+          tempData = tempData?.filter(
+            (item) => item?.productTitle?.promotionId !== 0
+          );
+        } else {
+          tempData = tempData?.filter(
+            (item) => item?.productTitle?.promotionId === 0
+          );
+        }
+      }
+      if (!_.isUndefined(divisionIds) && divisionIds?.length) {
+        tempData = tempData?.filter((item) =>
+          divisionIds?.includes(item?.divisionId)
+        );
+      }
+      setFilteredEditableData(tempData);
+    } else {
+      dispatch(updateSearchActive());
+      dispatch(updateSearchKey(''));
+      dispatch(clearAppliedFilter());
+      setSortBy('');
+    }
+  }, [
+    isEdit,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    sortBy,
+    sortDirection,
+  ]);
+
+  useEffect(() => {
+    setFilteredEditableData(editableData);
+  }, [editableData]);
 
   const [downloadOrderDetails, downloadOrderDetailsResponse] =
     useLazyDownloadOrderDetailsQuery();
@@ -393,6 +698,47 @@ export const OrderDetailsScreen: React.FC = () => {
     dispatch(updateDefaultSelectOrderItems(false));
   };
 
+  const updateEditableData = (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData,
+    newLines?: EditLineData[]
+  ) => {
+    switch (actionType) {
+      case 'addLine':
+        setEditableData((prevState) => {
+          return [...prevState, updatedLineData];
+        });
+        break;
+      case 'updateLine':
+        const selectedLineIndex = editableData?.findIndex(
+          (line) => line?.productVariantId === productVariantId
+        );
+        if (selectedLineIndex !== -1) {
+          let newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
+          };
+          setEditableData(newEditableData);
+        }
+        break;
+      case 'deleteLine':
+        setEditableData((prevState) => {
+          return prevState?.filter(
+            (line) => line?.productVariantId !== productVariantId
+          );
+        });
+        break;
+      case 'addMultipleLines':
+        setEditableData((prevState) => {
+          return [...prevState, ...newLines];
+        });
+        break;
+      default:
+        return;
+    }
+  };
+
   useEffect(() => {
     if (
       addToCartAPIResponse?.isSuccess &&
@@ -446,14 +792,30 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [response]);
 
-  const listInputItems =
-    Number(response?.data?.discount) === 0
-      ? [ListInputItemOptions.invoice, ListInputItemOptions.divisions]
-      : [
-          ListInputItemOptions.invoice,
+  const listInputItems = useMemo(() => {
+    let defaultItems = [
+      ListInputItemOptions.invoice,
+      ListInputItemOptions.divisions,
+      ListInputItemOptions.scheme,
+    ];
+    if (
+      loggedInUserType === 'cfa' &&
+      (location?.state?.importSource === 'upload' || importSource === 'upload')
+    ) {
+      if (isEdit) {
+        return [
           ListInputItemOptions.divisions,
           ListInputItemOptions.scheme,
+          ListInputItemOptions.multiMapping,
         ];
+      }
+      return [...defaultItems, ListInputItemOptions.multiMapping];
+    }
+    if (Number(response?.data?.discount) === 0) {
+      return [ListInputItemOptions.invoice, ListInputItemOptions.divisions];
+    }
+    return defaultItems;
+  }, [loggedInUserType, location, importSource, isEdit]);
 
   const reorderFailList = () => {
     return (
@@ -475,6 +837,190 @@ export const OrderDetailsScreen: React.FC = () => {
       </View>
     );
   };
+
+  const renderWarningModal = (content: {
+    type: 'warning' | 'success';
+    title: string;
+    description: string;
+    singleBtn: boolean;
+    btnLeftText: string;
+    btnLeftOnClick: any;
+    btnRightText: string;
+    btnRightOnClick: any;
+  }) => {
+    return (
+      <View>
+        <View style={styles.warningModalContentSectionOne}>
+          <View style={styles.warningModalIconContainer}>
+            {content.type === 'warning' ? (
+              <Image
+                source={{ uri: SVGS.WarningSymbol }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            ) : (
+              <Image
+                source={{ uri: SVGS.AcceptTick }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            )}
+          </View>
+          <View style={[styles.warningModalTitleContainer]}>
+            <Text
+              style={[
+                styles.warningModalTitle,
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.title}
+            </Text>
+          </View>
+          <View style={[styles.warningModalDescriptionContainer, {}]}>
+            <Text
+              style={[
+                styles.warningModalDescription,
+                {
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  color: theme.text.primary,
+                },
+              ]}
+            >
+              {content.description}
+            </Text>
+          </View>
+        </View>
+        <View
+          style={
+            content.singleBtn
+              ? styles.warningModalButtonContainerSingle
+              : styles.warningModalButtonContainer
+          }
+        >
+          {content.singleBtn ? (
+            <Button
+              variant={'gradient'}
+              text={content.btnRightText}
+              onPress={content.btnRightOnClick}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  color: colors.white.color,
+                },
+                { ...styles.warningModalButton },
+              ]}
+              outerStyle={styles.warningModalButtonOuterStyleSingle}
+            />
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[styles.warningModalReturnButton]}
+                onPress={content.btnLeftOnClick}
+              >
+                <Text
+                  style={[
+                    {
+                      fontFamily: theme.fontConfig.semiBold.fontFamily,
+                      color: '#5281B0',
+                    },
+                  ]}
+                >
+                  {content.btnLeftText}
+                </Text>
+              </TouchableOpacity>
+              <Button
+                variant={'gradient'}
+                text={content.btnRightText}
+                onPress={content.btnRightOnClick}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  {
+                    fontFamily: theme.fontConfig.medium.fontFamily,
+                    color: colors.white.color,
+                  },
+                  { ...styles.warningModalButton },
+                ]}
+                outerStyle={styles.warningModalButtonOuterStyle}
+              />
+            </>
+          )}
+        </View>
+      </View>
+    );
+  };
+
+  const disableSaveChanges = useMemo(() => {
+    if (response?.data?.lines?.length !== editableData?.length) {
+      return false;
+    }
+    for (let i = 0; i < editableData.length; i++) {
+      if (editableData[i].isEdited) {
+        return false;
+      }
+    }
+    return true;
+  }, [editableData]);
+
+  const multiMappingAvailable = useMemo(() => {
+    for (let i = 0; i < response?.data?.lines?.length; i++) {
+      if (response?.data?.lines[i]?.isMultiMappingAvailable) {
+        return true;
+      }
+    }
+    return false;
+  }, [response]);
+
+  const getActiveModal = () => {
+    if (activeModalType === 'saveSuccess') {
+      return renderWarningModal({
+        type: 'success',
+        title: 'Success',
+        description: 'Order has been updated successfully.',
+        singleBtn: true,
+        btnLeftText: '',
+        btnLeftOnClick: undefined,
+        btnRightText: 'Done',
+        btnRightOnClick: () => setShowWarningModal(false),
+      });
+    }
+    return <></>;
+  };
+
+  useEffect(() => {
+    if (isEdit) {
+      const editData: EditLineData[] = response?.data?.lines?.map((line) => {
+        return {
+          skuCode: line?.productVariant?.sku,
+          productTitle: {
+            text: line?.productVariant?.translations[0]?.name,
+            promotionId: line?.promotionIds?.length
+              ? Number(line?.promotionIds[0])
+              : 0,
+          },
+          pts: Number(line?.unitPrice),
+          uploadedQty: line?.uploadedQty,
+          multiMapping: line?.isMultiMappingAvailable?.toString(),
+          orderedAmt: Number(line?.proratedLinePriceWithTax),
+          productVariantId: line?.productVariant?.id,
+          id: line?.id,
+          newQty: line?.quantity,
+          poFileLineId: line?.poFileLineId,
+          isEdited: false,
+          divisionId: line?.divisionId,
+          divisionName: line?.divisionName,
+        };
+      });
+      setEditableData(editData);
+    }
+  }, [isEdit]);
 
   return (
     <LinearGradient
@@ -499,6 +1045,13 @@ export const OrderDetailsScreen: React.FC = () => {
         onReorder={onReorder}
         isReordering={addToCartAPIResponse?.isLoading}
         showReOrderIcon={loggedInUserType !== 'principal' ? true : false}
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
+        isDataEmpty={response?.data?.lines?.length === 0}
+        onSaveChanges={onSaveChanges}
+        savingChanges={saveChangesResponse?.isLoading}
+        disableSaveChanges={disableSaveChanges}
+        multiMappingAvailable={multiMappingAvailable}
       />
       <MultiToast
         toastsInfoList={[
@@ -540,12 +1093,17 @@ export const OrderDetailsScreen: React.FC = () => {
         cardStyle={{
           flex: 1,
           borderRadius: 4,
+          marginBottom: 8,
         }}
       >
         <View style={{ paddingLeft: 18, paddingRight: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'columns']}
+            right={
+              isEdit
+                ? ['search', 'filter', 'other']
+                : ['search', 'filter', 'columns']
+            }
             heading={{ text: 'Order Details' }}
             filter={{
               listInputItemOptions: listInputItems,
@@ -560,12 +1118,55 @@ export const OrderDetailsScreen: React.FC = () => {
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by SKU and Product Title',
             }}
+            extraJSXElements={
+              isEdit
+                ? [
+                    <Pressable
+                      onPress={() => {
+                        dispatch(updateSearchActive(false));
+                        dispatch(updateSearchKey(''));
+                        dispatch(clearAppliedFilter());
+                        setIsOpenAddProduct(true);
+                      }}
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
             columnsFilter={{
               columns: additionalColumns,
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: 'orderDetails',
+                    key: `${loginType}OrderDetailsDefault`,
+                    toggleColumn: val.key,
+                  })
+                );
+
+                dispatch(
+                  updateColumnToggleState({
+                    key: uploadColumnConfigKey,
                     toggleColumn: val.key,
                   })
                 );
@@ -581,19 +1182,46 @@ export const OrderDetailsScreen: React.FC = () => {
             // </View>
             <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(filteredData) ? (
-            <OrderDetailsList
-              data={filteredData}
-              response={response}
-              setSelectedId={setSelectedId}
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              setIsOpen={setIsOpen}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              defaultSelectOrderItems={defaultSelectOrderItems}
-            />
+            isEdit ? (
+              <OrderEditList
+                data={filteredEditableData}
+                setData={setEditableData}
+                updateEditableData={updateEditableData}
+                setSelectedId={setSelectedId}
+                setIsOpen={setIsOpenProductDetails}
+                importSource={importSource}
+                poFileId={response?.data?.poFile?.id}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                //@ts-ignore
+                columnConfig={
+                  importSource === 'manual'
+                    ? Object.fromEntries(
+                        Object.entries(orderEditColumnConfig).filter(
+                          ([key]) =>
+                            !key.includes('multiMapping') &&
+                            !key.includes('uploadedQty')
+                        )
+                      )
+                    : orderEditColumnConfig
+                }
+              />
+            ) : (
+              <OrderDetailsList
+                data={filteredData}
+                response={response}
+                setSelectedId={setSelectedId}
+                selectedIds={selectedIds}
+                setSelectedIds={setSelectedIds}
+                setIsOpen={setIsOpenProductDetails}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={columnConfig}
+                defaultSelectOrderItems={defaultSelectOrderItems}
+              />
+            )
           ) : (
             <EmptyView
               image={SVGS.NoProducts}
@@ -607,17 +1235,95 @@ export const OrderDetailsScreen: React.FC = () => {
           )}
         </View>
       </LinearGradientCard>
-      <ProductDetailsDrawer
-        open={isOpen}
+      <AddProductDrawer
+        open={isOpenAddProduct}
         closeDrawer={() => {
-          setIsOpen(false);
+          setIsOpenAddProduct(false);
+        }}
+        editableData={editableData}
+        updateEditableData={updateEditableData}
+        setSelectedId={setSelectedId}
+        setIsOpen={setIsOpenProductDetails}
+      />
+      <ProductDetailsDrawer
+        open={isOpenProductDetails}
+        closeDrawer={() => {
+          setIsOpenProductDetails(false);
           setSelectedId(0);
         }}
         selectedId={selectedId}
         includeSku={false}
+      />
+      <Modal
+        open={showWarningModal}
+        onClickClose={() => setShowWarningModal(false)}
+        modalContent={getActiveModal()}
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+          borderRadius: 15,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
       />
     </LinearGradient>
   );
 };
 
 export default OrderDetailsScreen;
+
+const styles = StyleSheet.create({
+  warningModalContentSectionOne: {
+    width: '80%',
+    marginHorizontal: 'auto',
+    alignItems: 'center',
+  },
+  warningModalIconContainer: {
+    marginVertical: '5%',
+  },
+  warningModalTitleContainer: {
+    marginVertical: '3%',
+  },
+  warningModalTitle: {
+    fontSize: 26,
+  },
+  warningModalDescriptionContainer: {
+    marginVertical: '8%',
+    textAlign: 'center',
+    justifyContent: 'center',
+  },
+  warningModalDescription: {
+    fontSize: 15,
+    marginBottom: '2%',
+  },
+  warningModalButtonContainer: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  warningModalButtonContainerSingle: {
+    marginVertical: '2%',
+    fontSize: 15,
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  warningModalReturnButton: {
+    width: '48%',
+    marginRight: '1%',
+    paddingVertical: '1%',
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    justifyContent: 'center',
+  },
+  warningModalButton: {
+    fontSize: 15,
+  },
+  warningModalButtonOuterStyle: {
+    width: '48%',
+  },
+  warningModalButtonOuterStyleSingle: {
+    width: '85%',
+  },
+});

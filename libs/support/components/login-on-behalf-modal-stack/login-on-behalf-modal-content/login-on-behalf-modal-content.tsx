@@ -4,7 +4,9 @@ import {
   AvatarName,
   Button,
   colors,
+  Environment,
   fontConfig,
+  getConfigValue,
   SHARED_SVGS,
   Strings,
   ThemeContext,
@@ -26,12 +28,21 @@ export const LoginOnBehalfContent: React.FC<Props> = ({
   selectedUserData,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   return (
     <View style={styles.outerContainer}>
       <View style={styles.container}>
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} /> */}
-          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
+          <img
+            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            style={{
+              ...styles.brandLogo,
+              width: isPharmConnect ? '15vw' : '8vw',
+            }}
+            alt="logo"
+          />
           <Text style={styles.regular16}>
             Confirm before you are logging on behalf of different user
           </Text>
@@ -80,7 +91,7 @@ export const LoginOnBehalfContent: React.FC<Props> = ({
       </View>
       <Button
         variant={'gradient'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
         text={'Switch Account'}
         outerStyle={styles.buttonContainer}

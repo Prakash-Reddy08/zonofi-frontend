@@ -6,15 +6,18 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
+  Environment,
   InputField,
   SHARED_SVGS,
   Strings,
+  ThemeContext,
   colors,
   fontConfig,
+  getConfigValue,
   mobileNumberValidate,
   valueRequired,
 } from '@zonofi/shared';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -33,12 +36,13 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
   email,
   navigateToOtpScreen,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
   const [post, response] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
   const [error, setError] = useState('');
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const onSubmit = () => {
     post({
       authChannel: 'mobile',
@@ -63,7 +67,14 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
       <View style={styles.container}>
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} /> */}
-          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
+          <img
+            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            style={{
+              ...styles.brandLogo,
+              width: isPharmConnect ? '15vw' : '8vw',
+            }}
+            alt="logo"
+          />
         </View>
         <View style={[styles.center, { width: wp(20) }]}>
           <Text style={styles.regular16}>
@@ -102,7 +113,7 @@ export const AddMobileForm: React.FC<AddMobileFormProps> = ({
       <Button
         disabled={!isValid}
         variant={isValid ? 'gradient' : 'plain'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
         text={Strings.GENERATE_OTP}
         outerStyle={styles.buttonContainer}

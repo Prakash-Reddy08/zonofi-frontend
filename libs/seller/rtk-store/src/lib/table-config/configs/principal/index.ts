@@ -6,3 +6,4 @@ export * from './return-details';
 export * from './team-invites-config';
 export * from './products-cfa-config';
 export * from './schemes-cfa-config';
+export * from './order-details-default-config';
