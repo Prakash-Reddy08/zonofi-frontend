@@ -372,12 +372,12 @@ export const OrderDetailsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (workspaceId && orderId && _.isUndefined(multiMappingId) && !isEdit) {
+    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
       getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
-  }, [workspaceId, orderId, isEdit]);
+  }, [workspaceId, orderId]);
 
   useEffect(() => {
     dispatch(
@@ -472,6 +472,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (saveChangesResponse?.isSuccess) {
       setIsEdit(false);
       fetch(getPayload());
+      getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
       setActiveModalType('saveSuccess');
