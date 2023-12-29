@@ -45,6 +45,7 @@ import {
   useUpdateOrderByCfaMutation,
   UpdatedLine,
   BooleanInputItemOptions,
+  getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -95,7 +96,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
+  const searchScreenName = 'orderDetailsScreen';
   const searchTerm = useAppSelector(getSearchKey);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -194,8 +197,10 @@ export const OrderDetailsScreen: React.FC = () => {
     getConfigByTableKey('orderEdit')
   );
 
-  const uploadOrderConfig = useAppSelector(getConfigByTableKey(uploadColumnConfigKey))
-  const orderConfig = UseTableConfigSelector('OrderDetailsDefault')
+  const uploadOrderConfig = useAppSelector(
+    getConfigByTableKey(uploadColumnConfigKey)
+  );
+  const orderConfig = UseTableConfigSelector('OrderDetailsDefault');
 
   const columnConfig =
     location?.state?.importSource === 'upload' || importSource === 'upload'
@@ -372,7 +377,7 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
-  }, [workspaceId, orderId, appliedFilters]);
+  }, [workspaceId, orderId, isEdit]);
 
   useEffect(() => {
     dispatch(
@@ -520,7 +525,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (searchTerm.length !== 0) {
+    if (searchTerm.length !== 0 && activeSearchScreen === searchScreenName) {
       if (isEdit) {
         setFilteredEditableData(
           editableData?.filter((item) => {
@@ -611,14 +616,8 @@ export const OrderDetailsScreen: React.FC = () => {
         );
       }
       setFilteredEditableData(tempData);
-    } else {
-      dispatch(updateSearchActive());
-      dispatch(updateSearchKey(''));
-      dispatch(clearAppliedFilter());
-      setSortBy('');
     }
   }, [
-    isEdit,
     Object.keys(appliedFilters)?.length && appliedFilters,
     sortBy,
     sortDirection,
@@ -1117,6 +1116,7 @@ export const OrderDetailsScreen: React.FC = () => {
               isLoading: false,
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by SKU and Product Title',
+              searchActiveScreen: searchScreenName,
             }}
             extraJSXElements={
               isEdit

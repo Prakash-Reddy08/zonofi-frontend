@@ -1,27 +1,37 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { CustomFooter, SVGS } from '@zonofi/commerce-design-system';
-import { ProductsList } from '@zonofi/commerce-masters-stack';
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  ProductSearchCard,
+  ProductsList,
+} from '@zonofi/commerce-masters-stack';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import {
   EditLineData,
   ProductVariants,
   Products,
+  dispatch,
   getAppliedFilters,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCustomerDetails,
+  updateSearchKey,
   useAppSelector,
   useGetCfaProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
 import {
+  LinearGradientCard,
   ListInputItemOptions,
   LoadingSpinner,
   StringInputItemOptions,
   TableSkeleton,
   ThemeContext,
   colors,
+  highlight,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import Drawer from 'react-modern-drawer';
@@ -76,78 +86,6 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [selectedRows, setSelectedRows] = useState<any>([]);
   const [footer, setFooter] = useState(false);
-
-  useEffect(() => {
-    if (customerId && open) {
-      fetchProducts({
-        workspaceId: selectedPrincipal?.sellerId,
-        params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
-          customerId: customerId,
-        },
-        body: {
-          includeFacets: true,
-          includeDivisions: true,
-          includeCfas: true,
-          skuCode: skuCode,
-          sortDirection: sortDirection,
-          sortBy: sortBy,
-          customerId: customerId,
-        },
-      });
-    }
-  }, [
-    customerId,
-    open,
-    selectedPrincipal.sellerId,
-    pageNo,
-    Object.keys(appliedFilters)?.length && appliedFilters,
-    pageSize,
-    skuCode,
-    sortBy,
-    sortDirection,
-    searchKey,
-  ]);
-
-  useEffect(() => {
-    setSelectedIds([]);
-    setSelectedRows([]);
-  }, [pageNo]);
-
-  useEffect(() => {
-    selectedIds.length > 0 ? setFooter(true) : setFooter(false);
-  }, [selectedIds]);
-
-  useEffect(() => {
-    if (productsResponse?.data && productsResponse?.data?.products) {
-      let temp: ProductVariants[] = [];
-      productsResponse?.data?.products.map((item) => {
-        temp = [...temp, ...item.productVariants];
-      });
-      const productVariantData = temp;
-      const stateList = _.isArray(productsResponse?.data?.products)
-        ? productVariantData
-        : [];
-
-      const data = stateList?.map((object) => {
-        const productInOrder = editableData.find(
-          (x: EditLineData) =>
-            x?.productVariantId === (object?.id || object?.productVariantId)
-        )
-          ? true
-          : false;
-        return {
-          ...object,
-          id: object.id,
-          productInCart: 0,
-          productInOrder,
-        };
-      });
-      setProductsData(data);
-      setActiveResponse(productsResponse?.data);
-    }
-  }, [productsResponse, editableData]);
 
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -210,6 +148,119 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
       setSelectedRows([]);
     }
   };
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <ProductSearchCard
+        name={highlight(item?.productVariants[0]?.name, searchKey)}
+        sku={highlight(item?.productVariants[0]?.sku, searchKey)}
+        item={item?.productVariants[0]}
+        pts={(item?.productVariants[0]?.price / 100 ?? 0)?.toFixed(2)}
+        moq={item?.productVariants[0]?.minOrderQty}
+        currentStock={item?.productVariants[0]?.stock}
+        collections={[
+          ...(item?.productVariants[0]?.promotions ?? []),
+          ...(item?.productVariants[0]?.collections ?? []),
+        ]}
+        setSelectedId={setSelectedId}
+        selectedId={item?.productVariants[0]?.id}
+        setIsOpen={setIsOpen}
+        data={item?.productVariants[0]}
+        enableDivider={true}
+      />
+    );
+  };
+
+  useEffect(() => {
+    if (customerId && open) {
+      fetchProducts({
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          pageNo: pageNo,
+          pageSize: pageSize,
+          customerId: customerId,
+        },
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          skuCode: skuCode,
+          sortDirection: sortDirection,
+          sortBy: sortBy,
+          customerId: customerId,
+        },
+      });
+    }
+  }, [
+    customerId,
+    open,
+    selectedPrincipal.sellerId,
+    pageNo,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+    pageSize,
+    skuCode,
+    sortBy,
+    sortDirection,
+  ]);
+
+  useEffect(() => {
+    if (searchKey?.length && customerId) {
+      productSearch({
+        workspaceId: selectedPrincipal?.sellerId,
+        params: {
+          pageSize: pageSize,
+          customerId: customerId,
+        },
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          includeCollections: true,
+          searchKey: searchKey,
+          customerId: customerId,
+        },
+      });
+    }
+  }, [searchKey]);
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setSelectedRows([]);
+  }, [pageNo]);
+
+  useEffect(() => {
+    selectedIds.length > 0 ? setFooter(true) : setFooter(false);
+  }, [selectedIds]);
+
+  useEffect(() => {
+    if (productsResponse?.data && productsResponse?.data?.products) {
+      let temp: ProductVariants[] = [];
+      productsResponse?.data?.products.map((item) => {
+        temp = [...temp, ...item.productVariants];
+      });
+      const productVariantData = temp;
+      const stateList = _.isArray(productsResponse?.data?.products)
+        ? productVariantData
+        : [];
+
+      const data = stateList?.map((object) => {
+        const productInOrder = editableData.find(
+          (x: EditLineData) =>
+            x?.productVariantId === (object?.id || object?.productVariantId)
+        )
+          ? true
+          : false;
+        return {
+          ...object,
+          id: object.id,
+          productInCart: 0,
+          productInOrder,
+        };
+      });
+      setProductsData(data);
+      setActiveResponse(productsResponse?.data);
+    }
+  }, [productsResponse, editableData]);
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -284,7 +335,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
             >
               <CustomHeader
                 left={['heading']}
-                right={['pagination']}
+                right={['search', 'pagination']}
                 // right={['search', 'filter', 'break', 'pagination']}
                 heading={{ text: 'Products' }}
                 pagination={{
@@ -299,6 +350,16 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                       : 0,
                   setPageSize: onSelectPage,
                   pageSize: pageSize,
+                }}
+                search={{
+                  renderSearchCard: renderSearchCard,
+                  searchData: productSearchResponse?.data?.products,
+                  handleKeyEnter: () => {},
+                  showSearchCard: true,
+                  isLoading: productSearchResponse?.isLoading,
+                  onCancelSearch: () => dispatch(updateSearchKey('')),
+                  placeholderText: 'Search by Product Name, SKU Code',
+                  searchActiveScreen: 'addProductDrawer',
                 }}
                 filter={{
                   stringInputItemOptions: [
@@ -317,30 +378,39 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
                   sales: true,
                 }}
               />
+              <AppliedSmartFilterView />
             </View>
-            {productsResponse?.isLoading ? (
-              <TableSkeleton columnCount={5} />
-            ) : (
-              <ProductsList
-                data={productsData}
-                onOpenDrawer={(id: number) => {
-                  setIsOpen(true);
-                  setSelectedId(id);
-                }}
-                selectedIds={selectedIds}
-                setSelectedIds={setSelectedIds}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                orderData={editableData}
-                setOrderData={updateEditableData}
-                //@ts-ignore
-                columnConfig={columnConfig}
-                editOrder={true}
-              />
-            )}
+            <LinearGradientCard
+              cardStyle={{
+                borderRadius: 4,
+                zIndex: -1,
+                flex: 1,
+              }}
+            >
+              {productsResponse?.isLoading ? (
+                <TableSkeleton columnCount={5} />
+              ) : (
+                <ProductsList
+                  data={productsData}
+                  onOpenDrawer={(id: number) => {
+                    setIsOpen(true);
+                    setSelectedId(id);
+                  }}
+                  selectedIds={selectedIds}
+                  setSelectedIds={setSelectedIds}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  orderData={editableData}
+                  setOrderData={updateEditableData}
+                  //@ts-ignore
+                  columnConfig={columnConfig}
+                  editOrder={true}
+                />
+              )}
+            </LinearGradientCard>
           </View>
         </View>
 
