@@ -6,11 +6,12 @@ import {
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
 import { Conversation } from '../../conversation/conversation';
-import { AddChannelMembers, WarningModal } from '@zonofi/comms-channels-stack';
+import { AddChannelMembers } from '@zonofi/comms-channels-stack';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
+  const [isNewChannel, setIsNewChannel] = useState(false);
   return (
     <ListingPageBaseLayout
       colors={Object.values([
@@ -46,7 +47,10 @@ export const ChannelsListScreen: React.FC = () => {
             }}
           >
             <ChannelsListLeftContainer
-              addChannelMembersModalOpen={() => setOpenModal(true)}
+              addChannelMembersModalOpen={() => {
+                setOpenModal(true);
+                setIsNewChannel(true);
+              }}
             />
           </div>
           <div
@@ -63,7 +67,14 @@ export const ChannelsListScreen: React.FC = () => {
           </div>
         </div>
       </div>
-      <AddChannelMembers open={openModal} onClose={() => setOpenModal(false)} />
+      <AddChannelMembers
+        open={openModal}
+        onClose={() => {
+          setOpenModal(false);
+          setIsNewChannel(false);
+        }}
+        isNewChannel={isNewChannel}
+      />
     </ListingPageBaseLayout>
   );
 };

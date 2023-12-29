@@ -254,10 +254,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         <div className="pn-msg-list__spacer" />
 
         {(!props.fetchMessages || !fetchingMessages) && (
-          <WelcomeMessage
-            channel={channel}
-            addCustomerModal={props.addCustomerModal}
-          />
+          <WelcomeMessage addCustomerModal={props.addCustomerModal} />
         )}
 
         {messages &&

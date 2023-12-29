@@ -1,6 +1,10 @@
 import { Api } from '../api';
-import { dispatch } from '../root';
-import { AddChannelMemberRequest, CreateChannelRequest } from './model';
+import {
+  AddChannelMemberRequest,
+  Channel,
+  CreateChannelRequest,
+  ChannelListRequest,
+} from './model';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -11,19 +15,20 @@ export const communicationApi = Api.injectEndpoints({
         body: arg,
       }),
     }),
-    createChannel: builder.mutation<void, CreateChannelRequest>({
+    createChannel: builder.mutation<Channel, CreateChannelRequest>({
       query: (arg) => ({
         url: `communication-v2/channels`,
         method: 'POST',
         body: arg,
       }),
     }),
-    getChannels: builder.query<any, any>({
+    getChannels: builder.query<Channel[], ChannelListRequest>({
       query: (payload) => {
+        const { workspaceId, ...params } = payload;
         return {
-          url: `communication-v2/channels/${payload.workspaceId}?inviteId=${payload.params.inviteId}`,
+          url: `communication-v2/channels/${workspaceId}`,
           method: 'GET',
-          params: payload.parmas,
+          params: params,
         };
       },
     }),

@@ -3,22 +3,28 @@ import { ChannelAccessType, ThreadTypesEnum } from '@zonofi/shared';
 import _ from 'lodash';
 import {
   AddChannelMembersResponse,
-  Channel,
+  OldChannel,
   CreateChannelResponse,
   CreateCustomerChannel,
   EditChannel,
 } from './model';
 import { getChannelById } from '@zonofi/seller-rtk-store';
 
-export const channelParser = (channel: Channel, existingChannel?: Channel) => {
+export const channelParser = (
+  channel: OldChannel,
+  existingChannel?: OldChannel
+) => {
   return initializeChannel(channel, existingChannel);
 };
 
-export const initializeChannel = (channel: Channel, oldChannel?: Channel) => {
+export const initializeChannel = (
+  channel: OldChannel,
+  oldChannel?: OldChannel
+) => {
   const isChannelExists = !_.isUndefined(oldChannel);
   const oldChannelName = oldChannel?.channelName ?? 'Unknown';
 
-  const channelObj: Channel = {
+  const channelObj: OldChannel = {
     accessType: channel?.accessType ?? '',
     id: channel?.id ?? '',
     appChannelIds: channel?.appChannelIds ?? null,
@@ -49,7 +55,7 @@ export const initializeChannel = (channel: Channel, oldChannel?: Channel) => {
 export const parseCreateChannelData = (
   createChannelResponse: CreateChannelResponse
 ) => {
-  const response: Channel = {
+  const response: OldChannel = {
     ...createChannelResponse,
     linkedWorkspaceId: '',
     membersCount: 0,
@@ -75,7 +81,7 @@ export const parseAddChannelMembersResponse = (
     const teamMembers = _.uniqBy(members, 'id');
 
     if (channelData) {
-      const channel: Channel = {
+      const channel: OldChannel = {
         ...channelData,
         members: teamMembers,
         membersCount: teamMembers?.length,
@@ -83,7 +89,7 @@ export const parseAddChannelMembersResponse = (
       };
       return channel;
     } else {
-      const channel: Channel = {
+      const channel: OldChannel = {
         members: teamMembers,
         membersCount: teamMembers?.length,
         id: addChannelMembersResponse.channelId,
@@ -99,7 +105,7 @@ export const parseChangeAccessTypeData = (
 ) => {
   const channelData = getChannelById(channelId);
   if (channelData) {
-    const channel: Channel = {
+    const channel: OldChannel = {
       ...channelData,
       accessType: accessType,
     };
@@ -110,7 +116,7 @@ export const parseChangeAccessTypeData = (
 export const parseCreateCustomerChannelData = (
   createCustomerChannel: CreateCustomerChannel
 ) => {
-  const response: Channel = {
+  const response: OldChannel = {
     ...createCustomerChannel,
     accessType: '',
     id: '',
@@ -132,7 +138,7 @@ export const parseEditChannelData = (editChannel: EditChannel) => {
   const channelData = getChannelById(editChannel.channelId);
 
   if (editChannel && channelData) {
-    const channel: Channel = {
+    const channel: OldChannel = {
       ...channelData,
       id: editChannel?.channelId ?? channelData?.id,
       channelName: editChannel.channelName,
@@ -158,7 +164,7 @@ export const parseLeaveChannelMemberData = (
   });
 
   if (channelData) {
-    const channel: Channel = {
+    const channel: OldChannel = {
       ...channelData,
       id: channelData?.id,
       members: modifiedMembers2,
@@ -184,7 +190,7 @@ export const parseRemoveChannelMemberData = (
     }
   });
   if (channelData) {
-    const channel: Channel = {
+    const channel: OldChannel = {
       ...channelData,
       id: channelData?.id,
       members: modifiedMembers,
@@ -210,7 +216,7 @@ export const parseMakeMemberAsAdminData = (
   };
 
   if (channelData) {
-    const channel: Channel = {
+    const channel: OldChannel = {
       ...channelData,
       id: channelData?.id ?? '',
       members: modifiedMembers,

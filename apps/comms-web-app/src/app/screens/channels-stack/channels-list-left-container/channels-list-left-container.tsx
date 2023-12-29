@@ -9,7 +9,6 @@ import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 
 export interface IChannelsListLeftContainerProps {
-  test?: null;
   addChannelMembersModalOpen: () => void;
 }
 
@@ -24,7 +23,6 @@ export const ChannelsListLeftContainer = (
       borderWidth: 1,
       borderStyle: 'solid',
       borderColor: '#4481B4',
-      // border: '1px solid ##4481B4',
       boxShadow: '0px 3px 12px #0000001F',
       borderRadius: '74px',
       opacity: 1,
@@ -59,7 +57,7 @@ export const ChannelsListLeftContainer = (
             name="pluscircle"
             color="#4481B4"
             size={16}
-          />{' '}
+          />
           <div>Create</div>
         </div>
       </div>

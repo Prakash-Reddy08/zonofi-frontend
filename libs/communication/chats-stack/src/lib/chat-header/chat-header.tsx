@@ -2,20 +2,20 @@ import React from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
-interface ChatHeaderProps {
-  channel: string;
-}
+interface ChatHeaderProps {}
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({ channel }) => {
+export const ChatHeader: React.FC<ChatHeaderProps> = () => {
+  const channel = useAppSelector(getCurrentChannel);
   return (
     <div className="pn-header">
       <div className="pn-header__left">
-        <Avatar size="medium" id={channel} />
+        <Avatar size="medium" id={channel?.channelName} />
         <div>
-          <div className="pn-header__left__text">{channel}</div>
+          <div className="pn-header__left__text">{channel?.channelName}</div>
           <div className="pn-header__left__about">
-            Customers - 32, CFAs - 5 & Sun Pharma - 3
+            {`${channel?.channelMembers?.length || 0} members`}
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@ import {
   AddChannelMembers,
   AddChannelMembersResponse,
   AdminRequest,
-  Channel,
+  OldChannel,
   CreateChannel,
   CreateChannelResponse,
   CreateCustomerChannel,
@@ -27,7 +27,7 @@ import {
 
 export const channelsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    createOldChannel: builder.mutation<Channel, CreateChannel>({
+    createOldChannel: builder.mutation<OldChannel, CreateChannel>({
       query: (CreateChannel) => {
         return {
           url: 'channel',
@@ -39,21 +39,25 @@ export const channelsApi = Api.injectEndpoints({
         return parseCreateChannelData(response);
       },
     }),
-    addChannelMembers: builder.mutation<Channel | undefined, AddChannelMembers>(
-      {
-        query: (AddChannelMembers) => {
-          return {
-            url: 'channel/addMember',
-            body: AddChannelMembers,
-            method: 'POST',
-          };
-        },
-        transformResponse: (response: AddChannelMembersResponse, meta, arg) => {
-          return parseAddChannelMembersResponse(response, arg.channelId);
-        },
-      }
-    ),
-    createCustomerChannel: builder.mutation<Channel[], CreateCustomerChannel>({
+    addChannelMembers: builder.mutation<
+      OldChannel | undefined,
+      AddChannelMembers
+    >({
+      query: (AddChannelMembers) => {
+        return {
+          url: 'channel/addMember',
+          body: AddChannelMembers,
+          method: 'POST',
+        };
+      },
+      transformResponse: (response: AddChannelMembersResponse, meta, arg) => {
+        return parseAddChannelMembersResponse(response, arg.channelId);
+      },
+    }),
+    createCustomerChannel: builder.mutation<
+      OldChannel[],
+      CreateCustomerChannel
+    >({
       query: (CustomerChannel) => {
         return {
           url: 'channels/customerchannel',
@@ -65,16 +69,16 @@ export const channelsApi = Api.injectEndpoints({
         return parseCreateCustomerChannelData(response);
       },
     }),
-    getChannelMembers: builder.query<Channel, { id: string }>({
+    getChannelMembers: builder.query<OldChannel, { id: string }>({
       query: (args) => ({
         url: `channel/${args.id}`,
         method: 'GET',
       }),
-      transformResponse: (response: Channel) => {
+      transformResponse: (response: OldChannel) => {
         return channelParser(response);
       },
     }),
-    editChannel: builder.mutation<Channel | undefined, EditChannel>({
+    editChannel: builder.mutation<OldChannel | undefined, EditChannel>({
       query: (EditChannel: EditChannel) => {
         return {
           url: 'channel',
@@ -88,7 +92,7 @@ export const channelsApi = Api.injectEndpoints({
       },
     }),
     changeAccessType: builder.mutation<
-      Channel | undefined,
+      OldChannel | undefined,
       { id: string; accessType: string }
     >({
       query: (args) => {
@@ -98,12 +102,12 @@ export const channelsApi = Api.injectEndpoints({
           responseHandler: (response) => response.text(),
         };
       },
-      transformResponse: (response: Channel, meta, arg) => {
+      transformResponse: (response: OldChannel, meta, arg) => {
         return parseChangeAccessTypeData(arg?.accessType, arg.id);
       },
     }),
     removeChannelMember: builder.mutation<
-      Channel | undefined,
+      OldChannel | undefined,
       { userId: string; channelId: string }
     >({
       query: (args) => {
@@ -118,7 +122,7 @@ export const channelsApi = Api.injectEndpoints({
       },
     }),
     leaveChannel: builder.mutation<
-      Channel,
+      OldChannel,
       { userId: string; channelId: string }
     >({
       query: (args) => {
@@ -132,7 +136,7 @@ export const channelsApi = Api.injectEndpoints({
         return parseLeaveChannelMemberData(args?.channelId, args?.userId);
       },
     }),
-    makeMemberAsAdmin: builder.mutation<Channel | undefined, AdminRequest>({
+    makeMemberAsAdmin: builder.mutation<OldChannel | undefined, AdminRequest>({
       query: (AdminRequest: AdminRequest) => {
         return {
           url: `channelmember/role`,

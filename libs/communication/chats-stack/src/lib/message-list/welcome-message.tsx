@@ -1,21 +1,16 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import React from 'react';
 import { Avatar } from '../avatar';
-import {
-  getCurrentChannelName,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface WelcomeMessageProps {
-  channel: string;
   addCustomerModal?: () => void;
 }
 
 export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
-  channel,
   addCustomerModal,
 }) => {
-  const channelName = useAppSelector(getCurrentChannelName);
+  const channelName = useAppSelector(getCurrentChannel)?.channelName;
   const actions = [
     {
       icon: <COMMS_SVGS.AddCustomer />,
@@ -31,7 +26,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
 
   return (
     <div className="pn-msg-welcome">
-      <Avatar size="large" id={channel} />
+      <Avatar size="large" id={channelName} />
       <div className="pn-msg-welcome__header">
         Welcome to
         <span className="pn-msg-welcome__header__highlight">
