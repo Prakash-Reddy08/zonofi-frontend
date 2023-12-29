@@ -44,7 +44,7 @@ import {
   EditLineData,
   useUpdateOrderByCfaMutation,
   UpdatedLine,
-  BooleanInputItemOptions,
+  ModifiedQtyInput,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -194,8 +194,10 @@ export const OrderDetailsScreen: React.FC = () => {
     getConfigByTableKey('orderEdit')
   );
 
-  const uploadOrderConfig = useAppSelector(getConfigByTableKey(uploadColumnConfigKey))
-  const orderConfig = UseTableConfigSelector('OrderDetailsDefault')
+  const uploadOrderConfig = useAppSelector(
+    getConfigByTableKey(uploadColumnConfigKey)
+  );
+  const orderConfig = UseTableConfigSelector('OrderDetailsDefault');
 
   const columnConfig =
     location?.state?.importSource === 'upload' || importSource === 'upload'
@@ -254,13 +256,25 @@ export const OrderDetailsScreen: React.FC = () => {
   const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
   const getPayload = () => {
+    const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
+    const regexPattern = new RegExp('true');
+    const isModified = regexPattern.test(modifiedQtyId);
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
 
-    const filter = {
+    let filter: any = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
       divisionIds,
     };
+
+    if (!_.isUndefined(modifiedQtyId)) {
+      filter = {
+        ...filter,
+        modifiedQty: isModified
+          ? ModifiedQtyInput.APPLIED
+          : ModifiedQtyInput.NOT_APPLIED,
+      };
+    }
     const body = {
       filter,
       searchKey: searchTerm,
@@ -499,6 +513,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (!_.isEmpty(response?.data?.lines) && _.isUndefined(multiMappingId)) {
       setFilteredData(response?.data?.lines);
       setImportSource(response?.data?.poFile?.importSource);
+      // console.log('importSource', response?.data?.poFile?.importSource)
       setFilterEmpty(false);
     } else if (
       sortBy !== 'orderedQty' &&
@@ -509,6 +524,8 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilterEmpty(true);
     }
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
+
+  console.log(importSource, 'importSource47');
 
   // clear the applied filters on unmount
   useEffect(() => {
@@ -614,8 +631,8 @@ export const OrderDetailsScreen: React.FC = () => {
     } else {
       dispatch(updateSearchActive());
       dispatch(updateSearchKey(''));
-      dispatch(clearAppliedFilter());
-      setSortBy('');
+      // dispatch(clearAppliedFilter());
+      // setSortBy('');
     }
   }, [
     isEdit,

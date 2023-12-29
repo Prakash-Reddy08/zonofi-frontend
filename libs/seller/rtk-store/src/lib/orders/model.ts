@@ -1,6 +1,11 @@
 import { InvoiceSummary } from '@zonofi/zono-money-store';
 
 /* eslint-disable @typescript-eslint/no-empty-interface */
+export enum ModifiedQtyInput {
+  APPLIED = 'Applied',
+  NOT_APPLIED = 'NotApplied',
+}
+
 export interface CreateOrderResponse {
   customerId: string;
   id: number;
