@@ -133,6 +133,27 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.modifiedQty :
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.modifiedQty,
+                inputItems: [
+                  {
+                    id: 'true',
+                    value: 'True',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'false',
+                    value: 'False',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
           case ListInputItemOptions.distributors:
             workspaceId &&
               customersList({

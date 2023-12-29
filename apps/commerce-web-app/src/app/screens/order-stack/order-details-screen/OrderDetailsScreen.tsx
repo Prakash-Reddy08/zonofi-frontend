@@ -45,6 +45,8 @@ import {
   useUpdateOrderByCfaMutation,
   UpdatedLine,
   BooleanInputItemOptions,
+  ModifiedQtyInput,
+  getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -95,7 +97,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
 
+  const searchScreenName = 'orderDetailsScreen';
   const searchTerm = useAppSelector(getSearchKey);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
@@ -194,8 +198,10 @@ export const OrderDetailsScreen: React.FC = () => {
     getConfigByTableKey('orderEdit')
   );
 
-  const uploadOrderConfig = useAppSelector(getConfigByTableKey(uploadColumnConfigKey))
-  const orderConfig = UseTableConfigSelector('OrderDetailsDefault')
+  const uploadOrderConfig = useAppSelector(
+    getConfigByTableKey(uploadColumnConfigKey)
+  );
+  const orderConfig = UseTableConfigSelector('OrderDetailsDefault');
 
   const columnConfig =
     location?.state?.importSource === 'upload' || importSource === 'upload'
@@ -254,13 +260,25 @@ export const OrderDetailsScreen: React.FC = () => {
   const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
 
   const getPayload = () => {
+    const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
+    const regexPattern = new RegExp('true');
+    const isModified = regexPattern.test(modifiedQtyId);
     const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
 
-    const filter = {
+    let filter: any = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
       divisionIds,
     };
+
+    if (!_.isUndefined(modifiedQtyId)) {
+      filter = {
+        ...filter,
+        modifiedQty: isModified
+          ? ModifiedQtyInput.APPLIED
+          : ModifiedQtyInput.NOT_APPLIED,
+      };
+    }
     const body = {
       filter,
       searchKey: searchTerm,
@@ -284,42 +302,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (!isEdit) {
-      const modifiedData = filteredData?.filter((x) => {
-        const systemModifiedQty =
-          Math.ceil(x?.uploadedQty / x?.minOrderQty) * x?.minOrderQty;
-        if (
-          x?.quantity > systemModifiedQty ||
-          x?.quantity < systemModifiedQty
-        ) {
-          return x;
-        } else if (
-          systemModifiedQty > x?.uploadedQty &&
-          (location?.state?.importSource === 'upload' ||
-            importSource === 'upload')
-        ) {
-          return x;
-        }
-      });
-      const modifiedLineIds = modifiedData?.map((x) => x?.id);
-      const remainData = filteredData?.filter(
-        (x) => !modifiedLineIds?.includes(x?.id)
-      );
 
-      if (
-        sortBy === 'orderedQty' &&
-        loggedInUserType !== 'principal' &&
-        sortDirection === 'ASC'
-      ) {
-        setFilteredData([...modifiedData, ...remainData]);
-        return;
-      } else if (
-        sortBy === 'orderedQty' &&
-        loggedInUserType !== 'principal' &&
-        sortDirection === 'DESC'
-      ) {
-        setFilteredData([...remainData, ...modifiedData]);
-        return;
-      }
       const isMultiMappingAvailable = filteredData?.filter(
         (x) => x?.isMultiMappingAvailable
       );
@@ -367,12 +350,12 @@ export const OrderDetailsScreen: React.FC = () => {
   ]);
 
   useEffect(() => {
-    if (workspaceId && orderId && _.isUndefined(multiMappingId) && !isEdit) {
+    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
       getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
     }
-  }, [workspaceId, orderId, appliedFilters]);
+  }, [workspaceId, orderId]);
 
   useEffect(() => {
     dispatch(
@@ -467,6 +450,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (saveChangesResponse?.isSuccess) {
       setIsEdit(false);
       fetch(getPayload());
+      getOrderDetailsSummary(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
       setActiveModalType('saveSuccess');
@@ -501,7 +485,6 @@ export const OrderDetailsScreen: React.FC = () => {
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
     } else if (
-      sortBy !== 'orderedQty' &&
       sortBy !== 'multiMapping' &&
       _.isUndefined(multiMappingId)
     ) {
@@ -520,7 +503,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (searchTerm.length !== 0) {
+    if (searchTerm.length !== 0 && activeSearchScreen === searchScreenName) {
       if (isEdit) {
         setFilteredEditableData(
           editableData?.filter((item) => {
@@ -611,14 +594,8 @@ export const OrderDetailsScreen: React.FC = () => {
         );
       }
       setFilteredEditableData(tempData);
-    } else {
-      dispatch(updateSearchActive());
-      dispatch(updateSearchKey(''));
-      dispatch(clearAppliedFilter());
-      setSortBy('');
     }
   }, [
-    isEdit,
     Object.keys(appliedFilters)?.length && appliedFilters,
     sortBy,
     sortDirection,
@@ -1022,6 +999,9 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [isEdit]);
 
+  console.log(location?.state?.importSource === 'upload' ||
+  importSource === 'upload', 'isUpload')
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1106,7 +1086,11 @@ export const OrderDetailsScreen: React.FC = () => {
             }
             heading={{ text: 'Order Details' }}
             filter={{
-              listInputItemOptions: listInputItems,
+              listInputItemOptions:
+                location?.state?.importSource === 'manual' ||
+                importSource === 'manual'
+                  ? listInputItems
+                  : [...listInputItems, ListInputItemOptions.modifiedQty ],
               stringInputItemOptions: [],
             }}
             search={{
@@ -1117,6 +1101,7 @@ export const OrderDetailsScreen: React.FC = () => {
               isLoading: false,
               onCancelSearch: () => dispatch(updateSearchKey('')),
               placeholderText: 'Search by SKU and Product Title',
+              searchActiveScreen: searchScreenName,
             }}
             extraJSXElements={
               isEdit
