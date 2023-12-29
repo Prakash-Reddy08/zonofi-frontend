@@ -3,7 +3,7 @@ import { ColumnConfig, ProductEditMappingColumnKey } from '@zonofi/shared';
 export const productEditMappingConfig: Record<ProductEditMappingColumnKey, ColumnConfig> = {
   skuCode: {
     name: 'SKU Code',
-    isHyperlink: true,
+    isCheckboxField: true,
     isComponent: true,
   },
   productTitle: {

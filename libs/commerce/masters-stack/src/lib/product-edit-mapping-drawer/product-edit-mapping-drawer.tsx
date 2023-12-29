@@ -12,25 +12,35 @@ import {
   FloatingTextInput,
   fontConfig,
   LoadingSpinner,
-  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { Button } from 'react-native-paper';
 import React, { useContext, useState, useEffect } from 'react';
 import Drawer from 'react-modern-drawer';
-import { StyleSheet, View, Text, Modal } from 'react-native';
+import {
+  StyleSheet,
+  View,
+  Text,
+  Modal,
+  TouchableOpacity,
+  Dimensions,
+} from 'react-native';
 import _ from 'lodash';
-import { ProductEditMappingList } from '../product-edit-mapping-list/product-edit-mapping-list';
+import {
+  ProductEditMappingList,
+  SeletedData,
+} from '../product-edit-mapping-list/product-edit-mapping-list';
 import LinearGradient from 'react-native-linear-gradient';
 
 export interface ProductEditMappingDrawer {
   open: boolean;
   closeDrawer: () => void;
+  onOpenDrawer: (id: number) => void;
 }
 
 export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
   open,
   closeDrawer,
+  onOpenDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -42,6 +52,16 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
   const [newProductSearch, newProductSearchResponse] =
     useGetProductsListMutation();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const [selectedId, setSelectedId] = useState<SeletedData[]>([
+    {
+      id: '',
+      productName: '',
+      productcode: '',
+      productVariantId: 0,
+    },
+  ]);
+
+  const { width, height } = Dimensions.get('window');
 
   const [productCode, setProductCode] = useState({
     oldProductCode: '',
@@ -68,12 +88,6 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
     }
     productsSearch(params);
   };
-
-  console.log(
-    'productCode',
-    productCode,
-    !_.isUndefined(newProductSearchResponse?.data?.products)
-  );
 
   useEffect(() => {
     if (
@@ -123,8 +137,7 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
         end={{ y: 0.0, x: 1.0 }}
         style={styles.linearGradient}
       >
-        <Button
-          uppercase={false}
+        <TouchableOpacity
           style={[styles.button]}
           disabled={false}
           onPress={() => {}}
@@ -137,14 +150,11 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
           >
             Map SKU
           </Text>
-        </Button>
+        </TouchableOpacity>
       </LinearGradient>
     );
   };
-  console.log(
-    'oldProductSearchResponse',
-    oldProductSearchResponse?.data?.products
-  );
+
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -156,9 +166,9 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
         style={{
           backgroundColor: theme.drawer.background,
           width: '70%',
-          zIndex: 999999,
+          zIndex: 999,
         }}
-        overlayOpacity={0.2}
+        overlayOpacity={0.4}
       >
         {productSearchResponse?.isLoading ? (
           <View style={{ height: '100vh' }}>
@@ -282,6 +292,10 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
                       setSortDirection={setSortDirection}
                       setSortBy={setSortBy}
                       sortDirection={sortDirection}
+                      setSelectedId={setSelectedId}
+                      selectedId={selectedId}
+                      onOpenDrawer={onOpenDrawer}
+                      type={'old'}
                     />
                   )}
                 </View>
@@ -290,13 +304,12 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  minHeight: 90,
                   marginTop: oldProductSearchResponse?.data?.products
                     ? oldProductSearchResponse?.data?.products?.length > 1 ||
                       _.isEmpty(oldProductSearchResponse?.data?.products)
-                      ? 165
+                      ? 170
                       : 110
-                    : 165,
+                    : 170,
                   height: 'auto',
                 }}
               >
@@ -348,6 +361,10 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
                       setSortDirection={setSortDirection}
                       setSortBy={setSortBy}
                       sortDirection={sortDirection}
+                      setSelectedId={setSelectedId}
+                      selectedId={selectedId}
+                      onOpenDrawer={onOpenDrawer}
+                      type={'new'}
                     />
                   )}
                 </View>
@@ -501,15 +518,18 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginVertical: '30rem',
     justifyContent: 'center',
-    zIndex: 42000,
+    zIndex: 4200,
     alignItems: 'center',
     minHeight: 56,
     maxHeight: 56,
     width: 328,
+    marginLeft: 32,
+    marginTop: 32,
   },
   button: {
     height: 56,
     width: 328,
+    alignItems: 'center',
     borderRadius: 6,
     justifyContent: 'center',
   },

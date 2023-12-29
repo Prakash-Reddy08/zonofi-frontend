@@ -686,6 +686,7 @@ export const ProductsScreen: React.FC = () => {
       <ProductEditMappingDrawer
         open={isEdit}
         closeDrawer={() => setIsEdit(false)}
+        onOpenDrawer={onOpenDrawer}
       />
     </>
   );

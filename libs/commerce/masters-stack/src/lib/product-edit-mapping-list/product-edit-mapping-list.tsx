@@ -1,5 +1,5 @@
-import React, { useContext} from 'react';
-import { View, Image, Text, StyleSheet } from 'react-native';
+import React, { Dispatch, SetStateAction, useContext } from 'react';
+import { View, Image, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   colors,
   ThemeContext,
@@ -11,25 +11,30 @@ import {
   getFormattedAmount,
   SchemeTypes,
   Tag,
+  CheckboxNavigate,
 } from '@zonofi/shared';
-import {
-  Product,
-} from '@zonofi/seller-rtk-store';
+import { Product } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  OfferTooltip,
-} from '@zonofi/seller-design-system';
-import {
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { OfferTooltip } from '@zonofi/seller-design-system';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 
+export interface SeletedData {
+  id: string;
+  productName: string;
+  productcode: string;
+  productVariantId: number;
+}
 export interface ProductEditMappingListProps {
   data: Product[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
+  selectedId: SeletedData[];
+  setSelectedId: Dispatch<SetStateAction<SeletedData[]>>;
+  onOpenDrawer: (id: number) => void;
+  type: string;
 }
 
 export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
@@ -38,6 +43,10 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
+  selectedId,
+  setSelectedId,
+  onOpenDrawer,
+  type
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -85,7 +94,45 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
       //@ts-ignore
       const discType = product_?.promotionType;
       return {
-        skuCode: product_.sku,
+        skuCode: (
+          <CheckboxNavigate
+            title={product_.sku}
+            image={
+              <TouchableOpacity
+                onPress={() => {
+                  setSelectedId([
+                    {
+                      id: `${product_?.id}${type}`,
+                      productName: product_?.name,
+                      productcode: product_?.sku,
+                      productVariantId: product_?.productVariantId,
+                    },
+                  ]);
+                }}
+                style={{
+                  paddingRight: 20,
+                  paddingLeft: 5,
+                }}
+              >
+                <Image
+                  source={{
+                    uri: selectedId.some((obj) => obj.id === `${product_?.id}${type}`)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck,
+                  }}
+                  style={{
+                    height: 15,
+                    width: 15,
+                  }}
+                />
+              </TouchableOpacity>
+            }
+            isHyperLink={true}
+            navigate={() => {
+              onOpenDrawer(Number(product_?.id));
+            }}
+          />
+        ),
         productTitle: [
           product ? (
             _.name && !_.isEmpty(product_?.name) ? (
@@ -253,7 +300,7 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    () => {}
+    () => {},
   );
 
   return (
