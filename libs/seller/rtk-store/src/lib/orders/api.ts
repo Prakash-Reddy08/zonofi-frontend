@@ -753,7 +753,7 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
 
-    getOrdersLogs: builder.mutation<OrderLogsResponse, OrderLogsRequest>({
+    getOrdersLogs: builder.mutation<OrderLogsResponse[], OrderLogsRequest>({
       query: (args) => ({
         url: `commerce-v2/order-logs`,
         method: 'POST',
