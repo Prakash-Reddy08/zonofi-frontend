@@ -45,6 +45,7 @@ import {
   useUpdateOrderByCfaMutation,
   UpdatedLine,
   BooleanInputItemOptions,
+  ModifiedQtyInput,
   getSearchActiveScreen,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -301,42 +302,7 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (!isEdit) {
-      const modifiedData = filteredData?.filter((x) => {
-        const systemModifiedQty =
-          Math.ceil(x?.uploadedQty / x?.minOrderQty) * x?.minOrderQty;
-        if (
-          x?.quantity > systemModifiedQty ||
-          x?.quantity < systemModifiedQty
-        ) {
-          return x;
-        } else if (
-          systemModifiedQty > x?.uploadedQty &&
-          (location?.state?.importSource === 'upload' ||
-            importSource === 'upload')
-        ) {
-          return x;
-        }
-      });
-      const modifiedLineIds = modifiedData?.map((x) => x?.id);
-      const remainData = filteredData?.filter(
-        (x) => !modifiedLineIds?.includes(x?.id)
-      );
 
-      if (
-        sortBy === 'orderedQty' &&
-        loggedInUserType !== 'principal' &&
-        sortDirection === 'ASC'
-      ) {
-        setFilteredData([...modifiedData, ...remainData]);
-        return;
-      } else if (
-        sortBy === 'orderedQty' &&
-        loggedInUserType !== 'principal' &&
-        sortDirection === 'DESC'
-      ) {
-        setFilteredData([...remainData, ...modifiedData]);
-        return;
-      }
       const isMultiMappingAvailable = filteredData?.filter(
         (x) => x?.isMultiMappingAvailable
       );
@@ -517,10 +483,8 @@ export const OrderDetailsScreen: React.FC = () => {
     if (!_.isEmpty(response?.data?.lines) && _.isUndefined(multiMappingId)) {
       setFilteredData(response?.data?.lines);
       setImportSource(response?.data?.poFile?.importSource);
-      // console.log('importSource', response?.data?.poFile?.importSource)
       setFilterEmpty(false);
     } else if (
-      sortBy !== 'orderedQty' &&
       sortBy !== 'multiMapping' &&
       _.isUndefined(multiMappingId)
     ) {
@@ -528,8 +492,6 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilterEmpty(true);
     }
   }, [response, Object.keys(appliedFilters)?.length && appliedFilters]);
-
-  console.log(importSource, 'importSource47');
 
   // clear the applied filters on unmount
   useEffect(() => {
@@ -1037,6 +999,9 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [isEdit]);
 
+  console.log(location?.state?.importSource === 'upload' ||
+  importSource === 'upload', 'isUpload')
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1121,7 +1086,11 @@ export const OrderDetailsScreen: React.FC = () => {
             }
             heading={{ text: 'Order Details' }}
             filter={{
-              listInputItemOptions: listInputItems,
+              listInputItemOptions:
+                location?.state?.importSource === 'manual' ||
+                importSource === 'manual'
+                  ? listInputItems
+                  : [...listInputItems, ListInputItemOptions.modifiedQty ],
               stringInputItemOptions: [],
             }}
             search={{
