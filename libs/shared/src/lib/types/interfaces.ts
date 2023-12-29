@@ -344,11 +344,8 @@ export type OrderEditColumnKey =
   | 'multiMapping'
   | 'pts'
   | 'orderedAmt'
-  | 'orderSaving'
-  | 'scheme'
-  | 'division'
-  | 'headerDivision'
   | 'actions';
+
 export type CfaOrderDetailsUploadColumnKey =
   | OrderDetailsUploadColumnKey
   | 'multiMapping';

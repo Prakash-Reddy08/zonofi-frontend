@@ -290,7 +290,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         },
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: (
-          <View style={{ flexDirection: 'column' }}>
+          <View style={{ flexDirection: 'column', alignItems: 'flex-end' }}>
             <Text
               style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
@@ -315,7 +315,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             </Text>
           </View>
         ),
-        uploadedQty: item.uploadedQty ?? '-',
+        uploadedQty: item.uploadedQty
+          ? item.uploadedQty > 0
+            ? item.uploadedQty
+            : '-'
+          : '-',
         orderedQty: (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text

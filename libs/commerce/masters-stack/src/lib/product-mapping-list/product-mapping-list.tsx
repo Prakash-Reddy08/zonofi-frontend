@@ -369,11 +369,11 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           principalProductName: selectedProduct?.name ?? '',
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
-          unitQuantity: manualMappingResponse.unitQuantity,
+          unitQuantity: manualMappingResponse?.unitQuantity,
           packSize: selectedProduct?.packSize.toString() ?? '',
           packing: manualMappingResponse?.packing ?? '0',
           //@ts-ignore
-          quantity: manualMappingResponse.quantity,
+          quantity:  activeMappingRowData?.quantity,
         };
       } else {
         return x;
