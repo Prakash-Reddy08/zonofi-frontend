@@ -23,6 +23,12 @@ import OrderStatusTags from '../order-status-tags/order-status-tags';
 import DownloadButton from '../download-button/download-button';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import {
+  clearAppliedFilter,
+  dispatch,
+  updateSearchActive,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsHeaderProps {
@@ -320,6 +326,9 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         btnRightOnClick: () => {
           onSaveChanges && onSaveChanges();
           setShowModal(false);
+          dispatch(updateSearchActive(false));
+          dispatch(updateSearchKey(''));
+          dispatch(clearAppliedFilter());
         },
       });
     } else if (activeModalType === 'acknowledge') {
@@ -451,7 +460,12 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                     }
                     id={1}
                     disabled={false}
-                    onClick={() => setIsEdit && setIsEdit(false)}
+                    onClick={() => {
+                      setIsEdit && setIsEdit(false);
+                      dispatch(updateSearchActive(false));
+                      dispatch(updateSearchKey(''));
+                      dispatch(clearAppliedFilter());
+                    }}
                   />
 
                   <TouchableOpacity

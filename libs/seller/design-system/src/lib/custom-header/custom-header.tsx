@@ -14,9 +14,11 @@ import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
   getSearchActive,
+  getSearchActiveScreen,
   ListInputItemOptions,
   StringInputItemOptions,
   updateSearchActive,
+  updateSearchActiveScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
@@ -86,6 +88,7 @@ export interface CustomHeaderProps {
     multipleKeys?: boolean;
     custom?: React.ReactChild;
     searchKeyboardHandler?: boolean;
+    searchActiveScreen?: string;
   };
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
@@ -109,6 +112,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
 
   const features = [
     {
@@ -168,7 +172,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 borderColor: iconViewColor,
               },
             ]}
-            onPress={() => dispatch(updateSearchActive(true))}
+            onPress={() => {
+              dispatch(updateSearchActive(true));
+              if (search?.searchActiveScreen) {
+                dispatch(updateSearchActiveScreen(search?.searchActiveScreen));
+              }
+            }}
           >
             <Image
               source={{ uri: Z_SVGS.SearchNew }}
@@ -267,7 +276,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   return (
     <View style={{ ...styles.container, ...{ height: containerHeight } }}>
       <View style={styles.left}>
-        {search && !search.custom && isSearchActive ? (
+        {search &&
+        !search.custom &&
+        (activeSearchScreen === search.searchActiveScreen ||
+          activeSearchScreen === '') &&
+        isSearchActive ? (
           <CustomSearchBar
             data={search.searchData}
             handleKeyEnter={search.handleKeyEnter}
