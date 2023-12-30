@@ -1,4 +1,4 @@
-import React, { Dispatch, SetStateAction, useContext } from 'react';
+import React, { Dispatch, SetStateAction, useContext, useEffect } from 'react';
 import { View, Image, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   colors,
@@ -34,7 +34,6 @@ export interface ProductEditMappingListProps {
   selectedId: SeletedData[];
   setSelectedId: Dispatch<SetStateAction<SeletedData[]>>;
   onOpenDrawer: (id: number) => void;
-  type: string;
 }
 
 export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
@@ -46,7 +45,6 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
   selectedId,
   setSelectedId,
   onOpenDrawer,
-  type
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -78,6 +76,29 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
     );
   };
 
+  useEffect(() => {
+    if (data?.length === 1) {
+      const product__ = data[0]?.productVariants[0];
+      setSelectedId([
+        {
+          id: `${product__?.id}`,
+          productName: product__?.name,
+          productcode: product__?.sku,
+          productVariantId: product__?.productVariantId,
+        },
+      ]);
+    } else {
+      setSelectedId([
+        {
+          id: '',
+          productName: '',
+          productcode: '',
+          productVariantId: 0,
+        },
+      ]);
+    }
+  }, []);
+
   const getRowCellDataMap = (data: Product[]) => {
     return data.map((product, index) => {
       const product_ = product?.productVariants[0];
@@ -102,7 +123,7 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
                 onPress={() => {
                   setSelectedId([
                     {
-                      id: `${product_?.id}${type}`,
+                      id: `${product_?.id}`,
                       productName: product_?.name,
                       productcode: product_?.sku,
                       productVariantId: product_?.productVariantId,
@@ -116,7 +137,7 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
               >
                 <Image
                   source={{
-                    uri: selectedId.some((obj) => obj.id === `${product_?.id}${type}`)
+                    uri: selectedId.some((obj) => obj.id === `${product_?.id}`)
                       ? SVGS.Checked
                       : SVGS.DefaultCheck,
                   }}
@@ -300,7 +321,7 @@ export const ProductEditMappingList: React.FC<ProductEditMappingListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.SortIcon,
-    () => {},
+    () => {}
   );
 
   return (

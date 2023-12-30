@@ -514,3 +514,20 @@ export interface UpdateRecommendedProductRequest {
     sales: number;
   };
 }
+interface POLines {
+  oldProductName: string;
+  newProductName: string;
+  oldProductcode: string;
+  newProductCode: string;
+  oldProductVariantId: number;
+  newProductVariantId: number;
+}
+
+interface GlobalMapping {
+  workspaceId: string;
+  POLines: POLines[];
+}
+export interface GlobalMappingRequest {
+  customerId: string;
+  body: GlobalMapping;
+}

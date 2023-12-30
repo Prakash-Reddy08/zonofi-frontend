@@ -677,16 +677,16 @@ export const ProductsScreen: React.FC = () => {
           />
         )}
       </LinearGradientCard>
+      <ProductEditMappingDrawer
+        open={isEdit}
+        closeDrawer={() => setIsEdit(false)}
+        onOpenDrawer={onOpenDrawer}
+      />
       <ProductDetailsDrawer
         open={isOpen}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
-      />
-      <ProductEditMappingDrawer
-        open={isEdit}
-        closeDrawer={() => setIsEdit(false)}
-        onOpenDrawer={onOpenDrawer}
       />
     </>
   );

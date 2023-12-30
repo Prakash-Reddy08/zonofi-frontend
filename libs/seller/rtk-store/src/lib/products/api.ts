@@ -1,5 +1,8 @@
 import { Api } from '../api/root-api';
-import { ListInputItemOptions, addListInputItems } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  addListInputItems,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import {
   CreateProductRequest,
@@ -15,6 +18,7 @@ import {
   RecommendedProductsBody,
   UpdateRecommendedProductRequest,
   RecommendedProducts,
+  GlobalMappingRequest,
 } from './model';
 import { getQueryParams } from '@zonofi/shared';
 
@@ -188,14 +192,14 @@ export const productsApi = Api.injectEndpoints({
       RecommendedProductsResponse,
       {
         workspaceId: string;
-        body:  RecommendedProductsBody;
+        body: RecommendedProductsBody;
       }
     >({
       query: (args) => {
         return {
           url: `commerce-v2/recommended-products/${args.workspaceId}`,
           method: 'POST',
-          body: args.body
+          body: args.body,
         };
       },
     }),
@@ -205,6 +209,14 @@ export const productsApi = Api.injectEndpoints({
     >({
       query: (args) => ({
         url: `commerce-v2/recommended-product/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
+
+    updateGlobalMapping: builder.mutation<string, GlobalMappingRequest>({
+      query: (args) => ({
+        url: `commerce-v2/product/globalMapping/${args.customerId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -221,4 +233,5 @@ export const {
   useGetCfaProductsListMutation,
   useRecommendedProductsMutation,
   useUpdateRecommendedProductMutation,
+  useUpdateGlobalMappingMutation,
 } = productsApi;

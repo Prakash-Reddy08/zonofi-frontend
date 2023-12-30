@@ -1,11 +1,12 @@
 /* eslint-disable-next-line */
 import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
 import {
-  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
   useAppSelector,
   getConfigByTableKey,
   useGetProductsListMutation,
   getSelectedCustomerDetails,
+  useUpdateGlobalMappingMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -22,7 +23,6 @@ import {
   Text,
   Modal,
   TouchableOpacity,
-  Dimensions,
 } from 'react-native';
 import _ from 'lodash';
 import {
@@ -37,6 +37,13 @@ export interface ProductEditMappingDrawer {
   onOpenDrawer: (id: number) => void;
 }
 
+const initialState = {
+  id: '',
+  productName: '',
+  productcode: '',
+  productVariantId: 0,
+};
+
 export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
   open,
   closeDrawer,
@@ -45,23 +52,23 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [isHovered, setIsHovered] = useState(false);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+  
   const [oldProductSearch, oldProductSearchResponse] =
     useGetProductsListMutation();
   const [newProductSearch, newProductSearchResponse] =
     useGetProductsListMutation();
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
-  const [selectedId, setSelectedId] = useState<SeletedData[]>([
-    {
-      id: '',
-      productName: '',
-      productcode: '',
-      productVariantId: 0,
-    },
+  const [oldSelectedId, setOldSelectedId] = useState<SeletedData[]>([
+    initialState,
   ]);
+  const workspaceId = useAppSelector(getWorkspaceId);
 
-  const { width, height } = Dimensions.get('window');
+  const [fetchGlobalMapping, response] = useUpdateGlobalMappingMutation();
+
+  const [newSelectedId, setNewSelectedId] = useState<SeletedData[]>([
+    initialState,
+  ]);
 
   const [productCode, setProductCode] = useState({
     oldProductCode: '',
@@ -70,7 +77,7 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
 
   const getProductSearch = (searchTerm: string, productsSearch: any) => {
     let params: any = {
-      workspaceId: selectedPrincipal?.sellerId,
+      workspaceId,
       params: {
         pageSize: 20,
         customerId: selectedCustomer?.id,
@@ -103,7 +110,7 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
     if (
       productCode?.oldProductCode?.length > 2 ||
       (!_.isUndefined(oldProductSearchResponse?.data?.products) &&
-        productCode?.newProductCode?.length < 3)
+        productCode?.oldProductCode?.length < 3)
     ) {
       getProductSearch(productCode?.oldProductCode, oldProductSearch);
     }
@@ -130,6 +137,14 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
 
   const renderButton = () => {
     const gradientColor = open ? ['#4481B4', '#22415A'] : ['#999', '#999'];
+    const selectedData = {
+      oldProductName: oldSelectedId[0].productName,
+      newProductName: newSelectedId[0].productName,
+      oldProductcode: oldSelectedId[0].productcode,
+      newProductCode: newSelectedId[0].productcode,
+      oldProductVariantId: oldSelectedId[0].productVariantId,
+      newProductVariantId: newSelectedId[0].productVariantId,
+    };
     return (
       <LinearGradient
         colors={gradientColor}
@@ -140,7 +155,15 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
         <TouchableOpacity
           style={[styles.button]}
           disabled={false}
-          onPress={() => {}}
+          onPress={() =>
+            fetchGlobalMapping({
+              customerId: selectedCustomer?.id,
+              body: {
+                workspaceId,
+                POLines: [selectedData],
+              },
+            })
+          }
         >
           <Text
             style={{
@@ -166,7 +189,9 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
         style={{
           backgroundColor: theme.drawer.background,
           width: '70%',
-          zIndex: 999,
+          zIndex: 9999,
+          display: 'flex',
+          flexDirection: 'column',
         }}
         overlayOpacity={0.4}
       >
@@ -292,10 +317,9 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
                       setSortDirection={setSortDirection}
                       setSortBy={setSortBy}
                       sortDirection={sortDirection}
-                      setSelectedId={setSelectedId}
-                      selectedId={selectedId}
+                      setSelectedId={setOldSelectedId}
+                      selectedId={oldSelectedId}
                       onOpenDrawer={onOpenDrawer}
-                      type={'old'}
                     />
                   )}
                 </View>
@@ -361,10 +385,9 @@ export const ProductEditMappingDrawer: React.FC<ProductEditMappingDrawer> = ({
                       setSortDirection={setSortDirection}
                       setSortBy={setSortBy}
                       sortDirection={sortDirection}
-                      setSelectedId={setSelectedId}
-                      selectedId={selectedId}
+                      setSelectedId={setNewSelectedId}
+                      selectedId={newSelectedId}
                       onOpenDrawer={onOpenDrawer}
-                      type={'new'}
                     />
                   )}
                 </View>
