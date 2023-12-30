@@ -58,10 +58,12 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
     return invoiceLineData.map((item: InvoiceLine) => {
       return {
         skuCode: (
-          <TouchableOpacity onPress={() => {
-            setSelectedLine(item)
-            setOpenDrawer(true)
-            }}>
+          <TouchableOpacity
+            onPress={() => {
+              setSelectedLine(item);
+              setOpenDrawer(true);
+            }}
+          >
             <Text
               style={{
                 color: theme.enableEdit ? theme.text.primary : theme.secondary,
@@ -84,7 +86,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {item?.name ?? '-'}
+              {item?.name !== '' ? item?.name : item?.productTitle}
             </Text>
           </View>
         ),

@@ -388,6 +388,7 @@ export interface InvoiceLine {
   taxApplied: number;
   orderedDate: string;
   orderedQuantity?: number;
+  productTitle: string;
 }
 
 export interface CommunicationRequest {
