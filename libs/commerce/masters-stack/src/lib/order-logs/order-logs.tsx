@@ -27,8 +27,6 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isHovered, setIsHovered] = useState(false);
 
-  console.log('orderId', orderId);
-
   const handlePressIn = () => {
     setIsHovered(true);
   };
@@ -45,6 +43,14 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         action: OrderLogsTypes.UPDATE,
       });
   }, [open]);
+
+  useEffect(() => {
+    if (auditLogsResponse?.data && auditLogsResponse?.isSuccess) {
+      
+      console.log(auditLogsResponse?.data, 'data47')
+
+    }
+  }, [auditLogsResponse]);
 
   return (
     <Modal visible={open} transparent animationType="fade">

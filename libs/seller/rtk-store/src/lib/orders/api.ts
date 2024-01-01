@@ -41,9 +41,11 @@ import {
   SuggestedProducts,
   OrderLogsRequest,
   OrderLogsResponse,
+  Audit,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
+import moment from 'moment';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -753,12 +755,46 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
 
-    getOrdersLogs: builder.mutation<OrderLogsResponse[], OrderLogsRequest>({
+    getOrdersLogs: builder.mutation<Audit[], OrderLogsRequest>({
       query: (args) => ({
         url: `commerce-v2/order-logs`,
         method: 'POST',
         body: args,
       }),
+      transformResponse: (res: OrderLogsResponse[]) => {
+        const formatTime = (inputDateString: string) => {
+          const inputDate = new Date(inputDateString);
+          const formattedTime = inputDate.toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+          });
+      
+          return formattedTime;
+        };
+        const audits = res
+        ?.map((data) => data?.data)
+        ?.flat()
+        ?.sort(
+          (a, b) =>
+            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+        )
+        .map((c) => ({
+          ...c,
+          date: moment(new Date(c.timestamp)).format('Do MMM, YYYY'),
+          time: formatTime(c.timestamp),
+        }));
+        const groupedAudits = audits.reduce((acc: any, current) => {
+          const date = current.date;
+          if (!acc[date]) {
+            acc[date] = [];
+          }
+          acc[date].push(current);
+          return acc;
+        }, {});
+         
+        return groupedAudits;
+      },
     }),
   }),
 });

@@ -1802,3 +1802,12 @@ export interface OrderLogsResponse {
   poFileLineId: string;
   data: OrderLogsData[];
 }
+
+export interface Audit {
+  date: string;
+  time: string;
+  quantity: number;
+  oldQuantity: number;
+  timestamp: string;
+  action: OrderLogsTypes;
+}
