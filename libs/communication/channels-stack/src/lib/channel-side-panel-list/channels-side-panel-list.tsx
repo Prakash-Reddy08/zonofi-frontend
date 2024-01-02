@@ -100,7 +100,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         component="nav"
         aria-labelledby="nested-list-subheader"
       >
-        {channelListResponse?.data?.map((item) => {
+        {channelListResponse?.data?.rootChannels?.map((item) => {
           return channelItem(item);
         })}
         <ListItemButton>

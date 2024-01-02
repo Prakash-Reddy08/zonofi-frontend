@@ -22,7 +22,7 @@ export const communicationApi = Api.injectEndpoints({
         body: arg,
       }),
     }),
-    getChannels: builder.query<Channel[], ChannelListRequest>({
+    getChannels: builder.query<any, ChannelListRequest>({
       query: (payload) => {
         const { workspaceId, ...params } = payload;
         return {
