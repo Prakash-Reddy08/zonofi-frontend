@@ -78,7 +78,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
             {`${data?.sku} | ${data?.productName} | ${data?.quantity} `}
             {getContent('changed from')}
             {` ${data?.sku} | ${data?.oldQuantity} `}
-            {getContent('in sequence number')} {`${data?.sequence}.`}
+            {getContent('in sequence number ')} {`${data?.sequence}.`}
           </Text>
           {getTime(data?.time)}
         </View>
@@ -94,7 +94,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
             {`${data?.sku} | ${data?.productName} | ${data?.oldQuantity}`}{' '}
             {getContent('deleted in sequence number')}
-            {`${data?.sequence}.`}
+            {` ${data?.sequence}.`}
           </Text>
           {getTime(data?.time)}
         </View>
