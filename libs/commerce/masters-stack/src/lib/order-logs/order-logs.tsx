@@ -10,6 +10,7 @@ import {
   Audit,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
+import _ from 'lodash';
 
 interface OrdersLogsProps {
   open: boolean;
@@ -49,12 +50,6 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         action: OrderLogsTypes.UPDATE,
       });
   }, [open]);
-
-  useEffect(() => {
-    if (auditLogsResponse?.data && auditLogsResponse?.isSuccess) {
-      console.log(auditLogsResponse?.data, 'data47');
-    }
-  }, [auditLogsResponse]);
 
   const getContent = (content: string) => (
     <Text
@@ -136,6 +131,8 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
     }
   };
 
+  console.log('auditLogsResponse', !_.isEmpty(auditLogsResponse?.data));
+
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -155,7 +152,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
           <View style={{ height: '100vh' }}>
             <LoadingSpinner size={'large'} />
           </View>
-        ) : (
+        ) : !_.isEmpty(auditLogsResponse?.data) ? (
           <View style={{ height: '100vh' }}>
             <View
               style={[
@@ -228,6 +225,12 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
                 ))}
             </ScrollView>
           </View>
+        ) : (
+          <View style={Styles.emptyView}>
+            <Text style={[fontStyles, { fontSize: 16 }]}>
+              No Order logs at this moment..
+            </Text>
+          </View>
         )}
       </Drawer>
     </Modal>
@@ -264,5 +267,10 @@ const Styles = StyleSheet.create({
     width: 12,
     borderRadius: 12,
     marginRight: 12,
+  },
+  emptyView: {
+    height: '100vh',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
