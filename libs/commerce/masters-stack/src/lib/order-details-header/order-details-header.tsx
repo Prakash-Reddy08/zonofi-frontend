@@ -50,6 +50,7 @@ export interface OrderDetailsHeaderProps {
   isDataEmpty?: boolean;
   onSaveChanges?: () => void;
   savingChanges?: boolean;
+  openAuditLogs?: (value: boolean) => void;
   disableSaveChanges?: boolean;
   multiMappingAvailable?: boolean;
 }
@@ -80,6 +81,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   isDataEmpty = true,
   onSaveChanges,
   savingChanges,
+  openAuditLogs,
   disableSaveChanges,
   multiMappingAvailable,
 }) => {
@@ -413,6 +415,30 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           </TouchableOpacity>
         ) : (
           <>
+            <HoverableButton
+              child={
+                <>
+                  <CustomSvg
+                    svg={SVGS.TimeLine}
+                    colors={{ fill: theme.filter.highlight }}
+                  />
+                  <Text
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: 16,
+                      color: theme.filter.highlight,
+                      lineHeight: 21,
+                      marginLeft: 8,
+                    }}
+                  >
+                    Order Log
+                  </Text>
+                </>
+              }
+              id={8}
+              disabled={false}
+              onClick={() => openAuditLogs && openAuditLogs(true)}
+            />
             {isCfaView &&
               (status === OrderStatusEnum.SUBMITTED ||
                 status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
