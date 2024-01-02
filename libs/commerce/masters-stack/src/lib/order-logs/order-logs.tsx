@@ -131,8 +131,6 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
     }
   };
 
-  console.log('auditLogsResponse', !_.isEmpty(auditLogsResponse?.data));
-
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -228,7 +226,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         ) : (
           <View style={Styles.emptyView}>
             <Text style={[fontStyles, { fontSize: 16 }]}>
-              No Order logs at this moment..
+              No Order Logs Found..!
             </Text>
           </View>
         )}
