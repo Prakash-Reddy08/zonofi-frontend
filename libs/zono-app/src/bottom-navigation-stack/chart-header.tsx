@@ -55,7 +55,7 @@ export const ChartHeader: React.FC<ChartHeaderProps> = ({
           style={[
             globalStyles.flexRow,
             globalStyles.pH12,
-            globalStyles.gap2,
+            globalStyles.gap6,
             globalStyles.pB12,
             {
               backgroundColor: colors['lightTheme'].white,
