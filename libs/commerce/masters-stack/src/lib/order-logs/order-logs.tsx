@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Modal, View, Text, Image } from 'react-native';
+import { Modal, View, Text, Image, StyleSheet, ScrollView } from 'react-native';
 import Drawer from 'react-modern-drawer';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import {
@@ -7,6 +7,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   OrderLogsTypes,
+  Audit,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 
@@ -35,6 +36,11 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
     setIsHovered(false);
   };
 
+  const fontStyles = {
+    color: theme.text.primary,
+    fontFamily: theme.fontConfig.regular.fontFamily,
+  };
+
   useEffect(() => {
     open &&
       getAuditLogs({
@@ -46,11 +52,89 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
 
   useEffect(() => {
     if (auditLogsResponse?.data && auditLogsResponse?.isSuccess) {
-      
-      console.log(auditLogsResponse?.data, 'data47')
-
+      console.log(auditLogsResponse?.data, 'data47');
     }
   }, [auditLogsResponse]);
+
+  const getContent = (content: string) => (
+    <Text
+      style={[Styles.text14, fontStyles, Styles.content, { color: '#808285' }]}
+    >
+      {content}
+    </Text>
+  );
+
+  const getTime = (time: string) => (
+    <Text
+      style={[
+        Styles.text10,
+        fontStyles,
+        { color: '#808285', marginVertical: 4 },
+      ]}
+    >{`By Member ・ ${time}`}</Text>
+  );
+
+  const getModifiedLogs = (data: Audit) => {
+    return (
+      <View style={[Styles.flexRow, { marginVertical: 8 }]}>
+        <View style={Styles.bullet} />
+        <View style={Styles.flexColumn}>
+          <Text style={[Styles.text14, fontStyles, Styles.content]}>
+            {`${data?.sku} | ${data?.productName} | ${data?.quantity} `}
+            {getContent('changed from')}
+            {` ${data?.sku} | ${data?.oldQuantity} `}
+            {getContent('in sequence number')} {`${data?.sequence}.`}
+          </Text>
+          {getTime(data?.time)}
+        </View>
+      </View>
+    );
+  };
+
+  const getDeletedLogs = (data: Audit) => {
+    return (
+      <View style={[Styles.flexRow, { marginVertical: 8 }]}>
+        <View style={Styles.bullet} />
+        <View style={Styles.flexColumn}>
+          <Text style={[Styles.text14, fontStyles, Styles.content]}>
+            {`${data?.sku} | ${data?.productName} | ${data?.oldQuantity}`}{' '}
+            {getContent('deleted in sequence number')}
+            {`${data?.sequence}.`}
+          </Text>
+          {getTime(data?.time)}
+        </View>
+      </View>
+    );
+  };
+
+  const getCreatedLogs = (data: Audit) => {
+    return (
+      <View style={[Styles.flexRow, { marginVertical: 8 }]}>
+        <View style={Styles.bullet} />
+        <View style={Styles.flexColumn}>
+          <Text style={[Styles.text14, fontStyles, Styles.content]}>
+            {getContent('New product added,')}{' '}
+            {`${data?.sku} | ${data?.productName} | ${data?.quantity}`}{' '}
+            {getContent(`in the order sequence number ${data?.sequence}`)}
+          </Text>
+          {getTime(data?.time)}
+        </View>
+      </View>
+    );
+  };
+
+  const renderLogItem = (data: Audit) => {
+    switch (data?.action) {
+      case OrderLogsTypes.INSERT:
+        return getCreatedLogs(data);
+      case OrderLogsTypes.UPDATE:
+        return getModifiedLogs(data);
+      case OrderLogsTypes.DELETE:
+        return getDeletedLogs(data);
+      default:
+        return null;
+    }
+  };
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -117,6 +201,32 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
                 />
               )}
             </View>
+            <ScrollView
+              showsVerticalScrollIndicator={true}
+              contentContainerStyle={Styles.container}
+            >
+              {auditLogsResponse?.data &&
+                Object.keys(auditLogsResponse?.data)?.map((x) => (
+                  <View style={Styles.flexColumn}>
+                    <Text
+                      style={[
+                        Styles.text10,
+                        fontStyles,
+                        {
+                          marginTop: 6,
+                          marginBottom: 3,
+                          fontFamily: theme.fontConfig.semiBold.fontFamily,
+                        },
+                      ]}
+                    >
+                      {x ?? ''}
+                    </Text>
+                    {auditLogsResponse?.data[x]?.map((y: Audit) =>
+                      renderLogItem(y)
+                    )}
+                  </View>
+                ))}
+            </ScrollView>
           </View>
         )}
       </Drawer>
@@ -125,3 +235,34 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
 };
 
 export default OrderLogs;
+
+const Styles = StyleSheet.create({
+  container: {
+    padding: 28,
+    flexDirection: 'column',
+  },
+  flexColumn: {
+    flexDirection: 'column',
+  },
+  flexRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  text14: {
+    fontSize: 14,
+  },
+  text10: {
+    fontSize: 10,
+  },
+  content: {
+    width: '100%',
+    maxWidth: 391,
+  },
+  bullet: {
+    backgroundColor: '#DFE0E0',
+    height: 12,
+    width: 12,
+    borderRadius: 12,
+    marginRight: 12,
+  },
+});

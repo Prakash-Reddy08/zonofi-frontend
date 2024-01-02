@@ -41,7 +41,6 @@ import {
   SuggestedProducts,
   OrderLogsRequest,
   OrderLogsResponse,
-  Audit,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
@@ -755,7 +754,7 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
 
-    getOrdersLogs: builder.mutation<Audit[], OrderLogsRequest>({
+    getOrdersLogs: builder.mutation<any, OrderLogsRequest>({
       query: (args) => ({
         url: `commerce-v2/order-logs`,
         method: 'POST',
@@ -769,21 +768,31 @@ export const ordersApi = Api.injectEndpoints({
             minute: '2-digit',
             hour12: true,
           });
-      
+
           return formattedTime;
         };
+
         const audits = res
-        ?.map((data) => data?.data)
-        ?.flat()
-        ?.sort(
-          (a, b) =>
-            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-        )
-        .map((c) => ({
-          ...c,
-          date: moment(new Date(c.timestamp)).format('Do MMM, YYYY'),
-          time: formatTime(c.timestamp),
-        }));
+          ?.map((obj) => {
+            const data = obj.data?.map((x, index) => ({
+              ...x,
+              sequence: obj.data?.length - index,
+              productName: obj.productName,
+              sku: obj?.sku ?? '-'
+            }));
+            return { ...obj, data: data};
+          })
+          ?.map((data) => data?.data)
+          ?.flat()
+          ?.sort(
+            (a, b) =>
+              new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+          )
+          .map((c) => ({
+            ...c,
+            date: moment(new Date(c.timestamp)).format('Do MMM, YYYY')?.toUpperCase(),
+            time: formatTime(c.timestamp),
+          }));
         const groupedAudits = audits.reduce((acc: any, current) => {
           const date = current.date;
           if (!acc[date]) {
@@ -792,7 +801,7 @@ export const ordersApi = Api.injectEndpoints({
           acc[date].push(current);
           return acc;
         }, {});
-         
+
         return groupedAudits;
       },
     }),

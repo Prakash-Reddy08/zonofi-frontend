@@ -1798,6 +1798,7 @@ export interface OrderLogsResponse {
   orderLineId: number;
   Activequantity: number;
   productName: string;
+  sku: string;
   productVariantId: number;
   poFileLineId: string;
   data: OrderLogsData[];
@@ -1810,4 +1811,7 @@ export interface Audit {
   oldQuantity: number;
   timestamp: string;
   action: OrderLogsTypes;
+  productName: string;
+  sequence: number;
+  sku: string;
 }
