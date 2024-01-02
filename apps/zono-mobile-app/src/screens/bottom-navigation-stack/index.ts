@@ -3,3 +3,4 @@ export * from './home-screen';
 export * from './orders-screen';
 export * from './returns-screen';
 export * from './more-options-screen';
+export * from './zono-home-screen';

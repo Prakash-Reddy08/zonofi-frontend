@@ -24,3 +24,5 @@ export * from './place-order-banner';
 export * from './home-screen-header';
 export * from './order-summary-card';
 export * from './order-summary-section';
+export * from './chart-header';
+export * from './notification-bell';

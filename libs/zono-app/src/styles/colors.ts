@@ -123,5 +123,7 @@ export const colors = {
     cosmicLatte: '#DFFBEF',
     boysenberry: '#853071',
     boysenberryOpacity20: '#85307133',
+    denim: '#3179B6',
+    lightGrassGreen: '#ADD219'
   },
 };
