@@ -1,4 +1,9 @@
-import { ThemeContext, colors, textInputValidate } from '@zonofi/shared';
+import {
+  ThemeContext,
+  colors,
+  fontConfig,
+  textInputValidate,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
@@ -16,7 +21,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import Popup from 'reactjs-popup';
 import FloatingTextInput from '../FloatingTextInput';
-import SelectDropDown from '../Settings/selectDropDown';
+import SelectDropDown from '../MyAccount/SelectDropDown';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj, getTag } from './TeamInviteList';
@@ -29,7 +34,6 @@ import {
   getWorkspaceId,
   useAppSelector,
   getWorkspace,
-  getUserData,
 } from '@zonofi/seller-rtk-store';
 
 import { Toast, ToastType } from '@zonofi/seller-design-system';
@@ -123,7 +127,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
   }, [rolesResponse]);
 
   useEffect(() => {
-    // Focus on the input field when the component mounts
     inputRef?.current?.focus();
     if (workspace?.isSeller !== null && workspace?.isBuyer !== null) {
       getRoles({ isSeller: workspace?.isSeller, isBuyer: workspace?.isBuyer });
@@ -369,14 +372,15 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
       <View style={[styles.border, { borderColor: '#29346280' }]}>
         <Text
           style={{
-            fontSize: 14,
-            color: theme.text.primary,
+            fontSize: 12,
+            color: theme.enableEdit ? theme.text.primary : '#000000CC',
             marginTop: -12,
             position: 'absolute',
             backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
             top: 0,
             fontFamily: theme.fontConfig.regular.fontFamily,
             paddingHorizontal: 2,
+            ...fontConfig.default.segoeBold,
           }}
         >
           {`${title}*`}
@@ -597,20 +601,15 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 { color: theme.text.primary },
               ]}
-              // placeHolderText="Enter Full Name"
               title="Full Name*"
               value={teamDetails?.fullName ?? ''}
               onChangeText={(v) =>
                 setTeamDetails({ ...teamDetails, fullName: v })
               }
-              titleActiveSize={14}
-              titleInActiveSize={18}
             />
             <View
               style={[
@@ -636,13 +635,10 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                     fontFamily: theme.fontConfig.regular.fontFamily,
                   },
                 ]}
-                titleActiveColor="#9295a5"
-                titleInactiveColor="#9295a5"
                 textInputStyles={[
                   styles.textInputStyle,
                   { color: theme.text.primary },
                 ]}
-                // placeHolderText="Enter Mobile Number"
                 isMobileNumber
                 title="Mobile Number*"
                 disabled={false}
@@ -659,8 +655,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   }
                   setTeamDetails({ ...teamDetails, mobileNumber: number });
                 }}
-                titleActiveSize={14}
-                titleInActiveSize={18}
               />
               <Text
                 style={[
@@ -693,8 +687,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 theme2.fonts.regular,
                 styles.textInputStyle,
@@ -709,8 +701,6 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 setEmailError('');
                 setTeamDetails({ ...teamDetails, emailAdress: v });
               }}
-              titleActiveSize={14}
-              titleInActiveSize={18}
             />
             <Text
               style={[
@@ -741,21 +731,16 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}
-            titleActiveColor="#9295a5"
-            titleInactiveColor="#9295a5"
             textInputStyles={[
               theme2.fonts.regular,
               styles.textInputStyle,
               { color: theme.text.primary },
             ]}
-            // placeHolderText="Enter Email Address"
             title="Employee Code*"
             value={teamDetails?.employeeCode ?? ''}
             onChangeText={(v) =>
               setTeamDetails({ ...teamDetails, employeeCode: v })
             }
-            titleActiveSize={14}
-            titleInActiveSize={18}
           />
 
           <Text
@@ -765,30 +750,16 @@ export const TeamInvitesHeader: React.FC<TeamInvitesHeaderProps> = ({
                 color: theme.text.primary,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 marginTop: 16,
+                marginBottom: 8,
               },
             ]}
           >
             Access
           </Text>
-          <Text
-            style={{
-              fontSize: 14,
-              color: theme.text.primary,
-              width: 40,
-              backgroundColor: theme.enableEdit ? '#1c1d27' : theme.primary,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              paddingHorizontal: 2,
-              marginBottom: -20,
-              marginLeft: 12,
-              zIndex: 42000,
-            }}
-          >
-            Role*
-          </Text>
           <View style={styles.flexRow}>
             <SelectDropDown
               data={userRoleOptions}
-              title=""
+              title="Role*"
               containerStyles={[
                 styles.selectContainerStyle,
                 { marginTop: 20, marginRight: 18 },

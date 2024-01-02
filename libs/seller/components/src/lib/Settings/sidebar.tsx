@@ -11,7 +11,6 @@ import {
   GSTPROFILE,
   NOTIFICATION_SETTINGS,
 } from './constants';
-import RenderImage from './renderProfileImage';
 import { AnalyticsService } from '@zonofi/seller-utilities';
 
 export default (props) => {
@@ -42,11 +41,6 @@ export default (props) => {
   const renderProfileImageSection = () => {
     return (
       <View style={styles.profileImageView}>
-        <RenderImage
-          userData={userData}
-          updateUserToServer={updateUserToServer}
-          throwError={throwError}
-        />
         <Text style={[styles.name, theme.fonts.semiBold]}> {firstName} </Text>
         <Text style={[styles.phone, theme.fonts.regular]}>
           {' '}

@@ -2,13 +2,13 @@ import { getHierarchyItems } from '@zonofi/seller-rtk-store';
 import React, { useContext, useEffect, useState } from 'react';
 import { Workspace } from '@zonofi/seller-rtk-store';
 import { View, Text } from 'react-native';
-import { SelectDropDown } from './selectDropDown';
+import { SelectDropDown } from './SelectDropDown';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   FirmDetailsConstants,
   timeZoneOptions,
   currencyOptions,
-} from './constants';
+} from './Constants';
 import { ThemeContext } from '@zonofi/shared';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import _ from 'lodash';
@@ -110,6 +110,7 @@ export const TimeZoneAndHierarchyDetails: React.FC<
             fontSize: 16,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             marginTop: 10,
+            marginBottom: 28,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
@@ -121,6 +122,7 @@ export const TimeZoneAndHierarchyDetails: React.FC<
             fontSize: 16,
             color: theme.enableEdit ? theme.input.label : '#808285',
             marginVertical: 20,
+            marginBottom: 28,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >

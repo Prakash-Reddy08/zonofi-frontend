@@ -669,14 +669,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           }
                           onOpen={() => {}}
                         />
-                        {/* <DropDown
-                            title={'Settings Name'}
-                            optionList={x.settingsNames}
-                            initialValue={[x.settingName]}
-                            onSelect={(id) =>
-                              onSetSettingsName(id, x.settingsNames)
-                            }
-                          /> */}
                       </View>
                       <View style={{ width: '49%' }}>
                         <SelectDynamicDropDown
@@ -712,14 +704,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           dropDownShown={!isSearchInput}
                           onOpen={() => {}}
                         />
-                        {/* <DropDown
-                            title={'Settings Value'}
-                            optionList={x.settingsValues}
-                            initialValue={[x.settingValue]}
-                            onSelect={(id) =>
-                              onSetSettingsValue(id, x.settingsValues)
-                            }
-                          /> */}
                       </View>
                     </View>
                     {/* <View style={styles.container2}>

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { AlertMessage } from '../AlertMessage';
 import { FIRM_DETAILS, GSTPROFILE, PAYMENTS, NOTIFICATION_SETTINGS } from './constants';
 import Settings from './Settings';
-import SettingsWeb from './Settings.web';
 import {
   useAppSelector,
   getWorkspace,
@@ -76,21 +75,7 @@ const Container = (props) => {
   };
 
   return isWeb() ? (
-    <SettingsWeb
-      updateWorkspaceCredentials={updateWorkspaceCredentials}
-      updateUserToServer={updateUserToServer}
-      userData={userData}
-      setIsLoading={setIsLoading}
-      getWorkspace={fetchWorkspace}
-      throwError={throwError}
-      updateWorkspaceDetails={updateWorkspaceDetails}
-      workspaceId={workspaceId}
-      workspaceData={workspaceData}
-      hierarchyList={hierarchyList}
-      activeTab={activeTab}
-      onSetActiveTab={onSetActiveTab}
-      isLoading={isLoading}
-    />
+    null
   ) : (
     <Settings
       updateWorkspaceCredentials={updateWorkspaceCredentials}
