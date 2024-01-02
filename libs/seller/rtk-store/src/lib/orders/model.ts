@@ -1551,6 +1551,8 @@ export interface UpdatedLine {
   productVariantId: number;
   poFileLineId?: string;
   quantity: string;
+  updatedPVId?: number;
+  
 }
 
 export interface UpdateOrderResponse {

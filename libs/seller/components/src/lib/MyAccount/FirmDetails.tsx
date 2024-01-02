@@ -8,7 +8,7 @@ import FloatingTextInput from '../FloatingTextInput';
 import { View, Text } from 'react-native';
 import { ErrorMessage } from './ErrroMessage';
 import { fontConfig, ThemeContext } from '@zonofi/shared';
-import { FirmDetailsConstants, allowedDocumentTypes } from './Constants';
+import { FirmDetailsConstants, allowedDocumentTypes } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadOption } from '@zonofi/seller-design-system';
 import { AddressErrorMsg, FirmDetails_ } from './FirmAddress';

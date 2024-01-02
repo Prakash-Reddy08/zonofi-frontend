@@ -21,7 +21,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import Popup from 'reactjs-popup';
 import FloatingTextInput from '../FloatingTextInput';
-import SelectDropDown from '../MyAccount/SelectDropDown';
+import {SelectDropDown} from '../MyAccount/selectDropDown';
 import _ from 'lodash';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { ToastObj, getTag } from './TeamInviteList';

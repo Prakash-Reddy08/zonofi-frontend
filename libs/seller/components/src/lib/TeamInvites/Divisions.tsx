@@ -9,7 +9,7 @@ import {
   TeamMember,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
-import SelectDropDown from '../MyAccount/SelectDropDown';
+import {SelectDropDown} from '../MyAccount/selectDropDown';
 import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
 import { ToastObj, getTag } from './TeamInviteList';
 import { ToastType } from '@zonofi/seller-design-system';

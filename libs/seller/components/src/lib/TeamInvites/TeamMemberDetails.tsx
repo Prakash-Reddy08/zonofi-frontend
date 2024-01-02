@@ -30,7 +30,7 @@ import {
 } from '@zonofi/shared';
 
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import SelectDropDown from '../MyAccount/SelectDropDown';
+import {SelectDropDown} from '../MyAccount/selectDropDown' ;
 import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
