@@ -304,7 +304,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (!isEdit) {
-
       const isMultiMappingAvailable = filteredData?.filter(
         (x) => x?.isMultiMappingAvailable
       );
@@ -486,10 +485,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData(response?.data?.lines);
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
-    } else if (
-      sortBy !== 'multiMapping' &&
-      _.isUndefined(multiMappingId)
-    ) {
+    } else if (sortBy !== 'multiMapping' && _.isUndefined(multiMappingId)) {
       setFilteredData([]);
       setFilterEmpty(true);
     }
@@ -995,14 +991,17 @@ export const OrderDetailsScreen: React.FC = () => {
           isEdited: false,
           divisionId: line?.divisionId,
           divisionName: line?.divisionName,
+          minOrderQty: line?.minOrderQty || 1,
         };
       });
       setEditableData(editData);
     }
   }, [isEdit]);
 
-  console.log(location?.state?.importSource === 'upload' ||
-  importSource === 'upload', 'isUpload')
+  console.log(
+    location?.state?.importSource === 'upload' || importSource === 'upload',
+    'isUpload'
+  );
 
   return (
     <LinearGradient
@@ -1093,7 +1092,7 @@ export const OrderDetailsScreen: React.FC = () => {
                 location?.state?.importSource === 'manual' ||
                 importSource === 'manual'
                   ? listInputItems
-                  : [...listInputItems, ListInputItemOptions.modifiedQty ],
+                  : [...listInputItems, ListInputItemOptions.modifiedQty],
               stringInputItemOptions: [],
             }}
             search={{

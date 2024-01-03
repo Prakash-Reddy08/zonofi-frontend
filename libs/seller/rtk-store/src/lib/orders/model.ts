@@ -1531,6 +1531,7 @@ export interface EditLineData {
   isEdited: boolean;
   divisionId: string;
   divisionName: string;
+  minOrderQty: number;
 }
 
 export interface ProductTitle {
