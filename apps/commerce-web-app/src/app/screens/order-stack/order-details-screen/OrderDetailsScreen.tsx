@@ -304,7 +304,6 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (!isEdit) {
-
       const isMultiMappingAvailable = filteredData?.filter(
         (x) => x?.isMultiMappingAvailable
       );
@@ -395,24 +394,42 @@ export const OrderDetailsScreen: React.FC = () => {
   const onSaveChanges = () => {
     const oldLines = response?.data?.lines;
     const newLines = [...editableData];
+
     let updatedLines: UpdatedLine[] = [];
-    oldLines?.forEach((line) => {
-      let index = newLines?.findIndex(
-        (newLine) => newLine?.productVariantId === line?.productVariant?.id
-      );
-      if (index === -1) {
-        updatedLines?.push({
-          productVariantId: line?.productVariant?.id,
-          poFileLineId: line?.poFileLineId,
-          quantity: '0',
-        });
-      }
-    });
     newLines?.forEach((line) => {
       updatedLines?.push({
         productVariantId: line?.productVariantId,
         poFileLineId: line?.poFileLineId,
         quantity: line?.newQty?.toString(),
+      });
+    });
+
+    updatedLines = updatedLines?.map((line, index) => {
+      const isIncludes = oldLines?.some(
+        (oldLine) => line?.productVariantId === oldLine?.productVariant?.id
+      );
+      const updatedPVId = oldLines?.find(
+        (oldLine, oldLineIndex) => index === oldLineIndex
+      )?.productVariant?.id;
+      if (!isIncludes) {
+        return {
+          ...line,
+          productVariantId: updatedPVId,
+          updatedPVId: line?.productVariantId,
+        };
+      } else {
+        return line;
+      }
+    });
+    const currentLines = newLines?.map((x) => x?.productVariantId);
+    const deletedLines = oldLines?.filter(
+      (x) => !currentLines?.includes(x?.productVariant?.id)
+    );
+    deletedLines?.forEach((line) => {
+      updatedLines?.push({
+        productVariantId: line?.productVariant.id,
+        poFileLineId: line?.poFileLineId,
+        quantity: '0',
       });
     });
     saveChanges({
@@ -486,10 +503,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData(response?.data?.lines);
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
-    } else if (
-      sortBy !== 'multiMapping' &&
-      _.isUndefined(multiMappingId)
-    ) {
+    } else if (sortBy !== 'multiMapping' && _.isUndefined(multiMappingId)) {
       setFilteredData([]);
       setFilterEmpty(true);
     }
@@ -1001,9 +1015,6 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [isEdit]);
 
-  console.log(location?.state?.importSource === 'upload' ||
-  importSource === 'upload', 'isUpload')
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1093,7 +1104,7 @@ export const OrderDetailsScreen: React.FC = () => {
                 location?.state?.importSource === 'manual' ||
                 importSource === 'manual'
                   ? listInputItems
-                  : [...listInputItems, ListInputItemOptions.modifiedQty ],
+                  : [...listInputItems, ListInputItemOptions.modifiedQty],
               stringInputItemOptions: [],
             }}
             search={{
