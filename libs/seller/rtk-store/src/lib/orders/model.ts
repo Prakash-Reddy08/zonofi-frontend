@@ -1799,11 +1799,16 @@ export interface OrderLogsData {
   action: OrderLogsTypes;
 } 
 
+interface productDetails {
+  name: string;
+  sku: string;
+}
 export interface OrderLogsResponse {
   orderId: number;
   orderLineId: number;
+  sequence: number;
   Activequantity: number;
-  productName: string;
+  productDetails: productDetails;
   sku: string;
   productVariantId: number;
   poFileLineId: string;
