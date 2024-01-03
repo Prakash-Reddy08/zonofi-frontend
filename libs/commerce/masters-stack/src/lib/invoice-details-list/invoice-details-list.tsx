@@ -140,7 +140,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   );
 
   return (
-    <View style={{ flex: 1, zIndex: -1 }}>
+    <View style={{ flex: 1, height: '90vh' }}>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(invoiceLineData ?? []) ?? []}
