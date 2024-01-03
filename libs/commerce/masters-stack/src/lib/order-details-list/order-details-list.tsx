@@ -88,10 +88,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           iconStyles={{ marginRight: -15 }}
         />
       );
-    } else if (
-      systemModifiedQty > uploadedQty &&
-      response?.data?.poFile?.importSource === 'upload'
-    ) {
+    } else if (systemModifiedQty > uploadedQty) {
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
@@ -331,11 +328,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             >
               {item?.quantity}
             </Text>
-            {renderProductQtyInfo({
-              orderedQty: item?.quantity,
-              uploadedQty: item.uploadedQty ?? 0,
-              minOrderQty: item?.minOrderQty ?? 0,
-            })}
+            {response?.data?.poFile?.importSource !== 'manual' &&
+              renderProductQtyInfo({
+                orderedQty: item?.quantity,
+                uploadedQty: item.uploadedQty ?? 0,
+                minOrderQty: item?.minOrderQty ?? 0,
+              })}
           </View>
         ),
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
