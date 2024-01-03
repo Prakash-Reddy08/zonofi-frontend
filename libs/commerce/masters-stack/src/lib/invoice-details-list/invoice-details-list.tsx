@@ -84,7 +84,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {item?.name ?? '-'}
+              {(item?.productTitle || item?.name) ?? '-'}
             </Text>
           </View>
         ),
