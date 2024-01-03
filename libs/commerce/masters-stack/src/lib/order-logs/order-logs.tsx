@@ -235,7 +235,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
             {renderHeader()}
             <View style={Styles.emptyView}>
               <Text style={[fontStyles, { fontSize: 16 }]}>
-                No Order Logs Found..!
+                No Order Logs Found..
               </Text>
             </View>
           </>
