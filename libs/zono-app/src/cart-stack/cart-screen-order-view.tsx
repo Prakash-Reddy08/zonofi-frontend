@@ -39,7 +39,7 @@ export const CartScreenOrderView: React.FC<CartScreenOrderViewProps> = ({
 
   const handleEndReached = () => {
     // Calculate the maximum number of pages
-    const maxPage = Math.ceil(cartData.length / itemsPerPage);
+    const maxPage = Math.ceil(cartData?.length / itemsPerPage);
 
     // If the current page is less than the maximum page, increment the page
     if (currPage < maxPage) {
