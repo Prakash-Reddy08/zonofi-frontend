@@ -76,6 +76,7 @@ export const workspaceApi = Api.injectEndpoints({
           body: arg,
         };
       },
+      invalidatesTags: ['workspace'],
     }),
     uploadWorkspaceDocuments: builder.mutation<
       { presignedUrl: string },

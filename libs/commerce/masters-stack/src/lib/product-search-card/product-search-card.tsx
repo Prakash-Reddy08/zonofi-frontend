@@ -15,7 +15,7 @@ import {
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
-import _ from 'lodash';
+import _, { isUndefined } from 'lodash';
 import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
 import { useLocation } from 'react-router-dom';
 
@@ -65,6 +65,9 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   additionalOffers = collections?.slice(2);
 
   const isKeyboardActiveRow = useMemo(() => {
+    if (isUndefined(keyboardItemMetaData)) {
+      return false;
+    }
     return (
       keyboardItemMetaData?.keyboardActiveIndex ===
       keyboardItemMetaData?.itemIndex

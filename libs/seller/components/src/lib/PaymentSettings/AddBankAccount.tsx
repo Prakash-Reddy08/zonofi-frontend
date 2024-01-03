@@ -3,15 +3,12 @@ import {
   useAppSelector,
   useUpdateBankDetailsMutation } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
-import SelectDropDown from '../selectDropDown';
 import LinearGradient from 'react-native-linear-gradient';
-import _ from 'lodash';
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useState, useContext } from 'react';
 import { Modal, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
-import { FloatingTextInput } from '../../FloatingTextInput';
+import FloatingTextInput from '../FloatingTextInput';
 import Icon from 'react-native-easy-icon';
 
-/* eslint-disable-next-line */
 export interface AddBankAccountModalProps {
   openModal: boolean;
   setOpenModal: React.Dispatch<React.SetStateAction<boolean>>;
