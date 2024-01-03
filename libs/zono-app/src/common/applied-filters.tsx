@@ -1,4 +1,4 @@
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
@@ -21,6 +21,7 @@ import {
 } from '../constants';
 import { ListInputItem, StringInputItem } from '../types';
 import { isInitialSort } from '../helpers';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
 interface FilterChipProps {
   filterText: string;
@@ -34,7 +35,7 @@ const FilterChip: React.FC<FilterChipProps> = ({
   onPress,
 }) => {
   return (
-    <TouchableOpacity
+    <View
       style={[
         globalStyles.flexRowAlCenterJcCenter,
         globalStyles.mH4,
@@ -46,19 +47,21 @@ const FilterChip: React.FC<FilterChipProps> = ({
           borderRadius: 50,
         },
       ]}
-      onPress={onPress}
     >
-      <Text
-        style={[
-          {
-            color: colors['lightTheme'].steelBlue,
-          },
-          globalStyles.poppinSemiBold14,
-          globalStyles.pR4,
-        ]}
-      >
-        {filterText}
-      </Text>
+      <TouchableOpacity onPress={onPress}>
+        <Text
+          style={[
+            {
+              color: colors['lightTheme'].steelBlue,
+            },
+            globalStyles.poppinSemiBold14,
+            globalStyles.pR4,
+          ]}
+        >
+          {filterText}
+        </Text>
+      </TouchableOpacity>
+
       <TouchableOpacity
         onPress={() => {
           onClear();
@@ -68,11 +71,11 @@ const FilterChip: React.FC<FilterChipProps> = ({
         <Icon
           type="entypo"
           name="circle-with-cross"
-          size={15}
+          size={20}
           color={colors['lightTheme'].steelBlue}
         />
       </TouchableOpacity>
-    </TouchableOpacity>
+    </View>
   );
 };
 

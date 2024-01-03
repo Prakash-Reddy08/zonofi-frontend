@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -29,6 +29,8 @@ import {
   getTabsCurrentIndex,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
+import { DatePickerModal } from 'react-native-paper-dates';
+import moment from 'moment';
 
 const SLIDER_MARGIN = 50;
 const SLIDER_HEIGHT = 32;
@@ -46,6 +48,28 @@ export const OrdersScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  const [dateRange, setDateRange] = useState<{
+    startDate: string;
+    endDate: string;
+  }>({
+    startDate: moment().subtract(30, 'days').toString(),
+    endDate: moment().toString(),
+  });
+
+  const [openDateRange, setOpenDateRange] = useState(false);
+
+  const onDismiss = React.useCallback(() => {
+    setOpenDateRange(false);
+  }, [setOpenDateRange]);
+
+  const onConfirm = React.useCallback(
+    ({ startDate, endDate }) => {
+      setOpenDateRange(false);
+      setDateRange({ startDate: startDate, endDate: endDate });
+    },
+    [setOpenDateRange, setDateRange]
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -78,6 +102,7 @@ export const OrdersScreen: React.FC<
         onPressSearchBar={() => {
           ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
         }}
+        onCalendarPress={() => setOpenDateRange(true)}
         onSliderPress={handlePresentModalPress}
       />
     );
@@ -86,9 +111,13 @@ export const OrdersScreen: React.FC<
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.ORDERS_SCREEN];
 
-  const FirstRoute = () => <OrdersView navigate={navigateToOrderDetails} />;
+  const FirstRoute = () => (
+    <OrdersView navigate={navigateToOrderDetails} dateRange={dateRange} />
+  );
 
-  const SecondRoute = () => <TrackPOView navigate={navigateToPODetails} />;
+  const SecondRoute = () => (
+    <TrackPOView navigate={navigateToPODetails} dateRange={dateRange} />
+  );
 
   const renderScene = SceneMap({
     first: FirstRoute,
@@ -155,6 +184,17 @@ export const OrdersScreen: React.FC<
           SortFilters.orderSavingsFilter,
         ]}
         initialSortField={InitialSortValues.initialOrderSort}
+      />
+      <DatePickerModal
+        locale="en"
+        mode="range"
+        visible={openDateRange}
+        onDismiss={onDismiss}
+        startDate={moment(dateRange.startDate).toDate()}
+        endDate={moment(dateRange.endDate).toDate()}
+        onConfirm={onConfirm}
+        saveLabel="save"
+        label="Select Range"
       />
     </React.Fragment>
   );

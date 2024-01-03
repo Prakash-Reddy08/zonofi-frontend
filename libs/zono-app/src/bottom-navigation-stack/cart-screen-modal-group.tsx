@@ -54,6 +54,7 @@ export const CartScreenModalGroup = forwardRef(
 
     const showCheckOutModal = () => {
       checkoutModalRef?.current?.present();
+      setIsDeleteModal(false);
     };
 
     const hideCheckOutModal = () => {
