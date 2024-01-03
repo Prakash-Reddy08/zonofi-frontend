@@ -1018,6 +1018,7 @@ export const OrderDetailsScreen: React.FC = () => {
           isEdited: false,
           divisionId: line?.divisionId,
           divisionName: line?.divisionName,
+          minOrderQty: line?.minOrderQty || 1,
         };
       });
       setEditableData(editData);

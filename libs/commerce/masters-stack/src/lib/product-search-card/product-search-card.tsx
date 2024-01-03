@@ -1,23 +1,26 @@
-import React, { useEffect, useMemo, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
-  ThemeContext,
-  colors,
-  CustomPopUp,
-  KeyboardItemMetaData,
-} from '@zonofi/shared';
-import { useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
+  AddToCart,
+  AddToOrder,
+  SearchCard,
+} from '@zonofi/seller-design-system';
 import {
+  EditLineData,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
+import {
+  CustomPopUp,
+  KeyboardItemMetaData,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import Parser from 'html-react-parser';
 import _, { isUndefined } from 'lodash';
-import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
-import { useLocation } from 'react-router-dom';
+import React, { useContext, useMemo } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -35,6 +38,14 @@ export interface ProductSearchCardProps {
   data?: any;
   keyboardItemMetaData?: KeyboardItemMetaData;
   searchAndAdd?: boolean;
+  // add to order related props
+  isShowAddToOrder?: boolean;
+  orderData?: EditLineData[];
+  setOrderData?: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -52,6 +63,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   data,
   keyboardItemMetaData,
   searchAndAdd = false,
+  // add to order related props
+  isShowAddToOrder = false,
+  orderData,
+  setOrderData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -63,6 +78,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
     : selectedPrincipal?.type === 'P';
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
+
+  const productInOrder = orderData?.find(
+    (line) => line?.productVariantId === item?.id
+  );
 
   const isKeyboardActiveRow = useMemo(() => {
     if (isUndefined(keyboardItemMetaData)) {
@@ -373,6 +392,15 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                 defaultMOQ={
                   data?.minOrderQty ?? data?.promotions?.[0]?.minQtyASC
                 }
+              />
+            </View>
+          ) : isShowAddToOrder ? (
+            <View style={{ marginRight: 50 }}>
+              <AddToOrder
+                product={item}
+                //@ts-ignore
+                productInOrder={productInOrder}
+                setOrderData={setOrderData}
               />
             </View>
           ) : (
