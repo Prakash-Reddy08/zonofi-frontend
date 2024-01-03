@@ -84,7 +84,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {item?.name ?? '-'}
+              {(item?.productTitle || item?.name) ?? '-'}
             </Text>
           </View>
         ),
@@ -113,7 +113,8 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
             </Text>
           </View>
         ),
-        pts: item?.PTS ?? '-',
+        
+        pts: item?.listPrice ?? '-',
         orderedQuantity: item?.orderedQuantity ?? '-',
         invoicedQuantity: item?.invoicedQuantity ?? '-',
         schemeSavings: item.lineDiscount ?? '-',
@@ -122,7 +123,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
         orderId: item?.refOrderNumber ?? '-',
         poNo: item?.trackPONumber ?? '-',
         coNo: !_.isEmpty(item?.erpOrderNumber) ? item?.erpOrderNumber : '-',
-        mrp: item?.MRP ?? '-',
+        mrp: item?.InvoiceMRP ?? '-',
         freeQuantity: item?.freeQuantity ?? '-',
         bouncedQuantity: item?.bouncedQuantity ?? '-',
       };
