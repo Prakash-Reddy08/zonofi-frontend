@@ -1,29 +1,19 @@
 import {
   FormControl,
   FormHelperText,
-  Input,
   InputAdornment,
   InputLabel,
   Modal,
   OutlinedInput,
-  TextField,
 } from '@mui/material';
-import {
-  Button,
-  GradientButton,
-  PlainButton,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
+import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
-// import InputEmoji from 'react-input-emoji';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
 import './styles.css';
 import Icon from 'react-native-easy-icon';
 import {
   CreateChannelRequest,
   dispatch,
-  getLinkedWorkspaces,
   getUserData,
   getWorkspace,
   updateCurrentChannel,
@@ -51,8 +41,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     if (createChannelResponse.isSuccess) {
       props.addChannelMembersModalOpen();
       props.setCreateModalOpen(false);
-      //@ts-ignore
-      dispatch(updateCurrentChannel(createChannelResponse?.data?.id));
+      dispatch(updateCurrentChannel(createChannelResponse?.data));
     }
   }, [createChannelResponse]);
 

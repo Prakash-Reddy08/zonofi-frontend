@@ -14,24 +14,21 @@ export interface CreateChannelRequest {
 }
 
 export interface Channel {
-  channelName: string;
-  workspaceId: string;
-  accessType: string;
-  channelType: string;
-  folderId: null;
-  customerId: null;
   id: string;
-  createdDate: null;
-  updatedDate: null;
-  isDefault: null;
-  linkedWorkspaceId?: null;
-  profilePic?: null;
-  updatedBy?: null;
-  description?: null;
-  ownerId?: null;
-  appId?: null;
-  channelSubType?: null;
-  channelMembers?: ChannelMember[];
+  createdAt: string;
+  updatedAt: string;
+  channelName: string;
+  linkedWorkspaceId: null;
+  accessType: string;
+  profilePic: null;
+  updatedBy: null;
+  workspaceId: string;
+  description: null;
+  ownerId: null;
+  appId: string;
+  type: string;
+  customerId: null;
+  folderId: null;
 }
 
 export interface ChannelMember {
@@ -58,4 +55,16 @@ export interface ChannelMember {
 export interface ChannelListRequest {
   workspaceId: string;
   inviteId: string;
+  principalWorkspaceId?: string;
+}
+
+export interface ChannelListResponse {
+  folders: any[];
+  rootChannels: Channel[];
+}
+
+export interface EditMessage {
+  text: string;
+  channel: string;
+  timetoken: string | number;
 }

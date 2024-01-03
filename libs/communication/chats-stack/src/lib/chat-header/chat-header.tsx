@@ -14,9 +14,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = () => {
         <Avatar size="medium" id={channel?.channelName} />
         <div>
           <div className="pn-header__left__text">{channel?.channelName}</div>
-          <div className="pn-header__left__about">
-            {`${channel?.channelMembers?.length || 0} members`}
-          </div>
+          {/* <div className="pn-header__left__about">Channel Members</div> */}
         </div>
       </div>
       <div className="pn-header__right">
