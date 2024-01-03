@@ -158,7 +158,7 @@ export default function ChannelDetailsDrawer(props: IChannelDetailDrawerProps) {
   };
 
   return (
-    <Drawer anchor={'right'} open={true} onClose={() => props.onClose()}>
+    <Drawer anchor={'right'} open={false} onClose={() => props.onClose()}>
       <div
         style={{
           width: '100vw',
