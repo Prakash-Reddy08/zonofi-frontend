@@ -395,10 +395,6 @@ export const OrderDetailsScreen: React.FC = () => {
     const oldLines = response?.data?.lines;
     const newLines = [...editableData];
 
-
-
-    console.log(oldLines, newLines, 'lines47');
-
     let updatedLines: UpdatedLine[] = [];
     newLines?.forEach((line) => {
       updatedLines?.push({
@@ -425,22 +421,17 @@ export const OrderDetailsScreen: React.FC = () => {
         return line;
       }
     });
-
-    if (oldLines?.length !== newLines?.length) {
-      const currentLines = newLines?.map((x) => x?.productVariantId);
-
-      const deletedLines = oldLines?.filter(
+    const currentLines = newLines?.map((x) => x?.productVariantId);
+    const deletedLines = oldLines?.filter(
         (x) => !currentLines?.includes(x?.productVariant?.id)
       );
-      deletedLines?.forEach((line) => {
-        updatedLines?.push({
-          productVariantId: line?.productVariant.id,
-          poFileLineId: line?.poFileLineId,
-          quantity: '0',
-        });
+    deletedLines?.forEach((line) => {
+      updatedLines?.push({
+        productVariantId: line?.productVariant.id,
+        poFileLineId: line?.poFileLineId,
+        quantity: '0',
       });
-    }
-   console.log('updatedLines', updatedLines)
+    });
     saveChanges({
       workspaceId: workspaceId,
       body: {
