@@ -1,5 +1,5 @@
 import {
-  Channel,
+  OldChannel,
   getUserData,
   addEvent,
   store,
@@ -213,7 +213,7 @@ export const usePubNubService = () => {
   };
 
   const getHistoryMessages = async (
-    channel: Channel,
+    channel: OldChannel,
     payload: PubnubPayloadHistory,
     updateHistoryStates: (response: any) => void
   ) => {

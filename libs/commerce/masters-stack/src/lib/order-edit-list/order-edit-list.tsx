@@ -67,7 +67,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
         uploadedQty: item?.uploadedQty ? item?.uploadedQty : '-',
         multiMapping: item?.multiMapping ? item?.multiMapping : '-',
         orderedQty: {
-          product: {},
+          product: item,
           productInOrder: item,
           setOrderData: updateEditableData,
           showDelete: false,

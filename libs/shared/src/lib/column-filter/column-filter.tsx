@@ -10,11 +10,13 @@ import { SHARED_SVGS } from '../assets';
 export interface ColumnFilterProps {
   columns: any[];
   setColumns?: (val: { key: ColumnKey; value: boolean }) => void;
+  iconSize?: number;
 }
 
 export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   columns,
   setColumns,
+  iconSize = 30,
 }) => {
   const [searchInput, setSearchInput] = useState('');
   const [initialColumns, setInitialColumns] = useState(columns);
@@ -63,7 +65,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
           >
             <Image
               source={{ uri: SHARED_SVGS.CustomColumns }}
-              style={{ width: 30, height: 30 }}
+              style={{ width: iconSize, height: iconSize }}
             />
           </View>
         }

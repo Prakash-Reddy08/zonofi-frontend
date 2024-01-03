@@ -1534,6 +1534,7 @@ export interface EditLineData {
   divisionName: string;
   sequence?: number;
   distributorProductName?: string;
+  minOrderQty: number;
 }
 
 export interface ProductTitle {

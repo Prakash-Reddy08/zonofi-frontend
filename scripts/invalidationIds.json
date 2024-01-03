@@ -4,14 +4,16 @@
       "seller": "E1LA8FTOF4FFD5",
       "commerce": "E6H4BO58DQS3J",
       "support": "E38PO28JB7P2Q5",
-      "super-admin": "EDKF4IPUGV37D"
+      "super-admin": "EDKF4IPUGV37D",
+      "comms": "E14JQ0PO8D0NUT"
     },
 
     "qa": {
       "seller": "E195SA12VR93Z2",
       "commerce": "E1SULSG8UYZ1XY",
       "support": "E1U8ECM9ZZUX7N",
-      "super-admin": "E14T3UZ7856CDB"
+      "super-admin": "E14T3UZ7856CDB",
+      "comms": "E1H34I5434K66I"
     },
 
     "uat": {
