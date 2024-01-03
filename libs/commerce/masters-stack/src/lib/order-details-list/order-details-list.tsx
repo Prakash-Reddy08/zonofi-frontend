@@ -108,6 +108,34 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     } else return null;
   };
 
+  const renderImage = (item: LineData) => (
+    <ProtectedTouchableOpacity
+      permissions={['order_write']}
+      onPress={() => {
+        selectedIds?.includes(item?.id)
+          ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
+          : setSelectedIds([...selectedIds, item?.id]);
+      }}
+      style={{
+        paddingRight: 20,
+        paddingLeft: 5,
+      }}
+      disabled={loggedInUserType === 'principal' || false}
+    >
+      <Image
+        source={{
+          uri: selectedIds?.includes(item?.id)
+            ? SVGS.Checked
+            : SVGS.DefaultCheck,
+        }}
+        style={{
+          height: 15,
+          width: 15,
+        }}
+      />
+    </ProtectedTouchableOpacity>
+  );
+
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
     const [openModal, setOpenModal] = useState({ open: false, id: '' });
@@ -200,41 +228,24 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
 
     const lineData = orderItems.map((item) => {
       return {
+        sequence: {
+          title: item?.sequence ?? '-',
+          image: renderImage(item),
+          isHyperLink: false,
+          alignment: 'flex-end'
+        },
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
-          image: (
-            <ProtectedTouchableOpacity
-              permissions={['order_write']}
-              onPress={() => {
-                selectedIds?.includes(item?.id)
-                  ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
-                  : setSelectedIds([...selectedIds, item?.id]);
-              }}
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-              disabled={loggedInUserType === 'principal' || false}
-            >
-              <Image
-                source={{
-                  uri: selectedIds?.includes(item?.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
-                }}
-                style={{
-                  height: 15,
-                  width: 15,
-                }}
-              />
-            </ProtectedTouchableOpacity>
-          ),
+          image:
+            response?.data?.poFile?.importSource === 'manual' &&
+            renderImage(item),
           isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
+        dtProductTitle: item?.distributorProductName ?? '-',
         productTitle: {
           text: item?.productVariant?.translations[0]?.name,
           // <>

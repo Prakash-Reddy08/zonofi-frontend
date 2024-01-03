@@ -196,8 +196,13 @@ export const OrderDetailsScreen: React.FC = () => {
   const uploadColumnConfigKey =
     loggedInUserType === 'cfa' ? 'cfaOrderDetailsUpload' : 'orderDetailsUpload';
 
+  const orderEditKey =
+    location?.state?.importSource === 'manual' || importSource === 'manual'
+      ? 'orderEdit'
+      : 'orderEditUpload';
+
   const orderEditColumnConfig = useAppSelector(
-    getConfigByTableKey('orderEdit')
+    getConfigByTableKey(orderEditKey)
   );
 
   const uploadOrderConfig = useAppSelector(
@@ -206,9 +211,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const orderConfig = UseTableConfigSelector('OrderDetailsDefault');
 
   const columnConfig =
-    location?.state?.importSource === 'upload' || importSource === 'upload'
-      ? uploadOrderConfig
-      : orderConfig;
+    location?.state?.importSource === 'manual' || importSource === 'manual'
+      ? orderConfig
+      : uploadOrderConfig;
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -325,6 +330,17 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         return;
       }
+
+      if (sortBy === 'sequence') {
+        const data = [...filteredData];
+        if (sortDirection === 'ASC') {
+          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
+        } else {
+          setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
+        };
+        return;
+      }
+
       const regexPattern = new RegExp('true');
       const isTrue = regexPattern.test(multiMappingId);
       if (!_.isUndefined(multiMappingId)) {
@@ -414,8 +430,8 @@ export const OrderDetailsScreen: React.FC = () => {
       if (!isIncludes) {
         return {
           ...line,
-          productVariantId: updatedPVId,
-          updatedPVId: line?.productVariantId,
+          productVariantId: line?.productVariantId,
+          orderLineId: line?.orderLineId,
         };
       } else {
         return line;
@@ -503,7 +519,11 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData(response?.data?.lines);
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
-    } else if (sortBy !== 'multiMapping' && _.isUndefined(multiMappingId)) {
+    } else if (
+      sortBy !== 'multiMapping' &&
+      sortBy !== 'sequence' &&
+      _.isUndefined(multiMappingId)
+    ) {
       setFilteredData([]);
       setFilterEmpty(true);
     }
@@ -564,6 +584,15 @@ export const OrderDetailsScreen: React.FC = () => {
           tempData = tempData?.sort((a, b) => b.pts - a.pts);
         }
       }
+
+      if (sortBy === 'sequence') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
+        } else {
+          tempData = tempData?.sort((a, b) => b?.sequence - a?.sequence);
+        }
+      }
+
       if (sortBy === 'multiMapping') {
         if (sortDirection === 'ASC') {
           tempData = tempData?.sort((a, b) =>
@@ -991,7 +1020,9 @@ export const OrderDetailsScreen: React.FC = () => {
     if (isEdit) {
       const editData: EditLineData[] = response?.data?.lines?.map((line) => {
         return {
+          sequence: line?.sequence,
           skuCode: line?.productVariant?.sku,
+          distributorProductName: line?.distributorProductName,
           productTitle: {
             text: line?.productVariant?.translations[0]?.name,
             promotionId: line?.promotionIds?.length

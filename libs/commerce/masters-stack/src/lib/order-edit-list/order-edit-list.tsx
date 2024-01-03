@@ -46,6 +46,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   const getRowCellDataMap = (orderLines: EditLineData[]) => {
     return orderLines?.map((item) => {
       return {
+        sequence: item?.sequence ?? '-',
         skuCode: {
           title: item?.skuCode ?? '-',
           image: <></>,
@@ -55,6 +56,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             setSelectedId(Number(item?.productVariantId));
           },
         },
+        dtProductTitle: item?.distributorProductName ?? '-',
         productTitle: {
           text: item?.productTitle?.text,
           promotionId: item?.productTitle?.promotionId

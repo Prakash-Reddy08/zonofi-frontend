@@ -546,6 +546,7 @@ export interface LineData {
   refOrderNumber: string;
   poFileLineId: string;
   invoiceLineSummary: invoiceLineSummary;
+  distributorProductName: string;
 }
 
 export interface invoiceLineSummary {
@@ -1531,6 +1532,8 @@ export interface EditLineData {
   isEdited: boolean;
   divisionId: string;
   divisionName: string;
+  sequence?: number;
+  distributorProductName?: string;
 }
 
 export interface ProductTitle {
@@ -1551,7 +1554,7 @@ export interface UpdatedLine {
   productVariantId: number;
   poFileLineId?: string;
   quantity: string;
-  updatedPVId?: number;
+  orderLineId?: number;
   
 }
 
