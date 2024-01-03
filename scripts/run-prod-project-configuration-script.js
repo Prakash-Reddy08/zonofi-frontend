@@ -87,7 +87,7 @@ fs.writeFile(
 
 fs.writeFile(
   filePath('comms'),
-  JSON.stringify(getContent(comms, devCloudfronts['comms']), null, 2),
+  JSON.stringify(getContent(comms, prodCloudfronts['comms']), null, 2),
   (err) => {
     if (err) throw err;
     console.log(`File "${filePath('comms')}" has been created successfully.`);
