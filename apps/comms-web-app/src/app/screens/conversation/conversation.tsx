@@ -6,7 +6,7 @@ import {
   MessageList,
   TypingIndicator,
 } from '@zonofi/communication-chats-stack';
-import { getCurrentChannel, getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ConversationProps {
   addCustomerModal: () => void;
@@ -25,7 +25,9 @@ export const Conversation: React.FC<ConversationProps> = ({
       <ChatHeader />
       <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
       <TypingIndicator />
-      <MessageInput disabled={currentChannel.type === 'principal'} />
+      {currentChannel.type !== 'principal' && (
+        <MessageInput senderInfo={true} />
+      )}
     </Chat>
   );
 };

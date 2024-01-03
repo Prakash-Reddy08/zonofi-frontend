@@ -91,6 +91,7 @@ function Item({
   const dateTime = displayDateTime(envelope.timetoken as string);
   const isOwn = isOwnMessage(uuid);
   const user = message?.sender || getUser(uuid);
+  const userName = envelope.message['userName'] || user?.name || uuid;
   const file = isFilePayload(envelope.message) && envelope.message.file;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
@@ -100,7 +101,7 @@ function Item({
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
 
-  if (!(isOwn && seen?.includes(pubnub.getUUID()))) {
+  if (!(isOwn || seen?.includes(pubnub.getUUID()))) {
     pubnub.addMessageAction(
       {
         channel: envelope.channel,
@@ -118,14 +119,14 @@ function Item({
       <Avatar
         size="small"
         id={uuid}
-        title={envelope.message['userName'] || user?.name}
+        title={userName}
         imgUrl={user?.profileUrl}
       />
 
       <div className="pn-msg__main">
         <div className="pn-msg__content">
           <div className="pn-msg__title">
-            <span className="pn-msg__author">{user?.name || uuid}</span>
+            <span className="pn-msg__author">{userName}</span>
             <span className="pn-msg__author__details">
               <Icon name="dot-single" type="entypo" size={12} color="#808285" />
               {user?.custom?.['workspaceName']}

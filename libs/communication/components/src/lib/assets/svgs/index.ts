@@ -11,6 +11,11 @@ import { ReactComponent as EditIcon } from './edit.svg';
 import { ReactComponent as ReplyArrow } from './reply.svg';
 import { ReactComponent as ShareIcon } from './share.svg';
 import { ReactComponent as EmojiIcon } from './emoji.svg';
+import { ReactComponent as AddButton } from './add-button.svg';
+import { ReactComponent as MsgImage } from './msgImage.svg';
+import { ReactComponent as MsgDoc } from './msgDoc.svg';
+import { ReactComponent as MsgCatalog } from './msgCatalog.svg';
+import { ReactComponent as MsgScheme } from './msgScheme.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -26,4 +31,9 @@ export const COMMS_SVGS = {
   ReplyArrow,
   ShareIcon,
   EmojiIcon,
+  AddButton,
+  MsgCatalog,
+  MsgDoc,
+  MsgImage,
+  MsgScheme,
 };

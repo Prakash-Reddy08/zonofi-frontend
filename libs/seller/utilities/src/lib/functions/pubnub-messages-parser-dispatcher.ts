@@ -24,7 +24,7 @@ import {
   unreadMessageCountThread,
   getThreadsSorted,
 } from '@zonofi/seller-rtk-store';
-import { MessageType, ThreadTypesEnum } from '@zonofi/shared';
+import { MessageTypeEnum, ThreadTypesEnum } from '@zonofi/shared';
 import {
   ChannelMessagesDeleteProps,
   ChannelMessagesUpdateOrAddProps,
@@ -43,7 +43,7 @@ export const parsePubNubMessage = (
   messages: Entity[] | Message[],
   timeToken: string | number,
   userId: string,
-  type?: MessageType
+  type?: MessageTypeEnum
 ) => {
   const channelsData: any[] = [];
   let mediaIDs: MediaItem[] = [];
@@ -104,16 +104,19 @@ export const parsePubNubMessage = (
   };
 };
 
-const getMessageContentType = (message: Message, messageType: MessageType) => {
+const getMessageContentType = (
+  message: Message,
+  messageType: MessageTypeEnum
+) => {
   if (message.media && !_.isEmpty(message.media)) {
     return message.media[0].mime.includes(MessageContentType.IMAGE)
       ? MessageContentType.IMAGE
       : MessageContentType.DOCUMENT;
   } else {
     switch (messageType) {
-      case MessageType.TEXT_MESSAGE:
+      case MessageTypeEnum.TEXT_MESSAGE:
         return MessageContentType.TEXT;
-      case MessageType.CHANNEL_MEMBER_CREATED:
+      case MessageTypeEnum.CHANNEL_MEMBER_CREATED:
         return MessageContentType.CLMC;
       default:
         return MessageContentType.TEXT;
