@@ -128,10 +128,10 @@ export const CartScreenModalGroup = forwardRef(
     };
 
     function deletePoFileLineIdsInThePoFile<T>(data: T[], poFileId: string) {
-      setIsDeleteModal(true);
       setDeleteLines(data);
       setDeletePoId(poFileId);
       showCheckOutModal();
+      setIsDeleteModal(true);
     }
 
     const onDeletePoFile = (id: string) => {
@@ -242,7 +242,6 @@ export const CartScreenModalGroup = forwardRef(
       <React.Fragment>
         <CheckoutModal
           ref={checkoutModalRef}
-          // cartData={cartData}
           variant={isDeleteModal ? 'delete' : 'success'}
           cancelButtonOnPress={hideCheckOutModal}
           primaryButtonOnPress={() => {

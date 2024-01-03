@@ -49,7 +49,7 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   }, [cartData]);
 
   React.useEffect(() => {
-    const poIds = manualOrders.map(({ poFileId }) => poFileId);
+    const poIds = manualOrders?.map(({ poFileId }) => poFileId);
     const uniqPoIds = _.uniq(poIds);
     dispatch(updateSelectedPos(uniqPoIds));
   }, [manualOrders]);
