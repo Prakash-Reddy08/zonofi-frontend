@@ -1,0 +1,4 @@
+.MuiInputBase-input .MuiInput-input{
+    font: 'unset';
+    background: red;
+ }

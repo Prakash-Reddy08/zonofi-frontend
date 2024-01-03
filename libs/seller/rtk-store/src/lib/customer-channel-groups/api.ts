@@ -1,6 +1,10 @@
 import _ from 'lodash';
 import { Api } from '../api/root-api';
-import { Channel, channelParser, updateChannels } from '@zonofi/seller-rtk-store';
+import {
+  OldChannel,
+  channelParser,
+  updateChannels,
+} from '@zonofi/seller-rtk-store';
 import { addCustomerChannelGroups } from './slice';
 import { CustomerChannelGroupModel } from './model';
 
@@ -19,7 +23,7 @@ export const customerChannelGroupsApi = Api.injectEndpoints({
           const { data } = await queryFulfilled;
           let customerGroups = _.cloneDeep(data);
           if (customerGroups) {
-            const channels: Channel[] = [];
+            const channels: OldChannel[] = [];
             let channelIds = [];
 
             customerGroups = customerGroups.map((group) => {

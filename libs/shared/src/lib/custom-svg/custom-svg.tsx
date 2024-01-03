@@ -51,10 +51,10 @@ export const CustomSvg: React.FC<CustomSvgProps> = ({
   }
 
   if (height) {
-    finalSvg = finalSvg.replace(/height="[^"]+"/g, `height="${height}"`);
+    finalSvg = finalSvg.replace(/(height=")[^"]*(")/, `$1${height}$2`);
   }
   if (width) {
-    finalSvg = finalSvg.replace(/width="[^"]+"/g, `width="${width}"`);
+    finalSvg = finalSvg.replace(/(width=")[^"]*(")/, `$1${width}$2`);
   }
 
   const parsedSvg = useMemo(() => Parser(finalSvg), [finalSvg]);

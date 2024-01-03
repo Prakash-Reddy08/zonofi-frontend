@@ -7,10 +7,10 @@ import {
 import _ from 'lodash';
 import { RootState } from '../../lib';
 import { channelsApi } from './api';
-import { Channel } from './model';
+import { OldChannel } from './model';
 import { channelParser } from './parser';
 
-export const channelsAdapter = createEntityAdapter<Channel>({
+export const channelsAdapter = createEntityAdapter<OldChannel>({
   selectId: (channel) => channel?.id,
 });
 const initialState = channelsAdapter.getInitialState();
@@ -23,8 +23,8 @@ export const channelsSlice = createSlice({
     addChannels: channelsAdapter.addMany,
     updateChannel: channelsAdapter.upsertOne,
     updateChannelsPropsById: channelsAdapter.upsertMany,
-    updateChannels(state, action: PayloadAction<Channel[]>) {
-      const channels: Channel[] = [];
+    updateChannels(state, action: PayloadAction<OldChannel[]>) {
+      const channels: OldChannel[] = [];
       action?.payload.forEach((item) => {
         const oldChannel = state.entities[item.id];
         const channel = channelParser(item, oldChannel);
@@ -53,7 +53,7 @@ export const channelsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder.addMatcher(
-      channelsApi.endpoints.createChannel.matchFulfilled,
+      channelsApi.endpoints.createOldChannel.matchFulfilled,
       (state, action) => {
         //@ts-ignore
         channelsSlice.caseReducers.addChannel(state, action);
@@ -156,6 +156,6 @@ export const {
 
 export const getChannelsSliceState = (
   rootState: RootState
-): EntityState<Channel> => rootState[channelsSlice.name];
+): EntityState<OldChannel> => rootState[channelsSlice.name];
 
 export const ChannelsReducer = channelsSlice.reducer;

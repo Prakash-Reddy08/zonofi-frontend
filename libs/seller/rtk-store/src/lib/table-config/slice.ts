@@ -50,6 +50,8 @@ import {
   schemesCfaConfig,
   supportUserConfig,
   assignedCustomersConfig,
+  commsCustomerConfig,
+  commsTeamMembersConfig,
   orderEditConfig,
   cfaAddProductToOrderConfig,
 } from './configs';
@@ -110,6 +112,8 @@ export const initialTableConfigState: TableConfig = {
     principalSchemesCfa: schemesCfaConfig,
     supportUser: supportUserConfig,
     assignedCustomers: assignedCustomersConfig,
+    commsCustomers: commsCustomerConfig,
+    commsTeamMembers: commsTeamMembersConfig,
     orderEdit: orderEditConfig,
     cfaAddProductToOrder: cfaAddProductToOrderConfig
   },

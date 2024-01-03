@@ -627,6 +627,8 @@ export type TableKey =
   | 'principalSchemesCfa'
   | 'supportUser'
   | 'assignedCustomers'
+  | 'commsCustomers'
+  | 'commsTeamMembers'
   | 'orderEdit'
   | 'cfaAddProductToOrder';
 
@@ -649,6 +651,21 @@ export type SupportCustomersColumnKey =
   | 'customerCode'
   | 'select'
   | 'role';
+
+export type CommsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+
+export type CommsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
 
 export interface ColumnConfig {
   name: string;

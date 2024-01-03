@@ -1,0 +1,10 @@
+.EmojiPickerReact {
+--epr-emoji-size: 16px;
+--epr-text-size: 16px;
+--epr-category-navigation-button-size: 20px;
+}
+
+/* .createChannelModalEmojiPicker .epr-btn {
+    width: 16px;
+    height: 16px;
+} */

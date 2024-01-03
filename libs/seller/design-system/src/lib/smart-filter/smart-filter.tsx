@@ -65,6 +65,7 @@ interface SmartFilterProps {
   baseColor?: string;
   open?: boolean;
   setOpen?: (state: boolean) => void;
+  iconSize?: number;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -79,6 +80,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
+  iconSize = 30,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -746,8 +748,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {icon ?? (
               <CustomSvg
                 svg={Z_SVGS.FilterNew}
-                height={30}
-                width={30}
+                height={iconSize}
+                width={iconSize}
                 colors={{
                   fill: highlight ? theme.filter.highlight : theme.filter.text,
                 }}
