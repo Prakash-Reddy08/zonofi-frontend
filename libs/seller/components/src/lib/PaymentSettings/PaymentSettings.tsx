@@ -8,7 +8,6 @@ import {
   Image,
 } from 'react-native';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { AddBankButton } from './AddBankButton';
 import { PreferenceSelectionCard } from './PreferenceSelectionCard';
 import { AddBankAccountModal } from './AddBankAccount';
 import _ from 'lodash';
@@ -19,9 +18,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-import { BhimUpi } from '../../Icons';
 import { BankAccountList } from './BankAccountList';
-import { UPIIdList } from './UPIIdList';
 import { Button } from 'react-native-paper';
 import {
   getUserPreferencesState,
@@ -49,13 +46,20 @@ enum AccountType {
   UPI_ID = 'UPI Id',
 }
 
-export const PaymentSettingsWeb: React.FC = () => {
+interface Payment {
+  icon: string;
+  paymentType: PaymentMode;
+  text: string;
+  isSelected: boolean;
+}
+
+export const PaymentSettings: React.FC = () => {
   const userData = useAppSelector(getUserPreferencesState);
   const paymentPreferences = userData.paymentPreferences;
   const [settings, setSettings] = useState(paymentPreferences);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [get, getResponse] = useLazyGetPaymentPreferencesQuery();
-  const [update, updateResponse] = useUpdatePaymentPreferencesMutation();
+  const [fetch] = useLazyGetPaymentPreferencesQuery();
+  const [update] = useUpdatePaymentPreferencesMutation();
   const [getBankDetails, bankDetails] = useLazyGetBankAccountsQuery();
 
   const currentTheme = useContext(ThemeContext);
@@ -104,7 +108,7 @@ export const PaymentSettingsWeb: React.FC = () => {
   };
 
   useEffect(() => {
-    get({
+    fetch({
       workspaceId: workspaceId,
     });
   }, []);
@@ -112,6 +116,39 @@ export const PaymentSettingsWeb: React.FC = () => {
   useEffect(() => {
     setSettings(paymentPreferences);
   }, [paymentPreferences]);
+
+  const payments: Payment[] = [
+    {
+      icon: Z_SVGS.BhimUpi,
+      paymentType: PaymentMode.UPI,
+      isSelected: settings?.upi,
+      text: 'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes',
+    },
+    {
+      icon: Z_SVGS.NetBankingIcon,
+      paymentType: PaymentMode.Net_Banking,
+      isSelected: settings?.netBanking,
+      text: "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility",
+    },
+    {
+      icon: Z_SVGS.CreditCardIcon,
+      paymentType: PaymentMode.Credit_Card,
+      isSelected: settings?.creditCard,
+      text: 'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility',
+    },
+    {
+      icon: Z_SVGS.DebitCardIcon,
+      paymentType: PaymentMode.Debit_Card,
+      isSelected: settings?.debitCard,
+      text: 'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility',
+    },
+    {
+      icon: Z_SVGS.WalletIcon,
+      paymentType: PaymentMode.Wallet,
+      isSelected: settings?.wallet,
+      text: 'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets',
+    },
+  ];
 
   const renderButton = () => {
     const gradientColor = isSaveActive
@@ -182,71 +219,20 @@ export const PaymentSettingsWeb: React.FC = () => {
             },
           ]}
         >
-          <PreferenceSelectionCard
-            icon={<BhimUpi height="32" width="32" />}
-            paymentType={PaymentMode.UPI}
-            isSelected={settings?.upi}
-            onChange={setPaymentPreferences}
-            text={
-              'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
-            }
-          />
-          <PreferenceSelectionCard
-            icon={
-              <Image
-                source={{ uri: Z_SVGS.NetBankingIcon }}
-                style={{ height: 32, width: 32 }}
-              />
-            }
-            paymentType={PaymentMode.Net_Banking}
-            isSelected={settings?.netBanking}
-            onChange={setPaymentPreferences}
-            text={
-              "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
-            }
-          />
-          <PreferenceSelectionCard
-            icon={
-              <Image
-                source={{ uri: Z_SVGS.CreditCardIcon }}
-                style={{ height: 32, width: 32 }}
-              />
-            }
-            paymentType={PaymentMode.Credit_Card}
-            isSelected={settings?.creditCard}
-            onChange={setPaymentPreferences}
-            text={
-              'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
-            }
-          />
-          <PreferenceSelectionCard
-            icon={
-              <Image
-                source={{ uri: Z_SVGS.DebitCardIcon }}
-                style={{ height: 32, width: 32 }}
-              />
-            }
-            paymentType={PaymentMode.Debit_Card}
-            isSelected={settings?.debitCard}
-            onChange={setPaymentPreferences}
-            text={
-              'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
-            }
-          />
-          <PreferenceSelectionCard
-            icon={
-              <Image
-                source={{ uri: Z_SVGS.WalletIcon }}
-                style={{ height: 32, width: 32 }}
-              />
-            }
-            paymentType={PaymentMode.Wallet}
-            isSelected={settings?.wallet}
-            onChange={setPaymentPreferences}
-            text={
-              'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
-            }
-          />
+          {payments?.map((item: Payment) => (
+            <PreferenceSelectionCard
+              icon={
+                <Image
+                  source={{ uri: item?.icon }}
+                  style={{ height: 32, width: 32 }}
+                />
+              }
+              paymentType={item.paymentType}
+              isSelected={item.isSelected}
+              onChange={setPaymentPreferences}
+              text={item.text}
+            />
+          ))}
         </View>
         {!_.isEmpty(userData?.customerBankDetails) && (
           <View
@@ -421,7 +407,7 @@ export const PaymentSettingsWeb: React.FC = () => {
           />
         </View> */}
 
-      {renderButton()}
+        {renderButton()}
       </ScrollView>
       <AddBankAccountModal openModal={openModal} setOpenModal={setOpenModal} />
     </LinearGradientCard>

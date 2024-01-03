@@ -246,6 +246,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         sellerId: principal?.principalWorkspaceId,
         customerId: principal?.clientWorkspaceId,
         isCfa: false,
+        type: 'P',
       })
     );
   };

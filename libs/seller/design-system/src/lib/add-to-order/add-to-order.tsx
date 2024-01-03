@@ -55,24 +55,21 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       productTitle: {
         text: product?.name,
         promotionId:
-          product?.promotions && !_.isEmpty(product?.promotions)
+          !_.isUndefined(product?.promotions) &&
+          !_.isUndefined(product?.promotions[0])
             ? Number(product?.promotions[0])
             : 0,
       },
       pts: product?.price / 100 - disc,
       uploadedQty: 0,
       orderedAmt: 0,
-      // (product?.price / 100 - disc) *
-      // (product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC),
-      orderSaving: 0,
-      division: '',
-      headerDivision: '',
-      scheme: '-',
       id: '',
       productVariantId: product?.productVariantId,
       newQty: product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
       isEdited: true,
-      multiMapping: '-'
+      multiMapping: '-',
+      divisionId: product?.division && product?.division[0]?.divisionId,
+      divisionName: (product?.division && product?.division[0]?.name) || '',
     };
     setOrderData &&
       setOrderData('addLine', productInOrder?.productVariantId, newLineData);
@@ -130,8 +127,21 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       newLineData.newQty = Number(value);
       newLineData.isEdited = true;
     }
-    setOrderData &&
-      setOrderData('updateLine', productInOrder?.productVariantId, newLineData);
+    if (newLineData?.newQty === 0) {
+      setOrderData &&
+        setOrderData(
+          'deleteLine',
+          productInOrder?.productVariantId,
+          productInOrder
+        );
+    } else {
+      setOrderData &&
+        setOrderData(
+          'updateLine',
+          productInOrder?.productVariantId,
+          newLineData
+        );
+    }
   };
 
   return (

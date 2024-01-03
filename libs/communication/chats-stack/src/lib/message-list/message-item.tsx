@@ -100,7 +100,7 @@ function Item({
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
 
-  if (!isOwn && !seen?.includes(uuid)) {
+  if (!(isOwn && seen?.includes(pubnub.getUUID()))) {
     pubnub.addMessageAction(
       {
         channel: envelope.channel,
@@ -118,7 +118,7 @@ function Item({
       <Avatar
         size="small"
         id={uuid}
-        title={user?.name}
+        title={envelope.message['userName'] || user?.name}
         imgUrl={user?.profileUrl}
       />
 

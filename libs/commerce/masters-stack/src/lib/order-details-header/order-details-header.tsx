@@ -23,6 +23,12 @@ import OrderStatusTags from '../order-status-tags/order-status-tags';
 import DownloadButton from '../download-button/download-button';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import {
+  clearAppliedFilter,
+  dispatch,
+  updateSearchActive,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsHeaderProps {
@@ -44,6 +50,7 @@ export interface OrderDetailsHeaderProps {
   isDataEmpty?: boolean;
   onSaveChanges?: () => void;
   savingChanges?: boolean;
+  openAuditLogs?: (value: boolean) => void;
   disableSaveChanges?: boolean;
   multiMappingAvailable?: boolean;
 }
@@ -74,6 +81,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   isDataEmpty = true,
   onSaveChanges,
   savingChanges,
+  openAuditLogs,
   disableSaveChanges,
   multiMappingAvailable,
 }) => {
@@ -318,6 +326,9 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         btnRightOnClick: () => {
           onSaveChanges && onSaveChanges();
           setShowModal(false);
+          dispatch(updateSearchActive(false));
+          dispatch(updateSearchKey(''));
+          dispatch(clearAppliedFilter());
         },
       });
     } else if (activeModalType === 'acknowledge') {
@@ -404,6 +415,30 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           </TouchableOpacity>
         ) : (
           <>
+            <HoverableButton
+              child={
+                <>
+                  <CustomSvg
+                    svg={SVGS.TimeLine}
+                    colors={{ fill: theme.filter.highlight }}
+                  />
+                  <Text
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: 16,
+                      color: theme.filter.highlight,
+                      lineHeight: 21,
+                      marginLeft: 8,
+                    }}
+                  >
+                    Order Log
+                  </Text>
+                </>
+              }
+              id={8}
+              disabled={false}
+              onClick={() => openAuditLogs && openAuditLogs(true)}
+            />
             {isCfaView &&
               (status === OrderStatusEnum.SUBMITTED ||
                 status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
@@ -423,7 +458,12 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                     }
                     id={1}
                     disabled={false}
-                    onClick={() => setIsEdit && setIsEdit(false)}
+                    onClick={() => {
+                      setIsEdit && setIsEdit(false);
+                      dispatch(updateSearchActive(false));
+                      dispatch(updateSearchKey(''));
+                      dispatch(clearAppliedFilter());
+                    }}
                   />
 
                   <TouchableOpacity

@@ -1,6 +1,15 @@
-import { InvoiceSummary } from '@zonofi/zono-money-store';
+export enum OrderLogsTypes {
+  UPDATE = 'update',
+  DELETE = 'delete',
+  INSERT = 'insert'
 
+}
 /* eslint-disable @typescript-eslint/no-empty-interface */
+export enum ModifiedQtyInput {
+  APPLIED = 'Applied',
+  NOT_APPLIED = 'NotApplied',
+}
+
 export interface CreateOrderResponse {
   customerId: string;
   id: number;
@@ -1515,15 +1524,13 @@ export interface EditLineData {
   uploadedQty: number;
   multiMapping: string;
   orderedAmt: number;
-  orderSaving: number;
-  division: string;
-  headerDivision: string;
-  scheme: string;
   productVariantId: number;
   id: number | string;
   newQty?: number;
   poFileLineId?: string;
   isEdited: boolean;
+  divisionId: string;
+  divisionName: string;
 }
 
 export interface ProductTitle {
@@ -1544,6 +1551,8 @@ export interface UpdatedLine {
   productVariantId: number;
   poFileLineId?: string;
   quantity: string;
+  updatedPVId?: number;
+  
 }
 
 export interface UpdateOrderResponse {
@@ -1772,4 +1781,39 @@ export interface SuggestedProducts {
   mdmProductCode: string;
   productVariantId: number;
   pts: number;
+}
+export interface OrderLogsRequest {
+  workspaceId: string;
+  orderId: number;
+  action: string;
+}
+
+export interface OrderLogsData {
+  quantity: number;
+  oldQuantity: number;
+  timestamp: string;
+  action: OrderLogsTypes;
+} 
+
+export interface OrderLogsResponse {
+  orderId: number;
+  orderLineId: number;
+  Activequantity: number;
+  productName: string;
+  sku: string;
+  productVariantId: number;
+  poFileLineId: string;
+  data: OrderLogsData[];
+}
+
+export interface Audit {
+  date: string;
+  time: string;
+  quantity: number;
+  oldQuantity: number;
+  timestamp: string;
+  action: OrderLogsTypes;
+  productName: string;
+  sequence: number;
+  sku: string;
 }
