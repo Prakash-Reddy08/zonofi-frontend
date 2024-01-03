@@ -45,7 +45,7 @@ export const useTypingIndicatorCore = (props: CommonTypingIndicatorProps) => {
   const getIndicationString = () => {
     let indicateStr = "";
     if (activeUUIDs.length > 1) indicateStr = "Multiple users are typing...";
-    if (activeUUIDs.length == 1) {
+    if (activeUUIDs.length === 1) {
       const user = users.find((u) => u.id === activeUUIDs[0]);
       indicateStr = `${user?.name || "Unknown User"} is typing...`;
     }

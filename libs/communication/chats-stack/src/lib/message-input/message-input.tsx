@@ -371,5 +371,5 @@ MessageInput.defaultProps = {
   placeholder: 'Type message...',
   sendButton: <COMMS_SVGS.Airplane />,
   senderInfo: false,
-  typingIndicator: false,
+  typingIndicator: true,
 };
