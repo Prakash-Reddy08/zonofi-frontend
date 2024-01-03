@@ -100,7 +100,7 @@ function Item({
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
 
-  if (!isOwn) {
+  if (!isOwn && !seen?.includes(uuid)) {
     pubnub.addMessageAction(
       {
         channel: envelope.channel,
@@ -128,7 +128,7 @@ function Item({
             <span className="pn-msg__author">{user?.name || uuid}</span>
             <span className="pn-msg__author__details">
               <Icon name="dot-single" type="entypo" size={12} color="#808285" />
-              Workspace Name
+              {user?.custom?.['workspaceName']}
               <Icon name="dot-single" type="entypo" size={12} color="#808285" />
             </span>
             <span className="pn-msg__time">{dateTime}</span>

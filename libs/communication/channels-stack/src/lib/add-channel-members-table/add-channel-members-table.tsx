@@ -1,11 +1,18 @@
-import { AllInclusiveTable, ColumnConfig, ColumnKey } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
+  getSelectedFilterIds,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ListInputItemOptions,
+  getAppliedFilters,
   getWorkspaceId,
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
-  useLazyGetCustomerSearchRecordsQuery,
+  useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import { AddMemberButton } from '../add-member-button/add-member-button';
 
@@ -22,21 +29,32 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
   const columns = useReactTableCell(columnConfig);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [channelMemberList, setChannelMemberList] = useState<string[]>([]);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const [fetchCustomers, customersResponse] =
-    useLazyGetCustomerSearchRecordsQuery();
+    useLazyGetCustomerListSearchQuery();
   const [fetchTeamMember, teamMemberResponse] =
     useLazyFilterTeamMembersListQuery();
 
   useEffect(() => {
+    const divisionIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.divisions
+    );
+    const cfaIds = getSelectedFilterIds(
+      appliedFilters,
+      ListInputItemOptions.cfa
+    );
     if (type === 'customers') {
       fetchCustomers({
         workspaceId: workspaceId,
+        divisionIds,
+        cfaIds,
       });
     } else if (type === 'teamMembers') {
       fetchTeamMember({ workspaceId: workspaceId });
     }
-  }, [workspaceId, type]);
+  }, [workspaceId, type, appliedFilters]);
 
   const addMember = (id: string) => {
     setChannelMemberList((prev) => [...prev, id]);

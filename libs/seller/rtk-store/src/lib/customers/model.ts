@@ -356,7 +356,8 @@ export interface CustomerData {
   isActive?: number;
   cartCount?: number;
   closingBalance?: number;
-  orderCount:OrderCount;
+  orderCount: OrderCount;
+  stateName?: string;
 }
 
 interface OrderCount {
@@ -368,7 +369,6 @@ interface OrderCount {
   Created: number;
   [key: string]: string | number; // To allow any other string keys with string or number values
 }
-
 
 export type OutStandingCustomers = Array<CustomerData>;
 
@@ -391,7 +391,7 @@ export interface CustomerListRequest {
   workspaceId: string;
   searchKey?: string;
   status?: boolean;
-  isActive?:boolean;
+  isActive?: boolean;
 }
 export interface CustomerSearchListRequest {
   workspaceId: string;
@@ -401,6 +401,8 @@ export interface CustomerSearchListRequest {
   inviteIds?: any[];
   includeCustomerGroupAssignments?: number;
   includeWorkspaceMembers?: number;
+  divisionIds?: string[];
+  cfaIds?: string[];
 }
 
 export interface LedgerDate {
@@ -656,20 +658,19 @@ export interface CustomerSearchResponse {
 }
 
 export interface CustomerSearchCFA {
-  id: string
-  salesOrg: string
-  cfaCode: string
-  name: string
-  divisions: CustomerSearchDivision[]
+  id: string;
+  salesOrg: string;
+  cfaCode: string;
+  name: string;
+  divisions: CustomerSearchDivision[];
 }
 
 export interface CustomerSearchDivision {
-  id: string
-  name: string
-  code: string
-  isActive: boolean
+  id: string;
+  name: string;
+  code: string;
+  isActive: boolean;
 }
-
 
 export interface Invite {
   id: string;
