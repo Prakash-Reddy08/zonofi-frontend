@@ -1,4 +1,11 @@
-import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getConfigByTableKey,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetAllLocationsQuery,
+  useLazyGetFilterDivisionsQuery,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import {
   RadioButton,
   SHARED_SVGS,
@@ -39,6 +46,14 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
   const [skipModal, setSkipModal] = React.useState<boolean>(false);
   const customersConfig = useAppSelector(getConfigByTableKey('commsCustomers'));
   const teamConfig = useAppSelector(getConfigByTableKey('commsTeamMembers'));
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
+  const [fetchCfa] = useLazyGetAllLocationsQuery();
+
+  React.useEffect(() => {
+    fetchDivisions({ workspaceId, dispatchFilter: true });
+    fetchCfa({ workspaceId });
+  }, [workspaceId]);
 
   return (
     <Modal
@@ -61,6 +76,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
           ...globalStyles.p32,
           left: window.innerWidth * 0.25,
           background: theme.primary,
+          zIndex: -1,
         }}
       >
         <AddChannelMembersHeader
@@ -86,6 +102,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
               ...globalStyles.pR16,
               ...globalStyles.pT4,
               ...globalStyles.pB4,
+              zIndex: 100,
             }}
           >
             <CustomHeader
@@ -93,7 +110,16 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
               right={['search', 'filter', 'share']}
               iconSize={24}
               search={{}}
-              filter={{}}
+              filter={
+                selectedType === 'customers'
+                  ? {
+                      listInputItemOptions: [
+                        ListInputItemOptions.divisions,
+                        ListInputItemOptions.cfa,
+                      ],
+                    }
+                  : undefined
+              }
               share={<ShareModal />}
               extraJSXElements={[
                 <div

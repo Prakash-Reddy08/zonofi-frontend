@@ -100,7 +100,6 @@ function Item({
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
 
-
   if (!(isOwn && seen?.includes(pubnub.getUUID()))) {
     pubnub.addMessageAction(
       {
@@ -119,7 +118,7 @@ function Item({
       <Avatar
         size="small"
         id={uuid}
-        title={envelope.message["userName"] || user?.name}
+        title={envelope.message['userName'] || user?.name}
         imgUrl={user?.profileUrl}
       />
 
@@ -129,7 +128,7 @@ function Item({
             <span className="pn-msg__author">{user?.name || uuid}</span>
             <span className="pn-msg__author__details">
               <Icon name="dot-single" type="entypo" size={12} color="#808285" />
-              Workspace Name
+              {user?.custom?.['workspaceName']}
               <Icon name="dot-single" type="entypo" size={12} color="#808285" />
             </span>
             <span className="pn-msg__time">{dateTime}</span>
