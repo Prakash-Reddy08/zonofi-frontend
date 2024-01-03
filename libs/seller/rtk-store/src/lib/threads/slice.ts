@@ -42,7 +42,7 @@ export const threadsSlice = createSlice({
       }
     );
     builder.addMatcher(
-      channelsApi.endpoints.createChannel.matchFulfilled,
+      channelsApi.endpoints.createOldChannel.matchFulfilled,
       (state, action) => {
         if (action.payload?.channelType === 'TH') {
           threadsSlice.caseReducers.addThread(
