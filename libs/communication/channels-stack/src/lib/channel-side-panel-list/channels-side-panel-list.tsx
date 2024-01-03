@@ -1,5 +1,6 @@
 import {
   Collapse,
+  Drawer,
   List,
   ListItemButton,
   ListItemIcon,
@@ -21,12 +22,14 @@ import { ThemeContext } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
+import ChannelDetailsDrawer from '../channel-details-drawer/channel-details-drawer';
 
 export interface IChannelsSidePanelListProps {}
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const { theme } = React.useContext(ThemeContext);
   const [open, setOpen] = React.useState(false);
+  const [detailsDrawerState, setDetailsDrawerState] = React.useState(true);
   const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
   const inviteId = useAppSelector(getUserData).inviteId || '';
   const workspaceId = useAppSelector(getWorkspace).id;
@@ -179,6 +182,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           </List>
         </Collapse>
       </List>
+      <ChannelDetailsDrawer
+        open={detailsDrawerState}
+        onClose={() => setDetailsDrawerState(false)}
+      />
     </div>
   );
 };
