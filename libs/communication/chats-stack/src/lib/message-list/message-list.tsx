@@ -71,10 +71,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     initMessagesLoaded,
   } = useMessageListCore(props);
 
-  console.log(messages);
+  if (messages?.length) console.log(messages);
 
   const lastMessageUniqueReactions = Object.keys(
-    messages.slice(-1)[0]?.actions?.reaction || {}
+    messages.slice(-1)[0]?.actions?.['reaction'] || {}
   );
   const prevLastMessageUniqueReactions = usePrevious(
     lastMessageUniqueReactions

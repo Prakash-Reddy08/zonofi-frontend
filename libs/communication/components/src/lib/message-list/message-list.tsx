@@ -141,7 +141,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
       )) as ProperFetchMessagesResponse;
       const newMessages = (response?.channels[channel] || []).map((m) => {
         if (!users.find((u) => u.id === m.uuid)) requestMissingUser(m.uuid);
-        const reactions = m.actions?.reaction;
+        const reactions = m.actions?.['reaction'];
         if (reactions) {
           Object.values(reactions)
             .flat()

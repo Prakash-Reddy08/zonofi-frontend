@@ -11,6 +11,7 @@ import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { ReactComponent as DownloadIcon } from '../icons/download.svg';
 import { Avatar } from '../avatar';
+import { dispatch, updateEditMessage } from '@zonofi/seller-rtk-store';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -111,6 +112,7 @@ function Item({
       }
     );
   }
+
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
       <Avatar
@@ -223,7 +225,24 @@ function Item({
       </div>
 
       <div className="pn-msg__actions">
-        {/* {isOwn && <COMMS_SVGS.EditIcon />} */}
+        {isOwn && (
+          <div
+            onClick={() =>
+              dispatch(
+                updateEditMessage({
+                  isEdit: true,
+                  message: {
+                    text: editedText || message?.text,
+                    channel: envelope?.channel,
+                    timetoken: envelope?.timetoken,
+                  },
+                })
+              )
+            }
+          >
+            <COMMS_SVGS.EditIcon />
+          </div>
+        )}
         <div onClick={() => handleCopy(message.text || '')}>
           <COMMS_SVGS.CopyIcon />
         </div>

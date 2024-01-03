@@ -22,6 +22,13 @@ import { ReactComponent as FileIcon } from '../icons/file.svg';
 import { ReactComponent as XCircleIcon } from '../icons/x-circle.svg';
 import { ReactComponent as ImageIcon } from '../icons/image.svg';
 import './message-input.scss';
+import {
+  dispatch,
+  getEditMessage,
+  updateEditMessage,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { usePubNub } from 'pubnub-react';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -96,6 +103,8 @@ export const MessageInput: FC<MessageInputProps> = (
     typingIndicator,
   });
 
+  const pubnub = usePubNub();
+  const editState = useAppSelector(getEditMessage);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -106,6 +115,35 @@ export const MessageInput: FC<MessageInputProps> = (
       return;
     setEmojiPickerShown(false);
   });
+
+  useEffect(() => {
+    if (editState?.isEdit) {
+      const draftMessage = editState?.message?.text || '';
+      setText(draftMessage);
+    }
+  }, [editState]);
+
+  const onEditMessage = async () => {
+    if (editState?.message) {
+      const { message } = editState;
+      try {
+        await pubnub.addMessageAction(
+          {
+            channel: message?.channel || '',
+            messageTimetoken: String(message?.timetoken),
+            action: { type: 'updated', value: text },
+          },
+          function (status, response) {
+            console.log(status, response);
+          }
+        );
+        dispatch(updateEditMessage({ isEdit: false }));
+        clearInput();
+      } catch (error) {
+        onError(error);
+      }
+    }
+  };
 
   /*
   /* Helper functions
@@ -142,7 +180,9 @@ export const MessageInput: FC<MessageInputProps> = (
     try {
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
-        sendMessage();
+        if (editState?.isEdit) {
+          onEditMessage();
+        } else sendMessage();
         if (fileRef.current) fileRef.current.value = '';
       }
       onKeyPress && onKeyPress(event);
@@ -161,7 +201,9 @@ export const MessageInput: FC<MessageInputProps> = (
   };
 
   const handleSendClick = () => {
-    sendMessage();
+    if (editState?.isEdit) {
+      onEditMessage();
+    } else sendMessage();
     if (fileRef.current) fileRef.current.value = '';
   };
 

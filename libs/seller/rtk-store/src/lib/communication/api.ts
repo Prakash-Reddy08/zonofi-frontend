@@ -4,6 +4,7 @@ import {
   Channel,
   CreateChannelRequest,
   ChannelListRequest,
+  ChannelListResponse,
 } from './model';
 
 export const communicationApi = Api.injectEndpoints({
@@ -22,7 +23,7 @@ export const communicationApi = Api.injectEndpoints({
         body: arg,
       }),
     }),
-    getChannels: builder.query<any, ChannelListRequest>({
+    getChannels: builder.query<ChannelListResponse, ChannelListRequest>({
       query: (payload) => {
         const { workspaceId, ...params } = payload;
         return {

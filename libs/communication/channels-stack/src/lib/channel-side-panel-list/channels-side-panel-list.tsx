@@ -15,6 +15,7 @@ import {
   getCurrentChannelId,
   getSelectedPrincipalAccount,
   Channel,
+  ChannelListRequest,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ThemeContext } from '@zonofi/shared';
@@ -72,18 +73,24 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   );
 
   React.useEffect(() => {
+    let payload: ChannelListRequest = { inviteId, workspaceId };
     if (loggedInUser === 'distributor') {
-      getChannels({
-        workspaceId: selectedPrincipal?.principalWorkspaceId || '',
-        inviteId: selectedPrincipal?.inviteId || '',
-      });
+      payload = {
+        ...payload,
+        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      };
     }
-    getChannels({ inviteId, workspaceId });
-  }, []);
+    getChannels(payload);
+  }, [selectedPrincipal]);
 
   React.useEffect(() => {
-    if (channelListResponse?.isSuccess && channelListResponse?.data?.length)
-      dispatch(updateCurrentChannel(channelListResponse?.data?.[0]));
+    if (
+      channelListResponse?.isSuccess &&
+      channelListResponse?.data?.rootChannels?.length
+    )
+      dispatch(
+        updateCurrentChannel(channelListResponse?.data?.rootChannels[0])
+      );
   }, [channelListResponse]);
 
   return (
