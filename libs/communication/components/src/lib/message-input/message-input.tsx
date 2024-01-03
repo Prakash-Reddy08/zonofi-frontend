@@ -11,6 +11,7 @@ import {
   ErrorFunctionAtom,
 } from '../state-atoms';
 import { UriFileInput } from 'pubnub';
+import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */
@@ -46,6 +47,7 @@ export interface CommonMessageInputProps {
  */
 export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const pubnub = usePubNub();
+  const userDetails = useAppSelector(getUserData);
   const { draftMessage, senderInfo, onSend, onBeforeSend, typingIndicator } =
     props;
 
@@ -83,6 +85,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           sender: users.find((u) => u.id === pubnub.getUUID()),
         }),
         createdAt: new Date().toISOString(),
+        userName: userDetails?.firstName
       } as MessagePayload;
       setLoader(true);
 
