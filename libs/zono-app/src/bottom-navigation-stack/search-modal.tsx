@@ -46,7 +46,7 @@ export const SearchBottomSheetModal = forwardRef(
               dispatch(updateSearchKey(''));
               closeSearchModal();
             }}
-            placeholder={Strings.SEARCH_BY_PO_SKU_PRODUCT}
+            placeholder={Strings.SEARCH_BY_SKU_PRODUCT}
           />
         </View>
         <ProductsScreenSearchView

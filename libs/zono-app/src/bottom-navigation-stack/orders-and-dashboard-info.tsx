@@ -175,10 +175,10 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         }
         summaryFileName={
           downloadType === 'order'
-            ? 'latestOrder'
+            ? `order_${latestOrder?.orderMetaData?.refOrderNumber}`
             : downloadType === 'return'
-            ? 'latestReturn'
-            : latestInvoice?.id
+            ? `return_${latestReturn?.refOrderNumber}`
+            : `invoice_${latestInvoice?.id}`
         }
         variant={downloadType}
         selectedId={
