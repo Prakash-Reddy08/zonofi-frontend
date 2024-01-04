@@ -1563,6 +1563,7 @@ export interface UpdatedLine {
 export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
+  errors: string[];
 }
 
 export interface OrderLine {
