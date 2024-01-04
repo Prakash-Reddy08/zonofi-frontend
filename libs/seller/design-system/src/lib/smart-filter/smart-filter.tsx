@@ -65,6 +65,7 @@ interface SmartFilterProps {
   baseColor?: string;
   open?: boolean;
   setOpen?: (state: boolean) => void;
+  iconSize?: number;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -79,6 +80,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
+  iconSize = 30,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -111,6 +113,48 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             break;
           case ListInputItemOptions.teamMembers:
             workspaceId && teamMemberList({ workspaceId });
+            break;
+          case ListInputItemOptions.multiMapping:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.multiMapping,
+                inputItems: [
+                  {
+                    id: 'true',
+                    value: 'True',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'false',
+                    value: 'False',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.modifiedQty :
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.modifiedQty,
+                inputItems: [
+                  {
+                    id: 'true',
+                    value: 'True',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'false',
+                    value: 'False',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
             break;
           case ListInputItemOptions.distributors:
             workspaceId &&
@@ -500,6 +544,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   renderItem={({ item }) => (
                     <SmartFilterCheckListItem
                       key={listKey}
+                      eitherOr={
+                        storeFilterInputs.listInputItem[key][0].eitherOr
+                      }
                       setSelectedValue={(id, value, isSelected) => {
                         const newValue = storeFilterInputs.listInputItem[
                           key
@@ -701,8 +748,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {icon ?? (
               <CustomSvg
                 svg={Z_SVGS.FilterNew}
-                height={30}
-                width={30}
+                height={iconSize}
+                width={iconSize}
                 colors={{
                   fill: highlight ? theme.filter.highlight : theme.filter.text,
                 }}

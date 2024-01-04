@@ -1,14 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   ALL_ROUTES,
   Button,
+  Environment,
   SHARED_SVGS,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
   Strings,
+  ThemeContext,
   colors,
   fontConfig,
+  getConfigValue,
 } from '@zonofi/shared';
 import {
   heightPercentageToDP as hp,
@@ -62,6 +65,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   navigateToTeamInviteAccept,
   navigateToGetStarted,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const isFocused = true;
   const [otp, setOtp] = useState('');
   const [firstContactVerified, setFirstContactVerified] = useState(false);
@@ -93,7 +97,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const customerMobile = invite?.isMobile;
   const mobileOtpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: otp,
@@ -421,7 +425,14 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       <View style={styles.container}>
         <View style={styles.alignItemCenter}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} alt="" /> */}
-          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
+          <img
+            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            style={{
+              ...styles.brandLogo,
+              width: isPharmConnect ? '15vw' : '8vw',
+            }}
+            alt="logo"
+          />
           <Text
             style={[
               styles.regular14,
@@ -508,7 +519,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
       <Button
         disabled={isBtnDisabled}
         variant={isBtnDisabled ? 'plain' : 'gradient'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         text={
           verifyFirstContactResponse?.isLoading ||
           verifySecondContactResponse?.isLoading ||

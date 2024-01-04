@@ -110,6 +110,7 @@ export const TimeZoneAndHierarchyDetails: React.FC<
             fontSize: 16,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             marginTop: 10,
+            marginBottom: 28,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
@@ -121,6 +122,7 @@ export const TimeZoneAndHierarchyDetails: React.FC<
             fontSize: 16,
             color: theme.enableEdit ? theme.input.label : '#808285',
             marginVertical: 20,
+            marginBottom: 28,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
           }}
         >
@@ -178,7 +180,7 @@ export const TimeZoneAndHierarchyDetails: React.FC<
         </View>
       </View>
       <View>
-        {connectedPOD?.pod === 'Zono' && (
+        {connectedPOD?.pod === 'zono-india' && (
           <>
             <Text
               style={{

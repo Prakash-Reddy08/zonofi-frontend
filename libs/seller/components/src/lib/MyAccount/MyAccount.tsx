@@ -25,11 +25,13 @@ import _ from 'lodash';
 import { FirmDetails } from './FirmDetails';
 import { UserProfile } from './UserProfile';
 import { TimeZoneAndHierarchyDetails } from './TimeZoneAndHierarchyDetails';
+import { FirmAddress } from './FirmAddress';
+import { FirmLicense } from './FirmLicense';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
   const [isSaveActive, setIsSaveActive] = useState(false);
-  const [fetchWorkspace] = useLazyGetWorkspaceQuery();
+  const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const workspaceId = workspaceData.id;
   const userData = useAppSelector(getUserData);
   const currentTheme = useContext(ThemeContext);
@@ -116,6 +118,16 @@ export const MyAccount: React.FC = () => {
       return false;
     }
   };
+
+  const isGstinDisabled =
+    (_.isEmpty(workspaceData?.businessDetails?.gstin) ||
+      _.isUndefined(workspaceData?.businessDetails?.gstin) ||
+      _.isNull(workspaceData?.businessDetails?.gstin) ||
+      addressErrorMsg?.gstNumber.isShow) &&
+    workspaceResponse?.isSuccess &&
+    !_.isEmpty(workspaceResponse?.data)
+      ? false
+      : true;
 
   const physicalAddress = workspaceData?.businessDetails?.physicalAddress;
   const initialAddress = workspaceData?.address;
@@ -381,6 +393,15 @@ export const MyAccount: React.FC = () => {
           screenWidth={screenWidth}
         />
         <FirmDetails
+          firmDetails={firmDetails}
+          setFirmDetails={setFirmDetails}
+          setIsSaveActive={setIsSaveActive}
+          addressErrorMsg={addressErrorMsg}
+          setAddressErrorMsg={setAddressErrorMsg}
+          screenWidth={screenWidth}
+          isGstinDisabled={isGstinDisabled}
+        />
+        <FirmAddress
           workspaceData={workspaceData}
           firmDetails={firmDetails}
           setFirmDetails={setFirmDetails}
@@ -392,6 +413,7 @@ export const MyAccount: React.FC = () => {
           setAddressErrorMsg={setAddressErrorMsg}
           screenWidth={screenWidth}
         />
+        <FirmLicense workspaceData={workspaceData} screenWidth={screenWidth} />
         <TimeZoneAndHierarchyDetails
           workspaceData={workspaceData}
           setEffects={setEffects}
@@ -424,7 +446,6 @@ const styles = EStyleSheet.create({
   },
   cardStyle: {
     marginLeft: 10,
-    marginRight: 'auto',
     marginTop: 10,
     paddingHorizontal: 20,
     width: '98.6%',

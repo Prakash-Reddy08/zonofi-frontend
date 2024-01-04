@@ -1,22 +1,10 @@
 /* eslint-disable-next-line */
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Text,
-  Image,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
-import React, { useContext, useState } from 'react';
-import { Divider } from 'react-native-paper';
-import { colors, DetailsItem, ThemeContext } from '@zonofi/shared';
-import { CustomerInviteResponse, InvoiceLine } from '@zonofi/seller-rtk-store';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import React from 'react';
+import { colors, DetailsItem } from '@zonofi/shared';
+import { InvoiceLine } from '@zonofi/seller-rtk-store';
 import InvoiceDetailsSection from '../invoice-details-section/invoice-details-section';
 import moment from 'moment';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import Icon from 'react-native-easy-icon';
-import { Loaders } from '../invoice-details-drawer/invoice-details-drawer';
 
 export interface InvoiceDetailsProps {
   invoiceLine: InvoiceLine | undefined;
@@ -25,21 +13,6 @@ export interface InvoiceDetailsProps {
 export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
   invoiceLine,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
-
-  function formatDate(dateString: any) {
-    const date = new Date(dateString);
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    const period = date.getHours() >= 12 ? 'PM' : 'AM';
-
-    return `${day}/${month}/${year}, ${hours}:${minutes} ${period}`;
-  }
-
   const data = [
     {
       heading: 'Order Details',
@@ -48,7 +21,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
           <View style={[styles.row, { justifyContent: 'flex-start' }]}>
             <DetailsItem
               heading={'Product Title'}
-              value={invoiceLine?.name ?? '-'}
+              value={(invoiceLine?.productTitle || invoiceLine?.name) ?? '-'}
             />
             <DetailsItem
               heading={'CO Number'}

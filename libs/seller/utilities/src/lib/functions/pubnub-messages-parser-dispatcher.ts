@@ -19,7 +19,7 @@ import {
   updateMediaItems,
   updateMessages,
   getThreadById,
-  Channel,
+  OldChannel,
   updateThread,
   unreadMessageCountThread,
   getThreadsSorted,
@@ -277,7 +277,7 @@ export const parseAndDispatchAddChannelMessages = (
       unreadMessageCountThread();
       getThreadsSorted();
     } else {
-      dispatch(updateChannel(updatedData as Channel));
+      dispatch(updateChannel(updatedData as OldChannel));
       unreadMessegeObjectUpdateInTree(updatedData);
     }
     sendMessages(messagesObj, receiver);

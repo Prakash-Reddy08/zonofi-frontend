@@ -1,10 +1,13 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import {
   Button,
+  Environment,
   InputField,
   SHARED_SVGS,
+  ThemeContext,
   colors,
   fontConfig,
+  getConfigValue,
   gstinValidate,
   valueRequired,
 } from '@zonofi/shared';
@@ -26,7 +29,10 @@ export const GstValidationForm: React.FC<GstValidationFormProps> = ({
   navigate,
   goBack,
 }) => {
+  const { theme } = React.useContext(ThemeContext);
   const [value, setValue] = useState('');
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   return (
     <View style={styles.outerContainer}>
       <TouchableOpacity style={styles.rowCenter} onPress={goBack}>
@@ -41,7 +47,14 @@ export const GstValidationForm: React.FC<GstValidationFormProps> = ({
       </TouchableOpacity>
       <View style={styles.container}>
         <View style={styles.center}>
-          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
+          <img
+            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            style={{
+              ...styles.brandLogo,
+              width: isPharmConnect ? '13vw' : '6vw',
+            }}
+            alt="logo"
+          />
           {/* <img src={Z_SVGS.PharmarackVertical} alt="" /> */}
           <Text style={styles.regular16}>
             {'Get Real Time Information On Orders'}
@@ -67,7 +80,7 @@ export const GstValidationForm: React.FC<GstValidationFormProps> = ({
       </View>
       <Button
         variant={'gradient'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
         text={'Fetch Details'}
         outerStyle={styles.buttonContainer}

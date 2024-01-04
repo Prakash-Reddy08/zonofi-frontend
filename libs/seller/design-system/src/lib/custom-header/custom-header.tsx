@@ -3,6 +3,8 @@ import {
   colors,
   ColumnFilter,
   ColumnKey,
+  CustomPopUp,
+  CustomSvg,
   KeyboardItemMetaData,
   Pagination,
   ThemeContext,
@@ -14,9 +16,11 @@ import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
   dispatch,
   getSearchActive,
+  getSearchActiveScreen,
   ListInputItemOptions,
   StringInputItemOptions,
   updateSearchActive,
+  updateSearchActiveScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
@@ -34,6 +38,7 @@ export type HeaderFeatures =
   | 'calendar'
   | 'pagination'
   | 'other'
+  | 'share'
   | 'break';
 
 export interface CustomHeaderProps {
@@ -86,9 +91,12 @@ export interface CustomHeaderProps {
     multipleKeys?: boolean;
     custom?: React.ReactChild;
     searchKeyboardHandler?: boolean;
+    searchActiveScreen?: string;
   };
+  share?: JSX.Element;
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
+  iconSize?: number;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -102,13 +110,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   calendar,
   columnsFilter,
   pagination,
+  share,
   extraJSXElements,
   iconViewColor = colors.transparent.color,
+  iconSize = 30,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const isSearchActive = useAppSelector(getSearchActive);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
 
   const features = [
     {
@@ -168,11 +180,16 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 borderColor: iconViewColor,
               },
             ]}
-            onPress={() => dispatch(updateSearchActive(true))}
+            onPress={() => {
+              dispatch(updateSearchActive(true));
+              if (search?.searchActiveScreen) {
+                dispatch(updateSearchActiveScreen(search?.searchActiveScreen));
+              }
+            }}
           >
             <Image
               source={{ uri: Z_SVGS.SearchNew }}
-              style={{ width: 30, height: 30 }}
+              style={{ width: iconSize, height: iconSize }}
             />
           </TouchableOpacity>
         ) : null,
@@ -192,6 +209,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             setHighlight={setHighlight}
             salesPage={filter.sales}
             baseColor={iconViewColor}
+            iconSize={iconSize}
           />
         </View>
       ) : null,
@@ -210,6 +228,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           <ColumnFilter
             columns={columnsFilter.columns}
             setColumns={columnsFilter.setColumns}
+            iconSize={iconSize}
           />
         </View>
       ) : null,
@@ -217,7 +236,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'calendar',
       content: calendar ? (
-        <CalendarComponent iconViewColor={iconViewColor} calendar={calendar} />
+        <CalendarComponent
+          iconViewColor={iconViewColor}
+          calendar={calendar}
+          iconSize={iconSize}
+        />
       ) : null,
     },
     {
@@ -247,6 +270,40 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
     { id: 'other', content: extraJSXElements },
     {
+      id: 'share',
+      content: share ? (
+        <CustomPopUp
+          event={'click'}
+          arrow={false}
+          icon={
+            <View
+              style={[
+                {
+                  paddingHorizontal: 5,
+                  backgroundColor: iconViewColor,
+                  borderColor: iconViewColor,
+                },
+              ]}
+            >
+              <CustomSvg
+                svg={Z_SVGS.ShareGrey}
+                height={iconSize}
+                width={iconSize}
+                colors={{
+                  stroke: shareOpen
+                    ? theme.filter.highlight
+                    : theme.filter.text,
+                }}
+              />
+            </View>
+          }
+          onOpen={() => setShareOpen(true)}
+          onClose={() => setShareOpen(false)}
+          content={share}
+        />
+      ) : null,
+    },
+    {
       id: 'break',
       content: (
         <View
@@ -267,7 +324,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   return (
     <View style={{ ...styles.container, ...{ height: containerHeight } }}>
       <View style={styles.left}>
-        {search && !search.custom && isSearchActive ? (
+        {search &&
+        !search.custom &&
+        (activeSearchScreen === search.searchActiveScreen ||
+          activeSearchScreen === '') &&
+        isSearchActive ? (
           <CustomSearchBar
             data={search.searchData}
             handleKeyEnter={search.handleKeyEnter}

@@ -1,0 +1,46 @@
+/* ************************
+** Variables
+** ********************* */
+
+:root {
+  --avatar__display: flex;
+  --avatar__margin: 2px 18px 0 0;
+  --avatar__background: var(--chat--light__background--1);
+  --avatar__borderRadius: 90px;
+  --avatar__fontFamily: var(--chat__fontFamily);
+  --avatar__small__fontSize: 16px;
+  --avatar__small__size: 40px;
+  --avatar__medium__fontSize: 24px;
+  --avatar__medium__size: 50px;
+  --avatar__large__fontSize: 32px;
+  --avatar__large__size: 80px;
+}
+
+.pn-avatar {
+  align-items: center;
+  border-radius: var(--avatar__borderRadius);
+  color: var(--avatar__background);
+  display: var(--avatar__display);
+  flex: none;
+  justify-content: center;
+  margin: var(--avatar__margin);
+  font-family: var(--avatar__fontFamily);
+
+  &__small {
+    font-size: var(--avatar__small__fontSize);
+    height: var(--avatar__small__size);
+    width: var(--avatar__small__size);
+  }
+
+  &__medium {
+    font-size: var(--avatar__medium__fontSize);
+    height: var(--avatar__medium__size);
+    width: var(--avatar__medium__size);
+  }
+
+  &__large {
+    font-size: var(--avatar__large__fontSize);
+    height: var(--avatar__large__size);
+    width: var(--avatar__large__size);
+  }
+}

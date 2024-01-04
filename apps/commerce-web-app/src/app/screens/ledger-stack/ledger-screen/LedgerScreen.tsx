@@ -2,6 +2,7 @@ import {
   checkRouteType,
   colors,
   ComingSoon,
+  getConfigValue,
   getFormattedAmount,
   getSelectedFilterIds,
   highlight,
@@ -159,8 +160,8 @@ export const LedgerScreen: React.FC = () => {
   );
 
   useEffect(() => {
-    setPageNo(1)
-   },[Object.keys(appliedFilters)?.length && appliedFilters])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const commonPayload = useMemo(() => {
@@ -227,9 +228,11 @@ export const LedgerScreen: React.FC = () => {
   const connectedPOD = useGetConnectedPOD();
 
   const isZonoIndiaV1 = useMemo(
-    () => connectedPOD.pod === 'Zono' && connectedPOD.version === 1,
+    () => connectedPOD.pod === 'zono-india',
     [connectedPOD]
   );
+
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
   const fetchV1Ledger = () => {
     fetchLedgerTransaction({
@@ -457,27 +460,32 @@ export const LedgerScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      {/*  <SummaryCardHeader heading={'Ledger'} cards={cards} />  */}
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          // marginVertical: 10,
-          marginVertical: '3vh',
-        }}
-      >
-        <Text
+       {
+        isProdEnv ? (
+          <View
           style={{
-            ...theme.fontConfig.bold,
-            fontSize: 20,
-            color: theme.text.primary,
-            paddingLeft: 12,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginVertical: '3vh',
           }}
         >
-          Ledgers
-        </Text>
-      </View>
+          <Text
+            style={{
+              ...theme.fontConfig.bold,
+              fontSize: 20,
+              color: theme.text.primary,
+              paddingLeft: 12,
+            }}
+          >
+            Ledgers
+          </Text>
+        </View>
+        ) : (
+          <SummaryCardHeader heading={'Ledger'} cards={cards} /> 
+        )
+       }     
+
       <LinearGradientCard
         cardStyle={{
           marginTop: 0,
@@ -486,99 +494,104 @@ export const LedgerScreen: React.FC = () => {
           zIndex: -1,
         }}
       >
-        <ComingSoon featureName="Ledger" />
-        {/*   <View style={{ paddingHorizontal: 12 }}>
-          <CustomHeader
-            heading={{ text: '' }}
-            left={['heading']}
-            right={['search', 'filter', 'calendar', 'other', 'pagination']}
-            pagination={{
-              startRecord: isZonoIndiaV1
-                ? ledgerTransactionResponse?.data?.startRecord ?? 0
-                : response?.data?.startRecord ?? 0,
-              endRecord: isZonoIndiaV1
-                ? ledgerTransactionResponse?.data?.endRecord ?? 0
-                : response?.data?.endRecord ?? 0,
-              totalRecords: isZonoIndiaV1
-                ? ledgerTransactionResponse?.data?.totalCount ?? 0
-                : response?.data?.totalPartyAccountBook ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(
-                isZonoIndiaV1
-                  ? ledgerTransactionResponse?.data?.totalCount
-                  : response?.data?.totalPartyAccountBook / pageSize
-              ),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.ledgerTransactionType,
-              ],
-            }}
-            search={{
-              renderSearchCard,
-              searchData: searchResponse?.data?.partyAccountBook,
-              showSearchCard: showSearchCard,
-              handleKeyEnter: handleKeyEnter,
-              isLoading: searchResponse?.isLoading,
-              placeholderText: 'Search by Document Number',
-              onCancelSearch: () => {
-                setPageNo(1);
-              },
-            }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            extraJSXElements={[
-              <TouchableOpacity
-                style={{ justifyContent: 'center' }}
-                disabled={isEmpty(response.data?.partyAccountBook)}
-              >
-                <LedgerDownloadAction
-                  downLoadOptions={ledgerDownLoadOptions}
-                  companyName={
-                    summaryResponse?.data?.customers?.[0]?.companyName
-                  }
-                  isDisabled={isEmpty(response.data?.partyAccountBook)}
-                />
-              </TouchableOpacity>,
-            ]}
-          />
-        </View>
-        <AppliedSmartFilterView />
-        {customersResponse.isFetching ||
-        ledgerTransactionResponse.isFetching ||
-        response.isLoading ? (
-          <TableSkeleton
-            // columnCount={Object?.keys(columnConfig)?.length}
-            columnCount={5}
-          />
-        ) : !isEmpty(response.data?.partyAccountBook) ? (
-          <LedgerList
-            ledgers={
-              response.data?.partyAccountBook ||
-              ledgerTransactionResponse?.data?.records
-            }
-            isSales={isCfaOrPrincipalView}
-            setSortBy={setSortBy}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-            columnConfig={getModifiedConfig(ledgerColumnConfig)}
-            handleNavigate={navigateToPaymentDetails}
-          />
+        {isProdEnv ? (
+          <ComingSoon featureName="Ledger" />
         ) : (
-          <EmptyView
-            image={SVGS.NoProducts}
-            header={'No Transaction Found'}
-            subHeader={''}
-          />
+          <>
+            <View style={{ paddingHorizontal: 12 }}>
+              <CustomHeader
+                heading={{ text: '' }}
+                left={['heading']}
+                right={['search', 'filter', 'calendar', 'other', 'pagination']}
+                pagination={{
+                  startRecord: isZonoIndiaV1
+                    ? ledgerTransactionResponse?.data?.startRecord ?? 0
+                    : response?.data?.startRecord ?? 0,
+                  endRecord: isZonoIndiaV1
+                    ? ledgerTransactionResponse?.data?.endRecord ?? 0
+                    : response?.data?.endRecord ?? 0,
+                  totalRecords: isZonoIndiaV1
+                    ? ledgerTransactionResponse?.data?.totalCount ?? 0
+                    : response?.data?.totalPartyAccountBook ?? 0,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(
+                    isZonoIndiaV1
+                      ? ledgerTransactionResponse?.data?.totalCount
+                      : response?.data?.totalPartyAccountBook / pageSize
+                  ),
+                  pageSize: pageSize,
+                  setPageSize: onSelectPage,
+                }}
+                filter={{
+                  listInputItemOptions: [
+                    ListInputItemOptions.ledgerTransactionType,
+                  ],
+                }}
+                search={{
+                  renderSearchCard,
+                  searchData: searchResponse?.data?.partyAccountBook,
+                  showSearchCard: showSearchCard,
+                  handleKeyEnter: handleKeyEnter,
+                  isLoading: searchResponse?.isLoading,
+                  placeholderText: 'Search by Document Number',
+                  onCancelSearch: () => {
+                    setPageNo(1);
+                  },
+                }}
+                calendar={{
+                  dateSelectionRange: dateSelectionRange,
+                  setDateSelectionRange: setDateSelectionRange,
+                  open: openCalender,
+                  setOpen: setOpenCalender,
+                }}
+                extraJSXElements={[
+                  <TouchableOpacity
+                    style={{ justifyContent: 'center' }}
+                    disabled={isEmpty(response.data?.partyAccountBook)}
+                  >
+                    <LedgerDownloadAction
+                      downLoadOptions={ledgerDownLoadOptions}
+                      companyName={
+                        summaryResponse?.data?.customers?.[0]?.companyName
+                      }
+                      isDisabled={isEmpty(response.data?.partyAccountBook)}
+                    />
+                  </TouchableOpacity>,
+                ]}
+              />
+            </View>
+            <AppliedSmartFilterView />
+            {customersResponse.isFetching ||
+            ledgerTransactionResponse.isFetching ||
+            response.isLoading ? (
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            ) : !isEmpty(response.data?.partyAccountBook) ? (
+              <LedgerList
+                ledgers={
+                  response.data?.partyAccountBook ||
+                  ledgerTransactionResponse?.data?.records
+                }
+                isSales={isCfaOrPrincipalView}
+                setSortBy={setSortBy}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                columnConfig={getModifiedConfig(ledgerColumnConfig)}
+                handleNavigate={navigateToPaymentDetails}
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoProducts}
+                header={'No Transaction Found'}
+                subHeader={''}
+              />
+            )}
+          </>
         )}
-        */}
+        
       </LinearGradientCard>
     </View>
   );
