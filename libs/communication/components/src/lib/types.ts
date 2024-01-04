@@ -3,9 +3,15 @@ import {
   ChannelMetadataObject,
   ObjectCustom,
   FetchMessagesResponse,
-} from "pubnub";
+} from 'pubnub';
 
-export type Themes = "light" | "dark" | "support" | "support-dark" | "event" | "event-dark";
+export type Themes =
+  | 'light'
+  | 'dark'
+  | 'support'
+  | 'support-dark'
+  | 'event'
+  | 'event-dark';
 
 export type ChannelEntity = ChannelMetadataObject<ObjectCustom>;
 
@@ -47,6 +53,7 @@ export interface MessagePayload {
   attachments?: Array<ImageAttachment | LinkAttachment>;
   createdAt?: string;
   [key: string]: unknown;
+  files?: { url: string; name: string; type: string }[];
 }
 
 export interface FilePayload {
@@ -61,14 +68,14 @@ export interface FileAttachment {
 }
 
 export interface ImageAttachment {
-  type: "image";
+  type: 'image';
   image: {
     source: string;
   };
 }
 
 export interface LinkAttachment {
-  type: "link";
+  type: 'link';
   description?: string;
   title?: string;
   icon?: {

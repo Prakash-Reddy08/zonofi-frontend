@@ -366,7 +366,7 @@ export const MessageInput: FC<MessageInputProps> = (
           </button>
         )}
       </div>
-      <MessagePreview type={messageType} files={file} />
+      {file?.length ? <MessagePreview type={messageType} files={file} /> : null}
     </div>
   );
 };

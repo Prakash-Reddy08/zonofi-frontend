@@ -12,6 +12,8 @@ import Icon from 'react-native-easy-icon';
 import { ReactComponent as DownloadIcon } from '../icons/download.svg';
 import { Avatar } from '../avatar';
 import { dispatch, updateEditMessage } from '@zonofi/seller-rtk-store';
+import { MessageType } from '@zonofi/shared';
+import { MessagePreview } from '../message-preview';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -127,11 +129,7 @@ function Item({
         <div className="pn-msg__content">
           <div className="pn-msg__title">
             <span className="pn-msg__author">{userName}</span>
-            <span className="pn-msg__author__details">
-              <Icon name="dot-single" type="entypo" size={12} color="#808285" />
-              {user?.custom?.['workspaceName']}
-              <Icon name="dot-single" type="entypo" size={12} color="#808285" />
-            </span>
+            <Icon name="dot-single" type="entypo" size={12} color="#808285" />
             <span className="pn-msg__time">{dateTime}</span>
             <Icon name="dot-single" type="entypo" size={12} color="#808285" />
             <span className="pn-msg__status">
@@ -141,6 +139,28 @@ function Item({
           </div>
           {message?.text && (
             <div className="pn-msg__bubble">{editedText || message?.text}</div>
+          )}
+          {message?.type === MessageType.IMAGE &&
+            message?.files &&
+            message?.files?.map(({ url }) => (
+              <img src={url} alt="" height={100} width={100} />
+            ))}
+          {message?.type === MessageType.FILE && message?.files && (
+            <span>
+              {message?.files?.map((file) => (
+                <span className="pn-msg__document">
+                  {file.type === 'application/pdf' && (
+                    <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
+                  )}
+                  <div>
+                    <div className="pn-msg__document__name">{file.name}</div>
+                    <div className="pn-msg__document__type">
+                      {file.type.split('/')[1].toUpperCase()}
+                    </div>
+                  </div>
+                </span>
+              ))}
+            </span>
           )}
         </div>
 
