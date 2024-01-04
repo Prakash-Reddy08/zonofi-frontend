@@ -200,7 +200,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             : '-'
           : '-',
         uploadedQty: item?.quantity || '-',
-        orderedQty: (
+        orderedQty: item?.isMapped ? (
           <View
             style={{
               flexDirection: 'row',
@@ -231,6 +231,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               />
             )}
           </View>
+        ) : (
+          '-'
         ),
         packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item, index),
@@ -373,7 +375,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           packSize: selectedProduct?.packSize.toString() ?? '',
           packing: manualMappingResponse?.packing ?? '0',
           //@ts-ignore
-          quantity:  activeMappingRowData?.quantity,
+          quantity: activeMappingRowData?.quantity,
         };
       } else {
         return x;

@@ -265,6 +265,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
   const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
   const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
+  const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
 
   const getPayload = () => {
     const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
@@ -337,17 +338,24 @@ export const OrderDetailsScreen: React.FC = () => {
           setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
         } else {
           setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
-        };
+        }
         return;
       }
-
       const regexPattern = new RegExp('true');
       const isTrue = regexPattern.test(multiMappingId);
       if (!_.isUndefined(multiMappingId)) {
         if (isTrue) {
-          setFilteredData([...isMultiMappingAvailable]);
+          setFilteredData(
+            response?.data?.lines?.filter(
+              (item) => item?.isMultiMappingAvailable?.toString() === 'true'
+            )
+          );
         } else {
-          setFilteredData([...isMultiMappingNotAvailable]);
+          setFilteredData(
+            response?.data?.lines?.filter(
+              (item) => item?.isMultiMappingAvailable?.toString() === 'false'
+            )
+          );
         }
         return;
       }
@@ -639,6 +647,11 @@ export const OrderDetailsScreen: React.FC = () => {
         );
       }
       setFilteredEditableData(tempData);
+    }
+    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+      fetch(getPayload());
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
     }
   }, [
     Object.keys(appliedFilters)?.length && appliedFilters,
@@ -1214,30 +1227,42 @@ export const OrderDetailsScreen: React.FC = () => {
             <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(filteredData) ? (
             isEdit ? (
-              <OrderEditList
-                data={filteredEditableData}
-                setData={setEditableData}
-                updateEditableData={updateEditableData}
-                setSelectedId={setSelectedId}
-                setIsOpen={setIsOpenProductDetails}
-                importSource={importSource}
-                poFileId={response?.data?.poFile?.id}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                //@ts-ignore
-                columnConfig={
-                  importSource === 'manual'
-                    ? Object.fromEntries(
-                        Object.entries(orderEditColumnConfig).filter(
-                          ([key]) =>
-                            !key.includes('multiMapping') &&
-                            !key.includes('uploadedQty')
+              !_.isEmpty(filteredEditableData) ? (
+                <OrderEditList
+                  data={filteredEditableData}
+                  setData={setEditableData}
+                  updateEditableData={updateEditableData}
+                  setSelectedId={setSelectedId}
+                  setIsOpen={setIsOpenProductDetails}
+                  importSource={importSource}
+                  poFileId={response?.data?.poFile?.id}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  //@ts-ignore
+                  columnConfig={
+                    importSource === 'manual'
+                      ? Object.fromEntries(
+                          Object.entries(orderEditColumnConfig).filter(
+                            ([key]) =>
+                              !key.includes('multiMapping') &&
+                              !key.includes('uploadedQty')
+                          )
                         )
-                      )
-                    : orderEditColumnConfig
-                }
-              />
+                      : orderEditColumnConfig
+                  }
+                />
+              ) : (
+                <EmptyView
+                  image={SVGS.NoProducts}
+                  header={
+                    filterEmpty
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
+                  }
+                  subHeader={''}
+                />
+              )
             ) : (
               <OrderDetailsList
                 data={filteredData}
