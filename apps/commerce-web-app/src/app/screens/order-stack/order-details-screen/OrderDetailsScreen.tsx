@@ -980,7 +980,10 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const disableSaveChanges = useMemo(() => {
-    if (response?.data?.lines?.length !== editableData?.length) {
+    if (editableData?.length === 0) {
+      return true
+    }
+    if (response?.data?.lines?.length !== editableData?.length  ) {
       return false;
     }
     for (let i = 0; i < editableData.length; i++) {
@@ -1022,7 +1025,7 @@ export const OrderDetailsScreen: React.FC = () => {
         return {
           sequence: line?.sequence,
           skuCode: line?.productVariant?.sku,
-          distributorProductName: line?.distributorProductName,
+          uploadedProductName: line?.uploadedProductName,
           productTitle: {
             text: line?.productVariant?.translations[0]?.name,
             promotionId: line?.promotionIds?.length

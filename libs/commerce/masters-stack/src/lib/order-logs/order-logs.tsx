@@ -8,9 +8,12 @@ import {
   useAppSelector,
   OrderLogsTypes,
   Audit,
+  getSelectedPrincipalAccount,
+  getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface OrdersLogsProps {
   open: boolean;
@@ -26,7 +29,20 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [getAuditLogs, auditLogsResponse] = useGetOrdersLogsMutation();
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const selectedPrincipalWorkspaceId = linkedWorkSpaces?.find(
+    (x) => x.id === selectedLinkedWorkSpace?.id
+  )?.principalWorkspaceId;
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const customerWorkspaceId =
+    loggedInUserType === 'distributor'
+      ? selectedPrincipalWorkspaceId ?? ''
+      : workspaceId;
+
   const [isHovered, setIsHovered] = useState(false);
 
   const handlePressIn = () => {
@@ -45,7 +61,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   useEffect(() => {
     open &&
       getAuditLogs({
-        workspaceId,
+        workspaceId: customerWorkspaceId,
         orderId,
         action: OrderLogsTypes.UPDATE,
       });
