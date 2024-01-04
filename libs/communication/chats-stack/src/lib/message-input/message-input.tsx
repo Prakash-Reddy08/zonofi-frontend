@@ -31,6 +31,7 @@ import {
 import { usePubNub } from 'pubnub-react';
 import MessageOptionsMenu from '../message-options-menu/message-options-menu';
 import { FileUploadOutput, MessageType } from '@zonofi/shared';
+import { MessagePreview } from '../message-preview';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -365,9 +366,7 @@ export const MessageInput: FC<MessageInputProps> = (
           </button>
         )}
       </div>
-      {file?.map((f) => (
-        <div>{f.name}</div>
-      ))}
+      <MessagePreview type={messageType} files={file} />
     </div>
   );
 };

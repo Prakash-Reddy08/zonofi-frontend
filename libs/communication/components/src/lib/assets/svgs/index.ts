@@ -16,6 +16,7 @@ import { ReactComponent as MsgImage } from './msgImage.svg';
 import { ReactComponent as MsgDoc } from './msgDoc.svg';
 import { ReactComponent as MsgCatalog } from './msgCatalog.svg';
 import { ReactComponent as MsgScheme } from './msgScheme.svg';
+import { ReactComponent as PdfIcon } from './pdf.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -36,4 +37,5 @@ export const COMMS_SVGS = {
   MsgDoc,
   MsgImage,
   MsgScheme,
+  PdfIcon,
 };
