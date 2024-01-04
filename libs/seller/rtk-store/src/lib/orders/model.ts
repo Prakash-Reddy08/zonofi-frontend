@@ -512,6 +512,7 @@ export interface LineData {
   unitPrice: string;
   isMultiMappingAvailable: boolean;
   unitPriceWithTax: string;
+  uploadedProductName: string;
   discountedUnitPrice: string;
   discountedUnitPriceWithTax: string;
   proratedUnitPrice: string;
@@ -1534,6 +1535,7 @@ export interface EditLineData {
   divisionName: string;
   sequence?: number;
   distributorProductName?: string;
+  uploadedProductName?: string;
   minOrderQty: number;
 }
 

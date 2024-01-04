@@ -245,7 +245,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
-        dtProductTitle: item?.distributorProductName ?? '-',
+        dtProductTitle: item?.uploadedProductName ?? '-',
         productTitle: {
           text: item?.productVariant?.translations[0]?.name,
           // <>
