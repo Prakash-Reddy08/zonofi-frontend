@@ -2,7 +2,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, ALL_ROUTES } from '@zonofi/shared';
+import { ThemeContext, ALL_ROUTES, LinearGradientCard } from '@zonofi/shared';
 import {
   useAppSelector,
   getConfigByTableKey,
@@ -22,9 +22,7 @@ import {
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
-import {
-  CustomHeader,
-} from '@zonofi/seller-design-system';
+import { CustomHeader } from '@zonofi/seller-design-system';
 
 export interface InvoiceDetailsProps {}
 
@@ -60,8 +58,6 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     .filter((key) => columnConfig[key].isAdditional)
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
-
-
   const getSortingList = (sortBy) => {
     let sortList;
     if (sortDirection === 'DESC') {
@@ -87,17 +83,10 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
     }
   }, [searchParams]);
 
-
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        width: '100%',
-        overflow: 'hidden',
-        height: '100%',
-      }}
+      style={{ flex: 1, marginHorizontal: 10 }}
     >
       <InvoiceDetailsHeader
         title={response?.data?.docNumber}
@@ -124,20 +113,13 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
         paymentData={inviteResponse?.data}
         isLoading={response?.isLoading || inviteResponse?.isLoading}
       />
-      <LinearGradient
-        colors={[
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ]}
-        start={{ y: 0.0, x: 0.0 }}
-        end={{ y: 1.0, x: 0.0 }}
-        style={{
-          height: '100%',
-          marginHorizontal: 10,
+      <LinearGradientCard
+        cardStyle={{
+          flex: 1,
           borderRadius: 4,
         }}
       >
-        <View style={{ height: '7%', marginTop: 7, paddingHorizontal: 20 }}>
+        <View style={{ paddingLeft: 18, paddingRight: 12 }}>
           <CustomHeader
             left={['heading']}
             right={['columns']}
@@ -156,15 +138,17 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           />
         </View>
         {/* <AppliedSmartFilterView /> */}
-        <InvoiceDetailsList
-          columnConfig={columnConfig}
-          invoiceLineData={invoiceLines}
-          sortDirection={sortDirection}
-          setSortDirection={setSortDirection}
-          setSortBy={setSortBy}
-          invoiceId={response?.data?.id ?? ''}
-        />
-      </LinearGradient>
+        <View style={{ zIndex: 0, flex: 1 }}>
+          <InvoiceDetailsList
+            columnConfig={columnConfig}
+            invoiceLineData={invoiceLines}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            setSortBy={setSortBy}
+            invoiceId={response?.data?.id ?? ''}
+          />
+        </View>
+      </LinearGradientCard>
     </LinearGradient>
   );
 };
