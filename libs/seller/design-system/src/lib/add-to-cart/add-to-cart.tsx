@@ -229,6 +229,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       if (value < qtyMultiplier) {
         setMoqError(true);
         setIsEdit(false);
+        setQuantity(product.quantity.toString());
       } else if (value !== product.quantity) {
         sendPostRequest(value);
       }
@@ -390,6 +391,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           'Quantity cannot be below the Minimum Order Quantity (MOQ)'
       ) {
         setMoqError(true);
+        setQuantity(product.quantity.toString());
       }
       dispatchToast(
         `${(response?.error as any)?.data?.message?.message}`,
@@ -568,6 +570,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               setIsEdit(true);
               if (isFinite(Number(value)) && Number(value) >= 0) {
                 setQuantity(Number(value));
+              }
+            }}
+            onBlur={() => {
+              if (quantity !== product.quantity.toString()) {
+                updateQuantity(quantity);
               }
             }}
             editable={!isLoading}

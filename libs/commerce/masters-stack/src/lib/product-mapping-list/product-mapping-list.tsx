@@ -200,7 +200,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             : '-'
           : '-',
         uploadedQty: item?.quantity || '-',
-        orderedQty: (
+        orderedQty: item?.isMapped ? (
           <View
             style={{
               flexDirection: 'row',
@@ -233,6 +233,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               />
             )}
           </View>
+        ) : (
+          '-'
         ),
         packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item, index),

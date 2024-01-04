@@ -1,8 +1,7 @@
 export enum OrderLogsTypes {
   UPDATE = 'update',
   DELETE = 'delete',
-  INSERT = 'insert'
-
+  INSERT = 'insert',
 }
 /* eslint-disable @typescript-eslint/no-empty-interface */
 export enum ModifiedQtyInput {
@@ -548,6 +547,7 @@ export interface LineData {
   poFileLineId: string;
   invoiceLineSummary: invoiceLineSummary;
   distributorProductName: string;
+  multiMapping?: string;
 }
 
 export interface invoiceLineSummary {
@@ -1558,7 +1558,6 @@ export interface UpdatedLine {
   poFileLineId?: string;
   quantity: string;
   orderLineId?: number;
-  
 }
 
 export interface UpdateOrderResponse {
@@ -1799,7 +1798,7 @@ export interface OrderLogsData {
   oldQuantity: number;
   timestamp: string;
   action: OrderLogsTypes;
-} 
+}
 
 interface productDetails {
   name: string;
