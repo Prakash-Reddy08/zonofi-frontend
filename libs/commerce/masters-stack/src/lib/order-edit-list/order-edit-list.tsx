@@ -56,7 +56,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             setSelectedId(Number(item?.productVariantId));
           },
         },
-        dtProductTitle: item?.distributorProductName ?? '-',
+        dtProductTitle: item?.uploadedProductName ?? '-',
         productTitle: {
           text: item?.productTitle?.text,
           promotionId: item?.productTitle?.promotionId
