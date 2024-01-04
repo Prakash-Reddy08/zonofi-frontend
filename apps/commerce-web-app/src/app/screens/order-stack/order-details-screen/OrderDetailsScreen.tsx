@@ -265,7 +265,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
   const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
   const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
-  const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
 
   const getPayload = () => {
     const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
