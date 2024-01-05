@@ -1536,7 +1536,10 @@ export interface EditLineData {
   sequence?: number;
   distributorProductName?: string;
   uploadedProductName?: string;
+  orderLineId?: number;
   minOrderQty: number;
+  remapped?: boolean;
+  deleted?: boolean;
 }
 
 export interface ProductTitle {

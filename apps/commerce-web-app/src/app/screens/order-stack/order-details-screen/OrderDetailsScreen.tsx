@@ -91,6 +91,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const [filteredData, setFilteredData] = useState<LineData[]>([]);
+  const [oldLinesData, setOldLinesData] = useState<EditLineData[]>([]);
   const [editableData, setEditableData] = useState<EditLineData[]>([]);
   const [filteredEditableData, setFilteredEditableData] = useState<
     EditLineData[]
@@ -415,42 +416,35 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onSaveChanges = () => {
-    const oldLines = response?.data?.lines;
+    const oldLines = oldLinesData;
     const newLines = [...editableData];
 
-    let updatedLines: UpdatedLine[] = [];
+    const updatedLines: UpdatedLine[] = [];
+
     newLines?.forEach((line) => {
-      updatedLines?.push({
+      const lineData = {
         productVariantId: line?.productVariantId,
         poFileLineId: line?.poFileLineId,
         quantity: line?.newQty?.toString(),
-      });
-    });
-
-    updatedLines = updatedLines?.map((line, index) => {
-      const isIncludes = oldLines?.some(
-        (oldLine) => line?.productVariantId === oldLine?.productVariant?.id
-      );
-      const updatedPVId = oldLines?.find(
-        (oldLine, oldLineIndex) => index === oldLineIndex
-      )?.productVariant?.id;
-      if (!isIncludes) {
-        return {
-          ...line,
-          productVariantId: line?.productVariantId,
+      };
+      if (line?.remapped) {
+        updatedLines?.push({
+          ...lineData,
           orderLineId: line?.orderLineId,
-        };
+        });
       } else {
-        return line;
+        updatedLines?.push(lineData);
       }
     });
+
     const currentLines = newLines?.map((x) => x?.productVariantId);
+
     const deletedLines = oldLines?.filter(
-      (x) => !currentLines?.includes(x?.productVariant?.id)
+      (x) => !currentLines?.includes(x?.productVariantId) && x?.deleted
     );
     deletedLines?.forEach((line) => {
       updatedLines?.push({
-        productVariantId: line?.productVariant.id,
+        productVariantId: line?.productVariantId,
         poFileLineId: line?.poFileLineId,
         quantity: '0',
       });
@@ -489,7 +483,10 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [submitResponse]);
 
   useEffect(() => {
-    if (saveChangesResponse?.isSuccess && _.isEmpty(saveChangesResponse?.data?.errors)) {
+    if (
+      saveChangesResponse?.isSuccess &&
+      _.isEmpty(saveChangesResponse?.data?.errors)
+    ) {
       setIsEdit(false);
       fetch(getPayload());
       getOrderDetailsSummary(getPayload());
@@ -763,9 +760,10 @@ export const OrderDetailsScreen: React.FC = () => {
           (line) => line?.productVariantId === productVariantId
         );
         if (selectedLineIndex !== -1) {
-          let newEditableData = [...editableData];
+          const newEditableData = [...editableData];
           newEditableData[selectedLineIndex] = {
             ...updatedLineData,
+            remapped: true,
           };
           setEditableData(newEditableData);
         }
@@ -776,6 +774,16 @@ export const OrderDetailsScreen: React.FC = () => {
             (line) => line?.productVariantId !== productVariantId
           );
         });
+        setOldLinesData(
+          oldLinesData?.map((data) =>
+            data?.productVariantId === productVariantId
+              ? {
+                  ...data,
+                  deleted: true,
+                }
+              : data
+          )
+        );
         break;
       case 'addMultipleLines':
         setEditableData((prevState) => {
@@ -1007,9 +1015,9 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const disableSaveChanges = useMemo(() => {
     if (editableData?.length === 0) {
-      return true
+      return true;
     }
-    if (response?.data?.lines?.length !== editableData?.length  ) {
+    if (response?.data?.lines?.length !== editableData?.length) {
       return false;
     }
     for (let i = 0; i < editableData.length; i++) {
@@ -1047,8 +1055,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (isEdit) {
-      const editData: EditLineData[] = response?.data?.lines?.map((line) => {
-        return {
+      const filteredData: EditLineData[] = response?.data?.lines?.map(
+        (line) => ({
           sequence: line?.sequence,
           skuCode: line?.productVariant?.sku,
           uploadedProductName: line?.uploadedProductName,
@@ -1065,14 +1073,18 @@ export const OrderDetailsScreen: React.FC = () => {
           productVariantId: line?.productVariant?.id,
           id: line?.id,
           newQty: line?.quantity,
+          orderLineId: line?.id,
           poFileLineId: line?.poFileLineId,
           isEdited: false,
           divisionId: line?.divisionId,
           divisionName: line?.divisionName,
           minOrderQty: line?.minOrderQty || 1,
-        };
-      });
-      setEditableData(editData);
+          remapped: false,
+          deleted: false,
+        })
+      );
+      setEditableData(filteredData);
+      setOldLinesData(filteredData);
     }
   }, [isEdit]);
 
