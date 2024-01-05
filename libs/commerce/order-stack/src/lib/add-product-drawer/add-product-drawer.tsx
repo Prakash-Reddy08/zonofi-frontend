@@ -120,6 +120,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           multiMapping: '-',
           divisionId: row?.division && row?.division[0]?.divisionId,
           divisionName: (row?.division && row?.division[0]?.name) || '',
+          minOrderQty: row?.minOrderQty || row?.promotions?.[0]?.minQtyASC || 1,
         });
       });
       updateEditableData(
@@ -140,6 +141,7 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
           multiMapping: '-',
           divisionId: '',
           divisionName: '',
+          minOrderQty: 1,
         },
         newLines
       );
@@ -166,6 +168,10 @@ export const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
         selectedId={item?.productVariants[0]?.id}
         setIsOpen={setIsOpen}
         data={item?.productVariants[0]}
+        // add to order related props
+        isShowAddToOrder={true}
+        orderData={editableData}
+        setOrderData={updateEditableData}
         enableDivider={true}
       />
     );

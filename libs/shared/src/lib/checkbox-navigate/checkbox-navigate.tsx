@@ -7,6 +7,7 @@ interface CheckboxNavigateProps {
   image: any;
   navigate?: () => void;
   isHyperLink?: boolean;
+  alignment?: 'center' | 'flex-end' | 'flex-start';
 }
 
 interface NavigateProps {
@@ -21,11 +22,17 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
   image,
   navigate,
   isHyperLink,
+  alignment,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: alignment ? alignment : 'center',
+      }}
+    >
       {image}
       <Text
         onPress={() => {
@@ -48,7 +55,6 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
     </View>
   );
 };
-
 
 export const CheckboxText: React.FC<CheckboxNavigateProps> = ({
   title,

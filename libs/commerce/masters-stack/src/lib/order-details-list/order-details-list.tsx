@@ -88,10 +88,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           iconStyles={{ marginRight: -15 }}
         />
       );
-    } else if (
-      systemModifiedQty > uploadedQty &&
-      response?.data?.poFile?.importSource === 'upload'
-    ) {
+    } else if (systemModifiedQty > uploadedQty) {
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
@@ -110,6 +107,34 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       );
     } else return null;
   };
+
+  const renderImage = (item: LineData) => (
+    <ProtectedTouchableOpacity
+      permissions={['order_write']}
+      onPress={() => {
+        selectedIds?.includes(item?.id)
+          ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
+          : setSelectedIds([...selectedIds, item?.id]);
+      }}
+      style={{
+        paddingRight: 20,
+        paddingLeft: 5,
+      }}
+      disabled={loggedInUserType === 'principal' || false}
+    >
+      <Image
+        source={{
+          uri: selectedIds?.includes(item?.id)
+            ? SVGS.Checked
+            : SVGS.DefaultCheck,
+        }}
+        style={{
+          height: 15,
+          width: 15,
+        }}
+      />
+    </ProtectedTouchableOpacity>
+  );
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -203,41 +228,24 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
 
     const lineData = orderItems.map((item) => {
       return {
+        sequence: {
+          title: item?.sequence ?? '-',
+          image: renderImage(item),
+          isHyperLink: false,
+          alignment: 'flex-end'
+        },
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
-          image: (
-            <ProtectedTouchableOpacity
-              permissions={['order_write']}
-              onPress={() => {
-                selectedIds?.includes(item?.id)
-                  ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
-                  : setSelectedIds([...selectedIds, item?.id]);
-              }}
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-              disabled={loggedInUserType === 'principal' || false}
-            >
-              <Image
-                source={{
-                  uri: selectedIds?.includes(item?.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
-                }}
-                style={{
-                  height: 15,
-                  width: 15,
-                }}
-              />
-            </ProtectedTouchableOpacity>
-          ),
+          image:
+            response?.data?.poFile?.importSource === 'manual' &&
+            renderImage(item),
           isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
+        dtProductTitle: item?.uploadedProductName ?? '-',
         productTitle: {
           text: item?.productVariant?.translations[0]?.name,
           // <>
@@ -331,11 +339,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             >
               {item?.quantity}
             </Text>
-            {renderProductQtyInfo({
-              orderedQty: item?.quantity,
-              uploadedQty: item.uploadedQty ?? 0,
-              minOrderQty: item?.minOrderQty ?? 0,
-            })}
+            {response?.data?.poFile?.importSource !== 'manual' &&
+              renderProductQtyInfo({
+                orderedQty: item?.quantity,
+                uploadedQty: item.uploadedQty ?? 0,
+                minOrderQty: item?.minOrderQty ?? 0,
+              })}
           </View>
         ),
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),

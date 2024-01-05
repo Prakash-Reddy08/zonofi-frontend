@@ -306,7 +306,9 @@ export type CfaSelectCustomerColumnKey =
   | 'placeOrder';
 
 export type OrderDetailsUploadColumnKey =
+  | 'sequence'
   | 'skuCode'
+  | 'dtProductTitle'
   | 'productTitle'
   | 'uploadedQty'
   | 'orderedQty'
@@ -335,6 +337,18 @@ export type OrderDetailsUploadColumnKey =
   // | 'erpOrderNumber'
   | 'invoiceNumber'
   | 'CO';
+
+export type OrderEditUploadColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
 
 export type OrderEditColumnKey =
   | 'skuCode'
@@ -632,7 +646,9 @@ export type TableKey =
   | 'orderEdit'
   | 'cfaAddProductToOrder'
   | 'commsDetailsCustomers'
-  | 'commsDetailsTeamMembers';
+  | 'commsDetailsTeamMembers'
+  | 'orderEditUpload'
+  | 'cfaAddProductToOrder';
 
 export type BankAccountColumnKey =
   | 'bankName'

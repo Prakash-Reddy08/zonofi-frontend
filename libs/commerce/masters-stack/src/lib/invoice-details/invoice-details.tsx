@@ -58,9 +58,9 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
       value: (
         <View style={styles.column}>
           <View style={styles.row}>
-            <DetailsItem heading={'PTS'} value={invoiceLine?.PTS ?? '-'} />
-            <DetailsItem heading={'PTR'} value={invoiceLine?.PTR ?? '-'} />
-            <DetailsItem heading={'MRP'} value={invoiceLine?.MRP ?? '-'} />
+            <DetailsItem heading={'PTS'} value={invoiceLine?.listPrice ?? '-'} />
+            <DetailsItem heading={'PTR'} value={invoiceLine?.InvoicePTR ?? '-'} />
+            <DetailsItem heading={'MRP'} value={invoiceLine?.InvoiceMRP ?? '-'} />
           </View>
           <View style={[styles.row, { justifyContent: 'flex-start' }]}>
             <View style={{ width: '33.3%' }}>

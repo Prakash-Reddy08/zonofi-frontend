@@ -56,6 +56,7 @@ import {
   cfaAddProductToOrderConfig,
   commsDetailsCustomerConfig,
   commsDetailsTeamMembersConfig,
+  orderEditUploadConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -120,6 +121,7 @@ export const initialTableConfigState: TableConfig = {
     cfaAddProductToOrder: cfaAddProductToOrderConfig,
     commsDetailsCustomers: commsDetailsCustomerConfig,
     commsDetailsTeamMembers: commsDetailsTeamMembersConfig,
+    orderEditUpload: orderEditUploadConfig,
   },
 };
 

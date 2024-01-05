@@ -8,9 +8,12 @@ import {
   useAppSelector,
   OrderLogsTypes,
   Audit,
+  getSelectedPrincipalAccount,
+  getLinkedWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface OrdersLogsProps {
   open: boolean;
@@ -26,7 +29,20 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [getAuditLogs, auditLogsResponse] = useGetOrdersLogsMutation();
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const loggedInUserType = useGetLoggedInUserType();
+
+  const selectedPrincipalWorkspaceId = linkedWorkSpaces?.find(
+    (x) => x.id === selectedLinkedWorkSpace?.id
+  )?.principalWorkspaceId;
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const customerWorkspaceId =
+    loggedInUserType === 'distributor'
+      ? selectedPrincipalWorkspaceId ?? ''
+      : workspaceId;
+
   const [isHovered, setIsHovered] = useState(false);
 
   const handlePressIn = () => {
@@ -45,7 +61,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
   useEffect(() => {
     open &&
       getAuditLogs({
-        workspaceId,
+        workspaceId: customerWorkspaceId,
         orderId,
         action: OrderLogsTypes.UPDATE,
       });
@@ -78,7 +94,9 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
             {`${data?.sku} | ${data?.productName} | ${data?.quantity} `}
             {getContent('changed from')}
             {` ${data?.sku} | ${data?.oldQuantity} `}
-            {getContent('in sequence number ')} {`${data?.sequence}.`}
+            {!_.isUndefined(data?.sequence) &&
+              !_.isNull(data?.sequence) &&
+              `${getContent('in sequence number')} ${data?.sequence}.`}
           </Text>
           {getTime(data?.time)}
         </View>
@@ -92,9 +110,10 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`${data?.sku} | ${data?.productName} | ${data?.oldQuantity}`}{' '}
-            {getContent('deleted in sequence number')}
-            {` ${data?.sequence}.`}
+            {`${data?.sku} | ${data?.productName} | ${data?.oldQuantity} deleted `}
+            {!_.isUndefined(data?.sequence) &&
+              !_.isNull(data?.sequence) &&
+              `${getContent('in sequence number')} ${data?.sequence}.`}
           </Text>
           {getTime(data?.time)}
         </View>
@@ -109,8 +128,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
             {getContent('New product added,')}{' '}
-            {`${data?.sku} | ${data?.productName} | ${data?.quantity}`}{' '}
-            {getContent(`in the order sequence number ${data?.sequence}`)}
+            {`${data?.sku} | ${data?.productName} | ${data?.quantity}`}
           </Text>
           {getTime(data?.time)}
         </View>
@@ -131,6 +149,53 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
     }
   };
 
+  const renderHeader = () => (
+    <View
+      style={[
+        {
+          backgroundColor: theme.drawer.header,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          padding: 20,
+          height: 64,
+        },
+      ]}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Image
+          source={{ uri: SVGS.TimeLine }}
+          style={{ height: 30, width: 30, marginRight: 8 }}
+        />
+        <Text
+          style={{
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            fontSize: 22,
+            color: theme.text.primary,
+          }}
+        >
+          Order Log
+        </Text>
+      </View>
+      {isHovered ? (
+        <img
+          alt="x"
+          src={SVGS.HoverActive}
+          onMouseLeave={handlePressOut}
+          onClick={() => closeDrawer()}
+          style={{ cursor: 'pointer' }}
+        />
+      ) : (
+        <img
+          alt="x"
+          src={SVGS.Default}
+          onMouseEnter={handlePressIn}
+          onClick={() => closeDrawer()}
+          style={{ cursor: 'pointer' }}
+        />
+      )}
+    </View>
+  );
+
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
@@ -148,54 +213,12 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
       >
         {auditLogsResponse?.isLoading ? (
           <View style={{ height: '100vh' }}>
+            {renderHeader()}
             <LoadingSpinner size={'large'} />
           </View>
         ) : !_.isEmpty(auditLogsResponse?.data) ? (
           <View style={{ height: '100vh' }}>
-            <View
-              style={[
-                {
-                  backgroundColor: theme.drawer.header,
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  padding: 20,
-                  height: 64,
-                },
-              ]}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Image
-                  source={{ uri: SVGS.TimeLine }}
-                  style={{ height: 30, width: 30, marginRight: 8 }}
-                />
-                <Text
-                  style={{
-                    fontFamily: theme.fontConfig.bold.fontFamily,
-                    fontSize: 22,
-                    color: theme.text.primary,
-                  }}
-                >
-                  Order Log
-                </Text>
-              </View>
-              {isHovered ? (
-                <img
-                  alt="x"
-                  src={SVGS.HoverActive}
-                  onMouseLeave={handlePressOut}
-                  onClick={() => closeDrawer()}
-                  style={{ cursor: 'pointer' }}
-                />
-              ) : (
-                <img
-                  alt="x"
-                  src={SVGS.Default}
-                  onMouseEnter={handlePressIn}
-                  onClick={() => closeDrawer()}
-                  style={{ cursor: 'pointer' }}
-                />
-              )}
-            </View>
+            {renderHeader()}
             <ScrollView
               showsVerticalScrollIndicator={true}
               contentContainerStyle={Styles.container}
@@ -224,11 +247,14 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
             </ScrollView>
           </View>
         ) : (
-          <View style={Styles.emptyView}>
-            <Text style={[fontStyles, { fontSize: 16 }]}>
-              No Order Logs Found..!
-            </Text>
-          </View>
+          <>
+            {renderHeader()}
+            <View style={Styles.emptyView}>
+              <Text style={[fontStyles, { fontSize: 16 }]}>
+                No Order Logs Found..
+              </Text>
+            </View>
+          </>
         )}
       </Drawer>
     </Modal>
@@ -267,7 +293,7 @@ const Styles = StyleSheet.create({
     marginRight: 12,
   },
   emptyView: {
-    height: '100vh',
+    height: '90vh',
     justifyContent: 'center',
     alignItems: 'center',
   },

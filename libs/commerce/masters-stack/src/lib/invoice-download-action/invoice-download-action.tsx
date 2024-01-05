@@ -61,7 +61,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
   const [downloadType, setDownloadType] = useState<DownloadType>(
-    DownloadType.IL
+    DownloadType.AIOCD
   );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [downloadInvoice, downloadInvoiceResponse] =
@@ -128,8 +128,8 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
 
   const renderOptions = () => (
     <>
-      <View style={{ marginLeft: -2, width: '100%' }}>
-        <CheckListItem
+      <View style={{ marginLeft: -7, width: '100%' }}>
+        {/* <CheckListItem
           listItem={{
             id: DownloadType.AIOCD,
             value: 'AIOCD Format (CSV)',
@@ -140,13 +140,13 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
           }}
           selectedIds={[downloadType]}
           showCheckIcon={true}
-        />
+        /> */}
       </View>
       <View style={{ marginLeft: -2, width: '100%' }}>
         <CheckListItem
           listItem={{
-            id: DownloadType.IL,
-            value: 'Invoiced Lines',
+            id: DownloadType.AIOCD,
+            value: 'Universal CSV Invoice',
             fontSize: 13,
           }}
           onPress={() => {
@@ -184,7 +184,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
         <View
           style={{ flexDirection: 'row', alignItems: 'center', minWidth: 460 }}
         >
-          <CheckListItem
+          {/* <CheckListItem
             listItem={{
               id: DownloadType.AIOCD,
               value: 'AIOCD Format (CSV)',
@@ -206,11 +206,11 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
               setDownloadType(DownloadType.AIOCD);
             }}
             selectedIds={[downloadType]}
-          />
+          /> */}
           <CheckListItem
             listItem={{
-              id: DownloadType.IL,
-              value: 'Invoiced Lines',
+              id: DownloadType.AIOCD,
+              value: 'Universal CSV Invoice',
               fontSize: 13,
               icon: (
                 <Image
@@ -356,7 +356,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                   style={{
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
                     fontSize: 16,
-                    textAlign: 'center',
+                    textAlign: 'left',
                     paddingBottom: 10,
                   }}
                 >
