@@ -1,6 +1,14 @@
-import { InvoiceSummary } from '@zonofi/zono-money-store';
-
+export enum OrderLogsTypes {
+  UPDATE = 'update',
+  DELETE = 'delete',
+  INSERT = 'insert',
+}
 /* eslint-disable @typescript-eslint/no-empty-interface */
+export enum ModifiedQtyInput {
+  APPLIED = 'Applied',
+  NOT_APPLIED = 'NotApplied',
+}
+
 export interface CreateOrderResponse {
   customerId: string;
   id: number;
@@ -37,6 +45,7 @@ export interface CreateOrderResponse {
   invoiceSummary: OrderInvoiceSummary;
   customerName?: string;
   distributorName?: string;
+  poFileLineId?: string;
 }
 export interface OrderInvoiceSummary {
   totalQty: number;
@@ -503,6 +512,7 @@ export interface LineData {
   unitPrice: string;
   isMultiMappingAvailable: boolean;
   unitPriceWithTax: string;
+  uploadedProductName: string;
   discountedUnitPrice: string;
   discountedUnitPriceWithTax: string;
   proratedUnitPrice: string;
@@ -534,7 +544,10 @@ export interface LineData {
   divisionName: string;
   divisionId: string;
   refOrderNumber: string;
+  poFileLineId: string;
   invoiceLineSummary: invoiceLineSummary;
+  distributorProductName: string;
+  multiMapping?: string;
 }
 
 export interface invoiceLineSummary {
@@ -714,6 +727,7 @@ export interface ListOrderRequest {
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
+      importSource?: string;
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -1219,6 +1233,7 @@ export interface POLines {
   packSize?: number;
   productVariantId?: number;
   poFileLineId?: string;
+  isOrderSubmitted?: boolean;
 }
 
 export interface ManualProductMappingRequest {
@@ -1509,15 +1524,23 @@ export interface EditLineData {
   skuCode: string;
   productTitle: ProductTitle;
   pts: number;
-  orderedQty: number;
+  uploadedQty: number;
+  multiMapping: string;
   orderedAmt: number;
-  orderSaving: number;
-  division: string;
-  headerDivision: string;
-  scheme: string;
   productVariantId: number;
   id: number | string;
   newQty?: number;
+  poFileLineId?: string;
+  isEdited: boolean;
+  divisionId: string;
+  divisionName: string;
+  sequence?: number;
+  distributorProductName?: string;
+  uploadedProductName?: string;
+  orderLineId?: number;
+  minOrderQty: number;
+  remapped?: boolean;
+  deleted?: boolean;
 }
 
 export interface ProductTitle {
@@ -1536,12 +1559,15 @@ export interface UpdateOrderRequest {
 
 export interface UpdatedLine {
   productVariantId: number;
+  poFileLineId?: string;
   quantity: string;
+  orderLineId?: number;
 }
 
 export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
+  errors: string[];
 }
 
 export interface OrderLine {
@@ -1757,4 +1783,52 @@ export interface OrderLine {
 export interface CustomFields {
   perItemPrice: any;
   skuType: any;
+}
+
+export interface SuggestedProducts {
+  companyProductCode: string;
+  productName: string;
+  mdmProductCode: string;
+  productVariantId: number;
+  pts: number;
+}
+export interface OrderLogsRequest {
+  workspaceId: string;
+  orderId: number;
+  action: string;
+}
+
+export interface OrderLogsData {
+  quantity: number;
+  oldQuantity: number;
+  timestamp: string;
+  action: OrderLogsTypes;
+}
+
+interface productDetails {
+  name: string;
+  sku: string;
+}
+export interface OrderLogsResponse {
+  orderId: number;
+  orderLineId: number;
+  sequence: number;
+  Activequantity: number;
+  productDetails: productDetails;
+  sku: string;
+  productVariantId: number;
+  poFileLineId: string;
+  data: OrderLogsData[];
+}
+
+export interface Audit {
+  date: string;
+  time: string;
+  quantity: number;
+  oldQuantity: number;
+  timestamp: string;
+  action: OrderLogsTypes;
+  productName: string;
+  sequence: number;
+  sku: string;
 }

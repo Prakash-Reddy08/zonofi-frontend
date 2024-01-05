@@ -3,13 +3,15 @@
     "devCloudfronts": {
       "commerce": "d27mg4ubdh0xu1",
       "support": "dpdt6ekw8aitz",
-      "super-admin": "d862y2cao4rfl"
+      "super-admin": "d862y2cao4rfl",
+      "comms": "d272hnwgb3u583"
     },
 
     "qaCloudfronts": {
       "commerce": "d1ocgw3prj5dp2",
       "support": "d2ct2suxggqa8s",
-      "super-admin": "d228ti1llry7i0"
+      "super-admin": "d228ti1llry7i0",
+      "comms": "d2g03i9czfxxv6"
     },
 
     "uatCloudfronts": {

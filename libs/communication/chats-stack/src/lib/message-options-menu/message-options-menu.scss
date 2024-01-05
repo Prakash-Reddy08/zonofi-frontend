@@ -1,0 +1,44 @@
+:root {
+  --options__display: flex;
+  --options__padding: 8px 0;
+  --options__background: var(--chat--light__background--1);
+  --options__fontFamily: var(--chat__fontFamily);
+  --options__boxShadow: 2px 1px 1px var(--chat--dark-shadow);
+  --options-item__padding: 8px 12px;
+  --options-item__image__size: 20px;
+  --options-item__text__color: var(--chat--light__color--1);
+  --options-item__text__fontSize: 14px;
+  --options-item__text__fontWeight: 400;
+}
+
+.pn-options {
+  display: var(--options__display);
+  padding: var(--options__padding);
+  box-shadow: var(--options__boxShadow);
+  background: var(--options__background);
+  flex-direction: column;
+}
+
+.pn-options-item {
+  display: var(--options__display);
+  flex-direction: row;
+  align-items: center;
+  padding: var(--options-item__padding);
+
+  &:hover {
+    cursor: pointer;
+    background: var(--chat--light__hover--2);
+  }
+
+  &__image {
+    height: var(--options-item__image__size);
+    width: var(--options-item__image__size);
+    margin-right: 8px;
+  }
+
+  &__text {
+    font-family: var(--options__fontFamily);
+    font-size: var(--options-item__text__fontSize);
+    font-weight: var(--options-item__text__fontWeight);
+  }
+}

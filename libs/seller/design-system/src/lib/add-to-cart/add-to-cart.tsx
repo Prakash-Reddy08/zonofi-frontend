@@ -229,6 +229,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       if (value < qtyMultiplier) {
         setMoqError(true);
         setIsEdit(false);
+        setQuantity(product.quantity.toString());
       } else if (value !== product.quantity) {
         sendPostRequest(value);
       }
@@ -269,7 +270,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const renderProductQtyInfo = () => {
     const systemModifiedQty =
       Math.ceil(selectedOrder?.uploadedQty / minOrderQty) * minOrderQty;
-
+    const uploadedQty =
+      selectedOrder?.uploadedQty > 0 ? selectedOrder?.uploadedQty : '-';
     if (
       product?.quantity > systemModifiedQty ||
       product?.quantity < systemModifiedQty
@@ -277,7 +279,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`Order quantity has been modified from ${systemModifiedQty} to ${product?.quantity}.`}
+          value={`Order quantity has been modified from ${uploadedQty} to ${product?.quantity}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           color={'#4481B4'}
           contentStyles={{
@@ -293,7 +295,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${selectedOrder?.uploadedQty} to ${product?.quantity}.`}
+          value={`System automatically adjusted the quantity from ${uploadedQty} to ${product?.quantity} as the product failed to meet the minimum order quantity.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           color={'#4481B4'}
           contentStyles={{
@@ -389,6 +391,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           'Quantity cannot be below the Minimum Order Quantity (MOQ)'
       ) {
         setMoqError(true);
+        setQuantity(product.quantity.toString());
       }
       dispatchToast(
         `${(response?.error as any)?.data?.message?.message}`,
@@ -567,6 +570,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               setIsEdit(true);
               if (isFinite(Number(value)) && Number(value) >= 0) {
                 setQuantity(Number(value));
+              }
+            }}
+            onBlur={() => {
+              if (quantity !== product.quantity.toString()) {
+                updateQuantity(quantity);
               }
             }}
             editable={!isLoading}

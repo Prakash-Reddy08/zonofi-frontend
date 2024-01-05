@@ -66,16 +66,66 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
+  const getTitle = (mainText: string) =>
+    mainText?.length > 20 ? (
+      <CustomPopUp
+        icon={
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              padding: 0,
+              margin: 0,
+              marginBottom: 3,
+            }}
+          >
+            {titleTruncate(mainText ?? '-', 20)}
+          </Text>
+        }
+        arrow={true}
+        color={'#9399B0'}
+        event={'hover'}
+        content={
+          <span
+            style={{
+              color: colors.white.color,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {mainText}
+          </span>
+        }
+        padding={'10px'}
+        border={{
+          borderRadius: 3,
+        }}
+      />
+    ) : (
+      <Text
+        style={{
+          color: theme.text.primary,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 16,
+          padding: 0,
+          margin: 0,
+          marginBottom: 3,
+        }}
+      >
+        {mainText}
+      </Text>
+    );
+
   const renderProductQtyInfo = (quantityInfo: QuantityInfo) => {
     const { uploadedQty, minOrderQty, orderedQty } = quantityInfo;
     const systemModifiedQty =
       Math.ceil(uploadedQty / minOrderQty) * minOrderQty;
-
+    const uploadedQuantity = uploadedQty > 0 ? uploadedQty : '-';
     if (orderedQty > systemModifiedQty || orderedQty < systemModifiedQty) {
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`Order quantity has been modified from ${systemModifiedQty} to ${orderedQty}.`}
+          value={`Order quantity has been modified from ${uploadedQuantity} to ${orderedQty}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           color={'#4481B4'}
           contentStyles={{
@@ -88,14 +138,11 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
           iconStyles={{ marginRight: -15 }}
         />
       );
-    } else if (
-      systemModifiedQty > uploadedQty &&
-      response?.data?.poFile?.importSource === 'upload'
-    ) {
+    } else if (systemModifiedQty > uploadedQty) {
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${uploadedQty} to ${orderedQty}.`}
+          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${uploadedQuantity} to ${orderedQty}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           color={'#4481B4'}
           contentStyles={{
@@ -110,6 +157,34 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       );
     } else return null;
   };
+
+  const renderImage = (item: LineData) => (
+    <ProtectedTouchableOpacity
+      permissions={['order_write']}
+      onPress={() => {
+        selectedIds?.includes(item?.id)
+          ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
+          : setSelectedIds([...selectedIds, item?.id]);
+      }}
+      style={{
+        paddingRight: 20,
+        paddingLeft: 5,
+      }}
+      disabled={loggedInUserType === 'principal' || false}
+    >
+      <Image
+        source={{
+          uri: selectedIds?.includes(item?.id)
+            ? SVGS.Checked
+            : SVGS.DefaultCheck,
+        }}
+        style={{
+          height: 15,
+          width: 15,
+        }}
+      />
+    </ProtectedTouchableOpacity>
+  );
 
   const getRowCellDataMap = (orderItems: LineData[]) => {
     const popupRef = useRef() as any;
@@ -203,43 +278,31 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
 
     const lineData = orderItems.map((item) => {
       return {
+        sequence: {
+          title:
+            item?.sequence === 0
+              ? item?.sequence + 1
+              : item?.sequence
+              ? item?.sequence + 1
+              : '-',
+          image: renderImage(item),
+          isHyperLink: false,
+          alignment: 'flex-end',
+        },
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
-          image: (
-            <ProtectedTouchableOpacity
-              permissions={['order_write']}
-              onPress={() => {
-                selectedIds?.includes(item?.id)
-                  ? setSelectedIds(selectedIds.filter((x) => x !== item?.id))
-                  : setSelectedIds([...selectedIds, item?.id]);
-              }}
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-              disabled={loggedInUserType === 'principal' || false}
-            >
-              <Image
-                source={{
-                  uri: selectedIds?.includes(item?.id)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
-                }}
-                style={{
-                  height: 15,
-                  width: 15,
-                }}
-              />
-            </ProtectedTouchableOpacity>
-          ),
+          image:
+            response?.data?.poFile?.importSource === 'manual' &&
+            renderImage(item),
           isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
+        dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
         productTitle: {
-          text: item?.productVariant?.translations[0]?.name,
+          text: getTitle(item?.productVariant?.translations[0]?.name ?? '-'),
           // <>
           //   {item?.productVariant?.translations[0]?.name?.length > 20 ? (
           //     <CustomPopUp
@@ -289,14 +352,37 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
               : 0,
         },
         pts: getFormattedAmount(Number(item?.unitPrice)),
-        tax: `${getFormattedAmount(
-          Number(item.linePriceWithTax) - Number(item.linePrice)
-        )} ${
-          item.taxLines && !_.isEmpty(item.taxLines)
-            ? `(${item.taxLines[0]?.taxCategory})`
-            : ''
-        }`,
-        uploadedQty: item.uploadedQty,
+        tax: (
+          <View style={{ flexDirection: 'column', alignItems: 'flex-end' }}>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 16,
+              }}
+            >
+              {getFormattedAmount(
+                Number(item.linePriceWithTax) - Number(item.linePrice)
+              )}
+            </Text>
+            <Text
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                fontSize: 14,
+              }}
+            >
+              {item.taxLines && !_.isEmpty(item.taxLines)
+                ? `(${item.taxLines[0]?.taxCategory})`
+                : ''}
+            </Text>
+          </View>
+        ),
+        uploadedQty: item.uploadedQty
+          ? item.uploadedQty > 0
+            ? item.uploadedQty
+            : '-'
+          : '-',
         orderedQty: (
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
@@ -308,11 +394,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             >
               {item?.quantity}
             </Text>
-            {loggedInUserType !== 'principal' && renderProductQtyInfo({
-              orderedQty: item?.quantity,
-              uploadedQty: item.uploadedQty,
-              minOrderQty: item?.minOrderQty ?? 0,
-            })}
+            {response?.data?.poFile?.importSource !== 'manual' &&
+              renderProductQtyInfo({
+                orderedQty: item?.quantity,
+                uploadedQty: item.uploadedQty ?? 0,
+                minOrderQty: item?.minOrderQty ?? 0,
+              })}
           </View>
         ),
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),

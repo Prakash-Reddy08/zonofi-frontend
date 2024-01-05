@@ -38,9 +38,13 @@ import {
   OrderSchemeSummaryRequest,
   UpdateOrderRequest,
   UpdateOrderResponse,
+  SuggestedProducts,
+  OrderLogsRequest,
+  OrderLogsResponse,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
+import moment from 'moment';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -735,6 +739,75 @@ export const ordersApi = Api.injectEndpoints({
         }),
       }
     ),
+
+    suggestedMappingProducts: builder.mutation<
+      SuggestedProducts[],
+      {
+        workspaceId: string;
+        poFileLineId: string;
+        customerId: string;
+      }
+    >({
+      query: (args) => ({
+        url: `commerce-v2/poFile/line/available-mapping/${args.workspaceId}?poFileLineId=${args.poFileLineId}&customerId=${args.customerId}`,
+        method: 'GET',
+      }),
+    }),
+
+    getOrdersLogs: builder.mutation<any, OrderLogsRequest>({
+      query: (args) => ({
+        url: `commerce-v2/order-logs`,
+        method: 'POST',
+        body: args,
+      }),
+      transformResponse: (res: OrderLogsResponse[]) => {
+        const formatTime = (inputDateString: string) => {
+          const inputDate = new Date(inputDateString);
+          const formattedTime = inputDate.toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+          });
+
+          return formattedTime;
+        };
+
+        const audits = res
+          ?.map((obj) => {
+            const data = obj.data?.map((x) => ({
+              ...x,
+              sequence: obj.sequence,
+              productName:
+                obj.productDetails?.name ?? obj?.productDetails ?? '-',
+              sku: obj?.productDetails.sku ?? '-',
+            }));
+            return { ...obj, data: data };
+          })
+          ?.map((data) => data?.data)
+          ?.flat()
+          ?.sort(
+            (a, b) =>
+              new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+          )
+          .map((c) => ({
+            ...c,
+            date: moment(new Date(c.timestamp))
+              .format('Do MMM, YYYY')
+              ?.toUpperCase(),
+            time: formatTime(c.timestamp),
+          }));
+        const groupedAudits = audits.reduce((acc: any, current) => {
+          const date = current.date;
+          if (!acc[date]) {
+            acc[date] = [];
+          }
+          acc[date].push(current);
+          return acc;
+        }, {});
+
+        return groupedAudits;
+      },
+    }),
   }),
 });
 
@@ -771,4 +844,6 @@ export const {
   useOrderSchemeSummaryMutation,
   useLazyDownloadPOFileDetailsQuery,
   useUpdateOrderByCfaMutation,
+  useSuggestedMappingProductsMutation,
+  useGetOrdersLogsMutation,
 } = ordersApi;

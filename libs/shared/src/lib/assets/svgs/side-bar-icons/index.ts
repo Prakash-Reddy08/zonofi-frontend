@@ -3,3 +3,5 @@ export { default as opsMetricsSideBarIcon } from './opsMetricsSideBarIcon.svg';
 export { default as rolesAndAccessSideBarIcon } from './rolesAndAccessSideBarIcon.svg';
 export { default as supportUsersSideBarIcon } from './supportUsersSideBarIcon.svg';
 export { default as reportsSideBarIcon } from './reportsSideBarIcon.svg';
+export { default as channelsSideBarIcon } from './channelsSideBarIcon.svg';
+

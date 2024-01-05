@@ -30,7 +30,6 @@ import {
   InActiveCustomerRequest,
 } from './model';
 import { Api } from '../api/root-api';
-import { dispatch } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -45,6 +44,7 @@ import {
   updateMessageHistory,
 } from './slice';
 import { getQueryParams } from '@zonofi/shared';
+import { dispatch } from '../root';
 
 let INVITE_ID: string;
 let USER_ID: string;

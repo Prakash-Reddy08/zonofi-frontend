@@ -34,4 +34,6 @@ export * from './lib/toast/toast';
 export * from './lib/multi-toast/multi-toast';
 export * from './lib/ProtectedTouchableOpacity/protected-touchable-opacity';
 export * from './lib/CustomEllipsis/custom-ellipsis';
+export * from './lib/powered-by/powered-by';
+export * from './lib/upload-options/upload-options';
 export * from './lib/add-to-order/add-to-order';

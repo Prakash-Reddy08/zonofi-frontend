@@ -8,7 +8,7 @@ import {
   getUserData,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
-import SelectDropDown from '../Settings/selectDropDown';
+import {SelectDropDown} from '../MyAccount/selectDropDown';
 import { ThemeContext, Button, fontConfig, colors } from '@zonofi/shared';
 import { ToastObj, getTag } from './TeamInviteList';
 import { ToastType } from '@zonofi/seller-design-system';

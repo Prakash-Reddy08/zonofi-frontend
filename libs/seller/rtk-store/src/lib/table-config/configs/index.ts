@@ -23,3 +23,4 @@ export * from './principal/schemes-cfa-config';
 export * from './support-user-config';
 export * from './assigned-customers-config';
 export * from './product-edit-mapping-config';
+export * from './comms';

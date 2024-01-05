@@ -436,7 +436,6 @@ export const InvoiceDetailsSummary: React.FC<InvoiceDetailsSummaryProps> = ({
         borderRadius: 4,
         marginVertical: 10,
         padding: 8,
-        marginHorizontal: 10,
         height: 92,
       }}
     >

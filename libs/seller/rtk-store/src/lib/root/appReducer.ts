@@ -34,6 +34,7 @@ import { importsSlice } from '../imports';
 import { tableConfigSlice } from '../table-config';
 import { returnsSlice } from '../returns';
 import { superAdminSlice } from '../super-admin';
+import { commsSlice } from '../communication';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -48,7 +49,6 @@ const appReducer = combineReducers({
   [paymentSlice.name]: paymentSlice.reducer,
   [invoiceSlice.name]: invoiceSlice.reducer,
   [workspaceSlice.name]: workspaceSlice.reducer,
-  [invoiceSlice.name]: invoiceSlice.reducer,
   [ledgerSlice.name]: ledgerSlice.reducer,
   [eventsSlice.name]: eventsSlice.reducer,
   [userPreferenceSlice.name]: userPreferenceSlice.reducer,
@@ -64,7 +64,6 @@ const appReducer = combineReducers({
   [sentTeamInvitesSlice.name]: sentTeamInvitesSlice.reducer,
   [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [kycSlice.name]: kycSlice.reducer,
-  [miscellaneousSlice.name]: miscellaneousSlice.reducer,
   [ordersSlice.name]: ordersSlice.reducer,
   [schemesSlice.name]: schemesSlice.reducer,
   [productsSlice.name]: productsSlice.reducer,
@@ -77,6 +76,7 @@ const appReducer = combineReducers({
   [tableConfigSlice.name]: tableConfigSlice.reducer,
   [returnsSlice.name]: returnsSlice.reducer,
   [superAdminSlice.name]: superAdminSlice.reducer,
+  [commsSlice.name]: commsSlice.reducer,
 });
 
 export default appReducer;

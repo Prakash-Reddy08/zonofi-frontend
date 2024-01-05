@@ -371,6 +371,7 @@ export interface InvoiceLine {
   invoicedQuantity: number;
   bouncedQuantity: number;
   freeQuantity: null | number;
+  listPrice: number;
   listPriceWithTax: number;
   lineTotalWithTax: number;
   SGSTAmount: number;
@@ -388,6 +389,9 @@ export interface InvoiceLine {
   taxApplied: number;
   orderedDate: string;
   orderedQuantity?: number;
+  InvoiceMRP?: number;
+  InvoicePTR?: number;
+  productTitle?: string;
 }
 
 export interface CommunicationRequest {

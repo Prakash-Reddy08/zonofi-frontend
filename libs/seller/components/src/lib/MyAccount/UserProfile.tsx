@@ -8,14 +8,13 @@ import {
   getSelectedPrincipal,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { useTheme } from 'react-native-paper';
 import { ThemeContext, fontConfig } from '@zonofi/shared';
 import { View, Text } from 'react-native';
 import FloatingTextInput from '../FloatingTextInput';
 import { Profile } from './Profile';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ErrorMessage } from './ErrroMessage';
-import { AddressErrorMsg } from './FirmDetails';
+import { AddressErrorMsg } from './FirmAddress';
 import _ from 'lodash';
 
 export interface UserDetails {
@@ -53,7 +52,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
     (x) => x.id === selectedPrincipal?.id
   );
 
-  const theme2 = useTheme() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -62,9 +60,9 @@ export const UserProfile: React.FC<UserProfileProps> = ({
     : linkedWorkspace?.principalWorkspaceId;
 
   const isEmailDisabled =
-    _.isEmpty(userDetails.emailId) ||
-    _.isUndefined(userDetails.emailId) ||
-    addressErrorMsg?.emailId.isShow
+    (_.isEmpty(userData.email) || addressErrorMsg?.emailId.isShow) &&
+    userDetailsResponse?.data &&
+    userDetailsResponse?.isSuccess
       ? false
       : true;
 
@@ -123,19 +121,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-                theme2.fonts.regular,
                 {
                   borderColor: theme.input.border,
                   marginBottom: addressErrorMsg?.userName.isShow ? 0 : 20,
                 },
               ]}
               placeholderTextstyle={[
-                theme2.fonts.regular,
                 styles.placeholderTextstyle,
                 { color: theme.input.placeHolder },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
@@ -167,16 +161,12 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-                theme2.fonts.regular,
                 { borderColor: theme.input.border, marginBottom: 0 },
               ]}
               placeholderTextstyle={[
-                theme2.fonts.regular,
                 styles.placeholderTextstyle,
                 { color: '#BFC0C2' },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,
@@ -212,7 +202,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
             <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
-                theme2.fonts.regular,
                 {
                   borderColor: theme.input.border,
                   marginBottom: 0,
@@ -220,14 +209,11 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                 },
               ]}
               placeholderTextstyle={[
-                theme2.fonts.regular,
                 styles.placeholderTextstyle,
                 {
                   color: isEmailDisabled ? '#BFC0C2' : theme.input.placeHolder,
                 },
               ]}
-              titleActiveColor="#9295a5"
-              titleInactiveColor="#9295a5"
               textInputStyles={[
                 styles.textInputStyle,
                 fontConfig.default.segoeRegular,

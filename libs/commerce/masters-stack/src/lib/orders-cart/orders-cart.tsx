@@ -261,7 +261,11 @@ export const OrdersCart: React.FC = () => {
             ? line?.product?.MOQ
             : '-',
         quantity: line.quantity,
-        uploadedQty: line.uploadedQty,
+        uploadedQty: line.uploadedQty
+          ? line.uploadedQty > 0
+            ? line.uploadedQty
+            : '-'
+          : '-',
         action: (
           <View
             style={{

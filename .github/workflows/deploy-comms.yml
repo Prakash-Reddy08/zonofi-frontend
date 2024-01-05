@@ -1,0 +1,124 @@
+name: Build and Publish Comms Web App
+
+on:
+  workflow_dispatch:
+    inputs:
+      pod:
+        type: choice
+        description: 'Pod for deployment'
+        required: true
+        options:
+          - pharmConnect
+          - zono-digital
+        default: pharmConnect
+      env:
+        type: choice
+        description: 'Environment for deployment'
+        required: true
+        options:
+          - dev
+          - qa
+          - uat
+          - prod
+        default: qa
+      
+
+jobs:
+  build-and-publish:
+    name: ${{inputs.pod}}-Comms-Web-App-${{inputs.env}}
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.pod == 'pharmConnect' && 'pharmconnect' || 'zono-digital' }}-${{ github.event.inputs.env}}
+
+    steps:
+      - name: Print Environment
+        run: echo ${{ github.event.inputs.env }}
+
+      - name: Check Branch for PROD Deployment
+        if: github.event.inputs.env == 'prod' && github.ref != 'refs/heads/pc-main'
+        run: exit 1
+
+      - name: Check out code
+        uses: actions/checkout@v2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID_RELEASE_AGENT }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY_RELEASE_AGENT }}
+          aws-region: ap-south-1
+
+      # - name: Map environment to correct value
+      #   id: map_environment
+      #   run: |
+      #     if [ "${{ github.event.inputs.env }}" == "dev" ]; then
+      #       echo "::set-output name=mapped::pharma.dev"
+      #     elif [ "${{ github.event.inputs.env }}" == "qa" ]; then
+      #       echo "::set-output name=mapped::pharma.qa"
+      #     elif [ "${{ github.event.inputs.env }}" == "uat" ]; then
+      #       echo "::set-output name=mapped::pharma.uat"
+      #     elif [ "${{ github.event.inputs.env }}" == "prod" ]; then
+      #       echo "::set-output name=mapped::pharma.prod"
+      #     else
+      #       echo "::set-output name=mapped::pharma.qa"
+      #     fi
+
+      - name: Use Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16.14.2'
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Cache dependencies
+        uses: actions/cache@v2
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Install node modules
+        run: |
+          yarn install
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: ADD project.json files
+        run: |
+          node scripts/run-${{ github.event.inputs.env }}-project-configuration-script.js ${{ github.event.inputs.pod }}
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Build Comms
+        run: |
+          yarn nx reset
+          yarn build-comms-web-app-${{ github.event.inputs.pod == 'pharmConnect' && 'pharma' || 'zono-digital' }}:${{ github.event.inputs.env }}
+        env:
+          NODE_OPTIONS: '--max_old_space_size=4096'
+
+      - name: Publish PharmConnect DEV
+        if: github.event.inputs.env == 'dev' && github.event.inputs.pod == 'pharmConnect'
+        run: |
+          yarn publish-comms-web-app-pharma:dev
+      - name: Publish PharmConnect QA
+        if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'pharmConnect'
+        run: |
+          yarn publish-comms-web-app-pharma:qa
+      - name: Publish PharmConnect UAT
+        if: github.event.inputs.env == 'uat' && github.event.inputs.pod == 'pharmConnect'
+        run: |
+          yarn publish-comms-web-app-pharma:uat
+      - name: Publish PharmConnect PROD
+        if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'pharmConnect'
+        run: |
+          yarn publish-comms-web-app-pharma:prod
+      - name: Publish Zono Digital QA
+        if: github.event.inputs.env == 'qa' && github.event.inputs.pod == 'zono-digital'
+        run: |
+          yarn publish-comms-web-app-${{ github.event.inputs.pod  }}:qa
+      - name: Publish Zono Digital PROD
+        if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'zono-digital'
+        run: |
+          yarn publish-comms-web-app--${{ github.event.inputs.pod  }}:prod

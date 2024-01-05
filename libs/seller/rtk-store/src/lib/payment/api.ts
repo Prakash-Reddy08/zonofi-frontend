@@ -29,9 +29,9 @@ import {
   PaymentPreferencesResponse,
 } from './model';
 import { Api } from '../api/root-api';
-import { updateReceivedPaymentsData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { getConfigValue, getQueryParams } from '@zonofi/shared';
+import { updateReceivedPaymentsData } from './slice';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({

@@ -8,47 +8,29 @@ export const orderEditConfig: Record<OrderEditColumnKey, ColumnConfig> = {
   productTitle: {
     name: 'Product Title',
     field: 'textWidOfferTooltip',
+    isComponent: true
   },
   pts: {
     name: 'PTS',
     sortField: 'pts',
     alignment: 'flex-end',
   },
+  uploadedQty: {
+    name: 'Uploaded Qty',
+    alignment: 'flex-end',
+  },
   orderedQty: {
     name: 'Ordered Qty',
-    alignment: 'flex-end',
-    sortField: 'orderedQty',
-  },
-  modifyQty: {
-    name: 'Modify Qty',
     field: 'addToOrder',
     alignment: 'flex-end',
   },
   orderedAmt: {
     name: 'Ordered Amt',
     alignment: 'flex-end',
-    sortField: 'proratedLinePriceWithTax',
   },
-  orderSaving: {
-    name: 'Order Saving',
-    alignment: 'flex-end',
-    isAdditional: true,
-    isVisible: false,
-  },
-  headerDivision: {
-    name: 'Header Division',
-    isAdditional: true,
-    isVisible: false,
-  },
-  scheme: {
-    name: 'Scheme',
-    isAdditional: true,
-    isVisible: false,
-  },
-  division: {
-    name: 'Division',
-    isAdditional: true,
-    isVisible: false,
+  multiMapping: {
+    name: 'Multi Mapping',
+    sortField: 'multiMapping',
   },
   actions: {
     name: '',

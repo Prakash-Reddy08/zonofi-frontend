@@ -1,5 +1,5 @@
 import { Button, Z_SVGS } from '@zonofi/seller-design-system';
-import { SHARED_SVGS, colors, fontConfig } from '@zonofi/shared';
+import { Environment, SHARED_SVGS, colors, fontConfig, getConfigValue } from '@zonofi/shared';
 import React from 'react';
 import { View, StyleSheet, Text, Image, ScrollView } from 'react-native';
 import {
@@ -14,6 +14,8 @@ export interface GetStartedProps {
 }
 
 export const GetStarted: React.FC<GetStartedProps> = ({ navigate }) => {
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   return (
     <ScrollView style={styles.container}>
       <View style={styles.row}>
@@ -29,7 +31,14 @@ export const GetStarted: React.FC<GetStartedProps> = ({ navigate }) => {
         {/* <Image
           source={{ uri: Z_SVGS.PharmarackVertical, height: 70, width: 140 }}
         /> */}
-        <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
+        <img
+          src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+          style={{
+            ...styles.brandLogo,
+            width: isPharmConnect ? 140 : 80,
+          }}
+          alt="logo"
+        />
       </View>
       <View style={styles.cardsContainer}>
         <View style={[styles.cardsRow, { marginBottom: 8 }]}>
