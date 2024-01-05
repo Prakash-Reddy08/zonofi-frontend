@@ -29,6 +29,9 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
+import MessageOptionsMenu from '../message-options-menu/message-options-menu';
+import { FileUploadOutput, MessageType } from '@zonofi/shared';
+import { MessagePreview } from '../message-preview';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -95,6 +98,8 @@ export const MessageInput: FC<MessageInputProps> = (
     theme,
     startTypingIndicator,
     stopTypingIndicator,
+    messageType,
+    setMessageType,
   } = useMessageInputCore({
     draftMessage,
     senderInfo,
@@ -191,9 +196,9 @@ export const MessageInput: FC<MessageInputProps> = (
     }
   };
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (file: FileUploadOutput[], msgType: MessageType) => {
     try {
-      const file = event.target.files[0];
+      setMessageType(msgType);
       setFile(file);
     } catch (e) {
       onError(e);
@@ -260,7 +265,7 @@ export const MessageInput: FC<MessageInputProps> = (
           className="pn-msg-input__fileInput"
           data-testid="file-upload"
           id="file-upload"
-          onChange={handleFileChange}
+          // onChange={handleFileChange}
           ref={fileRef}
           type="file"
         />
@@ -305,24 +310,24 @@ export const MessageInput: FC<MessageInputProps> = (
     </div>
   );
 
-  const renderFilePreview = () => {
-    if (filePreviewRenderer) {
-      return filePreviewRenderer(file);
-    }
+  // const renderFilePreview = () => {
+  //   if (filePreviewRenderer) {
+  //     return filePreviewRenderer(file);
+  //   }
 
-    if (!file) {
-      return null;
-    }
+  //   if (!file) {
+  //     return null;
+  //   }
 
-    return (
-      <div
-        className="pn-msg-input__file-preview-container"
-        data-testid="file-preview-container"
-      >
-        {file.name}
-      </div>
-    );
-  };
+  //   return (
+  //     <div
+  //       className="pn-msg-input__file-preview-container"
+  //       data-testid="file-preview-container"
+  //     >
+  //       {file.name}
+  //     </div>
+  //   );
+  // };
 
   return (
     <div
@@ -330,7 +335,7 @@ export const MessageInput: FC<MessageInputProps> = (
         disabled ? 'pn-msg-input--disabled' : ''
       }`}
     >
-      {renderFilePreview()}
+      {/* {renderFilePreview()} */}
       <div className="pn-msg-input__wrapper">
         {!actionsAfterInput && renderActions()}
         <textarea
@@ -346,6 +351,7 @@ export const MessageInput: FC<MessageInputProps> = (
           value={text}
         />
         {actionsAfterInput && renderActions()}
+        <MessageOptionsMenu handleFileChange={handleFileChange} />
         {!hideSendButton && !disabled && (
           <button
             aria-label="Send"
@@ -360,6 +366,7 @@ export const MessageInput: FC<MessageInputProps> = (
           </button>
         )}
       </div>
+      {file?.length ? <MessagePreview type={messageType} files={file} /> : null}
     </div>
   );
 };

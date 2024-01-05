@@ -1,4 +1,4 @@
-import { MessageType } from '@zonofi/shared';
+import { MessageTypeEnum } from '@zonofi/shared';
 
 export interface PubNubMessage {
   entity: Message;
@@ -87,8 +87,8 @@ export interface PnGcmData {
   eventDate: string;
   eventId: string;
   eventType?: EventType;
-  messageType: MessageType;
-  messageSubType?: MessageType;
+  messageType: MessageTypeEnum;
+  messageSubType?: MessageTypeEnum;
   inviteId?: string;
   customerName?: string;
   workspace?: MessageWorkspace;
@@ -307,7 +307,7 @@ export interface UserData {
   lName: string;
   avatar?: UserAvatar;
   email: string;
-  id:string;
+  id: string;
 }
 export interface UserAvatar {
   mimeType: string;

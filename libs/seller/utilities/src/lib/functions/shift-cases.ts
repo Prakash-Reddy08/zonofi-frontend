@@ -3,7 +3,7 @@ import {
   MessageAdditionalInfo,
   PaymentAdditionalInfo,
 } from '@zonofi/seller-rtk-store';
-import { MessageType } from '@zonofi/shared';
+import { MessageTypeEnum } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const getConditionalNavigationShiftCases = (
@@ -12,7 +12,7 @@ export const getConditionalNavigationShiftCases = (
   eventType?: EventType
 ) => {
   return {
-    [MessageType.TEXT_MESSAGE]: () => {
+    [MessageTypeEnum.TEXT_MESSAGE]: () => {
       const messageAddInfo = JSON.parse(addInfo) as MessageAdditionalInfo;
       return navigateToScreen(
         SELLER_NATIVE_APP_ROUTES.CHATS_STACK,
@@ -21,7 +21,7 @@ export const getConditionalNavigationShiftCases = (
       );
     },
 
-    [MessageType.TIMELINE]: () => {
+    [MessageTypeEnum.TIMELINE]: () => {
       switch (eventType) {
         case EventType.Payment: {
           const paymentAddInfo = JSON.parse(addInfo) as PaymentAdditionalInfo;

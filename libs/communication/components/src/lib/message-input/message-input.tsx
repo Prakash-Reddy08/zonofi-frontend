@@ -11,7 +11,12 @@ import {
   ErrorFunctionAtom,
 } from '../state-atoms';
 import { UriFileInput } from 'pubnub';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  useAppSelector,
+  useGetSignUrlMutation,
+} from '@zonofi/seller-rtk-store';
+import { FileUploadOutput, MessageType, UploadToS3 } from '@zonofi/shared';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */
@@ -52,7 +57,8 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     props;
 
   const [text, setText] = useState(draftMessage || '');
-  const [file, setFile] = useState<File | UriFileInput>(null);
+  const [file, setFile] = useState<FileUploadOutput[]>([]);
+  const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
   const [loader, setLoader] = useState(false);
   const [users] = useAtom(UsersMetaAtom);
@@ -61,12 +67,13 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const [onErrorObj] = useAtom(ErrorFunctionAtom);
   const onError = onErrorObj.function;
   const [typingIndicatorTimeout] = useAtom(TypingIndicatorTimeoutAtom);
+  const [getPresignedUrl] = useGetSignUrlMutation();
 
   /*
   /* Helper functions
   */
   const isValidInputText = () => {
-    return !!text.trim().length;
+    return !!text.trim().length || file?.length;
   };
 
   /*
@@ -80,23 +87,48 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       let message = {
         id: uuid.v4(),
         text,
-        type: file ? '' : 'default',
+        type: messageType,
         ...(senderInfo && {
           sender: users.find((u) => u.id === pubnub.getUUID()),
         }),
         createdAt: new Date().toISOString(),
-        userName: userDetails?.firstName
+        userName: userDetails?.firstName,
       } as MessagePayload;
       setLoader(true);
 
-      if (file) {
-        await pubnub.sendFile({ channel, file, message });
-        onSend && onSend(file);
-      } else if (text) {
-        if (onBeforeSend) message = onBeforeSend(message) || message;
-        await pubnub.publish({ channel, message });
-        onSend && onSend(message);
+      if (file?.length) {
+        try {
+          const files = [];
+          await Promise.all(
+            file?.map(async (f) => {
+              const { file } = f;
+              const userId = pubnub.getUUID();
+              const signedUrl = await getPresignedUrl({
+                fileName: file.name,
+                type: file.type,
+                contentType: file.type,
+                destination: 'channels',
+                method: 'put',
+                channelId: channel,
+                messageId: message?.id,
+                userId: userId,
+              }).unwrap();
+              const { presignedUrl } = signedUrl;
+              await UploadToS3(presignedUrl, f);
+              files.push({
+                url: presignedUrl,
+                name: file.name,
+                type: file.type,
+              });
+            })
+          );
+          message = { ...message, files: files };
+        } catch (error) {
+          onError(error);
+        }
       }
+
+      await pubnub.publish({ channel, message });
 
       if (typingIndicator) stopTypingIndicator();
       clearInput();
@@ -164,5 +196,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     theme,
     startTypingIndicator,
     stopTypingIndicator,
+    messageType,
+    setMessageType,
   };
 };

@@ -11,6 +11,7 @@ export interface CreateChannelRequest {
   workspaceId: string;
   inviteId: string;
   emojiIconId?: string;
+  folderId?: string;
 }
 
 export interface Channel {
