@@ -213,6 +213,7 @@ export const OrderScreen: React.FC = () => {
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
+        importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
       },
     };
     fetchOrderFilters(body);
@@ -255,6 +256,7 @@ export const OrderScreen: React.FC = () => {
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             customerIds: getSelectedIds(ListInputItemOptions.customers),
+            importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
           },
           includeProductInfo: true,
           includeCFA: true,
@@ -664,12 +666,14 @@ export const OrderScreen: React.FC = () => {
                       ListInputItemOptions.cfa,
                       ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
+                      ListInputItemOptions.importSource,
                     ]
                   : [
                       ListInputItemOptions.cfa,
                       ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
                       ListInputItemOptions.customers,
+                      ListInputItemOptions.importSource
                     ],
               stringInputItemOptions: [],
             }}
