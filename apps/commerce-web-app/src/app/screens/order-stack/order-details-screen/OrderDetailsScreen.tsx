@@ -459,6 +459,17 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const getErrorMessages = (msg: string[]) => {
+    let productNames = '';
+    msg?.map((string) => {
+      const str = string?.split(' ')[3];
+      productNames = productNames + (msg?.length > 1 ? `${str}, ` : `${str} `);
+    });
+    return `product${msg?.length > 1 ? 's' : ''} ${productNames} ${
+      msg?.length > 1 ? '' : 'does'
+    } not belong to the given header division`;
+  };
+
   useEffect(() => {
     if (submitResponse.isSuccess) {
       dispatch(
@@ -502,7 +513,7 @@ export const OrderDetailsScreen: React.FC = () => {
       setIsEdit(false);
       dispatch(
         showToast({
-          message: saveChangesResponse?.data?.errors[0],
+          message: getErrorMessages(saveChangesResponse?.data?.errors),
           type: ErrorVariants.DANGER,
           canDisplay: true,
           responseStatus: 'Error',
