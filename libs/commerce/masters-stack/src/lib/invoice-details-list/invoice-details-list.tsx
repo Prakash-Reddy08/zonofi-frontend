@@ -115,7 +115,8 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
             </Text>
           </View>
         ),
-        pts: item?.PTS ?? '-',
+        
+        pts: item?.listPrice ?? '-',
         orderedQuantity: item?.orderedQuantity ?? '-',
         invoicedQuantity: item?.invoicedQuantity ?? '-',
         schemeSavings: item.lineDiscount ?? '-',
@@ -124,7 +125,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
         orderId: item?.refOrderNumber ?? '-',
         poNo: item?.trackPONumber ?? '-',
         coNo: !_.isEmpty(item?.erpOrderNumber) ? item?.erpOrderNumber : '-',
-        mrp: item?.MRP ?? '-',
+        mrp: item?.InvoiceMRP ?? '-',
         freeQuantity: item?.freeQuantity ?? '-',
         bouncedQuantity: item?.bouncedQuantity ?? '-',
       };
@@ -141,7 +142,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   );
 
   return (
-    <View style={{ flex: 1, zIndex: -1 }}>
+    <View style={{ flex: 1, height: '90vh' }}>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(invoiceLineData ?? []) ?? []}

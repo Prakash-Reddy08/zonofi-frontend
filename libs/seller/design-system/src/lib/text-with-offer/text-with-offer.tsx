@@ -27,6 +27,7 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
       <Text
         style={{
           fontFamily: theme.fontConfig.regular.fontFamily,
+          minWidth: 162,
         }}
         nativeID="generic-table-cell-text"
       >

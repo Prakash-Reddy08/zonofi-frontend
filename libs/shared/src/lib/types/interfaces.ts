@@ -306,7 +306,9 @@ export type CfaSelectCustomerColumnKey =
   | 'placeOrder';
 
 export type OrderDetailsUploadColumnKey =
+  | 'sequence'
   | 'skuCode'
+  | 'dtProductTitle'
   | 'productTitle'
   | 'uploadedQty'
   | 'orderedQty'
@@ -335,6 +337,18 @@ export type OrderDetailsUploadColumnKey =
   // | 'erpOrderNumber'
   | 'invoiceNumber'
   | 'CO';
+
+export type OrderEditUploadColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
 
 export type OrderEditColumnKey =
   | 'skuCode'
@@ -627,7 +641,13 @@ export type TableKey =
   | 'principalSchemesCfa'
   | 'supportUser'
   | 'assignedCustomers'
+  | 'commsCustomers'
+  | 'commsTeamMembers'
   | 'orderEdit'
+  | 'cfaAddProductToOrder'
+  | 'commsDetailsCustomers'
+  | 'commsDetailsTeamMembers'
+  | 'orderEditUpload'
   | 'cfaAddProductToOrder';
 
 export type BankAccountColumnKey =
@@ -649,6 +669,33 @@ export type SupportCustomersColumnKey =
   | 'customerCode'
   | 'select'
   | 'role';
+
+export type CommsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+export type CommsDetailsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+
+export type CommsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+
+export type CommsDetailsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'city'
+  | 'state'
+  | 'added';
 
 export interface ColumnConfig {
   name: string;

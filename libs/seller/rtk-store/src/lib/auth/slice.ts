@@ -41,6 +41,7 @@ export const initialUserAuthState: UserAuthState = {
   userData: {
     mobile: '',
     firstName: '',
+    email: '',
     lastName: '',
     id: '',
     role: '',

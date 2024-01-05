@@ -4,14 +4,25 @@ export const cfaOrderDetailsUploadConfig: Record<
   CfaOrderDetailsUploadColumnKey,
   ColumnConfig
 > = {
+  sequence: {
+    name: 'sequence',
+    sortField: 'sequence', 
+    alignment: 'flex-end',
+    field: 'checkboxNavigate',
+    isCheckboxField: true,
+  },
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
-    isCheckboxField: true,
+  },
+  dtProductTitle: {
+    name: 'DT Product Title',
+    isComponent: true
   },
   productTitle: {
     name: 'Product Title',
     field: 'textWidOfferTooltip',
+    isComponent: true
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },

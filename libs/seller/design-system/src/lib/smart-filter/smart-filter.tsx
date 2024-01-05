@@ -65,6 +65,7 @@ interface SmartFilterProps {
   baseColor?: string;
   open?: boolean;
   setOpen?: (state: boolean) => void;
+  iconSize?: number;
 }
 
 export const SmartFilter: React.FC<SmartFilterProps> = ({
@@ -79,6 +80,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
+  iconSize = 30,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -126,6 +128,60 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   {
                     id: 'false',
                     value: 'False',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.modifiedQty:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.modifiedQty,
+                inputItems: [
+                  {
+                    id: 'true',
+                    value: 'True',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'false',
+                    value: 'False',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.importSource:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.importSource,
+                inputItems: [
+                  {
+                    id: 'upload',
+                    value: 'Upload',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'e-mail',
+                    value: 'E-Mail',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'manual',
+                    value: 'Manul',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'dt-erp',
+                    value: 'DT-ERP',
                     selected: false,
                     eitherOr: true,
                   },
@@ -391,6 +447,18 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                     eitherOr: true,
                   },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.teamMemberType:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.teamMemberType,
+                inputItems: [
+                  { id: 'cfa', value: 'CFA', selected: false },
+                  { id: 'sales', value: 'Sales', selected: false },
+                  { id: 'member', value: 'Member', selected: false },
                 ],
               })
             );
@@ -725,8 +793,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {icon ?? (
               <CustomSvg
                 svg={Z_SVGS.FilterNew}
-                height={30}
-                width={30}
+                height={iconSize}
+                width={iconSize}
                 colors={{
                   fill: highlight ? theme.filter.highlight : theme.filter.text,
                 }}

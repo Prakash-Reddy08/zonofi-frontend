@@ -12,7 +12,7 @@ export enum ChannelAccessType {
   Private = 'PVT',
   Public = 'ALL',
 }
-export enum MessageType {
+export enum MessageTypeEnum {
   TIMELINE = 'TMLN',
   TEXT_MESSAGE = '',
   CHANNEL_MEMBER_CREATED = 'CLMC',
@@ -447,7 +447,7 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
-  distributors ='Distributors',
+  distributors = 'Distributors',
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
@@ -494,4 +494,10 @@ export enum Operator {
 export enum ReturnOrderLineStatusEnum {
   Accepted = 'ACCEPTED',
   Rejected = 'REJECTED',
+}
+
+export enum MessageType {
+  TEXT = 'text',
+  FILE = 'file',
+  IMAGE = 'image',
 }

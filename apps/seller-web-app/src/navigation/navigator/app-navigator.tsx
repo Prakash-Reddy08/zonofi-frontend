@@ -5,7 +5,6 @@ import {
   Navigate,
   useLocation,
   matchRoutes,
-  Outlet,
   useNavigate,
 } from 'react-router-dom';
 import {
@@ -284,10 +283,9 @@ const AppNavigator: React.FC = () => {
           }
           component={<CommerceWebApp />}
         />
-      ) : // : shouldCommunicationAppBeRendered ? (
-      //   <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      // )
-      shouldSupportAppBeRendered ? (
+      ) : shouldCommunicationAppBeRendered ? (
+        <BaseLayout header={true} component={<CommunicationWebAppScreen />} />
+      ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
         <BaseLayout header={true} component={<SuperAdminWebApp />} />
@@ -544,7 +542,7 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
         'products',
         'returns',
         'invoices',
-        'workspace-config'
+        'workspace-config',
       ].includes(location.pathname.split('/').slice(-1)[0])
     ) {
       matching = true;

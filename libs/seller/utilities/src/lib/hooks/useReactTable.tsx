@@ -315,6 +315,7 @@ export const useReactTableCell = (
             image={value?.image}
             isHyperLink={value?.isHyperLink}
             navigate={value?.navigate}
+            alignment={value?.alignment}
           />
         );
       case 'checkboxText':

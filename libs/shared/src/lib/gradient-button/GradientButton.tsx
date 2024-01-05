@@ -5,9 +5,15 @@ import { ThemeContext } from '../contexts/ThemeContext';
 
 type GradientButtonProps = {
   text: string;
+  height?: string;
+  width?: string;
 };
 
-export const GradientButton: React.FC<GradientButtonProps> = ({ text }) => {
+export const GradientButton: React.FC<GradientButtonProps> = ({
+  text,
+  height,
+  width,
+}) => {
   const { theme } = useContext(ThemeContext);
   return (
     <LinearGradient
@@ -20,7 +26,7 @@ export const GradientButton: React.FC<GradientButtonProps> = ({ text }) => {
           justifyContent: 'center',
           alignItems: 'center',
         },
-        { height: 36, width: 135 },
+        { height: height ? height : 36, width: width ? width : 135 },
       ]}
     >
       <View

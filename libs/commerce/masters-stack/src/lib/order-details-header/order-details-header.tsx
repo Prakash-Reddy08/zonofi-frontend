@@ -23,6 +23,12 @@ import OrderStatusTags from '../order-status-tags/order-status-tags';
 import DownloadButton from '../download-button/download-button';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
+import {
+  clearAppliedFilter,
+  dispatch,
+  updateSearchActive,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsHeaderProps {
@@ -44,6 +50,7 @@ export interface OrderDetailsHeaderProps {
   isDataEmpty?: boolean;
   onSaveChanges?: () => void;
   savingChanges?: boolean;
+  openAuditLogs?: (value: boolean) => void;
   disableSaveChanges?: boolean;
   multiMappingAvailable?: boolean;
 }
@@ -74,6 +81,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   isDataEmpty = true,
   onSaveChanges,
   savingChanges,
+  openAuditLogs,
   disableSaveChanges,
   multiMappingAvailable,
 }) => {
@@ -304,6 +312,23 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
     );
   };
 
+  const onGoBack = () => {
+      if (isEdit && !disableSaveChanges) {
+        setShowModal(true);
+        setActiveModalType('cancel');
+      } else {
+        goBack();
+      }
+  }
+
+  const performActions = () => {
+    setIsEdit && setIsEdit(false);
+    setShowModal(false);
+    dispatch(updateSearchActive(false));
+    dispatch(updateSearchKey(''));
+    dispatch(clearAppliedFilter());
+  };
+
   const getActiveModal = () => {
     if (activeModalType === 'saveChanges') {
       return renderWarningModal({
@@ -318,6 +343,9 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         btnRightOnClick: () => {
           onSaveChanges && onSaveChanges();
           setShowModal(false);
+          dispatch(updateSearchActive(false));
+          dispatch(updateSearchKey(''));
+          dispatch(clearAppliedFilter());
         },
       });
     } else if (activeModalType === 'acknowledge') {
@@ -332,6 +360,20 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         btnRightText: 'Proceed',
         btnRightOnClick: onSubmit,
       });
+    } else if (activeModalType === 'cancel') {
+      return renderWarningModal({
+        type: 'warning',
+        title: 'Warning',
+        description:
+          'You have made few changes in the order, Your changes will not be saved.',
+        singleBtn: false,
+        btnLeftText: 'Cancel',
+        btnLeftOnClick: () => setShowModal(false),
+        btnRightText: 'Proceed',
+        btnRightOnClick: () => {
+          performActions();
+        },
+      });
     }
     return <></>;
   };
@@ -343,7 +385,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           type={'entypo'}
           name={'chevron-thin-left'}
           style={{ marginRight: 6 }}
-          onPress={goBack}
+          onPress={onGoBack}
           size={16}
         />
         <Text
@@ -352,7 +394,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             fontSize: 16,
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
-          onPress={goBack}
+          onPress={onGoBack}
         >
           {value}
         </Text>
@@ -404,6 +446,30 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           </TouchableOpacity>
         ) : (
           <>
+            <HoverableButton
+              child={
+                <>
+                  <CustomSvg
+                    svg={SVGS.TimeLine}
+                    colors={{ fill: theme.filter.highlight }}
+                  />
+                  <Text
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: 16,
+                      color: theme.filter.highlight,
+                      lineHeight: 21,
+                      marginLeft: 8,
+                    }}
+                  >
+                    Order Log
+                  </Text>
+                </>
+              }
+              id={8}
+              disabled={false}
+              onClick={() => openAuditLogs && openAuditLogs(true)}
+            />
             {isCfaView &&
               (status === OrderStatusEnum.SUBMITTED ||
                 status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
@@ -423,7 +489,14 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
                     }
                     id={1}
                     disabled={false}
-                    onClick={() => setIsEdit && setIsEdit(false)}
+                    onClick={() => {
+                      if (!disableSaveChanges) {
+                        setShowModal(true);
+                        setActiveModalType('cancel');
+                      } else {
+                        performActions();
+                      }
+                    }}
                   />
 
                   <TouchableOpacity

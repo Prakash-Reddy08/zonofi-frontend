@@ -84,7 +84,6 @@ export const getTag = (
   enableEdit: boolean,
   isEdit?: boolean | string,
   onDelete?: () => void,
-  theme?: any
 ) => {
   const backGrounds = getBackgrounds(enableEdit);
   const bgColor = backGrounds[hash(mainText, backGrounds.length)];
@@ -216,7 +215,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           title: ToastType.SUCCESS,
         });
         setToast(true);
-        // fetchTeams();
       } else if (actionType === ActionType.SUSPEND_ACCESS) {
         setToastMessage({
           message: updateTeamResponse?.data?.teamMember?.invite?.isActive
@@ -225,7 +223,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
           title: ToastType.SUCCESS,
         });
         setToast(true);
-        // fetchTeams();
       }
     } else {
       if (actionType === ActionType.DELETE_USER) {
@@ -560,7 +557,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                           theme?.enableEdit,
                           false,
                           () => null,
-                          theme
                         )
                       )}
                   </View>
@@ -741,19 +737,6 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                     item?.inviteType === 'teamowner' ? '| Team Owner' : ''
                   }${item?.userId === userId ? ' | self' : ''}`}
                 </Text>
-                {/* <Text
-                  style={[
-                    styles.text,
-                    {
-                      color: theme.enableEdit
-                        ? colors.manatee.color
-                        : '#24118A',
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
-                >
-                  {}
-                </Text> */}
               </View>
             </View>
           </View>

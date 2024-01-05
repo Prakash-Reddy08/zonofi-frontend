@@ -96,17 +96,17 @@ module.exports = new Promise((resolve) => {
                     [
                       '@nrwl/react/babel',
                       {
-                        runtime: "automatic",
-                        importSource: "react",
-                        useBuiltIns: "usage",
+                        runtime: 'automatic',
+                        importSource: 'react',
+                        useBuiltIns: 'usage',
                         loose: true,
                         decorators: {
                           decoratorsBeforeExport: true,
-                          legacy: false
+                          legacy: false,
                         },
                         classProperties: {
-                          loose: false
-                        }
+                          loose: false,
+                        },
                       },
                     ],
                     [
@@ -115,7 +115,7 @@ module.exports = new Promise((resolve) => {
                         useBuiltIns: 'entry',
                         loose: true,
                         shippedProposals: true,
-                        corejs: 3
+                        corejs: 3,
                       },
                     ],
                     '@babel/preset-react',
@@ -135,9 +135,7 @@ module.exports = new Promise((resolve) => {
                         },
                       },
                     ],
-                    ['@babel/plugin-proposal-private-methods',
-                      { loose: true }
-                    ],
+                    ['@babel/plugin-proposal-private-methods', { loose: true }],
                     [
                       '@babel/plugin-proposal-private-property-in-object',
                       { loose: true },
@@ -154,7 +152,7 @@ module.exports = new Promise((resolve) => {
                   ],
                 },
               },
-            ]
+            ],
           }
         );
       }

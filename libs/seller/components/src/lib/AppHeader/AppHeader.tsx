@@ -15,6 +15,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPER_ADMIN_ROUTES,
   USERS_LIST,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -60,12 +61,15 @@ const renderHeaderTitle = (
     displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
   }
 
+  if (location.pathname === ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path) {
+    displayText = 'Messages';
+  }
   return (
     <Text
       style={{
         color: '#1D1D22',
         fontFamily: 'Segoe-UI-Bold',
-        fontSize: 24,
+        fontSize: 16,
         fontWeight: 'bold',
       }}
     >
