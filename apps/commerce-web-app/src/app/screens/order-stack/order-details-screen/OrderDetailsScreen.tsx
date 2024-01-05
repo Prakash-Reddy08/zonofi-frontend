@@ -489,7 +489,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [submitResponse]);
 
   useEffect(() => {
-    if (saveChangesResponse?.isSuccess) {
+    if (saveChangesResponse?.isSuccess && _.isEmpty(saveChangesResponse?.data?.errors)) {
       setIsEdit(false);
       fetch(getPayload());
       getOrderDetailsSummary(getPayload());
@@ -497,6 +497,20 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchKey(''));
       setActiveModalType('saveSuccess');
       setShowWarningModal(true);
+    } else if (!_.isEmpty(saveChangesResponse?.data?.errors)) {
+      fetch(getPayload());
+      getOrderDetailsSummary(getPayload());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+      setIsEdit(false);
+      dispatch(
+        showToast({
+          message: saveChangesResponse?.data?.errors[0],
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     } else if (saveChangesResponse?.isError) {
       if ((saveChangesResponse?.error as any)?.data?.message?.message) {
         dispatch(

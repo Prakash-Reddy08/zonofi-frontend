@@ -91,12 +91,15 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`${data?.sku} | ${data?.productName} | ${data?.quantity} `}
-            {getContent('changed from')}
-            {` ${data?.sku} | ${data?.oldQuantity} `}
-            {!_.isUndefined(data?.sequence) &&
-              !_.isNull(data?.sequence) &&
-              `${getContent('in sequence number')} ${data?.sequence}.`}
+            {`Order Quantity modified from ${data?.oldQuantity} to ${data?.quantity} `}
+            {getContent('for product | ')}
+            {getContent(`${data?.sku} | ${data?.productName} `)}
+            {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
+              <Text style={[Styles.text14, fontStyles, Styles.content]}>
+                {getContent('in sequence number')}
+                {` ${data?.sequence + 1}.`}
+              </Text>
+            )}
           </Text>
           {getTime(data?.time)}
         </View>
@@ -110,10 +113,13 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`${data?.sku} | ${data?.productName} | ${data?.oldQuantity} deleted `}
-            {!_.isUndefined(data?.sequence) &&
-              !_.isNull(data?.sequence) &&
-              `${getContent('in sequence number')} ${data?.sequence}.`}
+            {`Item deleted ${data?.sku} | ${data?.productName} | ${data?.oldQuantity} deleted `}
+            {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
+              <Text style={[Styles.text14, fontStyles, Styles.content]}>
+                {getContent('in sequence number')}
+                {` ${data?.sequence + 1}.`}
+              </Text>
+            )}
           </Text>
           {getTime(data?.time)}
         </View>
