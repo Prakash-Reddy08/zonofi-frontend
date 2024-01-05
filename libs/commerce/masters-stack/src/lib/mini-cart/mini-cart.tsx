@@ -25,6 +25,7 @@ import React, {
   useRef,
   useMemo,
   useCallback,
+  useEffect,
 } from 'react';
 import {
   Environment,
@@ -213,6 +214,11 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     setSelectedIds([]);
     setExpandedId([]);
   };
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setExpandedId([]);
+  }, [selectedTab]);
 
   const [fetchPOFileDetails, responsePOFileDetails] =
     useGetTrackPODetailsMutation();

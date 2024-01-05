@@ -7,18 +7,19 @@ import {
 
 export const notificationsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getNotifications: builder.query<NotificationsResponse, {workspaceId: string}>(
-      {
-        query(arg) {
-          return {
-            url: `app/communication/${arg.workspaceId}`,
-            method: 'GET',
-            params: {},
-          };
-        },
-        providesTags: ['Notifications']
-      }
-    ),
+    getNotifications: builder.query<
+      NotificationsResponse,
+      { workspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `app/communication/${arg.workspaceId}`,
+          method: 'GET',
+          params: {},
+        };
+      },
+      providesTags: ['Notifications'],
+    }),
     updateNotifications: builder.mutation<
       UpdateNotificationsResponse,
       UpdateNotificationsRequest
@@ -30,9 +31,8 @@ export const notificationsApi = Api.injectEndpoints({
           body: Request,
         };
       },
-      invalidatesTags: ['Notifications']
+      invalidatesTags: ['Notifications'],
     }),
-    
   }),
 });
 
