@@ -34,6 +34,7 @@ export enum ListInputItemOptions {
   multiMapping = 'Multi Mapping',
   modifiedQty = 'Modified Quantity',
   teamMemberType = 'Type',
+  importSource = 'Import Source',
 }
 
 export enum StringInputItemOptions {
@@ -398,6 +399,7 @@ export interface OrderFilterRequest {
     cfaIds?: string[];
     status?: string[];
     customerIds?: string[];
+    importSource?: string;
   };
   skip?: number;
 }

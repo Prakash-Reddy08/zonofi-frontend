@@ -22,14 +22,24 @@ import {
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import LinearGradient from 'react-native-linear-gradient';
-import { View, Text, StyleSheet, Animated, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Animated,
+  ScrollView,
+  FlatList,
+} from 'react-native';
 import moment from 'moment';
 import { DisplayCard } from './DisplayCard';
 import { TopHeader } from '../DistributorHome/TopHeader';
 import { CustomerInfoCard } from './CustomerInfoCard';
 import { PrincipalCard } from './PrincipalCard';
 import './style.css';
+import { AcceptInviteModal } from '../AcceptInviteModal';
+import MFAEnabledModal from '../MFAEnabledModal';
+import PendingInvite from '../../PendingInvite/PendingInvite';
+import { KeyboardShortcutInfo } from '../../KeyboardShortcutInfo';
 
 const defaultDateRange = {
   startDate: new Date(moment().startOf('month').format('YYYY-MM-DD')),
@@ -47,7 +57,6 @@ export const ZonoDigitalHome: React.FC = () => {
   const [returnTimeRange, setReturnTimeRange] = useState(defaultDateRange);
   const [pendingInvites, setPendingInvites] = useState<PrincipalInvite[]>([]);
   const [selectedInvite, setSelectedInvite] = useState<PrincipalInvite>(null);
-  console.log('how are you?');
   const [showAcceptInviteModal, setShowAcceptInviteModal] = useState(false);
   const [showMFAModal, setShowMFAModal] = useState(false);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
@@ -60,6 +69,23 @@ export const ZonoDigitalHome: React.FC = () => {
     useGetCumulativeReturnsMutation();
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
+
+  const checkMfa = (selectedInviteObj: PrincipalInvite) => {
+    if (selectedInviteObj?.mfaStatus) {
+      fetchMFADetails({
+        workspaceId: workspaceId,
+        module: ConfigModule.MFA,
+        rollback: false,
+      });
+    } else {
+      setShowAcceptInviteModal(true);
+    }
+  };
+
+  const onEnableMFASuccess = () => {
+    setShowMFAModal(false);
+    setShowAcceptInviteModal(true);
+  };
 
   useEffect(() => {
     fetchPrincipalInvites();
@@ -254,7 +280,35 @@ export const ZonoDigitalHome: React.FC = () => {
             return <DisplayCard cardInfo={details} key={index} />;
           })}
         </View>
-
+        {pendingInvites.length ? (
+          <FlatList
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            data={pendingInvites}
+            style={{ minHeight: 80, maxHeight: 90 }}
+            renderItem={({ item, index }) => {
+              return (
+                <View key={index} style={{ paddingRight: 10 }}>
+                  <PendingInvite
+                    principalName={item?.senderWorkspace?.spaceName}
+                    setInviteVisible={(id) => {
+                      setPendingInvites(
+                        pendingInvites.filter((x) => x.id !== id)
+                      );
+                    }}
+                    selectedId={item.id}
+                    onAcceptInvite={(id) => {
+                      setSelectedInvite(
+                        pendingInvites.find((x) => x.id === id)
+                      );
+                      checkMfa(pendingInvites.find((x) => x.id === id));
+                    }}
+                  />
+                </View>
+              );
+            }}
+          />
+        ) : null}{' '}
         <View>
           <View
             style={{
@@ -289,6 +343,28 @@ export const ZonoDigitalHome: React.FC = () => {
           </div>
         </View>
       </ScrollView>
+      <AcceptInviteModal
+        showAcceptInviteModal={showAcceptInviteModal}
+        onClose={() => {
+          setShowAcceptInviteModal(false);
+          setShowMFAModal(false);
+        }}
+        selectedInvite={selectedInvite}
+        fetchPrincipalInvites={fetchPrincipalInvites}
+      />
+      <MFAEnabledModal
+        showMFAModal={showMFAModal}
+        onClose={() => {
+          setShowMFAModal(false);
+          setShowAcceptInviteModal(false);
+        }}
+        onEnableMFASuccess={onEnableMFASuccess}
+        selectedInviteeName={selectedInvite?.senderWorkspace?.spaceName}
+      />
+      <KeyboardShortcutInfo
+        showKeyboardShortcuts={showKeyboardShortcuts}
+        onClickClose={() => setShowKeyboardShortcuts(false)}
+      />
     </div>
   );
 };

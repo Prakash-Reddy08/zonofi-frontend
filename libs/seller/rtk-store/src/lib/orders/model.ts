@@ -727,6 +727,7 @@ export interface ListOrderRequest {
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
+      importSource?: string;
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -1536,7 +1537,10 @@ export interface EditLineData {
   sequence?: number;
   distributorProductName?: string;
   uploadedProductName?: string;
+  orderLineId?: number;
   minOrderQty: number;
+  remapped?: boolean;
+  deleted?: boolean;
 }
 
 export interface ProductTitle {
@@ -1563,6 +1567,7 @@ export interface UpdatedLine {
 export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
+  errors: string[];
 }
 
 export interface OrderLine {

@@ -17,10 +17,12 @@ export const cfaOrderDetailsUploadConfig: Record<
   },
   dtProductTitle: {
     name: 'DT Product Title',
+    isComponent: true
   },
   productTitle: {
     name: 'Product Title',
     field: 'textWidOfferTooltip',
+    isComponent: true
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
   tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
