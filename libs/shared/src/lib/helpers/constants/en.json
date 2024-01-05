@@ -757,5 +757,10 @@
   "PRINCIPAL_MFA_ENABLED": "Your principal X has activated MFA",
   "PRINCIPAL_MFA_ENABLED_DESCRIPTION": "Each time you log in, you’ll receive 2 OTP codes to your registered phone and email.",
   "SESSION_EXPIRED": "Session expired! Please try logging in again.",
-  "SUGGESTED_PRODUCTS": "Choose or find a product you'd like to replace. Here are a few suggestions that are similar to the current product."
+  "SUGGESTED_PRODUCTS": "Choose or find a product you'd like to replace. Here are a few suggestions that are similar to the current product.",
+  "PHARMCONNECT_EMAIL": "pconnect@pharmarack.com",
+  "ZONO_DIGITAL_EMAIL": "support@zonoapp.com",
+  "PHARMCONNECT_CONTACT": "020-67660055",
+  "ZONO_DIGITAL_CONTACT": "+91 7893301518",
+  "PCONNECT_URL": "https://pconnect@pharmarack.com"
 }
