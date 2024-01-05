@@ -25,6 +25,7 @@ import React, {
   useRef,
   useMemo,
   useCallback,
+  useEffect,
 } from 'react';
 import {
   OrderImportSourceEnum,
@@ -210,6 +211,11 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     setSelectedIds([]);
     setExpandedId([]);
   };
+
+  useEffect(() => {
+    setSelectedIds([]);
+    setExpandedId([]);
+  }, [selectedTab]);
 
   const [fetchPOFileDetails, responsePOFileDetails] =
     useGetTrackPODetailsMutation();
