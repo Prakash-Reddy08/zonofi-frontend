@@ -630,7 +630,9 @@ export type TableKey =
   | 'commsCustomers'
   | 'commsTeamMembers'
   | 'orderEdit'
-  | 'cfaAddProductToOrder';
+  | 'cfaAddProductToOrder'
+  | 'commsDetailsCustomers'
+  | 'commsDetailsTeamMembers';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -658,11 +660,23 @@ export type CommsCustomersColumnKey =
   | 'city'
   | 'state'
   | 'added';
+export type CommsDetailsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
 
 export type CommsTeamMembersColumnKey =
   | 'teamMemberName'
   | 'type'
   | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+
+export type CommsDetailsTeamMembersColumnKey =
+  | 'teamMemberName'
   | 'city'
   | 'state'
   | 'added';

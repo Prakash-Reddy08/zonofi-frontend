@@ -10,10 +10,12 @@ import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ConversationProps {
   addCustomerModal: () => void;
+  openDetailsDrawer: () => void;
 }
 
 export const Conversation: React.FC<ConversationProps> = ({
   addCustomerModal,
+  openDetailsDrawer,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   return (
@@ -22,7 +24,7 @@ export const Conversation: React.FC<ConversationProps> = ({
       currentChannel={currentChannel?.id}
       channels={[currentChannel?.id]}
     >
-      <ChatHeader />
+      <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
       <TypingIndicator />
       {currentChannel.type !== 'principal' && (
