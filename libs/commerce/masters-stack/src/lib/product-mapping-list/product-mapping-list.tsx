@@ -190,8 +190,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           ? item?.distributorProductName
           : '-',
         pts: item?.isMapped
-          ? item?.pts !== 0 && !!isNaN(item?.pts)
-            ? `\u20B9 ${item?.pts?.toFixed(2)}`
+          ? item?.pts !== 0
+            ? `${Number(item?.pts).toFixed(2)}`
             : '-'
           : '-',
         currentStock: item?.isMapped
