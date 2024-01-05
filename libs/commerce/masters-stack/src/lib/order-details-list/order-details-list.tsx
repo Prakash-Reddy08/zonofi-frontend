@@ -66,6 +66,42 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
+  const getTitle = (mainText: string) => (
+    <CustomPopUp
+      icon={
+        <Text
+          style={{
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 16,
+            padding: 0,
+            margin: 0,
+            marginBottom: 3,
+          }}
+        >
+          {titleTruncate(mainText ?? '-', 20)}
+        </Text>
+      }
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      content={
+        <span
+          style={{
+            color: colors.white.color,
+            ...theme.fontConfig.regular,
+          }}
+        >
+          {mainText}
+        </span>
+      }
+      padding={'10px'}
+      border={{
+        borderRadius: 3,
+      }}
+    />
+  );
+
   const renderProductQtyInfo = (quantityInfo: QuantityInfo) => {
     const { uploadedQty, minOrderQty, orderedQty } = quantityInfo;
     const systemModifiedQty =
@@ -229,10 +265,15 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     const lineData = orderItems.map((item) => {
       return {
         sequence: {
-          title: item?.sequence ?? '-',
+          title:
+            item?.sequence === 0
+              ? item?.sequence + 1
+              : item?.sequence
+              ? item?.sequence + 1
+              : '-',
           image: renderImage(item),
           isHyperLink: false,
-          alignment: 'flex-end'
+          alignment: 'flex-end',
         },
         skuCode: {
           title: item?.productVariant?.sku ?? '-',
@@ -245,9 +286,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
-        dtProductTitle: item?.uploadedProductName ?? '-',
+        dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
         productTitle: {
-          text: item?.productVariant?.translations[0]?.name,
+          text: getTitle(item?.uploadedProductName ?? '-'),
           // <>
           //   {item?.productVariant?.translations[0]?.name?.length > 20 ? (
           //     <CustomPopUp
