@@ -392,7 +392,6 @@ export interface InvoiceLine {
   orderedQuantity?: number;
   InvoiceMRP?: number;
   InvoicePTR?: number;
-  productTitle?: string;
 }
 
 export interface CommunicationRequest {
