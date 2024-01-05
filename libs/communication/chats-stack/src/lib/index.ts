@@ -6,3 +6,4 @@ export * from './message-list';
 export * from './typing-indicator';
 export * from './chat-header';
 export * from './message-options-menu';
+export * from './message-preview';
