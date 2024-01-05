@@ -24,6 +24,7 @@ import { Emoji } from 'emoji-picker-react';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
 import ChannelDetailsDrawer from '../channel-details-drawer/channel-details-drawer';
+import { AppSection } from './app-section';
 
 export interface IChannelsSidePanelListProps {}
 
@@ -188,6 +189,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             </ListItemButton>
           </List>
         </Collapse>
+        <AppSection />
       </List>
       <ChannelDetailsDrawer
         open={detailsDrawerState}

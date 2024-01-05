@@ -8,6 +8,7 @@ import {
   CustomPopUp,
   colors,
   DetailsItem,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import moment from 'moment';
@@ -51,7 +52,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
     },
     [OrderImportSourceEnum.UPLOAD]: {
       label: `Upload ${category}`,
-      svg: SVGS.UploadFile,
+      svg: SHARED_SVGS.UploadFile,
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.upload,
     },

@@ -82,7 +82,6 @@ import BotLarge from './svgs/bot_large.svg';
 import Info from './svgs/info.svg';
 import SearchProperty from './svgs/search_property.svg';
 import SearchPropertyLarge from './svgs/search_property_large.svg';
-import UploadFile from './svgs/upload_file.svg';
 import UploadFileLarge from './svgs/upload_file_large.svg';
 import DeleteIcon from './svgs/deleteicon.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
@@ -205,7 +204,6 @@ export const SVGS = {
   Info: Info,
   SearchProperty: SearchProperty,
   SearchPropertyLarge: SearchPropertyLarge,
-  UploadFile: UploadFile,
   CheckCircleIconPrimary: checkCircleIcon,
   CircleIconPrimary: circleIcon,
   UploadFileLarge: UploadFileLarge,
