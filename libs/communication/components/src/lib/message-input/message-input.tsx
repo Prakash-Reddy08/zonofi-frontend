@@ -98,23 +98,31 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
 
       if (file?.length) {
         try {
-          const allFiles = file?.map(async (f) => {
-            const { file } = f;
-            const presignedUrl = await getPresignedUrl({
-              fileName: file.name,
-              type: file.type,
-              contentType: file.type,
-              destination: 'channels',
-              method: 'put',
-              channelId: channel,
-              messageId: message?.id,
-              userId: pubnub.getUUID(),
-            }).unwrap();
-            await UploadToS3(presignedUrl, file);
-            return presignedUrl;
-          });
-          const allUrls = await Promise.all(allFiles);
-          message = { ...message, fileUrls: allUrls };
+          const files = [];
+          await Promise.all(
+            file?.map(async (f) => {
+              const { file } = f;
+              const userId = pubnub.getUUID();
+              const signedUrl = await getPresignedUrl({
+                fileName: file.name,
+                type: file.type,
+                contentType: file.type,
+                destination: 'channels',
+                method: 'put',
+                channelId: channel,
+                messageId: message?.id,
+                userId: userId,
+              }).unwrap();
+              const { presignedUrl } = signedUrl;
+              await UploadToS3(presignedUrl, f);
+              files.push({
+                url: presignedUrl,
+                name: file.name,
+                type: file.type,
+              });
+            })
+          );
+          message = { ...message, files: files };
         } catch (error) {
           onError(error);
         }

@@ -196,8 +196,13 @@ export const OrderDetailsScreen: React.FC = () => {
   const uploadColumnConfigKey =
     loggedInUserType === 'cfa' ? 'cfaOrderDetailsUpload' : 'orderDetailsUpload';
 
+  const orderEditKey =
+    location?.state?.importSource === 'manual' || importSource === 'manual'
+      ? 'orderEdit'
+      : 'orderEditUpload';
+
   const orderEditColumnConfig = useAppSelector(
-    getConfigByTableKey('orderEdit')
+    getConfigByTableKey(orderEditKey)
   );
 
   const uploadOrderConfig = useAppSelector(
@@ -206,9 +211,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const orderConfig = UseTableConfigSelector('OrderDetailsDefault');
 
   const columnConfig =
-    location?.state?.importSource === 'upload' || importSource === 'upload'
-      ? uploadOrderConfig
-      : orderConfig;
+    location?.state?.importSource === 'manual' || importSource === 'manual'
+      ? orderConfig
+      : uploadOrderConfig;
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -325,13 +330,31 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         return;
       }
+
+      if (sortBy === 'sequence') {
+        const data = [...filteredData];
+        if (sortDirection === 'ASC') {
+          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
+        } else {
+          setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
+        }
+        return;
+      }
       const regexPattern = new RegExp('true');
       const isTrue = regexPattern.test(multiMappingId);
       if (!_.isUndefined(multiMappingId)) {
         if (isTrue) {
-          setFilteredData([...isMultiMappingAvailable]);
+          setFilteredData(
+            response?.data?.lines?.filter(
+              (item) => item?.isMultiMappingAvailable?.toString() === 'true'
+            )
+          );
         } else {
-          setFilteredData([...isMultiMappingNotAvailable]);
+          setFilteredData(
+            response?.data?.lines?.filter(
+              (item) => item?.isMultiMappingAvailable?.toString() === 'false'
+            )
+          );
         }
         return;
       }
@@ -395,10 +418,6 @@ export const OrderDetailsScreen: React.FC = () => {
     const oldLines = response?.data?.lines;
     const newLines = [...editableData];
 
-
-
-    console.log(oldLines, newLines, 'lines47');
-
     let updatedLines: UpdatedLine[] = [];
     newLines?.forEach((line) => {
       updatedLines?.push({
@@ -418,29 +437,24 @@ export const OrderDetailsScreen: React.FC = () => {
       if (!isIncludes) {
         return {
           ...line,
-          productVariantId: updatedPVId,
-          updatedPVId: line?.productVariantId,
+          productVariantId: line?.productVariantId,
+          orderLineId: line?.orderLineId,
         };
       } else {
         return line;
       }
     });
-
-    if (oldLines?.length !== newLines?.length) {
-      const currentLines = newLines?.map((x) => x?.productVariantId);
-
-      const deletedLines = oldLines?.filter(
-        (x) => !currentLines?.includes(x?.productVariant?.id)
-      );
-      deletedLines?.forEach((line) => {
-        updatedLines?.push({
-          productVariantId: line?.productVariant.id,
-          poFileLineId: line?.poFileLineId,
-          quantity: '0',
-        });
+    const currentLines = newLines?.map((x) => x?.productVariantId);
+    const deletedLines = oldLines?.filter(
+      (x) => !currentLines?.includes(x?.productVariant?.id)
+    );
+    deletedLines?.forEach((line) => {
+      updatedLines?.push({
+        productVariantId: line?.productVariant.id,
+        poFileLineId: line?.poFileLineId,
+        quantity: '0',
       });
-    }
-   console.log('updatedLines', updatedLines)
+    });
     saveChanges({
       workspaceId: workspaceId,
       body: {
@@ -475,7 +489,7 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [submitResponse]);
 
   useEffect(() => {
-    if (saveChangesResponse?.isSuccess) {
+    if (saveChangesResponse?.isSuccess && _.isEmpty(saveChangesResponse?.data?.errors)) {
       setIsEdit(false);
       fetch(getPayload());
       getOrderDetailsSummary(getPayload());
@@ -483,6 +497,20 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchKey(''));
       setActiveModalType('saveSuccess');
       setShowWarningModal(true);
+    } else if (!_.isEmpty(saveChangesResponse?.data?.errors)) {
+      fetch(getPayload());
+      getOrderDetailsSummary(getPayload());
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+      setIsEdit(false);
+      dispatch(
+        showToast({
+          message: saveChangesResponse?.data?.errors[0],
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     } else if (saveChangesResponse?.isError) {
       if ((saveChangesResponse?.error as any)?.data?.message?.message) {
         dispatch(
@@ -512,7 +540,11 @@ export const OrderDetailsScreen: React.FC = () => {
       setFilteredData(response?.data?.lines);
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
-    } else if (sortBy !== 'multiMapping' && _.isUndefined(multiMappingId)) {
+    } else if (
+      sortBy !== 'multiMapping' &&
+      sortBy !== 'sequence' &&
+      _.isUndefined(multiMappingId)
+    ) {
       setFilteredData([]);
       setFilterEmpty(true);
     }
@@ -573,6 +605,15 @@ export const OrderDetailsScreen: React.FC = () => {
           tempData = tempData?.sort((a, b) => b.pts - a.pts);
         }
       }
+
+      if (sortBy === 'sequence') {
+        if (sortDirection === 'ASC') {
+          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
+        } else {
+          tempData = tempData?.sort((a, b) => b?.sequence - a?.sequence);
+        }
+      }
+
       if (sortBy === 'multiMapping') {
         if (sortDirection === 'ASC') {
           tempData = tempData?.sort((a, b) =>
@@ -619,6 +660,11 @@ export const OrderDetailsScreen: React.FC = () => {
         );
       }
       setFilteredEditableData(tempData);
+    }
+    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+      fetch(getPayload());
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
     }
   }, [
     Object.keys(appliedFilters)?.length && appliedFilters,
@@ -960,7 +1006,10 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const disableSaveChanges = useMemo(() => {
-    if (response?.data?.lines?.length !== editableData?.length) {
+    if (editableData?.length === 0) {
+      return true
+    }
+    if (response?.data?.lines?.length !== editableData?.length  ) {
       return false;
     }
     for (let i = 0; i < editableData.length; i++) {
@@ -1000,7 +1049,9 @@ export const OrderDetailsScreen: React.FC = () => {
     if (isEdit) {
       const editData: EditLineData[] = response?.data?.lines?.map((line) => {
         return {
+          sequence: line?.sequence,
           skuCode: line?.productVariant?.sku,
+          uploadedProductName: line?.uploadedProductName,
           productTitle: {
             text: line?.productVariant?.translations[0]?.name,
             promotionId: line?.promotionIds?.length
@@ -1018,6 +1069,7 @@ export const OrderDetailsScreen: React.FC = () => {
           isEdited: false,
           divisionId: line?.divisionId,
           divisionName: line?.divisionName,
+          minOrderQty: line?.minOrderQty || 1,
         };
       });
       setEditableData(editData);
@@ -1191,30 +1243,42 @@ export const OrderDetailsScreen: React.FC = () => {
             <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(filteredData) ? (
             isEdit ? (
-              <OrderEditList
-                data={filteredEditableData}
-                setData={setEditableData}
-                updateEditableData={updateEditableData}
-                setSelectedId={setSelectedId}
-                setIsOpen={setIsOpenProductDetails}
-                importSource={importSource}
-                poFileId={response?.data?.poFile?.id}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                //@ts-ignore
-                columnConfig={
-                  importSource === 'manual'
-                    ? Object.fromEntries(
-                        Object.entries(orderEditColumnConfig).filter(
-                          ([key]) =>
-                            !key.includes('multiMapping') &&
-                            !key.includes('uploadedQty')
+              !_.isEmpty(filteredEditableData) ? (
+                <OrderEditList
+                  data={filteredEditableData}
+                  setData={setEditableData}
+                  updateEditableData={updateEditableData}
+                  setSelectedId={setSelectedId}
+                  setIsOpen={setIsOpenProductDetails}
+                  importSource={importSource}
+                  poFileId={response?.data?.poFile?.id}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  //@ts-ignore
+                  columnConfig={
+                    importSource === 'manual'
+                      ? Object.fromEntries(
+                          Object.entries(orderEditColumnConfig).filter(
+                            ([key]) =>
+                              !key.includes('multiMapping') &&
+                              !key.includes('uploadedQty')
+                          )
                         )
-                      )
-                    : orderEditColumnConfig
-                }
-              />
+                      : orderEditColumnConfig
+                  }
+                />
+              ) : (
+                <EmptyView
+                  image={SVGS.NoProducts}
+                  header={
+                    filterEmpty
+                      ? 'Sorry, we couldn’t find any orders.'
+                      : 'No matching orders for the applied filter.'
+                  }
+                  subHeader={''}
+                />
+              )
             ) : (
               <OrderDetailsList
                 data={filteredData}

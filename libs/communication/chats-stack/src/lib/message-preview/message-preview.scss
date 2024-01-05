@@ -1,0 +1,57 @@
+:root {
+  --preview__display: flex;
+  --preview__flexDirection: row;
+  --preview__alignItems: center;
+  --preview__margin: 12px;
+  --preview__item__border: 1px solid var(--chat--light__color--3);
+  --preview__item__borderRadius: 4px;
+  --preview-image__size: 60px;
+  --preview-document__padding: 12px 16px;
+  --preview-document__fontFamily: var(--preview-document__fontFamily);
+  --preview-document__name__fontWeight: 700;
+  --preview-document__name__fontSize: 14px;
+  --preview-document__type__fontWeight: 400;
+  --preview-document__type__fontSize: 12px;
+}
+
+.pn-preview {
+  display: var(--preview__display);
+  flex-direction: var(--preview__flexDirection);
+  align-items: var(--preview__alignItems);
+  margin-top: var(--preview__margin);
+
+  &__item {
+    display: var(--preview__display);
+    flex-direction: var(--preview__flexDirection);
+    align-items: var(--preview__alignItems);
+    margin-right: var(--preview__margin);
+  }
+}
+
+.pn-preview-image {
+  height: var(--preview-image__size);
+  width: var(--preview-image__size);
+  border-radius: var(--preview__item__borderRadius);
+}
+
+.pn-preview-document {
+  border-radius: var(--preview__item__borderRadius);
+  border: var(--preview__item__border);
+  padding: var(--preview-document__padding);
+
+  &__icon {
+    margin-right: var(--preview__margin);
+  }
+
+  &__name {
+    font-family: var(--preview-document__fontFamily);
+    font-size: var(--preview-document__name__fontSize);
+    font-weight: var(--preview-document__name__fontWeight);
+  }
+
+  &__type {
+    font-family: var(--preview-document__fontFamily);
+    font-size: var(--preview-document__type__fontSize);
+    font-weight: var(--preview-document__type__fontWeight);
+  }
+}

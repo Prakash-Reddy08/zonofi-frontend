@@ -37,7 +37,7 @@ export const commsSlice = createSlice({
   name: COMMUNICATION_FEATURE_KEY,
   initialState: initialCommsState,
   reducers: {
-    updateCurrentChannel(state, action: PayloadAction<Channel>) {
+    updateCurrentChannel(state, action: PayloadAction<any>) {
       state.currentChannel = action.payload;
     },
     updateEditMessage(

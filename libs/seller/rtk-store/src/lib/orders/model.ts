@@ -1,8 +1,7 @@
 export enum OrderLogsTypes {
   UPDATE = 'update',
   DELETE = 'delete',
-  INSERT = 'insert'
-
+  INSERT = 'insert',
 }
 /* eslint-disable @typescript-eslint/no-empty-interface */
 export enum ModifiedQtyInput {
@@ -513,6 +512,7 @@ export interface LineData {
   unitPrice: string;
   isMultiMappingAvailable: boolean;
   unitPriceWithTax: string;
+  uploadedProductName: string;
   discountedUnitPrice: string;
   discountedUnitPriceWithTax: string;
   proratedUnitPrice: string;
@@ -546,6 +546,8 @@ export interface LineData {
   refOrderNumber: string;
   poFileLineId: string;
   invoiceLineSummary: invoiceLineSummary;
+  distributorProductName: string;
+  multiMapping?: string;
 }
 
 export interface invoiceLineSummary {
@@ -1531,6 +1533,10 @@ export interface EditLineData {
   isEdited: boolean;
   divisionId: string;
   divisionName: string;
+  sequence?: number;
+  distributorProductName?: string;
+  uploadedProductName?: string;
+  minOrderQty: number;
 }
 
 export interface ProductTitle {
@@ -1551,13 +1557,13 @@ export interface UpdatedLine {
   productVariantId: number;
   poFileLineId?: string;
   quantity: string;
-  updatedPVId?: number;
-  
+  orderLineId?: number;
 }
 
 export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
+  errors: string[];
 }
 
 export interface OrderLine {
@@ -1793,13 +1799,18 @@ export interface OrderLogsData {
   oldQuantity: number;
   timestamp: string;
   action: OrderLogsTypes;
-} 
+}
 
+interface productDetails {
+  name: string;
+  sku: string;
+}
 export interface OrderLogsResponse {
   orderId: number;
   orderLineId: number;
+  sequence: number;
   Activequantity: number;
-  productName: string;
+  productDetails: productDetails;
   sku: string;
   productVariantId: number;
   poFileLineId: string;

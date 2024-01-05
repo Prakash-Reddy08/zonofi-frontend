@@ -774,13 +774,14 @@ export const ordersApi = Api.injectEndpoints({
 
         const audits = res
           ?.map((obj) => {
-            const data = obj.data?.map((x, index) => ({
+            const data = obj.data?.map((x) => ({
               ...x,
-              sequence: obj.data?.length - index,
-              productName: obj.productName,
-              sku: obj?.sku ?? '-'
+              sequence: obj.sequence,
+              productName:
+                obj.productDetails?.name ?? obj?.productDetails ?? '-',
+              sku: obj?.productDetails.sku ?? '-',
             }));
-            return { ...obj, data: data};
+            return { ...obj, data: data };
           })
           ?.map((data) => data?.data)
           ?.flat()
@@ -790,7 +791,9 @@ export const ordersApi = Api.injectEndpoints({
           )
           .map((c) => ({
             ...c,
-            date: moment(new Date(c.timestamp)).format('Do MMM, YYYY')?.toUpperCase(),
+            date: moment(new Date(c.timestamp))
+              .format('Do MMM, YYYY')
+              ?.toUpperCase(),
             time: formatTime(c.timestamp),
           }));
         const groupedAudits = audits.reduce((acc: any, current) => {

@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
-import { Image, TouchableOpacity, View } from 'react-native';
+import React, { useContext, useState } from 'react';
+import { Image, TouchableOpacity, View, Text } from 'react-native';
 import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
+  CustomPopUp,
+  ThemeContext,
+  colors,
   getFormattedAmount,
+  titleTruncate,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -43,9 +47,54 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   sortDirection,
   setSortDirection,
 }) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const getTitle = (mainText: string) => (
+    <CustomPopUp
+      icon={
+        <Text
+          style={{
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 16,
+            padding: 0,
+            margin: 0,
+            marginBottom: 3,
+          }}
+        >
+          {titleTruncate(mainText ?? '-', 20)}
+        </Text>
+      }
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      content={
+        <span
+          style={{
+            color: colors.white.color,
+            ...theme.fontConfig.regular,
+          }}
+        >
+          {mainText}
+        </span>
+      }
+      padding={'10px'}
+      border={{
+        borderRadius: 3,
+      }}
+    />
+  );
+
   const getRowCellDataMap = (orderLines: EditLineData[]) => {
     return orderLines?.map((item) => {
       return {
+        sequence:
+          item?.sequence === 0
+            ? item?.sequence + 1
+            : item?.sequence
+            ? item?.sequence + 1
+            : '-',
         skuCode: {
           title: item?.skuCode ?? '-',
           image: <></>,
@@ -55,8 +104,9 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             setSelectedId(Number(item?.productVariantId));
           },
         },
+        dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
         productTitle: {
-          text: item?.productTitle?.text,
+          text: getTitle(item?.productTitle?.text),
           promotionId: item?.productTitle?.promotionId
             ? item?.productTitle?.promotionId
             : 0,
@@ -65,7 +115,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
         uploadedQty: item?.uploadedQty ? item?.uploadedQty : '-',
         multiMapping: item?.multiMapping ? item?.multiMapping : '-',
         orderedQty: {
-          product: {},
+          product: item,
           productInOrder: item,
           setOrderData: updateEditableData,
           showDelete: false,

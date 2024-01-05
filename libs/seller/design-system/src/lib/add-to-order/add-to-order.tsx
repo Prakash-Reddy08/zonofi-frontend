@@ -1,7 +1,7 @@
 import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { NativeSyntheticEvent } from 'react-native';
 import {
   FlexAlignType,
@@ -42,6 +42,11 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
   const [value, setValue] = useState(productInOrder?.newQty?.toString());
 
+  const productMOQ = useMemo(
+    () => product?.minOrderQty || product?.promotions?.[0]?.minQtyASC || 1,
+    [product]
+  );
+
   const onAdd = () => {
     let disc = 0;
     if (product?.promotions) {
@@ -70,6 +75,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       multiMapping: '-',
       divisionId: product?.division && product?.division[0]?.divisionId,
       divisionName: (product?.division && product?.division[0]?.name) || '',
+      minOrderQty: productMOQ,
     };
     setOrderData &&
       setOrderData('addLine', productInOrder?.productVariantId, newLineData);
@@ -78,7 +84,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   const onIncrement = () => {
     const newLineData: EditLineData = { ...productInOrder };
     if (productInOrder?.newQty) {
-      newLineData.newQty = productInOrder?.newQty + 1;
+      newLineData.newQty = productInOrder?.newQty + productMOQ;
       newLineData.isEdited = true;
       // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
     }
@@ -91,9 +97,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     if (
       productInOrder?.newQty &&
       productInOrder?.newQty !== 0 &&
-      !(productInOrder?.newQty - 1 < 0)
+      !(productInOrder?.newQty - productMOQ < productMOQ)
     ) {
-      newLineData.newQty = productInOrder?.newQty - 1;
+      newLineData.newQty = productInOrder?.newQty - productMOQ;
       // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
     }
     if (newLineData.newQty === 0) {
@@ -123,8 +129,9 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
   const onEditQty = () => {
     const newLineData: EditLineData = { ...productInOrder };
-    if (productInOrder?.newQty) {
-      newLineData.newQty = Number(value);
+    if (productInOrder?.newQty && value) {
+      // newQty should be multiplier of productMOQ;
+      newLineData.newQty = Math.ceil(Number(value) / productMOQ) * productMOQ;
       newLineData.isEdited = true;
     }
     if (newLineData?.newQty === 0) {
@@ -143,6 +150,10 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         );
     }
   };
+
+  useEffect(() => {
+    setValue(productInOrder?.newQty?.toString());
+  }, [productInOrder?.newQty]);
 
   return (
     <View style={{ alignItems: alignment }}>

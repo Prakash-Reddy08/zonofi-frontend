@@ -23,6 +23,13 @@ export const communicationApi = Api.injectEndpoints({
         body: arg,
       }),
     }),
+    createFolder: builder.mutation<any, any>({
+      query: (args) => ({
+        url: `communication-v2/api/folder/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+    }),
     getChannels: builder.query<ChannelListResponse, ChannelListRequest>({
       query: (payload) => {
         const { workspaceId, ...params } = payload;
@@ -33,6 +40,25 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getFolders: builder.query<any, any>({
+      query: (payload) => {
+        const { workspaceId, ...params } = payload;
+        return {
+          url: `communication-v2/api/folder/${workspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getChannelDetails: builder.query<any, any>({
+      query: (payload) => {
+        const { workspaceId, channelId } = payload;
+        return {
+          url: `communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -40,4 +66,7 @@ export const {
   useAddChannelMemberMutation,
   useCreateChannelMutation,
   useLazyGetChannelsQuery,
+  useLazyGetChannelDetailsQuery,
+  useCreateFolderMutation,
+  useLazyGetFoldersQuery,
 } = communicationApi;

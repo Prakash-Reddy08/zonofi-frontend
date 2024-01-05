@@ -4,7 +4,7 @@ import {
   MessageType,
   getDocumentAsync,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Popup from 'reactjs-popup';
 import './message-options-menu.scss';
 
@@ -16,17 +16,14 @@ export interface MessageOptionsMenuProps {
 export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   handleFileChange,
 }) => {
+  const ref = useRef(null);
   const [open, setOpen] = useState(false);
 
   const handleUpload = async (type: MessageType) => {
-    const payload =
-      type === MessageType.IMAGE
-        ? {
-            type: 'image/*',
-            multiple: true,
-          }
-        : {};
-    const result = await getDocumentAsync(payload);
+    const result = await getDocumentAsync({
+      type: type === MessageType.IMAGE ? 'image/*' : '*',
+      multiple: true,
+    });
     if (result) {
       const success = result.type === 'success';
       if (success && result?.output) {
@@ -34,7 +31,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
         handleFileChange(files, type);
       }
     }
-    return [];
+    ref?.current?.close();
   };
 
   const OPTIONS = [
@@ -52,6 +49,7 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
 
   return (
     <Popup
+      ref={ref}
       trigger={
         <div style={{ color: open ? '#4481B4' : '#808285' }}>
           <COMMS_SVGS.AddButton />

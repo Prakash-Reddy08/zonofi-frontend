@@ -1,11 +1,4 @@
-import {
-  FormControl,
-  FormHelperText,
-  InputAdornment,
-  InputLabel,
-  Modal,
-  OutlinedInput,
-} from '@mui/material';
+import { Modal } from '@mui/material';
 import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
@@ -19,7 +12,10 @@ import {
   updateCurrentChannel,
   useAppSelector,
   useCreateChannelMutation,
+  useLazyGetFoldersQuery,
 } from '@zonofi/seller-rtk-store';
+import { ChannelNameInput } from '../channel-name-input/channel-name-input';
+import { MoveToFolder } from '../move-to-folder/move-to-folder';
 
 export interface ICreateChannelModalProps {
   createModalOpen: boolean;
@@ -31,6 +27,10 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
   const { theme } = React.useContext(ThemeContext);
   const [channelName, setChannelName] = React.useState('');
   const [createClicked, setCreateClicked] = React.useState(false);
+  const [selectedFolder, setSelectedFolder] = React.useState('');
+
+  const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
+
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const inviteId = useAppSelector(getUserData).inviteId;
   const workspaceId = useAppSelector(getWorkspace).id;
@@ -45,89 +45,20 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     }
   }, [createChannelResponse]);
 
+  React.useEffect(() => {
+    const payload = { inviteId, workspaceId };
+    getFolders(payload);
+  }, []);
+
   const handleCreateChannel = () => {
     const payload: CreateChannelRequest = {
       workspaceId: workspaceId,
       inviteId: inviteId ? inviteId : '',
       channelName: channelName,
+      folderId: selectedFolder,
     };
     createChannel(payload);
   };
-
-  const StreamInput = (): JSX.Element => {
-    return (
-      <OutlinedInput
-        id="channel-name"
-        key="channel-name-2"
-        startAdornment={
-          <InputAdornment position="start">
-            {' '}
-            <Emoji unified="1f423" size={16} />
-          </InputAdornment>
-        }
-        endAdornment={
-          <InputAdornment position="end">
-            {channelName.length}/24
-          </InputAdornment>
-        }
-        inputProps={{
-          style: {
-            ...theme.fontConfig.regular,
-            fontSize: 16,
-          },
-        }}
-        value={channelName}
-        label="Channel Name"
-        style={{ width: '100%' }}
-        onChange={(e) => {
-          if (channelName.length < 24) {
-            setChannelName(e.target.value);
-            setCreateClicked(false);
-          }
-        }}
-        autoFocus={true}
-      />
-    );
-  };
-
-  const nameInput = () => (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <div style={{ marginBottom: 8 }}>
-        <FormControl
-          style={{ width: '100%' }}
-          error={validationError}
-          variant="outlined"
-          required
-          key={'channelNameInput2'}
-        >
-          <InputLabel
-            style={{
-              ...theme.fontConfig.bold,
-              fontSize: 16,
-              color: 'black',
-            }}
-            htmlFor="outlined-adornment-password"
-          >
-            Channel Name
-          </InputLabel>
-          {StreamInput()}
-          {validationError && (
-            <FormHelperText
-              sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}
-              error={validationError}
-            >
-              Give your channel a name to continue. You can always change the
-              name later.
-            </FormHelperText>
-          )}
-        </FormControl>
-      </div>
-      <div style={{ ...theme.fontConfig.regular, color: '#808285' }}>
-        Channels forum can be used for conversations. Use a name that is easy to
-        find and understandable.
-      </div>
-    </div>
-  );
 
   const createButton = () => (
     <div
@@ -138,7 +69,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         padding: 16,
         cursor: 'pointer',
       }}
-      onClick={() => {
+      onClick={(event) => {
         !channelName && setCreateClicked(true);
         channelName && handleCreateChannel();
       }}
@@ -237,7 +168,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
           background: 'white',
           width: '40vw',
           borderRadius: 10,
-          height: '80vh',
+          height: '50vh',
           padding: 32,
           overflowY: 'scroll',
           display: 'flex',
@@ -247,8 +178,18 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
         }}
       >
         {modalHeader()}
-        {nameInput()}
+        <ChannelNameInput
+          channelName={channelName}
+          setCreateClicked={setCreateClicked}
+          setChannelName={setChannelName}
+          validationError={validationError}
+        />
         {/* {emojiInput()} */}
+        <MoveToFolder
+          folderListData={[...foldersListResponse.data]}
+          selectedFolder={selectedFolder}
+          setSelectedFolder={setSelectedFolder}
+        />
         {createButton()}
       </div>
     );

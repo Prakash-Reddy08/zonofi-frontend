@@ -2,15 +2,39 @@ import { Drawer } from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-details';
+import ChannelMemberDetails from '../channel-member-details/channel-member-details';
+import {
+  getCurrentChannel,
+  getCurrentChannelId,
+  getWorkspace,
+  getWorkspaceId,
+  useAppSelector,
+  useLazyGetChannelDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
   onClose: () => void;
 }
 
-export default function ChannelDetailsDrawer(props: IChannelDetailDrawerProps) {
+export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const { theme } = React.useContext(ThemeContext);
   const [selectedTab, setSelectedTab] = React.useState('about');
+  const [getChannelDetails, getChannelDetailsResponse] =
+    useLazyGetChannelDetailsQuery();
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+  const currentChannelName = useAppSelector(getCurrentChannel)?.channelName;
+
+  const workspaceId = useAppSelector(getWorkspace).id;
+
+  React.useEffect(() => {
+    if (props.open) {
+      getChannelDetails({
+        workspaceId: workspaceId,
+        channelId: currentChannelId,
+      });
+    }
+  }, [props.open]);
   const channelDetailsDrawerLeftHeader = () => {
     return (
       <div
@@ -31,8 +55,7 @@ export default function ChannelDetailsDrawer(props: IChannelDetailDrawerProps) {
             fontSize: 16,
           }}
         >
-          {' '}
-          Skin Care{' '}
+          {currentChannelName}
         </div>{' '}
         <div
           style={{
@@ -79,6 +102,7 @@ export default function ChannelDetailsDrawer(props: IChannelDetailDrawerProps) {
             borderRadius: 4,
             cursor: 'pointer',
           }}
+          onClick={() => setSelectedTab('about')}
         >
           {' '}
           About{' '}
@@ -98,6 +122,7 @@ export default function ChannelDetailsDrawer(props: IChannelDetailDrawerProps) {
             borderRadius: 4,
             cursor: 'pointer',
           }}
+          onClick={() => setSelectedTab('members')}
         >
           {' '}
           Members
@@ -158,7 +183,7 @@ export default function ChannelDetailsDrawer(props: IChannelDetailDrawerProps) {
   };
 
   return (
-    <Drawer anchor={'right'} open={false} onClose={() => props.onClose()}>
+    <Drawer anchor={'right'} open={props.open} onClose={() => props.onClose()}>
       <div
         style={{
           width: '100vw',
@@ -166,6 +191,7 @@ export default function ChannelDetailsDrawer(props: IChannelDetailDrawerProps) {
           background: 'transparent',
           display: 'flex',
           flexDirection: 'row',
+          overflow: 'clip',
         }}
       >
         <div
@@ -195,9 +221,20 @@ export default function ChannelDetailsDrawer(props: IChannelDetailDrawerProps) {
           </div>
         </div>
         <div style={{ background: '#FFFFFF', flex: 0.67 }}>
-          <ChannelNameAndDetails />
+          {selectedTab === 'about' ? (
+            <ChannelNameAndDetails
+              currentChannelName={currentChannelName}
+              closeDetailsDrawer={() => props.onClose()}
+              disableInput={true}
+            />
+          ) : (
+            <ChannelMemberDetails
+              closeDetailsDrawer={() => props.onClose()}
+              channelData={getChannelDetailsResponse?.data}
+            />
+          )}
         </div>
       </div>
     </Drawer>
   );
-}
+};
