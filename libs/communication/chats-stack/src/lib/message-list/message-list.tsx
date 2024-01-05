@@ -8,6 +8,7 @@ import React, {
   useRef,
 } from 'react';
 import {
+  COMMS_SVGS,
   CommonMessageListProps,
   useMessageListCore,
   usePrevious,
@@ -19,8 +20,6 @@ import {
   useResizeObserver,
 } from '../helpers';
 import { EmojiPickerElementProps } from '../types';
-import { ReactComponent as SpinnerIcon } from '../icons/spinner.svg';
-import { ReactComponent as ArrowDownIcon } from '../icons/arrow-down.svg';
 import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
@@ -238,7 +237,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
           {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}{' '}
-          <ArrowDownIcon />
+          <COMMS_SVGS.ArrowDownIcon />
         </div>
       )}
 
@@ -248,7 +247,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ref={listRef}
       >
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {!!props.fetchMessages && !paginationEnd && <SpinnerIcon />}
+          {!!props.fetchMessages && !paginationEnd && (
+            <COMMS_SVGS.SpinnerIcon />
+          )}
         </span>
 
         <div className="pn-msg-list__spacer" />

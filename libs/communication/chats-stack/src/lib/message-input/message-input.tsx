@@ -17,10 +17,6 @@ import {
 } from '@zonofi/communication-components';
 import { EmojiPickerElementProps } from '../types';
 import { useOuterClick, useResizeObserver } from '../helpers';
-import { ReactComponent as SpinnerIcon } from '../icons/spinner.svg';
-import { ReactComponent as FileIcon } from '../icons/file.svg';
-import { ReactComponent as XCircleIcon } from '../icons/x-circle.svg';
-import { ReactComponent as ImageIcon } from '../icons/image.svg';
 import './message-input.scss';
 import {
   dispatch,
@@ -249,7 +245,7 @@ export const MessageInput: FC<MessageInputProps> = (
         title={removeTitle}
         onClick={handleRemoveFile}
       >
-        <XCircleIcon />
+        <COMMS_SVGS.XCircleIcon />
       </button>
     ) : (
       <>
@@ -258,7 +254,7 @@ export const MessageInput: FC<MessageInputProps> = (
           title={addTitle}
           onClick={() => fileRef.current.click()}
         >
-          {fileUpload === 'image' ? <ImageIcon /> : <FileIcon />}
+          {/* {fileUpload === 'image' ? <ImageIcon /> : <FileIcon />} */}
         </button>
         <input
           accept={fileUpload === 'image' ? 'image/*' : '*'}
@@ -362,7 +358,7 @@ export const MessageInput: FC<MessageInputProps> = (
             onClick={handleSendClick}
             title="Send"
           >
-            {loader ? <SpinnerIcon /> : sendButton}
+            {loader ? <COMMS_SVGS.SpinnerIcon /> : sendButton}
           </button>
         )}
       </div>

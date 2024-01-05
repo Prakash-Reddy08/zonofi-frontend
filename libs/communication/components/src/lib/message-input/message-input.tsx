@@ -116,7 +116,6 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
               const { presignedUrl } = signedUrl;
               await UploadToS3(presignedUrl, f);
               files.push({
-                url: presignedUrl,
                 name: file.name,
                 type: file.type,
               });

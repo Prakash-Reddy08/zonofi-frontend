@@ -2,18 +2,16 @@ import React from 'react';
 import { isEqual } from 'lodash';
 import type { MessageListProps } from './message-list';
 import {
-  isFilePayload,
   MessageEnvelope,
   useMessageListCore,
   COMMS_SVGS,
+  MessagePayload,
 } from '@zonofi/communication-components';
 import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
-import { ReactComponent as DownloadIcon } from '../icons/download.svg';
 import { Avatar } from '../avatar';
 import { dispatch, updateEditMessage } from '@zonofi/seller-rtk-store';
 import { MessageType } from '@zonofi/shared';
-import { MessagePreview } from '../message-preview';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -87,14 +85,12 @@ function Item({
   if (deleted) return null;
   const uuid = envelope.uuid || envelope.publisher || '';
   const currentUserClass = isOwnMessage(uuid) ? 'pn-msg--own' : '';
-  const message = isFilePayload(envelope.message)
-    ? envelope.message.message
-    : envelope.message;
+  const message = envelope.message as MessagePayload;
   const dateTime = displayDateTime(envelope.timetoken as string);
   const isOwn = isOwnMessage(uuid);
   const user = message?.sender || getUser(uuid);
-  const userName = envelope.message['userName'] || user?.name || uuid;
-  const file = isFilePayload(envelope.message) && envelope.message.file;
+  const userName = envelope.message?.['userName'] || user?.name || uuid;
+  // const file = isFilePayload(envelope.message) && envelope.message.file;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
@@ -115,6 +111,43 @@ function Item({
       }
     );
   }
+
+  const renderImageMessages = () => {
+    if (message?.files) {
+      const { files } = message;
+      return files?.map((file) => {
+        const { url } = file;
+        return <img src={url} alt="" height={100} width={100} />;
+      });
+    }
+    return null;
+  };
+
+  const renderFileMessage = () => {
+    if (message?.files) {
+      const { files } = message;
+      return (
+        <div style={{ display: 'flex', flexDirection: 'row' }}>
+          {files?.map((file) => (
+            <span className="pn-msg__document">
+              {file?.type === 'application/pdf' && (
+                <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
+              )}
+              <div>
+                <div className="pn-msg__document__name">{file?.name}</div>
+                <div className="pn-msg__document__type">
+                  {file?.name
+                    ?.slice(file?.name?.lastIndexOf('.') + 1)
+                    ?.toUpperCase()}
+                </div>
+              </div>
+            </span>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
@@ -140,32 +173,18 @@ function Item({
           {message?.text && (
             <div className="pn-msg__bubble">{editedText || message?.text}</div>
           )}
-          {message?.type === MessageType.IMAGE &&
-            message?.files &&
-            message?.files?.map(({ url }) => (
-              <img src={url} alt="" height={100} width={100} />
-            ))}
-          {message?.type === MessageType.FILE && message?.files && (
-            <span>
-              {message?.files?.map((file) => (
-                <span className="pn-msg__document">
-                  {file.type === 'application/pdf' && (
-                    <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
-                  )}
-                  <div>
-                    <div className="pn-msg__document__name">{file.name}</div>
-                    <div className="pn-msg__document__type">
-                      {file.type.split('/')[1].toUpperCase()}
-                    </div>
-                  </div>
-                </span>
-              ))}
-            </span>
-          )}
+          <div>
+            {message?.files?.length &&
+              (message?.type === MessageType.IMAGE
+                ? renderImageMessages()
+                : message?.type === MessageType.FILE
+                ? renderFileMessage()
+                : '')}
+          </div>
         </div>
 
         <div className="pn-msg__extras">
-          {file && file.name ? (
+          {/* {file && file.name ? (
             fileRenderer ? (
               fileRenderer(file)
             ) : (
@@ -189,13 +208,13 @@ function Item({
                       download
                     >
                       {file.name}
-                      <DownloadIcon />
+                      <COMMS_SVGS.DownloadIcon />
                     </a>
                   </div>
                 )}
               </div>
             )
-          ) : null}
+          ) : null} */}
 
           {enableReactions && reactions ? (
             <div className="pn-msg__reactions">

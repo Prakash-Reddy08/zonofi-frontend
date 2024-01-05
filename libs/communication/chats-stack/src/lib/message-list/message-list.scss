@@ -194,6 +194,7 @@
   height: var(--msg__height);
   padding: var(--msg__padding);
   position: relative;
+  flex-wrap: wrap;
 
   &:hover {
     background: var(--msg--hover__background);
@@ -231,6 +232,7 @@
     flex-direction: var(--msg__content__flexDirection);
     padding: var(--msg__content__margin);
     font-family: var(--msg__fontFamily);
+    flex-wrap: wrap;
   }
 
   &__title {

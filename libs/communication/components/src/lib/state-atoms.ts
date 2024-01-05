@@ -21,8 +21,8 @@ export const RetryFunctionAtom = atom<{
   function: () => null,
 });
 
-export const ErrorFunctionAtom = atom<{ function: (error: Error) => unknown }>({
-  function: () => null,
+export const ErrorFunctionAtom = atom<{ function: (error: Error) => void }>({
+  function: (error: Error) => console.error(error),
 });
 
 export const MissingUserCallbackAtom = atom<{
