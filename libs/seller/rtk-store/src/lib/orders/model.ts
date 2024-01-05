@@ -727,6 +727,7 @@ export interface ListOrderRequest {
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
+      importSource?: string;
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
