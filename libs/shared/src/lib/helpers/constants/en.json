@@ -647,6 +647,7 @@
   "WELCOME_MESSAGE_2": "Digital Supply Chain Network.",
   "EMAIL": "Email",
   "OF_PHARMARACK": "of Pharmarack",
+  "OF_ZONO_DIGITAL": "of Zono Digital",
   "GENERATE_OTP": "Generate OTP",
   "CONNECTION_ERROR_OTP_FAILED": "Check your connection, and try generating OTP.",
   "ALTERNATIVELY_USE_EMAIL": "Alternatively use your email id to Sign Up",
@@ -762,5 +763,6 @@
   "ZONO_DIGITAL_EMAIL": "support@zonoapp.com",
   "PHARMCONNECT_CONTACT": "020-67660055",
   "ZONO_DIGITAL_CONTACT": "+91 7893301518",
-  "PCONNECT_URL": "https://pconnect@pharmarack.com"
+  "PCONNECT_URL": "https://pconnect@pharmarack.com",
+  "ZONO_DIGITAL": "Zono Digital 2.0"
 }
