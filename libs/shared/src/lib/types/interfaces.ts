@@ -644,6 +644,9 @@ export type TableKey =
   | 'commsCustomers'
   | 'commsTeamMembers'
   | 'orderEdit'
+  | 'cfaAddProductToOrder'
+  | 'commsDetailsCustomers'
+  | 'commsDetailsTeamMembers'
   | 'orderEditUpload'
   | 'cfaAddProductToOrder';
 
@@ -673,11 +676,23 @@ export type CommsCustomersColumnKey =
   | 'city'
   | 'state'
   | 'added';
+export type CommsDetailsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
 
 export type CommsTeamMembersColumnKey =
   | 'teamMemberName'
   | 'type'
   | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+
+export type CommsDetailsTeamMembersColumnKey =
+  | 'teamMemberName'
   | 'city'
   | 'state'
   | 'added';

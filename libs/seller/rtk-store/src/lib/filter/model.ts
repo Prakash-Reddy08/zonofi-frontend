@@ -32,7 +32,8 @@ export enum ListInputItemOptions {
   returnLineStatus = 'Return Line Status',
   ledgerTransactionType = 'Transaction Type',
   multiMapping = 'Multi Mapping',
-  modifiedQty = 'Modified Quantity'
+  modifiedQty = 'Modified Quantity',
+  teamMemberType = 'Type',
 }
 
 export enum StringInputItemOptions {
@@ -393,7 +394,7 @@ export interface OrderFilterRequest {
   endDate: string;
   filterModel?: {
     divisionIds?: string[];
-    headDivisionIds?:  string[],
+    headDivisionIds?: string[];
     cfaIds?: string[];
     status?: string[];
     customerIds?: string[];
@@ -416,7 +417,7 @@ export interface OrderFilterResponse {
   headDivisions: {
     headDivisionId: string;
     headDivisionName: string;
-  }
+  };
   customers: {
     customerId: string;
     customerName: string;

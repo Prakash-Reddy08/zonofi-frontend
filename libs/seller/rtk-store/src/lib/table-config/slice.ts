@@ -54,6 +54,8 @@ import {
   commsTeamMembersConfig,
   orderEditConfig,
   cfaAddProductToOrderConfig,
+  commsDetailsCustomerConfig,
+  commsDetailsTeamMembersConfig,
   orderEditUploadConfig,
 } from './configs';
 
@@ -116,8 +118,10 @@ export const initialTableConfigState: TableConfig = {
     commsCustomers: commsCustomerConfig,
     commsTeamMembers: commsTeamMembersConfig,
     orderEdit: orderEditConfig,
+    cfaAddProductToOrder: cfaAddProductToOrderConfig,
+    commsDetailsCustomers: commsDetailsCustomerConfig,
+    commsDetailsTeamMembers: commsDetailsTeamMembersConfig,
     orderEditUpload: orderEditUploadConfig,
-    cfaAddProductToOrder: cfaAddProductToOrderConfig
   },
 };
 

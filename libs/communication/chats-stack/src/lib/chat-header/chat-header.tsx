@@ -4,9 +4,11 @@ import { Avatar } from '../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
-interface ChatHeaderProps {}
+interface ChatHeaderProps {
+  openDetailsDrawer: () => void;
+}
 
-export const ChatHeader: React.FC<ChatHeaderProps> = () => {
+export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
   const channel = useAppSelector(getCurrentChannel);
   return (
     <div className="pn-header">
@@ -21,7 +23,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = () => {
         <span className="pn-header__right__button">
           <COMMS_SVGS.MemberIcon />
         </span>
-        <span className="pn-header__right__button">
+        <span
+          style={{ cursor: 'pointer' }}
+          onClick={() => props.openDetailsDrawer()}
+          className="pn-header__right__button"
+        >
           <COMMS_SVGS.InfoIcon />
         </span>
       </div>

@@ -418,6 +418,18 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.teamMemberType:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.teamMemberType,
+                inputItems: [
+                  { id: 'cfa', value: 'CFA', selected: false },
+                  { id: 'sales', value: 'Sales', selected: false },
+                  { id: 'member', value: 'Member', selected: false },
+                ],
+              })
+            );
+            break;
           default:
             break;
         }
