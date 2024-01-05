@@ -191,7 +191,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           : '-',
         pts: item?.isMapped
           ? item?.pts !== 0
-            ? `\u20B9 ${item?.pts?.toFixed(2)}`
+            ? `${Number(item?.pts).toFixed(2)}`
             : '-'
           : '-',
         currentStock: item?.isMapped
