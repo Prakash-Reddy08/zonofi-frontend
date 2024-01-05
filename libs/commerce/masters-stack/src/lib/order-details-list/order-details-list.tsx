@@ -66,41 +66,55 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
-  const getTitle = (mainText: string) => (
-    <CustomPopUp
-      icon={
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 16,
-            padding: 0,
-            margin: 0,
-            marginBottom: 3,
-          }}
-        >
-          {titleTruncate(mainText ?? '-', 20)}
-        </Text>
-      }
-      arrow={true}
-      color={'#9399B0'}
-      event={'hover'}
-      content={
-        <span
-          style={{
-            color: colors.white.color,
-            ...theme.fontConfig.regular,
-          }}
-        >
-          {mainText}
-        </span>
-      }
-      padding={'10px'}
-      border={{
-        borderRadius: 3,
-      }}
-    />
-  );
+  const getTitle = (mainText: string) =>
+    mainText?.length > 20 ? (
+      <CustomPopUp
+        icon={
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              padding: 0,
+              margin: 0,
+              marginBottom: 3,
+            }}
+          >
+            {titleTruncate(mainText ?? '-', 20)}
+          </Text>
+        }
+        arrow={true}
+        color={'#9399B0'}
+        event={'hover'}
+        content={
+          <span
+            style={{
+              color: colors.white.color,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {mainText}
+          </span>
+        }
+        padding={'10px'}
+        border={{
+          borderRadius: 3,
+        }}
+      />
+    ) : (
+      <Text
+        style={{
+          color: theme.text.primary,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 16,
+          padding: 0,
+          margin: 0,
+          marginBottom: 3,
+        }}
+      >
+        {mainText}
+      </Text>
+    );
 
   const renderProductQtyInfo = (quantityInfo: QuantityInfo) => {
     const { uploadedQty, minOrderQty, orderedQty } = quantityInfo;
@@ -288,7 +302,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         },
         dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
         productTitle: {
-          text: getTitle(item?.uploadedProductName ?? '-'),
+          text: getTitle(item?.productVariant?.translations[0]?.name ?? '-'),
           // <>
           //   {item?.productVariant?.translations[0]?.name?.length > 20 ? (
           //     <CustomPopUp

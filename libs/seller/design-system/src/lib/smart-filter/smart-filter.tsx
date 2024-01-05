@@ -135,7 +135,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
-          case ListInputItemOptions.modifiedQty :
+          case ListInputItemOptions.modifiedQty:
             dispatch(
               addListInputItems({
                 key: ListInputItemOptions.modifiedQty,
@@ -149,6 +149,39 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   {
                     id: 'false',
                     value: 'False',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.importSource:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.importSource,
+                inputItems: [
+                  {
+                    id: 'upload',
+                    value: 'Upload',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'e-mail',
+                    value: 'E-Mail',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'manual',
+                    value: 'Manul',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'dt-erp',
+                    value: 'DT-ERP',
                     selected: false,
                     eitherOr: true,
                   },
