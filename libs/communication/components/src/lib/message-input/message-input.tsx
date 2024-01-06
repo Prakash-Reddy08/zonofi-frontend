@@ -9,14 +9,17 @@ import {
   TypingIndicatorTimeoutAtom,
   UsersMetaAtom,
   ErrorFunctionAtom,
+  LocalFiles,
 } from '../state-atoms';
 import { UriFileInput } from 'pubnub';
+import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
-  getUserData,
-  useAppSelector,
-  useGetSignUrlMutation,
-} from '@zonofi/seller-rtk-store';
-import { FileUploadOutput, MessageType, UploadToS3 } from '@zonofi/shared';
+  FileUploadOutput,
+  MessageType,
+  ResizeImages,
+  UploadToS3,
+} from '@zonofi/shared';
+import { getMediaUrl } from '../helpers';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */
@@ -58,6 +61,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
 
   const [text, setText] = useState(draftMessage || '');
   const [file, setFile] = useState<FileUploadOutput[]>([]);
+  const [fileInfo, setFileInfo] = useAtom(LocalFiles);
   const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
   const [loader, setLoader] = useState(false);
@@ -67,7 +71,6 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const [onErrorObj] = useAtom(ErrorFunctionAtom);
   const onError = onErrorObj.function;
   const [typingIndicatorTimeout] = useAtom(TypingIndicatorTimeoutAtom);
-  const [getPresignedUrl] = useGetSignUrlMutation();
 
   /*
   /* Helper functions
@@ -84,8 +87,9 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     if (loader) return;
     try {
       if (!file && !isValidInputText()) return;
+      const messageId = uuid.v4() as string;
       let message = {
-        id: uuid.v4(),
+        id: messageId,
         text,
         type: messageType,
         ...(senderInfo && {
@@ -101,26 +105,34 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           const files = [];
           await Promise.all(
             file?.map(async (f) => {
+              if (message?.type === MessageType.IMAGE) {
+                const resizedPics: any = await ResizeImages([f]);
+                f.uri = resizedPics[0].path;
+              }
               const { file } = f;
-              const userId = pubnub.getUUID();
-              const signedUrl = await getPresignedUrl({
-                fileName: file.name,
+              const fileInfo = {
+                name: file.name.replace(/ /g, '_'),
                 type: file.type,
-                contentType: file.type,
-                destination: 'channels',
-                method: 'put',
-                channelId: channel,
-                messageId: message?.id,
-                userId: userId,
-              }).unwrap();
-              const { presignedUrl } = signedUrl;
-              await UploadToS3(presignedUrl, f);
-              files.push({
-                name: file.name,
-                type: file.type,
-              });
+              };
+              const presignedUrl = await getMediaUrl(
+                message?.id,
+                channel,
+                pubnub.getUUID(),
+                fileInfo,
+                'put'
+              );
+
+              const uploadFile = { type: f.file.type, uri: f.uri as string };
+              await UploadToS3(presignedUrl, uploadFile);
+              files.push(fileInfo);
             })
           );
+          const localFiles = file?.map((f) => ({
+            name: f.name,
+            type: f.file.type,
+            url: f.uri as string,
+          }));
+          setFileInfo({ [messageId]: localFiles });
           message = { ...message, files: files };
         } catch (error) {
           onError(error);

@@ -8,7 +8,7 @@ import {
   ProperFetchMessagesResponse,
   MessagePayload,
 } from '../types';
-import { usePrevious, isFilePayload } from '../helpers';
+import { usePrevious, isFilePayload, getMediaUrl } from '../helpers';
 import {
   CurrentChannelAtom,
   CurrentChannelMessagesAtom,
@@ -19,7 +19,6 @@ import {
   ThemeAtom,
   UsersMetaAtom,
 } from '../state-atoms';
-import { dispatch, mediaApi } from '@zonofi/seller-rtk-store';
 import { MessageType } from '@zonofi/shared';
 
 export interface MessageRendererProps {
@@ -115,20 +114,14 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
           const { files } = message || {};
           try {
             const filePromises = files?.map(async (file) => {
-              const signedUrl: any = await dispatch(
-                mediaApi.endpoints.getSignUrl.initiate({
-                  fileName: file.name,
-                  method: 'get',
-                  channelId: envelope?.channel,
-                  messageId: message?.id,
-                  userId: pubnub?.getUUID(),
-                  destination: 'channels',
-                  type: file.type,
-                  contentType: file.type,
-                })
+              const presignedUrl = await getMediaUrl(
+                message?.id,
+                envelope?.channel,
+                pubnub.getUUID(),
+                file,
+                'get'
               );
-              const { presignedUrl } = signedUrl?.data || {};
-              return { ...file, url: presignedUrl as string };
+              return { ...file, url: presignedUrl };
             });
             const allFiles = await Promise.all(filePromises);
             message.files = allFiles;

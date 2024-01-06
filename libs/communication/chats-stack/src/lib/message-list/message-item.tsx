@@ -6,6 +6,7 @@ import {
   useMessageListCore,
   COMMS_SVGS,
   MessagePayload,
+  MessageFile,
 } from '@zonofi/communication-components';
 import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
@@ -40,6 +41,7 @@ export type ItemProps = Pick<
     | 'reactionsPicker'
   >;
   scrollToBottom: () => void;
+  localFiles: { [message: string]: MessageFile[] };
 };
 
 export const MessageListItem = React.memo(Item, (prev, next) => {
@@ -65,6 +67,7 @@ function Item({
   scrolledBottom,
   setEmojiPickerShown,
   users,
+  localFiles,
 }: ItemProps) {
   const {
     bubbleRenderer,
@@ -113,14 +116,39 @@ function Item({
   }
 
   const renderImageMessages = () => {
-    if (message?.files) {
-      const { files } = message;
-      return files?.map((file) => {
-        const { url } = file;
-        return <img src={url} alt="" height={100} width={100} />;
-      });
+    let files: MessageFile[] = [];
+    if (localFiles?.[message?.id]) {
+      files = localFiles?.[message?.id];
+    } else if (message?.files) {
+      files = message?.files;
     }
-    return null;
+
+    return (
+      <div style={{ flexWrap: 'wrap' }}>
+        {files.length === 1 ? (
+          <img
+            alt={files[0].name}
+            className="pn-msg__image"
+            src={files[0].url}
+            height={200}
+            width={400}
+          />
+        ) : (
+          files?.map((file) => {
+            const { url, name } = file;
+            return (
+              <img
+                alt={name}
+                className="pn-msg__image"
+                src={url}
+                height={120}
+                width={160}
+              />
+            );
+          })
+        )}
+      </div>
+    );
   };
 
   const renderFileMessage = () => {

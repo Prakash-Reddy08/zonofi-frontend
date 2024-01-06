@@ -10,6 +10,7 @@ import React, {
 import {
   COMMS_SVGS,
   CommonMessageListProps,
+  LocalFiles,
   useMessageListCore,
   usePrevious,
 } from '@zonofi/communication-components';
@@ -23,6 +24,7 @@ import { EmojiPickerElementProps } from '../types';
 import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
+import { useAtom } from 'jotai';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -89,6 +91,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const isBottomVisible = useIntersectionObserver(endRef)?.isIntersecting;
   const mutationEntry = useMutationObserver(listRef, { childList: true });
   const resizeEntry = useResizeObserver(listRef);
+  const [localFiles] = useAtom(LocalFiles);
 
   /*
   /* Commands
@@ -230,6 +233,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     scrolledBottom,
     setEmojiPickerShown,
     users,
+    localFiles,
   };
 
   return (

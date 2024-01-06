@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react';
-import { FilePayload, MessagePayload } from './types';
+import { FilePayload, MessageFile, MessagePayload } from './types';
+import { dispatch, mediaApi } from '@zonofi/seller-rtk-store';
 
 export const getNameInitials = (name: string): string => {
   if (!name || !name.length) return '';
@@ -44,3 +45,26 @@ export function isFilePayload(
 ): message is FilePayload {
   return (message as MessagePayload)?.files?.length !== 0;
 }
+
+export const getMediaUrl = async (
+  messageId: string,
+  channelId: string,
+  userId: string,
+  file: MessageFile,
+  method: 'get' | 'put'
+) => {
+  const signedUrl: any = await dispatch(
+    mediaApi.endpoints.getSignUrl.initiate({
+      fileName: `/${file.name}`,
+      type: file.type?.startsWith('image') ? 'pdf' : 'image',
+      contentType: file.type,
+      destination: 'channels',
+      method,
+      channelId,
+      messageId,
+      userId,
+    })
+  );
+  const { presignedUrl } = signedUrl?.data || {};
+  return presignedUrl as string;
+};

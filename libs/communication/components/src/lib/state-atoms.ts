@@ -1,5 +1,5 @@
 import { atom } from 'jotai';
-import { UserEntity, MessageEnvelope, Themes } from './types';
+import { UserEntity, MessageEnvelope, Themes, MessageFile } from './types';
 
 export const ThemeAtom = atom<Themes | ''>('light');
 ThemeAtom.debugLabel = 'ThemeAtom';
@@ -14,6 +14,7 @@ export const MessagesAtom = atom<{ [channel: string]: MessageEnvelope[] }>({});
 export const PaginationAtom = atom<{ [channel: string]: boolean }>({});
 export const TypingIndicatorAtom = atom({});
 export const TypingIndicatorTimeoutAtom = atom<number>(10);
+export const LocalFiles = atom<{ [message: string]: MessageFile[] }>({});
 
 export const RetryFunctionAtom = atom<{
   function: <T>(fn: () => Promise<T>) => Promise<T>;
