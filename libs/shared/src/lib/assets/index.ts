@@ -5,6 +5,7 @@ import {
   rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon,
   reportsSideBarIcon,
+  channelsSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -32,10 +33,18 @@ import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import ConfigIconSVG from './svgs/configIcon.svg';
-import { brandLogo, brandLogoWhite, brandLogoPoweredBy } from './svgs/brand-logos';
+import {
+  brandLogo,
+  brandLogoWhite,
+  brandLogoPoweredBy,
+} from './svgs/brand-logos';
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
+import CloseIcon from './svgs/closeIcon.svg';
+import CopyIcon from './svgs/copy.svg';
+import Verified from './svgs/verified.svg';
+import ZonoDigitalBgLogo from './svgs/zono_bg_logo.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -63,6 +72,7 @@ export const SHARED_SVGS = {
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon: supportUsersSideBarIcon,
   reportsSideBarIcon: reportsSideBarIcon,
+  channelsSideBarIcon,
   brandLogo,
   brandLogoWhite,
   brandLogoPoweredBy,
@@ -75,4 +85,8 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  CloseIcon,
+  CopyIcon,
+  Verified,
+  ZonoDigitalBgLogo: ZonoDigitalBgLogo
 };

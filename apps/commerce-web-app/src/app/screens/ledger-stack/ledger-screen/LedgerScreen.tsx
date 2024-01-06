@@ -591,6 +591,7 @@ export const LedgerScreen: React.FC = () => {
             )}
           </>
         )}
+        
       </LinearGradientCard>
     </View>
   );

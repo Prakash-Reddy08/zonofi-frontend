@@ -1,0 +1,31 @@
+.principalCardContainer {
+  display: grid;
+  grid-template-columns: 32% 32% 32%;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+@media screen and (min-width: 1920px) {
+  .principalCardContainer {
+    display: grid;
+    grid-template-columns: 24% 24% 24% 24%;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+}
+
+.principal-card {
+  background: #ffffff 0% 0% no-repeat padding-box;
+  box-shadow: 0px 0px 20px #0000000a;
+  border: 1px solid #c9ccd680;
+  border-radius: 12px;
+  opacity: 1;
+}
+
+.principal-card:hover {
+  background: #ffffff 0% 0% no-repeat padding-box;
+  box-shadow: 0px 0px 20px #0000001f;
+  border: 1px solid #35a7e8;
+  border-radius: 12px;
+  opacity: 1;
+}

@@ -119,7 +119,7 @@ export const PaymentsHelpSection = () => {
       </View>
       <TouchableOpacity>
         <LinearGradient
-          colors={['#4481B4', '#22415A']}
+          colors={Object.values(theme.gradientButton)}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
           style={styles.getStartedButton}
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 200,
     height: 121,
-    marginRight: 15,
+    marginRight: 10,
   },
   submitButton: {
     width: '100%',

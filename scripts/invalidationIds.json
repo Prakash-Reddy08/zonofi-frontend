@@ -1,28 +1,41 @@
 {
-  "dev": {
-    "seller": "E1LA8FTOF4FFD5",
-    "commerce": "E6H4BO58DQS3J",
-    "support": "E38PO28JB7P2Q5",
-    "super-admin": "EDKF4IPUGV37D"
-  },
+  "pharmConnect": {
+    "dev": {
+      "seller": "E1LA8FTOF4FFD5",
+      "commerce": "E6H4BO58DQS3J",
+      "support": "E38PO28JB7P2Q5",
+      "super-admin": "EDKF4IPUGV37D",
+      "comms": "E14JQ0PO8D0NUT"
+    },
 
-  "qa": {
-    "seller": "E195SA12VR93Z2",
-    "commerce": "E1SULSG8UYZ1XY",
-    "support": "E1U8ECM9ZZUX7N",
-    "super-admin": "E14T3UZ7856CDB"
-  },
+    "qa": {
+      "seller": "E195SA12VR93Z2",
+      "commerce": "E1SULSG8UYZ1XY",
+      "support": "E1U8ECM9ZZUX7N",
+      "super-admin": "E14T3UZ7856CDB",
+      "comms": "E1H34I5434K66I"
+    },
 
-  "uat": {
-    "seller": "E2A47XSXT3Q3ZU",
-    "commerce": "EG32TW9BZY2LK",
-    "support": "EYFHPX3Y8WYM5",
-    "super-admin": "EEM6H3XPVTU8"
+    "uat": {
+      "seller": "E2A47XSXT3Q3ZU",
+      "commerce": "EG32TW9BZY2LK",
+      "support": "EYFHPX3Y8WYM5",
+      "super-admin": "EEM6H3XPVTU8"
+    },
+    "prod": {
+      "seller": "E346U56XHCW25F",
+      "commerce": "E5UCWZT96RGXJ",
+      "support": "E7N88OWLXLN7T",
+      "super-admin": "E3OAZICXTT4SV5"
+    }
   },
-  "prod": {
-    "seller": "E346U56XHCW25F",
-    "commerce": "E5UCWZT96RGXJ",
-    "support": "E7N88OWLXLN7T",
-    "super-admin": "E3OAZICXTT4SV5"
+  "zono-digital": {
+    "qa": {
+      "seller": "E2FCQYM50TBESH",
+      "commerce": "EUR9UXV2GBCJK",
+      "support": "E285SYSIMPOKUJ",
+      "super-admin": "ELG6DEAVWAYLX",
+      "comms": "E1H34I5434K66I"
+    }
   }
 }

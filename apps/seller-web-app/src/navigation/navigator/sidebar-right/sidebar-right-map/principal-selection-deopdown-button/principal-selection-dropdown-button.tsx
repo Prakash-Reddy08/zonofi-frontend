@@ -7,15 +7,19 @@ import {
   updateSelectedPrincipal,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CustomPopUp, imageTitle, ThemeContext } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  Environment,
+  getConfigValue,
+  imageTitle,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { MutableRefObject, useContext, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import './styles.css';
-import Popup from 'reactjs-popup';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Hoverable } from 'react-native-web-hover';
 
 interface PrincipalSelectionDropDownButtonProps {
   dt_tour_ref: MutableRefObject<any>;
@@ -32,7 +36,7 @@ const PrincipalSelectionDropDownButton = ({
 }: PrincipalSelectionDropDownButtonProps) => {
   const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipalAccount);
   const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -206,7 +210,12 @@ const PrincipalSelectionDropDownButton = ({
               title={imageTitle(selectedLinkedWorkSpace?.customerName, 1)}
               isDark
             />
-            <Icon type="antdesign" color={'#fff'} size={10} name="right" />
+            <Icon
+              type="antdesign"
+              color={isPharmConnect ? '#fff' : '#9BA4B3'}
+              size={10}
+              name="right"
+            />
           </div>
           {/* )}
           </Hoverable> */}

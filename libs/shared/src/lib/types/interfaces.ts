@@ -22,13 +22,18 @@ export type ColumnKey =
   | CustomerSchemesColumnKey
   | CFASchemesColumnKey
   | CustomersColumnKey
-  | OrderDetailsColumnKey
+  | OrderDetailsUploadColumnKey
+  | CfaOrderDetailsDefaultColumnKey
+  | PrincipalOrderDetailsDefaultColumnKey
+  | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
   | CfaProductColumnKey
+  | CfaAddProductToOrderConfig
   | PrincipalProductColumnKey
   | CustomerProductColumnKey
-  | AssignedCustomersColumnKey;
+  | AssignedCustomersColumnKey
+  | OrderEditColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -300,9 +305,12 @@ export type CfaSelectCustomerColumnKey =
   | 'gstNumber'
   | 'placeOrder';
 
-export type OrderDetailsColumnKey =
+export type OrderDetailsUploadColumnKey =
+  | 'sequence'
   | 'skuCode'
+  | 'dtProductTitle'
   | 'productTitle'
+  | 'uploadedQty'
   | 'orderedQty'
   | 'pts'
   | 'orderedAmt'
@@ -329,6 +337,60 @@ export type OrderDetailsColumnKey =
   // | 'erpOrderNumber'
   | 'invoiceNumber'
   | 'CO';
+
+export type OrderEditUploadColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
+
+export type OrderEditColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
+
+export type CfaOrderDetailsUploadColumnKey =
+  | OrderDetailsUploadColumnKey
+  | 'multiMapping';
+
+export type CustomerOrderDetailsDefaultColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems'
+  | 'invoiceNumber'
+  | 'CO';
+
+export type CfaOrderDetailsDefaultColumnKey =
+  CustomerOrderDetailsDefaultColumnKey;
+
+export type PrincipalOrderDetailsDefaultColumnKey =
+  CustomerOrderDetailsDefaultColumnKey;
 
 export type UploadOrderDetailsColumnKey =
   | 'sequence'
@@ -387,6 +449,7 @@ export type CartColumnKey =
   | 'savings'
   | 'total'
   | 'packSize'
+  | 'uploadedQty'
   | 'moq'
   | 'action';
 
@@ -409,6 +472,7 @@ export type ProductsMappingColumnKey =
   | 'dtProductTitle'
   | 'pts'
   // | 'currentStock'
+  | 'uploadedQty'
   | 'orderedQty'
   | 'packSize'
   | 'status';
@@ -427,6 +491,18 @@ export type CfaProductColumnKey =
   | 'margin'
   | 'taxCategory'
   | 'packSize';
+
+export type CfaAddProductToOrderConfig =
+  | 'skuCodeSelection'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize'
+  | 'addToOrder';
 
 export type PrincipalProductColumnKey =
   | 'skuCode'
@@ -524,7 +600,11 @@ export type TableKey =
   | 'customerSchemes'
   | 'cfaSchemes'
   | 'customers'
-  | 'orderDetails'
+  | 'orderDetailsUpload'
+  | 'cfaOrderDetailsUpload'
+  | 'cfaOrderDetailsDefault'
+  | 'principalOrderDetailsDefault'
+  | 'customerOrderDetailsDefault'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
@@ -560,7 +640,15 @@ export type TableKey =
   | 'principalProductsCfa'
   | 'principalSchemesCfa'
   | 'supportUser'
-  | 'assignedCustomers';
+  | 'assignedCustomers'
+  | 'commsCustomers'
+  | 'commsTeamMembers'
+  | 'orderEdit'
+  | 'cfaAddProductToOrder'
+  | 'commsDetailsCustomers'
+  | 'commsDetailsTeamMembers'
+  | 'orderEditUpload'
+  | 'cfaAddProductToOrder';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -581,6 +669,33 @@ export type SupportCustomersColumnKey =
   | 'customerCode'
   | 'select'
   | 'role';
+
+export type CommsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+export type CommsDetailsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+
+export type CommsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+
+export type CommsDetailsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'city'
+  | 'state'
+  | 'added';
 
 export interface ColumnConfig {
   name: string;
@@ -724,13 +839,24 @@ export interface FileUploadOutput {
   size: number;
 }
 
+interface CartButton {
+  background: string;
+  iconColor: string;
+  bubbleColor: string;
+  textColor: string;
+}
+
 export interface AppTheme {
   dark: Theme;
   light: Theme;
+  zonoDigital: {
+    light: Theme;
+  };
 }
 export enum CurrentTheme {
   light = 'light',
   dark = 'dark',
+  zonoDigital = 'zonoDigital',
 }
 
 export interface TagStyle {
@@ -749,6 +875,10 @@ export interface Theme {
   secondary: string;
   teritiary: string;
   linearGradient: {
+    primary: string;
+    secondary: string;
+  };
+  background?: {
     primary: string;
     secondary: string;
   };
@@ -774,6 +904,10 @@ export interface Theme {
     background: string;
     foreground: string;
     background2: string;
+    right: {
+      iconColor: string;
+      hoverIconColor: string;
+    };
   };
   feed: {
     background: string;
@@ -1013,6 +1147,11 @@ export interface Theme {
       border: string;
     };
   };
+  cartButton: CartButton;
+  headerCartButton: CartButton;
+  selectedTab: {
+    color: string;
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;
@@ -1025,6 +1164,34 @@ export interface Theme {
     condensedRegular: Font;
     condensedSemiBold: Font;
     firaSansRegular: Font;
+    thin?: Font;
+    ultraThin?: Font;
+  };
+}
+
+export interface ZonoTheme {
+  background: {
+    primary: string;
+    secondary: string;
+  };
+  text: {
+    primary: string;
+    secondary: string;
+  };
+  cartButton: {
+    background: string;
+    iconColor: string;
+    bubbleColor: string;
+    textColor: string;
+  };
+  fontConfig: {
+    bold: Font;
+    medium: Font;
+    regular: Font;
+    italicRegular: Font;
+    light: Font;
+    thin: Font;
+    ultraThin: Font;
   };
 }
 

@@ -14,11 +14,13 @@ interface Props {
     dateSelectionRange: { startDate: Date; endDate: Date };
     setDateSelectionRange: (val: { startDate: Date; endDate: Date }) => void;
   };
+  iconSize?: number;
 }
 
 export const CalendarComponent: React.FC<Props> = ({
   iconViewColor,
   calendar,
+  iconSize = 30,
 }) => {
   const [highlight, setHighlight] = useState(false);
   const { theme } = useContext(ThemeContext);
@@ -43,7 +45,7 @@ export const CalendarComponent: React.FC<Props> = ({
           >
             <Image
               source={{ uri: Z_SVGS.Calender }}
-              style={{ height: 30, width: 30 }}
+              style={{ height: iconSize, width: iconSize }}
             />
           </View>
         }

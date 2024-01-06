@@ -38,6 +38,8 @@ import {
   TableKey,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -67,6 +69,7 @@ export const OrderScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   const loggedInUserType = useGetLoggedInUserType();
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
@@ -213,6 +216,7 @@ export const OrderScreen: React.FC = () => {
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
+        importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
       },
     };
     fetchOrderFilters(body);
@@ -255,6 +259,7 @@ export const OrderScreen: React.FC = () => {
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             customerIds: getSelectedIds(ListInputItemOptions.customers),
+            importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
           },
           includeProductInfo: true,
           includeCFA: true,
@@ -504,7 +509,7 @@ export const OrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  const tabs = ['Orders', 'Track PO'];
+  const tabs = isPharmConnect ? ['Orders', 'Track PO'] : ['Orders'];
 
   const summaryData = {
     totalOrders:
@@ -666,12 +671,14 @@ export const OrderScreen: React.FC = () => {
                       ListInputItemOptions.cfa,
                       ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
+                      ListInputItemOptions.importSource,
                     ]
                   : [
                       ListInputItemOptions.cfa,
                       ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
                       ListInputItemOptions.customers,
+                      ListInputItemOptions.importSource
                     ],
               stringInputItemOptions: [],
             }}
