@@ -17,7 +17,7 @@ function App(): JSX.Element {
   const pubnub = new PubNub({
     publishKey: 'pub-c-adcaf030-d82b-4c08-aeed-533ad31f2eb6',
     subscribeKey: 'sub-c-d5bdba18-b415-11ec-8a86-d29fac035801',
-    userId: `${userId}_CGD`,
+    userId: userId,
   });
 
   pubnub.addListener({
