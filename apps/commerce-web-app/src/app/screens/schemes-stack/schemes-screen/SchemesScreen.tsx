@@ -485,6 +485,7 @@ export const SchemesScreen: React.FC = () => {
               image={SVGS.NoSchemeIcon}
               header={'No schemes available.'}
               subHeader={''}
+              minHeight="85vh"
             />
           )}
         </LinearGradientCard>

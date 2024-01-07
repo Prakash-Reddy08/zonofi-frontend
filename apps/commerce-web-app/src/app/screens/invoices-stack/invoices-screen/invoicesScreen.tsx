@@ -413,6 +413,7 @@ export const InvoicesScreen: React.FC = () => {
               image={SVGS.NoSchemeIcon}
               header={'No invoices available.'}
               subHeader={''}
+              minHeight={'75vh'}
             />
           )}
         </View>

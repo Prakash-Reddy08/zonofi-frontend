@@ -174,6 +174,7 @@ const SalesReport = () => {
           >
             <OTIFChart
               companyName={companyName}
+              minWidth={500}
             />
             <GaugeChart
               companyName={companyName}

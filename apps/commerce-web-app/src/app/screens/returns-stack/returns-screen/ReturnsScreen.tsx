@@ -630,6 +630,7 @@ export const ReturnsScreen: React.FC = () => {
               ) : (
                 <EmptyView
                   image={SVGS.NoProducts}
+                  minHeight={'75vh'}
                   header={
                     isSearchShow
                       ? 'No matching Returns for the applied filter.'

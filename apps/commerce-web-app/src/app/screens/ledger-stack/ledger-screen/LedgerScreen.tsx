@@ -587,6 +587,7 @@ export const LedgerScreen: React.FC = () => {
                 image={SVGS.NoProducts}
                 header={'No Transaction Found'}
                 subHeader={''}
+                minHeight={'75vh'}
               />
             )}
           </>

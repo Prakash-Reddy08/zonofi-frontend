@@ -2,7 +2,12 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { ThemeContext, ALL_ROUTES, LinearGradientCard } from '@zonofi/shared';
+import {
+  ThemeContext,
+  ALL_ROUTES,
+  LinearGradientCard,
+  TableSkeleton,
+} from '@zonofi/shared';
 import {
   useAppSelector,
   getConfigByTableKey,
@@ -86,7 +91,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1, marginHorizontal: 10 }}
+      style={{ flex: 1, marginHorizontal: 10, height: '100%'}}
     >
       <InvoiceDetailsHeader
         title={response?.data?.docNumber}
@@ -119,7 +124,7 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingLeft: 18, paddingRight: 12 }}>
+        <View style={{ paddingLeft: 18, paddingRight: 12, marginVertical: 8 }}>
           <CustomHeader
             left={['heading']}
             right={['columns']}
@@ -138,16 +143,24 @@ export const InvoiceDetailsScreen: React.FC<InvoiceDetailsProps> = () => {
           />
         </View>
         {/* <AppliedSmartFilterView /> */}
-        <View style={{ zIndex: 0, flex: 1 }}>
-          <InvoiceDetailsList
-            columnConfig={columnConfig}
-            invoiceLineData={invoiceLines}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-            setSortBy={setSortBy}
-            invoiceId={response?.data?.id ?? ''}
-          />
-        </View>
+        {response?.isLoading ? (
+          <View style={{ height: '72vh' }}>
+            <TableSkeleton
+              columnCount={5}
+            />
+          </View>
+        ) : (
+          <View style={{ zIndex: 0, flex: 1}}>
+            <InvoiceDetailsList
+              columnConfig={columnConfig}
+              invoiceLineData={invoiceLines}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              setSortBy={setSortBy}
+              invoiceId={response?.data?.id ?? ''}
+            />
+          </View>
+        )}
       </LinearGradientCard>
     </LinearGradient>
   );

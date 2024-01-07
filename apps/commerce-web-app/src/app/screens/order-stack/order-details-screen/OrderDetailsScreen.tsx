@@ -1249,10 +1249,9 @@ export const OrderDetailsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: 0, flex: 1 }}>
           {response?.isLoading ? (
-            // <View style={{ height: '100vh' }}>
-            //   <LoadingSpinner size={'large'} />
-            // </View>
-            <TableSkeleton columnCount={5} />
+            <View style={{ height: '72vh' }}>
+              <TableSkeleton columnCount={5} />
+            </View>
           ) : !_.isEmpty(filteredData) ? (
             isEdit ? (
               !_.isEmpty(filteredEditableData) ? (
@@ -1309,6 +1308,7 @@ export const OrderDetailsScreen: React.FC = () => {
           ) : (
             <EmptyView
               image={SVGS.NoProducts}
+              minHeight={'72vh'}
               header={
                 filterEmpty
                   ? 'Sorry, we couldn’t find any orders.'

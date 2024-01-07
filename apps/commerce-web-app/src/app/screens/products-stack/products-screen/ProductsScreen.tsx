@@ -619,6 +619,7 @@ export const ProductsScreen: React.FC = () => {
               />
             ) : filterEmpty ? (
               <EmptyView
+                minHeight={'85.5vh'}
                 image={SVGS.NoProducts}
                 header={'No products available.'}
                 subHeader={
@@ -627,6 +628,7 @@ export const ProductsScreen: React.FC = () => {
               />
             ) : (
               <EmptyView
+                minHeight="85.5vh"
                 image={SVGS.NoProducts}
                 header={'No filtered products available.'}
                 subHeader={

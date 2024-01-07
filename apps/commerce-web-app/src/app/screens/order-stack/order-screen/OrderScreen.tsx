@@ -806,6 +806,7 @@ export const OrderScreen: React.FC = () => {
           ) : (
             <EmptyView
               image={SVGS.NoProducts}
+              minHeight={'75vh'}
               header={
                 filterEmptyPO
                   ? 'Sorry, we couldn’t find any Track PO’s.'

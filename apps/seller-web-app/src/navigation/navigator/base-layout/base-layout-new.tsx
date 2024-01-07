@@ -285,21 +285,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   );
 
   return (
-    // <div
-    //   style={{
-    //     overflowY: zoomLevel < 79 ? 'scroll' : 'hidden',
-    //     overflowX: 'scroll',
-    //     // zoom: zoomLevel < 79 ? `${100 / (zoomLevel / 100)}%` : '100%',
-    //     width: '100vw',
-    //     height: '100vh',
-    //     whiteSpace: 'nowrap',
-    //     display: 'flex',
-    //     flexDirection: 'row',
-    //     background: `linear-gradient(to right, ${theme.linearGradient.primary}, ${theme.linearGradient.secondary})`,
-    //   }}
-    // >
+
     <LinearGradient
-      style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
+      style={{ display: 'flex', flexDirection: 'row', flex: 1, height: '98%' }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       <PrimarySideBar

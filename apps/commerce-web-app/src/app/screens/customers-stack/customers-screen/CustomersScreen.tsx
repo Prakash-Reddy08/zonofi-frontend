@@ -459,7 +459,7 @@ const Customers: React.FC = () => {
           <AppliedSmartFilterView />
         </View>
         {response?.isFetching ? (
-          <View style={{ flex: 1, height: '100vh' }}>
+         <View style={{ height: '83vh' }}>
             <TableSkeleton
               // columnCount={Object?.keys(columnConfig)?.length}
               columnCount={5}
@@ -471,6 +471,7 @@ const Customers: React.FC = () => {
               image={PNGS.People}
               header={'No customers added'}
               subHeader={' '}
+              minHeight="84vh"
               action={{ text: 'Add Customer', function: () => {} }}
             />
           )
@@ -479,6 +480,7 @@ const Customers: React.FC = () => {
             image={SVGS.NoSearchResults}
             header={'No Search Results Found.'}
             subHeader={' '}
+            minHeight="84vh"
           />
         ) : (
           <View style={{ zIndex: -1, flex: 1 }}>

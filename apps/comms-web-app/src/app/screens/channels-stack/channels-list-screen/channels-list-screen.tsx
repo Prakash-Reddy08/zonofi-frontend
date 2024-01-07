@@ -40,15 +40,20 @@ export const ChannelsListScreen: React.FC = () => {
               ...globalStyles.flex1,
               ...globalStyles.mB8,
               ...globalStyles.height100,
+              minHeight: '86.5vh',
+              overflow: 'auto',
+              maxWidth: '110vw',
             }}
           >
             <div
               style={{
-                width: '22%',
+                width: 260,
                 ...globalStyles.height100,
                 ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenterJcCenter,
+                ...globalStyles.flexColumn,
+                ...globalStyles.flexColJcSpaceBetn,
                 borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
+                minHeight: '86.5vh'
               }}
             >
               <ChannelsListLeftContainer
@@ -67,6 +72,8 @@ export const ChannelsListScreen: React.FC = () => {
                 ...globalStyles.flex1,
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexColumn,
+                minHeight: '86.5vh',
+                maxHeight: '86.5vh',
               }}
             >
               <Conversation
