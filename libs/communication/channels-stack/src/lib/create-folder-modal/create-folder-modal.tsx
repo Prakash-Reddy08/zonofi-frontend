@@ -46,10 +46,12 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   const handleCreateChannel = () => {
     const payload = {
       workspaceId: workspaceId,
+      inviteId,
       body: { name: folderName },
     };
     const payload2 = {
       workspaceId: workspaceId,
+      inviteId,
       body: { name: folderName, parentId: selectedFolder },
     };
     createFolder(selectedFolder ? payload2 : payload);

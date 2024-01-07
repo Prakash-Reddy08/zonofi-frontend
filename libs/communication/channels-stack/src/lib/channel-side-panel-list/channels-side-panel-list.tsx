@@ -5,6 +5,7 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Skeleton,
 } from '@mui/material';
 import {
   dispatch,
@@ -18,6 +19,8 @@ import {
   Channel,
   ChannelListRequest,
   useLazyGetFoldersQuery,
+  getChannelsListData,
+  getFoldersListData,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { ThemeContext } from '@zonofi/shared';
@@ -54,6 +57,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const loggedInUser = useGetLoggedInUserType();
   const currentChannelId = useAppSelector(getCurrentChannelId);
 
+  const channelListData = useAppSelector(getChannelsListData);
+  const folderListData = useAppSelector(getFoldersListData);
+
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
     display: 'flex',
@@ -76,6 +82,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const channelItem = (listItem: ListItemRenderType, isChildData) => {
     const childExists = listItem?.child?.length > 0;
     const isChannel = !listItem?.isFolder;
+    const isFolderOpen =
+      collapseOpenState[listItem.id] === undefined
+        ? true
+        : collapseOpenState[listItem.id];
 
     return (
       <>
@@ -85,7 +95,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             // isChannel && props.openDetailsDrawer();
             setCollapseOpenState({
               ...collapseOpenState,
-              [listItem.id]: !collapseOpenState[listItem.id],
+              [listItem.id]: !isFolderOpen,
             });
           }}
           // style={isChildData.isChild ? { marginLeft: 16 } : {}}
@@ -96,7 +106,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           <ListItemIcon style={listItemIconStyle}>
             {listItem?.isFolder && (
               <Icon
-                name="caretdown"
+                name={isFolderOpen ? 'caretdown' : 'caretup'}
                 style={{ marginRight: 8 }}
                 size={8}
                 color="##BFC0C2"
@@ -120,7 +130,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         </ListItemButton>
         {childExists && (
           <Collapse
-            in={collapseOpenState[listItem.id]}
+            in={isFolderOpen}
             timeout="auto"
             unmountOnExit
             sx={{ marginLeft: '16px' }}
@@ -159,10 +169,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   }, [channelListResponse]);
 
   const folderAndChannelList = () => {
-    const allParentFoldersList = foldersListResponse?.data?.filter(
+    const allParentFoldersList = folderListData?.filter(
       (item) => !item.parentId
     );
-    const allChildrenFolderList = foldersListResponse?.data?.filter(
+    const allChildrenFolderList = folderListData?.filter(
       (item) => item.parentId
     );
     const finalFolderList = allParentFoldersList?.map((item) => {
@@ -170,8 +180,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         (ci) => ci?.parentId === item?.id
       );
       const childChannels =
-        channelListResponse?.data?.folders?.find((fd) => fd.id === item.id)
-          ?.channels || [];
+        channelListData?.folders?.find((fd) => fd.id === item.id)?.channels ||
+        [];
       console.log(childChannels);
       console.log(childChannels);
 
@@ -180,7 +190,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         child: [
           ...childItems.map((cii) => {
             let subFolderChannels = [];
-            channelListResponse?.data?.folders.map((fi) => {
+            channelListData?.folders.map((fi) => {
               fi.subFolders.map((sfi) => {
                 if (sfi.id === cii.id) {
                   subFolderChannels = sfi.channels;
@@ -208,16 +218,17 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       foldersListResponse
     );
 
-    const rootChannels = channelListResponse?.data?.rootChannels || [];
+    const rootChannels = channelListData?.rootChannels || [];
 
     return [...finalFolderList, ...rootChannels];
   };
+  const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
   return (
     <div
       style={{
         width: '100%',
-        height: '80%',
+        height: '60%',
         display: 'flex',
         alignItems: 'center',
         flexDirection: 'column',
@@ -229,9 +240,19 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         component="nav"
         aria-labelledby="nested-list-subheader"
       >
-        {folderAndChannelList().map((item) => {
-          return channelItem(item, { isChild: false });
-        })}
+        {channelListResponse?.isLoading &&
+          items.map((item) => {
+            return (
+              <Skeleton
+                sx={{ height: '16px', margin: '12px' }}
+                animation="wave"
+              />
+            );
+          })}
+        {!channelListResponse?.isLoading &&
+          folderAndChannelList().map((item) => {
+            return channelItem(item, { isChild: false });
+          })}
       </List>
     </div>
   );
