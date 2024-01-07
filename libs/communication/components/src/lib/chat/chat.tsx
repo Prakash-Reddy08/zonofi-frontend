@@ -1,4 +1,5 @@
 import { FC, Component, useEffect, useCallback, ReactNode } from 'react';
+import * as React from 'react';
 import { useAtom, Provider } from 'jotai';
 import {
   BaseObjectsEvent,

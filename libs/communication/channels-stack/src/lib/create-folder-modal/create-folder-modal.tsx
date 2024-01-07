@@ -16,6 +16,7 @@ export interface ICreateFolderModalProps {
   createModalOpen: boolean;
   setCreateModalOpen: (val: boolean) => void;
   isSubFolder?: boolean;
+  selectedFolderIdForCreateSubFolder?: string;
 }
 
 export const CreateFolderModal = (props: ICreateFolderModalProps) => {
@@ -42,6 +43,12 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     const payload = { inviteId, workspaceId };
     getFolders(payload);
   }, []);
+
+  React.useEffect(() => {
+    if (props.selectedFolderIdForCreateSubFolder) {
+      setSelectedFolder(props.selectedFolderIdForCreateSubFolder);
+    }
+  }, [props.selectedFolderIdForCreateSubFolder]);
 
   const handleCreateChannel = () => {
     const payload = {

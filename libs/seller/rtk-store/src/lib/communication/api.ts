@@ -43,21 +43,22 @@ export const communicationApi = Api.injectEndpoints({
         queryFulfilled.then((response) => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
           dispatch(communicationApi.endpoints.getFolders.initiate(request));
-          // dispatch(
-          //   communicationApi.endpoints.getChannels.initiate({
-          //     inviteId: request.inviteId,
-          //     workspaceId: request.workspaceId,
-          //   })
-          // );
-          // dispatch(
-          //   communicationApi.endpoints.getFolders.initiate({
-          //     inviteId: request.inviteId,
-          //     workspaceId: request.workspaceId,
-          //   })
-          // );
         });
       },
     }),
+    // createFolder: builder.mutation<any, any>({
+    //   query: (args) => ({
+    //     url: `communication-v2/api/folder/${args.workspaceId}`,
+    //     method: 'POST',
+    //     body: args.body,
+    //   }),
+    //   async onQueryStarted(request, { dispatch, queryFulfilled }) {
+    //     queryFulfilled.then((response) => {
+    //       dispatch(communicationApi.endpoints.getChannels.initiate(request));
+    //       dispatch(communicationApi.endpoints.getFolders.initiate(request));
+    //     });
+    //   },
+    // }),
     getChannels: builder.query<ChannelListResponse, any>({
       query: (payload) => {
         const { workspaceId, inviteId } = payload;
