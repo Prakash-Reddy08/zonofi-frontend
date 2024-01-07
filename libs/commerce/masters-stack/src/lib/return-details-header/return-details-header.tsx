@@ -861,6 +861,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 58,
+    maxWidth: '110vw'
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   button: {

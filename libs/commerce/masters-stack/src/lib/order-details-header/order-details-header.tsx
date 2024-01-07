@@ -660,6 +660,7 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 12,
     flexDirection: 'row',
+    maxWidth: '110vw',
     justifyContent: 'space-between',
   },
   left: {

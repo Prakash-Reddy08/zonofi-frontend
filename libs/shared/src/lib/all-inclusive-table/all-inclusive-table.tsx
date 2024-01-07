@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import {
   flexRender,
@@ -66,6 +66,20 @@ const getStylesForExpdableRow = ({
 };
 
 export const AllInclusiveTable = (props: any) => {
+  const [zoomLevel, setZoomLevel] = useState(100);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const newZoomLevel = (window.innerWidth / window.screen.width) * 100;
+      setZoomLevel(newZoomLevel);
+    };
+    handleResize(); // Initial calculation
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
   const {
     columns,
     data,
@@ -154,6 +168,9 @@ export const AllInclusiveTable = (props: any) => {
     return null;
   };
 
+  const zoomLevelStyles =
+    zoomLevel < 79 ? { maxWidth: '110vw', maxHeight, minHeight } : {};
+
   return (
     <div
       style={{
@@ -161,9 +178,7 @@ export const AllInclusiveTable = (props: any) => {
         width: isExpandable ? '96%' : '100%',
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
-        maxWidth: '110vw',
-        maxHeight,
-        minHeight,
+        ...zoomLevelStyles,
       }}
       className={wrapperClassName}
       ref={containerRef}

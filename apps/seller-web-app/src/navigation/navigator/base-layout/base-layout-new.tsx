@@ -268,8 +268,6 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     ]);
   }, []);
 
-  console.log('zoomLevel', zoomLevel);
-
   const renderWrapperComponent = () => (
     <>
       {header && !configSettingsHeader && (

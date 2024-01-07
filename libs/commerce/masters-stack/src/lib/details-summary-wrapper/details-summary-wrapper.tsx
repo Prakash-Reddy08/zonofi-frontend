@@ -80,6 +80,7 @@ export const DetailsSummaryWrapper: React.FC<DetailsSummaryWrapperProps> = ({
         paddingVertical: 10,
         paddingHorizontal: 8,
         flexDirection: 'row',
+        maxWidth: '110vw'
       }}
     >
       <View
