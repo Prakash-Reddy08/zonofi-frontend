@@ -170,6 +170,7 @@ const SalesReport = () => {
               maxWidth: '100vw',
               justifyContent: 'flex-start',
               flexWrap: 'wrap',
+              maxHeight: '85vh'
             }}
           >
             <OTIFChart

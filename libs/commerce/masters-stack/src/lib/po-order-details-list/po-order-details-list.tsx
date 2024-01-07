@@ -166,6 +166,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
       />
     </View>
   );
