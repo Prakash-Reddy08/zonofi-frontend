@@ -79,6 +79,7 @@ export const AllInclusiveTable = (props: any) => {
     customStyles,
     TableStyles,
     minHeight = '80vh',
+    maxHeight = '85vh',
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -161,7 +162,7 @@ export const AllInclusiveTable = (props: any) => {
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
         maxWidth: '110vw',
-        maxHeight: '84vh',
+        maxHeight,
         minHeight,
       }}
       className={wrapperClassName}
