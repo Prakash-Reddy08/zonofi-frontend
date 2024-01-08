@@ -52,10 +52,6 @@ import Bot from './svgs/bot.svg';
 import ViewDetailsIcon from './svgs/view-details-icon.svg';
 import InviteLinkIcon from './svgs/invite-link-icon.svg';
 import MoveChannelIcon from './svgs/move-channel-icon.svg';
-import ViewDetailsIcon from './svgs/view-details-icon.svg';
-import InviteLinkIcon from './svgs/invite-link-icon.svg';
-import MoveChannelIcon from './svgs/move-channel-icon.svg';
-import ZonoDigitalBgLogo from './svgs/zono_bg_logo.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -107,8 +103,4 @@ export const SHARED_SVGS = {
   ViewDetailsIcon: ViewDetailsIcon,
   MoveChannelIcon: MoveChannelIcon,
   InviteLinkIcon: InviteLinkIcon,
-  ViewDetailsIcon: ViewDetailsIcon,
-  MoveChannelIcon: MoveChannelIcon,
-  InviteLinkIcon: InviteLinkIcon,
-  ZonoDigitalBgLogo: ZonoDigitalBgLogo
 };
