@@ -12,10 +12,12 @@ export const orderEditUploadConfig: Record<OrderEditUploadColumnKey, ColumnConfi
   },
   dtProductTitle: {
     name: 'DT Product Title',
+    isComponent: true
   },
   productTitle: {
     name: 'Product Title',
     field: 'textWidOfferTooltip',
+    isComponent: true
   },
   pts: {
     name: 'PTS',

@@ -12,11 +12,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
+  Environment,
   OrderImportSourceEnum,
   OrderStatusEnum,
   Strings,
   ThemeContext,
   colors,
+  getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
@@ -39,6 +41,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   orderData,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const orderLinesCount = useMemo(
     () =>
       orderData?.reduce(
@@ -64,7 +67,11 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
       return (
         <div>
           Are you sure you want to place
-          <strong>{` `}Manual Order </strong> with {`${manualOrderCount}`}{' '}
+          <strong>
+            {` `}
+            {isPharmConnect ? 'Manual Order' : 'Order'}{' '}
+          </strong>{' '}
+          with {`${manualOrderCount}`}{' '}
           {Number(manualOrderCount) > 1 ? 'products' : 'product'}
         </div>
       );
@@ -185,7 +192,10 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
             <strong>
               {response?.data?.orders?.length ??
                 Number(localStorage.getItem(`${orderType}`))}{' '}
-              Orders{' '}
+              {/* just added zero to ignore type error */}
+              {response?.data?.orders?.length || 0 > 1
+                ? 'Orders'
+                : 'Order'}{' '}
             </strong>
             has been created and submitted successfully.
           </Text>

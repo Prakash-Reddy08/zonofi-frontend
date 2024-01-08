@@ -9,6 +9,7 @@ import {
   TableSkeleton,
   ComingSoon,
   getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -89,7 +90,12 @@ export const ProductsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
-  const tabs = userType !== 'distributor' ? ['All'] : ['All', 'Recommended'];
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  const tabs =
+    userType !== 'distributor' || !isPharmConnect
+      ? ['All']
+      : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
 
   //Recommended Products Variables

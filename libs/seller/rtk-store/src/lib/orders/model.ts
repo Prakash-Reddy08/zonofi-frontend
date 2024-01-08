@@ -727,6 +727,7 @@ export interface ListOrderRequest {
       cfaIds?: string[];
       status?: string[];
       customerIds?: string[];
+      importSource?: string;
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -1536,7 +1537,10 @@ export interface EditLineData {
   sequence?: number;
   distributorProductName?: string;
   uploadedProductName?: string;
+  orderLineId?: number;
   minOrderQty: number;
+  remapped?: boolean;
+  deleted?: boolean;
 }
 
 export interface ProductTitle {
@@ -1563,6 +1567,7 @@ export interface UpdatedLine {
 export interface UpdateOrderResponse {
   message: string;
   orderLines: OrderLine[];
+  errors: string[];
 }
 
 export interface OrderLine {
@@ -1793,11 +1798,15 @@ export interface OrderLogsRequest {
   action: string;
 }
 
-export interface OrderLogsData {
+interface UpdatedFields {
   quantity: number;
   oldQuantity: number;
+}
+
+export interface OrderLogsData {
+  updatedFields: UpdatedFields;
   timestamp: string;
-  action: OrderLogsTypes;
+  action: string;
 }
 
 interface productDetails {
@@ -1807,9 +1816,11 @@ interface productDetails {
 export interface OrderLogsResponse {
   orderId: number;
   orderLineId: number;
+  activeQuantity: number;
+  productDetails: productDetails;
+  activeProductVariantId: number;
   sequence: number;
   Activequantity: number;
-  productDetails: productDetails;
   sku: string;
   productVariantId: number;
   poFileLineId: string;
@@ -1819,8 +1830,7 @@ export interface OrderLogsResponse {
 export interface Audit {
   date: string;
   time: string;
-  quantity: number;
-  oldQuantity: number;
+  updatedFields: UpdatedFields;
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
