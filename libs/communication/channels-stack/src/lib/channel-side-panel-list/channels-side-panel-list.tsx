@@ -544,9 +544,11 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             );
           })}
         {!channelListResponse?.isLoading &&
-          folderAndChannelList().map((item) => {
-            return channelItem(item, { isChild: false });
-          })}
+          folderAndChannelList()
+            .filter((item) => item.type !== 'app')
+            .map((item) => {
+              return channelItem(item, { isChild: false });
+            })}
       </List>
       <MoveFolderModal
         modalOpen={moveFolderModalOpen}
