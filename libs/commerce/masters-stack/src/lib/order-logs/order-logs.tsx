@@ -91,7 +91,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`Order Quantity modified from ${data?.oldQuantity} to ${data?.quantity} `}
+            {`Order Quantity modified from ${data?.updatedFields?.oldQuantity} to ${data?.updatedFields?.quantity} `}
             {getContent('for product | ')}
             {getContent(`${data?.sku} | ${data?.productName} `)}
             {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
@@ -113,7 +113,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`Item deleted ${data?.sku} | ${data?.productName} | ${data?.oldQuantity} deleted `}
+            {`Item deleted ${data?.sku} | ${data?.productName} | ${data?.updatedFields?.oldQuantity} deleted `}
             {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
               <Text style={[Styles.text14, fontStyles, Styles.content]}>
                 {getContent('in sequence number')}
@@ -134,7 +134,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
             {getContent('New product added,')}{' '}
-            {`${data?.sku} | ${data?.productName} | ${data?.quantity}`}
+            {`${data?.sku} | ${data?.productName} | ${data?.updatedFields.quantity}`}
           </Text>
           {getTime(data?.time)}
         </View>
