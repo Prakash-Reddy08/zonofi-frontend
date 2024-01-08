@@ -50,7 +50,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _, { isUndefined } from 'lodash';
+import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   OrderDetailsHeader,
