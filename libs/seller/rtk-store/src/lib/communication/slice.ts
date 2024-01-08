@@ -10,6 +10,7 @@ export interface CommsState {
   editMessage: { isEdit: boolean; message?: EditMessage };
   channelsListData: Record<channelsResponseKey, any>;
   foldersListData: any[];
+  channelDetailsMapData: Record<any, any>;
 }
 
 export const initialCommsState: CommsState = {
@@ -30,12 +31,14 @@ export const initialCommsState: CommsState = {
     customerId: null,
     folderId: null,
   },
+
   editMessage: {
     isEdit: false,
     message: undefined,
   },
   channelsListData: { folders: [], rootChannels: [] },
   foldersListData: [],
+  channelDetailsMapData: {},
 };
 
 export const commsSlice = createSlice({
@@ -57,6 +60,9 @@ export const commsSlice = createSlice({
     updateFoldersListData(state, action: PayloadAction<any>) {
       state.foldersListData = action.payload;
     },
+    updateChanelDetailsMapData(state, action: PayloadAction<any>) {
+      state.channelDetailsMapData = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -74,7 +80,11 @@ export const commsSlice = createSlice({
   },
 });
 
-export const { updateCurrentChannel, updateEditMessage } = commsSlice.actions;
+export const {
+  updateCurrentChannel,
+  updateEditMessage,
+  updateChanelDetailsMapData,
+} = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
   rootState[COMMUNICATION_FEATURE_KEY];
@@ -102,4 +112,9 @@ export const getChannelsListData = createSelector(
 export const getFoldersListData = createSelector(
   getCommsSliceState,
   (state) => state.foldersListData
+);
+
+export const getChannelDetailsMapData = createSelector(
+  getCommsSliceState,
+  (state) => state.channelDetailsMapData
 );
