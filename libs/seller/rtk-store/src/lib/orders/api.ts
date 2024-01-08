@@ -768,7 +768,6 @@ export const ordersApi = Api.injectEndpoints({
             minute: '2-digit',
             hour12: true,
           });
-
           return formattedTime;
         };
 
@@ -779,7 +778,7 @@ export const ordersApi = Api.injectEndpoints({
               sequence: obj.sequence,
               productName:
                 obj.productDetails?.name ?? obj?.productDetails ?? '-',
-              sku: obj?.productDetails.sku ?? '-',
+              sku: obj?.productDetails?.sku ?? '-',
             }));
             return { ...obj, data: data };
           })
@@ -787,14 +786,16 @@ export const ordersApi = Api.injectEndpoints({
           ?.flat()
           ?.sort(
             (a, b) =>
-              new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+              new Date(b.timestamp).getTime() -
+                new Date(a.timestamp).getTime() ||
+              parseInt(b.timestamp.slice(-3)) - parseInt(a.timestamp.slice(-3))
           )
           .map((c) => ({
             ...c,
-            date: moment(new Date(c.timestamp))
+            date: moment(new Date(c?.timestamp))
               .format('Do MMM, YYYY')
               ?.toUpperCase(),
-            time: formatTime(c.timestamp),
+            time: formatTime(c?.timestamp),
           }));
         const groupedAudits = audits.reduce((acc: any, current) => {
           const date = current.date;

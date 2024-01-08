@@ -60,7 +60,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     icon: SVGS.LedgerTabIcon,
   },
   {
-    pathMethod: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.method,
+    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
     displayText: 'Channels',
     permissions: [],
     icon: SHARED_SVGS.channelsSideBarIcon,
