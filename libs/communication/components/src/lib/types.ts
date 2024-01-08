@@ -52,8 +52,14 @@ export interface MessagePayload {
   sender?: UUIDMetadataObject<ObjectCustom>;
   attachments?: Array<ImageAttachment | LinkAttachment>;
   createdAt?: string;
+  files?: MessageFile[];
   [key: string]: unknown;
-  files?: { url: string; name: string; type: string }[];
+}
+
+export interface MessageFile {
+  name: string;
+  type: string;
+  url?: string;
 }
 
 export interface FilePayload {

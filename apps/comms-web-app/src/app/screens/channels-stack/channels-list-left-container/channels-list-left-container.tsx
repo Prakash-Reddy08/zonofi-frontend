@@ -27,6 +27,10 @@ export const ChannelsListLeftContainer = (
     React.useState(false);
   const [createSubFolderModalOpen, setCreateSubFolderModalOpen] =
     React.useState(false);
+  const [
+    selectedFolderIdForCreateChannel,
+    setSelectedFolderIdForCreateChannel,
+  ] = React.useState('');
 
   const [anchorEl, setAnchorEl] = React.useState<HTMLDivElement | null>(null);
   const popupRef = React.useRef();
@@ -154,22 +158,38 @@ export const ChannelsListLeftContainer = (
     >
       <ChannelsSidePanelHeader />
       <ChannelsSidePanelSearch />
-      <ChannelsSidePanelList openDetailsDrawer={props.openDetailsDrawer} />
+      <ChannelsSidePanelList
+        setSelectedFolderIdForCreateChannel={
+          setSelectedFolderIdForCreateChannel
+        }
+        setCreateChannelModalOpen={setCreateChannelModalOpen}
+        openDetailsDrawer={props.openDetailsDrawer}
+        setCreateSubFolderModalOpen={setCreateSubFolderModalOpen}
+      />
       <CreateButton />
-      <CreateFolderModal
-        createModalOpen={createFolderModalOpen}
-        setCreateModalOpen={setCreateFolderModalOpen}
-      />
-      <CreateFolderModal
-        isSubFolder={createSubFolderModalOpen}
-        createModalOpen={createSubFolderModalOpen}
-        setCreateModalOpen={setCreateSubFolderModalOpen}
-      />
-      <CreateChannelModal
-        createModalOpen={createChannelModalOpen}
-        setCreateModalOpen={setCreateChannelModalOpen}
-        addChannelMembersModalOpen={props.addChannelMembersModalOpen}
-      />
+      {createFolderModalOpen && (
+        <CreateFolderModal
+          createModalOpen={createFolderModalOpen}
+          setCreateModalOpen={setCreateFolderModalOpen}
+        />
+      )}
+      {createSubFolderModalOpen && (
+        <CreateFolderModal
+          isSubFolder={createSubFolderModalOpen}
+          createModalOpen={createSubFolderModalOpen}
+          setCreateModalOpen={setCreateSubFolderModalOpen}
+          selectedFolderIdForCreateSubFolder={selectedFolderIdForCreateChannel}
+        />
+      )}
+
+      {createChannelModalOpen && (
+        <CreateChannelModal
+          createModalOpen={createChannelModalOpen}
+          setCreateModalOpen={setCreateChannelModalOpen}
+          addChannelMembersModalOpen={props.addChannelMembersModalOpen}
+          selectedFolderIdForCreateChannel={selectedFolderIdForCreateChannel}
+        />
+      )}
     </div>
   );
 };
