@@ -10,11 +10,11 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CFA_COMMERCE_ROUTES_VARIABLES,
+  OrderStatusTags
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import {
   getPrincipalWorkspaceDetails,
   useCreateReturnMutation,

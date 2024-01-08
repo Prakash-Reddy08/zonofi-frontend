@@ -501,3 +501,11 @@ export enum MessageType {
   FILE = 'file',
   IMAGE = 'image',
 }
+
+export enum AppId {
+  order = 'ORDAPP01',
+  claim = 'CLMAPP01',
+  ledger = 'LERAPP01',
+  product = 'PRODUCTAPP',
+  scheme = 'SCHEMEAPP',
+}
