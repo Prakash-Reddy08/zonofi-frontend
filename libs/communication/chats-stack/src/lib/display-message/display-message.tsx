@@ -4,31 +4,35 @@ import {
   MessageFile,
   MessagePayload,
 } from '@zonofi/communication-components';
-import { ChannelType, MessageType, downloadFile } from '@zonofi/shared';
+import { AppId, ChannelType, MessageType, downloadFile } from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import React, { useRef, useState, KeyboardEvent, ChangeEvent } from 'react';
 import './display-message.scss';
+import { Channel } from '@zonofi/seller-rtk-store';
+import { NewProductMessage, OrderMessage } from '@zonofi/comms-channels-stack';
 
 interface DisplayMessageProps {
   messageType: MessageType;
-  channelType: ChannelType;
   isEdit: boolean;
   envelope: MessageEnvelope;
   localFiles: { [messageId: string]: MessageFile[] };
   pubnub: Pubnub;
   onCloseEdit?: () => void;
+  channel: Channel;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   messageType,
-  channelType,
   isEdit,
   envelope,
   localFiles,
   pubnub,
   onCloseEdit,
+  channel,
 }) => {
   const actions = envelope.actions;
+  const appId = channel.appId as AppId;
+  const channelType = channel.type as ChannelType;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
@@ -194,8 +198,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   switch (channelType) {
-    case ChannelType.APP:
-      return <div>APP CHANNEL MESSAGE</div>;
+    case ChannelType.APP: {
+      if (channel.appId === AppId.order || channel.appId === AppId.claim) {
+        return <OrderMessage appId={appId} />;
+      }
+      if (channel.appId === AppId.product || channel.appId === AppId.scheme) {
+        return <NewProductMessage />;
+      }
+      return <div> App Channel Message</div>;
+    }
     default:
       switch (messageType) {
         case MessageType.IMAGE:

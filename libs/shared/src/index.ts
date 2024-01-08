@@ -79,3 +79,4 @@ export * from './lib/table-skeleton/table-skeleton';
 export * from './lib/coming-soon/ComingSoon';
 export * from './lib/styles/global-style';
 export * from './lib/plain-button/plain-button';
+export * from './lib/order-status-tags/order-status-tags';
