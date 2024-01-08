@@ -46,6 +46,9 @@ import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
 import UploadFile from './svgs/upload_file.svg';
 import ZonoDigitalBgLogo from './svgs/zono_bg_logo.svg';
+import DTERP from './svgs/dterp.svg';
+import SearchProperty from './svgs/search_property.svg';
+import Bot from './svgs/bot.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -90,5 +93,8 @@ export const SHARED_SVGS = {
   CopyIcon,
   Verified,
   UploadFile,
-  ZonoDigitalBgLogo: ZonoDigitalBgLogo
+  ZonoDigitalBgLogo: ZonoDigitalBgLogo,
+  DTERP: DTERP,
+  SearchProperty: SearchProperty,
+  Bot: Bot,
 };

@@ -46,7 +46,7 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
   const orderTypeConfig: OrderTypeConfig = {
     [OrderImportSourceEnum.MANUAL]: {
       label: `Manual ${category}`,
-      svg: SVGS.SearchProperty,
+      svg: SHARED_SVGS.SearchProperty,
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.manual,
     },
@@ -58,13 +58,13 @@ export const OrderTypeTag: React.FC<OrderTypeTagProps> = ({
     },
     [OrderImportSourceEnum.EMAIL]: {
       label: `Email ${category}`,
-      svg: SVGS.Bot,
+      svg: SHARED_SVGS.Bot,
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.email,
     },
     [OrderImportSourceEnum.DTERP]: {
       label: `DT-ERP`,
-      svg: SVGS.DTERP,
+      svg: SHARED_SVGS.DTERP,
       svgRight: SVGS.Info,
       theme: theme.orderTypeTags.dterp,
     },
