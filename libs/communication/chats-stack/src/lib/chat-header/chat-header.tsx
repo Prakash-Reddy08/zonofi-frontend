@@ -6,6 +6,7 @@ import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ChatHeaderProps {
   openDetailsDrawer: () => void;
+  setDetailsDrawerSelectedTab: (val: 'about' | 'members') => void;
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
@@ -20,12 +21,22 @@ export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
         </div>
       </div>
       <div className="pn-header__right">
-        <span className="pn-header__right__button">
+        <span
+          style={{ cursor: 'pointer' }}
+          onClick={() => {
+            props.setDetailsDrawerSelectedTab('members');
+            props.openDetailsDrawer();
+          }}
+          className="pn-header__right__button"
+        >
           <COMMS_SVGS.MemberIcon />
         </span>
         <span
           style={{ cursor: 'pointer' }}
-          onClick={() => props.openDetailsDrawer()}
+          onClick={() => {
+            props.setDetailsDrawerSelectedTab('about');
+            props.openDetailsDrawer();
+          }}
           className="pn-header__right__button"
         >
           <COMMS_SVGS.InfoIcon />
