@@ -41,6 +41,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const currentChannelDetailsData = channelDetailsMapData[currentChannelId];
 
   React.useEffect(() => {
+    console.log(channelDetailsMapData);
+    console.log(channelDetailsMapData);
     if (currentChannelId) {
       if (!channelDetailsMapData[currentChannelId]) {
         getChannelDetails({
@@ -57,7 +59,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       dispatch(
         updateChanelDetailsMapData({
           ...currentMap,
-          currentChannelId: getChannelDetailsResponse.data,
+          [currentChannelId]: getChannelDetailsResponse.data,
         })
       );
     }
