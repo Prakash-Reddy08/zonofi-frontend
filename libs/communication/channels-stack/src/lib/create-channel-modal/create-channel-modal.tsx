@@ -21,6 +21,7 @@ export interface ICreateChannelModalProps {
   createModalOpen: boolean;
   setCreateModalOpen: (val: boolean) => void;
   addChannelMembersModalOpen: () => void;
+  selectedFolderIdForCreateChannel: string;
 }
 
 export const CreateChannelModal = (props: ICreateChannelModalProps) => {
@@ -44,6 +45,13 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       dispatch(updateCurrentChannel(createChannelResponse?.data));
     }
   }, [createChannelResponse]);
+
+ React.useEffect(() => {
+   if (props.selectedFolderIdForCreateChannel) {
+     setSelectedFolder(props.selectedFolderIdForCreateChannel);
+   }
+ }, [props.selectedFolderIdForCreateChannel]);
+
 
   React.useEffect(() => {
     const payload = { inviteId, workspaceId };

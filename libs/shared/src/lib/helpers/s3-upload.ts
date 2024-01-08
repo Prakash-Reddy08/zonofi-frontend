@@ -5,7 +5,7 @@ const Buffer = require('buffer/').Buffer;
 
 export const UploadToS3 = (
   presignedUrl: string,
-  file: any,
+  file: { type: string; uri: string },
   onUploadProgress?: (e: any) => void
 ) => {
   const options = {
@@ -71,4 +71,3 @@ export const checkIsValidFile_ = (file: File, allowedMimeTypes: string[]) => {
   const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
   return valid;
 };
-

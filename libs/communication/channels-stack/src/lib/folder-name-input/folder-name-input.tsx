@@ -80,19 +80,7 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
             Folder Name
           </InputLabel>
           {StreamInput()}
-          {validationError && (
-            <FormHelperText
-              sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}
-              error={validationError}
-            >
-              Give your folder a name to continue. You can always change the
-              name later.{' '}
-            </FormHelperText>
-          )}
         </FormControl>
-      </div>
-      <div style={{ ...theme.fontConfig.regular, color: '#808285' }}>
-        Use a name that is easy to categorise the channels.
       </div>
     </div>
   );

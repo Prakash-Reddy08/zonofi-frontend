@@ -4,3 +4,4 @@ export * from './channels-side-panel-search/channels-side-panel-search';
 export * from './create-channel-modal/create-channel-modal';
 export * from './channel-details-drawer/channel-details-drawer';
 export * from './create-folder-modal/create-folder-modal';
+export * from './move-folder-modal/move-folder-modal';
