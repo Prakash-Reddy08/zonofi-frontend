@@ -57,6 +57,7 @@ import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
+import { PushNotificationPopUp } from '@zonofi/seller-components';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -473,6 +474,7 @@ const AppNavigator: React.FC = () => {
         </Routes>
       )}
       <OrdersCart />
+      <PushNotificationPopUp />
     </>
   );
 };
