@@ -5,11 +5,13 @@ import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-
 import ChannelMemberDetails from '../channel-member-details/channel-member-details';
 import {
   dispatch,
+  getChannelDetailsMapData,
   getCurrentChannel,
   getCurrentChannelId,
   getUserData,
   getWorkspace,
   getWorkspaceId,
+  updateChanelDetailsMapData,
   updateCurrentChannel,
   useAppSelector,
   useDeleteChannelV2Mutation,
@@ -35,15 +37,31 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const workspaceId = useAppSelector(getWorkspace).id;
   const inviteId = useAppSelector(getUserData).inviteId;
   const [deleteChannnel, deleteChannelResponse] = useDeleteChannelV2Mutation();
+  const channelDetailsMapData = useAppSelector(getChannelDetailsMapData);
+  const currentChannelDetailsData = channelDetailsMapData[currentChannelId];
 
   React.useEffect(() => {
-    if (props.open) {
-      getChannelDetails({
-        workspaceId: workspaceId,
-        channelId: currentChannelId,
-      });
+    if (currentChannelId) {
+      if (!channelDetailsMapData[currentChannelId]) {
+        getChannelDetails({
+          workspaceId: workspaceId,
+          channelId: currentChannelId,
+        });
+      }
     }
-  }, [props.open]);
+  }, [currentChannelId]);
+
+  React.useEffect(() => {
+    if (getChannelDetailsResponse.isSuccess) {
+      const currentMap = channelDetailsMapData;
+      dispatch(
+        updateChanelDetailsMapData({
+          ...currentMap,
+          currentChannelId: getChannelDetailsResponse.data,
+        })
+      );
+    }
+  }, [getChannelDetailsResponse]);
 
   React.useEffect(() => {
     if (deleteChannelResponse.isSuccess) {
@@ -258,7 +276,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           ) : (
             <ChannelMemberDetails
               closeDetailsDrawer={() => props.onClose()}
-              channelData={getChannelDetailsResponse?.data}
+              channelData={currentChannelDetailsData}
             />
           )}
         </div>
