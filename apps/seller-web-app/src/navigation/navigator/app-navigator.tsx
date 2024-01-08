@@ -131,7 +131,7 @@ const AppNavigator: React.FC = () => {
       if (principalIndex !== -1 && principalIndex < urlParts.length - 1) {
         const name = urlParts[principalIndex + 1];
         const foundPrincipal = linkedWorkSpaces?.find((item) => {
-          return item?.spaceName === name;
+          return item?.spaceName?.replace(' ', '-') === name;
         });
         if (foundPrincipal) {
           if (
@@ -266,7 +266,7 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
-      <FavIcon/>
+      <FavIcon />
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
