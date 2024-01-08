@@ -1,4 +1,5 @@
-import React, { FC, Component, useEffect, useCallback, ReactNode } from 'react';
+import { FC, Component, useEffect, useCallback, ReactNode } from 'react';
+import * as React from 'react';
 import { useAtom, Provider } from 'jotai';
 import {
   BaseObjectsEvent,
@@ -9,7 +10,13 @@ import {
   StatusEvent,
 } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
-import { MessageEnvelope, RetryOptions, Themes, UserEntity } from '../types';
+import {
+  MessageEnvelope,
+  MessagePayload,
+  RetryOptions,
+  Themes,
+  UserEntity,
+} from '../types';
 import { cloneDeep, set as setDeep } from 'lodash';
 import {
   CurrentChannelAtom,
@@ -25,6 +32,7 @@ import {
   TypingIndicatorTimeoutAtom,
   UsersMetaAtom,
 } from '../state-atoms';
+import { getMediaUrl } from '../helpers';
 
 export interface ChatProps {
   children?: ReactNode;
@@ -189,12 +197,29 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
    */
 
   const handleMessage = useCallback(
-    (
+    async (
       message: Required<
         Pick<MessageEnvelope, 'channel' | 'message' | 'timetoken' | 'publisher'>
       >
     ) => {
       try {
+        const msg = message?.message as MessagePayload;
+        if (msg?.files?.length) {
+          const { files } = msg || {};
+          const filePromises = files?.map(async (file) => {
+            const presignedUrl = await getMediaUrl(
+              msg?.id,
+              message?.channel,
+              pubnub.getUUID(),
+              file,
+              'get'
+            );
+            return { ...file, url: presignedUrl };
+          });
+          const allFiles = await Promise.all(filePromises);
+          msg.files = allFiles;
+        }
+        message.message = msg;
         if (!usersMeta.find((u) => u.id === message.publisher))
           requestMissingUser(message.publisher);
         setMessages((messages) => {
@@ -203,7 +228,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           messagesClone[message.channel].push(message);
           return messagesClone;
         });
-
         if (onMessageProp) onMessageProp(message);
       } catch (e) {
         onErrorProp(e as Error);

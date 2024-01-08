@@ -18,6 +18,7 @@ import {
   TableSkeleton,
   ComingSoon,
   getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -63,7 +64,7 @@ export const ReturnsScreen: React.FC = () => {
   //Constant Variables
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -257,7 +258,7 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
-  const btnsDropDownList = [
+  const allBtnsDropDownList = [
     {
       buttonName: 'Manual Returns',
       filePath: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.path,
@@ -270,6 +271,9 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
+  const btnsDropDownList = isPharmConnect
+    ? allBtnsDropDownList
+    : [allBtnsDropDownList[0]];
   // const sortByDocumentDate = (returnOrders: ReturnOrder[]) => {
   //   return cloneDeep(returnOrders).sort(
   //     (a, b) => Date.parse(b.documentDate) - Date.parse(a.documentDate)

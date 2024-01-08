@@ -31,12 +31,14 @@
     "qaCloudfronts": {
       "commerce": "d1zdrwk5cl2yz4",
       "support": "d27auggpy3wbyi",
-      "super-admin": "dn7mvfq2zxejd"
+      "super-admin": "dn7mvfq2zxejd",
+      "comms": "d2g03i9czfxxv6"
     },
     "prodCloudfronts": {
       "commerce": "d1zdrwk5cl2yz4",
       "support": "d27auggpy3wbyi",
-      "super-admin": "dn7mvfq2zxejd"
+      "super-admin": "dn7mvfq2zxejd",
+      "comms": "d2g03i9czfxxv6"
     }
   }
 }

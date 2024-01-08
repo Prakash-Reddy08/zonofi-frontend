@@ -140,7 +140,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.NOTIFICATIONS.path,
     },
     {
-      displayText: 'Apps & Concent',
+      displayText: 'Apps & Consent',
       permissions: [],
       icon: SHARED_SVGS.sidebarAppsAndConcentIcon,
       path: ALL_ROUTES.CONFIGURATIONS.path,

@@ -647,6 +647,7 @@
   "WELCOME_MESSAGE_2": "Digital Supply Chain Network.",
   "EMAIL": "Email",
   "OF_PHARMARACK": "of Pharmarack",
+  "OF_ZONO_DIGITAL": "of Zono Digital",
   "GENERATE_OTP": "Generate OTP",
   "CONNECTION_ERROR_OTP_FAILED": "Check your connection, and try generating OTP.",
   "ALTERNATIVELY_USE_EMAIL": "Alternatively use your email id to Sign Up",
@@ -757,5 +758,11 @@
   "PRINCIPAL_MFA_ENABLED": "Your principal X has activated MFA",
   "PRINCIPAL_MFA_ENABLED_DESCRIPTION": "Each time you log in, you’ll receive 2 OTP codes to your registered phone and email.",
   "SESSION_EXPIRED": "Session expired! Please try logging in again.",
-  "SUGGESTED_PRODUCTS": "Choose or find a product you'd like to replace. Here are a few suggestions that are similar to the current product."
+  "SUGGESTED_PRODUCTS": "Choose or find a product you'd like to replace. Here are a few suggestions that are similar to the current product.",
+  "PHARMCONNECT_EMAIL": "pconnect@pharmarack.com",
+  "ZONO_DIGITAL_EMAIL": "support@zonoapp.com",
+  "PHARMCONNECT_CONTACT": "020-67660055",
+  "ZONO_DIGITAL_CONTACT": "+91 7893301518",
+  "PCONNECT_URL": "https://pconnect@pharmarack.com",
+  "ZONO_DIGITAL": "Zono Digital 2.0"
 }

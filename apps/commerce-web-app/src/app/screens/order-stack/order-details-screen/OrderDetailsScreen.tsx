@@ -427,7 +427,13 @@ export const OrderDetailsScreen: React.FC = () => {
         poFileLineId: line?.poFileLineId,
         quantity: line?.newQty?.toString(),
       };
-      if (line?.remapped) {
+      if (
+        line?.remapped &&
+        !(
+          location?.state?.importSource === 'manual' ||
+          importSource === 'manual'
+        )
+      ) {
         updatedLines?.push({
           ...lineData,
           orderLineId: line?.orderLineId,
@@ -760,10 +766,14 @@ export const OrderDetailsScreen: React.FC = () => {
           (line) => line?.productVariantId === productVariantId
         );
         if (selectedLineIndex !== -1) {
+          const remapped =
+            editableData[selectedLineIndex]?.productVariantId !==
+            updatedLineData?.productVariantId;
           const newEditableData = [...editableData];
+
           newEditableData[selectedLineIndex] = {
             ...updatedLineData,
-            remapped: true,
+            remapped,
           };
           setEditableData(newEditableData);
         }
@@ -856,7 +866,7 @@ export const OrderDetailsScreen: React.FC = () => {
     ];
     if (
       loggedInUserType === 'cfa' &&
-      (location?.state?.importSource === 'upload' || importSource === 'upload')
+      !(location?.state?.importSource === 'manual' || importSource === 'manual')
     ) {
       if (isEdit) {
         return [
