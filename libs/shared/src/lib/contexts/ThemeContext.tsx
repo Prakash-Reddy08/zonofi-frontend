@@ -879,7 +879,7 @@ const appTheme: AppTheme = {
   zonoDigital: {
     light: {
       primary: colors.white.color,
-      secondary: colors.steelBlue.color,
+      secondary: colors.zonoDigitalBlue.color,
       teritiary: colors.black.color,
       linearGradient: {
         primary: colors.brightGray.color,
@@ -1082,7 +1082,7 @@ const appTheme: AppTheme = {
       opacity1: {
         primary: colors.gunMetal.opacity50,
       },
-      gradientFilter: colors.darkBlueLinearGradient,
+      gradientFilter: colors.zonoDigitalBlueLinearGradient,
       menu: {
         background: colors.white.color,
       },

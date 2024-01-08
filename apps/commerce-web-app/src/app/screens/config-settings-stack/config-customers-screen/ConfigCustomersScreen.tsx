@@ -232,6 +232,7 @@ export const ConfigCustomersScreen: React.FC = () => {
                   renderSearchCard: renderSearchCard,
                   handleKeyEnter: handleKeyEnter,
                   showSearchCard: showSearchCard,
+                  placeholderText: 'Search by Customer Name',
                 }}
                 pagination={{
                   startRecord: startRecord,

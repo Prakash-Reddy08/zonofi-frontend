@@ -52,8 +52,8 @@
   --msg__content__alignItems: flex-start;
   --msg__content__flexDirection: column;
   --msg__content__margin: 0;
-  --msg__image__borderRadius: 10px;
-  --msg__image__margin: 15px 0 0;
+  --msg__image__borderRadius: 4px;
+  --msg__image__margin: 8px 12px 0 0;
   --msg__link__margin: 10px 0 0;
   --msg__link__padding: 20px;
   --msg__link-description__color: var(--chat--light__color--2);
@@ -194,6 +194,7 @@
   height: var(--msg__height);
   padding: var(--msg__padding);
   position: relative;
+  flex-wrap: wrap;
 
   &:hover {
     background: var(--msg--hover__background);
@@ -231,6 +232,7 @@
     flex-direction: var(--msg__content__flexDirection);
     padding: var(--msg__content__margin);
     font-family: var(--msg__fontFamily);
+    flex-wrap: wrap;
   }
 
   &__title {

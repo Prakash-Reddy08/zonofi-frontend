@@ -14,9 +14,11 @@ import {
   Button,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CustomSvg,
+  Environment,
   Theme,
   ThemeContext,
   colors,
+  getConfigValue,
   getFormattedAmount,
 } from '@zonofi/shared';
 import moment from 'moment';
@@ -124,6 +126,7 @@ const MiniCard: React.FC<MiniCard> = ({
 export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const [fetchCartSummary, responseCartSummary] = useCartSummaryMutation();
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
@@ -278,7 +281,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       state: { selectedTab: 1 },
     });
   };
-  const createOrderDropDownList = [
+  const allcreateOrderDropDownList = [
     {
       name: 'Search and Add Products',
       navigate: goToProductsPage,
@@ -298,6 +301,11 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       iconName: 'search1',
     },
   ];
+  
+  const createOrderDropDownList = isPharmConnect
+    ? allcreateOrderDropDownList
+    : [allcreateOrderDropDownList[0]];
+
   const popupContent = (
     <View
       style={{
@@ -498,7 +506,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               'transparent linear-gradient(270deg, #34A7E81A 0%, #34A7E800 100%)',
             paddingRight: 20,
             paddingBlock: 10,
-            cursor: 'pointer'
+            cursor: 'pointer',
           }}
         >
           <Text style={[theme.fontConfig.regular, styles.linkText]}>

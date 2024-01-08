@@ -25,11 +25,14 @@ import React, {
   useRef,
   useMemo,
   useCallback,
+  useEffect,
 } from 'react';
 import {
+  Environment,
   OrderImportSourceEnum,
   ThemeContext,
   colors,
+  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import {
@@ -70,6 +73,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const filterRef = useRef();
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => {
@@ -211,6 +215,11 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     setExpandedId([]);
   };
 
+  useEffect(() => {
+    setSelectedIds([]);
+    setExpandedId([]);
+  }, [selectedTab]);
+
   const [fetchPOFileDetails, responsePOFileDetails] =
     useGetTrackPODetailsMutation();
 
@@ -307,16 +316,20 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               getSearch={(text) => setSearchKey(text)}
             />
           </View>
-          <Divider style={[styles.divider, styles.zIndexNeg]} />
-          <View style={styles.zIndexNeg}>
-            <CartTabs
-              variant="continuous"
-              uploadOrders={uploadOrders.length}
-              emailOrders={emailOrders.length}
-              dterpOrders={dterpOrders.length}
-              onChangeTab={onChangeTab}
-            />
-          </View>
+          {isPharmConnect && (
+            <>
+              <Divider style={[styles.divider, styles.zIndexNeg]} />
+              <View style={styles.zIndexNeg}>
+                <CartTabs
+                  variant="continuous"
+                  uploadOrders={uploadOrders.length}
+                  emailOrders={emailOrders.length}
+                  dterpOrders={dterpOrders.length}
+                  onChangeTab={onChangeTab}
+                />
+              </View>
+            </>
+          )}
           <Divider style={[styles.divider, styles.zIndexNeg]} />
         </View>
         <ScrollView

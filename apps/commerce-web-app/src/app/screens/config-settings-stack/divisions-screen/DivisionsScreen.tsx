@@ -212,6 +212,7 @@ export const DivisionsScreen: React.FC = () => {
                   searchData: searchResponse?.data?.divisions,
                   renderSearchCard: renderSearchCard,
                   handleKeyEnter: () => {},
+                  placeholderText: 'Search by Division Name'
                 }}
               />
               <AppliedSmartFilterView />
