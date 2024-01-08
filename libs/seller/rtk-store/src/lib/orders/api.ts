@@ -779,22 +779,18 @@ export const ordersApi = Api.injectEndpoints({
               sequence: obj.sequence,
               productName:
                 obj.productDetails?.name ?? obj?.productDetails ?? '-',
-              sku: obj?.productDetails.sku ?? '-',
+              sku: obj?.productDetails?.sku ?? '-',
             }));
             return { ...obj, data: data };
           })
           ?.map((data) => data?.data)
           ?.flat()
-          ?.sort(
-            (a, b) =>
-              new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-          )
           .map((c) => ({
             ...c,
-            date: moment(new Date(c.timestamp))
+            date: moment(new Date(c?.timestamp))
               .format('Do MMM, YYYY')
               ?.toUpperCase(),
-            time: formatTime(c.timestamp),
+            time: formatTime(c?.timestamp),
           }));
         const groupedAudits = audits.reduce((acc: any, current) => {
           const date = current.date;
