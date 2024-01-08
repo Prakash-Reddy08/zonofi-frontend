@@ -1,7 +1,10 @@
 import React from 'react';
 import {
+  AppId,
+  OrderImportSourceEnum,
   SHARED_SVGS,
   Tag,
+  TagStyle,
   ThemeContext,
   colors,
   globalStyles,
@@ -9,10 +12,62 @@ import {
 import { Emoji } from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
 
-interface OrderMessageProps {}
+interface OrderMessage {
+  cfa: string;
+  importSource: string;
+  orderDate: string;
+  orderId: string;
+  orderedBy: string;
+  skuCount: number;
+  status: string;
+}
 
-export const OrderMessage: React.FC<OrderMessageProps> = () => {
+interface OrderMessageProps {
+  data: OrderMessage;
+  appId: AppId;
+}
+
+interface OrderTypeConfig {
+  [key: string]: {
+    label: string;
+    svg: any;
+    theme: TagStyle;
+  };
+}
+
+export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
+  const category = appId === AppId.order ? 'Order' : 'Returns';
+  const message =
+    appId === AppId.order
+      ? `Order has been successfully placed and is awaiting for the CFA Acknowledgment.`
+      : `Return Order has been successfully submitted and is awaiting for CFA Acknowledgment.`;
   const { theme } = React.useContext(ThemeContext);
+
+  const orderTypeConfig: OrderTypeConfig = {
+    [OrderImportSourceEnum.MANUAL]: {
+      label: `Manual ${category}`,
+      svg: SHARED_SVGS.SearchProperty,
+      theme: theme.orderTypeTags.manual,
+    },
+    [OrderImportSourceEnum.UPLOAD]: {
+      label: `Upload ${category}`,
+      svg: SHARED_SVGS.UploadFile,
+      theme: theme.orderTypeTags.upload,
+    },
+    [OrderImportSourceEnum.EMAIL]: {
+      label: `Email ${category}`,
+      svg: SHARED_SVGS.Bot,
+      theme: theme.orderTypeTags.email,
+    },
+    [OrderImportSourceEnum.DTERP]: {
+      label: `DT-ERP`,
+      svg: SHARED_SVGS.DTERP,
+      theme: theme.orderTypeTags.dterp,
+    },
+  };
+
+  const config =
+    orderTypeConfig[data?.importSource ?? OrderImportSourceEnum.MANUAL];
   const orderDetailSection = [
     {
       name: 'Order Number',
@@ -51,7 +106,7 @@ export const OrderMessage: React.FC<OrderMessageProps> = () => {
         style={{
           display: 'flex',
           ...globalStyles.flexRow,
-          backgroundColor: '#492999',
+          backgroundColor: appId === AppId.order ? '#00C17F' : '#293462',
           padding: 12,
           borderRadius: '12px 12px 0px 0px',
         }}
@@ -82,8 +137,7 @@ export const OrderMessage: React.FC<OrderMessageProps> = () => {
               color: colors.zonoWhite.color,
             }}
           >
-            Order has been successfully placed and is awaiting for the CFA
-            Acknowledgment.
+            {message}
           </div>
           <div
             style={{
@@ -115,18 +169,21 @@ export const OrderMessage: React.FC<OrderMessageProps> = () => {
                   color: colors.gray.primary,
                 }}
               >
-                Order Placed on 06/12/2023
+                {`${
+                  appId === AppId.order ? 'Order' : 'Return'
+                } Placed on 06/12/2023`}
               </span>
             </div>
             <Tag
-              label="Upload Order"
-              style={{
-                backgroundColor: '#FDF6D6',
-                borderColor: '#FDF6D6',
-                text: '#957F39',
-                borderRadius: 50,
-              }}
-              iconLeft={<img src={SHARED_SVGS.UploadFile} alt="upload icon" />}
+              label={config.label}
+              // style={{
+              //   backgroundColor: '#FDF6D6',
+              //   borderColor: '#FDF6D6',
+              //   text: '#957F39',
+              //   borderRadius: 50,
+              // }}
+              style={config.theme}
+              iconLeft={<img src={config.svg} alt="order icon" />}
             />
           </div>
         </div>
@@ -224,21 +281,25 @@ export const OrderMessage: React.FC<OrderMessageProps> = () => {
             paddingRight: 16,
           }}
         >
+          {appId === AppId.order && (
+            <div
+              style={{
+                ...theme.fontConfig.medium,
+                fontSize: 14,
+                color: colors.steelBlue.color,
+                cursor: 'pointer',
+              }}
+            >
+              {' '}
+              View PO Details
+            </div>
+          )}
           <div
             style={{
               ...theme.fontConfig.medium,
               fontSize: 14,
               color: colors.steelBlue.color,
-            }}
-          >
-            {' '}
-            View PO Details
-          </div>
-          <div
-            style={{
-              ...theme.fontConfig.medium,
-              fontSize: 14,
-              color: colors.steelBlue.color,
+              cursor: 'pointer',
             }}
           >
             {' '}

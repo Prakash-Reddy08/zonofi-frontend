@@ -29,7 +29,7 @@ import { ThemeContext } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
-import ChannelDetailsDrawer from '../channel-details-drawer/channel-details-drawer';
+import { ChannelDetailsDrawer } from '../channel-details-drawer/channel-details-drawer';
 import { AppSection } from './app-section';
 
 import './styles.css';
@@ -65,6 +65,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const [moveFolderModalOpen, setMoveFolderModalOpen] = React.useState(false);
   const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
   const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
+  const [appChannelList, setAppChannelList] = React.useState<Channel[]>([]);
   const [collapseOpenState, setCollapseOpenState] =
     React.useState<StringBooleanObject>({});
   const [selectedFolderData, setSelectedFolderData] =
@@ -304,6 +305,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       dispatch(
         updateCurrentChannel(channelListResponse?.data?.rootChannels[0])
       );
+    const appSectionList =
+      channelListResponse?.data?.rootChannels?.filter(
+        (channel) => channel.type === 'app'
+      ) ?? [];
+
+    setAppChannelList(appSectionList);
   }, [channelListResponse]);
 
   const folderAndChannelList = () => {
@@ -396,7 +403,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           folderAndChannelList().map((item) => {
             return channelItem(item, { isChild: false });
           })}
-        <AppSection />
+        <AppSection channnelList={appChannelList} />
       </List>
       <MoveFolderModal
         modalOpen={moveFolderModalOpen}
