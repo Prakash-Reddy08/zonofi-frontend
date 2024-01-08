@@ -23,7 +23,7 @@ interface OrderMessage {
 }
 
 interface OrderMessageProps {
-  data: OrderMessage;
+  data?: OrderMessage;
   appId: AppId;
 }
 
@@ -121,7 +121,11 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
             marginRight: 10,
           }}
         >
-          <Emoji unified="1f4e6" size={32} />
+          {appId == AppId.order ? (
+            <Emoji unified="1f4e6" size={32} />
+          ) : (
+            <span role="img">↩️</span>
+          )}
         </div>
         <div
           style={{
@@ -303,7 +307,7 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
             }}
           >
             {' '}
-            View Order Details
+            {`View ${appId === AppId.order ? 'Order' : 'Return Order'} Details`}
           </div>
         </div>
       </section>
