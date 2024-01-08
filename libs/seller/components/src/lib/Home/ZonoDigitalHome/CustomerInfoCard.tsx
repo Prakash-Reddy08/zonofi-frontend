@@ -35,7 +35,6 @@ export const CustomerInfoCard: React.FC = () => {
   } else {
     formattedDatetime = moment(lastLoginTime).format('DD MMM YY, hh:mm A');
   }
-
   return (
     <View
       style={[
@@ -55,11 +54,7 @@ export const CustomerInfoCard: React.FC = () => {
         }}
       ></View>
       <View
-        style={[
-          styles.flexRow,
-          styles.alignCenter,
-          { paddingHorizontal: 16, paddingTop: 10 },
-        ]}
+        style={[styles.flexRow, styles.alignCenter, { paddingHorizontal: 16 }]}
       >
         {userData?.profilePic ? (
           <Image
@@ -78,7 +73,7 @@ export const CustomerInfoCard: React.FC = () => {
             size={60}
           />
         )}
-        <View style={[{ paddingLeft: 20 }]}>
+        <View style={[{ paddingLeft: 20, height: '70%' }]}>
           <Info
             text={
               userData?.firstName
@@ -97,6 +92,7 @@ export const CustomerInfoCard: React.FC = () => {
               ...theme.fontConfig.regular,
               fontSize: fontSize?.sm,
               color: colors.gray.primary,
+              paddingBottom: 5,
             }}
           />
           <Text

@@ -193,7 +193,7 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
               {response?.data?.orders?.length ??
                 Number(localStorage.getItem(`${orderType}`))}{' '}
               {/* just added zero to ignore type error */}
-              {response?.data?.orders?.length || 0 > 1
+              {response?.data?.orders && response?.data?.orders?.length > 1
                 ? 'Orders'
                 : 'Order'}{' '}
             </strong>

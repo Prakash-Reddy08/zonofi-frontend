@@ -179,6 +179,7 @@ export const AppHeader = ({
                 />
                 <View style={{ marginTop: 2 }}>
                   <CartButton
+                    isHeader={true}
                     navigateToUploadOrderFilePath={() =>
                       navigate(
                         CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(

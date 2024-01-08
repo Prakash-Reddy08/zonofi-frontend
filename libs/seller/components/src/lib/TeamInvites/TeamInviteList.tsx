@@ -83,7 +83,7 @@ export const getTag = (
   truncate: number,
   enableEdit: boolean,
   isEdit?: boolean | string,
-  onDelete?: () => void,
+  onDelete?: () => void
 ) => {
   const backGrounds = getBackgrounds(enableEdit);
   const bgColor = backGrounds[hash(mainText, backGrounds.length)];
@@ -417,8 +417,8 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               setActionType(ActionType.SUSPEND_ACCESS);
               setWarningMessage(
                 item?.isActive
-                  ? `Are you sure, want to suspend ${item?.name}`
-                  : `Are you sure, want to Re-Active ${item?.name}`
+                  ? `Are you sure, you want to suspend ${item?.name}`
+                  : `Are you sure, you want to Re-Active ${item?.name}`
               );
               setOpenOptionsId('');
               setOpenWarningModal(true);
@@ -490,7 +490,9 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             onPress={() => {
               setSelectedMember(item);
               setActionType(ActionType.DELETE_USER);
-              setWarningMessage(`Are you sure, want to delete ${item?.name}`);
+              setWarningMessage(
+                `Are you sure, you want to delete ${item?.name}`
+              );
               setOpenOptionsId('');
               setOpenWarningModal(true);
             }}
@@ -556,7 +558,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
                           truncate,
                           theme?.enableEdit,
                           false,
-                          () => null,
+                          () => null
                         )
                       )}
                   </View>
