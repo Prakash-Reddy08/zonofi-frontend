@@ -502,6 +502,14 @@ export enum MessageType {
   IMAGE = 'image',
 }
 
+export enum AppId {
+  order = 'ORDAPP01',
+  claim = 'CLMAPP01',
+  ledger = 'LERAPP01',
+  product = 'PRODUCTAPP',
+  scheme = 'SCHEMEAPP',
+}
+
 export enum ChannelType {
   PRINCIPAL = 'principal',
   CUSTOMER = 'customer',

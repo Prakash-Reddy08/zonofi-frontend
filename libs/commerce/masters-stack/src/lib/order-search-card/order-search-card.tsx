@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import React from 'react';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext, colors, getFormattedAmount, OrderStatusTags } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -14,7 +14,6 @@ import {
   useLazyDownloadOrderDetailsQuery,
   updateDefaultSelectOrderItems,
 } from '@zonofi/seller-rtk-store';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import Parser from 'html-react-parser';
 import { ActivityIndicator } from 'react-native';
 import { v4 as uuid } from 'uuid';

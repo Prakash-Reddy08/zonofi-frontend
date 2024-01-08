@@ -159,7 +159,7 @@ function Item({
           </div>
           <DisplayMessage
             messageType={message?.type as MessageType}
-            channelType={currentChannel?.type as ChannelType}
+            channel={currentChannel}
             isEdit={isEdit}
             envelope={envelope}
             localFiles={localFiles}
