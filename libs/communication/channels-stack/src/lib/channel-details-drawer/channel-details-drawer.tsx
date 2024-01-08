@@ -4,28 +4,37 @@ import * as React from 'react';
 import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-details';
 import ChannelMemberDetails from '../channel-member-details/channel-member-details';
 import {
+  dispatch,
   getCurrentChannel,
   getCurrentChannelId,
+  getUserData,
   getWorkspace,
   getWorkspaceId,
+  updateCurrentChannel,
   useAppSelector,
+  useDeleteChannelV2Mutation,
   useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import WarningModal from '../warning-modal/warning-modal';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
   onClose: () => void;
+  selectedTab: 'about' | 'members';
+  setSelectedTab: (val: 'about' | 'members') => void;
 }
-
 export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const { theme } = React.useContext(ThemeContext);
-  const [selectedTab, setSelectedTab] = React.useState('about');
+  const [warningModalOpen, setWarningModalOpen] = React.useState(false);
+
   const [getChannelDetails, getChannelDetailsResponse] =
     useLazyGetChannelDetailsQuery();
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const currentChannelName = useAppSelector(getCurrentChannel)?.channelName;
 
   const workspaceId = useAppSelector(getWorkspace).id;
+  const inviteId = useAppSelector(getUserData).inviteId;
+  const [deleteChannnel, deleteChannelResponse] = useDeleteChannelV2Mutation();
 
   React.useEffect(() => {
     if (props.open) {
@@ -35,6 +44,14 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       });
     }
   }, [props.open]);
+
+  React.useEffect(() => {
+    if (deleteChannelResponse.isSuccess) {
+      dispatch(updateCurrentChannel(null));
+      setWarningModalOpen(false);
+      props.onClose();
+    }
+  }, [deleteChannelResponse]);
   const channelDetailsDrawerLeftHeader = () => {
     return (
       <div
@@ -94,15 +111,15 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             ...theme.fontConfig.semiBold,
 
             fontSize: 14,
-            color: selectedTab === 'about' ? 'black' : '#808285',
+            color: props.selectedTab === 'about' ? 'black' : '#808285',
             backgroundColor:
-              selectedTab === 'about' ? '#E0F2FF' : 'transparent',
+              props.selectedTab === 'about' ? '#E0F2FF' : 'transparent',
             padding: 12,
             width: '85%',
             borderRadius: 4,
             cursor: 'pointer',
           }}
-          onClick={() => setSelectedTab('about')}
+          onClick={() => props.setSelectedTab('about')}
         >
           {' '}
           About{' '}
@@ -114,15 +131,15 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             justifyContent: 'flex-start',
             ...theme.fontConfig.semiBold,
             fontSize: 14,
-            color: selectedTab === 'members' ? 'black' : '#808285',
+            color: props.selectedTab === 'members' ? 'black' : '#808285',
             backgroundColor:
-              selectedTab === 'members' ? '#E0F2FF' : 'transparent',
+              props.selectedTab === 'members' ? '#E0F2FF' : 'transparent',
             padding: 12,
             width: '85%',
             borderRadius: 4,
             cursor: 'pointer',
           }}
-          onClick={() => setSelectedTab('members')}
+          onClick={() => props.setSelectedTab('members')}
         >
           {' '}
           Members
@@ -163,7 +180,9 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           width: '100%',
           marginTop: 16,
           paddingLeft: 12,
+          cursor: 'pointer',
         }}
+        onClick={() => setWarningModalOpen(true)}
       >
         <div
           style={{
@@ -181,6 +200,15 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       </div>
     );
   };
+
+  const warningMessage =
+    'Are you sure, you want to delete Skin Care channel? This action cannot be undone.';
+
+  const renderWarningMessage = (
+    <div>
+      <strong>{warningMessage}</strong>
+    </div>
+  );
 
   return (
     <Drawer anchor={'right'} open={props.open} onClose={() => props.onClose()}>
@@ -221,7 +249,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           </div>
         </div>
         <div style={{ background: '#FFFFFF', flex: 0.67 }}>
-          {selectedTab === 'about' ? (
+          {props.selectedTab === 'about' ? (
             <ChannelNameAndDetails
               currentChannelName={currentChannelName}
               closeDetailsDrawer={() => props.onClose()}
@@ -235,6 +263,33 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           )}
         </div>
       </div>
+      <WarningModal
+        open={warningModalOpen}
+        onClose={() => {
+          setWarningModalOpen(false);
+        }}
+        heading="Delete Channel"
+        content={
+          'Are you sure, you want to delete Skin Care channel? This action cannot be undone.'
+        }
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => {
+            setWarningModalOpen(false);
+          },
+        }}
+        primaryButton={{
+          text: 'Delete Channel',
+          onPress: () => {
+            deleteChannnel({
+              workspaceId,
+              channelId: currentChannelId,
+              inviteId,
+            });
+          },
+          backgroundColor: '#C93532',
+        }}
+      />
     </Drawer>
   );
 };

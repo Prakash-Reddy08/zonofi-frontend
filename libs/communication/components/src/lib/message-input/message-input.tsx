@@ -61,7 +61,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
 
   const [text, setText] = useState(draftMessage || '');
   const [file, setFile] = useState<FileUploadOutput[]>([]);
-  const [fileInfo, setFileInfo] = useAtom(LocalFiles);
+  const [, setFileInfo] = useAtom(LocalFiles);
   const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
   const [loader, setLoader] = useState(false);
@@ -111,7 +111,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
               }
               const { file } = f;
               const fileInfo = {
-                name: file.name.replace(/ /g, '_'),
+                name: file.name,
                 type: file.type,
               };
               const presignedUrl = await getMediaUrl(

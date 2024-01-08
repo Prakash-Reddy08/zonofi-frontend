@@ -49,6 +49,9 @@ import ZonoDigitalBgLogo from './svgs/zono_bg_logo.svg';
 import DTERP from './svgs/dterp.svg';
 import SearchProperty from './svgs/search_property.svg';
 import Bot from './svgs/bot.svg';
+import ViewDetailsIcon from './svgs/view-details-icon.svg';
+import InviteLinkIcon from './svgs/invite-link-icon.svg';
+import MoveChannelIcon from './svgs/move-channel-icon.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -97,4 +100,7 @@ export const SHARED_SVGS = {
   DTERP: DTERP,
   SearchProperty: SearchProperty,
   Bot: Bot,
+  ViewDetailsIcon: ViewDetailsIcon,
+  MoveChannelIcon: MoveChannelIcon,
+  InviteLinkIcon: InviteLinkIcon,
 };

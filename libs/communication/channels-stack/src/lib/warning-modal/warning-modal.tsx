@@ -15,6 +15,7 @@ export interface WarningModalProps {
   primaryButton: {
     text: string;
     onPress: () => void;
+    backgroundColor?: string;
   };
   primaryButtonColors?: string[];
 }
@@ -83,6 +84,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
               ...globalStyles.flex1,
               ...globalStyles.width100,
               ...globalStyles.mT24,
+              cursor: 'pointer',
             }}
           >
             <div
@@ -111,7 +113,10 @@ export const WarningModal: React.FC<WarningModalProps> = ({
                 ...globalStyles.pT12,
                 ...globalStyles.pB12,
                 ...globalStyles.borderRd6,
-                background: gradientColor,
+                cursor: 'pointer',
+                background: primaryButton.backgroundColor
+                  ? primaryButton.backgroundColor
+                  : gradientColor,
               }}
               onClick={primaryButton.onPress}
             >

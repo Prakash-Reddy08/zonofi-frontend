@@ -2,6 +2,7 @@
 //TO-DO
 import axios from 'axios';
 import * as FileSaver from 'file-saver';
+import { Buffer } from 'buffer';
 
 export const documentDownloaderWeb = () => {
   return {
@@ -59,14 +60,26 @@ export const downloadText = (data: BlobPart, fileName: any) => {
 };
 
 export const downloadFile = async (linkSource: string, fileName: string) => {
-  const response = await axios.get(linkSource, { responseType: 'blob' });
+  let blobData: Buffer;
+  if (linkSource.startsWith('data:')) {
+    const checkText = 'base64,';
+    const index = linkSource.indexOf(checkText);
+    const data = linkSource.slice(index + checkText.length);
+    blobData = Buffer.from(data);
+  } else {
+    const response = await axios.get(linkSource, {
+      method: 'GET',
+      responseType: 'blob',
+    });
+    blobData = response.data;
+  }
   const url = window.URL.createObjectURL(
-    new Blob([response.data], { type: 'application/octet-stream' })
+    new Blob([blobData], { type: 'application/octet-stream' })
   );
   const link = document.createElement('a');
   link.href = url;
   link.setAttribute('download', fileName); //or any other extension
   document.body.appendChild(link);
   link.click();
-  link.parentNode.removeChild(link);
+  link.parentNode?.removeChild(link);
 };

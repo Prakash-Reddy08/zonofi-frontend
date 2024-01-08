@@ -509,3 +509,9 @@ export enum AppId {
   product = 'PRODUCTAPP',
   scheme = 'SCHEMEAPP',
 }
+
+export enum ChannelType {
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  APP = 'app',
+}
