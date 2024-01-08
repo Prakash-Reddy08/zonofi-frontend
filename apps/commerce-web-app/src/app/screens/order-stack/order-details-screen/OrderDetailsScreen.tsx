@@ -309,7 +309,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const isAppliedFilter =
     !_.isUndefined(selectedScheme) ||
     !_.isEmpty(divisionIds) ||
-    !_.isUndefined(modifiedQtyId);
+    !_.isUndefined(modifiedQtyId) ||
+    !_.isUndefined(selectedScheme) ||
+    !_.isUndefined(selectedInvoice);
 
   const setMultiMapfilterData = () => {
     const regexPattern = new RegExp('true');
@@ -559,6 +561,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
+    } else if (_.isUndefined(response?.data?.lines)) {
+      setFilteredData([]);
     } else if (
       sortBy !== 'multiMapping' &&
       sortBy !== 'sequence' &&
