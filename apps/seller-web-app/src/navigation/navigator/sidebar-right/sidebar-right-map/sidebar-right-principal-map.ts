@@ -76,12 +76,12 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     displayText: 'Divisions',
     icon: SVGS.DivisionsTabIcon,
   },
-  {
-    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-    displayText: 'Channels',
-    permissions: [],
-    icon: SHARED_SVGS.channelsSideBarIcon,
-  },
+  // {
+  //   path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+  //   displayText: 'Channels',
+  //   permissions: [],
+  //   icon: SHARED_SVGS.channelsSideBarIcon,
+  // },
 ];
 
 export const sidebarRightPrincipalMap: SidebarRightMap = {
