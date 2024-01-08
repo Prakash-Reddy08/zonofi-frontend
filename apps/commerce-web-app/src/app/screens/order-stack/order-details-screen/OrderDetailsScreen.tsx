@@ -50,7 +50,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _ from 'lodash';
+import _, { isUndefined } from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   OrderDetailsHeader,
@@ -266,13 +266,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
   const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
   const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
+  const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
 
+  const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
   const getPayload = () => {
-    const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
     const regexPattern = new RegExp('true');
     const isModified = regexPattern.test(modifiedQtyId);
-    const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-
     let filter: any = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
@@ -306,6 +305,30 @@ export const OrderDetailsScreen: React.FC = () => {
       body,
     };
     return payload;
+  };
+  const isAppliedFilter =
+    !_.isUndefined(selectedScheme) ||
+    !_.isEmpty(divisionIds) ||
+    !_.isUndefined(modifiedQtyId);
+
+  const setMultiMapfilterData = () => {
+    const regexPattern = new RegExp('true');
+    const isTrue = regexPattern.test(multiMappingId);
+    if (!_.isUndefined(multiMappingId)) {
+      if (isTrue) {
+        setFilteredData(
+          response?.data?.lines?.filter(
+            (item) => item?.isMultiMappingAvailable?.toString() === 'true'
+          )
+        );
+      } else {
+        setFilteredData(
+          response?.data?.lines?.filter(
+            (item) => item?.isMultiMappingAvailable?.toString() === 'false'
+          )
+        );
+      }
+    }
   };
 
   useEffect(() => {
@@ -341,26 +364,13 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         return;
       }
-      const regexPattern = new RegExp('true');
-      const isTrue = regexPattern.test(multiMappingId);
-      if (!_.isUndefined(multiMappingId)) {
-        if (isTrue) {
-          setFilteredData(
-            response?.data?.lines?.filter(
-              (item) => item?.isMultiMappingAvailable?.toString() === 'true'
-            )
-          );
-        } else {
-          setFilteredData(
-            response?.data?.lines?.filter(
-              (item) => item?.isMultiMappingAvailable?.toString() === 'false'
-            )
-          );
-        }
-        return;
-      }
+      setMultiMapfilterData();
 
-      if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+      if (
+        workspaceId &&
+        orderId &&
+        (_.isUndefined(multiMappingId) || isAppliedFilter)
+      ) {
         fetch(getPayload());
         dispatch(updateSearchActive(false));
         dispatch(updateSearchKey(''));
@@ -539,8 +549,14 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [saveChangesResponse]);
 
   useEffect(() => {
-    if (!_.isEmpty(response?.data?.lines) && _.isUndefined(multiMappingId)) {
-      setFilteredData(response?.data?.lines);
+    if (
+      !_.isEmpty(response?.data?.lines) &&
+      (_.isUndefined(multiMappingId) || isAppliedFilter)
+    ) {
+      !_.isUndefined(multiMappingId)
+        ? setMultiMapfilterData()
+        : setFilteredData(response?.data?.lines);
+
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
     } else if (
@@ -645,6 +661,7 @@ export const OrderDetailsScreen: React.FC = () => {
         } else {
           tempData = tempData?.filter((item) => item?.multiMapping === 'false');
         }
+        return;
       }
       if (!_.isUndefined(selectedScheme)) {
         if (selectedScheme === 'Applied') {
@@ -664,7 +681,12 @@ export const OrderDetailsScreen: React.FC = () => {
       }
       setFilteredEditableData(tempData);
     }
-    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+
+    if (
+      workspaceId &&
+      orderId &&
+      (_.isUndefined(multiMappingId) || isAppliedFilter)
+    ) {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));

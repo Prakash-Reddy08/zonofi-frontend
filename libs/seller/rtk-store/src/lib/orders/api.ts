@@ -768,7 +768,6 @@ export const ordersApi = Api.injectEndpoints({
             minute: '2-digit',
             hour12: true,
           });
-
           return formattedTime;
         };
 
@@ -785,6 +784,12 @@ export const ordersApi = Api.injectEndpoints({
           })
           ?.map((data) => data?.data)
           ?.flat()
+          ?.sort(
+            (a, b) =>
+              new Date(b.timestamp).getTime() -
+                new Date(a.timestamp).getTime() ||
+              parseInt(b.timestamp.slice(-3)) - parseInt(a.timestamp.slice(-3))
+          )
           .map((c) => ({
             ...c,
             date: moment(new Date(c?.timestamp))
