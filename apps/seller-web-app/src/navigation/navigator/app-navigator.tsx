@@ -130,7 +130,7 @@ const AppNavigator: React.FC = () => {
       if (principalIndex !== -1 && principalIndex < urlParts.length - 1) {
         const name = urlParts[principalIndex + 1];
         const foundPrincipal = linkedWorkSpaces?.find((item) => {
-          return item?.spaceName?.replace(' ', '-') === name;
+          return item?.spaceName?.split(' ').join('-') === name;
         });
         if (foundPrincipal) {
           if (
