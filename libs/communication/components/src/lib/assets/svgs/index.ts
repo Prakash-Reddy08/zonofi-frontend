@@ -21,6 +21,8 @@ import { ReactComponent as SpinnerIcon } from './spinner.svg';
 import { ReactComponent as ArrowDownIcon } from './arrow-down.svg';
 import { ReactComponent as XCircleIcon } from './x-circle.svg';
 import { ReactComponent as DownloadIcon } from './download.svg';
+import { ReactComponent as DoneTick } from './done.svg';
+import { ReactComponent as CloseCross } from './close.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -46,4 +48,6 @@ export const COMMS_SVGS = {
   ArrowDownIcon,
   XCircleIcon,
   DownloadIcon,
+  DoneTick,
+  CloseCross,
 };

@@ -14,6 +14,10 @@ import {
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
+    const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] = useState<
+      'about' | 'members'
+    >('about');
+
     const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
 
     const [isNewChannel, setIsNewChannel] = useState(false);
@@ -52,9 +56,9 @@ export const ChannelsListScreen: React.FC = () => {
               }}
             >
               <ChannelsListLeftContainer
-                addChannelMembersModalOpen={() => {
+                addChannelMembersModalOpen={(isNewChannel) => {
                   setOpenModal(true);
-                  setIsNewChannel(true);
+                  isNewChannel && setIsNewChannel(true);
                 }}
                 openDetailsDrawer={() => setDetailsDrawerState(true)}
               />
@@ -72,6 +76,7 @@ export const ChannelsListScreen: React.FC = () => {
               <Conversation
                 openDetailsDrawer={() => setDetailsDrawerState(true)}
                 addCustomerModal={() => setOpenModal(true)}
+                setDetailsDrawerSelectedTab={setDetailsDrawerSelectedTab}
               />
             </div>
           </div>
@@ -86,6 +91,8 @@ export const ChannelsListScreen: React.FC = () => {
         />
         <ChannelDetailsDrawer
           open={detailsDrawerState}
+          selectedTab={detailsDrawerSelectedTab}
+          setSelectedTab={setDetailsDrawerSelectedTab}
           onClose={() => setDetailsDrawerState(false)}
         />
       </ListingPageBaseLayout>

@@ -8,6 +8,7 @@ import {
   Tag,
   DetailsItem,
   OrderStatusEnum,
+  OrderStatusTags,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +25,6 @@ import {
   useDeletePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import './cart-order-title.css';
 
 /* eslint-disable-next-line */
