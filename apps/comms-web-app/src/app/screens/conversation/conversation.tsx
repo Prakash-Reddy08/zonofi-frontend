@@ -7,6 +7,8 @@ import {
   TypingIndicator,
 } from '@zonofi/communication-chats-stack';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import emojiData from '@emoji-mart/data';
+import Picker from '@emoji-mart/react';
 
 interface ConversationProps {
   addCustomerModal: () => void;
@@ -32,8 +34,11 @@ export const Conversation: React.FC<ConversationProps> = ({
       />
       <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
       <TypingIndicator />
-      {currentChannel.type !== 'principal' && (
-        <MessageInput senderInfo={true} />
+      {!['principal', 'app']?.includes(currentChannel?.type) && (
+        <MessageInput
+          senderInfo={true}
+          emojiPicker={<Picker data={emojiData} />}
+        />
       )}
     </Chat>
   );

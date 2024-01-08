@@ -501,3 +501,9 @@ export enum MessageType {
   FILE = 'file',
   IMAGE = 'image',
 }
+
+export enum ChannelType {
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  APP = 'app',
+}
