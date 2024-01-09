@@ -4,6 +4,7 @@ export interface AddChannelMemberRequest {
   channelId: string;
   customerIds: string[];
   memberIds: string[];
+  inviteId: string | undefined;
 }
 
 export interface CreateChannelRequest {

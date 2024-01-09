@@ -89,7 +89,9 @@ export const communicationApi = Api.injectEndpoints({
         }
 
         return {
-          url: `communication-v2/api/channels/${workspaceId}?${queryParams.join('&')}`,
+          url: `communication-v2/api/channels/${workspaceId}?${queryParams.join(
+            '&'
+          )}`,
           method: 'GET',
         };
       },
