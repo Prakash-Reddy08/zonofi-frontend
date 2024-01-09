@@ -75,6 +75,8 @@ import {
   CustomHeader,
   MultiToast,
   MultiToastType,
+  Toast,
+  ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { AddProductDrawer } from '@zonofi/commerce-order-stack';
@@ -98,6 +100,7 @@ export const OrderDetailsScreen: React.FC = () => {
   >([]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
+  const [toast, setToast] = useState(false)
 
   const searchScreenName = 'orderDetailsScreen';
   const searchTerm = useAppSelector(getSearchKey);
@@ -117,6 +120,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
 
+  const [errorMessage, setErrorMessage] = useState('')  
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpenProductDetails, setIsOpenProductDetails] = useState(false);
@@ -479,6 +483,25 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const getErrorMessages = (msg: string[]) => {
+    let productNames = '';
+    msg?.forEach((string) => {
+      const str = string
+        ?.replace('The added product ', '')
+        ?.replace(' does not belong to the given head division', '');
+      productNames = productNames + (msg?.length > 1 ? `${str}, ` : `${str} `);
+    });
+    setErrorMessage(`Product${
+      msg?.length > 1 ? 's' : ''
+    } ${productNames} Cannot be added as ${
+      msg?.length > 1 ? 'they do' : 'it does'
+    } not belong to the Order Header division`);
+    setToast(true)
+    setTimeout(() => {
+      setToast(false)
+    },12000)
+  };
+
   useEffect(() => {
     if (submitResponse.isSuccess) {
       dispatch(
@@ -520,14 +543,7 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       setIsEdit(false);
-      dispatch(
-        showToast({
-          message: saveChangesResponse?.data?.errors[0],
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
+      getErrorMessages(saveChangesResponse?.data?.errors)
     } else if (saveChangesResponse?.isError) {
       if ((saveChangesResponse?.error as any)?.data?.message?.message) {
         dispatch(
@@ -1398,6 +1414,14 @@ export const OrderDetailsScreen: React.FC = () => {
         customModalCloseButtonStyle={{
           color: '#9295A5',
         }}
+      />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={'Error'}
+        description={errorMessage}
+        toastType={ToastType.ERROR}
       />
     </LinearGradient>
   );
