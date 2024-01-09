@@ -34,6 +34,7 @@ import { MoveChannelModal } from '../move-channel-modal/move-channel-modal';
 import WarningModal from '../warning-modal/warning-modal';
 import { updateHistoryUnreadMessageCounts } from '@zonofi/communication-components';
 import { usePubNub } from 'pubnub-react';
+import { Emoji } from 'emoji-picker-react';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
