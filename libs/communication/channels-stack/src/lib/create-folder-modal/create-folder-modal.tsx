@@ -11,12 +11,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
+import { selectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
 
 export interface ICreateFolderModalProps {
   createModalOpen: boolean;
   setCreateModalOpen: (val: boolean) => void;
   isSubFolder?: boolean;
   selectedFolderIdForCreateSubFolder?: string;
+  isRenameFolder?: boolean;
+  folderData?: selectedFolderType;
 }
 
 export const CreateFolderModal = (props: ICreateFolderModalProps) => {
@@ -50,11 +53,17 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     }
   }, [props.selectedFolderIdForCreateSubFolder]);
 
+  React.useEffect(() => {
+    if (props.isRenameFolder) {
+      setFolderName(props.folderData.name);
+    }
+  }, []);
+
   const handleCreateChannel = () => {
     const payload = {
       workspaceId: workspaceId,
       inviteId,
-      body: { name: folderName },
+      body: { name: folderName, id: props?.folderData?.id },
     };
     const payload2 = {
       workspaceId: workspaceId,
@@ -79,14 +88,18 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
       }}
     >
       {folderName ? (
-        <GradientButton width="360px" height="56px" text="Create" />
+        <GradientButton
+          width="360px"
+          height="56px"
+          text={props.isRenameFolder ? 'Rename' : 'Create'}
+        />
       ) : (
         <PlainButton
           color="#DFE0E0"
           textColor="#808285"
           width="360px"
           height="56px"
-          text="Create"
+          text={props.isRenameFolder ? 'Rename' : 'Create'}
         />
       )}
     </div>
@@ -111,7 +124,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             color: 'black',
           }}
         >
-          Add Folder
+          {props.isRenameFolder ? 'Rename' : 'Add'} Folder
         </div>
       </div>
       <div
@@ -147,7 +160,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           setChannelName={setFolderName}
           validationError={validationError}
         />
-        {props.isSubFolder && (
+        {props.isSubFolder && !props.isRenameFolder && (
           <MoveToFolder
             folderListData={[
               ...foldersListResponse.data.filter((item) => !item.parentId),

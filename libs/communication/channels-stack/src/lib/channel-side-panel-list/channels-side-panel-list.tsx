@@ -30,11 +30,16 @@ import Icon from 'react-native-easy-icon';
 import { AppSection } from './app-section';
 import './styles.css';
 import { MoveFolderModal } from '../move-folder-modal/move-folder-modal';
-import { MoveChannelModal } from '../move-channel-modal/move-channel-modal';
+import {
+  MoveChannelModal,
+  selectedChannelType,
+} from '../move-channel-modal/move-channel-modal';
 import WarningModal from '../warning-modal/warning-modal';
 import { updateHistoryUnreadMessageCounts } from '@zonofi/communication-components';
 import { usePubNub } from 'pubnub-react';
 import { Emoji } from 'emoji-picker-react';
+import { CreateFolderModal } from '../create-folder-modal/create-folder-modal';
+import CreateChannelModal from '../create-channel-modal/create-channel-modal';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -59,7 +64,7 @@ interface ListItemRenderType {
   channelName?: string;
   name?: string;
   isParentFolder?: boolean;
-  emojiId?: string;
+  emojiId: string;
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
@@ -70,6 +75,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const [moveFolderModalOpen, setMoveFolderModalOpen] = React.useState(false);
   const [moveChannelModalOpen, setMoveChannelModalOpen] = React.useState(false);
   const [warningModalOpen, setWarningModalOpen] = React.useState(false);
+  const [renameFolderModalOpen, setRenameFolderModalOpen] =
+    React.useState(false);
+  const [renameChannelModalOpen, setRenameChannelModalOpen] =
+    React.useState(false);
 
   const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
   const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
@@ -79,7 +88,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const [selectedFolderData, setSelectedFolderData] =
     React.useState<selectedFolderType>({ id: '', name: '' });
   const [selectedChannelData, setSelectedChannelData] =
-    React.useState<selectedFolderType>({ id: '', name: '' });
+    React.useState<selectedChannelType>({ id: '', name: '', emojiId: '' });
   const inviteId = useAppSelector(getUserData).inviteId || '';
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -187,6 +196,14 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       },
     },
     {
+      name: 'Rename Folder',
+      icon: <Icon name="edit-2" size={12} color="#808285" type="feather" />,
+      onClick: () => {
+        setRightClickPopoverOpen(false);
+        setRenameFolderModalOpen(true);
+      },
+    },
+    {
       name: 'Delete Folder',
       icon: <Icon name="delete" size={12} color="#808285" type="antdesign" />,
       onClick: () => {
@@ -211,6 +228,14 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       onClick: () => {
         props.setCreateChannelModalOpen(true);
         setRightClickPopoverOpen(false);
+      },
+    },
+    {
+      name: 'Rename Folder',
+      icon: <Icon name="edit-2" size={12} color="#808285" type="feather" />,
+      onClick: () => {
+        setRightClickPopoverOpen(false);
+        setRenameFolderModalOpen(true);
       },
     },
     {
@@ -249,6 +274,14 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         />
       ),
       onClick: () => {},
+    },
+    {
+      name: 'Rename Channel',
+      icon: <Icon name="edit-2" size={12} color="#808285" type="feather" />,
+      onClick: () => {
+        setRightClickPopoverOpen(false);
+        setRenameChannelModalOpen(true);
+      },
     },
     {
       name: 'Move Channel',
@@ -305,7 +338,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     </Popover>
   );
 
-  const PopoverRightClickForChannel = (listItem) => (
+  const PopoverRightClickForChannel = (listItem: any) => (
     <Popover
       open={rightClickPopoverOpen && openAnchor}
       anchorEl={anchor}
@@ -347,7 +380,18 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     if (listItem?.id === currentChannelId) {
       itemStyle = { background: '#E0F1FF' };
     }
-    if (selectedFolderData.id === listItem.id && rightClickPopoverOpen) {
+    if (
+      !isChannel &&
+      selectedFolderData.id === listItem.id &&
+      rightClickPopoverOpen
+    ) {
+      itemStyle = { background: '#0000000a' };
+    }
+    if (
+      isChannel &&
+      selectedChannelData.id === listItem.id &&
+      rightClickPopoverOpen
+    ) {
       itemStyle = { background: '#0000000a' };
     }
 
@@ -367,11 +411,17 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           onContextMenu={(e) => {
             handleItemClickForAnchor(e);
             setRightClickPopoverOpen(true);
-            setSelectedFolderData({ id: listItem.id, name: listItem.name });
-            setSelectedChannelData({
-              id: listItem.id,
-              name: listItem.channelName,
-            });
+            listItem.name &&
+              setSelectedFolderData({
+                id: listItem.id,
+                name: listItem.name,
+              });
+            listItem.channelName &&
+              setSelectedChannelData({
+                id: listItem.id,
+                name: listItem.channelName,
+                emojiId: listItem.emojiId,
+              });
             props.setSelectedFolderIdForCreateChannel(listItem.id);
             e.preventDefault();
           }}
@@ -441,10 +491,11 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           selectedFolderData.id === listItem.id &&
           PopoverRightClickForFolder()}
         {!isParentFolder &&
+          listItem.isFolder &&
           selectedFolderData.id === listItem.id &&
           PopoverRightClickForSubFolder()}
         {isChannel &&
-          selectedFolderData.id === listItem.id &&
+          selectedChannelData.id === listItem.id &&
           PopoverRightClickForChannel(listItem)}
       </>
     );
@@ -575,6 +626,25 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         selectedFolderIdForCreateChannel={''}
         selectedChannelData={selectedChannelData}
       />
+      {renameFolderModalOpen && (
+        <CreateFolderModal
+          createModalOpen={renameFolderModalOpen}
+          setCreateModalOpen={setRenameFolderModalOpen}
+          isRenameFolder={true}
+          folderData={{
+            name: selectedFolderData.name,
+            id: selectedFolderData.id,
+          }}
+        />
+      )}
+      {renameChannelModalOpen && (
+        <CreateChannelModal
+          createModalOpen={renameChannelModalOpen}
+          setCreateModalOpen={setRenameChannelModalOpen}
+          isRenameModal={true}
+          channelData={selectedChannelData}
+        />
+      )}
       <WarningModal
         open={warningModalOpen}
         onClose={() => {
