@@ -99,7 +99,6 @@ export const MessageInput: FC<MessageInputProps> = (
 
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const resizeTextAreaEntry = useResizeObserver(inputRef);
   const textAreaWidth = resizeTextAreaEntry?.contentRect.width;
   const pickerRef = useOuterClick(() => {
@@ -144,7 +143,6 @@ export const MessageInput: FC<MessageInputProps> = (
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
         sendMessage();
-        if (fileRef.current) fileRef.current.value = '';
       }
       onKeyPress && onKeyPress(event);
     } catch (e) {
@@ -161,9 +159,15 @@ export const MessageInput: FC<MessageInputProps> = (
     }
   };
 
+  const handleRemoveFile = (index: number) => {
+    autoSize();
+    const updatedFiles = [...file];
+    updatedFiles.splice(index, 1);
+    setFile(updatedFiles);
+  };
+
   const handleSendClick = () => {
     sendMessage();
-    if (fileRef.current) fileRef.current.value = '';
   };
 
   const handleEmojiInsertion = useCallback(
@@ -258,7 +262,13 @@ export const MessageInput: FC<MessageInputProps> = (
           </button>
         )}
       </div>
-      {file?.length ? <MessagePreview type={messageType} files={file} /> : null}
+      {file?.length ? (
+        <MessagePreview
+          type={messageType}
+          files={file}
+          handleRemoveFile={handleRemoveFile}
+        />
+      ) : null}
     </div>
   );
 };

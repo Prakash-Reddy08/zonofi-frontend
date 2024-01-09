@@ -83,13 +83,13 @@ export const communicationApi = Api.injectEndpoints({
         });
       },
     }),
-    getChannels: builder.query<ChannelListResponse, any>({
+    getChannels: builder.query<ChannelListResponse, ChannelListRequest>({
       query: (payload) => {
-        const { workspaceId, inviteId } = payload;
+        const { workspaceId, ...params } = payload;
         return {
-          url: `communication-v2/api/channels/${workspaceId}?inviteId=${inviteId}`,
+          url: `communication-v2/api/channels/${workspaceId}`,
           method: 'GET',
-          // params: params,
+          params: params,
         };
       },
     }),
