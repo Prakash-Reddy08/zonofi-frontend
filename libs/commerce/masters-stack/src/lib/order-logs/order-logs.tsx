@@ -75,14 +75,14 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
     </Text>
   );
 
-  const getTime = (time: string) => (
+  const getTime = (time: string, updatedBy: string) => (
     <Text
       style={[
         Styles.text10,
         fontStyles,
         { color: '#808285', marginVertical: 4 },
       ]}
-    >{`By Member ・ ${time}`}</Text>
+    >{`By ${updatedBy ?? ''} Member ・ ${time}`}</Text>
   );
 
   const getModifiedLogs = (data: Audit) => {
@@ -101,7 +101,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
               </Text>
             )}
           </Text>
-          {getTime(data?.time)}
+          {getTime(data?.time, data?.updatedBy)}
         </View>
       </View>
     );
@@ -113,7 +113,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         <View style={Styles.bullet} />
         <View style={Styles.flexColumn}>
           <Text style={[Styles.text14, fontStyles, Styles.content]}>
-            {`Item deleted ${data?.sku} | ${data?.productName} | ${data?.updatedFields?.oldQuantity} deleted `}
+            {`Item deleted ${data?.sku} | ${data?.productName} | ${data?.updatedFields?.oldQuantity} Qty deleted `}
             {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
               <Text style={[Styles.text14, fontStyles, Styles.content]}>
                 {getContent('in sequence number')}
@@ -121,7 +121,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
               </Text>
             )}
           </Text>
-          {getTime(data?.time)}
+          {getTime(data?.time, data?.updatedBy)}
         </View>
       </View>
     );
@@ -136,7 +136,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
             {getContent('New product added,')}{' '}
             {`${data?.sku} | ${data?.productName} | ${data?.updatedFields.quantity}`}
           </Text>
-          {getTime(data?.time)}
+          {getTime(data?.time, data?.updatedBy)}
         </View>
       </View>
     );

@@ -1807,6 +1807,7 @@ export interface OrderLogsData {
   updatedFields: UpdatedFields;
   timestamp: string;
   action: string;
+  updatedBy: string;
 }
 
 interface productDetails {
@@ -1836,4 +1837,5 @@ export interface Audit {
   productName: string;
   sequence: number;
   sku: string;
+  updatedBy: string;
 }
