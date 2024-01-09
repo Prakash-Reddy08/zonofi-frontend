@@ -100,15 +100,16 @@ export const ChannelsListLeftContainer = (
         }}
         style={{
           zIndex: 999,
-          marginTop: 'auto',
+          position: 'absolute',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
           flexDirection: 'row',
-          width: '100%',
           marginRight: 16,
           marginBottom: 16,
           cursor: 'pointer',
+          bottom: '10px',
+          right: '10px',
         }}
       >
         <Popup
@@ -152,6 +153,7 @@ export const ChannelsListLeftContainer = (
   return (
     <div
       style={{
+        ...globalStyles.posRelative,
         ...globalStyles.displayFlex,
         ...globalStyles.flexColAlCenterJcFlexStart,
         ...globalStyles.flex1,
