@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, Platform, Text, View } from 'react-native';
 import { Provider } from 'react-redux';
 import { RootNavigator } from '../navigation';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -22,6 +22,8 @@ import SpInAppUpdates, {
   IAUUpdateKind,
   StartUpdateOptions,
 } from 'sp-react-native-in-app-updates';
+import Config from 'react-native-ultimate-config';
+
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -48,11 +50,11 @@ const App = () => {
   // app configuration
   const config = {
     androidConfig: {
-      packageName: getConfigValue('PACKAGE_NAME'),
+      packageName: Config.BUNDLE_ID,
       certificateHashes: [''],
     },
     iosConfig: {
-      appBundleId: getConfigValue('PACKAGE_NAME'),
+      appBundleId: Config.BUNDLE_ID,
       appTeamId: getConfigValue('APPLE_TEAM_ID'),
     },
     watcherMail: 'your_email_address@example.com',
@@ -97,17 +99,17 @@ const App = () => {
     }
   }, [riskDetected, risk]);
 
-  React.useEffect(() => {
-    onAppBootstrap();
-    onAppOpenedInitialiNotification();
-    const unsubforegroundEventListener = foregroundEventListener();
-    const unsubNotificationListener = onNotificationListener();
+  // React.useEffect(() => {
+  //   onAppBootstrap();
+  //   onAppOpenedInitialiNotification();
+  //   const unsubforegroundEventListener = foregroundEventListener();
+  //   const unsubNotificationListener = onNotificationListener();
 
-    return () => {
-      unsubforegroundEventListener();
-      unsubNotificationListener();
-    };
-  }, []);
+  //   return () => {
+  //     unsubforegroundEventListener();
+  //     unsubNotificationListener();
+  //   };
+  // }, []);
 
   React.useEffect(() => {
     inAppUpdates.checkNeedsUpdate().then((result) => {

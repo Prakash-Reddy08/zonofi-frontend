@@ -14,6 +14,7 @@ import {
 import { AuthErrorState, AuthState } from '../types';
 import _ from 'lodash';
 import { GradientButton } from '../common';
+import { colors } from '../styles';
 
 interface VerifyOtpButtonProps {
   mfaStatus: boolean;
@@ -174,6 +175,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       text={mfaStatus && !firstVerified ? Strings.CONTINUE : Strings.LOG_IN}
       isLoading={verifyUserResponse.isLoading || workspaces.isFetching}
       disabled={error?.disabled}
+      gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
     />
   );
 };

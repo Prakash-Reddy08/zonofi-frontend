@@ -76,7 +76,11 @@ export const OnboardingScreen: React.FC<
           globalStyles.mV10,
         ]}
       >
-        <GradientButton onPress={onPress} text={Strings.LOGIN} />
+        <GradientButton
+          onPress={onPress}
+          text={Strings.LOGIN}
+          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+        />
         <PoweredBy containerStyle={[globalStyles.pV10]} />
       </View>
     </View>

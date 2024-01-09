@@ -47,6 +47,7 @@ import {
   request,
   RESULTS,
 } from 'react-native-permissions';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -388,9 +389,9 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].textPrimary },
             ]}
-          >{`${Strings.APP_VERSION} (${getConfigValue(
-            'ENV'
-          ).toLocaleUpperCase()})`}</Text>
+          >{`${
+            Strings.APP_VERSION
+          } ${UltimateConfig.NX_ENV.toLocaleUpperCase()}`}</Text>
         </View>
       </View>
       <UploadProfileModal

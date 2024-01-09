@@ -212,7 +212,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
       keyboardShouldPersistTaps={'handled'}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mT100]}>
-        <SVGS.PharmConnectLogoWithName height={69} width={161} />
+        <SVGS.LogoWithName height={69} width={161} />
         <Text
           style={[
             globalStyles.poppinRegular12,
@@ -343,6 +343,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
         text={Strings.GEN_OTP}
         disabled={!isValid || error.disabled}
         isLoading={response?.isLoading}
+        gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
       />
       <PoweredBy />
     </KeyboardAwareScrollView>

@@ -10,6 +10,10 @@
 /apps/native-app/node_modules
 /apps/field-collection-native-app/node_modules
 /apps/seller-native-app/node_modules
+/apps/zono-mobile-app/node_modules
+
+# react-native-ultimate-config
+/apps/zono-mobile-app/rnuc.xcconfig
 
 # IDEs and editors
 /.idea

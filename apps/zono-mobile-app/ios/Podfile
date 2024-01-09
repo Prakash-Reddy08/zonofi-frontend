@@ -63,7 +63,7 @@ if linkage != nil
   $RNFirebaseAsStaticFramework = true
 end
 
-abstract_target 'Pharmconnect2CommonPods' do
+target 'Pharmconnect2' do
   config = use_native_modules!
 
   # Flags change depending on the env values.
@@ -83,17 +83,17 @@ abstract_target 'Pharmconnect2CommonPods' do
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
-  target 'Pharmconnect2' do
-  end
+  # target 'Pharmconnect2' do
+  # end
 
-  target 'Pharmconnect2Uat' do
-  end
+  # target 'Pharmconnect2Uat' do
+  # end
   
-  target 'Pharmconnect2Qa' do
-  end
+  # target 'Pharmconnect2Qa' do
+  # end
   
-  target 'Pharmconnect2Dev' do
-  end
+  # target 'Pharmconnect2Dev' do
+  # end
 
   target 'Pharmconnect2Tests' do
     inherit! :complete

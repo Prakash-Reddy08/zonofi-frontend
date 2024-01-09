@@ -2,18 +2,18 @@ apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
 apply plugin: 'com.google.gms.google-services'
 
-project.ext.envConfigFiles = [
-    devdebug: '../../environments/.env.pharma.dev',
-    devrelease: '../../environments/.env.pharma.dev',
-    qadebug: '../../environments/.env.pharma.qa',
-    qarelease: '../../environments/.env.pharma.qa',
-    uatdebug: '../../environments/.env.pharma.uat',
-    uatrelease: '../../environments/.env.pharma.uat',
-    proddebug: '../../environments/.env.pharma.prod',
-    prodrelease: '../../environments/.env.pharma.prod'
-]
+// project.ext.envConfigFiles = [
+//     devdebug: '../../environments/.env.pharma.dev',
+//     devrelease: '../../environments/.env.pharma.dev',
+//     qadebug: '../../environments/.env.pharma.qa',
+//     qarelease: '../../environments/.env.pharma.qa',
+//     uatdebug: '../../environments/.env.pharma.uat',
+//     uatrelease: '../../environments/.env.pharma.uat',
+//     proddebug: '../../environments/.env.pharma.prod',
+//     prodrelease: '../../environments/.env.pharma.prod'
+// ]
 
-apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+// apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
 
 import com.android.build.OutputFile
 
@@ -67,13 +67,15 @@ react {
     entryFile = file("../../src/main.tsx")
 }
 
+apply from: file("../../node_modules/react-native-ultimate-config/android/rnuc.gradle")
+
 /**
  * Set this to true to create four separate APKs instead of one,
  * one for each native architecture. This is useful if you don't
  * use App Bundles (https://developer.android.com/guide/app-bundle/)
  * and want to have separate APKs to upload to the Play Store.
  */
-// def enableSeparateBuildPerCPUArchitecture = false
+def enableSeparateBuildPerCPUArchitecture = false
 
 /**
  * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
@@ -108,14 +110,14 @@ android {
 
     compileSdkVersion rootProject.ext.compileSdkVersion
 
-    namespace "com.pharmarack.pharmconnect2"
+    namespace "com.zono.digital"
     defaultConfig {
-        applicationId "com.pharmarack.pharmconnect2"
+        applicationId project.config.get("BUNDLE_ID")
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 8
         versionName "1.0.4"
-        resValue "string", "build_config_package", "com.pharmarack.pharmconnect2"
+        resValue "string", "build_config_package", "com.zono.digital"
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
@@ -124,10 +126,11 @@ android {
     //     abi {
     //         reset()
     //         enable enableSeparateBuildPerCPUArchitecture
-    //         universalApk false  // If true, also generate a universal APK
+    //         universalApk true  // If true, also generate a universal APK
     //         include (*reactNativeArchitectures())
     //     }
     // }
+
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
@@ -142,7 +145,8 @@ android {
                 keyAlias MYAPP_UPLOAD_KEY_ALIAS
                 keyPassword MYAPP_UPLOAD_KEY_PASSWORD
             }
-        }    }
+        }    
+    }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
@@ -150,7 +154,7 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
@@ -159,29 +163,30 @@ android {
         }
         
     }
-    flavorDimensions "default"
-    productFlavors {
-        dev {
-            applicationId "com.pharmarack.pharmconnect2.dev"
-            minSdkVersion rootProject.ext.minSdkVersion
-            targetSdkVersion rootProject.ext.targetSdkVersion
-        }
-        qa {
-            applicationId "com.pharmarack.pharmconnect2.qa"
-            minSdkVersion rootProject.ext.minSdkVersion
-            targetSdkVersion rootProject.ext.targetSdkVersion
-        }
-        uat {
-            applicationId "com.pharmarack.pharmconnect2.uat"
-            minSdkVersion rootProject.ext.minSdkVersion
-            targetSdkVersion rootProject.ext.targetSdkVersion
-        }
-        prod {
-            applicationId "com.pharmarack.pharmconnect2"
-            minSdkVersion rootProject.ext.minSdkVersion
-            targetSdkVersion rootProject.ext.targetSdkVersion
-        }
-    }
+    // flavorDimensions "default"
+    // productFlavors {
+    //     dev {
+    //         applicationId "com.pharmarack.pharmconnect2.dev"
+    //         minSdkVersion rootProject.ext.minSdkVersion
+    //         targetSdkVersion rootProject.ext.targetSdkVersion
+    //     }
+    //     qa {
+    //         applicationId "com.pharmarack.pharmconnect2.qa"
+    //         minSdkVersion rootProject.ext.minSdkVersion
+    //         targetSdkVersion rootProject.ext.targetSdkVersion
+    //     }
+    //     uat {
+    //         applicationId "com.pharmarack.pharmconnect2.uat"
+    //         minSdkVersion rootProject.ext.minSdkVersion
+    //         targetSdkVersion rootProject.ext.targetSdkVersion
+    //     }
+    //     prod {
+    //         applicationId "com.pharmarack.pharmconnect2"
+    //         minSdkVersion rootProject.ext.minSdkVersion
+    //         targetSdkVersion rootProject.ext.targetSdkVersion
+    //     }
+    // }
+
     // applicationVariants are e.g. debug, release
     // applicationVariants.all { variant ->
     //     variant.outputs.each { output ->

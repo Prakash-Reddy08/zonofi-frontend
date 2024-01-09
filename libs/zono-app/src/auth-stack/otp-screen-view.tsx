@@ -71,7 +71,7 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
       ]}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter]}>
-        <SVGS.PharmConnectLogoWithName height={69} width={161} />
+        <SVGS.LogoWithName height={69} width={161} />
         <View
           style={[
             globalStyles.flexRowAlCenter,

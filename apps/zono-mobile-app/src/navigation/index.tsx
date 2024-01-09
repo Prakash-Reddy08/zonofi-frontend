@@ -65,13 +65,13 @@ export const AppNavigator = () => {
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-  const { onMessagingInitialNotification } = useNotificationServices();
+  // const { onMessagingInitialNotification } = useNotificationServices();
 
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
-      onReady={onMessagingInitialNotification}
+      // onReady={onMessagingInitialNotification}
     >
       <BottomSheetModalProvider>
         <RootStack.Navigator>

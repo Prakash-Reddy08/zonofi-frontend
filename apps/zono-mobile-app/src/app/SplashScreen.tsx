@@ -95,7 +95,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   return (
     <LinearGradient
       colors={[
-        colors['lightTheme'].persianBlue,
+        colors['lightTheme'].primary,
         colors['lightTheme'].lavenderBlue,
         colors['lightTheme'].white,
       ]}
@@ -103,7 +103,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       end={{ x: 0, y: 0.7 }}
       style={[globalStyles.flex1, globalStyles.alignItemsCenter]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].persianBlue} />
+      <StatusBar backgroundColor={colors['lightTheme'].primary} />
       <View
         style={[
           globalStyles.posAbsolute,
@@ -124,7 +124,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 
       <View style={[globalStyles.flex1]}>
         <LottieView
-          source={LOTTIE.PharmLogo}
+          source={LOTTIE.Logo}
           loop={false}
           autoPlay
           speed={0.6}
@@ -142,7 +142,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           <ProgressBar
             progress={0.5}
             indeterminate
-            color={colors['lightTheme'].persianBlue}
+            color={colors['lightTheme'].primary}
             style={[globalStyles.borderRd8]}
           />
         </View>

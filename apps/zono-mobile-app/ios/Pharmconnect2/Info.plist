@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Pharmconnect2</string>
+	<string>${APP_NAME}</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -22,6 +22,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>itms-apps</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
@@ -34,18 +38,14 @@
 			<true/>
 		</dict>
 	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>We need access to your media library to upload and use photo within the app.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>We need access to your camera to upload and use photo within the app.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We need access to your photo library to upload and use photo within the app.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>We need access to your camera to upload and use photo within the app.</string>
-	<key>NSAppleMusicUsageDescription</key>
-	<string>We need access to your media library to upload and use photo within the app.</string>
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-  	<string>itms-apps</string>
-	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Poppins-Black.ttf</string>

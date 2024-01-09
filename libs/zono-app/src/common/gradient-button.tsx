@@ -48,7 +48,8 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
       <LinearGradient
         colors={gradientColor}
         start={{ x: 0, y: 1 }}
-        end={{ x: 1, y: 1 }}
+        end={{ x: 1, y: 0.3 }}
+        angle={200}
         style={containerStyle}
       >
         {isLoading ? (

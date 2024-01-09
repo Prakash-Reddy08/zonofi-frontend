@@ -247,3 +247,8 @@ export enum LoggedInUserType {
   DISTRIBUTOR = 'distributor',
   CFA = 'cfa',
 }
+
+export enum AppName {
+  PHARMCONNECT = 'pharmconnect',
+  ZONO_DIGITAL = 'zono-digital',
+}

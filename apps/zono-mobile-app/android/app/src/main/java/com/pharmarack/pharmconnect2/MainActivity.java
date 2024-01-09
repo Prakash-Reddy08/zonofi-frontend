@@ -1,4 +1,4 @@
-package com.pharmarack.pharmconnect2;
+package com.zono.digital;
 
 import com.facebook.react.ReactActivity;
 import com.facebook.react.ReactActivityDelegate;

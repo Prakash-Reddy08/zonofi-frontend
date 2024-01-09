@@ -20,31 +20,31 @@
     },
     "run-ios": {
       "executor": "@nx/react-native:run-ios",
-      "options": {
-        "scheme": "Pharmconnect2"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install","config-zono-qa"]
     },
-    "run-ios-uat": {
+    "run-ios-zono": {
       "executor": "@nx/react-native:run-ios",
-      "options": {
-        "scheme": "Pharmconnect2Uat"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install","config-zono-prod"]
     },
-    "run-ios-qa": {
+    "run-ios-zono-qa": {
       "executor": "@nx/react-native:run-ios",
-      "options": {
-        "mode": "Pharmconnect2Qa"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install","config-zono-qa"]
     },
-    "run-ios-dev": {
+    "run-ios-pharma": {
       "executor": "@nx/react-native:run-ios",
-      "options": {
-        "mode": "Pharmconnect2Dev"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install","config-pharma-prod"]
+    },
+    "run-ios-pharma-qa": {
+      "executor": "@nx/react-native:run-ios",
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install","config-pharma-qa"]
+    },
+    "run-ios-pharma-dev": {
+      "executor": "@nx/react-native:run-ios",
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install","config-pharma-dev"]
+    },
+    "run-ios-pharma-uat": {
+      "executor": "@nx/react-native:run-ios",
+      "dependsOn": ["ensure-symlink", "sync-deps", "pod-install","config-pharma-uat"]
     },
     "bundle-ios": {
       "executor": "@nx/react-native:bundle",
@@ -61,67 +61,41 @@
       "options": {},
       "dependsOn": ["ensure-symlink", "sync-deps"]
     },
-    "build-android-uat": {
+    "run-android-zono": {
       "executor": "@nx/react-native:run-android",
-      "options": {
-        "mode": "uatrelease",
-        "appIdSuffix": "uat"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps"]
+      "options": {},
+      "dependsOn": ["ensure-symlink", "sync-deps", "config-zono-prod"]
     },
-    "build-android-qa": {
+    "run-android-zono-qa": {
       "executor": "@nx/react-native:run-android",
       "options": {
-        "mode": "qarelease",
         "appIdSuffix": "qa"
       },
-      "dependsOn": ["ensure-symlink", "sync-deps"]
+      "dependsOn": ["ensure-symlink", "sync-deps", "config-zono-qa"]
     },
-    "build-android-dev": {
+    "run-android-zono-qa-release": {
       "executor": "@nx/react-native:run-android",
       "options": {
-        "mode": "devrelease",
-        "appIdSuffix": "dev"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps"]
-    },
-    "build-android-prod": {
-      "executor": "@nx/react-native:run-android",
-      "options": {
-        "mode": "prodrelease"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps"]
-    },
-    "run-android-uat": {
-      "executor": "@nx/react-native:run-android",
-      "options": {
-        "mode": "uatdebug",
-        "appIdSuffix": "uat"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps"]
-    },
-    "run-android-qa": {
-      "executor": "@nx/react-native:run-android",
-      "options": {
-        "mode": "qadebug",
+        "mode": "release",
         "appIdSuffix": "qa"
       },
-      "dependsOn": ["ensure-symlink", "sync-deps"]
+      "dependsOn": ["ensure-symlink", "sync-deps", "config-zono-qa"]
     },
-    "run-android-dev": {
+    "run-android-pharma": {
       "executor": "@nx/react-native:run-android",
-      "options": {
-        "mode": "devdebug",
-        "appIdSuffix": "dev"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps"]
+      "dependsOn": ["ensure-symlink", "sync-deps","config-pharma-prod"]
     },
-    "run-android-prod": {
+    "run-android-pharma-uat": {
       "executor": "@nx/react-native:run-android",
-      "options": {
-        "mode": "proddebug"
-      },
-      "dependsOn": ["ensure-symlink", "sync-deps"]
+      "dependsOn": ["ensure-symlink", "sync-deps","config-pharma-uat"]
+    },
+    "run-android-pharma-qa": {
+      "executor": "@nx/react-native:run-android",
+      "dependsOn": ["ensure-symlink", "sync-deps","config-pharma-qa"]
+    },
+    "run-android-pharma-dev": {
+      "executor": "@nx/react-native:run-android",
+      "dependsOn": ["ensure-symlink", "sync-deps","config-pharma-dev"]
     },
     "build-android": {
       "executor": "@nx/react-native:build-android",
@@ -180,6 +154,42 @@
           "ci": true,
           "codeCoverage": true
         }
+      }
+    },
+    "config-zono-qa": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "yarn rnuc --project-root apps/zono-mobile-app config/zono-digital/environments/qa/.env.zono.qa"
+      }
+    },
+    "config-zono-prod": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "rnuc --project-root apps/zono-mobile-app config/zono-digital/environments/prod/.env.zono.prod"
+      }
+    },
+    "config-pharma-prod": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "rnuc --project-root apps/zono-mobile-app config/pharmconnect/environments/prod/.env.pharma.prod"
+      }
+    },
+    "config-pharma-qa": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "rnuc --project-root apps/zono-mobile-app config/pharmconnect/environments/qa/.env.pharma.qa"
+      }
+    },
+    "config-pharma-dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "rnuc --project-root apps/zono-mobile-app config/pharmconnect/environments/dev/.env.pharma.dev"
+      }
+    },
+    "config-pharma-uat": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "rnuc --project-root apps/zono-mobile-app config/pharmconnect/environments/uat/.env.pharma.uat"
       }
     }
   },

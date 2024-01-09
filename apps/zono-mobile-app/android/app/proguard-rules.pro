@@ -13,5 +13,8 @@
 -keep public class com.horcrux.svg.** {*;}
 -keep class com.swmansion.reanimated.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
--keep class com.pharmarack.pharmconnect2.BuildConfig { *; }
+-keep class com.zono.digital.BuildConfig { *; }
 -keepclassmembers class com.android.installreferrer.api.** { *; }
+-keepclassmembers class com.zono.digital.BuildConfig {
+   public static <fields>;
+}

@@ -34,10 +34,7 @@ export const MoreOptionsTabBarItem: React.FC<MoreOptionsTabBarItemProps> = ({
         ]}
       >
         <LinearGradient
-          colors={[
-            colors['lightTheme'].brandiesBlue,
-            colors['lightTheme'].paleLavender,
-          ]}
+          colors={Object.values(colors['lightTheme'].moreOptionsButtonColors)}
           start={{ x: 0.25, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[

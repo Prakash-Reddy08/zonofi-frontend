@@ -15,6 +15,7 @@ import {
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
   ImportSourceEnum,
+  AppName,
 } from '@zonofi/zono-app';
 import {
   POLineData,
@@ -24,7 +25,9 @@ import {
   useLazyListCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
+import Config from 'react-native-ultimate-config';
 import _ from 'lodash';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const SAFE_MARGINS = 24;
 
@@ -114,24 +117,30 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
 
   return (
     <React.Fragment>
-      <TabView
-        currScreenName={ZONOAPPROUTES.CART_SCREEN}
-        SceneList={sceneList}
-        renderScene={renderScene}
-        tabBarConfig={{
-          height: 32,
-          safeMargins: SAFE_MARGINS,
-          tabsTextColor: colors['lightTheme'].grey,
-          tabSliderTextColor: colors['lightTheme'].textTertiary,
-          tabViewBackgroundColor: colors['lightTheme'].secondary,
-          tabSliderBackgroundColor: colors['lightTheme'].crayolaBlue,
-          textStyle: globalStyles.poppinSemiBold14,
-          showBack: true,
-          belowTabBarComponent,
-          tabContainerStyle: [globalStyles.mV12],
-        }}
-        bottomInsets={route?.params?.bottomInsets}
-      />
+      {Config.APP === AppName.PHARMCONNECT ? (
+        <TabView
+          currScreenName={ZONOAPPROUTES.CART_SCREEN}
+          SceneList={sceneList}
+          renderScene={renderScene}
+          tabBarConfig={{
+            height: 32,
+            safeMargins: SAFE_MARGINS,
+            tabsTextColor: colors['lightTheme'].grey,
+            tabSliderTextColor: colors['lightTheme'].textTertiary,
+            tabViewBackgroundColor: colors['lightTheme'].secondary,
+            tabSliderBackgroundColor: colors['lightTheme'].crayolaBlue,
+            textStyle: globalStyles.poppinSemiBold14,
+            showBack: true,
+            belowTabBarComponent,
+            tabContainerStyle: [globalStyles.mV12],
+          }}
+          bottomInsets={route?.params?.bottomInsets}
+        />
+      ) : (
+        <SafeAreaView style={[globalStyles.flex1]}>
+          <ManualOrderView onDeletePress={onDeletePress} />
+        </SafeAreaView>
+      )}
       <CartScreenModalGroup
         ref={cartScreenModalGroupRef}
         navigation={navigation}

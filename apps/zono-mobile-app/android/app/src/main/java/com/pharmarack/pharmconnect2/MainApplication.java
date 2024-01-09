@@ -1,4 +1,4 @@
-package com.pharmarack.pharmconnect2;
+package com.zono.digital;
 
 import android.app.Application;
 import com.facebook.react.PackageList;
@@ -9,6 +9,7 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
 import com.facebook.react.defaults.DefaultReactNativeHost;
 import com.facebook.soloader.SoLoader;
 import java.util.List;
+import com.reactnativeultimateconfig.UltimateConfigModule;
 
 public class MainApplication extends Application implements ReactApplication {
 
@@ -58,5 +59,6 @@ public class MainApplication extends Application implements ReactApplication {
       DefaultNewArchitectureEntryPoint.load();
     }
     ReactNativeFlipper.initializeFlipper(this, getReactNativeHost().getReactInstanceManager());
+    UltimateConfigModule.setBuildConfig(BuildConfig.class);
   }
 }

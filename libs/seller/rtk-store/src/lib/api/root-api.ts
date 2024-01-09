@@ -14,8 +14,8 @@ import {
   onRefreshToken,
 } from '../auth';
 import { store } from '../root/store';
-import { getConfigValue } from '../helpers';
-// import Config from 'react-native-config';
+// import { getConfigValue } from '../helpers';
+import Config from 'react-native-ultimate-config';
 
 interface RefreshTokenResponse {
   refreshToken: string;
@@ -25,7 +25,7 @@ interface RefreshTokenResponse {
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: getConfigValue('API_ENDPOINT'),
+  baseUrl: Config.NX_API_ENDPOINT,
   prepareHeaders: (headers, { getState, endpoint }) => {
     const accessToken = getToken(store.getState());
     if (endpoint !== 'sendOTP') {

@@ -1,3 +1,4 @@
+import Config from 'react-native-ultimate-config';
 import SpeedoMeter from './speedometer.svg';
 import LendMoney from './lendmoney.svg';
 import OpeningBalance from './opening-balance.svg';
@@ -86,6 +87,9 @@ import GalleryUpload from './gallery_upload.svg';
 import CameraUpload from './camera_upload.svg';
 import Rocket from './rocket.svg';
 import NotificationBell from './notificationBell.svg';
+import ZonoLogo from './zono-logo.svg';
+import ZonoHorizontal from './zono-horizontal.svg';
+import { AppName } from '../../types';
 
 export const SVGS = {
   SpeedoMeter: SpeedoMeter,
@@ -101,7 +105,7 @@ export const SVGS = {
   SchemeCode: SchemeCode,
   MinQty: MinQty,
   Calendar: Calendar,
-  Home: PharmConnectLogo,
+  Home: Config.APP === AppName.PHARMCONNECT ? PharmConnectLogo : ZonoLogo,
   Cart: Cart,
   Bell: Bell,
   Orders: Orders,
@@ -113,7 +117,8 @@ export const SVGS = {
   RejectCross: RejectCross,
   Comment: Comment,
   PharmarackLogo: PharmarackLogo,
-  PharmarackHorizontal: PharmarackHorizontal,
+  HorizontalLogo:
+    Config.APP === AppName.PHARMCONNECT ? PharmarackHorizontal : ZonoHorizontal,
   PharmarackVertical: PharmarackVertical,
   Verified: Verified,
   CheckMark: CheckMark,
@@ -134,7 +139,8 @@ export const SVGS = {
   New: New,
   Warning: Warning,
   EmptyCart: EmptyCart,
-  HomeInActive: PharmConnectLogo,
+  HomeInActive:
+    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogo : ZonoLogo,
   CartInActive: CartInActive,
   ReturnInActive: ReturnInActive,
   OrderInActive: OrderInActive,
@@ -152,7 +158,8 @@ export const SVGS = {
   TopArrow: TopArrow,
   Payments: Payments,
   PharmConnectLogo: PharmConnectLogo,
-  PharmConnectLogoWithName: PharmConnectLogoWithName,
+  LogoWithName:
+    Config.APP === AppName.PHARMCONNECT ? PharmConnectLogoWithName : ZonoLogo,
   PharmConnectName: PharmConnectName,
   SliderImage1: SliderImage1,
   SliderImage2: SliderImage2,

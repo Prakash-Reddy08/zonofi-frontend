@@ -12,6 +12,7 @@ import { colors, globalStyles } from '../styles';
 import { SortField, Strings } from '../constants';
 import _ from 'lodash';
 import { isInitialSort } from '../helpers';
+import { GradientButton } from '../common';
 
 interface ApplyFilterButtonProps {
   handleCloseModalPress: () => void;
@@ -79,42 +80,16 @@ export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
   }, [filterCount]);
 
   return (
-    <View
-      style={[
-        globalStyles.p12,
-        { backgroundColor: colors['lightTheme'].secondary },
-      ]}
-    >
-      <TouchableOpacity
+    <View style={[globalStyles.p12]}>
+      <GradientButton
         onPress={() => {
           dispatch(updateAppliedFilters());
           handleCloseModalPress();
         }}
+        text={buttonText}
         disabled={!isFiltersActive}
-        style={[
-          globalStyles.borderRd8,
-          {
-            backgroundColor: !isFiltersActive
-              ? colors['lightTheme'].brightGray
-              : colors['lightTheme'].crayolaBlue,
-          },
-        ]}
-      >
-        <Text
-          style={[
-            globalStyles.poppinBold16,
-            globalStyles.pV12,
-            globalStyles.alignSelfCenter,
-            {
-              color: !isFiltersActive
-                ? colors['lightTheme'].black
-                : colors['lightTheme'].textTertiary,
-            },
-          ]}
-        >
-          {buttonText}
-        </Text>
-      </TouchableOpacity>
+        gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+      />
     </View>
   );
 };

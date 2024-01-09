@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
 import {
+  AppName,
   AppliedFilters,
   InitialSortValues,
   ListInputItemOptions,
@@ -31,6 +32,9 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
+import Config from 'react-native-ultimate-config';
+import { SafeAreaView, StatusBar, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const SLIDER_MARGIN = 50;
 const SLIDER_HEIGHT = 32;
@@ -58,6 +62,7 @@ export const OrdersScreen: React.FC<
   });
 
   const [openDateRange, setOpenDateRange] = useState(false);
+  const { top } = useSafeAreaInsets();
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -142,24 +147,45 @@ export const OrdersScreen: React.FC<
 
   return (
     <React.Fragment>
-      <TabView
-        currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
-        SceneList={sceneList}
-        renderScene={renderScene}
-        tabBarConfig={{
-          height: SLIDER_HEIGHT,
-          safeMargins: SAFE_MARGINS,
-          tabsTextColor: colors['lightTheme'].textTertiary,
-          tabSliderTextColor: colors['lightTheme'].crayolaBlue,
-          tabContainerStyle: [globalStyles.mV12],
-          tabViewTextColor: colors['lightTheme'].textTertiary,
-          tabViewBackgroundColor: colors['lightTheme'].white60Opacity,
-          belowTabBarComponent: belowTabBarComponent,
-          appliedFilterComponent: appliedFilterComponent,
-          showBack: true,
-        }}
-        bottomInsets={route?.params?.bottomInsets}
-      />
+      {Config.APP === AppName.PHARMCONNECT ? (
+        <TabView
+          currScreenName={ZONOAPPROUTES.ORDERS_SCREEN}
+          SceneList={sceneList}
+          renderScene={renderScene}
+          tabBarConfig={{
+            height: SLIDER_HEIGHT,
+            safeMargins: SAFE_MARGINS,
+            tabsTextColor: colors['lightTheme'].textTertiary,
+            tabSliderTextColor: colors['lightTheme'].crayolaBlue,
+            tabContainerStyle: [globalStyles.mV12],
+            tabViewTextColor: colors['lightTheme'].textTertiary,
+            tabViewBackgroundColor: colors['lightTheme'].white60Opacity,
+            belowTabBarComponent: belowTabBarComponent,
+            appliedFilterComponent: appliedFilterComponent,
+            showBack: true,
+          }}
+          bottomInsets={route?.params?.bottomInsets}
+        />
+      ) : (
+        <View style={[globalStyles.flex1]}>
+          <View
+            style={{
+              height: top,
+              backgroundColor: colors['lightTheme'].primary,
+            }}
+          />
+          <View style={{ backgroundColor: colors['lightTheme'].primary }}>
+            <OrdersScreenHeader
+              onPressSearchBar={() => {
+                ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
+              }}
+              onCalendarPress={() => setOpenDateRange(true)}
+              onSliderPress={handlePresentModalPress}
+            />
+          </View>
+          <OrdersView navigate={navigateToOrderDetails} dateRange={dateRange} />
+        </View>
+      )}
       <OrdersScreenSearchModal
         ref={ordersScreenSearchFilterBottomSheetModalRef}
         navigateToOrderDetails={navigateToOrderDetails}

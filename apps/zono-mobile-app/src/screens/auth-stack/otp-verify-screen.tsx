@@ -9,7 +9,7 @@ export const OtpVerifyScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
 }) => {
   return (
     <LinearGradient
-      colors={[colors['lightTheme'].white, colors['lightTheme'].lavenderBlue]}
+      colors={Object.values(colors.lightTheme.authScreenColors)}
       start={{ x: 0, y: 0.4 }}
       end={{ x: 0, y: 0 }}
       style={{ flex: 1 }}

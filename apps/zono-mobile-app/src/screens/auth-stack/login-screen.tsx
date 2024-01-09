@@ -37,13 +37,14 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
 
   return (
     <LinearGradient
-      colors={[colors['lightTheme'].white, colors['lightTheme'].lavenderBlue]}
+      colors={Object.values(colors.lightTheme.authScreenColors)}
       start={{ x: 0, y: 0.4 }}
       end={{ x: 0, y: 0 }}
+      angle={25}
       style={{ flex: 1 }}
     >
       <StatusBar
-        backgroundColor={colors['lightTheme'].lavenderBlue}
+        backgroundColor={colors['lightTheme'].primary}
         barStyle="dark-content"
       />
       <LoginScreenView

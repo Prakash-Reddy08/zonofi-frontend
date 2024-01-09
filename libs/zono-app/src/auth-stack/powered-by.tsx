@@ -20,7 +20,7 @@ export const PoweredBy: React.FC<PoweredByProps> = ({
     <View style={[containerStyle, globalStyles.mV4]}>
       <View style={[globalStyles.flexRowAlCenter]}>
         <Text style={textStyle}>{Strings.POWERED_BY} </Text>
-        <SVGS.PharmarackHorizontal />
+        <SVGS.HorizontalLogo />
       </View>
     </View>
   );

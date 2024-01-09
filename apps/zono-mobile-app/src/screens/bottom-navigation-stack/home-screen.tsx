@@ -20,6 +20,8 @@ import {
   getDataFromAsyncStorage,
   globalStyles,
   OrderSummarySection,
+  ACTUAL_WIDTH,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -36,8 +38,6 @@ export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
-  const [updateToken] = useUpdateFCMTokenMutation();
-  const user = useAppSelector(getUserData);
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
@@ -112,21 +112,23 @@ export const HomeScreen: React.FC<
       }
     } catch (e) {}
   };
-
   return (
     <View style={[globalStyles.flex1]}>
       <StatusBar backgroundColor={colors['lightTheme'].primary} />
-      <HomeScreenHeader
-        navigateToFeeds={() => {
-          handlePresentModalPress();
-        }}
-        openDrawer={() => {
-          navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-            screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-          });
-        }}
-      />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        stickyHeaderIndices={[0]}
+        showsVerticalScrollIndicator={false}
+      >
+        <HomeScreenHeader
+          navigateToFeeds={() => {
+            handlePresentModalPress();
+          }}
+          openDrawer={() => {
+            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+              screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+            });
+          }}
+        />
         <LinearGradient
           colors={[
             colors['lightTheme'].primary,
@@ -140,6 +142,22 @@ export const HomeScreen: React.FC<
           locations={[0, 0.4]}
           style={{ marginBottom: bottomInsets }}
         >
+          <View
+            style={[
+              globalStyles.posAbsolute,
+              globalStyles.posLeft0,
+              globalStyles.posRight0,
+              globalStyles.posTop0,
+              globalStyles.width100,
+              globalStyles.height100,
+            ]}
+          >
+            <SVGS.ConnectedDots
+              width={ACTUAL_WIDTH}
+              height={ACTUAL_HEIGHT}
+              viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
+            />
+          </View>
           <View style={[globalStyles.mT12]}>
             <Text
               style={[
@@ -150,7 +168,7 @@ export const HomeScreen: React.FC<
             >
               {`${Strings.ORDERS}`}
             </Text>
-            <OrderSummarySection/>
+            <OrderSummarySection />
           </View>
           <View style={[globalStyles.mT12]}>
             <Text
