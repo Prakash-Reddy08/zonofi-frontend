@@ -47,7 +47,11 @@ interface ProductDetails {
   boxQty: string;
 }
 
-export const AddProductForm: React.FC<any> = () => {
+export const AddProductForm: React.FC<any> = ({
+  setFormEdited,
+}: {
+  setFormEdited: () => any;
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -76,6 +80,7 @@ export const AddProductForm: React.FC<any> = () => {
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
     name: string
   ) => {
+    setFormEdited();
     setProductDetails((prevState) => {
       return {
         ...prevState,

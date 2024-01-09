@@ -1,9 +1,10 @@
 import React, { useContext, useState } from 'react';
 import { View, Text, Modal } from 'react-native';
 import Drawer from 'react-modern-drawer';
-import { ThemeContext } from '@zonofi/shared';
+import { Modal as CustomModal, ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { AddProductForm } from './add-product-form';
+import { WarningModal } from './warning-modal';
 
 export interface AddProductFormDrawerProps {
   open: boolean;
@@ -17,6 +18,8 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [isHovered, setIsHovered] = useState(false);
+  const [showWarningModal, setShowWarningModal] = useState(false);
+  const [formEdited, setFormEdited] = useState(false);
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -26,11 +29,19 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
     setIsHovered(false);
   };
 
+  const onCloseDrawer = () => {
+    if (formEdited) {
+      setShowWarningModal(true);
+    } else {
+      closeDrawer();
+    }
+  };
+
   return (
     <Modal visible={open} transparent animationType="fade">
       <Drawer
         open={open}
-        onClose={closeDrawer}
+        onClose={onCloseDrawer}
         direction="right"
         style={{
           backgroundColor: theme.drawer.background,
@@ -66,20 +77,45 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
             <img
               src={SVGS.HoverActive}
               onMouseLeave={handlePressOut}
-              onClick={() => closeDrawer()}
+              onClick={() => onCloseDrawer()}
               style={{ cursor: 'pointer' }}
             />
           ) : (
             <img
               src={SVGS.Default}
               onMouseEnter={handlePressIn}
-              onClick={() => closeDrawer()}
+              onClick={() => onCloseDrawer()}
               style={{ cursor: 'pointer' }}
             />
           )}
         </View>
-        <AddProductForm />
+        <AddProductForm setFormEdited={() => setFormEdited(true)} />
       </Drawer>
+      <CustomModal
+        open={showWarningModal}
+        onClickClose={() => setShowWarningModal(false)}
+        modalContent={
+          <WarningModal
+            description={
+              'The changes made will be discarded if you close. Do you still want to close it?'
+            }
+            btnLeftText={'Discard'}
+            btnLeftOnClick={() => {
+              setShowWarningModal(false);
+              closeDrawer();
+            }}
+            btnRightText={'Continue Editing'}
+            btnRightOnClick={() => setShowWarningModal(false)}
+          />
+        }
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
     </Modal>
   );
 };
