@@ -1,5 +1,10 @@
 import { Drawer } from '@mui/material';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  ChannelDetailsTabs,
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import * as React from 'react';
 import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-details';
 import ChannelMemberDetails from '../channel-member-details/channel-member-details';
@@ -10,7 +15,6 @@ import {
   getCurrentChannelId,
   getUserData,
   getWorkspace,
-  getWorkspaceId,
   updateChanelDetailsMapData,
   updateCurrentChannel,
   useAppSelector,
@@ -18,14 +22,17 @@ import {
   useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import WarningModal from '../warning-modal/warning-modal';
+import { ChannelMediaView } from '../channel-media-view/channel-media-view';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
   onClose: () => void;
-  selectedTab: 'about' | 'members';
-  setSelectedTab: (val: 'about' | 'members') => void;
+  selectedTab: ChannelDetailsTabs;
+  setSelectedTab: (val: ChannelDetailsTabs) => void;
 }
+
 export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
+  const { onClose, open, selectedTab, setSelectedTab } = props;
   const { theme } = React.useContext(ThemeContext);
   const [warningModalOpen, setWarningModalOpen] = React.useState(false);
 
@@ -72,6 +79,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       props.onClose();
     }
   }, [deleteChannelResponse]);
+
   const channelDetailsDrawerLeftHeader = () => {
     return (
       <div
@@ -119,51 +127,29 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           alignItems: 'flex-start',
           flexDirection: 'column',
           justifyContent: 'start',
-
           width: '100%',
           marginTop: 16,
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            ...theme.fontConfig.semiBold,
-
-            fontSize: 14,
-            color: props.selectedTab === 'about' ? 'black' : '#808285',
-            backgroundColor:
-              props.selectedTab === 'about' ? '#E0F2FF' : 'transparent',
-            padding: 12,
-            width: '85%',
-            borderRadius: 4,
-            cursor: 'pointer',
-          }}
-          onClick={() => props.setSelectedTab('about')}
-        >
-          {' '}
-          About{' '}
-        </div>{' '}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
-            ...theme.fontConfig.semiBold,
-            fontSize: 14,
-            color: props.selectedTab === 'members' ? 'black' : '#808285',
-            backgroundColor:
-              props.selectedTab === 'members' ? '#E0F2FF' : 'transparent',
-            padding: 12,
-            width: '85%',
-            borderRadius: 4,
-            cursor: 'pointer',
-          }}
-          onClick={() => props.setSelectedTab('members')}
-        >
-          {' '}
-          Members
-        </div>{' '}
+        {Object.entries(contentMap).map(([key, { title }]) => (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              ...theme.fontConfig.semiBold,
+              fontSize: 14,
+              color: selectedTab === key ? 'black' : '#808285',
+              backgroundColor: selectedTab === key ? '#E0F2FF' : 'transparent',
+              padding: 12,
+              width: '85%',
+              borderRadius: 4,
+              cursor: 'pointer',
+            }}
+            onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
+          >
+            {title}
+          </div>
+        ))}
         <div
           style={{
             display: 'flex',
@@ -221,17 +207,32 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
     );
   };
 
-  const warningMessage =
-    'Are you sure, you want to delete Skin Care channel? This action cannot be undone.';
-
-  const renderWarningMessage = (
-    <div>
-      <strong>{warningMessage}</strong>
-    </div>
-  );
+  const contentMap: {
+    [tab in ChannelDetailsTabs]: { title: string; component: JSX.Element };
+  } = {
+    [ChannelDetailsTabs.ABOUT]: {
+      title: 'About',
+      component: (
+        <ChannelNameAndDetails
+          currentChannelName={currentChannelName}
+          disableInput={true}
+        />
+      ),
+    },
+    [ChannelDetailsTabs.MEDIA]: {
+      title: 'Media, Links & Docs',
+      component: <ChannelMediaView />,
+    },
+    [ChannelDetailsTabs.MEMBERS]: {
+      title: 'Members',
+      component: (
+        <ChannelMemberDetails channelData={currentChannelDetailsData} />
+      ),
+    },
+  };
 
   return (
-    <Drawer anchor={'right'} open={props.open} onClose={() => props.onClose()}>
+    <Drawer anchor={'right'} open={open} onClose={() => onClose()}>
       <div
         style={{
           width: '100vw',
@@ -260,7 +261,6 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
               display: 'flex',
               flexDirection: 'column',
               width: '50%',
-              //   background: 'red',
             }}
           >
             {channelDetailsDrawerLeftHeader()}
@@ -268,19 +268,23 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             {deleteChannelButton()}
           </div>
         </div>
-        <div style={{ background: '#FFFFFF', flex: 0.67 }}>
-          {props.selectedTab === 'about' ? (
-            <ChannelNameAndDetails
-              currentChannelName={currentChannelName}
-              closeDetailsDrawer={() => props.onClose()}
-              disableInput={true}
+        <div
+          style={{
+            background: '#FFFFFF',
+            flex: 0.67,
+            padding: 40,
+          }}
+        >
+          {contentMap[selectedTab].component}
+          <div
+            onClick={onClose}
+            style={{ position: 'absolute', top: 40, right: 40 }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.CloseIcon}
+              colors={{ fill: theme.closeIcon }}
             />
-          ) : (
-            <ChannelMemberDetails
-              closeDetailsDrawer={() => props.onClose()}
-              channelData={currentChannelDetailsData}
-            />
-          )}
+          </div>
         </div>
       </div>
       <WarningModal

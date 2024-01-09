@@ -515,3 +515,9 @@ export enum ChannelType {
   CUSTOMER = 'customer',
   APP = 'app',
 }
+
+export enum ChannelDetailsTabs {
+  ABOUT = 'about',
+  MEDIA = 'media',
+  MEMBERS = 'members',
+}

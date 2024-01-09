@@ -28,7 +28,7 @@ export type UserEntityWithMembership = UserEntity & {
 
 export interface MessageEnvelope {
   channel?: string;
-  message: MessagePayload | FilePayload;
+  message: MessagePayload;
   timetoken: string | number;
   messageType?: string | number;
   publisher?: string;
@@ -150,15 +150,15 @@ export interface PnGcmData {
   customerName?: string;
   workspace?: MessageWorkspace;
   addInfo:
-  | PaymentAdditionalInfo
-  | OrderAdditionalInfo
-  | BatchAdditionalInfo
-  | SettlementAdditionalInfo
-  | ClaimAdditionalInfo
-  | MessageAdditionalInfo
-  | string
-  | WorkspaceInviteAdditionalInfo
-  | WorkspaceMemberUpdateAdditionalInfo;
+    | PaymentAdditionalInfo
+    | OrderAdditionalInfo
+    | BatchAdditionalInfo
+    | SettlementAdditionalInfo
+    | ClaimAdditionalInfo
+    | MessageAdditionalInfo
+    | string
+    | WorkspaceInviteAdditionalInfo
+    | WorkspaceMemberUpdateAdditionalInfo;
 }
 
 export interface WorkspaceInviteAdditionalInfo {

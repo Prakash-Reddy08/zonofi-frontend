@@ -355,7 +355,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           const messagesClone = cloneDeep(messages) || {};
           messagesClone[newMessage.channel] =
             messagesClone[newMessage.channel] || [];
-          messagesClone[newMessage.channel].push(newMessage);
+          // messagesClone[newMessage.channel].push(newMessage);
           return messagesClone;
         });
 
@@ -524,7 +524,18 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
         pubnub.removeListener(listener);
       }
     };
-  }, [pubnub, handleMessage, handleAction, handlePresenceEvent, handleObjectsEvent, handleSignalEvent, handleFileEvent, handleStatusEvent, onErrorProp, userData?.id]);
+  }, [
+    pubnub,
+    handleMessage,
+    handleAction,
+    handlePresenceEvent,
+    handleObjectsEvent,
+    handleSignalEvent,
+    handleFileEvent,
+    handleStatusEvent,
+    onErrorProp,
+    userData?.id,
+  ]);
 
   /**
    * Lifecycle: add telemetry config to PubNub instance
