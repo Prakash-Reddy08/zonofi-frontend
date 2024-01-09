@@ -335,27 +335,27 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (!isEdit) {
-      const isMultiMappingAvailable = filteredData?.filter(
-        (x) => x?.isMultiMappingAvailable
-      );
-      const isMultiMappingNotAvailable = filteredData?.filter(
-        (x) => !x?.isMultiMappingAvailable
-      );
+      // const isMultiMappingAvailable = filteredData?.filter(
+      //   (x) => x?.isMultiMappingAvailable
+      // );
+      // const isMultiMappingNotAvailable = filteredData?.filter(
+      //   (x) => !x?.isMultiMappingAvailable
+      // );
 
-      if (sortBy === 'multiMapping') {
-        if (sortDirection === 'ASC') {
-          setFilteredData([
-            ...isMultiMappingAvailable,
-            ...isMultiMappingNotAvailable,
-          ]);
-        } else if (sortDirection === 'DESC') {
-          setFilteredData([
-            ...isMultiMappingNotAvailable,
-            ...isMultiMappingAvailable,
-          ]);
-        }
-        return;
-      }
+      // if (sortBy === 'multiMapping') {
+      //   if (sortDirection === 'ASC') {
+      //     setFilteredData([
+      //       ...isMultiMappingAvailable,
+      //       ...isMultiMappingNotAvailable,
+      //     ]);
+      //   } else if (sortDirection === 'DESC') {
+      //     setFilteredData([
+      //       ...isMultiMappingNotAvailable,
+      //       ...isMultiMappingAvailable,
+      //     ]);
+      //   }
+      //   return;
+      // }
 
       if (sortBy === 'sequence') {
         const data = [...filteredData];
@@ -641,25 +641,25 @@ export const OrderDetailsScreen: React.FC = () => {
         }
       }
 
-      if (sortBy === 'multiMapping') {
-        if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) =>
-            a?.multiMapping > b?.multiMapping
-              ? 1
-              : b?.multiMapping > a?.multiMapping
-              ? -1
-              : 0
-          );
-        } else {
-          tempData = tempData?.sort((a, b) =>
-            a?.multiMapping > b?.multiMapping
-              ? -1
-              : b?.multiMapping > a?.multiMapping
-              ? 1
-              : 0
-          );
-        }
-      }
+      // if (sortBy === 'multiMapping') {
+      //   if (sortDirection === 'ASC') {
+      //     tempData = tempData?.sort((a, b) =>
+      //       a?.multiMapping > b?.multiMapping
+      //         ? 1
+      //         : b?.multiMapping > a?.multiMapping
+      //         ? -1
+      //         : 0
+      //     );
+      //   } else {
+      //     tempData = tempData?.sort((a, b) =>
+      //       a?.multiMapping > b?.multiMapping
+      //         ? -1
+      //         : b?.multiMapping > a?.multiMapping
+      //         ? 1
+      //         : 0
+      //     );
+      //   }
+      // }
 
       if (!_.isUndefined(multiMappingId)) {
         const regexPattern = new RegExp('true');

@@ -41,6 +41,7 @@ import {
   SuggestedProducts,
   OrderLogsRequest,
   OrderLogsResponse,
+  OrderLogsTypes
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
@@ -773,13 +774,26 @@ export const ordersApi = Api.injectEndpoints({
 
         const audits = res
           ?.map((obj) => {
-            const data = obj.data?.map((x) => ({
-              ...x,
-              sequence: obj.sequence,
-              productName:
-                obj.productDetails?.name ?? obj?.productDetails ?? '-',
-              sku: obj?.productDetails?.sku ?? '-',
-            }));
+            const data = obj.data?.map((x) => {
+              if (x?.action === OrderLogsTypes.REMAPPED) {
+                return {
+                  ...x,
+                  sequence: obj.sequence,
+                  productName: x.updatedFields?.productDetails?.name,
+                  sku: x.updatedFields?.productDetails?.sku,
+                  oldProductName: x.updatedFields?.oldProductDetails?.name,
+                  oldSku: x.updatedFields?.oldProductDetails?.sku,
+                }
+              } else {
+                return {
+                  ...x,
+                  sequence: obj.sequence,
+                  productName:
+                    obj.productDetails?.name ?? obj?.productDetails ?? '-',
+                  sku: obj?.productDetails?.sku ?? '-',
+                }
+              }
+            });
             return { ...obj, data: data };
           })
           ?.map((data) => data?.data)
