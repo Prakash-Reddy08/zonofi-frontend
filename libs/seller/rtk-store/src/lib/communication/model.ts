@@ -55,7 +55,7 @@ export interface ChannelMember {
 
 export interface ChannelListRequest {
   workspaceId: string;
-  inviteId: string;
+  inviteId?: string;
   principalWorkspaceId?: string;
 }
 

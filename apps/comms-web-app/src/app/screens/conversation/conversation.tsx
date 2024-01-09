@@ -9,6 +9,7 @@ import {
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
+import { usePubNub } from 'pubnub-react';
 
 interface ConversationProps {
   addCustomerModal: () => void;

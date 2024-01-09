@@ -92,8 +92,8 @@ function Item({
   const message = envelope.message as MessagePayload;
   const dateTime = displayDateTime(envelope.timetoken as string);
   const isOwn = isOwnMessage(uuid);
-  const user = message?.sender || getUser(uuid);
-  const userName = envelope.message?.['userName'] || user?.name || uuid;
+  const user = message?.user;
+  const userName = envelope.message?.['userName'] || user?.fName;
   // const file = isFilePayload(envelope.message) && envelope.message.file;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
@@ -122,7 +122,7 @@ function Item({
         size="small"
         id={uuid}
         title={userName}
-        imgUrl={user?.profileUrl}
+        imgUrl={user?.avatar?.contentUrl}
       />
 
       <div className="pn-msg__main">

@@ -1,15 +1,10 @@
 import { Api } from '../api';
-import { getUserData } from '../auth';
-import { useAppSelector } from '../root';
-import { getWorkspace } from '../workspace';
 import {
   AddChannelMemberRequest,
   Channel,
   CreateChannelRequest,
-  ChannelListRequest,
   ChannelListResponse,
 } from './model';
-import { commsSlice } from './slice';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -85,14 +80,20 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getChannels: builder.query<ChannelListResponse, ChannelListRequest>({
       query: (payload) => {
-        const { workspaceId, ...params } = payload;
+        const { workspaceId, inviteId, principalWorkspaceId } = payload;
+        const queryParams = [`inviteId=${inviteId}`];
+
+        if (principalWorkspaceId) {
+          queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
+        }
+
         return {
-          url: `communication-v2/api/channels/${workspaceId}`,
+          url: `communication-v2/api/channels/${workspaceId}?${queryParams.join('&')}`,
           method: 'GET',
-          params: params,
         };
       },
     }),
+
     getFolders: builder.query<any, any>({
       query: (payload) => {
         const { workspaceId, inviteId } = payload;

@@ -80,7 +80,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   const [fetchingMessages, setFetchingMessages] = useState(false);
   const [reactingToMessage, setReactingToMessage] = useState(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
-  // https://pubnub.atlassian.net/browse/UI-1843
   const [initMessagesLoaded, setInitMessagesLoaded] = useState({});
 
   /*
@@ -110,21 +109,21 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     async (envelope: MessageEnvelope) => {
       if (isFilePayload(envelope.message)) {
         const message = envelope?.message as unknown as MessagePayload;
-        if (message?.files?.length) {
-          const { files } = message || {};
+        if (message?.media?.length) {
+          const { media } = message || {};
           try {
-            const filePromises = files?.map(async (file) => {
+            const filePromises = media?.map(async (file) => {
               const presignedUrl = await getMediaUrl(
-                message?.id,
+                message?._id,
                 envelope?.channel,
                 pubnub.getUUID(),
                 file,
                 'get'
               );
-              return { ...file, url: presignedUrl };
+              return { ...file, cUrl: presignedUrl };
             });
             const allFiles = await Promise.all(filePromises);
-            message.files = allFiles;
+            message.media = allFiles;
           } catch (error) {
             console.error(error);
             onError(error);

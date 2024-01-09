@@ -38,6 +38,8 @@ import './styles.scss';
 import { MoveFolderModal } from '../move-folder-modal/move-folder-modal';
 import { MoveChannelModal } from '../move-channel-modal/move-channel-modal';
 import WarningModal from '../warning-modal/warning-modal';
+import { updateHistoryUnreadMessageCounts } from '@zonofi/communication-components';
+import { usePubNub } from 'pubnub-react';
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
   setSelectedFolderIdForCreateChannel: (val: string) => void;
@@ -64,6 +66,7 @@ interface ListItemRenderType {
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
+  const pubNub = usePubNub();
   const { theme } = React.useContext(ThemeContext);
   const [rightClickPopoverOpen, setRightClickPopoverOpen] =
     React.useState(false);
@@ -85,11 +88,14 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUser = useGetLoggedInUserType();
   const currentChannelId = useAppSelector(getCurrentChannelId);
-
+  const user = useAppSelector(getUserData);
   const channelListData = useAppSelector(getChannelsListData);
   const folderListData = useAppSelector(getFoldersListData);
-
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
+  React.useEffect(() => {
+    updateHistoryUnreadMessageCounts(pubNub, user.id)
+  }, [])
+
 
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
@@ -449,7 +455,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       payload = {
         ...payload,
         principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      };
+        inviteId: selectedPrincipal?.inviteId
+      }
     }
     getChannels(payload);
     getFolders(payload);
