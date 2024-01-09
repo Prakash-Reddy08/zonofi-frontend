@@ -309,7 +309,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const isAppliedFilter =
     !_.isUndefined(selectedScheme) ||
     !_.isEmpty(divisionIds) ||
-    !_.isUndefined(modifiedQtyId);
+    !_.isUndefined(modifiedQtyId) ||
+    !_.isUndefined(selectedScheme) ||
+    !_.isUndefined(selectedInvoice);
 
   const setMultiMapfilterData = () => {
     const regexPattern = new RegExp('true');
@@ -369,7 +371,9 @@ export const OrderDetailsScreen: React.FC = () => {
       if (
         workspaceId &&
         orderId &&
-        (_.isUndefined(multiMappingId) || isAppliedFilter)
+        (_.isUndefined(multiMappingId) ||
+          isAppliedFilter ||
+          !_.isUndefined(multiMappingId))
       ) {
         fetch(getPayload());
         dispatch(updateSearchActive(false));
@@ -551,7 +555,9 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (
       !_.isEmpty(response?.data?.lines) &&
-      (_.isUndefined(multiMappingId) || isAppliedFilter)
+      (_.isUndefined(multiMappingId) ||
+        isAppliedFilter ||
+        !_.isUndefined(multiMappingId))
     ) {
       !_.isUndefined(multiMappingId)
         ? setMultiMapfilterData()
@@ -559,6 +565,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
+    } else if (_.isUndefined(response?.data?.lines)) {
+      setFilteredData([]);
     } else if (
       sortBy !== 'multiMapping' &&
       sortBy !== 'sequence' &&
@@ -661,7 +669,6 @@ export const OrderDetailsScreen: React.FC = () => {
         } else {
           tempData = tempData?.filter((item) => item?.multiMapping === 'false');
         }
-        return;
       }
       if (!_.isUndefined(selectedScheme)) {
         if (selectedScheme === 'Applied') {
@@ -685,7 +692,9 @@ export const OrderDetailsScreen: React.FC = () => {
     if (
       workspaceId &&
       orderId &&
-      (_.isUndefined(multiMappingId) || isAppliedFilter)
+      (_.isUndefined(multiMappingId) ||
+        isAppliedFilter ||
+        !_.isUndefined(multiMappingId))
     ) {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
