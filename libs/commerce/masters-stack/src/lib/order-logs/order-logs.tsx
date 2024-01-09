@@ -142,12 +142,36 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
     );
   };
 
+  const getRemappedLogs = (data: Audit) => {
+    return (
+      <View style={[Styles.flexRow, { marginVertical: 8 }]}>
+        <View style={Styles.bullet} />
+        <View style={Styles.flexColumn}>
+          <Text style={[Styles.text14, fontStyles, Styles.content]}>
+            {`${data?.oldSku} |  ${data?.oldProductName ?? ''}  ${data?.updatedFields?.oldQuantity ?? ''} `}
+            {getContent('remapped to')}
+            {` ${data?.sku} | ${data?.productName ?? ''} | ${data?.updatedFields?.quantity ?? ''} `}
+            {!_.isUndefined(data?.sequence) && !_.isNull(data?.sequence) && (
+              <Text style={[Styles.text14, fontStyles, Styles.content]}>
+                {getContent('in sequence number')}
+                {` ${data?.sequence + 1}.`}
+              </Text>
+            )}
+          </Text>
+          {getTime(data?.time, data?.updatedBy)}
+        </View>
+      </View>
+    );
+  };
+
   const renderLogItem = (data: Audit) => {
     switch (data?.action) {
       case OrderLogsTypes.INSERT:
         return getCreatedLogs(data);
       case OrderLogsTypes.UPDATE:
         return getModifiedLogs(data);
+      case OrderLogsTypes.REMAPPED:
+        return getRemappedLogs(data);
       case OrderLogsTypes.DELETE:
         return getDeletedLogs(data);
       default:
