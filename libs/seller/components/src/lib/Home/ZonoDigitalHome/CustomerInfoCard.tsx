@@ -54,7 +54,10 @@ export const CustomerInfoCard: React.FC = () => {
         }}
       ></View>
       <View
-        style={[styles.flexRow, styles.alignCenter, { paddingHorizontal: 16 }]}
+        style={[
+          styles.flexRow,
+          { paddingHorizontal: 16, paddingTop: 16, alignItems: 'flex-start' },
+        ]}
       >
         {userData?.profilePic ? (
           <Image
@@ -73,7 +76,7 @@ export const CustomerInfoCard: React.FC = () => {
             size={60}
           />
         )}
-        <View style={[{ paddingLeft: 20, height: '70%' }]}>
+        <View style={[{ paddingLeft: 20 }]}>
           <Info
             text={
               userData?.firstName
