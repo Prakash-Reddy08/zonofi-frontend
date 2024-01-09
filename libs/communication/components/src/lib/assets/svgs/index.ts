@@ -17,6 +17,12 @@ import { ReactComponent as MsgDoc } from './msgDoc.svg';
 import { ReactComponent as MsgCatalog } from './msgCatalog.svg';
 import { ReactComponent as MsgScheme } from './msgScheme.svg';
 import { ReactComponent as PdfIcon } from './pdf.svg';
+import { ReactComponent as SpinnerIcon } from './spinner.svg';
+import { ReactComponent as ArrowDownIcon } from './arrow-down.svg';
+import { ReactComponent as XCircleIcon } from './x-circle.svg';
+import { ReactComponent as DownloadIcon } from './download.svg';
+import { ReactComponent as DoneTick } from './done.svg';
+import { ReactComponent as CloseCross } from './close.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -38,4 +44,10 @@ export const COMMS_SVGS = {
   MsgImage,
   MsgScheme,
   PdfIcon,
+  SpinnerIcon,
+  ArrowDownIcon,
+  XCircleIcon,
+  DownloadIcon,
+  DoneTick,
+  CloseCross,
 };

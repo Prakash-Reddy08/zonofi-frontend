@@ -1,0 +1,16 @@
+.rightClickPopupItem { &:hover {
+    background-color: #E0F1FF;
+}}
+
+.addMembersIcon > div {
+    color: #BFC0C2;
+    &:hover {
+    color: black;
+    cursor: pointer;
+}
+}
+
+.highlightBgForItemUnderContext {
+        background-color: #E0F1FF;
+
+}

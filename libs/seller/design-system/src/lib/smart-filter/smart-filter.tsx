@@ -893,7 +893,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           >
             <Button
               variant="gradient"
-              gradientColors={Object.values(theme.gradientFilter)}
+              gradientColors={Object.values(theme.gradientButton)}
               text={'Apply Filter'}
               style={styles.button}
               textStyle={[

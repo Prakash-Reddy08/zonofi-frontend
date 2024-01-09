@@ -9,9 +9,10 @@ import {
 import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
+import './styles.scss';
 
 export interface IChannelsListLeftContainerProps {
-  addChannelMembersModalOpen: () => void;
+  addChannelMembersModalOpen: (val: boolean) => void;
   openDetailsDrawer: () => void;
 }
 
@@ -27,6 +28,10 @@ export const ChannelsListLeftContainer = (
     React.useState(false);
   const [createSubFolderModalOpen, setCreateSubFolderModalOpen] =
     React.useState(false);
+  const [
+    selectedFolderIdForCreateChannel,
+    setSelectedFolderIdForCreateChannel,
+  ] = React.useState('');
 
   const [anchorEl, setAnchorEl] = React.useState<HTMLDivElement | null>(null);
   const popupRef = React.useRef();
@@ -40,6 +45,7 @@ export const ChannelsListLeftContainer = (
         cursor: 'pointer',
       }}
       onClick={onClick}
+      className="createPopupItem"
     >
       <div style={{ marginRight: 8 }}> {icon}</div>
       <div
@@ -129,7 +135,7 @@ export const ChannelsListLeftContainer = (
               flexDirection: 'column',
               backgroundColor: 'white',
               borderRadius: 4,
-              padding: 4,
+              // padding: 4 ,
               boxShadow: '2px 2px 8px rgba(0, 0, 0, 0.5)',
               width: 180,
             }}
@@ -154,22 +160,39 @@ export const ChannelsListLeftContainer = (
     >
       <ChannelsSidePanelHeader />
       <ChannelsSidePanelSearch />
-      <ChannelsSidePanelList openDetailsDrawer={props.openDetailsDrawer} />
-      <CreateButton />
-      <CreateFolderModal
-        createModalOpen={createFolderModalOpen}
-        setCreateModalOpen={setCreateFolderModalOpen}
-      />
-      <CreateFolderModal
-        isSubFolder={createSubFolderModalOpen}
-        createModalOpen={createSubFolderModalOpen}
-        setCreateModalOpen={setCreateSubFolderModalOpen}
-      />
-      <CreateChannelModal
-        createModalOpen={createChannelModalOpen}
-        setCreateModalOpen={setCreateChannelModalOpen}
+      <ChannelsSidePanelList
+        setSelectedFolderIdForCreateChannel={
+          setSelectedFolderIdForCreateChannel
+        }
+        setCreateChannelModalOpen={setCreateChannelModalOpen}
+        openDetailsDrawer={props.openDetailsDrawer}
+        setCreateSubFolderModalOpen={setCreateSubFolderModalOpen}
         addChannelMembersModalOpen={props.addChannelMembersModalOpen}
       />
+      <CreateButton />
+      {createFolderModalOpen && (
+        <CreateFolderModal
+          createModalOpen={createFolderModalOpen}
+          setCreateModalOpen={setCreateFolderModalOpen}
+        />
+      )}
+      {createSubFolderModalOpen && (
+        <CreateFolderModal
+          isSubFolder={createSubFolderModalOpen}
+          createModalOpen={createSubFolderModalOpen}
+          setCreateModalOpen={setCreateSubFolderModalOpen}
+          selectedFolderIdForCreateSubFolder={selectedFolderIdForCreateChannel}
+        />
+      )}
+
+      {createChannelModalOpen && (
+        <CreateChannelModal
+          createModalOpen={createChannelModalOpen}
+          setCreateModalOpen={setCreateChannelModalOpen}
+          addChannelMembersModalOpen={props.addChannelMembersModalOpen}
+          selectedFolderIdForCreateChannel={selectedFolderIdForCreateChannel}
+        />
+      )}
     </div>
   );
 };

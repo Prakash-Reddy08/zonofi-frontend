@@ -8,7 +8,9 @@ import React, {
   useRef,
 } from 'react';
 import {
+  COMMS_SVGS,
   CommonMessageListProps,
+  LocalFiles,
   useMessageListCore,
   usePrevious,
 } from '@zonofi/communication-components';
@@ -19,11 +21,10 @@ import {
   useResizeObserver,
 } from '../helpers';
 import { EmojiPickerElementProps } from '../types';
-import { ReactComponent as SpinnerIcon } from '../icons/spinner.svg';
-import { ReactComponent as ArrowDownIcon } from '../icons/arrow-down.svg';
 import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
+import { useAtom } from 'jotai';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -90,6 +91,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const isBottomVisible = useIntersectionObserver(endRef)?.isIntersecting;
   const mutationEntry = useMutationObserver(listRef, { childList: true });
   const resizeEntry = useResizeObserver(listRef);
+  const [localFiles] = useAtom(LocalFiles);
 
   /*
   /* Commands
@@ -231,6 +233,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     scrolledBottom,
     setEmojiPickerShown,
     users,
+    localFiles,
   };
 
   return (
@@ -238,7 +241,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
           {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}{' '}
-          <ArrowDownIcon />
+          <COMMS_SVGS.ArrowDownIcon />
         </div>
       )}
 
@@ -248,7 +251,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ref={listRef}
       >
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {!!props.fetchMessages && !paginationEnd && <SpinnerIcon />}
+          {!!props.fetchMessages && !paginationEnd && (
+            <COMMS_SVGS.SpinnerIcon />
+          )}
         </span>
 
         <div className="pn-msg-list__spacer" />

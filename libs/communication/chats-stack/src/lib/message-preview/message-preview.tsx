@@ -24,7 +24,9 @@ export const MessagePreview: React.FC<MessagePreviewProps> = ({
               <div>
                 <div className="pn-preview-document__name">{file.name}</div>
                 <div className="pn-preview-document__type">
-                  {file.file.type.split('/')[1].toUpperCase()}
+                  {file.name
+                    .slice(file.name.lastIndexOf('.') + 1)
+                    ?.toUpperCase()}
                 </div>
               </div>
             </span>

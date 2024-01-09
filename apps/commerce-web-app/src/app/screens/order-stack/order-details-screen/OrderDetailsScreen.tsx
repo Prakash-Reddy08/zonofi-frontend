@@ -266,13 +266,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
   const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
   const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
+  const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
 
+  const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
   const getPayload = () => {
-    const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
     const regexPattern = new RegExp('true');
     const isModified = regexPattern.test(modifiedQtyId);
-    const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-
     let filter: any = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
@@ -307,30 +306,56 @@ export const OrderDetailsScreen: React.FC = () => {
     };
     return payload;
   };
+  const isAppliedFilter =
+    !_.isUndefined(selectedScheme) ||
+    !_.isEmpty(divisionIds) ||
+    !_.isUndefined(modifiedQtyId) ||
+    !_.isUndefined(selectedScheme) ||
+    !_.isUndefined(selectedInvoice);
+
+  const setMultiMapfilterData = () => {
+    const regexPattern = new RegExp('true');
+    const isTrue = regexPattern.test(multiMappingId);
+    if (!_.isUndefined(multiMappingId)) {
+      if (isTrue) {
+        setFilteredData(
+          response?.data?.lines?.filter(
+            (item) => item?.isMultiMappingAvailable?.toString() === 'true'
+          )
+        );
+      } else {
+        setFilteredData(
+          response?.data?.lines?.filter(
+            (item) => item?.isMultiMappingAvailable?.toString() === 'false'
+          )
+        );
+      }
+    }
+  };
 
   useEffect(() => {
     if (!isEdit) {
-      const isMultiMappingAvailable = filteredData?.filter(
-        (x) => x?.isMultiMappingAvailable
-      );
-      const isMultiMappingNotAvailable = filteredData?.filter(
-        (x) => !x?.isMultiMappingAvailable
-      );
+      // const isMultiMappingAvailable = filteredData?.filter(
+      //   (x) => x?.isMultiMappingAvailable
+      // );
+      // const isMultiMappingNotAvailable = filteredData?.filter(
+      //   (x) => !x?.isMultiMappingAvailable
+      // );
 
-      if (sortBy === 'multiMapping') {
-        if (sortDirection === 'ASC') {
-          setFilteredData([
-            ...isMultiMappingAvailable,
-            ...isMultiMappingNotAvailable,
-          ]);
-        } else if (sortDirection === 'DESC') {
-          setFilteredData([
-            ...isMultiMappingNotAvailable,
-            ...isMultiMappingAvailable,
-          ]);
-        }
-        return;
-      }
+      // if (sortBy === 'multiMapping') {
+      //   if (sortDirection === 'ASC') {
+      //     setFilteredData([
+      //       ...isMultiMappingAvailable,
+      //       ...isMultiMappingNotAvailable,
+      //     ]);
+      //   } else if (sortDirection === 'DESC') {
+      //     setFilteredData([
+      //       ...isMultiMappingNotAvailable,
+      //       ...isMultiMappingAvailable,
+      //     ]);
+      //   }
+      //   return;
+      // }
 
       if (sortBy === 'sequence') {
         const data = [...filteredData];
@@ -341,26 +366,15 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         return;
       }
-      const regexPattern = new RegExp('true');
-      const isTrue = regexPattern.test(multiMappingId);
-      if (!_.isUndefined(multiMappingId)) {
-        if (isTrue) {
-          setFilteredData(
-            response?.data?.lines?.filter(
-              (item) => item?.isMultiMappingAvailable?.toString() === 'true'
-            )
-          );
-        } else {
-          setFilteredData(
-            response?.data?.lines?.filter(
-              (item) => item?.isMultiMappingAvailable?.toString() === 'false'
-            )
-          );
-        }
-        return;
-      }
+      setMultiMapfilterData();
 
-      if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+      if (
+        workspaceId &&
+        orderId &&
+        (_.isUndefined(multiMappingId) ||
+          isAppliedFilter ||
+          !_.isUndefined(multiMappingId))
+      ) {
         fetch(getPayload());
         dispatch(updateSearchActive(false));
         dispatch(updateSearchKey(''));
@@ -427,7 +441,13 @@ export const OrderDetailsScreen: React.FC = () => {
         poFileLineId: line?.poFileLineId,
         quantity: line?.newQty?.toString(),
       };
-      if (line?.remapped) {
+      if (
+        line?.remapped &&
+        !(
+          location?.state?.importSource === 'manual' ||
+          importSource === 'manual'
+        )
+      ) {
         updatedLines?.push({
           ...lineData,
           orderLineId: line?.orderLineId,
@@ -544,10 +564,20 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [saveChangesResponse]);
 
   useEffect(() => {
-    if (!_.isEmpty(response?.data?.lines) && _.isUndefined(multiMappingId)) {
-      setFilteredData(response?.data?.lines);
+    if (
+      !_.isEmpty(response?.data?.lines) &&
+      (_.isUndefined(multiMappingId) ||
+        isAppliedFilter ||
+        !_.isUndefined(multiMappingId))
+    ) {
+      !_.isUndefined(multiMappingId)
+        ? setMultiMapfilterData()
+        : setFilteredData(response?.data?.lines);
+
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
+    } else if (_.isUndefined(response?.data?.lines)) {
+      setFilteredData([]);
     } else if (
       sortBy !== 'multiMapping' &&
       sortBy !== 'sequence' &&
@@ -622,25 +652,25 @@ export const OrderDetailsScreen: React.FC = () => {
         }
       }
 
-      if (sortBy === 'multiMapping') {
-        if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) =>
-            a?.multiMapping > b?.multiMapping
-              ? 1
-              : b?.multiMapping > a?.multiMapping
-              ? -1
-              : 0
-          );
-        } else {
-          tempData = tempData?.sort((a, b) =>
-            a?.multiMapping > b?.multiMapping
-              ? -1
-              : b?.multiMapping > a?.multiMapping
-              ? 1
-              : 0
-          );
-        }
-      }
+      // if (sortBy === 'multiMapping') {
+      //   if (sortDirection === 'ASC') {
+      //     tempData = tempData?.sort((a, b) =>
+      //       a?.multiMapping > b?.multiMapping
+      //         ? 1
+      //         : b?.multiMapping > a?.multiMapping
+      //         ? -1
+      //         : 0
+      //     );
+      //   } else {
+      //     tempData = tempData?.sort((a, b) =>
+      //       a?.multiMapping > b?.multiMapping
+      //         ? -1
+      //         : b?.multiMapping > a?.multiMapping
+      //         ? 1
+      //         : 0
+      //     );
+      //   }
+      // }
 
       if (!_.isUndefined(multiMappingId)) {
         const regexPattern = new RegExp('true');
@@ -669,7 +699,14 @@ export const OrderDetailsScreen: React.FC = () => {
       }
       setFilteredEditableData(tempData);
     }
-    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+
+    if (
+      workspaceId &&
+      orderId &&
+      (_.isUndefined(multiMappingId) ||
+        isAppliedFilter ||
+        !_.isUndefined(multiMappingId))
+    ) {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
@@ -771,10 +808,14 @@ export const OrderDetailsScreen: React.FC = () => {
           (line) => line?.productVariantId === productVariantId
         );
         if (selectedLineIndex !== -1) {
+          const remapped =
+            editableData[selectedLineIndex]?.productVariantId !==
+            updatedLineData?.productVariantId;
           const newEditableData = [...editableData];
+
           newEditableData[selectedLineIndex] = {
             ...updatedLineData,
-            remapped: true,
+            remapped,
           };
           setEditableData(newEditableData);
         }
@@ -867,7 +908,7 @@ export const OrderDetailsScreen: React.FC = () => {
     ];
     if (
       loggedInUserType === 'cfa' &&
-      (location?.state?.importSource === 'upload' || importSource === 'upload')
+      !(location?.state?.importSource === 'manual' || importSource === 'manual')
     ) {
       if (isEdit) {
         return [

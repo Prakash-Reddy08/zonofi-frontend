@@ -104,6 +104,7 @@ export const ALL_ROUTES: any = {
   COMMUNICATION_BASE_ROUTE: {
     path: '/admin/communication',
     permissions: ['channel_read'],
+    method: () => '/admin/communication',
   },
   CONVERSATION_SCREEN: { path: '/channels', permissions: ['channel_read'] },
   CHANNELS_DETAILS_SCREEN: {

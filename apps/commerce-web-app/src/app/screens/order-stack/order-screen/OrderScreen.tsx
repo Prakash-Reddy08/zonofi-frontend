@@ -38,6 +38,8 @@ import {
   TableKey,
   CFA_COMMERCE_ROUTES_VARIABLES,
   TableSkeleton,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
@@ -67,6 +69,7 @@ export const OrderScreen: React.FC = () => {
   const { theme } = currentTheme;
 
   const loggedInUserType = useGetLoggedInUserType();
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
@@ -506,7 +509,7 @@ export const OrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  const tabs = ['Orders', 'Track PO'];
+  const tabs = isPharmConnect ? ['Orders', 'Track PO'] : ['Orders'];
 
   const summaryData = {
     totalOrders:
