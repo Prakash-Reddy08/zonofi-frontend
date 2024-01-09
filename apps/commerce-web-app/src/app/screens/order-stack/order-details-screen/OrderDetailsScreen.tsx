@@ -497,6 +497,9 @@ export const OrderDetailsScreen: React.FC = () => {
       msg?.length > 1 ? 'they do' : 'it does'
     } not belong to the Order Header division`);
     setToast(true)
+    setTimeout(() => {
+      setToast(false)
+    },12000)
   };
 
   useEffect(() => {
@@ -1416,7 +1419,7 @@ export const OrderDetailsScreen: React.FC = () => {
         open={toast}
         setToast={() => setToast(false)}
         showButton={false}
-        title={'Warning'}
+        title={'Error'}
         description={errorMessage}
         toastType={ToastType.ERROR}
       />
