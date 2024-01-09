@@ -1,13 +1,12 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Channel, EditMessage } from './model';
+import { Channel } from './model';
 import { communicationApi } from './api';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 type channelsResponseKey = 'folders' | 'rootChannels';
 export interface CommsState {
   currentChannel: Channel;
-  editMessage: { isEdit: boolean; message?: EditMessage };
   channelsListData: Record<channelsResponseKey, any>;
   foldersListData: any[];
   channelDetailsMapData: Record<any, any>;
@@ -29,12 +28,7 @@ export const initialCommsState: CommsState = {
     appId: '',
     type: '',
     customerId: null,
-    folderId: null,
-  },
-
-  editMessage: {
-    isEdit: false,
-    message: undefined,
+    folderId: '',
   },
   channelsListData: { folders: [], rootChannels: [] },
   foldersListData: [],
@@ -47,12 +41,6 @@ export const commsSlice = createSlice({
   reducers: {
     updateCurrentChannel(state, action: PayloadAction<any>) {
       state.currentChannel = action.payload || initialCommsState.currentChannel;
-    },
-    updateEditMessage(
-      state,
-      action: PayloadAction<{ isEdit: boolean; message?: EditMessage }>
-    ) {
-      state.editMessage = action.payload;
     },
     updateChannelsListData(state, action: PayloadAction<any>) {
       state.channelsListData = action.payload;
@@ -80,11 +68,8 @@ export const commsSlice = createSlice({
   },
 });
 
-export const {
-  updateCurrentChannel,
-  updateEditMessage,
-  updateChanelDetailsMapData,
-} = commsSlice.actions;
+export const { updateCurrentChannel, updateChanelDetailsMapData } =
+  commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
   rootState[COMMUNICATION_FEATURE_KEY];
@@ -97,11 +82,6 @@ export const getCurrentChannelId = createSelector(
 export const getCurrentChannel = createSelector(
   getCommsSliceState,
   (state) => state.currentChannel
-);
-
-export const getEditMessage = createSelector(
-  getCommsSliceState,
-  (state) => state.editMessage
 );
 
 export const getChannelsListData = createSelector(

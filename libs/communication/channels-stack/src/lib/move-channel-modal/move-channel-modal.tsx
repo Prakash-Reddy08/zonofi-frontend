@@ -204,6 +204,7 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
           setChannelName={setChannelName}
           validationError={validationError}
           disableInput={true}
+          selectedEmojiId=""
         />
         {/* {emojiInput()} */}
         <MoveToFolder

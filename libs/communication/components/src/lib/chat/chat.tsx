@@ -9,7 +9,7 @@ import {
   SignalEvent,
   StatusEvent,
 } from 'pubnub';
-import { usePubNub } from 'pubnub-react';
+import { PubNubProvider, usePubNub } from 'pubnub-react';
 import {
   MessageEnvelope,
   MessagePayload,
@@ -33,6 +33,7 @@ import {
   UsersMetaAtom,
 } from '../state-atoms';
 import { getMediaUrl } from '../helpers';
+import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export interface ChatProps {
   children?: ReactNode;
@@ -142,6 +143,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const [currentChannel, setCurrentChannel] = useAtom(CurrentChannelAtom);
   const [channels, setChannels] = useAtom(SubscribeChannelsAtom);
   const [channelGroups, setChannelGroups] = useAtom(SubscribeChannelGroupsAtom);
+  const userData = useAppSelector(getUserData);
 
   /**
    * Destructure props to easily pass them to dependency arrays
@@ -153,7 +155,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     currentChannel: currentChannelProp,
     channels: channelsProp = [],
     channelGroups: channelGroupsProp = [],
-    enablePresence: enablePresenceProp,
     users: usersProp = [],
     getUser: getUserProp,
     typingIndicatorTimeout: typingIndicatorTimeoutProp = 10,
@@ -204,20 +205,20 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     ) => {
       try {
         const msg = message?.message as MessagePayload;
-        if (msg?.files?.length) {
-          const { files } = msg || {};
-          const filePromises = files?.map(async (file) => {
+        if (msg?.media?.length) {
+          const { media } = msg || {};
+          const filePromises = media?.map(async (file) => {
             const presignedUrl = await getMediaUrl(
-              msg?.id,
+              msg?._id,
               message?.channel,
               pubnub.getUUID(),
               file,
               'get'
             );
-            return { ...file, url: presignedUrl };
+            return { ...file, cUrl: presignedUrl };
           });
           const allFiles = await Promise.all(filePromises);
-          msg.files = allFiles;
+          msg.media = allFiles;
         }
         message.message = msg;
         if (!usersMeta.find((u) => u.id === message.publisher))
@@ -354,7 +355,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           const messagesClone = cloneDeep(messages) || {};
           messagesClone[newMessage.channel] =
             messagesClone[newMessage.channel] || [];
-          messagesClone[newMessage.channel].push(newMessage);
+          // messagesClone[newMessage.channel].push(newMessage);
           return messagesClone;
         });
 
@@ -445,41 +446,41 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
    * Lifecycle: setup correct subscriptions based on channels and channelGroups
    */
 
-  useEffect(() => {
-    if (!channels.length && !channelGroups.length) return;
+  // useEffect(() => {
+  //   if (!channels.length && !channelGroups.length) return;
 
-    const currentSubscriptions = pubnub.getSubscribedChannels();
-    const currentGroups = pubnub.getSubscribedChannelGroups();
+  //   const currentSubscriptions = pubnub.getSubscribedChannels();
+  //   const currentGroups = pubnub.getSubscribedChannelGroups();
 
-    try {
-      const newChannels = channels.filter(
-        (c) => !currentSubscriptions.includes(c)
-      );
-      const oldChannels = currentSubscriptions.filter(
-        (c) => !channels.includes(c)
-      );
+  //   try {
+  //     const newChannels = channels.filter(
+  //       (c) => !currentSubscriptions.includes(c)
+  //     );
+  //     const oldChannels = currentSubscriptions.filter(
+  //       (c) => !channels.includes(c)
+  //     );
 
-      const newGroups = channelGroups.filter((c) => !currentGroups.includes(c));
-      const oldGroups = currentGroups.filter((c) => !channelGroups.includes(c));
+  //     const newGroups = channelGroups.filter((c) => !currentGroups.includes(c));
+  //     const oldGroups = currentGroups.filter((c) => !channelGroups.includes(c));
 
-      if (newChannels.length || newGroups.length) {
-        pubnub.subscribe({
-          channels: newChannels,
-          channelGroups: newGroups,
-          withPresence: enablePresenceProp,
-        });
-      }
+  //     if (newChannels.length || newGroups.length) {
+  //       pubnub.subscribe({
+  //         channels: newChannels,
+  //         channelGroups: newGroups,
+  //         withPresence: enablePresenceProp,
+  //       });
+  //     }
 
-      if (oldChannels.length || oldGroups.length) {
-        pubnub.unsubscribe({
-          channels: oldChannels,
-          channelGroups: oldGroups,
-        });
-      }
-    } catch (e) {
-      onErrorProp(e as Error);
-    }
-  }, [channels, channelGroups, enablePresenceProp, onErrorProp, pubnub]);
+  //     if (oldChannels.length || oldGroups.length) {
+  //       pubnub.unsubscribe({
+  //         channels: oldChannels,
+  //         channelGroups: oldGroups,
+  //       });
+  //     }
+  //   } catch (e) {
+  //     onErrorProp(e as Error);
+  //   }
+  // }, [channels, channelGroups, enablePresenceProp, onErrorProp, pubnub]);
 
   /**
    * Lifecycle: setup event listeners
@@ -506,6 +507,13 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     };
 
     try {
+      const channelGroup = `${userData?.id}_CGD`;
+      const inboundChannel = `${userData?.id}_inbound_v1`;
+      pubnub.subscribe({
+        channels: [`${userData?.id}_zonofi_alerts`, inboundChannel],
+        channelGroups: [channelGroup],
+        withPresence: true,
+      });
       pubnub.addListener(listener);
     } catch (e) {
       onErrorProp(e as Error);
@@ -526,6 +534,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     handleFileEvent,
     handleStatusEvent,
     onErrorProp,
+    userData?.id,
   ]);
 
   /**

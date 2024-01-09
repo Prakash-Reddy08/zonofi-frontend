@@ -1,6 +1,13 @@
-.EmojiPickerReact {
---epr-emoji-size: 16px;
---epr-text-size: 16px;
---epr-category-navigation-button-size: 20px;
+
+
+.emojiPickContainer > .div {
+    width: 100%;
+    display: flex;
+    justify-content: center;
 }
 
+em-emoji-picker {
+     border-color: #DFE0E0;
+        height: 270px;
+
+}

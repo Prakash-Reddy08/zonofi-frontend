@@ -20,6 +20,7 @@ import {
   UploadToS3,
 } from '@zonofi/shared';
 import { getMediaUrl } from '../helpers';
+import moment from 'moment';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */
@@ -89,14 +90,22 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       if (!file && !isValidInputText()) return;
       const messageId = uuid.v4() as string;
       let message = {
-        id: messageId,
+        _id: messageId,
         text,
         type: messageType,
-        ...(senderInfo && {
-          sender: users.find((u) => u.id === pubnub.getUUID()),
-        }),
-        createdAt: new Date().toISOString(),
-        userName: userDetails?.firstName,
+        sId: userDetails.id,
+        cId: channel,
+        cAt: moment().valueOf(),
+        user: {
+          name: userDetails?.firstName,
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          email: userDetails?.email,
+          id: userDetails?.id
+        },
+        chnType: "M",
+        _v: 2
       } as MessagePayload;
       setLoader(true);
 
@@ -115,10 +124,14 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
                 type: file.type,
               };
               const presignedUrl = await getMediaUrl(
-                message?.id,
+                message?._id,
                 channel,
                 pubnub.getUUID(),
-                fileInfo,
+                {
+
+                  name: file.name,
+                  cntType: file.type
+                },
                 'put'
               );
 
@@ -133,7 +146,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
             url: f.uri as string,
           }));
           setFileInfo({ [messageId]: localFiles });
-          message = { ...message, files: files };
+          message = { ...message, media: files };
         } catch (error) {
           onError(error);
         }
