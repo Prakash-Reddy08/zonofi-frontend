@@ -1,13 +1,11 @@
 import {
   Collapse,
-  Drawer,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   Skeleton,
   Popover,
-  Typography,
 } from '@mui/material';
 import {
   dispatch,
@@ -27,19 +25,16 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
-import { Emoji } from 'emoji-picker-react';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
-import { ChannelDetailsDrawer } from '../channel-details-drawer/channel-details-drawer';
 import { AppSection } from './app-section';
-
 import './styles.css';
-import './styles.scss';
 import { MoveFolderModal } from '../move-folder-modal/move-folder-modal';
 import { MoveChannelModal } from '../move-channel-modal/move-channel-modal';
 import WarningModal from '../warning-modal/warning-modal';
 import { updateHistoryUnreadMessageCounts } from '@zonofi/communication-components';
 import { usePubNub } from 'pubnub-react';
+
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
   setSelectedFolderIdForCreateChannel: (val: string) => void;
