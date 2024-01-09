@@ -726,7 +726,7 @@ export const ProductsScreen: React.FC = () => {
         showAddToCart={selectedTab !== 1}
       />
       <AddProductFormDrawer
-        open={true || isOpenAddProduct}
+        open={isOpenAddProduct}
         closeDrawer={onCloseAddProductDrawer}
       />
     </>
