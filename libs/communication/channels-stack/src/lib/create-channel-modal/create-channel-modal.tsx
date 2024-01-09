@@ -5,6 +5,7 @@ import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import {
   CreateChannelRequest,
   dispatch,
+  getFoldersListData,
   getUserData,
   getWorkspace,
   updateCurrentChannel,
@@ -30,12 +31,14 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
   const [channelName, setChannelName] = useState('');
   const [createClicked, setCreateClicked] = useState(false);
   const [selectedFolder, setSelectedFolder] = useState('');
-  const [selectedEmojiId, setSelectedEmojiId] = useState('')
+  const [selectedEmojiId, setSelectedEmojiId] = useState('');
 
   const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const inviteId = useAppSelector(getUserData).inviteId;
   const workspaceId = useAppSelector(getWorkspace).id;
+
+  const folderListData = useAppSelector(getFoldersListData);
 
   useEffect(() => {
     if (createChannelResponse.isSuccess) {
@@ -130,16 +133,39 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       inviteId: inviteId ? inviteId : '',
       channelName: channelName,
       folderId: selectedFolder,
-      emojiId: selectedEmojiId
+      emojiId: selectedEmojiId,
     };
     createChannel(payload);
+  };
+
+  const getPathFormat = () => {
+    const parentFolderExists = folderListData.find(
+      (item) => item.id === props.selectedFolderIdForCreateChannel
+    )?.parentId;
+    let f1;
+    let f2;
+    if (parentFolderExists) {
+      const parentFolderId = folderListData.find(
+        (item) => item.id === props.selectedFolderIdForCreateChannel
+      ).parentId;
+      f1 = folderListData.find((item) => item.id === parentFolderId)?.name;
+      f2 = folderListData.find(
+        (item) => item.id === props.selectedFolderIdForCreateChannel
+      )?.name;
+    } else {
+      f1 = folderListData.find(
+        (item) => item.id === props.selectedFolderIdForCreateChannel
+      )?.name;
+      f2 = null;
+    }
+    return { f1, f2 };
   };
 
   const createButton = () => (
     <div
       style={createButtonContainerStyle}
       onClick={(event) => {
-        (!channelName || !selectedEmojiId  ) &&  setCreateClicked(true);
+        (!channelName || !selectedEmojiId) && setCreateClicked(true);
         channelName && selectedEmojiId && handleCreateChannel();
       }}
     >
@@ -178,15 +204,24 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     </div>
   );
 
+  const childPathRender = () => (
+    <>
+      / <Icon type="material-community" name="airplane" size={16} />{' '}
+      {getPathFormat().f2}{' '}
+    </>
+  );
+
   const modalHeader = () => (
     <div style={modalHeaderContainerStyle}>
       <div>
         <div style={modalTitleStyle}>Add Channel</div>
-        <div style={modalSubtitleStyle}>
-          <Icon type="material-community" name="broadcast" size={16} /> Updates
-          / <Icon type="material-community" name="airplane" size={16} />{' '}
-          Divisions
-        </div>
+        {props.selectedFolderIdForCreateChannel && (
+          <div style={modalSubtitleStyle}>
+            <Icon type="material-community" name="broadcast" size={16} />{' '}
+            {getPathFormat().f1}
+            {getPathFormat().f2 && childPathRender()}
+          </div>
+        )}
       </div>
       <div
         style={closeIconContainerStyle}

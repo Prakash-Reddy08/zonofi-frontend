@@ -63,6 +63,7 @@ interface ListItemRenderType {
   channelName?: string;
   name?: string;
   isParentFolder?: boolean;
+  emojiId?: string;
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
@@ -93,9 +94,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const folderListData = useAppSelector(getFoldersListData);
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
   React.useEffect(() => {
-    updateHistoryUnreadMessageCounts(pubNub, user.id)
-  }, [])
-
+    updateHistoryUnreadMessageCounts(pubNub, user.id);
+  }, []);
 
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
@@ -386,14 +386,19 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 name={isFolderOpen ? 'caretdown' : 'caretup'}
                 style={{ marginRight: 8 }}
                 size={8}
-                color="##BFC0C2"
+                color="#BFC0C2"
                 type="antdesign"
               />
             )}
             {listItem?.isFolder ? (
               <Icon name="folder" size={20} color="#5995C7" type="ionicon" />
             ) : (
-              <Icon name="globe" size={20} color="#5995C7" type="feather" />
+              <Emoji
+                unified={listItem.emojiId ? listItem.emojiId : 'U+1F310'}
+                size={16}
+              />
+
+              // <Icon name="globe" size={20} color="#5995C7" type="feather" />
             )}
           </ListItemIcon>
           <ListItemText
@@ -455,8 +460,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       payload = {
         ...payload,
         principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        inviteId: selectedPrincipal?.inviteId
-      }
+        inviteId: selectedPrincipal?.inviteId,
+      };
     }
     getChannels(payload);
     getFolders(payload);
@@ -533,7 +538,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         alignItems: 'center',
         flexDirection: 'column',
         justifyContent: 'flex-start',
-        overflowY: 'auto'
+        overflowY: 'auto',
       }}
     >
       <List
