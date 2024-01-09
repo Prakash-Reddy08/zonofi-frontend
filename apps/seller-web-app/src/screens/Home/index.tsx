@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AppName, DevicePlatform } from '@zonofi/shared';
 import { Environment, getConfigValue } from '@zonofi/shared';
+import { NotificationPermissionPopUp } from '@zonofi/seller-components';
 
 const LazyLoadedDistributorHome = lazy(() =>
   import('@zonofi/seller-components').then(({ DistributorHome }) => ({
@@ -46,6 +47,7 @@ export const HomeLayout = () => {
   const userData = useAppSelector(getUserData);
   const [updateFCMToken, updateFCMTokenResponse] = useUpdateFCMTokenMutation();
   const { getClientToken, addMessageListener } = usePushNotificationService();
+  const [showRequestPopUp, setShowRequestPopUp] = useState(false);
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
@@ -64,6 +66,15 @@ export const HomeLayout = () => {
     }
   };
 
+  const onAllow = () => {
+    Notification.requestPermission().then((permission) => {
+      if (permission === 'granted') {
+        setShowRequestPopUp(false);
+        updateToken();
+      }
+    });
+  };
+
   useEffect(() => {
     if (
       connectedPOD.pod === 'pharmConnect' &&
@@ -71,11 +82,12 @@ export const HomeLayout = () => {
       pushNotificationToken === ''
     ) {
       if (Notification.permission === 'default') {
-        Notification.requestPermission().then(async (permission) => {
-          if (permission === 'granted') {
-            updateToken();
-          }
-        });
+        setShowRequestPopUp(true);
+        // Notification.requestPermission().then(async (permission) => {
+        //   if (permission === 'granted') {
+        //     updateToken();
+        //   }
+        // });
       } else if (Notification.permission === 'granted') {
         updateToken();
       }
@@ -100,6 +112,11 @@ export const HomeLayout = () => {
       ) : (
         <LazyLoadedHome />
       )}
+      <NotificationPermissionPopUp
+        show={showRequestPopUp}
+        onDeny={() => setShowRequestPopUp(false)}
+        onAllow={onAllow}
+      />
     </Suspense>
   );
 };
