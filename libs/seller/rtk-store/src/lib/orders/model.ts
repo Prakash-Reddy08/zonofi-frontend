@@ -1798,11 +1798,16 @@ export interface OrderLogsRequest {
   action: string;
 }
 
-export interface OrderLogsData {
+interface UpdatedFields {
   quantity: number;
   oldQuantity: number;
+}
+
+export interface OrderLogsData {
+  updatedFields: UpdatedFields;
   timestamp: string;
-  action: OrderLogsTypes;
+  action: string;
+  updatedBy: string;
 }
 
 interface productDetails {
@@ -1812,9 +1817,11 @@ interface productDetails {
 export interface OrderLogsResponse {
   orderId: number;
   orderLineId: number;
+  activeQuantity: number;
+  productDetails: productDetails;
+  activeProductVariantId: number;
   sequence: number;
   Activequantity: number;
-  productDetails: productDetails;
   sku: string;
   productVariantId: number;
   poFileLineId: string;
@@ -1824,11 +1831,11 @@ export interface OrderLogsResponse {
 export interface Audit {
   date: string;
   time: string;
-  quantity: number;
-  oldQuantity: number;
+  updatedFields: UpdatedFields;
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
   sequence: number;
   sku: string;
+  updatedBy: string;
 }

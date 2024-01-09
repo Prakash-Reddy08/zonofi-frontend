@@ -266,13 +266,12 @@ export const OrderDetailsScreen: React.FC = () => {
   const multiMappingId = getSelectedIds(ListInputItemOptions.multiMapping)[0];
   const selectedScheme = getSelectedIds(ListInputItemOptions.scheme)[0];
   const divisionIds = getSelectedIds(ListInputItemOptions.divisions);
+  const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
 
+  const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
   const getPayload = () => {
-    const modifiedQtyId = getSelectedIds(ListInputItemOptions.modifiedQty)[0];
     const regexPattern = new RegExp('true');
     const isModified = regexPattern.test(modifiedQtyId);
-    const selectedInvoice = getSelectedIds(ListInputItemOptions.invoice)[0];
-
     let filter: any = {
       ...(selectedScheme ? { scheme: selectedScheme } : {}),
       ...(selectedInvoice ? { invoice: selectedInvoice } : {}),
@@ -306,6 +305,32 @@ export const OrderDetailsScreen: React.FC = () => {
       body,
     };
     return payload;
+  };
+  const isAppliedFilter =
+    !_.isUndefined(selectedScheme) ||
+    !_.isEmpty(divisionIds) ||
+    !_.isUndefined(modifiedQtyId) ||
+    !_.isUndefined(selectedScheme) ||
+    !_.isUndefined(selectedInvoice);
+
+  const setMultiMapfilterData = () => {
+    const regexPattern = new RegExp('true');
+    const isTrue = regexPattern.test(multiMappingId);
+    if (!_.isUndefined(multiMappingId)) {
+      if (isTrue) {
+        setFilteredData(
+          response?.data?.lines?.filter(
+            (item) => item?.isMultiMappingAvailable?.toString() === 'true'
+          )
+        );
+      } else {
+        setFilteredData(
+          response?.data?.lines?.filter(
+            (item) => item?.isMultiMappingAvailable?.toString() === 'false'
+          )
+        );
+      }
+    }
   };
 
   useEffect(() => {
@@ -341,26 +366,13 @@ export const OrderDetailsScreen: React.FC = () => {
         }
         return;
       }
-      const regexPattern = new RegExp('true');
-      const isTrue = regexPattern.test(multiMappingId);
-      if (!_.isUndefined(multiMappingId)) {
-        if (isTrue) {
-          setFilteredData(
-            response?.data?.lines?.filter(
-              (item) => item?.isMultiMappingAvailable?.toString() === 'true'
-            )
-          );
-        } else {
-          setFilteredData(
-            response?.data?.lines?.filter(
-              (item) => item?.isMultiMappingAvailable?.toString() === 'false'
-            )
-          );
-        }
-        return;
-      }
+      setMultiMapfilterData();
 
-      if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+      if (
+        workspaceId &&
+        orderId &&
+        (_.isUndefined(multiMappingId) || isAppliedFilter)
+      ) {
         fetch(getPayload());
         dispatch(updateSearchActive(false));
         dispatch(updateSearchKey(''));
@@ -539,10 +551,18 @@ export const OrderDetailsScreen: React.FC = () => {
   }, [saveChangesResponse]);
 
   useEffect(() => {
-    if (!_.isEmpty(response?.data?.lines) && _.isUndefined(multiMappingId)) {
-      setFilteredData(response?.data?.lines);
+    if (
+      !_.isEmpty(response?.data?.lines) &&
+      (_.isUndefined(multiMappingId) || isAppliedFilter)
+    ) {
+      !_.isUndefined(multiMappingId)
+        ? setMultiMapfilterData()
+        : setFilteredData(response?.data?.lines);
+
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
+    } else if (_.isUndefined(response?.data?.lines)) {
+      setFilteredData([]);
     } else if (
       sortBy !== 'multiMapping' &&
       sortBy !== 'sequence' &&
@@ -664,7 +684,12 @@ export const OrderDetailsScreen: React.FC = () => {
       }
       setFilteredEditableData(tempData);
     }
-    if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
+
+    if (
+      workspaceId &&
+      orderId &&
+      (_.isUndefined(multiMappingId) || isAppliedFilter)
+    ) {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
