@@ -4,6 +4,7 @@ import {
   Channel,
   CreateChannelRequest,
   ChannelListResponse,
+  ChannelListRequest,
 } from './model';
 
 export const communicationApi = Api.injectEndpoints({
