@@ -10,6 +10,7 @@ import {
   ComingSoon,
   getConfigValue,
   Environment,
+  CustomSvg,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -34,7 +35,7 @@ import {
   clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -53,6 +54,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
+import AddProductDrawer from 'libs/commerce/masters-stack/src/lib/add-product-drawer/add-product-drawer';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -73,7 +75,8 @@ export const ProductsScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -507,12 +510,16 @@ export const ProductsScreen: React.FC = () => {
     setSelectedId(0);
   };
 
+  const onCloseAddProductDrawer = () => {
+    setIsOpenAddProduct(false);
+  };
+
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'break', 'pagination'];
+      : ['search', 'filter', 'other', 'break', 'pagination'];
 
   return (
     <>
@@ -585,6 +592,33 @@ export const ProductsScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             iconViewColor={theme.table.linearGradient.primary}
+            extraJSXElements={[
+              <Pressable
+                onPress={() => setIsOpenAddProduct(true)}
+                style={{
+                  flexDirection: 'row',
+                  paddingHorizontal: 15,
+                  paddingVertical: 10,
+                }}
+              >
+                <CustomSvg
+                  svg={SVGS.AddCircle}
+                  colors={{
+                    fill: colors.steelBlue.color,
+                  }}
+                />
+                <Text
+                  style={{
+                    color: colors.steelBlue.color,
+                    fontSize: 16,
+                    marginLeft: 5,
+                    ...theme.fontConfig.bold,
+                  }}
+                >
+                  Add Product
+                </Text>
+              </Pressable>,
+            ]}
           />
           <AppliedSmartFilterView />
         </View>
@@ -686,6 +720,10 @@ export const ProductsScreen: React.FC = () => {
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
+      />
+      <AddProductDrawer
+        open={isOpenAddProduct}
+        closeDrawer={onCloseAddProductDrawer}
       />
     </>
   );
