@@ -21,6 +21,7 @@ import { MoveToFolder } from '../move-to-folder/move-to-folder';
 export type selectedChannelType = {
   id: string;
   name: string;
+  emojiId: string;
 };
 
 export interface IMoveChannelModalProps {

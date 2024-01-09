@@ -12,6 +12,7 @@ export interface CreateChannelRequest {
   inviteId: string;
   emojiId?: string;
   folderId?: string;
+  id?: string;
 }
 
 export interface Channel {

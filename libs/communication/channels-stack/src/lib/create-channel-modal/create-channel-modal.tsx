@@ -18,12 +18,15 @@ import { MoveToFolder } from '../move-to-folder/move-to-folder';
 import './styles.css';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
+import { selectedChannelType } from '../move-channel-modal/move-channel-modal';
 
 export interface ICreateChannelModalProps {
   createModalOpen: boolean;
   setCreateModalOpen: (val: boolean) => void;
-  addChannelMembersModalOpen: (val: boolean) => void;
-  selectedFolderIdForCreateChannel: string;
+  addChannelMembersModalOpen?: (val: boolean) => void;
+  selectedFolderIdForCreateChannel?: string;
+  isRenameModal?: true;
+  channelData?: selectedChannelType;
 }
 
 export const CreateChannelModal = (props: ICreateChannelModalProps) => {
@@ -42,7 +45,8 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
 
   useEffect(() => {
     if (createChannelResponse.isSuccess) {
-      props.addChannelMembersModalOpen(true);
+      props.addChannelMembersModalOpen &&
+        props.addChannelMembersModalOpen(true);
       props.setCreateModalOpen(false);
       dispatch(updateCurrentChannel(createChannelResponse?.data));
     }
@@ -57,6 +61,14 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
   useEffect(() => {
     const payload = { inviteId, workspaceId };
     getFolders(payload);
+  }, []);
+
+  useEffect(() => {
+    if (props.isRenameModal) {
+      props.channelData?.name && setChannelName(props.channelData?.name);
+      props.channelData?.emojiId &&
+        setSelectedEmojiId(props.channelData?.emojiId);
+    }
   }, []);
 
   const modalContainerStyle: React.CSSProperties = {
@@ -134,6 +146,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       channelName: channelName,
       folderId: selectedFolder,
       emojiId: selectedEmojiId,
+      id: props.channelData?.id,
     };
     createChannel(payload);
   };
@@ -170,14 +183,18 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       }}
     >
       {channelName && selectedEmojiId ? (
-        <GradientButton width="360px" height="56px" text="Create" />
+        <GradientButton
+          width="360px"
+          height="56px"
+          text={props.isRenameModal ? 'Rename' : 'Create'}
+        />
       ) : (
         <PlainButton
           color="#DFE0E0"
           textColor="#808285"
           width="360px"
           height="56px"
-          text="Create"
+          text={props.isRenameModal ? 'Rename' : 'Create'}
         />
       )}
     </div>
@@ -188,7 +205,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       <div style={emojiInputLabelStyle}>Pick Channel icon of your choice</div>
       <div className="emojiPickContainer" style={emojiSelectorComponentStyle}>
         <Picker
-          onEmojiSelect={(val) => {
+          onEmojiSelect={(val: any) => {
             setSelectedEmojiId(val.unified);
           }}
           title="Pick your emoji"
@@ -214,7 +231,9 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
   const modalHeader = () => (
     <div style={modalHeaderContainerStyle}>
       <div>
-        <div style={modalTitleStyle}>Add Channel</div>
+        <div style={modalTitleStyle}>
+          {props.isRenameModal ? 'Rename' : 'Add'} Channel
+        </div>
         {props.selectedFolderIdForCreateChannel && (
           <div style={modalSubtitleStyle}>
             <Icon type="material-community" name="broadcast" size={16} />{' '}
