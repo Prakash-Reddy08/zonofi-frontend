@@ -521,9 +521,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   return (
     <div
       style={{
-        ...globalStyles.width100,
-        ...globalStyles.height60,
-        ...globalStyles.flexColAlCenterJcFlexStart,
+        width: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        flexDirection: 'column',
+        justifyContent: 'flex-start',
+        overflowY: 'auto'
       }}
     >
       <List

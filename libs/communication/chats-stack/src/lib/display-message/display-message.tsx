@@ -223,7 +223,6 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
               {renderFileMessage()}
             </div>
           );
-
         default:
           return renderTextMessage();
       }

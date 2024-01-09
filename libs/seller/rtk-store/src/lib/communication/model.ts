@@ -29,7 +29,7 @@ export interface Channel {
   appId: string;
   type: string;
   customerId: null;
-  folderId: null;
+  folderId: string;
 }
 
 export interface ChannelMember {
@@ -62,10 +62,4 @@ export interface ChannelListRequest {
 export interface ChannelListResponse {
   folders: any[];
   rootChannels: Channel[];
-}
-
-export interface EditMessage {
-  text: string;
-  channel: string;
-  timetoken: string | number;
 }
