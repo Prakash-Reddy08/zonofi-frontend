@@ -60,7 +60,7 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
               },
             ]}
           >
-            Add Product
+            Add New Product
           </Text>
           {isHovered ? (
             <img

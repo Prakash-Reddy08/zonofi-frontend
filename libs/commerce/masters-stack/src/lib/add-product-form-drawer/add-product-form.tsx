@@ -1,33 +1,50 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { MenuItem, Select, TextField } from '@mui/material';
 import { StyleSheet } from 'react-native';
-import { ThemeContext } from '@zonofi/shared';
+import { Button, ThemeContext, colors } from '@zonofi/shared';
+import { Text } from 'react-native';
+import {
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  usePostProductDetailsMutation,
+} from '@zonofi/seller-rtk-store';
 
 interface TextInputProps {
   label: string;
   name: string;
+  value: string;
+  required?: boolean;
 }
+
 interface SelectInputProps {
   label: string;
   name: string;
   value: string;
   items: Item[];
+  required?: boolean;
 }
+
 interface Item {
   label: string;
   value: any;
 }
-interface SectionProps {
-  content: any[];
-}
+
 interface ProductDetails {
   title: string;
+  sku: string;
   description: string;
   upc: string;
   hsn: string;
   division: string;
   collection: string;
+  pts: string;
+  ptr: string;
+  mrp: string;
+  tax: string;
+  uom: string;
+  packSize: string;
+  boxQty: string;
 }
 
 export const AddProductForm: React.FC<any> = () => {
@@ -36,42 +53,56 @@ export const AddProductForm: React.FC<any> = () => {
 
   const [productDetails, setProductDetails] = useState<ProductDetails>({
     title: '',
+    sku: '',
     description: '',
     upc: '',
     hsn: '',
     division: '',
     collection: '',
+    pts: '',
+    ptr: '',
+    mrp: '',
+    tax: '',
+    uom: '',
+    packSize: '',
+    boxQty: '',
   });
+  const [isFormValid, setIsFormValid] = useState(false);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [createProduct, createProductResponse] =
+    usePostProductDetailsMutation();
 
   const onChangeText = (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
     name: string
   ) => {
-    let details = { ...productDetails };
-    //@ts-ignore
-    details[name] = e.target.value;
-    setProductDetails(details);
+    setProductDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
   };
+
   const onSelect = () => {};
 
-  const Section = ({ content }: SectionProps) => {
-    return (
-      <View style={{ ...styles.section }}>
-        {content?.map((item: any) => {
-          return item;
-        })}
-      </View>
-    );
-  };
-
-  const TextInput = ({ label, name }: TextInputProps) => {
+  const textInput = ({
+    label,
+    name,
+    value,
+    required = false,
+  }: TextInputProps) => {
     return (
       <TextField
         variant="outlined"
-        inputProps={{ style: { fontSize: 12 } }}
-        InputLabelProps={{ style: { fontSize: 12 } }}
+        inputProps={{ style: { fontSize: 13 } }}
+        InputLabelProps={{ style: { fontSize: 13 } }}
         label={label}
         name={name}
+        value={value}
+        id={name}
+        key={name}
+        required={required}
         onChange={(e) => onChangeText(e, name)}
         style={{
           ...styles.textInput,
@@ -81,13 +112,22 @@ export const AddProductForm: React.FC<any> = () => {
     );
   };
 
-  const DropDownInput = ({ label, value, name, items }: SelectInputProps) => {
+  const dropDownInput = ({
+    label,
+    value,
+    name,
+    items = [],
+    required,
+  }: SelectInputProps) => {
     return (
       <Select
         label={label}
         value={value}
         name={name}
-        inputProps={{ style: { fontSize: 12 } }}
+        id={name}
+        key={name}
+        required={required}
+        inputProps={{ style: { fontSize: 13 } }}
         onChange={onSelect}
         style={{
           ...styles.dropdownInput,
@@ -101,45 +141,192 @@ export const AddProductForm: React.FC<any> = () => {
     );
   };
 
+  const blockTitle = (title: string) => {
+    return (
+      <Text style={{ ...styles.blockTitle, ...theme.fontConfig.bold }}>
+        {title}
+      </Text>
+    );
+  };
+
+  const onSubmit = () => {
+    console.log('submitting: ', productDetails);
+    // createProduct({
+    //   workspaceId: selectedPrincipal?.sellerId,
+    //   body: {
+    //     parentSku: '',
+    //     name: '',
+    //     productVariants: [],
+    //     customFields: undefined,
+    //     productAttributes: [],
+    //   },
+    // });
+  };
+
+  useEffect(() => {
+    const { title, sku, pts, collection } = productDetails;
+    if (title && sku && pts) {
+      setIsFormValid(true);
+    } else {
+      setIsFormValid(false);
+    }
+  }, [productDetails]);
+
+  console.log('productDetails: ', productDetails);
+
   return (
-    <ScrollView style={styles.container}>
-      <Section
-        content={[<TextInput name={'title'} label={'Product Title'} />]}
+    <>
+      <ScrollView style={styles.container}>
+        <View style={{ ...styles.block }}>
+          {blockTitle('Product Details')}
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'title',
+              label: 'Product Title',
+              value: productDetails?.title,
+              required: true,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'sku',
+              label: 'SKU',
+              value: productDetails?.sku,
+              required: true,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'description',
+              label: 'Description',
+              value: productDetails?.description,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'upc',
+              label: 'UPC',
+              value: productDetails?.upc,
+            })}
+            {textInput({
+              name: 'hsn',
+              label: 'HSN Code',
+              value: productDetails?.hsn,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'division',
+              label: 'Division',
+              value: productDetails?.division,
+            })}
+            {dropDownInput({
+              name: 'collections',
+              label: 'Collections',
+              value: 'value',
+              required: true,
+              items: [
+                { label: 'Item 1', value: 'item 1' },
+                { label: 'Item 2', value: 'item 2' },
+                { label: 'Item 3', value: 'item 3' },
+              ],
+            })}
+          </View>
+        </View>
+        <View style={{ ...styles.block }}>
+          {blockTitle('Pricing & Tax')}
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'pts',
+              label: 'PTS',
+              value: productDetails?.pts,
+              required: true,
+            })}
+            {textInput({
+              name: 'ptr',
+              label: 'PTR',
+              value: productDetails?.ptr,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'mrp',
+              label: 'MRP',
+              value: productDetails?.mrp,
+            })}
+            {textInput({
+              name: 'taxCategory',
+              label: 'Tax Category',
+              value: productDetails?.tax,
+            })}
+          </View>
+        </View>
+        <View style={{ ...styles.block }}>
+          {blockTitle('Base Unit & Pack Size')}
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'uom',
+              label: 'Base UoM',
+              value: productDetails?.uom,
+            })}
+            {textInput({
+              name: 'packSize',
+              label: 'Pack Size',
+              value: productDetails?.packSize,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'boxQty',
+              label: 'Box Qty',
+              value: productDetails?.boxQty,
+            })}
+          </View>
+        </View>
+      </ScrollView>
+      <Button
+        text="Save"
+        variant={isFormValid ? 'gradient' : 'plain'}
+        plainColor={colors.chineseWhite.primary}
+        gradientColors={Object.values(theme.gradientButton)}
+        onPress={onSubmit}
+        disabled={!isFormValid}
+        textStyle={{
+          ...theme.fontConfig.regular,
+          textAlign: 'center',
+          fontSize: 16,
+          color: colors.white.color,
+        }}
+        outerStyle={{
+          ...styles.btnOuter,
+        }}
       />
-      <Section
-        content={[<TextInput name={'description'} label={'Description'} />]}
-      />
-      <Section
-        content={[
-          <TextInput name={'upc'} label={'UPC'} />,
-          <TextInput name={'hsn'} label={'HSN Code'} />,
-        ]}
-      />
-      <Section
-        content={[
-          <TextInput name={'division'} label={'Division'} />,
-          //   <TextInput name={'collections'} label={'Collections'} />,
-          <DropDownInput
-            name={'collections'}
-            label={'Collections'}
-            value={'value'}
-            items={[
-              { label: 'Item 1', value: 'item 1' },
-              { label: 'Item 2', value: 'item 2' },
-              { label: 'Item 3', value: 'item 3' },
-            ]}
-          />,
-        ]}
-      />
-    </ScrollView>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 15,
     paddingVertical: 20,
     flex: 1,
+  },
+  block: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.grey.color,
+    paddingBottom: 15,
+    marginBottom: 25,
+  },
+  blockTitle: {
+    fontSize: 16,
+    marginBottom: 25,
+    marginLeft: 5,
   },
   section: {
     flex: 1,
@@ -156,5 +343,14 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 5,
     marginRight: 5,
+  },
+  btnOuter: {
+    marginHorizontal: 15,
+    marginVertical: 10,
+    paddingTop: 10,
+    shadowColor: '#000000',
+    shadowOffset: { height: -6, width: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 20,
   },
 });
