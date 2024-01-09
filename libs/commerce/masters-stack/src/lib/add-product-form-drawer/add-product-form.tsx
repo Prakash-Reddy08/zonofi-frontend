@@ -1,6 +1,13 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { MenuItem, Select, TextField } from '@mui/material';
+import {
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  SelectChangeEvent,
+  TextField,
+} from '@mui/material';
 import { StyleSheet } from 'react-native';
 import { Button, ThemeContext, colors } from '@zonofi/shared';
 import { Text } from 'react-native';
@@ -89,7 +96,15 @@ export const AddProductForm: React.FC<any> = ({
     });
   };
 
-  const onSelect = () => {};
+  const onSelect = (e: SelectChangeEvent<string>, name: string) => {
+    setFormEdited();
+    setProductDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
+  };
 
   const textInput = ({
     label,
@@ -125,24 +140,38 @@ export const AddProductForm: React.FC<any> = ({
     required,
   }: SelectInputProps) => {
     return (
-      <Select
-        label={label}
-        value={value}
-        name={name}
-        id={name}
-        key={name}
-        required={required}
-        inputProps={{ style: { fontSize: 13 } }}
-        onChange={onSelect}
+      <FormControl
         style={{
           ...styles.dropdownInput,
           fontFamily: theme.fontConfig.regular.fontFamily,
         }}
       >
-        {/* {items?.map((item) => {
-          return <MenuItem value={item?.value}>{item?.label}</MenuItem>;
-        })} */}
-      </Select>
+        <InputLabel id="dropdown-label" style={{ fontSize: 13 }}>
+          {label}
+        </InputLabel>
+        <Select
+          labelId="dropdown-label"
+          label={label}
+          value={value}
+          name={name}
+          id={name}
+          key={name}
+          required={required}
+          onChange={(e) => onSelect(e, name)}
+          inputProps={{ style: { fontSize: 13 } }}
+          MenuProps={{
+            style: { zIndex: 99999 },
+          }}
+        >
+          {items?.map((item) => {
+            return (
+              <MenuItem value={item?.value} style={{ fontSize: 13 }}>
+                {item?.label}
+              </MenuItem>
+            );
+          })}
+        </Select>
+      </FormControl>
     );
   };
 
@@ -230,10 +259,9 @@ export const AddProductForm: React.FC<any> = ({
               value: productDetails?.division,
             })}
             {dropDownInput({
-              name: 'collections',
-              label: 'Collections',
-              value: 'value',
-              required: true,
+              name: 'collection',
+              label: 'Collection',
+              value: productDetails?.collection,
               items: [
                 { label: 'Item 1', value: 'item 1' },
                 { label: 'Item 2', value: 'item 2' },
@@ -265,7 +293,7 @@ export const AddProductForm: React.FC<any> = ({
               value: productDetails?.mrp,
             })}
             {textInput({
-              name: 'taxCategory',
+              name: 'tax',
               label: 'Tax Category',
               value: productDetails?.tax,
             })}
@@ -348,6 +376,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 5,
     marginRight: 5,
+    fontSize: 13,
   },
   btnOuter: {
     marginHorizontal: 15,
