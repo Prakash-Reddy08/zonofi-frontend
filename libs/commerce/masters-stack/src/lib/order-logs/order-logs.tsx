@@ -82,7 +82,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
         fontStyles,
         { color: '#808285', marginVertical: 4 },
       ]}
-    >{`By ${updatedBy ?? ''} Member ・ ${time}`}</Text>
+    >{`By ${updatedBy ?? ''} ・ ${time}`}</Text>
   );
 
   const getModifiedLogs = (data: Audit) => {
