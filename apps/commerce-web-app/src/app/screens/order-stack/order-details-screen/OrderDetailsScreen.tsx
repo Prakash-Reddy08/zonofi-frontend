@@ -75,6 +75,8 @@ import {
   CustomHeader,
   MultiToast,
   MultiToastType,
+  Toast,
+  ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { AddProductDrawer } from '@zonofi/commerce-order-stack';
@@ -98,6 +100,7 @@ export const OrderDetailsScreen: React.FC = () => {
   >([]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
+  const [toast, setToast] = useState(false);
 
   const searchScreenName = 'orderDetailsScreen';
   const searchTerm = useAppSelector(getSearchKey);
@@ -117,6 +120,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
 
+  const [errorMessage, setErrorMessage] = useState('');
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpenProductDetails, setIsOpenProductDetails] = useState(false);
@@ -309,7 +313,9 @@ export const OrderDetailsScreen: React.FC = () => {
   const isAppliedFilter =
     !_.isUndefined(selectedScheme) ||
     !_.isEmpty(divisionIds) ||
-    !_.isUndefined(modifiedQtyId);
+    !_.isUndefined(modifiedQtyId) ||
+    !_.isUndefined(selectedScheme) ||
+    !_.isUndefined(selectedInvoice);
 
   const setMultiMapfilterData = () => {
     const regexPattern = new RegExp('true');
@@ -333,27 +339,27 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (!isEdit) {
-      const isMultiMappingAvailable = filteredData?.filter(
-        (x) => x?.isMultiMappingAvailable
-      );
-      const isMultiMappingNotAvailable = filteredData?.filter(
-        (x) => !x?.isMultiMappingAvailable
-      );
+      // const isMultiMappingAvailable = filteredData?.filter(
+      //   (x) => x?.isMultiMappingAvailable
+      // );
+      // const isMultiMappingNotAvailable = filteredData?.filter(
+      //   (x) => !x?.isMultiMappingAvailable
+      // );
 
-      if (sortBy === 'multiMapping') {
-        if (sortDirection === 'ASC') {
-          setFilteredData([
-            ...isMultiMappingAvailable,
-            ...isMultiMappingNotAvailable,
-          ]);
-        } else if (sortDirection === 'DESC') {
-          setFilteredData([
-            ...isMultiMappingNotAvailable,
-            ...isMultiMappingAvailable,
-          ]);
-        }
-        return;
-      }
+      // if (sortBy === 'multiMapping') {
+      //   if (sortDirection === 'ASC') {
+      //     setFilteredData([
+      //       ...isMultiMappingAvailable,
+      //       ...isMultiMappingNotAvailable,
+      //     ]);
+      //   } else if (sortDirection === 'DESC') {
+      //     setFilteredData([
+      //       ...isMultiMappingNotAvailable,
+      //       ...isMultiMappingAvailable,
+      //     ]);
+      //   }
+      //   return;
+      // }
 
       if (sortBy === 'sequence') {
         const data = [...filteredData];
@@ -369,7 +375,9 @@ export const OrderDetailsScreen: React.FC = () => {
       if (
         workspaceId &&
         orderId &&
-        (_.isUndefined(multiMappingId) || isAppliedFilter)
+        (_.isUndefined(multiMappingId) ||
+          isAppliedFilter ||
+          !_.isUndefined(multiMappingId))
       ) {
         fetch(getPayload());
         dispatch(updateSearchActive(false));
@@ -475,6 +483,28 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const getErrorMessages = (msg: string[]) => {
+    let productNames = '';
+    msg?.forEach((string) => {
+      const str = string
+        ?.replace('The added product ', '')
+        ?.replace(' does not belong to the given head division', '')
+        ?.replace('cannot be mapped to the product variant', '');
+      productNames = productNames + (msg?.length > 1 ? `${str}, ` : `${str} `);
+    });
+    setErrorMessage(
+      `Product${
+        msg?.length > 1 ? 's' : ''
+      } ${productNames} Cannot be added as ${
+        msg?.length > 1 ? 'they do' : 'it does'
+      } not belong to the Order Header division`
+    );
+    setToast(true);
+    setTimeout(() => {
+      setToast(false);
+    }, 12000);
+  };
+
   useEffect(() => {
     if (submitResponse.isSuccess) {
       dispatch(
@@ -516,14 +546,7 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       setIsEdit(false);
-      dispatch(
-        showToast({
-          message: saveChangesResponse?.data?.errors[0],
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
+      getErrorMessages(saveChangesResponse?.data?.errors);
     } else if (saveChangesResponse?.isError) {
       if ((saveChangesResponse?.error as any)?.data?.message?.message) {
         dispatch(
@@ -551,7 +574,9 @@ export const OrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (
       !_.isEmpty(response?.data?.lines) &&
-      (_.isUndefined(multiMappingId) || isAppliedFilter)
+      (_.isUndefined(multiMappingId) ||
+        isAppliedFilter ||
+        !_.isUndefined(multiMappingId))
     ) {
       !_.isUndefined(multiMappingId)
         ? setMultiMapfilterData()
@@ -559,6 +584,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
       setImportSource(response?.data?.poFile?.importSource);
       setFilterEmpty(false);
+    } else if (_.isUndefined(response?.data?.lines)) {
+      setFilteredData([]);
     } else if (
       sortBy !== 'multiMapping' &&
       sortBy !== 'sequence' &&
@@ -633,25 +660,25 @@ export const OrderDetailsScreen: React.FC = () => {
         }
       }
 
-      if (sortBy === 'multiMapping') {
-        if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) =>
-            a?.multiMapping > b?.multiMapping
-              ? 1
-              : b?.multiMapping > a?.multiMapping
-              ? -1
-              : 0
-          );
-        } else {
-          tempData = tempData?.sort((a, b) =>
-            a?.multiMapping > b?.multiMapping
-              ? -1
-              : b?.multiMapping > a?.multiMapping
-              ? 1
-              : 0
-          );
-        }
-      }
+      // if (sortBy === 'multiMapping') {
+      //   if (sortDirection === 'ASC') {
+      //     tempData = tempData?.sort((a, b) =>
+      //       a?.multiMapping > b?.multiMapping
+      //         ? 1
+      //         : b?.multiMapping > a?.multiMapping
+      //         ? -1
+      //         : 0
+      //     );
+      //   } else {
+      //     tempData = tempData?.sort((a, b) =>
+      //       a?.multiMapping > b?.multiMapping
+      //         ? -1
+      //         : b?.multiMapping > a?.multiMapping
+      //         ? 1
+      //         : 0
+      //     );
+      //   }
+      // }
 
       if (!_.isUndefined(multiMappingId)) {
         const regexPattern = new RegExp('true');
@@ -661,7 +688,6 @@ export const OrderDetailsScreen: React.FC = () => {
         } else {
           tempData = tempData?.filter((item) => item?.multiMapping === 'false');
         }
-        return;
       }
       if (!_.isUndefined(selectedScheme)) {
         if (selectedScheme === 'Applied') {
@@ -685,7 +711,9 @@ export const OrderDetailsScreen: React.FC = () => {
     if (
       workspaceId &&
       orderId &&
-      (_.isUndefined(multiMappingId) || isAppliedFilter)
+      (_.isUndefined(multiMappingId) ||
+        isAppliedFilter ||
+        !_.isUndefined(multiMappingId))
     ) {
       fetch(getPayload());
       dispatch(updateSearchActive(false));
@@ -1390,6 +1418,14 @@ export const OrderDetailsScreen: React.FC = () => {
           color: '#9295A5',
         }}
       />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={'Error'}
+        description={errorMessage}
+        toastType={ToastType.ERROR}
+      />
     </LinearGradient>
   );
 };
@@ -1450,3 +1486,4 @@ const styles = StyleSheet.create({
     width: '85%',
   },
 });
+

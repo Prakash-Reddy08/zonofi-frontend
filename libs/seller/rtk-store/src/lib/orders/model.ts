@@ -2,6 +2,7 @@ export enum OrderLogsTypes {
   UPDATE = 'update',
   DELETE = 'delete',
   INSERT = 'insert',
+  REMAPPED = 'remapped',
 }
 /* eslint-disable @typescript-eslint/no-empty-interface */
 export enum ModifiedQtyInput {
@@ -1797,22 +1798,25 @@ export interface OrderLogsRequest {
   orderId: number;
   action: string;
 }
-
+interface productDetails {
+  name: string;
+  sku: string;
+}
 interface UpdatedFields {
   quantity: number;
   oldQuantity: number;
+  productDetails?: productDetails;
+  oldProductDetails?: productDetails;
 }
 
 export interface OrderLogsData {
   updatedFields: UpdatedFields;
   timestamp: string;
   action: string;
+  updatedBy: string;
 }
 
-interface productDetails {
-  name: string;
-  sku: string;
-}
+
 export interface OrderLogsResponse {
   orderId: number;
   orderLineId: number;
@@ -1834,6 +1838,9 @@ export interface Audit {
   timestamp: string;
   action: OrderLogsTypes;
   productName: string;
+  oldProductName?: string;
+  oldSku: string;
   sequence: number;
   sku: string;
+  updatedBy: string;
 }

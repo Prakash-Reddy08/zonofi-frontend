@@ -191,6 +191,7 @@ const PrincipalHeaderNew = ({ disable = false }) => {
         </View>
         {loggedInUserType === 'distributor' && (
           <CartButton
+            isHeader={true}
             navigateToUploadOrderFilePath={() =>
               navigate(
                 CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
