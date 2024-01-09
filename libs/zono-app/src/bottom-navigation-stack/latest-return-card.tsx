@@ -6,9 +6,10 @@ import { Strings } from '../constants';
 import { HeaderWithSub } from './header-with-sub';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
-import { ReturnOrder } from '@zonofi/seller-rtk-store';
+import { ReturnOrder, getUserData, store } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
+  getConfigValue,
   getFormattedAmount,
   getImportSource,
   getReturnStatus,
@@ -36,6 +37,12 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   isLoading,
   onDownloadPress,
 }) => {
+  const userId = getUserData(store.getState())?.id;
+  const COMING_SOON = !(
+    getConfigValue('ENV') === 'uat' &&
+    getConfigValue('ACTIVE_USER_IDS').includes(userId)
+  );
+
   const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
   const showDownload =
     !_.isEmpty(item?.refOrderNumber) && item?.lines?.length !== 0;
@@ -84,21 +91,43 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
                 onPress={onLatestPress}
                 style={[
                   globalStyles.flexRowAlCenterJcCenter,
-                  globalStyles.pH8,
-                  { backgroundColor: colors['lightTheme'].cashyGreenOpacity20 },
+                  COMING_SOON && {
+                    ...globalStyles.pH8,
+                    backgroundColor: colors['lightTheme'].cashyGreenOpacity20,
+                  },
                 ]}
-                disabled
+                disabled={COMING_SOON}
               >
-                <Text
-                  style={[
-                    globalStyles.poppinSemiBold12,
-                    {
-                      color: colors['lightTheme'].cashyGreen,
-                    },
-                  ]}
-                >
-                  {Strings.COMING_SOON}
-                </Text>
+                {COMING_SOON ? (
+                  <Text
+                    style={[
+                      globalStyles.poppinSemiBold12,
+                      {
+                        color: colors['lightTheme'].cashyGreen,
+                      },
+                    ]}
+                  >
+                    {Strings.COMING_SOON}
+                  </Text>
+                ) : (
+                  <Text
+                    style={[
+                      globalStyles.poppinSemiBold12,
+                      {
+                        color: colors['lightTheme'].brandiesBlue,
+                      },
+                    ]}
+                  >
+                    {Strings.VIEW_ALL_RETURNS}
+                    <Icon
+                      type="antdesign"
+                      name="right"
+                      color={colors['lightTheme'].brandiesBlue}
+                      size={12}
+                      style={[globalStyles.mL4]}
+                    />
+                  </Text>
+                )}
               </TouchableOpacity>
             </View>
           )}

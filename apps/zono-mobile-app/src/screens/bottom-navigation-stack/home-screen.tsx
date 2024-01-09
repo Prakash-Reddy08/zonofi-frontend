@@ -7,7 +7,6 @@ import {
   EmitterKeys,
   FeedsModal,
   IconTextBox,
-  LedgerInfoScroll,
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
   PoweredBy,
@@ -20,13 +19,14 @@ import {
   getDataFromAsyncStorage,
   globalStyles,
   OrderSummarySection,
+  getConfigValue,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   getBottomTabBarHeight,
   getUserData,
+  store,
   useAppSelector,
-  useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CopilotStep, useCopilot } from 'react-native-copilot';
@@ -36,8 +36,11 @@ export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
-  const [updateToken] = useUpdateFCMTokenMutation();
-  const user = useAppSelector(getUserData);
+  const userId = getUserData(store.getState())?.id;
+  const COMING_SOON = !(
+    getConfigValue('ENV') === 'uat' &&
+    getConfigValue('ACTIVE_USER_IDS').includes(userId)
+  );
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,
@@ -150,7 +153,7 @@ export const HomeScreen: React.FC<
             >
               {`${Strings.ORDERS}`}
             </Text>
-            <OrderSummarySection/>
+            <OrderSummarySection />
           </View>
           <View style={[globalStyles.mT12]}>
             <Text
@@ -190,7 +193,7 @@ export const HomeScreen: React.FC<
               <IconTextBox
                 Icon={<SVGS.LedgerBook />}
                 text={Strings.LEDGER}
-                comingSoon={true}
+                comingSoon={COMING_SOON}
                 onPress={() => {
                   //@ts-ignore
                   navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {

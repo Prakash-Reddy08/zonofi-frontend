@@ -16,12 +16,15 @@ import {
   globalStyles,
   AppliedFilters,
   ComingSoonPlaceholder,
+  getConfigValue,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
   getTabsCurrentIndex,
   updateSortField,
   dispatch,
+  getUserData,
+  store,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -35,6 +38,12 @@ import { useFocusEffect } from '@react-navigation/native';
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
 > = ({ navigation }) => {
+  const userId = getUserData(store.getState())?.id;
+  const COMING_SOON = !(
+    getConfigValue('ENV') === 'uat' &&
+    getConfigValue('ACTIVE_USER_IDS').includes(userId)
+  );
+
   const productsScreenFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
@@ -45,17 +54,27 @@ export const ProductsScreen: React.FC<
 
   const SecondRoute = () => <SchemesView navigation={navigation} />;
 
-  const ThirdRoute = () => (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.flexColAlCenterJcCenter,
-        { backgroundColor: colors['lightTheme'].secondary },
-      ]}
-    >
-      <ComingSoonPlaceholder featureName={Strings.RECOMMENDED_ORDERS} />
-    </View>
-  );
+  const ThirdRoute = () =>
+    COMING_SOON ? (
+      <View
+        style={[
+          globalStyles.flex1,
+          globalStyles.flexColAlCenterJcCenter,
+          { backgroundColor: colors['lightTheme'].secondary },
+        ]}
+      >
+        <ComingSoonPlaceholder featureName={Strings.RECOMMENDED_ORDERS} />
+      </View>
+    ) : (
+      <SuggestedProductsView
+        navigateToOrder={() =>
+          // @ts-ignore
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+            screen: ZONOAPPROUTES.CART_SCREEN,
+          })
+        }
+      />
+    );
 
   const handlePresentModalPress = React.useCallback(() => {
     productsScreenFilterBottomSheetModalRef.current?.present();

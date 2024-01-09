@@ -23,6 +23,7 @@ import {
   Toast,
   ZONOAPPROUTES,
   colors,
+  getConfigValue,
   getSelectedFilterIds,
   getSelectedFilterValues,
   globalStyles,
@@ -30,7 +31,6 @@ import {
 } from '@zonofi/zono-app';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-easy-icon';
-import { FlatList } from 'react-native';
 import {
   ListInputItemOptions,
   ReturnOrder,
@@ -39,6 +39,8 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
+  getUserData,
+  store,
   updateSearchKey,
   useAppSelector,
   useGetReturnsMutation,
@@ -51,10 +53,14 @@ import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 
 const ICON_SIZE = 28;
-const COMING_SOON = true;
 export const ReturnsScreen: React.FC<
   BottomNavigationStackNavProps<'ReturnsScreen'>
 > = ({ navigation, route }) => {
+  const userId = getUserData(store.getState())?.id;
+  const COMING_SOON = !(
+    getConfigValue('ENV') === 'uat' &&
+    getConfigValue('ACTIVE_USER_IDS').includes(userId)
+  );
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
