@@ -58,6 +58,7 @@ export default function ChannelNameAndDetails(
         setChannelName={setChannelName}
         validationError={validationError}
         disableInput={props.disableInput || false}
+        selectedEmojiId=""
       />{' '}
     </div>
   );

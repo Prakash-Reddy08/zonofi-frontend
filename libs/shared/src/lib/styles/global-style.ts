@@ -258,6 +258,9 @@ export const globalStyles = StyleSheet.create({
   m8: {
     margin: 8,
   },
+  m12: {
+    margin: 12,
+  },
   m16: {
     margin: 16,
   },
@@ -694,6 +697,9 @@ export const globalStyles = StyleSheet.create({
   },
   height100: {
     height: '100%',
+  },
+  height60: {
+    height: '60%',
   },
   width2: {
     width: 2,

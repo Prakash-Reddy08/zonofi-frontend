@@ -26,7 +26,7 @@ import {
   useDeleteFolderV2Mutation,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
@@ -96,7 +96,25 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     display: 'flex',
     alignItems: 'center',
     ...theme.fontConfig.regular,
-    color: '#808285',
+    color: '#1D1D22',
+    fontSize: 14,
+  };
+
+  const listItemTextStyleForChildFolder: React.CSSProperties = {
+    marginTop: 4,
+    display: 'flex',
+    alignItems: 'center',
+    ...theme.fontConfig.semiBold,
+    color: '#1D1D22',
+    fontSize: 14,
+  };
+
+  const listItemTextStyleForParentFolder: React.CSSProperties = {
+    marginTop: 4,
+    display: 'flex',
+    alignItems: 'center',
+    ...theme.fontConfig.bold,
+    color: '#1D1D22',
     fontSize: 14,
   };
 
@@ -314,7 +332,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     </Popover>
   );
 
-  const channelItem = (listItem: ListItemRenderType, isChildData) => {
+  const channelItem = (listItem: ListItemRenderType) => {
     const childExists = listItem?.child?.length > 0;
     const isChannel = !listItem?.isFolder;
     const isFolderOpen =
@@ -322,27 +340,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         ? true
         : collapseOpenState[listItem.id];
     const isParentFolder = listItem.isParentFolder;
-
-    console.log(isParentFolder, 'parentFOlder');
-    console.log(isFolderOpen, 'isFolderOpen');
-    console.log(isChannel, 'isChannel');
-    console.log(
-      isParentFolder,
-      listItem.isFolder,
-      selectedFolderData.id === listItem.id,
-      listItem,
-      openAnchor,
-      rightClickPopoverOpen
-    );
-
-    console.log(
-      isParentFolder,
-      listItem.isFolder,
-      selectedFolderData.id === listItem.id,
-      listItem,
-      openAnchor,
-      rightClickPopoverOpen
-    );
 
     let itemStyle = {};
     if (listItem?.id === currentChannelId) {
@@ -395,7 +392,13 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           </ListItemIcon>
           <ListItemText
             disableTypography={true}
-            style={listItemTextStyle}
+            style={
+              isParentFolder
+                ? listItemTextStyleForParentFolder
+                : !isChannel
+                ? listItemTextStyleForChildFolder
+                : listItemTextStyle
+            }
             primary={listItem?.channelName || listItem?.name}
           />
           {isChannel && currentChannelId === listItem.id && (
@@ -422,7 +425,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             {' '}
             {childExists &&
               listItem?.child?.map((lci) => {
-                return channelItem(lci, { isChild: true });
+                return channelItem(lci);
               })}{' '}
           </Collapse>
         )}{' '}
@@ -509,19 +512,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       };
     });
 
-    console.log(
-      allParentFoldersList,
-      allChildrenFolderList,
-      finalFolderList,
-      foldersListResponse
-    );
-    console.log(
-      allParentFoldersList,
-      allChildrenFolderList,
-      finalFolderList,
-      foldersListResponse
-    );
-
     const rootChannels = channelListData?.rootChannels || [];
 
     return [...finalFolderList, ...rootChannels];
@@ -531,16 +521,17 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   return (
     <div
       style={{
-        width: '100%',
-        height: '60%',
-        display: 'flex',
-        alignItems: 'center',
-        flexDirection: 'column',
-        justifyContent: 'flex-start',
+        ...globalStyles.width100,
+        ...globalStyles.height60,
+        ...globalStyles.flexColAlCenterJcFlexStart,
       }}
     >
       <List
-        sx={{ width: '100%', height: '100%', overflowY: 'scroll' }}
+        sx={{
+          ...globalStyles.width100,
+          ...globalStyles.height100,
+          overflowY: 'scroll',
+        }}
         component="nav"
         aria-labelledby="nested-list-subheader"
       >
@@ -548,7 +539,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           items.map((item) => {
             return (
               <Skeleton
-                sx={{ height: '16px', margin: '12px' }}
+                sx={{ height: '16px', ...globalStyles.m12 }}
                 animation="wave"
               />
             );
@@ -557,7 +548,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           folderAndChannelList()
             .filter((item) => item.type !== 'app')
             .map((item) => {
-              return channelItem(item, { isChild: false });
+              return channelItem(item);
             })}
         <AppSection channnelList={appChannelList} />
       </List>

@@ -10,7 +10,7 @@ export interface CreateChannelRequest {
   channelName: string;
   workspaceId: string;
   inviteId: string;
-  emojiIconId?: string;
+  emojiId?: string;
   folderId?: string;
 }
 
