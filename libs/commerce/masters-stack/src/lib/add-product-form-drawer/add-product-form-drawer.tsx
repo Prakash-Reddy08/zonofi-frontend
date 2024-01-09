@@ -1,15 +1,16 @@
 import React, { useContext, useState } from 'react';
-import { StyleSheet, View, Text, Modal } from 'react-native';
+import { View, Text, Modal } from 'react-native';
 import Drawer from 'react-modern-drawer';
 import { ThemeContext } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { AddProductForm } from './add-product-form';
 
-export interface AddProductDrawerProps {
+export interface AddProductFormDrawerProps {
   open: boolean;
   closeDrawer: () => void;
 }
 
-const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
+export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
   open,
   closeDrawer,
 }) => {
@@ -54,11 +55,13 @@ const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
             style={[
               {
                 color: theme.text.primary,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
                 fontSize: 20,
+                ...theme.fontConfig.bold,
               },
             ]}
-          ></Text>
+          >
+            Add Product
+          </Text>
           {isHovered ? (
             <img
               src={SVGS.HoverActive}
@@ -75,9 +78,8 @@ const AddProductDrawer: React.FC<AddProductDrawerProps> = ({
             />
           )}
         </View>
+        <AddProductForm />
       </Drawer>
     </Modal>
   );
 };
-
-export default AddProductDrawer;

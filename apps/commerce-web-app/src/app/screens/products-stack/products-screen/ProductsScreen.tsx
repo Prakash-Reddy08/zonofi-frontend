@@ -46,6 +46,7 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
+  AddProductFormDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -54,7 +55,6 @@ import {
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
 import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
-import AddProductDrawer from 'libs/commerce/masters-stack/src/lib/add-product-drawer/add-product-drawer';
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -93,10 +93,10 @@ export const ProductsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const tabs =
-    userType !== 'distributor' || !isPharmConnect
+    userType !== 'distributor' || isZonoDigital
       ? ['All']
       : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
@@ -592,33 +592,37 @@ export const ProductsScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             iconViewColor={theme.table.linearGradient.primary}
-            extraJSXElements={[
-              <Pressable
-                onPress={() => setIsOpenAddProduct(true)}
-                style={{
-                  flexDirection: 'row',
-                  paddingHorizontal: 15,
-                  paddingVertical: 10,
-                }}
-              >
-                <CustomSvg
-                  svg={SVGS.AddCircle}
-                  colors={{
-                    fill: colors.steelBlue.color,
-                  }}
-                />
-                <Text
-                  style={{
-                    color: colors.steelBlue.color,
-                    fontSize: 16,
-                    marginLeft: 5,
-                    ...theme.fontConfig.bold,
-                  }}
-                >
-                  Add Product
-                </Text>
-              </Pressable>,
-            ]}
+            extraJSXElements={
+              isZonoDigital
+                ? [
+                    <Pressable
+                      onPress={() => setIsOpenAddProduct(true)}
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
           />
           <AppliedSmartFilterView />
         </View>
@@ -721,8 +725,8 @@ export const ProductsScreen: React.FC = () => {
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
       />
-      <AddProductDrawer
-        open={isOpenAddProduct}
+      <AddProductFormDrawer
+        open={true || isOpenAddProduct}
         closeDrawer={onCloseAddProductDrawer}
       />
     </>

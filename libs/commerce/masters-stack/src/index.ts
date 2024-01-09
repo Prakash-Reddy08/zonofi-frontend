@@ -101,4 +101,4 @@ export * from './lib/invoice-download-action/invoice-download-action';
 export * from './lib/order-edit-list/order-edit-list';
 export * from './lib/replace-product/replace-product';
 export * from './lib/order-logs/order-logs';
-export * from './lib/add-product-drawer/add-product-drawer';
+export * from './lib/add-product-form-drawer/add-product-form-drawer';
