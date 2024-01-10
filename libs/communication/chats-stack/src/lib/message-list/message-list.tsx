@@ -25,6 +25,8 @@ import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
 import { useAtom } from 'jotai';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ChannelType } from '@zonofi/shared';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -92,6 +94,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const mutationEntry = useMutationObserver(listRef, { childList: true });
   const resizeEntry = useResizeObserver(listRef);
   const [localFiles] = useAtom(LocalFiles);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   /*
   /* Commands
@@ -258,9 +261,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
 
         <div className="pn-msg-list__spacer" />
 
-        {(!props.fetchMessages || !fetchingMessages) && (
-          <WelcomeMessage addCustomerModal={props.addCustomerModal} />
-        )}
+        {(!props.fetchMessages || !fetchingMessages) &&
+          currentChannel?.type !== ChannelType.APP && (
+            <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+          )}
 
         {messages &&
           messages.map((m) => (
