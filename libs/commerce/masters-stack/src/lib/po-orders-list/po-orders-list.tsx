@@ -12,10 +12,10 @@ import {
   ColumnConfig,
   getFormattedAmount,
   ThemeContext,
+  OrderStatusTags
 } from '@zonofi/shared';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import DownloadButton from '../download-button/download-button';
 import { downloadPOorder } from './download-po-order';

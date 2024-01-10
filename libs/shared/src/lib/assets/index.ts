@@ -44,7 +44,14 @@ import DeleteIcon from './svgs/delete-icon.svg';
 import CloseIcon from './svgs/closeIcon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
+import UploadFile from './svgs/upload_file.svg';
 import ZonoDigitalBgLogo from './svgs/zono_bg_logo.svg';
+import DTERP from './svgs/dterp.svg';
+import SearchProperty from './svgs/search_property.svg';
+import Bot from './svgs/bot.svg';
+import ViewDetailsIcon from './svgs/view-details-icon.svg';
+import InviteLinkIcon from './svgs/invite-link-icon.svg';
+import MoveChannelIcon from './svgs/move-channel-icon.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -88,5 +95,12 @@ export const SHARED_SVGS = {
   CloseIcon,
   CopyIcon,
   Verified,
-  ZonoDigitalBgLogo: ZonoDigitalBgLogo
+  UploadFile,
+  ZonoDigitalBgLogo: ZonoDigitalBgLogo,
+  DTERP: DTERP,
+  SearchProperty: SearchProperty,
+  Bot: Bot,
+  ViewDetailsIcon: ViewDetailsIcon,
+  MoveChannelIcon: MoveChannelIcon,
+  InviteLinkIcon: InviteLinkIcon,
 };

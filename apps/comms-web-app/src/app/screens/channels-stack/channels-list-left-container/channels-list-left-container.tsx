@@ -9,9 +9,10 @@ import {
 import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
+import './styles.scss';
 
 export interface IChannelsListLeftContainerProps {
-  addChannelMembersModalOpen: () => void;
+  addChannelMembersModalOpen: (val: boolean) => void;
   openDetailsDrawer: () => void;
 }
 
@@ -44,6 +45,7 @@ export const ChannelsListLeftContainer = (
         cursor: 'pointer',
       }}
       onClick={onClick}
+      className="createPopupItem"
     >
       <div style={{ marginRight: 8 }}> {icon}</div>
       <div
@@ -98,15 +100,16 @@ export const ChannelsListLeftContainer = (
         }}
         style={{
           zIndex: 999,
-          marginTop: 'auto',
+          position: 'absolute',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
           flexDirection: 'row',
-          width: '100%',
           marginRight: 16,
           marginBottom: 16,
           cursor: 'pointer',
+          bottom: '10px',
+          right: '10px',
         }}
       >
         <Popup
@@ -133,7 +136,7 @@ export const ChannelsListLeftContainer = (
               flexDirection: 'column',
               backgroundColor: 'white',
               borderRadius: 4,
-              padding: 4,
+              // padding: 4 ,
               boxShadow: '2px 2px 8px rgba(0, 0, 0, 0.5)',
               width: 180,
             }}
@@ -150,6 +153,7 @@ export const ChannelsListLeftContainer = (
   return (
     <div
       style={{
+        ...globalStyles.posRelative,
         ...globalStyles.displayFlex,
         ...globalStyles.flexColAlCenterJcFlexStart,
         ...globalStyles.flex1,
@@ -165,6 +169,7 @@ export const ChannelsListLeftContainer = (
         setCreateChannelModalOpen={setCreateChannelModalOpen}
         openDetailsDrawer={props.openDetailsDrawer}
         setCreateSubFolderModalOpen={setCreateSubFolderModalOpen}
+        addChannelMembersModalOpen={props.addChannelMembersModalOpen}
       />
       <CreateButton />
       {createFolderModalOpen && (

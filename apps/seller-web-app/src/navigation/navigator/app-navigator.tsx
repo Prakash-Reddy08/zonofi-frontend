@@ -57,6 +57,7 @@ import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
+import { PushNotificationPopUp } from '@zonofi/seller-components';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -130,7 +131,7 @@ const AppNavigator: React.FC = () => {
       if (principalIndex !== -1 && principalIndex < urlParts.length - 1) {
         const name = urlParts[principalIndex + 1];
         const foundPrincipal = linkedWorkSpaces?.find((item) => {
-          return item?.spaceName === name;
+          return item?.spaceName?.split(' ').join('-') === name;
         });
         if (foundPrincipal) {
           if (
@@ -265,7 +266,7 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
-      <FavIcon/>
+      <FavIcon />
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
@@ -473,6 +474,7 @@ const AppNavigator: React.FC = () => {
         </Routes>
       )}
       <OrdersCart />
+      <PushNotificationPopUp />
     </>
   );
 };

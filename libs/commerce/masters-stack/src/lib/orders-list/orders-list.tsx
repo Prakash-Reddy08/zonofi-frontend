@@ -8,13 +8,13 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
+  OrderStatusTags,
   getFormattedAmount,
 } from '@zonofi/shared';
 import React from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import moment from 'moment';
 import _ from 'lodash';
 import DownloadButton from '../download-button/download-button';

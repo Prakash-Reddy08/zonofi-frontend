@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef } from 'react';
-import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import _ from 'lodash';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -17,11 +17,9 @@ import {
   USERS_LIST,
   ALL_ROUTES,
 } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import Popup from 'reactjs-popup';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
@@ -180,6 +178,7 @@ export const AppHeader = ({
                 />
                 <View style={{ marginTop: 2 }}>
                   <CartButton
+                    isHeader={true}
                     navigateToUploadOrderFilePath={() =>
                       navigate(
                         CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(

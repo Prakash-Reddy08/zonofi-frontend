@@ -41,7 +41,7 @@ export const ChannelDetailsMembersTable: React.FC<
               textOverflowLimit: 18,
             },
             customerCode: item.distributorCode,
-            city: item.cityName,
+            city: item.cityName || '-',
             state: item.stateName,
             added: <></>,
           };
@@ -57,7 +57,7 @@ export const ChannelDetailsMembersTable: React.FC<
             },
             type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
             customerCode: '',
-            city: item?.cityName,
+            city: item?.cityName || '-',
             state: item?.stateName,
             added: <></>,
           };

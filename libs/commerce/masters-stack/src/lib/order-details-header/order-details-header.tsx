@@ -9,6 +9,7 @@ import {
   LoadingSpinner,
   Modal,
   Button,
+  OrderStatusTags,
 } from '@zonofi/shared';
 import {
   View,
@@ -19,7 +20,6 @@ import {
   Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import DownloadButton from '../download-button/download-button';
 import { SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';

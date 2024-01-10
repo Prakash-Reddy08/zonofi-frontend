@@ -1,15 +1,11 @@
 import { Api } from '../api';
-import { getUserData } from '../auth';
-import { useAppSelector } from '../root';
-import { getWorkspace } from '../workspace';
 import {
   AddChannelMemberRequest,
   Channel,
   CreateChannelRequest,
-  ChannelListRequest,
   ChannelListResponse,
+  ChannelListRequest,
 } from './model';
-import { commsSlice } from './slice';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -19,6 +15,43 @@ export const communicationApi = Api.injectEndpoints({
         method: 'POST',
         body: arg,
       }),
+    }),
+    deleteChannelV2: builder.mutation<void, any>({
+      query: (args) => ({
+        url: `communication-v2/api/channels/${args.workspaceId}?channelId=${args.channelId}`,
+        method: 'DELETE',
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(communicationApi.endpoints.getFolders.initiate(request));
+        });
+      },
+    }),
+    deleteFolderV2: builder.mutation<void, any>({
+      query: (args) => ({
+        url: `communication-v2/api/folder/${args.workspaceId}?folderId=${args.folderId}`,
+        method: 'DELETE',
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(communicationApi.endpoints.getFolders.initiate(request));
+        });
+      },
+    }),
+    moveChannel: builder.mutation<void, any>({
+      query: (args) => ({
+        url: `communication-v2/api/channels/move/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(communicationApi.endpoints.getFolders.initiate(request));
+        });
+      },
     }),
     createChannel: builder.mutation<Channel, CreateChannelRequest>({
       query: (arg) => ({
@@ -46,29 +79,24 @@ export const communicationApi = Api.injectEndpoints({
         });
       },
     }),
-    // createFolder: builder.mutation<any, any>({
-    //   query: (args) => ({
-    //     url: `communication-v2/api/folder/${args.workspaceId}`,
-    //     method: 'POST',
-    //     body: args.body,
-    //   }),
-    //   async onQueryStarted(request, { dispatch, queryFulfilled }) {
-    //     queryFulfilled.then((response) => {
-    //       dispatch(communicationApi.endpoints.getChannels.initiate(request));
-    //       dispatch(communicationApi.endpoints.getFolders.initiate(request));
-    //     });
-    //   },
-    // }),
-    getChannels: builder.query<ChannelListResponse, any>({
+    getChannels: builder.query<ChannelListResponse, ChannelListRequest>({
       query: (payload) => {
-        const { workspaceId, inviteId } = payload;
+        const { workspaceId, inviteId, principalWorkspaceId } = payload;
+        const queryParams = [`inviteId=${inviteId}`];
+
+        if (principalWorkspaceId) {
+          queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
+        }
+
         return {
-          url: `communication-v2/api/channels/${workspaceId}?inviteId=${inviteId}`,
+          url: `communication-v2/api/channels/${workspaceId}?${queryParams.join(
+            '&'
+          )}`,
           method: 'GET',
-          // params: params,
         };
       },
     }),
+
     getFolders: builder.query<any, any>({
       query: (payload) => {
         const { workspaceId, inviteId } = payload;
@@ -98,4 +126,7 @@ export const {
   useLazyGetChannelDetailsQuery,
   useCreateFolderMutation,
   useLazyGetFoldersQuery,
+  useDeleteChannelV2Mutation,
+  useMoveChannelMutation,
+  useDeleteFolderV2Mutation,
 } = communicationApi;

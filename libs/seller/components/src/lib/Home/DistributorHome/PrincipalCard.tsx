@@ -520,6 +520,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
         >
           {/* cart icon */}
           <CartButton
+            isHeader={false}
             onPressHandle={onCartPress}
             summary={responseCartSummary.data}
             isLoading={responseCartSummary.isLoading}
