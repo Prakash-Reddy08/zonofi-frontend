@@ -1,7 +1,11 @@
 import React from 'react';
 import './message-actions.scss';
 import { COMMS_SVGS, MessagePayload } from '@zonofi/communication-components';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannel,
+  getCurrentChannelId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface MessageActionsProps {
   message: MessagePayload;
@@ -19,7 +23,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const handleCopy = async (text: string) => {
     navigator.clipboard.writeText(text);
   };
-  const channel = useAppSelector(getCurrentChannel);
+  const channelId = useAppSelector(getCurrentChannelId);
+  const channel = useAppSelector(() => getCurrentChannel(channelId));
 
   switch (channel?.type) {
     case 'principal':

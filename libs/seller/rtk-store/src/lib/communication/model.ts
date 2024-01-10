@@ -21,7 +21,7 @@ export interface Channel {
   createdAt: string;
   updatedAt: string;
   channelName: string;
-  linkedWorkspaceId: null;
+  linkedWorkspaceId: string;
   accessType: string;
   profilePic: null;
   updatedBy: null;
@@ -32,27 +32,13 @@ export interface Channel {
   type: string;
   customerId: null;
   folderId: string;
+  emojiId: string;
+  channelMembers?: ChannelMembers;
 }
 
-export interface ChannelMember {
-  id: string;
-  createdDate: null;
-  updatedDate: null;
-  role: string;
-  addedBy: string;
-  customerId: null;
-  teamMemberId: string;
-  addedDate: null;
-  subscriptionDate: null;
-  unSubscriptionDate: null;
-  channelId: string;
-  isArchive: null;
-  isRemoved: null;
-  hasLeft: null;
-  isEmailNotificationEnabled: boolean;
-  isSmsNotificationEnabled: boolean;
-  isAppNotificationEnabled: boolean;
-  isWebNotificationEnabled: boolean;
+export interface ChannelMembers {
+  customers: ChannelCustomer[];
+  teamMembers: ChannelTeamMember[];
 }
 
 export interface ChannelListRequest {
@@ -62,6 +48,85 @@ export interface ChannelListRequest {
 }
 
 export interface ChannelListResponse {
-  folders: any[];
+  folders: Folder[];
   rootChannels: Channel[];
+}
+
+export interface Folder {
+  id: string;
+  createdAt: null;
+  updatedAt: null;
+  name: string;
+  parentId: string | null;
+  workspaceId: string;
+  colorCode: string;
+  shadeVariation: string;
+  channels?: Channel[];
+  subFolders?: Folder[];
+}
+
+export interface StoredFolder {
+  id: string;
+  createdAt: null;
+  updatedAt: null;
+  name: string;
+  parentId: string | null;
+  workspaceId: string;
+  colorCode: string;
+  shadeVariation: string;
+  channels?: string[];
+  subFolders?: StoredFolder[];
+}
+
+export interface ChannelDetailsRequest {
+  workspaceId: string;
+  channelId: string;
+}
+
+export interface ChannelDetails {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  channelName: string;
+  linkedWorkspaceId: null;
+  accessType: string;
+  profilePic: null;
+  updatedBy: null;
+  emojiId: string;
+  description: null;
+  ownerId: null;
+  isDefault: boolean;
+  appId: string;
+  channelType: string;
+  channelSubType: null;
+  customerId: null;
+  workspaceId: string;
+  folderId: string;
+  customers: ChannelCustomer[];
+  teamMembers: ChannelTeamMember[];
+}
+
+export interface ChannelCustomer {
+  inviteId: string;
+  distributorCode?: string;
+  companyName?: string;
+  stateName?: string;
+  cityName?: null;
+}
+
+export interface ChannelTeamMember {
+  teamMemberRole?: any;
+  inviteId: string;
+  employeeCode?: string;
+  employeeName?: string;
+  cityName?: null | string;
+  stateName?: null | string;
+}
+
+export interface MoveChannelRequest {
+  workspaceId: string;
+  body: {
+    channelIds: string[];
+    folderId: string;
+  };
 }

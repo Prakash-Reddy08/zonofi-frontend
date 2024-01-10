@@ -11,10 +11,10 @@ import {
 import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { Avatar } from '../avatar';
-import { ChannelType, MessageType } from '@zonofi/shared';
+import { MessageType } from '@zonofi/shared';
 import { MessageActions } from '../message-actions';
 import { DisplayMessage } from '../display-message';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -82,7 +82,7 @@ function Item({
   } = listProps;
 
   const [isEdit, setIsEdit] = useState(false);
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const currentChannel = useAppSelector(getAllChannels)?.[envelope?.channel];
 
   const actions = envelope.actions;
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;

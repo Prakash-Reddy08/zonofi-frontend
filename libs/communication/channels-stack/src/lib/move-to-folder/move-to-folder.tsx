@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
-import { Emoji } from 'emoji-picker-react';
 import { ThemeContext } from '@zonofi/shared';
 
 export interface IMoveToFolderProps {
@@ -24,7 +23,7 @@ export const MoveToFolder = (props: IMoveToFolderProps) => {
         <MenuItem value="">
           <em>None</em>
         </MenuItem>
-        {props.folderListData.map((item) => (
+        {folderListData.map((item) => (
           <MenuItem value={item.id}>{item.name}</MenuItem>
         ))}
       </Select>

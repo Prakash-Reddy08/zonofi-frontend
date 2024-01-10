@@ -3,11 +3,13 @@ import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
 import {
+  dispatch,
+  getAllFolders,
   getUserData,
   getWorkspace,
+  updateFolders,
   useAppSelector,
   useCreateFolderMutation,
-  useLazyGetFoldersQuery,
 } from '@zonofi/seller-rtk-store';
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
@@ -27,7 +29,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   const [folderName, setFolderName] = React.useState('');
   const [createClicked, setCreateClicked] = React.useState(false);
   const [selectedFolder, setSelectedFolder] = React.useState('');
-  const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
+  const foldersListData = Object.values(useAppSelector(getAllFolders));
 
   const [createFolder, createFolderResponse] = useCreateFolderMutation();
   const inviteId = useAppSelector(getUserData).inviteId || '';
@@ -39,13 +41,10 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   React.useEffect(() => {
     if (createFolderResponse.isSuccess) {
       props.setCreateModalOpen(false);
+      const folder = createFolderResponse?.data;
+      dispatch(updateFolders([folder]));
     }
   }, [createFolderResponse]);
-
-  React.useEffect(() => {
-    const payload = { inviteId, workspaceId };
-    getFolders(payload);
-  }, []);
 
   React.useEffect(() => {
     if (props.selectedFolderIdForCreateSubFolder) {
@@ -163,7 +162,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
         {props.isSubFolder && !props.isRenameFolder && (
           <MoveToFolder
             folderListData={[
-              ...foldersListResponse.data.filter((item) => !item.parentId),
+              ...foldersListData.filter((item) => !item.parentId),
             ]}
             selectedFolder={selectedFolder}
             setSelectedFolder={setSelectedFolder}

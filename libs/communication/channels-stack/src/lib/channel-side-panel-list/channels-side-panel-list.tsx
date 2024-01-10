@@ -18,10 +18,11 @@ import {
   getSelectedPrincipalAccount,
   Channel,
   ChannelListRequest,
-  useLazyGetFoldersQuery,
-  getChannelsListData,
-  getFoldersListData,
   useDeleteFolderV2Mutation,
+  getAllChannels,
+  getAllFolders,
+  StoredFolder,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
@@ -40,6 +41,7 @@ import { usePubNub } from 'pubnub-react';
 import { Emoji } from 'emoji-picker-react';
 import { CreateFolderModal } from '../create-folder-modal/create-folder-modal';
 import CreateChannelModal from '../create-channel-modal/create-channel-modal';
+import _ from 'lodash';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -57,14 +59,13 @@ export type selectedFolderType = {
   name: string;
 };
 
-interface ListItemRenderType {
-  child: Array<any>;
+interface Item {
   isFolder: boolean;
   id: string;
-  channelName?: string;
-  name?: string;
-  isParentFolder?: boolean;
-  emojiId: string;
+  name: string;
+  iconId?: string;
+  child?: Item[];
+  isRoot: boolean;
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
@@ -81,7 +82,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     React.useState(false);
 
   const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
-  const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
+  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+
   const [appChannelList, setAppChannelList] = React.useState<Channel[]>([]);
   const [collapseOpenState, setCollapseOpenState] =
     React.useState<StringBooleanObject>({});
@@ -95,8 +97,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const loggedInUser = useGetLoggedInUserType();
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const user = useAppSelector(getUserData);
-  const channelListData = useAppSelector(getChannelsListData);
-  const folderListData = useAppSelector(getFoldersListData);
+  const channelListData = useAppSelector(getAllChannels);
+  const folderListData = useAppSelector(getAllFolders);
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
   React.useEffect(() => {
     updateHistoryUnreadMessageCounts(pubNub, user.id);
@@ -148,7 +150,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   React.useEffect(() => {
     if (deleteFolderResponse.isSuccess) {
-      dispatch(updateCurrentChannel(null));
+      dispatch(updateCurrentChannel(''));
       setWarningModalOpen(false);
       // props.onClose();
     }
@@ -367,14 +369,25 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     </Popover>
   );
 
-  const channelItem = (listItem: ListItemRenderType) => {
-    const childExists = listItem?.child?.length > 0;
+  const onChannelPress = (channelId: string) => {
+    dispatch(updateCurrentChannel(channelId));
+    const channel = channelListData[channelId];
+    if (!channel?.channelMembers) {
+      getChannelDetails({
+        channelId,
+        workspaceId,
+      });
+    }
+  };
+
+  const channelItem = (listItem: Item) => {
+    const childExists = (listItem?.child || [])?.length > 0;
     const isChannel = !listItem?.isFolder;
     const isFolderOpen =
       collapseOpenState[listItem.id] === undefined
         ? true
         : collapseOpenState[listItem.id];
-    const isParentFolder = listItem.isParentFolder;
+    const isParentFolder = listItem.isRoot && listItem.isFolder;
 
     let itemStyle = {};
     if (listItem?.id === currentChannelId) {
@@ -399,9 +412,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       <>
         <ListItemButton
           key={listItem.id}
-          onClick={(e) => {
-            isChannel && dispatch(updateCurrentChannel(listItem));
-
+          onClick={() => {
+            isChannel && onChannelPress(listItem.id);
             setCollapseOpenState({
               ...collapseOpenState,
               [listItem.id]: !isFolderOpen,
@@ -411,17 +423,16 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           onContextMenu={(e) => {
             handleItemClickForAnchor(e);
             setRightClickPopoverOpen(true);
-            listItem.name &&
-              setSelectedFolderData({
-                id: listItem.id,
-                name: listItem.name,
-              });
-            listItem.channelName &&
-              setSelectedChannelData({
-                id: listItem.id,
-                name: listItem.channelName,
-                emojiId: listItem.emojiId,
-              });
+            listItem.isFolder
+              ? setSelectedFolderData({
+                  id: listItem.id,
+                  name: listItem.name,
+                })
+              : setSelectedChannelData({
+                  id: listItem.id,
+                  name: listItem.name,
+                  emojiId: listItem.iconId || 'U+1F310',
+                });
             props.setSelectedFolderIdForCreateChannel(listItem.id);
             e.preventDefault();
           }}
@@ -439,12 +450,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             {listItem?.isFolder ? (
               <Icon name="folder" size={20} color="#5995C7" type="ionicon" />
             ) : (
-              <Emoji
-                unified={listItem.emojiId ? listItem.emojiId : 'U+1F310'}
-                size={16}
-              />
-
-              // <Icon name="globe" size={20} color="#5995C7" type="feather" />
+              <Emoji unified={listItem.iconId || 'U+1F310'} size={16} />
             )}
           </ListItemIcon>
           <ListItemText
@@ -456,7 +462,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 ? listItemTextStyleForChildFolder
                 : listItemTextStyle
             }
-            primary={listItem?.channelName || listItem?.name}
+            primary={listItem?.name}
           />
           {isChannel && currentChannelId === listItem.id && (
             <ListItemIcon
@@ -483,9 +489,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             {childExists &&
               listItem?.child?.map((lci) => {
                 return channelItem(lci);
-              })}{' '}
+              })}
           </Collapse>
-        )}{' '}
+        )}
         {isParentFolder &&
           listItem.isFolder &&
           selectedFolderData.id === listItem.id &&
@@ -511,70 +517,61 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       };
     }
     getChannels(payload);
-    getFolders(payload);
   }, [selectedPrincipal]);
 
   React.useEffect(() => {
     if (
       channelListResponse?.isSuccess &&
+      channelListResponse?.data &&
       channelListResponse?.data?.rootChannels?.length
-    )
-      dispatch(
-        updateCurrentChannel(channelListResponse?.data?.rootChannels[0])
-      );
-    const appSectionList =
-      channelListResponse?.data?.rootChannels?.filter(
-        (channel) => channel.type === 'app'
-      ) ?? [];
-
-    setAppChannelList(appSectionList);
+    ) {
+      const { rootChannels } = channelListResponse.data;
+      onChannelPress(rootChannels[0]?.id);
+      const appSectionList =
+        rootChannels?.filter((channel) => channel.type === 'app') ?? [];
+      setAppChannelList(appSectionList);
+    }
   }, [channelListResponse]);
 
-  const folderAndChannelList = () => {
-    const allParentFoldersList = folderListData?.filter(
-      (item) => !item.parentId
-    );
-    const allChildrenFolderList = folderListData?.filter(
-      (item) => item.parentId
-    );
-    const finalFolderList = allParentFoldersList?.map((item) => {
-      const childItems = allChildrenFolderList.filter(
-        (ci) => ci?.parentId === item?.id
-      );
-      const childChannels =
-        channelListData?.folders?.find((fd) => fd.id === item.id)?.channels ||
-        [];
-      console.log(childChannels);
-      console.log(childChannels);
-
-      return {
-        ...{ ...item, isParentFolder: true, isFolder: true },
-        child: [
-          ...childItems.map((cii) => {
-            let subFolderChannels = [];
-            channelListData?.folders.map((fi) => {
-              fi.subFolders.map((sfi) => {
-                if (sfi.id === cii.id) {
-                  subFolderChannels = sfi.channels;
-                }
-              });
-            });
-
-            return {
-              ...cii,
-              isFolder: true,
-              child: [...subFolderChannels],
-            };
-          }),
-          ...childChannels,
-        ],
-      };
-    });
-
-    const rootChannels = channelListData?.rootChannels || [];
-
-    return [...finalFolderList, ...rootChannels];
+  const convertChannelToListItem = (chnl: Channel): Item => {
+    return {
+      iconId: chnl?.emojiId,
+      id: chnl?.id,
+      name: chnl?.channelName,
+      isFolder: false,
+      isRoot: _.isEmpty(chnl?.folderId),
+    };
   };
+
+  const convertFileToListItem = (folder: StoredFolder): Item => {
+    const channels = folder?.channels?.map(
+      (chnlId) => channelListData?.[chnlId]
+    );
+
+    return {
+      id: folder?.id,
+      name: folder?.name,
+      isFolder: true,
+      isRoot: _.isNull(folder?.parentId),
+      child: [
+        ...(folder?.subFolders?.map(convertFileToListItem) || []),
+        ...(channels?.map(convertChannelToListItem) || []),
+      ],
+    };
+  };
+
+  const getNestedChannelsList = (): Item[] => {
+    const rootChannels: Item[] = Object.values(channelListData)
+      .filter((chnl) => !chnl?.folderId && chnl?.type !== 'app')
+      .map(convertChannelToListItem);
+
+    const nestedChannels: Item[] = Object.values(folderListData)
+      ?.filter((folder) => !folder?.parentId)
+      .map(convertFileToListItem);
+
+    return [...nestedChannels, ...rootChannels];
+  };
+
   const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
   return (
@@ -607,11 +604,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             );
           })}
         {!channelListResponse?.isLoading &&
-          folderAndChannelList()
-            .filter((item) => item.type !== 'app')
-            .map((item) => {
-              return channelItem(item);
-            })}
+          getNestedChannelsList().map(channelItem)}
         <AppSection channnelList={appChannelList} />
       </List>
       <MoveFolderModal

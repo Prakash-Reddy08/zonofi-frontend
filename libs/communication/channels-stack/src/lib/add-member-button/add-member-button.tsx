@@ -1,15 +1,14 @@
 import {
   AddChannelMemberRequest,
+  ChannelMembers,
   dispatch,
-  getChannelDetailsMapData,
-  getCurrentChannelId,
+  getCurrentChannel,
   getUser,
   getUserData,
   getWorkspaceId,
-  updateChanelDetailsMapData,
   useAddChannelMemberMutation,
   useAppSelector,
-  useLazyGetChannelDetailsQuery,
+  addChannelMembers,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect } from 'react';
@@ -37,17 +36,14 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const { theme } = useContext(ThemeContext);
 
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
-  const [getChannelDetails, getChannelDetailsResponse] =
-    useLazyGetChannelDetailsQuery();
   const userId = useAppSelector(getUser).id;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const channelId = useAppSelector(getCurrentChannelId);
   const inviteId = useAppSelector(getUserData)?.inviteId;
-  const channelDetailsMapData = useAppSelector(getChannelDetailsMapData);
+  const channel = useAppSelector(getCurrentChannel);
 
   const onAddMember = () => {
     const payload: AddChannelMemberRequest = {
-      channelId: channelId,
+      channelId: channel.id,
       workspaceId: workspaceId,
       userId: userId,
       customerIds: [],
@@ -63,25 +59,28 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
 
   useEffect(() => {
     if (addResponse?.isSuccess) {
-      getChannelDetails({
-        workspaceId: workspaceId,
-        channelId: channelId,
-      });
+      const member = { inviteId: memberId };
+      let updateMembers: ChannelMembers = {
+        customers: type === 'customers' ? [member] : [],
+        teamMembers: type === 'teamMembers' ? [member] : [],
+      };
+      if (channel.channelMembers) {
+        const existingMembers = channel.channelMembers;
+        const { customers, teamMembers } = existingMembers;
+        updateMembers = {
+          customers: [...updateMembers.customers, ...customers],
+          teamMembers: [...updateMembers.teamMembers, ...teamMembers],
+        };
+      }
       addMember(memberId);
-    }
-  }, [addResponse]);
-
-  React.useEffect(() => {
-    if (getChannelDetailsResponse.isSuccess) {
-      const currentMap = channelDetailsMapData;
       dispatch(
-        updateChanelDetailsMapData({
-          ...currentMap,
-          [channelId]: getChannelDetailsResponse.data,
+        addChannelMembers({
+          channelId: channel.id,
+          members: updateMembers,
         })
       );
     }
-  }, [getChannelDetailsResponse]);
+  }, [addResponse]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'row' }}>

@@ -20,17 +20,14 @@ export const Conversation: React.FC<ConversationProps> = ({
   addCustomerModal,
   openDetailsDrawer,
 }) => {
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const channel = useAppSelector(getCurrentChannel);
+
   return (
-    <Chat
-      theme="light"
-      currentChannel={currentChannel?.id}
-      channels={[currentChannel?.id]}
-    >
+    <Chat theme="light" currentChannel={channel?.id} channels={[channel?.id]}>
       <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
       <TypingIndicator />
-      {!['principal', 'app']?.includes(currentChannel?.type) && (
+      {!['principal', 'app']?.includes(channel?.type) && (
         <MessageInput
           senderInfo={true}
           emojiPicker={<Picker data={emojiData} />}

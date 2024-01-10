@@ -2,11 +2,7 @@ import React from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import {
-  getChannelDetailsMapData,
-  getCurrentChannel,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ChannelDetailsTabs } from '@zonofi/shared';
 
 interface ChatHeaderProps {
@@ -17,10 +13,10 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   openDetailsDrawer,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
-  const channelDetailsMap = useAppSelector(getChannelDetailsMapData);
-  const currentChannelDetails = channelDetailsMap[channel.id];
-  const numberOfCompanyUsers = currentChannelDetails?.teamMembers?.length;
-  const numbberOfCustomers = currentChannelDetails?.customers?.length;
+
+  const numberOfCompanyUsers = channel?.channelMembers?.teamMembers?.length;
+  const numbberOfCustomers = channel?.channelMembers?.customers?.length;
+
   return (
     <div className="pn-header">
       <div className="pn-header__left">

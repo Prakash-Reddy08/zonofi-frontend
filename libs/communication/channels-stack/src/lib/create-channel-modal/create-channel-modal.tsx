@@ -1,20 +1,19 @@
-import React, { useEffect, useState, useContext, useRef } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { Modal } from '@mui/material';
 import Icon from 'react-native-easy-icon';
 import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import {
   CreateChannelRequest,
+  addOrUpdateChannel,
   dispatch,
-  getFoldersListData,
+  getAllFolders,
   getUserData,
   getWorkspace,
   updateCurrentChannel,
   useAppSelector,
   useCreateChannelMutation,
-  useLazyGetFoldersQuery,
 } from '@zonofi/seller-rtk-store';
 import { ChannelNameInput } from '../channel-name-input/channel-name-input';
-import { MoveToFolder } from '../move-to-folder/move-to-folder';
 import './styles.css';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
@@ -36,19 +35,20 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
   const [selectedFolder, setSelectedFolder] = useState('');
   const [selectedEmojiId, setSelectedEmojiId] = useState('');
 
-  const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const inviteId = useAppSelector(getUserData).inviteId;
   const workspaceId = useAppSelector(getWorkspace).id;
 
-  const folderListData = useAppSelector(getFoldersListData);
+  const folderListData = Object.values(useAppSelector(getAllFolders));
 
   useEffect(() => {
     if (createChannelResponse.isSuccess) {
       props.addChannelMembersModalOpen &&
         props.addChannelMembersModalOpen(true);
       props.setCreateModalOpen(false);
-      dispatch(updateCurrentChannel(createChannelResponse?.data));
+      const channel = createChannelResponse?.data;
+      dispatch(updateCurrentChannel(channel?.id));
+      dispatch(addOrUpdateChannel(channel));
     }
   }, [createChannelResponse]);
 
@@ -57,11 +57,6 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       setSelectedFolder(props.selectedFolderIdForCreateChannel);
     }
   }, [props.selectedFolderIdForCreateChannel]);
-
-  useEffect(() => {
-    const payload = { inviteId, workspaceId };
-    getFolders(payload);
-  }, []);
 
   useEffect(() => {
     if (props.isRenameModal) {
@@ -160,7 +155,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
     if (parentFolderExists) {
       const parentFolderId = folderListData.find(
         (item) => item.id === props.selectedFolderIdForCreateChannel
-      ).parentId;
+      )?.parentId;
       f1 = folderListData.find((item) => item.id === parentFolderId)?.name;
       f2 = folderListData.find(
         (item) => item.id === props.selectedFolderIdForCreateChannel
