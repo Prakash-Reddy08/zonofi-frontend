@@ -15,6 +15,8 @@ import {
   getOrderStatus,
 } from '../helpers';
 import { DownloadButton } from '../common';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface LatestOrderCardProps {
   orderItem?: OrderData;
@@ -79,7 +81,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   style={[
                     globalStyles.poppinSemiBold12,
                     {
-                      color: colors['lightTheme'].brandiesBlue,
+                      color: colors['lightTheme'].textFour,
                     },
                   ]}
                 >
@@ -88,7 +90,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                 <Icon
                   type="antdesign"
                   name="right"
-                  color={colors['lightTheme'].brandiesBlue}
+                  color={colors['lightTheme'].textFour}
                   size={ICON_SIZE}
                   style={[globalStyles.mL4]}
                 />
@@ -166,40 +168,49 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
           style={[globalStyles.mT16, globalStyles.flexRowAlCenterJcSpaceBetn]}
         >
           <View style={[globalStyles.flexRowAlCenter]}>
-            <Icon
-              size={ICON_SIZE}
-              type="font-awesome"
-              name="circle"
-              color={importSource.color}
-              style={globalStyles.mR4}
-            />
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
-                {
-                  color: importSource.color,
-                },
-                globalStyles.mT2,
-              ]}
-            >
-              {importSource.text}
-            </Text>
-            <Icon
-              size={ICON_SIZE}
-              type="font-awesome"
-              name="circle"
-              color={colors['lightTheme'].persianIndigo}
-              style={[globalStyles.mR4, globalStyles.mL12]}
-            />
-            <Text
-              style={[
-                globalStyles.poppinMedium14,
-                globalStyles.mT2,
-                { color: colors['lightTheme'].persianIndigo },
-              ]}
-            >
-              {getOrderStatus(orderItem?.status)}
-            </Text>
+            {UltimateConfig.APP === AppName.PHARMCONNECT && (
+              <View style={[globalStyles.flexRowAlCenter]}>
+                <Icon
+                  size={ICON_SIZE}
+                  type="font-awesome"
+                  name="circle"
+                  color={importSource.color}
+                  style={globalStyles.mR4}
+                />
+                <Text
+                  style={[
+                    globalStyles.poppinMedium14,
+                    {
+                      color: importSource.color,
+                    },
+                    globalStyles.mT2,
+                  ]}
+                >
+                  {importSource.text}
+                </Text>
+              </View>
+            )}
+            {!_.isUndefined(orderItem?.status) && (
+              <View style={[globalStyles.flexRowAlCenter]}>
+                <Icon
+                  size={ICON_SIZE}
+                  type="font-awesome"
+                  name="circle"
+                  color={colors['lightTheme'].persianIndigo}
+                  style={[globalStyles.mR4, globalStyles.mL12]}
+                />
+
+                <Text
+                  style={[
+                    globalStyles.poppinMedium14,
+                    globalStyles.mT2,
+                    { color: colors['lightTheme'].persianIndigo },
+                  ]}
+                >
+                  {getOrderStatus(orderItem?.status)}
+                </Text>
+              </View>
+            )}
           </View>
           <DownloadButton onPressDownload={onDownloadPress} />
         </View>

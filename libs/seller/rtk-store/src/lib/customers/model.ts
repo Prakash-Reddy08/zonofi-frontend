@@ -712,3 +712,14 @@ export interface CustomerDetailsData {
   isActive: boolean;
   status: string;
 }
+
+export interface GetCustomerRoutesResponse {
+  customerGroupName: string;
+  customerGroupId: string;
+}
+
+export interface GetCustomerRoutesParams {
+  workspaceId: string;
+  inviteId?: string;
+  hierarchy: string;
+}

@@ -6,7 +6,9 @@ import CreditCash from './credit-cash.svg';
 import DebitCash from './debit-cash.svg';
 import ShoppingBag from './shopping-bag.svg';
 import LedgerBook from './ledger-book.svg';
+import LedgerBookZono from './ledger-book-zono.svg';
 import Chat from './chat.svg';
+import ChatZono from './chat-zono.svg';
 import Stock from './stock.svg';
 import Pack from './pack.svg';
 import SchemeCode from './scheme-code.svg';
@@ -57,6 +59,7 @@ import ZonoMoneyIcon from './zono_money.svg';
 import LeftArrow from './leftArrow.svg';
 import TopArrow from './topArrow.svg';
 import Payments from './payments.svg';
+import PaymentsZono from './payments-zono.svg';
 import PharmConnectLogo from './pharmconnect_logo.svg';
 import PharmConnectLogoWithName from './pharmconnect_logo_with_name.svg';
 import PharmConnectName from './pharmconnect_name_logo.svg';
@@ -89,6 +92,7 @@ import Rocket from './rocket.svg';
 import NotificationBell from './notificationBell.svg';
 import ZonoLogo from './zono-logo.svg';
 import ZonoHorizontal from './zono-horizontal.svg';
+import ShoppingBagZono from './shopping-bag-zono.svg';
 import { AppName } from '../../types';
 
 export const SVGS = {
@@ -97,9 +101,10 @@ export const SVGS = {
   OpeningBalance: OpeningBalance,
   CreditCash: CreditCash,
   DebitCash: DebitCash,
-  ShoppingBag: ShoppingBag,
-  LedgerBook: LedgerBook,
-  Chat: Chat,
+  ShoppingBag:
+    Config.APP === AppName.PHARMCONNECT ? ShoppingBag : ShoppingBagZono,
+  LedgerBook: Config.APP === AppName.PHARMCONNECT ? LedgerBook : LedgerBookZono,
+  Chat: Config.APP === AppName.PHARMCONNECT ? Chat : ChatZono,
   Stock: Stock,
   Pack: Pack,
   SchemeCode: SchemeCode,
@@ -156,7 +161,7 @@ export const SVGS = {
   ZonoMoneyIcon: ZonoMoneyIcon,
   LeftArrow: LeftArrow,
   TopArrow: TopArrow,
-  Payments: Payments,
+  Payments: Config.APP === AppName.PHARMCONNECT ? Payments : PaymentsZono,
   PharmConnectLogo: PharmConnectLogo,
   LogoWithName:
     Config.APP === AppName.PHARMCONNECT ? PharmConnectLogoWithName : ZonoLogo,

@@ -5,7 +5,14 @@ import { Text, View } from 'react-native';
 import { Strings } from '../constants';
 import { GradientButton } from '../common';
 import { SVGS } from '../assets';
-import { getLatestOrder, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getLatestOrder,
+  getSelectedPrincipalAccount,
+  store,
+  useAppSelector,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface PlaceOrderBannerProps {
   navigateToProducts: () => void;
@@ -15,9 +22,43 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   navigateToProducts,
 }) => {
   const latestOrder = useAppSelector(getLatestOrder);
+  const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
+  const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
+  React.useEffect(() => {
+    fetchProducts({
+      workspaceId: selectedPrincipal.principalWorkspaceId || '',
+      params: {
+        pageNo: 1,
+        pageSize: 20,
+        customerId: selectedPrincipal.inviteId || '',
+      },
+      body: {
+        searchKey: '',
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        // sortDirection: selectedSortField.direction,
+        // sortBy: selectedSortField.field,
+        // inventoryFilter: '',
+        // stockFilter: '',
+        // divisionIds: [],
+        // cfaIds: [],
+        // statusFilter: '',
+        // collectionIds: [],
+        // skuCode: '',
+      },
+      dispatchFilter: false,
+    });
+  }, [selectedPrincipal]);
+
+  React.useEffect(() => {
+    console.log(fetchProductsResponse, 'PROCUTS');
+  }, [fetchProductsResponse]);
+
+  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
   return (
-    !latestOrder && (
+    <ShimmerPlaceholder visible={!fetchProductsResponse.isLoading}>
       <LinearGradient
         colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
         style={[
@@ -59,6 +100,6 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
           <SVGS.HomeBanner />
         </View>
       </LinearGradient>
-    )
+    </ShimmerPlaceholder>
   );
 };

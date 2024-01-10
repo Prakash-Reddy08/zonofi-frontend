@@ -30,8 +30,8 @@ export const RadioButtonItem: React.FC<RadioButtonItemProps> = ({
     >
       <AnimatedRadioButton
         checked={checked}
-        checkedBackgroundColor={colors['lightTheme'].crayolaBlue}
-        checkedBorderColor={colors['lightTheme'].crayolaBlue}
+        checkedBackgroundColor={colors['lightTheme'].primary}
+        checkedBorderColor={colors['lightTheme'].primary}
         uncheckedBackgroundColor={colors['lightTheme'].white}
         uncheckedBorderColor={colors['lightTheme'].grey}
       />

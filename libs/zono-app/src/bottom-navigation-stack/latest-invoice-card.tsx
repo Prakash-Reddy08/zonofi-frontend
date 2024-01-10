@@ -62,7 +62,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 style={[
                   globalStyles.poppinSemiBold12,
                   {
-                    color: colors['lightTheme'].brandiesBlue,
+                    color: colors['lightTheme'].textFour,
                   },
                 ]}
               >
@@ -71,7 +71,7 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
               <Icon
                 type="antdesign"
                 name="right"
-                color={colors['lightTheme'].brandiesBlue}
+                color={colors['lightTheme'].textFour}
                 size={12}
                 style={[globalStyles.mL4]}
               />

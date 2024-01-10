@@ -11,9 +11,14 @@
 /apps/field-collection-native-app/node_modules
 /apps/seller-native-app/node_modules
 /apps/zono-mobile-app/node_modules
+/yarn.lock
 
 # react-native-ultimate-config
 /apps/zono-mobile-app/rnuc.xcconfig
+/apps/zono-mobile-app/ios/rnuc.xcconfig
+
+#NX Cachee
+.nx/cache
 
 # IDEs and editors
 /.idea

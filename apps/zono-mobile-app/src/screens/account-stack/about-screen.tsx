@@ -49,7 +49,7 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
             { backgroundColor: colors['lightTheme'].white },
           ]}
         >
-          <SVGS.PharmConnectLogoWithName height={69} width={161} />
+          <SVGS.LogoWithName height={69} width={161} />
           <PoweredBy />
         </View>
 

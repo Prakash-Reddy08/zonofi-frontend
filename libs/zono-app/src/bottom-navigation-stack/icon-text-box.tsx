@@ -1,9 +1,16 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import {
+  StyleProp,
+  Text,
+  TextStyle,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
 import { Copilot } from '../types';
+import { SVGS } from '../assets';
 
 interface IconTextBoxProps {
   Icon: React.ReactNode;
@@ -11,6 +18,8 @@ interface IconTextBoxProps {
   onPress?: () => void;
   copilot?: Copilot;
   comingSoon?: boolean;
+  alignment?: 'row' | 'col';
+  textStyle?: StyleProp<TextStyle>;
 }
 
 export const IconTextBox: React.FC<IconTextBoxProps> = ({
@@ -19,6 +28,8 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   onPress,
   copilot,
   comingSoon = false,
+  alignment = 'row',
+  textStyle = [globalStyles.poppinSemiBold16, globalStyles.mT4],
 }) => {
   return (
     <TouchableOpacity
@@ -55,7 +66,9 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
       )}
       <View
         style={[
-          globalStyles.flexRowAlCenter,
+          alignment === 'row'
+            ? globalStyles.flexRowAlCenter
+            : globalStyles.flexColAlCenterJcCenter,
           globalStyles.pH12,
           globalStyles.pB12,
           globalStyles.gap12,
@@ -65,8 +78,8 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
         {Icon}
         <Text
           style={[
-            globalStyles.poppinSemiBold16,
-            globalStyles.mT4,
+            textStyle,
+            // globalStyles.mT4,
             { color: colors['lightTheme'].textPrimary },
           ]}
         >

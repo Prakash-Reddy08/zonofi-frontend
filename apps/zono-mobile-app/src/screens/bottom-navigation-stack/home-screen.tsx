@@ -22,6 +22,7 @@ import {
   OrderSummarySection,
   ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
+  QuickLinksGroup,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -114,7 +115,7 @@ export const HomeScreen: React.FC<
   };
   return (
     <View style={[globalStyles.flex1]}>
-      <StatusBar backgroundColor={colors['lightTheme'].primary} />
+      <StatusBar backgroundColor={colors['lightTheme'].header} />
       <ScrollView
         stickyHeaderIndices={[0]}
         showsVerticalScrollIndicator={false}
@@ -130,10 +131,9 @@ export const HomeScreen: React.FC<
           }}
         />
         <LinearGradient
-          colors={[
-            colors['lightTheme'].primary,
-            colors['lightTheme'].secondary,
-          ]}
+          colors={Object.values(
+            colors['lightTheme'].homeScreenBackgroundColors
+          )}
           onLayout={() => {
             if (!guidedTourComplete) {
               goToNth(2);
@@ -142,27 +142,11 @@ export const HomeScreen: React.FC<
           locations={[0, 0.4]}
           style={{ marginBottom: bottomInsets }}
         >
-          <View
-            style={[
-              globalStyles.posAbsolute,
-              globalStyles.posLeft0,
-              globalStyles.posRight0,
-              globalStyles.posTop0,
-              globalStyles.width100,
-              globalStyles.height100,
-            ]}
-          >
-            <SVGS.ConnectedDots
-              width={ACTUAL_WIDTH}
-              height={ACTUAL_HEIGHT}
-              viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
-            />
-          </View>
           <View style={[globalStyles.mT12]}>
             <Text
               style={[
                 globalStyles.poppinSemiBold14,
-                { color: colors['lightTheme'].textTertiary },
+                { color: colors['lightTheme'].homeScreenHeaderText },
                 styles.scrollHeader,
               ]}
             >
@@ -170,54 +154,7 @@ export const HomeScreen: React.FC<
             </Text>
             <OrderSummarySection />
           </View>
-          <View style={[globalStyles.mT12]}>
-            <Text
-              style={[
-                globalStyles.poppinSemiBold14,
-                { color: colors['lightTheme'].textTertiary },
-                styles.scrollHeader,
-              ]}
-            >
-              {Strings.QUICK_LINKS}
-            </Text>
-            <View
-              style={[
-                globalStyles.flex1,
-                globalStyles.flexRowAlCenterJcSpaceEve,
-                globalStyles.mL4,
-                globalStyles.mR8,
-                globalStyles.gap8,
-              ]}
-            >
-              <CopilotStep
-                text={TourGuideConfig.four.text}
-                order={TourGuideConfig.four.order}
-                name={TourGuideConfig.four.name}
-              >
-                <IconTextBox
-                  Icon={<SVGS.ShoppingBag />}
-                  text={Strings.CATALOG}
-                  onPress={() => {
-                    //@ts-ignore
-                    navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-                      screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
-                    });
-                  }}
-                />
-              </CopilotStep>
-              <IconTextBox
-                Icon={<SVGS.LedgerBook />}
-                text={Strings.LEDGER}
-                comingSoon={true}
-                onPress={() => {
-                  //@ts-ignore
-                  navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-                    screen: ZONOAPPROUTES.LEDGER_SCREEN,
-                  });
-                }}
-              />
-            </View>
-          </View>
+          <QuickLinksGroup navigation={navigation} />
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
           <OrdersAndDashboardInfo
             navigateToOrders={navigateToOrders}

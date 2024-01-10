@@ -55,7 +55,7 @@ export const TabView: React.FC<TabViewProps> = ({
   renderScene,
   bottomInsets = 0,
   currScreenName,
-  tabBarBackgroundColor = colors['lightTheme'].primary,
+  tabBarBackgroundColor = colors['lightTheme'].header,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(0);
   const navigation = useNavigation();

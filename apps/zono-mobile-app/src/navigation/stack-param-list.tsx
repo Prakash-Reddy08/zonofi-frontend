@@ -14,11 +14,13 @@ export type RootStackParamList = {
   AuthStack: undefined;
   PrincipalStack: undefined;
   BottomNavigationStack: undefined;
+  BottomNavigationSalesRepStack: undefined;
   QuickLinksStack: undefined;
   CartStack: undefined;
   OrderStack: undefined;
   ReturnsStack: undefined;
   AccountStack: undefined;
+  SalesRepPrincipalDetailsScreen: undefined;
 };
 
 /**
@@ -150,6 +152,70 @@ export type BottomNavigationStackNavProps<
 > = {
   navigation: NativeStackNavigationProp<BottomNavigationStackParamList, T>;
   route: RouteProp<BottomNavigationStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for BottomNavigationStackParamList.
+ *
+ * Represents the navigation parameter types for the Bottom Navigation Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type ScreenParams = BottomNavigationStackParamList;
+ * ```
+ *
+ * @property HomeScreen - Represents the Home screen with no navigation parameters.
+ * @property CartScreen - Represents the Cart screen with no navigation parameters.
+ * @property OrdersScreen - Represents the Orders screen with no navigation parameters.
+ * @property ReturnsScreen - Represents the Returns screen with no navigation parameters.
+ * @property MoreOptionsScreen - Represents the MoreOptions screen with no navigation parameters.
+ */
+export type BottomNavigationSalesRepStackParamList = {
+  SalesRepHomeScreen: {
+    bottomInsets: number;
+    onPressFeeds?: () => void;
+    onPressPrincipalItem?: () => void;
+  };
+  RoutesScreen: {
+    bottomInsets: number;
+  };
+  DayBookScreen: {
+    bottomInsets: number;
+  };
+  AccountScreen: {
+    bottomInsets: number;
+  };
+};
+
+/**
+ * TypeScript type definition for BottomNavigationStackNavProps.
+ *
+ * Represents the navigation and route props for the screens in the Bottom Navigation Stack of a React Native app.
+ * It is a generic type that takes a union of keys from the BottomNavigationStackParamList as its type parameter.
+ *
+ * @example
+ * ```
+ * // Sample usage:
+ * type HomeScreenProps = BottomNavigationStackNavProps<'HomeScreen'>;
+ * type CartScreenProps = BottomNavigationStackNavProps<'CartScreen'>;
+ * ```
+ *
+ * @typeParam T - A generic type parameter that should be a keyof BottomNavigationStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in BottomNavigationStackParamList for the given screen.
+ */
+export type BottomNavigationSalesRepStackNavProps<
+  T extends keyof BottomNavigationSalesRepStackParamList
+> = {
+  navigation: NativeStackNavigationProp<
+    BottomNavigationSalesRepStackParamList,
+    T
+  >;
+  route: RouteProp<BottomNavigationSalesRepStackParamList, T>;
 };
 
 /**

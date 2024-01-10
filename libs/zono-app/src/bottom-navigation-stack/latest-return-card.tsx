@@ -16,6 +16,8 @@ import {
 } from '../helpers';
 import { Avatar, DownloadButton } from '../common';
 import _ from 'lodash';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface LatestReturnCardProps {
   isLatest?: boolean;
@@ -80,26 +82,53 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
               >
                 {Strings.LATEST_RETURN}
               </Text>
-              <TouchableOpacity
-                onPress={onLatestPress}
-                style={[
-                  globalStyles.flexRowAlCenterJcCenter,
-                  globalStyles.pH8,
-                  { backgroundColor: colors['lightTheme'].cashyGreenOpacity20 },
-                ]}
-                disabled
-              >
-                <Text
+              {UltimateConfig.APP === AppName.PHARMCONNECT ? (
+                <TouchableOpacity
+                  onPress={onLatestPress}
                   style={[
-                    globalStyles.poppinSemiBold12,
+                    globalStyles.flexRowAlCenterJcCenter,
+                    globalStyles.pH8,
                     {
-                      color: colors['lightTheme'].cashyGreen,
+                      backgroundColor: colors['lightTheme'].cashyGreenOpacity20,
                     },
                   ]}
+                  disabled
                 >
-                  {Strings.COMING_SOON}
-                </Text>
-              </TouchableOpacity>
+                  <Text
+                    style={[
+                      globalStyles.poppinSemiBold12,
+                      {
+                        color: colors['lightTheme'].cashyGreen,
+                      },
+                    ]}
+                  >
+                    {Strings.COMING_SOON}
+                  </Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={[globalStyles.flexRowAlCenterJcCenter]}
+                  onPress={onLatestPress}
+                >
+                  <Text
+                    style={[
+                      globalStyles.poppinSemiBold12,
+                      {
+                        color: colors['lightTheme'].textFour,
+                      },
+                    ]}
+                  >
+                    {Strings.VIEW_ALL_RETURNS}
+                  </Text>
+                  <Icon
+                    type="antdesign"
+                    name="right"
+                    color={colors['lightTheme'].textFour}
+                    size={12}
+                    style={[globalStyles.mL4]}
+                  />
+                </TouchableOpacity>
+              )}
             </View>
           )}
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>

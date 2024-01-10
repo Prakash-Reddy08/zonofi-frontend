@@ -12,10 +12,12 @@ import {
   colors,
   globalStyles,
   ComingSoonPlaceholder,
+  AppName,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
+import UltimateConfig from 'react-native-ultimate-config';
 const COMING_SOON = true;
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
@@ -47,7 +49,7 @@ export const LedgerScreen: React.FC<
     [setOpenDateRange, setDateRange]
   );
 
-  if (COMING_SOON) {
+  if (UltimateConfig.APP === AppName.PHARMCONNECT) {
     return (
       <SafeAreaView
         style={[

@@ -1,6 +1,7 @@
 export const ZONOAPPROUTES = {
   AUTH_STACK: 'AuthStack',
   BOTTOM_NAVIGATION_STACK: 'BottomNavigationStack',
+  BOTTOM_NAVIGATION_STACK_SALES_REP: 'BottomNavigationSalesRepStack',
   PRINCIPAL_SIDEBAR_STACK: 'PrincipalSideBarStack',
   PRINCIPAL_STACK: 'PrincipalStack',
   QUICK_LINKS_STACK: 'QuickLinksStack',
@@ -13,6 +14,10 @@ export const ZONOAPPROUTES = {
   PRINCIPAL_SELECTION_SCREEN: 'PrincipalSelectionScreen',
   OTP_SCREEN: 'OtpScreen',
   HOME_SCREEN: 'HomeScreen',
+  SALES_REP_HOME_SCREEN: 'SalesRepHomeScreen',
+  SALES_REP_PRINCIPAL_DETIALS_SCREEN: 'SalesRepPrincipalDetailsScreen',
+  ROUTES_SCREEN: 'RoutesScreen',
+  DAYBOOK_SCREEN: 'DayBookScreen',
   CART_SCREEN: 'CartScreen',
   MORE_OPTIONS_SCREEN: 'MoreOptionsScreen',
   ORDERS_SCREEN: 'OrdersScreen',

@@ -16,6 +16,7 @@ import {
   globalStyles,
   AppliedFilters,
   ComingSoonPlaceholder,
+  AppName,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
@@ -31,6 +32,7 @@ import {
   ProductsScreenSearchFilterModal,
 } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
+import UltimateConfig from 'react-native-ultimate-config';
 
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
@@ -109,7 +111,11 @@ export const ProductsScreen: React.FC<
                 name="sliders"
                 type="font-awesome"
                 size={25}
-                color={colors['lightTheme'].secondary}
+                color={
+                  UltimateConfig.APP === AppName.PHARMCONNECT
+                    ? colors['lightTheme'].secondary
+                    : colors['lightTheme'].grey
+                }
                 style={[globalStyles.mH12]}
               />
             </TouchableOpacity>
@@ -166,12 +172,20 @@ export const ProductsScreen: React.FC<
         tabBarConfig={{
           height: 32,
           safeMargins: 70,
-          tabsTextColor: colors['lightTheme'].crayolaBlue,
-          tabSliderTextColor: colors['lightTheme'].crayolaBlue,
-          tabViewBackgroundColor: colors['lightTheme'].brightGrayOpacity70,
-          tabSliderBackgroundColor: colors['lightTheme'].secondary,
+          tabsTextColor:
+            colors['lightTheme'].productsScreenTabHeaderColors.tabsTextColor,
+          tabSliderTextColor:
+            colors['lightTheme'].productsScreenTabHeaderColors
+              .tabSliderTextColor,
+          tabViewBackgroundColor:
+            colors['lightTheme'].productsScreenTabHeaderColors
+              .tabViewBackgroundColor,
+          tabSliderBackgroundColor:
+            colors['lightTheme'].productsScreenTabHeaderColors
+              .tabSliderBackgroundColor,
           tabContainerStyle: [globalStyles.mV12],
-          tabViewTextColor: colors['lightTheme'].textTertiary,
+          tabViewTextColor:
+            colors['lightTheme'].productsScreenTabHeaderColors.tabViewTextColor,
           belowTabBarComponent: BelowTabBarComponent,
           appliedFilterComponent: appliedFilterComponent,
           showBack: true,

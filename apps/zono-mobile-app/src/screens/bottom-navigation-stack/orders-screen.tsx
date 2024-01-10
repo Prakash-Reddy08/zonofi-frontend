@@ -33,8 +33,15 @@ import { useFocusEffect } from '@react-navigation/native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import Config from 'react-native-ultimate-config';
-import { SafeAreaView, StatusBar, View } from 'react-native';
+import {
+  SafeAreaView,
+  StatusBar,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Icon from 'react-native-easy-icon';
 
 const SLIDER_MARGIN = 50;
 const SLIDER_HEIGHT = 32;
@@ -171,17 +178,71 @@ export const OrdersScreen: React.FC<
           <View
             style={{
               height: top,
-              backgroundColor: colors['lightTheme'].primary,
+              backgroundColor: colors['lightTheme'].header,
             }}
           />
-          <View style={{ backgroundColor: colors['lightTheme'].primary }}>
-            <OrdersScreenHeader
+          <View
+            style={[
+              { backgroundColor: colors['lightTheme'].header },
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH20,
+              globalStyles.pV20,
+            ]}
+          >
+            {/* <OrdersScreenHeader
               onPressSearchBar={() => {
                 ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
               }}
               onCalendarPress={() => setOpenDateRange(true)}
               onSliderPress={handlePresentModalPress}
-            />
+            /> */}
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Icon
+                name="left"
+                type="antdesign"
+                size={24}
+                color={colors['lightTheme'].primary}
+              />
+              <Text style={[globalStyles.poppinSemiBold18, globalStyles.mL12]}>
+                {Strings.ORDERS}
+              </Text>
+            </View>
+
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <TouchableOpacity
+                onPress={() => {
+                  ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
+                }}
+              >
+                <Icon
+                  name="search1"
+                  type="antdesign"
+                  size={25}
+                  color={colors['lightTheme'].grey}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setOpenDateRange(true);
+                }}
+              >
+                <Icon
+                  name="calendar"
+                  type="antdesign"
+                  size={25}
+                  color={colors['lightTheme'].grey}
+                  style={[globalStyles.mH16]}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handlePresentModalPress}>
+                <Icon
+                  name="sliders"
+                  type="font-awesome"
+                  size={25}
+                  color={colors['lightTheme'].grey}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
           <OrdersView navigate={navigateToOrderDetails} dateRange={dateRange} />
         </View>

@@ -15,14 +15,12 @@ interface TabBarItemProps {
   copilot?: Copilot;
 }
 
-const activeIcons = {
-  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['Home'],
-  [ZONOAPPROUTES.CART_STACK]: SVGS['Cart'],
-  [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['Orders'],
-  [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['Returns'],
-};
-const inactiveIcons = {
+const Icons = {
   [ZONOAPPROUTES.HOME_SCREEN]: SVGS['HomeInActive'],
+  [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
+  [ZONOAPPROUTES.ROUTES_SCREEN]: SVGS['Billed'],
+  [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['LedgerBook'],
+  [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Calendar'],
   [ZONOAPPROUTES.CART_STACK]: SVGS['CartInActive'],
   [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
   [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
@@ -36,6 +34,15 @@ const toShow = {
   [ZONOAPPROUTES.CART_SCREEN]: false,
   [ZONOAPPROUTES.PRODUCTS_SCREEN]: false,
 };
+
+// const toShow = {
+//   [ZONOAPPROUTES.HOME_SCREEN]: true,
+//   [ZONOAPPROUTES.CART_STACK]: true,
+//   [ZONOAPPROUTES.ORDERS_SCREEN]: true,
+//   [ZONOAPPROUTES.RETURNS_SCREEN]: true,
+//   [ZONOAPPROUTES.CART_SCREEN]: false,
+//   [ZONOAPPROUTES.PRODUCTS_SCREEN]: false,
+// };
 export const TabBarItem: React.FC<TabBarItemProps> = ({
   isFocused,
   options,
@@ -45,7 +52,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   routeName,
   copilot,
 }) => {
-  const SVG = inactiveIcons[routeName];
+  const SVG = Icons[routeName];
   const isVisible = toShow[routeName];
   return (
     isVisible && (

@@ -8,6 +8,7 @@ import { store } from '@zonofi/seller-rtk-store';
 import { useFreeRasp } from 'freerasp-react-native';
 import RNExitApp from 'react-native-exit-app';
 import {
+  AppName,
   EmitterKeys,
   TourTooltip,
   colors,
@@ -23,6 +24,7 @@ import SpInAppUpdates, {
   StartUpdateOptions,
 } from 'sp-react-native-in-app-updates';
 import Config from 'react-native-ultimate-config';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const theme = {
   ...DefaultTheme,
@@ -143,17 +145,23 @@ const App = () => {
   return (
     <Provider store={store}>
       <GestureHandlerRootView style={[globalStyles.flex1]}>
-        <CopilotProvider
-          svgMaskPath={getSvgMaskPath}
-          tooltipComponent={TooltipComponent}
-          stepNumberComponent={StepNumberComponent}
-          tooltipStyle={globalStyles.tooltip}
-          androidStatusBarVisible={Platform.OS === 'android'}
-        >
+        {UltimateConfig.APP === AppName.SALES_REP ? (
           <ThemeProvider theme={theme}>
             <RootNavigator />
           </ThemeProvider>
-        </CopilotProvider>
+        ) : (
+          <CopilotProvider
+            svgMaskPath={getSvgMaskPath}
+            tooltipComponent={TooltipComponent}
+            stepNumberComponent={StepNumberComponent}
+            tooltipStyle={globalStyles.tooltip}
+            androidStatusBarVisible={Platform.OS === 'android'}
+          >
+            <ThemeProvider theme={theme}>
+              <RootNavigator />
+            </ThemeProvider>
+          </CopilotProvider>
+        )}
       </GestureHandlerRootView>
     </Provider>
   );

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "456126078185",
+    "project_id": "zonodigital",
+    "storage_bucket": "zonodigital.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:456126078185:android:96e76ef296dd654504e478",
+        "android_client_info": {
+          "package_name": "com.zono.sales.qa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBb7ThRRIC3cSfNOEoVgR7OtPeRnvQxL3U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

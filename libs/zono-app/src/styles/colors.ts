@@ -112,16 +112,23 @@ const common = {
   lightBlack80Opacity: '#1D1D22CC',
   white: '#FFFFFF',
   white60Opacity: 'rgba(255, 255, 255, 0.6)',
+  denim: '#3179B6',
+  lightGrassGreen: '#ADD219',
 };
 
 const zonoDigitalColors = {
-  primary: '#5A225C',
+  primary: '#34A7E8',
+  header: '#F8F8F8',
+  background: '#F8F8F8',
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
   secondary: '#FFFFFF',
-  tertiary: '#EAEAEA',
+  iconPrimary: common.grey,
+  tertiary: '#F8F8F8',
   textPrimary: '#000000',
   textSecondary: '#808285',
   textTertiary: '#FFFFFF',
+  textFour: '#34A7E8',
+  homeScreenHeaderText: '#231F20',
   darkBlueGradient: {
     firstColor: '#8546DB',
     thirdColor: '#67C3F7',
@@ -141,17 +148,37 @@ const zonoDigitalColors = {
     one: '#8546DB',
     two: '#67C3F7',
   },
+  principalSelectionScreenColors: {
+    first: '#FCD7D7',
+    two: '#FFFFFF',
+  },
+  homeScreenBackgroundColors: {
+    first: '#F8F8F8',
+    second: '#FFFFFF',
+  },
+  productsScreenTabHeaderColors: {
+    tabsTextColor: common.crayolaBlue,
+    tabSliderTextColor: common.white,
+    tabViewBackgroundColor: common.brightGrayOpacity70,
+    tabSliderBackgroundColor: '#34A7E8',
+    tabViewTextColor: common.grey,
+  },
   ...common,
 };
 
 const pharmConnectColors = {
   primary: '#1231A6',
+  header: '#1231A6',
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
   secondary: '#FFFFFF',
+  iconPrimary: common.white,
+  background: '#EAEAEA',
   tertiary: '#EAEAEA',
   textPrimary: '#000000',
   textSecondary: '#808285',
   textTertiary: '#FFFFFF',
+  textFour: '#0067FF',
+  homeScreenHeaderText: '#FFFFFF',
   darkBlueGradient: {
     firstColor: '#183FCD',
     secondColor: '#1439BB',
@@ -170,12 +197,27 @@ const pharmConnectColors = {
     one: '#0067FF',
     two: '#DBD1F5',
   },
+  principalSelectionScreenColors: {
+    first: '#FFFFFF',
+    two: '#FBAA2F',
+  },
+  homeScreenBackgroundColors: {
+    first: '#1231A6',
+    second: '#FFFFFF',
+  },
+  productsScreenTabHeaderColors: {
+    tabsTextColor: common.crayolaBlue,
+    tabSliderTextColor: common.crayolaBlue,
+    tabViewBackgroundColor: common.brightGrayOpacity70,
+    tabSliderBackgroundColor: common.white,
+    tabViewTextColor: common.white,
+  },
   ...common,
 };
 
 export const colors = {
   lightTheme:
-    Config.APP === AppName.PHARMCONNECT
-      ? pharmConnectColors
-      : zonoDigitalColors,
+    Config.APP === AppName.ZONO_DIGITAL || AppName.SALES_REP
+      ? zonoDigitalColors
+      : pharmConnectColors,
 };

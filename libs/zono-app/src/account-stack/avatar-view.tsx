@@ -66,7 +66,7 @@ export const AvatarView: React.FC<AvatarProps> = ({
               height: IMAGE_DIMENTION,
             },
           ]}
-          resizeMode="cover"
+          resizeMode="contain"
         />
       )}
       {profilePicTag && (

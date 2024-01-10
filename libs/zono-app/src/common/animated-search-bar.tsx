@@ -56,7 +56,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
           name="left"
           type="antdesign"
           size={ICON_SIZE}
-          color={colors['lightTheme'].secondary}
+          color={colors['lightTheme'].iconPrimary}
         />
       </TouchableOpacity>
       <SearchBar

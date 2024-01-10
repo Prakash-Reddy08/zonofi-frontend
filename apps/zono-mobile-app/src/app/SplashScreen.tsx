@@ -6,6 +6,7 @@ import {
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AppName,
   AsyncStorageKeys,
   LOTTIE,
   PoweredBy,
@@ -22,6 +23,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '../navigation';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
+import UltimateConfig from 'react-native-ultimate-config';
 
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   navigation,
@@ -58,7 +60,13 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   React.useEffect(() => {
     if (animationFinished) {
       if (isAuthenticated) {
-        checkNotificationPermission();
+        if (UltimateConfig.APP === AppName.SALES_REP) {
+          navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP, {
+            screen: ZONOAPPROUTES.SALES_REP_HOME_SCREEN,
+          });
+        } else {
+          checkNotificationPermission();
+        }
       } else {
         if (showIntroScreens) {
           //@ts-ignore

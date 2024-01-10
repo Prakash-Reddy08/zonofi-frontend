@@ -78,6 +78,11 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
   },
+  flexRowAlCenterJcFlexEnd: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
   flexColAlCenterJcCenter: {
     flexDirection: 'column',
     justifyContent: 'center',
@@ -562,6 +567,9 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 24,
   },
   /* --- Gap --- */
+  gap0: {
+    gap: 0,
+  },
   gap2: {
     gap: 2,
   },
@@ -851,6 +859,9 @@ export const globalStyles = StyleSheet.create({
   },
   posBottom20: {
     bottom: 20,
+  },
+  posBottom40: {
+    bottom: 40,
   },
   posRight0: {
     right: 0,

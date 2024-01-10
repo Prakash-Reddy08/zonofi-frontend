@@ -5,6 +5,7 @@ import { BottomNavigationStack } from './bottom-navigation-stack';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
+  AppName,
   ZONOAPPROUTES,
   navigationRef,
   useNotificationServices,
@@ -18,6 +19,9 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
+import Config from 'react-native-ultimate-config';
+import { BottomNavigationSalesRepStack } from './bottom-navigation-stack-sales-rep';
+import { SalesRepPrincipalDetailsScreen } from '../screens';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -31,7 +35,7 @@ export const AuthNavigator = () => {
   );
 };
 
-export const AppNavigator = () => {
+export const MainAppNavigator = () => {
   return (
     <RootStack.Group screenOptions={{ headerShown: false }}>
       <RootStack.Screen
@@ -61,6 +65,48 @@ export const AppNavigator = () => {
       />
     </RootStack.Group>
   );
+};
+
+export const SalesAppNavigator = () => {
+  return (
+    <RootStack.Group screenOptions={{ headerShown: false }}>
+      {/* <RootStack.Screen
+        name={ZONOAPPROUTES.PRINCIPAL_STACK}
+        component={PrincipalStack}
+      /> */}
+      <RootStack.Screen
+        name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK_SALES_REP}
+        component={BottomNavigationSalesRepStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.QUICK_LINKS_STACK}
+        component={QuickLinksStack}
+      />
+      <RootStack.Screen name={ZONOAPPROUTES.CART_STACK} component={CartStack} />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.ORDER_STACK}
+        component={OrderStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.RETURNS_STACK}
+        component={ReturnStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.ACCOUNT_STACK}
+        component={AccountStack}
+      />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.SALES_REP_PRINCIPAL_DETIALS_SCREEN}
+        component={SalesRepPrincipalDetailsScreen}
+      />
+    </RootStack.Group>
+  );
+};
+
+export const AppNavigator = () => {
+  return Config.APP === AppName.SALES_REP
+    ? SalesAppNavigator()
+    : MainAppNavigator();
 };
 
 export const RootNavigator = () => {

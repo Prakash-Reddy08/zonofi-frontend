@@ -1,22 +1,17 @@
 import React from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, globalStyles } from '../styles';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { Avatar } from '../common';
-import { SVGS } from '../assets';
 import {
-  SelectedPrincipal,
   getSelectedPrincipalAccount,
   useAppSelector,
-  useLazyListCartQuery,
-  getHomePageLastRefreshedDateTime,
 } from '@zonofi/seller-rtk-store';
 import { CopilotStep, walkthroughable } from 'react-native-copilot';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import moment from 'moment';
-import { Copilot } from '../types';
 import { TourGuideConfig } from '../constants';
+import { NofiticationBell } from './notification-bell';
 
 interface HomeScreenHeaderProps {
   openDrawer: () => void;
@@ -35,7 +30,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pR16,
-        { backgroundColor: colors['lightTheme'].primary },
+        { backgroundColor: colors['lightTheme'].header },
       ]}
     >
       <CopilotStep
@@ -57,7 +52,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
                 style={[
                   globalStyles.poppinMedium16,
                   globalStyles.textAlignVerticalBottom,
-                  { color: colors['lightTheme'].textTertiary },
+                  { color: colors['lightTheme'].homeScreenHeaderText },
                 ]}
               >
                 {_.startCase(selectedPrincipalAccount?.spaceName)}
@@ -65,7 +60,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
               <Icon
                 type="feather"
                 name="chevron-down"
-                color={colors['lightTheme'].textTertiary}
+                color={colors['lightTheme'].homeScreenHeaderText}
                 size={20}
                 style={globalStyles.mL8}
               />
@@ -73,7 +68,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
             <Text
               style={[
                 globalStyles.poppinMedium12,
-                { color: colors['lightTheme'].white60Opacity },
+                { color: colors['lightTheme'].textSecondary },
               ]}
             >
               {selectedPrincipalAccount?.customerCode}
@@ -95,79 +90,3 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
     </SafeAreaView>
   );
 };
-
-interface NofiticationBell {
-  onPress: () => void;
-  selectedPrincipalAccount: SelectedPrincipal;
-  copilot?: Copilot;
-}
-
-const NofiticationBell: React.FC<NofiticationBell> = ({
-  onPress,
-  selectedPrincipalAccount,
-  copilot,
-}) => {
-  const [fetch] = useLazyListCartQuery();
-
-  const getCartList = () => {
-    if (
-      !_.isNull(selectedPrincipalAccount?.inviteId) &&
-      !_.isEmpty(selectedPrincipalAccount?.inviteId)
-    ) {
-      fetch({
-        workspaceId: selectedPrincipalAccount?.principalWorkspaceId,
-        body: {
-          customerId: selectedPrincipalAccount?.inviteId,
-          includeActiveOrders: true,
-          includeSummary: true,
-        },
-      });
-    }
-  };
-
-  React.useEffect(() => {
-    getCartList();
-  }, [selectedPrincipalAccount]);
-
-  return (
-    <TouchableOpacity
-      {...copilot}
-      onPress={onPress}
-      style={[
-        globalStyles.p8,
-        globalStyles.borderRd20,
-        { backgroundColor: colors['lightTheme'].secondary },
-      ]}
-    >
-      <SVGS.Bell />
-      <NotificationIcon />
-    </TouchableOpacity>
-  );
-};
-
-interface NotificationIconProps {}
-
-const NotificationIcon: React.FC<NotificationIconProps> = () => {
-  const lastRefreshedDateTime = useAppSelector(
-    getHomePageLastRefreshedDateTime
-  );
-  const isRead = moment(lastRefreshedDateTime).diff(moment()) > 0;
-  return (
-    isRead && (
-      <Icon
-        name="dot-single"
-        type="entypo"
-        color="red"
-        size={30}
-        style={[globalStyles.posAbsolute, styles.absolute]}
-      />
-    )
-  );
-};
-
-const styles = StyleSheet.create({
-  absolute: {
-    top: -10,
-    right: -1,
-  },
-});
