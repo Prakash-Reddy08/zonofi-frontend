@@ -195,7 +195,7 @@ export const WorkspaceList: React.FC<WorkspaceListProps> = ({
   ];
 
   return (
-    <View style={{ flex: 1, height: '90vh' }}>
+    <View style={{ flex: 1, height: '90vh', minHeight: '83vh' }}>
       <ReactTable
         columns={columns}
         data={data}
