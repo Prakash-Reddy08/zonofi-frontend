@@ -293,16 +293,6 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
     listData = response?.data?.customers;
   }
 
-  const handleNavigate = () => {};
-  const columns = useReactTableCell(
-    cfaSelectCustomerConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SVGS.sortbyIcon,
-    handleNavigate
-  );
-
   const goBack = () => {
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
@@ -404,7 +394,7 @@ export const CfaUploadOrderSelectCustomerScreen: React.FC<{}> = () => {
               customersList={listData}
               buildData={buildData}
               pageNo={pageNo}
-              columns={columns}
+              columnConfig={cfaSelectCustomerConfig}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}

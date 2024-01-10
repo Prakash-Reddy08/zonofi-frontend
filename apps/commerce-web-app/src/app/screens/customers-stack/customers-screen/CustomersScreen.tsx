@@ -108,7 +108,6 @@ const Customers: React.FC = () => {
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
-
   const getCustDivisions = () => {
     divisionFetch({
       workspaceId: workspaceId,
@@ -352,10 +351,6 @@ const Customers: React.FC = () => {
     listData = trimMobileNum(response?.data?.customers);
   }
 
-  const handleNavigate = () => {
-    // navigate(-1);
-  };
-
   let selectedConfig = columnConfig;
   if (
     (cfaView || isLedgerFlow) &&
@@ -367,15 +362,6 @@ const Customers: React.FC = () => {
   } else if (cfaView) {
     selectedConfig = cfaColumnConfig;
   }
-
-  const columns = useReactTableCell(
-    selectedConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SVGS.sortbyIcon,
-    handleNavigate
-  );
 
   return (
     <>
@@ -484,10 +470,10 @@ const Customers: React.FC = () => {
               customersList={listData}
               buildData={buildData}
               pageNo={pageNo}
-              columns={columns}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
+              columnConfig={selectedConfig}
               navigate={navigate}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
               isLedgerFlow={isLedgerFlow}

@@ -40,6 +40,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Modal as RNModal } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
+import { useReactTableCell } from '@zonofi/seller-utilities';
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -53,11 +54,11 @@ interface CustomerListProps {
   customersList?: CustomerData[];
   buildData: (data?: SortBy) => Promise<void>;
   pageNo: number;
-  columns?: any;
   navigate: (path?: string) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
   showPlaceOrderColumn?: boolean;
   isCfaOrdersToManualOrderFlow?: boolean;
   isLedgerFlow?: boolean;
@@ -72,7 +73,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
   buildData,
   pageNo,
-  columns,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
   isCfaOrdersToManualOrderFlow,
   isLedgerFlow,
   setIsCustomerDetailsDrawerOpen,
@@ -395,6 +399,17 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               />
             </TouchableOpacity>
           ),
+        },
+        customerName: {
+          companyName: item.companyName,
+          profilePic: item.profilePic,
+          status: item.status,
+          onClick: () => {
+            setSelectedId && setSelectedId(item?.id);
+            setIsCustomerDetailsDrawerOpen &&
+              setIsCustomerDetailsDrawerOpen(true);
+          },
+          textOverflowLimit: 40,
         },
         status: {
           isActive: item.isActive,
@@ -724,6 +739,26 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       </View>
     );
   };
+
+  const checkboxData = {
+    checkboxIcon: SVGS.DefaultCheck,
+    // true
+    //   ? true
+    //     ? SVGS.Checked
+    //     : SVGS.Neutral
+    //   : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {},
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    () => {},
+    checkboxData
+  );
 
   return (
     <>
