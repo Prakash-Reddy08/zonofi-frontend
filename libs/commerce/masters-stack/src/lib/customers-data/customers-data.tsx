@@ -35,7 +35,7 @@ import {
   updateSearchKey,
   updateSearchActive,
 } from '@zonofi/seller-rtk-store';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Modal as RNModal } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
@@ -92,6 +92,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
+  const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
   React.useEffect(() => {
@@ -382,15 +383,28 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           ),
           image: (
             <TouchableOpacity
-              onPress={() => {}}
+              onPress={() => {
+                if (item?.status === 'N') {
+                  if (selectedRows?.includes(item)) {
+                    setSelectedRows(
+                      selectedRows?.filter((x) => x?.id !== item?.id)
+                    );
+                  } else {
+                    setSelectedRows([...selectedRows, item]);
+                  }
+                }
+              }}
               style={{
                 paddingRight: 20,
                 paddingLeft: 5,
               }}
+              disabled={item?.status !== 'N'}
             >
               <Image
                 source={{
-                  uri: false ? SVGS.Checked : SVGS.DefaultCheck,
+                  uri: selectedRows?.includes(item)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -760,6 +774,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     checkboxData
   );
 
+  console.log('selectedRows: ', selectedRows);
+
   return (
     <>
       <AllInclusiveTable
@@ -774,6 +790,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         onClickClose={() => setOpenShareLinkModal(false)}
         modalContent={shareLinkContent()}
       />
+      <CustomFooter left={<></>} right={<></>} />
     </>
   );
 };
