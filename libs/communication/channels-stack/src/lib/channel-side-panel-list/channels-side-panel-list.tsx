@@ -426,23 +426,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 emojiId: listItem.emojiId,
               });
             props.setSelectedFolderIdForCreateChannel(listItem.id);
-            console.log(
-              isChannel,
-              isParentFolder,
-              listItem,
-              selectedChannelData,
-              selectedFolderData,
-              'THis is a test'
-            );
-            console.log(
-              isChannel,
-              isParentFolder,
-              listItem,
-              selectedChannelData,
-              selectedFolderData,
-              'THis is a test'
-            );
-
             e.preventDefault();
           }}
         >
