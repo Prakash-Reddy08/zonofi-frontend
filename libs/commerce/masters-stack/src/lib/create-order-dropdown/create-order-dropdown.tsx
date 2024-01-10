@@ -15,6 +15,8 @@ import {
   ThemeContext,
   colors,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -29,6 +31,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 }) => {
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const userType = useGetLoggedInUserType();
   const navigate = useNavigate();
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -118,26 +121,28 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
               </Text>
             </View>
           </Pressable>
-          <Pressable onPress={goToUploadOrder} style={[]}>
-            <View style={[styles.listItem]}>
-              <CustomSvg
-                svg={SVGS.UploadIcon}
-                colors={{ fill: theme.text.primary }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-              >
-                Upload File
-              </Text>
-            </View>
-          </Pressable>
-          {userType === 'distributor' && (
+          {isPharmConnect && (
+            <Pressable onPress={goToUploadOrder} style={[]}>
+              <View style={[styles.listItem]}>
+                <CustomSvg
+                  svg={SVGS.UploadIcon}
+                  colors={{ fill: theme.text.primary }}
+                />
+                <Text
+                  style={[
+                    styles.listText,
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Upload File
+                </Text>
+              </View>
+            </Pressable>
+          )}
+          {isPharmConnect && userType === 'distributor' && (
             <Pressable onPress={goToRecommendedProducts} style={[]}>
               <View style={[styles.listItem]}>
                 <CustomSvg

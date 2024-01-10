@@ -16,3 +16,4 @@ export * from './lib/order-cart-item-list/OrderCartItemList';
 export * from './lib/upload-order-header/upload-order-header';
 export * from './lib/search-and-add-products-header/search-and-add-products';
 export * from './lib/upload-return-header/upload-return-header';
+export * from './lib/add-product-drawer/add-product-drawer';

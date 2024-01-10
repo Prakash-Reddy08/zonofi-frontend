@@ -5,7 +5,6 @@ import {
   Navigate,
   useLocation,
   matchRoutes,
-  Outlet,
   useNavigate,
 } from 'react-router-dom';
 import {
@@ -131,7 +130,7 @@ const AppNavigator: React.FC = () => {
       if (principalIndex !== -1 && principalIndex < urlParts.length - 1) {
         const name = urlParts[principalIndex + 1];
         const foundPrincipal = linkedWorkSpaces?.find((item) => {
-          return item?.spaceName === name;
+          return item?.spaceName?.split(' ').join('-') === name;
         });
         if (foundPrincipal) {
           if (
@@ -266,7 +265,7 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
-      <FavIcon connectedPOD={connectedPOD.pod} />
+      <FavIcon />
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
@@ -283,10 +282,9 @@ const AppNavigator: React.FC = () => {
           }
           component={<CommerceWebApp />}
         />
-      ) : // : shouldCommunicationAppBeRendered ? (
-      //   <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      // )
-      shouldSupportAppBeRendered ? (
+      ) : shouldCommunicationAppBeRendered ? (
+        <BaseLayout header={true} component={<CommunicationWebAppScreen />} />
+      ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
         <BaseLayout header={true} component={<SuperAdminWebApp />} />
@@ -542,7 +540,7 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
         'products',
         'returns',
         'invoices',
-        'workspace-config'
+        'workspace-config',
       ].includes(location.pathname.split('/').slice(-1)[0])
     ) {
       matching = true;

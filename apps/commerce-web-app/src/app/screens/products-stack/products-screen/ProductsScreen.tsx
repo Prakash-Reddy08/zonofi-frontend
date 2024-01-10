@@ -8,6 +8,8 @@ import {
   KeyboardItemMetaData,
   TableSkeleton,
   ComingSoon,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -88,7 +90,12 @@ export const ProductsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
-  const tabs = userType !== 'distributor' ? ['All'] : ['All', 'Recommended'];
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  const tabs =
+    userType !== 'distributor' || !isPharmConnect
+      ? ['All']
+      : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
 
   //Recommended Products Variables
@@ -337,8 +344,8 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setPageNo(1)
-  },[Object.keys(appliedFilters)?.length && appliedFilters])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -460,6 +467,8 @@ export const ProductsScreen: React.FC = () => {
       setSelectedTab(location.state?.selectedTab);
     }
   }, [location.state]);
+
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
 
   const renderSearchCard = (
     item: any,
@@ -623,16 +632,17 @@ export const ProductsScreen: React.FC = () => {
                 }
               />
             )
-          ) : (
+          ) : isProdEnv ? (
             <ComingSoon featureName="Recommended order" />
-            // <RecommendedProducts
-            //   pageNo={recPageNo}
-            //   pageSize={recPageSize}
-            //   setEndRecord={setEndRecordRecProducts}
-            //   setStartRecord={setStartRecordRecProducts}
-            //   setTotalRecord={setTotalRecordsRecProducts}
-            //   onOpenDrawer={onOpenDrawer}
-            // />
+          ) : (
+            <RecommendedProducts
+              pageNo={recPageNo}
+              pageSize={recPageSize}
+              setEndRecord={setEndRecordRecProducts}
+              setStartRecord={setStartRecordRecProducts}
+              setTotalRecord={setTotalRecordsRecProducts}
+              onOpenDrawer={onOpenDrawer}
+            />
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (

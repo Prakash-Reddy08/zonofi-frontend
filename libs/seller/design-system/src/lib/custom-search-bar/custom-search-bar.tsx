@@ -29,6 +29,7 @@ import {
   getSearchKey,
   getSearchKeyList,
   updateSearchActive,
+  updateSearchActiveScreen,
   updateSearchKey,
   updateSearchKeyList,
   useAppSelector,
@@ -92,6 +93,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
     dispatch(updateSearchKeyList([]));
     dispatch(updateSearchKey(''));
     dispatch(updateSearchActive(false));
+    dispatch(updateSearchActiveScreen(''));
     onCancelSearch && onCancelSearch();
   };
 

@@ -76,6 +76,12 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     displayText: 'Divisions',
     icon: SVGS.DivisionsTabIcon,
   },
+  // {
+  //   path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+  //   displayText: 'Channels',
+  //   permissions: [],
+  //   icon: SHARED_SVGS.channelsSideBarIcon,
+  // },
 ];
 
 export const sidebarRightPrincipalMap: SidebarRightMap = {
@@ -134,7 +140,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.NOTIFICATIONS.path,
     },
     {
-      displayText: 'Apps & Concent',
+      displayText: 'Apps & Consent',
       permissions: [],
       icon: SHARED_SVGS.sidebarAppsAndConcentIcon,
       path: ALL_ROUTES.CONFIGURATIONS.path,

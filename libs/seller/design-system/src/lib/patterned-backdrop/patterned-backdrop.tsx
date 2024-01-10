@@ -1,7 +1,14 @@
 import React from 'react';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 import { Z_SVGS } from '../assets';
-import { SHARED_SVGS, Strings, colors, fontConfig } from '@zonofi/shared';
+import {
+  Environment,
+  SHARED_SVGS,
+  Strings,
+  colors,
+  fontConfig,
+  getConfigValue,
+} from '@zonofi/shared';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
@@ -14,6 +21,8 @@ export const PatternedBackdrop: React.FC<PatternedBackdropProps> = ({
   children,
   showFooter = false,
 }) => {
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   return (
     <ImageBackground
       // @ts-ignore
@@ -23,7 +32,7 @@ export const PatternedBackdrop: React.FC<PatternedBackdropProps> = ({
     >
       <View style={styles.outerContainer}>
         {children}
-        {showFooter && (
+        {showFooter && isPharmConnect && (
           <View style={styles.container}>
             <Text style={styles.text}>{Strings.POWERED_BY}</Text>
             <img

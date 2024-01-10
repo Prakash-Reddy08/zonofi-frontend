@@ -1,0 +1,101 @@
+import { Api } from '../api';
+import { getUserData } from '../auth';
+import { useAppSelector } from '../root';
+import { getWorkspace } from '../workspace';
+import {
+  AddChannelMemberRequest,
+  Channel,
+  CreateChannelRequest,
+  ChannelListRequest,
+  ChannelListResponse,
+} from './model';
+import { commsSlice } from './slice';
+
+export const communicationApi = Api.injectEndpoints({
+  endpoints: (builder) => ({
+    addChannelMember: builder.mutation<void, AddChannelMemberRequest>({
+      query: (arg) => ({
+        url: `communication-v2/api/channel/member`,
+        method: 'POST',
+        body: arg,
+      }),
+    }),
+    createChannel: builder.mutation<Channel, CreateChannelRequest>({
+      query: (arg) => ({
+        url: `communication-v2/api/channels`,
+        method: 'POST',
+        body: arg,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(communicationApi.endpoints.getFolders.initiate(request));
+        });
+      },
+    }),
+    createFolder: builder.mutation<any, any>({
+      query: (args) => ({
+        url: `communication-v2/api/folder/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(communicationApi.endpoints.getFolders.initiate(request));
+        });
+      },
+    }),
+    // createFolder: builder.mutation<any, any>({
+    //   query: (args) => ({
+    //     url: `communication-v2/api/folder/${args.workspaceId}`,
+    //     method: 'POST',
+    //     body: args.body,
+    //   }),
+    //   async onQueryStarted(request, { dispatch, queryFulfilled }) {
+    //     queryFulfilled.then((response) => {
+    //       dispatch(communicationApi.endpoints.getChannels.initiate(request));
+    //       dispatch(communicationApi.endpoints.getFolders.initiate(request));
+    //     });
+    //   },
+    // }),
+    getChannels: builder.query<ChannelListResponse, any>({
+      query: (payload) => {
+        const { workspaceId, inviteId } = payload;
+        return {
+          url: `communication-v2/api/channels/${workspaceId}?inviteId=${inviteId}`,
+          method: 'GET',
+          // params: params,
+        };
+      },
+    }),
+    getFolders: builder.query<any, any>({
+      query: (payload) => {
+        const { workspaceId, inviteId } = payload;
+        return {
+          url: `communication-v2/api/folder/${workspaceId}?inviteId=${inviteId}`,
+          method: 'GET',
+          // params: params,
+        };
+      },
+    }),
+    getChannelDetails: builder.query<any, any>({
+      query: (payload) => {
+        const { workspaceId, channelId } = payload;
+        return {
+          url: `communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}`,
+          method: 'GET',
+        };
+      },
+    }),
+  }),
+});
+
+export const {
+  useAddChannelMemberMutation,
+  useCreateChannelMutation,
+  useLazyGetChannelsQuery,
+  useLazyGetChannelDetailsQuery,
+  useCreateFolderMutation,
+  useLazyGetFoldersQuery,
+} = communicationApi;

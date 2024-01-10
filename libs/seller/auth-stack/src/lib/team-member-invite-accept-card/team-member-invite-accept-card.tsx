@@ -9,10 +9,18 @@ import {
   useRegenerateTokenMutation,
   getRefreshToken,
 } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, Button, colors, fontConfig } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Button,
+  Environment,
+  ThemeContext,
+  colors,
+  fontConfig,
+  getConfigValue,
+} from '@zonofi/shared';
 import _ from 'lodash';
 
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -29,7 +37,8 @@ export const TeamMemberInviteAcceptCard: React.FC<
 > = ({ inviteDetails }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
+  const { theme } = useContext(ThemeContext);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const [acceptInvite] = useAcceptTeamInviteMutation();
   const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
   const [regenerateToken] = useRegenerateTokenMutation();
@@ -59,15 +68,17 @@ export const TeamMemberInviteAcceptCard: React.FC<
         </View>
         <View style={styles.center}>
           <Text style={styles.regular16}>
-            PharmConnect 2.0 work best when you are a part of a team. Accept the
-            invite and start collaborating with your team members from{' '}
+            {`${
+              isPharmConnect ? 'PharmConnect 2.0' : 'Zono Digital 2.0'
+            } work best when you are a part of a team. Accept the
+            invite and start collaborating with your team members from`}{' '}
             {inviteDetails?.senderWorkspace?.spaceName}.
           </Text>
         </View>
       </View>
       <Button
         variant={'gradient'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonContainer}
         text={'Accept the Invite'}

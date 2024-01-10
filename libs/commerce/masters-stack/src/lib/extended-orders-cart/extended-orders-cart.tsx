@@ -25,7 +25,13 @@ import React, {
   useCallback,
   useMemo,
 } from 'react';
-import { OrderImportSourceEnum, ThemeContext, highlight } from '@zonofi/shared';
+import {
+  Environment,
+  OrderImportSourceEnum,
+  ThemeContext,
+  getConfigValue,
+  highlight,
+} from '@zonofi/shared';
 import { StyleSheet, View, ScrollView } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import CartSummary from '../cart-summary/cart-summary';
@@ -57,6 +63,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const filterRef = useRef();
   const showModal = useAppSelector(getExtendedCartState);
   const closeCart = () => {
@@ -200,10 +207,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           ? emailOrders
           : dterpOrders;
 
-      if (
-        selectedTabCartData[values[0]] &&
-        !selectedTabCartData[values[0]]?.lines
-      ) {
+      if (selectedTabCartData[values[0]]) {
         fetchPOFileDetails({
           workspaceId: selectedPrincipal.sellerId,
           body: {
@@ -275,15 +279,17 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           renderSearchCard={renderSearchCard}
           getSearch={(text) => setSearchKey(text)}
         />
-        <View style={styles.zIndexNeg}>
-          <CartTabs
-            variant="separated"
-            uploadOrders={uploadOrders.length}
-            emailOrders={emailOrders.length}
-            dterpOrders={dterpOrders.length}
-            onChangeTab={onChangeTab}
-          />
-        </View>
+        {isPharmConnect && (
+          <View style={styles.zIndexNeg}>
+            <CartTabs
+              variant="separated"
+              uploadOrders={uploadOrders.length}
+              emailOrders={emailOrders.length}
+              dterpOrders={dterpOrders.length}
+              onChangeTab={onChangeTab}
+            />
+          </View>
+        )}
         <View
           style={[
             { backgroundColor: theme.primary },

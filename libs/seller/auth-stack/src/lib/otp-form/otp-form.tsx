@@ -1,11 +1,14 @@
 import {
   ALL_ROUTES,
+  Environment,
+  getConfigValue,
   SHARED_SVGS,
   Strings,
   SUPER_ADMIN_ROUTES,
   SUPPORT_USER_ROUTES,
+  ThemeContext,
 } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -64,6 +67,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   navigateToTeamInviteAccept,
   navigateToGetStarted,
 }) => {
+  const { theme } = useContext(ThemeContext);
   const location = useLocation();
   const value = location?.state?.value;
   const isMobile = location?.state?.isMobile;
@@ -93,6 +97,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -373,8 +378,19 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       <View style={styles.container}>
         <View style={styles.center}>
           {/* <img src={Z_SVGS.PharmarackVertical} style={styles.svg} /> */}
-          <img src={SHARED_SVGS.brandLogo} style={styles.brandLogo} />
-          <Text style={styles.regular16}>{Strings.WELCOME_MESSAGE_3} </Text>
+          <img
+            src={isPharmConnect ? SHARED_SVGS.brandLogo : Z_SVGS.ZonoLogo}
+            style={{
+              ...styles.brandLogo,
+              width: isPharmConnect ? '15vw' : '8vw',
+            }}
+            alt="logo"
+          />
+          <Text style={styles.regular16}>
+            {isPharmConnect
+              ? Strings.WELCOME_MESSAGE_3
+              : Strings.WELCOME_MESSAGE_ZONO_DIGITAL}
+          </Text>
         </View>
         <View style={styles.center}>
           <Text style={styles.regular14Light}>{Strings.WE_SENT_CODE_ON}</Text>
@@ -513,7 +529,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       <Button
         disabled={isBtnDisabled}
         variant={isBtnDisabled ? 'plain' : 'gradient'}
-        gradientColors={Object.values(colors.darkBlueLinearGradient)}
+        gradientColors={Object.values(theme.gradientButton)}
         text={verifyUserResponse?.isLoading ? 'Verifying...' : 'Verify OTP'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonContainer}
@@ -566,6 +582,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     ...fontConfig.default.segoeRegular,
     color: colors.eerieBlack.teritiary,
+    paddingVertical: hp(1),
   },
   regular24: {
     fontSize: 24,

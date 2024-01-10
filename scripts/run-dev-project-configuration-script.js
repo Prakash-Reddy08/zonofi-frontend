@@ -5,8 +5,13 @@ var shell = require('shelljs');
 const commerce = require('../apps/commerce-web-app/project.json');
 const superAdmin = require('../apps/super-admin-web-app/project.json');
 const support = require('../apps/support-web-app/project.json');
+const comms = require('../apps/comms-web-app/project.json');
 
-const devCloudfronts = cloudfronts['devCloudfronts'];
+
+const podName = process.argv[2];
+
+const devCloudfronts = cloudfronts[podName]['devCloudfronts'];
+
 
 const getHostUrl = (CDN) => {
   return `https://${CDN}.cloudfront.net`;
@@ -85,5 +90,15 @@ fs.writeFile(
     console.log(
       `File "${filePath('super-admin')}" has been created successfully.`
     );
+  }
+);
+
+
+fs.writeFile(
+  filePath('comms'),
+  JSON.stringify(getContent(comms, devCloudfronts['comms']), null, 2),
+  (err) => {
+    if (err) throw err;
+    console.log(`File "${filePath('comms')}" has been created successfully.`);
   }
 );

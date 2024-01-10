@@ -243,4 +243,36 @@ export const fonts = `
     font-family: 'Segoe-UI-SemiLight';
     src: url(${require('./assets/fonts/Segoe-UI-SemiLight.ttf')}) format('truetype');
   }
+  @font-face {
+    font-family: 'HelveticaNeue-Bold';
+    src: url(${require('./assets/fonts/HelveticaNeue-Bold.otf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'HelveticaNeue-Medium';
+    src: url(${require('./assets/fonts/HelveticaNeue-Medium.otf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'HelveticaNeue-Regular';
+    src: url(${require('./assets/fonts/HelveticaNeue-Regular.otf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'HelveticaNeue-RegularItalic';
+    src: url(${require('./assets/fonts/HelveticaNeue-RegularItalic.otf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'HelveticaNeue-Light';
+    src: url(${require('./assets/fonts/HelveticaNeue-Light.otf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'HelveticaNeue-Thin';
+    src: url(${require('./assets/fonts/HelveticaNeue-Thin.otf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'HelveticaNeue-Ultralight';
+    src: url(${require('./assets/fonts/HelveticaNeue-Ultralight.otf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'HelveticaNeue';
+    src: url(${require('./assets/fonts/HelveticaNeue.ttf')}) format('truetype');
+  }
   `;

@@ -22,7 +22,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { colors, imageTitle, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  Environment,
+  getConfigValue,
+  imageTitle,
+  SHARED_SVGS,
+  ThemeContext,
+} from '@zonofi/shared';
 import { truncate } from 'fs/promises';
 import React, { MutableRefObject, useContext, useState } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
@@ -107,9 +114,10 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
     getSelectedPrincipalAccount
   ).spaceName;
   const selectedSideBarKey = useGetSelectedSidebarKey();
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const renderAppSideBar = () => {
-    const sideBarList = sideBarLeft(loggedInUser, tourRefs);
+    const sideBarList = sideBarLeft(loggedInUser, tourRefs, isPharmConnect);
 
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable && prop?.dynamicPath) {
@@ -162,6 +170,31 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       const isHome =
         path?.includes('home') && displayText !== 'Principals' && isHighlighted;
 
+      const zonoDigitalButtonStyle: React.CSSProperties = {
+        width: '40px',
+        background: isHighlighted
+          ? 'linear-gradient(26deg, #E83535 0%, #8135E8 52%, #35A7E8 100%)'
+          : 'transparent',
+        boxShadow: isHighlighted && '0px 3px 6px #00000029',
+        borderRadius: isHighlighted && '40px',
+        paddingBlock: isHighlighted && 20,
+      };
+
+      const pharmConnectButtonStyle: React.CSSProperties = {
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexDirection: 'column',
+        width: 48,
+        backgroundColor:
+          isHighlighted && displayText !== ''
+            ? theme.sideBar.background2
+            : 'transparent',
+        paddingBlock: isHighlighted && displayText !== '' ? 20 : 8,
+        borderTopLeftRadius: 12,
+        borderBottomLeftRadius: 12,
+      };
+
       return (
         <View
           style={{
@@ -171,28 +204,13 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
             flex: 1,
           }}
         >
-          <View
-            style={[
-              {
-                width: 48,
-                backgroundColor:
-                  isHighlighted && displayText !== ''
-                    ? theme.sideBar.background2
-                    : 'transparent',
-                // backgroundColor:
-                //   currentPath.includes(path) ||
-                //   currentPath.includes(sideHighlightPathKey)
-                //     ? theme.sideBar.foreground
-                //     : 'transparent',
-                justifyContent: 'center',
-                alignItems: 'center',
-                paddingVertical: isHighlighted && displayText !== '' ? 20 : 8,
-              },
-              { borderTopLeftRadius: 12, borderBottomLeftRadius: 12 },
-            ]}
+          <div
+            style={
+              isPharmConnect ? pharmConnectButtonStyle : zonoDigitalButtonStyle
+            }
           >
             <View style={{ alignItems: 'center' }} ref={ref}>
-              {isHome ? (
+              {isHome && isPharmConnect ? (
                 <LinearGradient
                   colors={['#f08a00', '#ffc474']}
                   start={{ y: 1.0, x: 0.0 }}
@@ -245,32 +263,11 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
                     ...theme.fontConfig.semiBold,
                   }}
                 >
-                  {/* <Text
-                // id={`sidebarDisplayText${key}`}
-                style={{
-                  color: theme.opacity.primary,
-                  textAlign: 'center',
-                  // transform: 'rotate(-90deg)',
-                  fontSize: 10,
-                  ...theme.fontConfig.bold,
-                  // paddingRight: 20,
-                }}
-                // style={[
-                //   {
-                //     color: theme.opacity.primary,
-                //     textAlign: 'center',
-
-                //     transform: [{ rotate: '-90deg' }],
-                //   },
-                //   { fontSize: 10, ...theme.fontConfig.bold },
-                // ]}
-              > */}
-                  {displayText}
-                  {/* </Text> */}
+                  {!isPharmConnect && isHome ? 'Home' : displayText}
                 </div>
               )}
             </View>
-          </View>
+          </div>
         </View>
       );
     };

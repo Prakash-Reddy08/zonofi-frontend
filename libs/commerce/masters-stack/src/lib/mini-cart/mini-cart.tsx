@@ -3,7 +3,6 @@ import {
   CartPOFileDisplayData,
   POLineData,
   PoFile,
-  PoSummary,
   cartSummary,
   dispatch,
   getCartModalState,
@@ -26,11 +25,14 @@ import React, {
   useRef,
   useMemo,
   useCallback,
+  useEffect,
 } from 'react';
 import {
+  Environment,
   OrderImportSourceEnum,
   ThemeContext,
   colors,
+  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import {
@@ -41,7 +43,6 @@ import {
   ScrollView,
 } from 'react-native';
 import CartSummary from '../cart-summary/cart-summary';
-import _, { isNumber } from 'lodash';
 import CartFilters from '../cart-filters/cart-filters';
 import CartTabs from '../cart-tabs/cart-tabs';
 import { Modal } from 'react-bootstrap';
@@ -51,7 +52,6 @@ import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 import CheckoutButton from '../checkout-button/checkout-button';
 import ProductSearchCard from '../product-search-card/product-search-card';
 import { ToastComponent } from '@zonofi/seller-design-system';
-import { getPOFileDetailsToPOLineData } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface MiniCartProps {
@@ -73,6 +73,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const filterRef = useRef();
   const showModal = useAppSelector(getCartModalState);
   const closeCart = () => {
@@ -214,6 +215,11 @@ export const MiniCart: React.FC<MiniCartProps> = ({
     setExpandedId([]);
   };
 
+  useEffect(() => {
+    setSelectedIds([]);
+    setExpandedId([]);
+  }, [selectedTab]);
+
   const [fetchPOFileDetails, responsePOFileDetails] =
     useGetTrackPODetailsMutation();
 
@@ -230,10 +236,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
           ? emailOrders
           : dterpOrders;
 
-      if (
-        selectedTabCartData[values[0]] &&
-        !selectedTabCartData[values[0]]?.lines
-      ) {
+      if (selectedTabCartData[values[0]]) {
         setSelectedPoFile(selectedTabCartData[values[0]]);
         fetchPOFileDetails({
           workspaceId: selectedPrincipal.sellerId,
@@ -254,12 +257,6 @@ export const MiniCart: React.FC<MiniCartProps> = ({
       Object.keys(responsePOFileDetails?.data).length !== 0 &&
       selectedPoFile
     ) {
-      let mappedPOLineData: POLineData[] = [];
-      // @ts-ignore
-      mappedPOLineData = getPOFileDetailsToPOLineData(
-        responsePOFileDetails.data,
-        selectedPoFile
-      );
       dispatch(updatePOFile({ response: responsePOFileDetails.data }));
     }
   }, [responsePOFileDetails]);
@@ -319,16 +316,20 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               getSearch={(text) => setSearchKey(text)}
             />
           </View>
-          <Divider style={[styles.divider, styles.zIndexNeg]} />
-          <View style={styles.zIndexNeg}>
-            <CartTabs
-              variant="continuous"
-              uploadOrders={uploadOrders.length}
-              emailOrders={emailOrders.length}
-              dterpOrders={dterpOrders.length}
-              onChangeTab={onChangeTab}
-            />
-          </View>
+          {isPharmConnect && (
+            <>
+              <Divider style={[styles.divider, styles.zIndexNeg]} />
+              <View style={styles.zIndexNeg}>
+                <CartTabs
+                  variant="continuous"
+                  uploadOrders={uploadOrders.length}
+                  emailOrders={emailOrders.length}
+                  dterpOrders={dterpOrders.length}
+                  onChangeTab={onChangeTab}
+                />
+              </View>
+            </>
+          )}
           <Divider style={[styles.divider, styles.zIndexNeg]} />
         </View>
         <ScrollView
