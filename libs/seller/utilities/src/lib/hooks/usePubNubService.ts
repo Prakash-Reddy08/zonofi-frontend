@@ -1,9 +1,7 @@
 import {
   OldChannel,
   getUserData,
-  addEvent,
   store,
-  Event,
   updateLastMessageTimeToken,
   workspaceApi,
   updateMessagesWithoutChannelID,
@@ -81,7 +79,6 @@ export const usePubNubService = () => {
     timeToken: number
   ) => {
     try {
-      console.log(message?.pn_gcm?.data?.messageType, 'PUBNUB_RESPONSE 2');
       await dispatch(updateLastMessageTimeToken(timeToken));
 
       return realTimeMessagesStack[message?.pn_gcm?.data?.messageType](

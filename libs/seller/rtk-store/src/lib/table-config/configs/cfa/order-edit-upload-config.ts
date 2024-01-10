@@ -39,7 +39,7 @@ export const orderEditUploadConfig: Record<OrderEditUploadColumnKey, ColumnConfi
   },
   multiMapping: {
     name: 'Multi Mapping',
-    sortField: 'multiMapping',
+    // sortField: 'multiMapping',
   },
   actions: {
     name: '',

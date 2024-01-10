@@ -77,12 +77,9 @@ import Ticket from './svgs/ticket.svg';
 import WarningSymbol from './svgs/warning.svg';
 import DownArrow from './svgs/downArrow.svg';
 import ThreeDotsHorizontal from './svgs/three-dot-horizontal.svg';
-import Bot from './svgs/bot.svg';
 import BotLarge from './svgs/bot_large.svg';
 import Info from './svgs/info.svg';
-import SearchProperty from './svgs/search_property.svg';
 import SearchPropertyLarge from './svgs/search_property_large.svg';
-import UploadFile from './svgs/upload_file.svg';
 import UploadFileLarge from './svgs/upload_file_large.svg';
 import DeleteIcon from './svgs/deleteicon.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
@@ -117,7 +114,6 @@ import DivisionsIcon from './svgs/divisions';
 import DivisionActive from './svgs/divisionsActive.svg';
 import UserAccessActive from './svgs/userAccessActive.svg';
 import DTERPLarge from './svgs/dterpLarge.svg';
-import DTERP from './svgs/dterp.svg';
 import DownloadBlue from './svgs/downloadBlue.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
 import Replace from './svgs/replace.svg';
@@ -200,12 +196,9 @@ export const SVGS = {
   WarningSymbol: WarningSymbol,
   DownArrow: DownArrow,
   ThreeDotsHorizontal: ThreeDotsHorizontal,
-  Bot: Bot,
   BotLarge: BotLarge,
   Info: Info,
-  SearchProperty: SearchProperty,
   SearchPropertyLarge: SearchPropertyLarge,
-  UploadFile: UploadFile,
   CheckCircleIconPrimary: checkCircleIcon,
   CircleIconPrimary: circleIcon,
   UploadFileLarge: UploadFileLarge,
@@ -239,7 +232,6 @@ export const SVGS = {
   DivisionsIcon: DivisionsIcon,
   DivisionActive: DivisionActive,
   UserAccessActive: UserAccessActive,
-  DTERP: DTERP,
   DTERPLarge: DTERPLarge,
   ReplaceIcon: Replace,
   TimeLine: TimeLine,
