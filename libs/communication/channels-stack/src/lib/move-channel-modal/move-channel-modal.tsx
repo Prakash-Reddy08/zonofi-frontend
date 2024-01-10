@@ -22,6 +22,7 @@ export type selectedChannelType = {
   id: string;
   name: string;
   emojiId: string;
+  folderId: string | undefined;
 };
 
 export interface IMoveChannelModalProps {

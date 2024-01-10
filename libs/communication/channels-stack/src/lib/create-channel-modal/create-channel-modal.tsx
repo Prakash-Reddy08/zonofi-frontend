@@ -132,7 +132,6 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
 
   const modalSubtitleStyle: React.CSSProperties = {
     ...theme.fontConfig.semiBold,
-    color: '#808285',
   };
 
   const closeIconContainerStyle: React.CSSProperties = {

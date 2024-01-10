@@ -65,6 +65,7 @@ interface ListItemRenderType {
   name?: string;
   isParentFolder?: boolean;
   emojiId: string;
+  folderId?: string | undefined;
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
@@ -88,7 +89,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const [selectedFolderData, setSelectedFolderData] =
     React.useState<selectedFolderType>({ id: '', name: '' });
   const [selectedChannelData, setSelectedChannelData] =
-    React.useState<selectedChannelType>({ id: '', name: '', emojiId: '' });
+    React.useState<selectedChannelType>({ id: '', name: '', emojiId: '', folderId: undefined });
   const inviteId = useAppSelector(getUserData).inviteId || '';
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -417,13 +418,14 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 name: listItem.name,
               });
             !isChannel &&
-              setSelectedChannelData({ id: '', name: '', emojiId: '' });
+              setSelectedChannelData({ id: '', name: '', emojiId: '', folderId: undefined });
             isChannel && setSelectedFolderData({ id: '', name: '' });
             listItem.channelName &&
               setSelectedChannelData({
                 id: listItem.id,
                 name: listItem.channelName,
                 emojiId: listItem.emojiId,
+                folderId: listItem.folderId,
               });
             props.setSelectedFolderIdForCreateChannel(listItem.id);
             e.preventDefault();
@@ -646,6 +648,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           setCreateModalOpen={setRenameChannelModalOpen}
           isRenameModal={true}
           channelData={selectedChannelData}
+          selectedFolderIdForCreateChannel={selectedChannelData.folderId}
         />
       )}
       <WarningModal
