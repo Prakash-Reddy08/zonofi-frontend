@@ -16,11 +16,17 @@ export interface IChannelNameInputProps {
   setChannelName: any;
   setCreateClicked: any;
   disableInput?: boolean;
+  selectedEmojiId: string;
 }
 
 export const ChannelNameInput = (props: IChannelNameInputProps) => {
-  const { channelName, setChannelName, setCreateClicked, validationError } =
-    props;
+  const {
+    channelName,
+    setChannelName,
+    setCreateClicked,
+    validationError,
+    selectedEmojiId,
+  } = props;
 
   const StreamInput = (): JSX.Element => {
     return (
@@ -30,7 +36,7 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
         startAdornment={
           <InputAdornment position="start">
             {' '}
-            <Emoji unified="1f423" size={16} />
+            <Emoji unified={selectedEmojiId} size={16} />
           </InputAdornment>
         }
         endAdornment={
@@ -85,8 +91,8 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
               sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}
               error={validationError}
             >
-              Give your channel a name to continue. You can always change the
-              name later.
+              Give your channel a name and emoji to continue. You can always
+              change the name later.
             </FormHelperText>
           )}
         </FormControl>

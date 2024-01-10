@@ -6,17 +6,28 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 interface MessagePreviewProps {
   type: MessageType;
   files?: FileUploadOutput[];
+  handleRemoveFile?: (i: number) => void;
 }
 
 export const MessagePreview: React.FC<MessagePreviewProps> = ({
   type,
   files = [],
+  handleRemoveFile,
 }) => {
+  const removeItem = (index: number) => {
+    return (
+      <COMMS_SVGS.XCircleIcon
+        className="pn-preview__remove"
+        onClick={() => handleRemoveFile(index)}
+      />
+    );
+  };
+
   switch (type) {
     case MessageType.FILE:
       return (
         <div className="pn-preview">
-          {files?.map((file) => (
+          {files?.map((file, index) => (
             <span className="pn-preview__item pn-preview-document">
               {file.file.type === 'application/pdf' && (
                 <COMMS_SVGS.PdfIcon className="pn-preview-document__icon" />
@@ -29,6 +40,7 @@ export const MessagePreview: React.FC<MessagePreviewProps> = ({
                     ?.toUpperCase()}
                 </div>
               </div>
+              {removeItem(index)}
             </span>
           ))}
         </div>
@@ -37,13 +49,14 @@ export const MessagePreview: React.FC<MessagePreviewProps> = ({
     case MessageType.IMAGE:
       return (
         <div className="pn-preview">
-          {files?.map((file) => (
+          {files?.map((file, index) => (
             <span className="pn-preview__item">
               <img
                 className="pn-preview-image"
                 src={file.uri as string}
                 alt=""
               />
+              {removeItem(index)}
             </span>
           ))}
         </div>

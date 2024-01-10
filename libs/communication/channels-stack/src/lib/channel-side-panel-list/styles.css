@@ -1,3 +1,21 @@
-.rightClickPopover > .MuiPopover-paper{
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+.rightClickPopover > .MuiPopover-paper {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+.rightClickPopupItem {
+  &:hover {
+    background-color: #e0f1ff;
+  }
+}
+
+.addMembersIcon > div {
+  color: #bfc0c2;
+  &:hover {
+    color: black;
+    cursor: pointer;
+  }
+}
+
+.highlightBgForItemUnderContext {
+  background-color: #e0f1ff;
 }

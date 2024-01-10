@@ -37,6 +37,7 @@ export interface CartButtonProps {
   isLoading: boolean;
   tourRef?: MutableRefObject<any>;
   onPressHandle?: () => void;
+  isHeader?: boolean;
 }
 
 const useGetIsUserPermitted = (permissions: any) => {
@@ -61,6 +62,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   isLoading,
   tourRef,
   onPressHandle,
+  isHeader,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const isUserPermitted = useGetIsUserPermitted(
@@ -80,10 +82,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null) as any;
-  const cartButtonStyle =
-    navigateToSearchAndOrderPath && navigateToUploadOrderFilePath
-      ? theme.headerCartButton
-      : theme.cartButton;
+  const cartButtonStyle = isHeader ? theme.headerCartButton : theme.cartButton;
 
   const onPress = () => {
     onPressHandle && onPressHandle();

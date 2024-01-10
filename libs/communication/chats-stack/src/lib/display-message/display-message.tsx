@@ -136,10 +136,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 
   const renderImageMessages = () => {
     let files: MessageFile[] = [];
-    if (localFiles?.[message?.id]) {
-      files = localFiles?.[message?.id];
-    } else if (message?.files) {
-      files = message?.files;
+    if (localFiles?.[message?._id]) {
+      files = localFiles?.[message?._id];
+    } else if (message?.media) {
+
+      files = message?.media.map((x) => ({
+        name: x.name,
+        type: x.cntType,
+        url: x.cUrl
+      }))
     }
 
     return (
@@ -167,18 +172,18 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const renderFileMessage = () => {
-    if (message?.files) {
-      const { files } = message;
+    if (message?.media) {
+      const { media } = message;
       return (
         <div className="pn-msg__media-wrapper">
-          {files?.map((file) => {
-            const { url, name, type } = file;
+          {media?.map((file) => {
+            const { cUrl, name, cntType } = file;
             return (
               <span
                 className="pn-msg__document"
-                onClick={() => openFile(url, name)}
+                onClick={() => openFile(cUrl, name)}
               >
-                {type === 'application/pdf' && (
+                {cntType === 'application/pdf' && (
                   <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
                 )}
                 <div>
@@ -187,7 +192,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                     {name?.slice(name?.lastIndexOf('.') + 1)?.toUpperCase()}
                   </div>
                 </div>
-                <DownloadButton url={url} name={name} />
+                <DownloadButton url={cUrl} name={name} />
               </span>
             );
           })}
@@ -223,7 +228,6 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
               {renderFileMessage()}
             </div>
           );
-
         default:
           return renderTextMessage();
       }

@@ -9,17 +9,16 @@ import {
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
+import { ChannelDetailsTabs } from '@zonofi/shared';
 
 interface ConversationProps {
+  openDetailsDrawer: (val: ChannelDetailsTabs) => void;
   addCustomerModal: () => void;
-  openDetailsDrawer: () => void;
-  setDetailsDrawerSelectedTab: (val: 'about' | 'members') => void;
 }
 
 export const Conversation: React.FC<ConversationProps> = ({
   addCustomerModal,
   openDetailsDrawer,
-  setDetailsDrawerSelectedTab,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   return (
@@ -28,10 +27,7 @@ export const Conversation: React.FC<ConversationProps> = ({
       currentChannel={currentChannel?.id}
       channels={[currentChannel?.id]}
     >
-      <ChatHeader
-        setDetailsDrawerSelectedTab={setDetailsDrawerSelectedTab}
-        openDetailsDrawer={openDetailsDrawer}
-      />
+      <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
       <TypingIndicator />
       {!['principal', 'app']?.includes(currentChannel?.type) && (
