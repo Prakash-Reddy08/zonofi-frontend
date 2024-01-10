@@ -175,7 +175,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   },
                   {
                     id: 'manual',
-                    value: 'Manul',
+                    value: 'Manual',
                     selected: false,
                     eitherOr: true,
                   },

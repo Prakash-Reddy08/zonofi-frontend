@@ -364,9 +364,9 @@ export const OrderDetailsScreen: React.FC = () => {
       if (sortBy === 'sequence') {
         const data = [...filteredData];
         if (sortDirection === 'ASC') {
-          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
-        } else {
           setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
+        } else {
+          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
         }
         return;
       }
@@ -659,9 +659,9 @@ export const OrderDetailsScreen: React.FC = () => {
 
       if (sortBy === 'sequence') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
-        } else {
           tempData = tempData?.sort((a, b) => b?.sequence - a?.sequence);
+        } else {
+          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
         }
       }
 
