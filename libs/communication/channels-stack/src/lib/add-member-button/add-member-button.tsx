@@ -111,6 +111,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
             ...theme.fontConfig.semiBold,
             fontSize: 14,
             color: '#4481B4',
+            cursor: 'pointer',
           }}
           onClick={onAddMember}
         >

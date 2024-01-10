@@ -364,9 +364,9 @@ export const OrderDetailsScreen: React.FC = () => {
       if (sortBy === 'sequence') {
         const data = [...filteredData];
         if (sortDirection === 'ASC') {
-          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
-        } else {
           setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
+        } else {
+          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
         }
         return;
       }
@@ -375,6 +375,7 @@ export const OrderDetailsScreen: React.FC = () => {
       if (
         workspaceId &&
         orderId &&
+        sortBy !== 'sequence' &&
         (_.isUndefined(multiMappingId) ||
           isAppliedFilter ||
           !_.isUndefined(multiMappingId))
@@ -391,6 +392,10 @@ export const OrderDetailsScreen: React.FC = () => {
     sortBy,
     sortDirection,
   ]);
+
+  useEffect(() => {
+    setSortBy('');
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
@@ -654,9 +659,9 @@ export const OrderDetailsScreen: React.FC = () => {
 
       if (sortBy === 'sequence') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
-        } else {
           tempData = tempData?.sort((a, b) => b?.sequence - a?.sequence);
+        } else {
+          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
         }
       }
 
@@ -711,6 +716,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (
       workspaceId &&
       orderId &&
+      sortBy !== 'sequence' &&
       (_.isUndefined(multiMappingId) ||
         isAppliedFilter ||
         !_.isUndefined(multiMappingId))
@@ -1486,4 +1492,3 @@ const styles = StyleSheet.create({
     width: '85%',
   },
 });
-
