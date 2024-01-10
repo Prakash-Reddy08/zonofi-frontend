@@ -18,6 +18,7 @@ import {
   ColumnConfig,
   colors,
   CustomSvg,
+  AvatarNameStatus,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -57,8 +58,6 @@ interface CustomerListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
-  columnConfig: Record<ColumnKey, ColumnConfig>;
-  setColumnConfig: (key: ColumnKey, value: boolean) => void;
   showPlaceOrderColumn?: boolean;
   isCfaOrdersToManualOrderFlow?: boolean;
   isLedgerFlow?: boolean;
@@ -363,16 +362,39 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
       return {
-        customerName: {
-          companyName: item.companyName,
-          profilePic: item.profilePic,
-          status: item.status,
-          onClick: () => {
-            setSelectedId && setSelectedId(item?.id);
-            setIsCustomerDetailsDrawerOpen &&
-              setIsCustomerDetailsDrawerOpen(true);
-          },
-          textOverflowLimit: 40,
+        customerSelection: {
+          title: (
+            <AvatarNameStatus
+              companyName={item.companyName}
+              profilePic={item.profilePic}
+              status={item.status}
+              onClick={() => {
+                setSelectedId && setSelectedId(item?.id);
+                setIsCustomerDetailsDrawerOpen &&
+                  setIsCustomerDetailsDrawerOpen(true);
+              }}
+              textOverflowLimit={40}
+            />
+          ),
+          image: (
+            <TouchableOpacity
+              onPress={() => {}}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+            >
+              <Image
+                source={{
+                  uri: false ? SVGS.Checked : SVGS.DefaultCheck,
+                }}
+                style={{
+                  height: 15,
+                  width: 15,
+                }}
+              />
+            </TouchableOpacity>
+          ),
         },
         status: {
           isActive: item.isActive,

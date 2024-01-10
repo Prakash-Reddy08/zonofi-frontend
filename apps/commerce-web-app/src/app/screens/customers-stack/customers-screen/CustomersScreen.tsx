@@ -91,9 +91,7 @@ const Customers: React.FC = () => {
     getConfigByTableKey('cfaSelectCustomer')
   );
   const [sortDirection, setSortDirection] = useState('ASC');
-  const updateIsAdditional = (key: any, value: boolean) => {
-    console.log(123);
-  };
+
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -490,8 +488,6 @@ const Customers: React.FC = () => {
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              setColumnConfig={updateIsAdditional}
               navigate={navigate}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
               isLedgerFlow={isLedgerFlow}
