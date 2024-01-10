@@ -416,6 +416,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 id: listItem.id,
                 name: listItem.name,
               });
+            !isChannel &&
+              setSelectedChannelData({ id: '', name: '', emojiId: '' });
+            isChannel && setSelectedFolderData({ id: '', name: '' });
             listItem.channelName &&
               setSelectedChannelData({
                 id: listItem.id,
