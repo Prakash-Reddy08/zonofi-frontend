@@ -169,13 +169,13 @@ export const AllInclusiveTable = (props: any) => {
           borderSpacing: 0,
           width: '100%',
           borderCollapse: 'collapse',
-          ...TableStyles
+          ...TableStyles,
         }}
       >
         <thead
           style={{
             position: 'sticky',
-            top: 0,
+            top: -2,
             zIndex: 99,
             backgroundColor: theme.dropDown.background,
           }}
@@ -189,8 +189,12 @@ export const AllInclusiveTable = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: 12,
                     paddingRight: 20,
-                    borderTop:  customStyles?.borderTop  ?? `2px solid ${theme.table.highlight}`,
-                    borderBottom: customStyles?.borderBottom ?? `2px solid ${theme.table.highlight}`,
+                    borderTop:
+                      customStyles?.borderTop ??
+                      `2px solid ${theme.table.highlight}`,
+                    borderBottom:
+                      customStyles?.borderBottom ??
+                      `2px solid ${theme.table.highlight}`,
                     minWidth: 100,
                     backgroundColor: theme.dropDown.background,
                   }}
@@ -211,7 +215,7 @@ export const AllInclusiveTable = (props: any) => {
             const evenRow = index % 2 === 0;
             const isSelected = currentActiveIndex === index;
             const fixedRowStyles = index === 0 &&
-              isFixed && { position: 'sticky', zIndex: 9999, top: 49 };
+              isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>

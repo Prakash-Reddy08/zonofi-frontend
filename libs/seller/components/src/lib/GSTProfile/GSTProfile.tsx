@@ -74,9 +74,12 @@ export const GSTProfile: React.FC = () => {
   };
 
   const renderButton = () => {
-    const gradientColor = isSaveActive
-      ? ['#4481B4', '#22415A']
-      : ['#999', '#999'];
+    const gradientColor =
+      isSaveActive &&
+      gstDetails?.gstPassword?.length > 0 &&
+      gstDetails?.gstUsername?.length > 0
+        ? ['#4481B4', '#22415A']
+        : ['#999', '#999'];
     return (
       <View style={styles.saveViewWeb}>
         <LinearGradient
@@ -88,7 +91,13 @@ export const GSTProfile: React.FC = () => {
           <Button
             uppercase={false}
             style={[styles.button]}
-            disabled={!isSaveActive}
+            disabled={
+              !(
+                isSaveActive &&
+                gstDetails?.gstPassword?.length > 0 &&
+                gstDetails?.gstUsername?.length > 0
+              )
+            }
             onPress={saveGSTProfile}
           >
             <Text
@@ -249,7 +258,9 @@ export const GSTProfile: React.FC = () => {
                 )
               }
               style={{
-                color: theme.enableEdit ? theme.text.primary : colors.steelBlue.color,
+                color: theme.enableEdit
+                  ? theme.text.primary
+                  : colors.steelBlue.color,
                 textDecorationLine: 'underline',
               }}
             >
