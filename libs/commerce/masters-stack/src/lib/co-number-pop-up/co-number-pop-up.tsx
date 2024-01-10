@@ -16,6 +16,10 @@ export const CONumberPopUp: React.FC<CONumberPopUpProps> = ({}) => {
     fontSize: 14,
     ...theme.fontConfig.regular,
   };
+  const fontSemiBold = {
+    fontSize: 14,
+    ...theme.fontConfig.medium,
+  };
 
   const editButton = () => {
     return (
@@ -67,11 +71,13 @@ export const CONumberPopUp: React.FC<CONumberPopUpProps> = ({}) => {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              width: '25%',
+              width: '30%',
             }}
           >
-            <span style={{ ...marginTopBottom, ...font }}>Prefix</span>
-            <TextField />
+            <span style={{ ...marginTopBottom, ...font, color: '#414854' }}>
+              Prefix
+            </span>
+            <TextField placeholder="Ex: SUN" />
           </div>
           <div
             style={{
@@ -80,8 +86,10 @@ export const CONumberPopUp: React.FC<CONumberPopUpProps> = ({}) => {
               width: '65%',
             }}
           >
-            <span style={{ ...marginTopBottom, ...font }}>CO No.</span>
-            <TextField />
+            <span style={{ ...marginTopBottom, ...font, color: '#414854' }}>
+              CO No.
+            </span>
+            <TextField placeholder="Ex: 3848236833" />
           </div>
         </div>
         <button
