@@ -375,6 +375,7 @@ export const OrderDetailsScreen: React.FC = () => {
       if (
         workspaceId &&
         orderId &&
+        sortBy !== 'sequence' &&
         (_.isUndefined(multiMappingId) ||
           isAppliedFilter ||
           !_.isUndefined(multiMappingId))
@@ -391,6 +392,10 @@ export const OrderDetailsScreen: React.FC = () => {
     sortBy,
     sortDirection,
   ]);
+
+  useEffect(() => {
+    setSortBy('');
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
@@ -711,6 +716,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (
       workspaceId &&
       orderId &&
+      sortBy !== 'sequence' &&
       (_.isUndefined(multiMappingId) ||
         isAppliedFilter ||
         !_.isUndefined(multiMappingId))
