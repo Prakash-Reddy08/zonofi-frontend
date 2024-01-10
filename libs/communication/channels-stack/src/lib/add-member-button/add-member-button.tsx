@@ -23,6 +23,7 @@ interface AddMemberButtonProps {
   memberList: string[];
   addMember: (val: string) => void;
   deleteMember: (val: string) => void;
+  alreadyAdded: boolean;
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
@@ -31,6 +32,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   memberList,
   addMember,
   deleteMember,
+  alreadyAdded,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -85,7 +87,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     <div style={{ display: 'flex', flexDirection: 'row' }}>
       {addResponse?.isLoading ? (
         <ActivityIndicator color={'#4481B4'} />
-      ) : memberList?.includes(memberId) ? (
+      ) : memberList?.includes(memberId) || alreadyAdded ? (
         <span
           style={{
             ...theme.fontConfig.semiBold,
