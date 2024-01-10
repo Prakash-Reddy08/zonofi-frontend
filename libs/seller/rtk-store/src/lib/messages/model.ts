@@ -318,3 +318,5 @@ export interface UserAvatar {
   contentType: string;
   storageStatus: string;
 }
+
+

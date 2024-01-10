@@ -18,11 +18,14 @@ import {
   colors,
   getFormattedAmount,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { MutableRefObject, useContext, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigate } from 'react-router-dom';
 
@@ -34,6 +37,7 @@ export interface CartButtonProps {
   isLoading: boolean;
   tourRef?: MutableRefObject<any>;
   onPressHandle?: () => void;
+  isHeader?: boolean;
 }
 
 const useGetIsUserPermitted = (permissions: any) => {
@@ -58,13 +62,14 @@ export const CartButton: React.FC<CartButtonProps> = ({
   isLoading,
   tourRef,
   onPressHandle,
+  isHeader,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const isUserPermitted = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
   );
   const { theme } = currentTheme;
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   let cartSummary = useAppSelector(getCartSummary);
 
   // for Distributor Home page need to call cartSummary api for each principal card
@@ -77,10 +82,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null) as any;
-  const cartButtonStyle =
-    navigateToSearchAndOrderPath && navigateToUploadOrderFilePath
-      ? theme.headerCartButton
-      : theme.cartButton;
+  const cartButtonStyle = isHeader ? theme.headerCartButton : theme.cartButton;
 
   const onPress = () => {
     onPressHandle && onPressHandle();
@@ -111,6 +113,30 @@ export const CartButton: React.FC<CartButtonProps> = ({
       }
     );
   };
+
+  const allNavigationList = [
+    {
+      name: 'Search and Add Products',
+      icon: {
+        name: 'search1',
+        type: 'antdesign',
+      },
+      onPress: goToProductsPage,
+    },
+    {
+      name: 'Upload File',
+      icon: { name: 'upload', type: 'antdesign' },
+      onPress: goToUploadOrder,
+    },
+    {
+      name: 'Recommended Orders',
+      icon: { name: 'search1', type: 'antdesign' },
+      onPress: goToRecommendedProducts,
+    },
+  ];
+  const navigationList = isPharmConnect
+    ? allNavigationList
+    : [allNavigationList[0]];
 
   const displayItem = (
     title: string,
@@ -306,7 +332,7 @@ export const CartButton: React.FC<CartButtonProps> = ({
                       borderBottomRightRadius: 19,
                       justifyContent: 'center',
                     },
-                    open && { backgroundColor: colors.steelBlue.color },
+                    open && { backgroundColor: theme.secondary },
                   ]}
                 >
                   <Icon
@@ -331,90 +357,36 @@ export const CartButton: React.FC<CartButtonProps> = ({
                     borderStyle: 'solid',
                   }}
                 >
-                  <TouchableOpacity
-                    onPress={goToProductsPage}
-                    style={{
-                      paddingHorizontal: 14,
-                      paddingVertical: 10,
-                      // @ts-ignore
-                      cursor: 'pointer',
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                    }}
-                  >
-                    <Icon
-                      type="antdesign"
-                      name="search1"
-                      color={theme.text.primary}
-                      size={16}
-                    />
-                    <Text
+                  {navigationList.map((item) => (
+                    <TouchableOpacity
+                      onPress={item.onPress}
                       style={{
-                        color: theme.text.primary,
-                        ...theme.fontConfig.regular,
-                        paddingLeft: 8,
-                        fontSize: 16,
+                        paddingHorizontal: 14,
+                        paddingVertical: 10,
+                        // @ts-ignore
+                        cursor: 'pointer',
+                        alignItems: 'center',
+                        flexDirection: 'row',
                       }}
                     >
-                      Search and Add Products
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={goToUploadOrder}
-                    style={{
-                      paddingHorizontal: 14,
-                      paddingVertical: 10,
-                      // @ts-ignore
-                      cursor: 'pointer',
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                    }}
-                  >
-                    <Icon
-                      type="antdesign"
-                      name="upload"
-                      color={theme.text.primary}
-                      size={16}
-                    />
-                    <Text
-                      style={{
-                        color: theme.text.primary,
-                        ...theme.fontConfig.regular,
-                        paddingLeft: 8,
-                        fontSize: 16,
-                      }}
-                    >
-                      Upload File
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={goToRecommendedProducts}
-                    style={{
-                      paddingHorizontal: 14,
-                      paddingVertical: 10,
-                      // @ts-ignore
-                      cursor: 'pointer',
-                      alignItems: 'center',
-                      flexDirection: 'row',
-                    }}
-                  >
-                    <Icon
-                      type="antdesign"
-                      name="search1"
-                      color={theme.text.primary}
-                      size={16}
-                    />
-                    <Text
-                      style={{
-                        color: theme.text.primary,
-                        ...theme.fontConfig.regular,
-                        paddingLeft: 8,
-                        fontSize: 16,
-                      }}
-                    >
-                      Recommended Orders
-                    </Text>
-                  </TouchableOpacity>
+                      <Icon
+                        type={item.icon.type as IconType}
+                        name={item.icon.name}
+                        color={theme.text.primary}
+                        size={16}
+                      />
+                      <Text
+                        style={{
+                          color: theme.text.primary,
+                          ...theme.fontConfig.regular,
+                          paddingLeft: 8,
+                          fontSize: 16,
+                        }}
+                      >
+                        {item.name}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
                 </View>
               }
             />

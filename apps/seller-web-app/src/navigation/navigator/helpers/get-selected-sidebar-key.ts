@@ -9,6 +9,7 @@ import { useLocation } from 'react-router-dom';
 import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { SidebarRightItem } from '../sidebar-right/sidebar-right-map/sidebar-right-customer-map';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useGetSelectedSidebarKey = () => {
   const location = useLocation();
@@ -28,6 +29,12 @@ export const useGetSelectedSidebarKey = () => {
     if (['orders', 'returns', 'ledgers'].includes(splitLocation[2])) {
       return 'sales';
     }
+  }
+  if (
+    loggedInUser === 'distributor' &&
+    location.pathname === ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path
+  ) {
+    return 'principals';
   }
   //@ts-ignore
   return leftSidebarList.find((item) => {

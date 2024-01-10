@@ -1,10 +1,15 @@
 import {
   AddChannelMemberRequest,
+  dispatch,
+  getChannelDetailsMapData,
   getCurrentChannelId,
   getUser,
+  getUserData,
   getWorkspaceId,
+  updateChanelDetailsMapData,
   useAddChannelMemberMutation,
   useAppSelector,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect } from 'react';
@@ -18,6 +23,7 @@ interface AddMemberButtonProps {
   memberList: string[];
   addMember: (val: string) => void;
   deleteMember: (val: string) => void;
+  alreadyAdded: boolean;
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
@@ -26,13 +32,18 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   memberList,
   addMember,
   deleteMember,
+  alreadyAdded,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
+  const [getChannelDetails, getChannelDetailsResponse] =
+    useLazyGetChannelDetailsQuery();
   const userId = useAppSelector(getUser).id;
   const workspaceId = useAppSelector(getWorkspaceId);
   const channelId = useAppSelector(getCurrentChannelId);
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const channelDetailsMapData = useAppSelector(getChannelDetailsMapData);
 
   const onAddMember = () => {
     const payload: AddChannelMemberRequest = {
@@ -41,6 +52,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
       userId: userId,
       customerIds: [],
       memberIds: [],
+      inviteId,
     };
     if (type === 'customers') {
       addChannelMember({ ...payload, customerIds: [memberId] });
@@ -51,15 +63,31 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
 
   useEffect(() => {
     if (addResponse?.isSuccess) {
+      getChannelDetails({
+        workspaceId: workspaceId,
+        channelId: channelId,
+      });
       addMember(memberId);
     }
   }, [addResponse]);
+
+  React.useEffect(() => {
+    if (getChannelDetailsResponse.isSuccess) {
+      const currentMap = channelDetailsMapData;
+      dispatch(
+        updateChanelDetailsMapData({
+          ...currentMap,
+          [channelId]: getChannelDetailsResponse.data,
+        })
+      );
+    }
+  }, [getChannelDetailsResponse]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'row' }}>
       {addResponse?.isLoading ? (
         <ActivityIndicator color={'#4481B4'} />
-      ) : memberList?.includes(memberId) ? (
+      ) : memberList?.includes(memberId) || alreadyAdded ? (
         <span
           style={{
             ...theme.fontConfig.semiBold,

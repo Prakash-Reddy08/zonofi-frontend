@@ -43,7 +43,7 @@ export const cfaOrderDetailsUploadConfig: Record<
   },
   multiMapping: {
     name: 'Multi Mapping',
-    sortField: 'multiMapping',
+    // sortField: 'multiMapping',
   },
   invoicedQty: {
     name: 'Invoiced Qty',

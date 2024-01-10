@@ -1,19 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { isEqual } from 'lodash';
 import type { MessageListProps } from './message-list';
 import {
-  isFilePayload,
   MessageEnvelope,
   useMessageListCore,
   COMMS_SVGS,
+  MessagePayload,
+  MessageFile,
 } from '@zonofi/communication-components';
 import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
-import { ReactComponent as DownloadIcon } from '../icons/download.svg';
 import { Avatar } from '../avatar';
-import { dispatch, updateEditMessage } from '@zonofi/seller-rtk-store';
-import { MessageType } from '@zonofi/shared';
-import { MessagePreview } from '../message-preview';
+import { ChannelType, MessageType } from '@zonofi/shared';
+import { MessageActions } from '../message-actions';
+import { DisplayMessage } from '../display-message';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -42,6 +43,7 @@ export type ItemProps = Pick<
     | 'reactionsPicker'
   >;
   scrollToBottom: () => void;
+  localFiles: { [message: string]: MessageFile[] };
 };
 
 export const MessageListItem = React.memo(Item, (prev, next) => {
@@ -67,6 +69,7 @@ function Item({
   scrolledBottom,
   setEmojiPickerShown,
   users,
+  localFiles,
 }: ItemProps) {
   const {
     bubbleRenderer,
@@ -78,23 +81,20 @@ function Item({
     reactionsPicker,
   } = listProps;
 
-  const handleCopy = async (text: string) => {
-    navigator.clipboard.writeText(text);
-  };
+  const [isEdit, setIsEdit] = useState(false);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const actions = envelope.actions;
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
   const uuid = envelope.uuid || envelope.publisher || '';
   const currentUserClass = isOwnMessage(uuid) ? 'pn-msg--own' : '';
-  const message = isFilePayload(envelope.message)
-    ? envelope.message.message
-    : envelope.message;
+  const message = envelope.message as MessagePayload;
   const dateTime = displayDateTime(envelope.timetoken as string);
   const isOwn = isOwnMessage(uuid);
-  const user = message?.sender || getUser(uuid);
-  const userName = envelope.message['userName'] || user?.name || uuid;
-  const file = isFilePayload(envelope.message) && envelope.message.file;
+  const user = message?.user;
+  const userName = envelope.message?.['userName'] || user?.fName;
+  // const file = isFilePayload(envelope.message) && envelope.message.file;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
@@ -122,7 +122,7 @@ function Item({
         size="small"
         id={uuid}
         title={userName}
-        imgUrl={user?.profileUrl}
+        imgUrl={user?.avatar?.contentUrl}
       />
 
       <div className="pn-msg__main">
@@ -131,72 +131,44 @@ function Item({
             <span className="pn-msg__author">{userName}</span>
             <Icon name="dot-single" type="entypo" size={12} color="#808285" />
             <span className="pn-msg__time">{dateTime}</span>
-            <Icon name="dot-single" type="entypo" size={12} color="#808285" />
-            <span className="pn-msg__status">
-              <COMMS_SVGS.Eye />
-              {`${seen?.length || 0}/${receivers?.length || 0}`}
-            </span>
-          </div>
-          {message?.text && (
-            <div className="pn-msg__bubble">{editedText || message?.text}</div>
-          )}
-          {message?.type === MessageType.IMAGE &&
-            message?.files &&
-            message?.files?.map(({ url }) => (
-              <img src={url} alt="" height={100} width={100} />
-            ))}
-          {message?.type === MessageType.FILE && message?.files && (
-            <span>
-              {message?.files?.map((file) => (
-                <span className="pn-msg__document">
-                  {file.type === 'application/pdf' && (
-                    <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
-                  )}
-                  <div>
-                    <div className="pn-msg__document__name">{file.name}</div>
-                    <div className="pn-msg__document__type">
-                      {file.type.split('/')[1].toUpperCase()}
-                    </div>
-                  </div>
+            {currentChannel?.type === 'customer' && (
+              <>
+                <Icon
+                  name="dot-single"
+                  type="entypo"
+                  size={12}
+                  color="#808285"
+                />
+                <span className="pn-msg__status">
+                  <COMMS_SVGS.Eye style={{ marginRight: 4 }} />
+                  {`${seen?.length || 0}/${receivers?.length || 0}`}
                 </span>
-              ))}
-            </span>
-          )}
+              </>
+            )}
+            {editedText && (
+              <>
+                <Icon
+                  name="dot-single"
+                  type="entypo"
+                  size={12}
+                  color="#808285"
+                />
+                <span className="pn-msg__edited">Edited</span>
+              </>
+            )}
+          </div>
+          <DisplayMessage
+            messageType={message?.type as MessageType}
+            channel={currentChannel}
+            isEdit={isEdit}
+            envelope={envelope}
+            localFiles={localFiles}
+            pubnub={pubnub}
+            onCloseEdit={() => setIsEdit(false)}
+          />
         </div>
 
         <div className="pn-msg__extras">
-          {file && file.name ? (
-            fileRenderer ? (
-              fileRenderer(file)
-            ) : (
-              <div className="pn-msg__file">
-                {/\.(svg|gif|jpe?g|tiff?|png|webp|bmp)$/i.test(file.name) ? (
-                  <img
-                    alt={file.name}
-                    className="pn-msg__image"
-                    src={file.url}
-                    onLoad={() => {
-                      if (scrolledBottom) scrollToBottom();
-                    }}
-                  />
-                ) : (
-                  <div className="pn-msg__bubble">
-                    <a
-                      className="pn-msg__nonImage"
-                      href={file.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download
-                    >
-                      {file.name}
-                      <DownloadIcon />
-                    </a>
-                  </div>
-                )}
-              </div>
-            )
-          ) : null}
-
           {enableReactions && reactions ? (
             <div className="pn-msg__reactions">
               {Object.entries(reactions)
@@ -245,53 +217,18 @@ function Item({
         </div>
       </div>
 
-      <div className="pn-msg__actions">
-        {isOwn && (
-          <div
-            onClick={() =>
-              dispatch(
-                updateEditMessage({
-                  isEdit: true,
-                  message: {
-                    text: editedText || message?.text,
-                    channel: envelope?.channel,
-                    timetoken: envelope?.timetoken,
-                  },
-                })
-              )
-            }
-          >
-            <COMMS_SVGS.EditIcon />
-          </div>
-        )}
-        <div onClick={() => handleCopy(message.text || '')}>
-          <COMMS_SVGS.CopyIcon />
-        </div>
-        {/* <COMMS_SVGS.ShareIcon />
-        <COMMS_SVGS.ReplyArrow /> */}
-        <COMMS_SVGS.DeleteIcon
-          onClick={() =>
-            pubnub.addMessageAction({
-              channel: envelope.channel,
-              messageTimetoken: envelope.timetoken as string,
-              action: { type: 'deleted', value: '.' },
-            })
-          }
-        />
-        {reactionsPicker && message?.type !== 'welcome' ? (
-          <div
-            className="pn-msg__reactions-toggle"
-            title="Add a reaction"
-            onClick={(e) => {
-              emojiPickerShown && reactingToMessage === envelope.timetoken
-                ? setEmojiPickerShown(false)
-                : handleOpenReactions(e, envelope.timetoken);
-            }}
-          >
-            <COMMS_SVGS.EmojiIcon />
-          </div>
-        ) : null}
-      </div>
+      <MessageActions
+        message={message}
+        isOwn={isOwn}
+        onDeleteMessage={() =>
+          pubnub.addMessageAction({
+            channel: envelope.channel,
+            messageTimetoken: envelope.timetoken as string,
+            action: { type: 'deleted', value: '.' },
+          })
+        }
+        onEditMessage={() => setIsEdit(true)}
+      />
     </div>
   );
 }

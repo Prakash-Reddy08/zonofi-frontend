@@ -14,9 +14,11 @@ import {
   Button,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CustomSvg,
+  Environment,
   Theme,
   ThemeContext,
   colors,
+  getConfigValue,
   getFormattedAmount,
 } from '@zonofi/shared';
 import moment from 'moment';
@@ -67,7 +69,7 @@ const MiniCard: React.FC<MiniCard> = ({
     padding: 10,
     borderColor: isHovered ? '#35A7E8' : '#DFE0E080',
     background: '#FFFFFF 0% 0% no-repeat padding-box',
-    boxShadow: '0px 0px 6px #00000014',
+    boxShadow: '0px 0px 20px #0000000A',
     border: '1px solid #DFE0E080',
     borderRadius: '4px',
     display: 'flex',
@@ -124,6 +126,7 @@ const MiniCard: React.FC<MiniCard> = ({
 export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const [fetchCartSummary, responseCartSummary] = useCartSummaryMutation();
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
@@ -278,7 +281,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       state: { selectedTab: 1 },
     });
   };
-  const createOrderDropDownList = [
+  const allcreateOrderDropDownList = [
     {
       name: 'Search and Add Products',
       navigate: goToProductsPage,
@@ -298,6 +301,11 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       iconName: 'search1',
     },
   ];
+
+  const createOrderDropDownList = isPharmConnect
+    ? allcreateOrderDropDownList
+    : [allcreateOrderDropDownList[0]];
+
   const popupContent = (
     <View
       style={{
@@ -346,10 +354,11 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         trigger={
           <View style={{ width: '40%' }}>
             <LinearGradient
-              colors={[
-                colors.lightSlateGrey.color,
-                colors.lightSlateGrey.color,
-              ]}
+              colors={
+                isPrincipalCardHover
+                  ? [colors.zonoDigitalBlue.color, colors.zonoDigitalBlue.color]
+                  : [colors.lightSlateGrey.color, colors.lightSlateGrey.color]
+              }
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 1 }}
               style={{
@@ -369,7 +378,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
                   },
                   {
                     ...theme.fontConfig.bold,
-                    color: colors.slateGray.color,
+                    color: isPrincipalCardHover
+                      ? colors.zonoWhite.color
+                      : colors.slateGray.color,
                   },
                 ]}
               >
@@ -448,6 +459,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         >
           {/* cart icon */}
           <CartButton
+            isHeader={false}
             onPressHandle={onCartPress}
             summary={responseCartSummary.data}
             isLoading={responseCartSummary.isLoading}
@@ -498,7 +510,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               'transparent linear-gradient(270deg, #34A7E81A 0%, #34A7E800 100%)',
             paddingRight: 20,
             paddingBlock: 10,
-            cursor: 'pointer'
+            cursor: 'pointer',
           }}
         >
           <Text style={[theme.fontConfig.regular, styles.linkText]}>
@@ -573,7 +585,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               height: '100%',
               borderRadius: 4,
               justifyContent: 'center',
-              borderColor: colors.lightSlateGrey.color,
+              borderColor: isPrincipalCardHover
+                ? colors.zonoDigitalBlueLinearGradient.firstColor
+                : colors.lightSlateGrey.color,
               borderWidth: 1,
             }}
             textStyle={[
@@ -583,7 +597,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               },
               {
                 ...theme.fontConfig.bold,
-                color: colors.slateGray.color,
+                color: isPrincipalCardHover
+                  ? colors.zonoDigitalBlueLinearGradient.firstColor
+                  : colors.slateGray.color,
               },
             ]}
           />

@@ -6,8 +6,9 @@ import {
   MessageEnvelope,
   FileAttachment,
   ProperFetchMessagesResponse,
+  MessagePayload,
 } from '../types';
-import { usePrevious, isFilePayload } from '../helpers';
+import { usePrevious, isFilePayload, getMediaUrl } from '../helpers';
 import {
   CurrentChannelAtom,
   CurrentChannelMessagesAtom,
@@ -18,6 +19,7 @@ import {
   ThemeAtom,
   UsersMetaAtom,
 } from '../state-atoms';
+import { MessageType } from '@zonofi/shared';
 
 export interface MessageRendererProps {
   isOwn: boolean;
@@ -78,7 +80,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   const [fetchingMessages, setFetchingMessages] = useState(false);
   const [reactingToMessage, setReactingToMessage] = useState(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
-  // https://pubnub.atlassian.net/browse/UI-1843
   const [initMessagesLoaded, setInitMessagesLoaded] = useState({});
 
   /*
@@ -105,22 +106,33 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   /* Commands
   */
   const fetchFileUrl = useCallback(
-    (envelope: MessageEnvelope) => {
-      if (!isFilePayload(envelope.message)) return envelope;
-
-      try {
-        const url = pubnub.getFileUrl({
-          channel: envelope.channel,
-          id: envelope.message.file.id,
-          name: envelope.message.file.name,
-        });
-
-        envelope.message.file.url = url;
-      } catch (e) {
-        onError(e);
-      } finally {
-        return envelope;
+    async (envelope: MessageEnvelope) => {
+      if (isFilePayload(envelope.message)) {
+        const message = envelope?.message as unknown as MessagePayload;
+        if (message?.media?.length) {
+          const { media } = message || {};
+          try {
+            const filePromises = media?.map(async (file) => {
+              const presignedUrl = await getMediaUrl(
+                message?._id,
+                envelope?.channel,
+                pubnub.getUUID(),
+                file,
+                'get'
+              );
+              return { ...file, cUrl: presignedUrl };
+            });
+            const allFiles = await Promise.all(filePromises);
+            message.media = allFiles;
+          } catch (error) {
+            console.error(error);
+            onError(error);
+            return null;
+          }
+        }
+        envelope.message = message;
       }
+      return envelope;
     },
     [pubnub, onError]
   );
@@ -139,19 +151,24 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
       const response = (await retry(() =>
         pubnub.fetchMessages(options)
       )) as ProperFetchMessagesResponse;
-      const newMessages = (response?.channels[channel] || []).map((m) => {
-        if (!users.find((u) => u.id === m.uuid)) requestMissingUser(m.uuid);
-        const reactions = m.actions?.['reaction'];
-        if (reactions) {
-          Object.values(reactions)
-            .flat()
-            .forEach((r) => {
-              if (!users.find((u) => u.id === r.uuid))
-                requestMissingUser(r.uuid);
-            });
-        }
-        return m.messageType === 4 ? fetchFileUrl(m) : m;
-      }) as MessageEnvelope[];
+      const newMessages = await Promise.all(
+        (response?.channels[channel] || []).map((m) => {
+          if (!users.find((u) => u.id === m.uuid)) requestMissingUser(m.uuid);
+          const reactions = m.actions?.['reaction'];
+          if (reactions) {
+            Object.values(reactions)
+              .flat()
+              .forEach((r) => {
+                if (!users.find((u) => u.id === r.uuid))
+                  requestMissingUser(r.uuid);
+              });
+          }
+          return (m.message as MessagePayload).type !== MessageType.TEXT &&
+            !m.actions?.['deleted']
+            ? fetchFileUrl(m)
+            : m;
+        }) as MessageEnvelope[]
+      );
       const allMessages = [...messages, ...newMessages].sort(
         (a, b) => (a.timetoken as number) - (b.timetoken as number)
       );

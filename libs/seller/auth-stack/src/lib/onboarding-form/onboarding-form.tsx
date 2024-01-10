@@ -225,7 +225,9 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
                   Strings.WELCOME_MESSAGE_1.indexOf('X')
                 )}
               </Text>
-              <Text style={styles.bold14}>{Strings.PHARMCONNECT}</Text>
+              <Text style={styles.bold14}>
+                {isPharmConnect ? Strings.PHARMCONNECT : Strings.ZONO_DIGITAL}
+              </Text>
               <Text style={styles.regular14}>
                 {Strings.WELCOME_MESSAGE_1.slice(
                   Strings.WELCOME_MESSAGE_1.indexOf('X') + 1
@@ -279,7 +281,11 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
             >
               {Strings.TERMS_AND_CONDITION}
             </Text>
-            <Text style={styles.regular14}>{` ${Strings.OF_PHARMARACK}`}</Text>
+            <Text style={styles.regular14}>
+              {isPharmConnect
+                ? ` ${Strings.OF_PHARMARACK}`
+                : ` ${Strings.OF_ZONO_DIGITAL}`}
+            </Text>
           </View>
         </View>
         <Button
