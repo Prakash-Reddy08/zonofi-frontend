@@ -66,6 +66,7 @@ interface Item {
   iconId?: string;
   child?: Item[];
   isRoot: boolean;
+  parentId?: string;
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
@@ -90,7 +91,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const [selectedFolderData, setSelectedFolderData] =
     React.useState<selectedFolderType>({ id: '', name: '' });
   const [selectedChannelData, setSelectedChannelData] =
-    React.useState<selectedChannelType>({ id: '', name: '', emojiId: '' });
+    React.useState<selectedChannelType>({
+      id: '',
+      name: '',
+      emojiId: '',
+      folderId: undefined,
+    });
   const inviteId = useAppSelector(getUserData).inviteId || '';
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -432,6 +438,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                   id: listItem.id,
                   name: listItem.name,
                   emojiId: listItem.iconId || 'U+1F310',
+                  folderId: listItem.parentId,
                 });
             props.setSelectedFolderIdForCreateChannel(listItem.id);
             e.preventDefault();
@@ -540,6 +547,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       name: chnl?.channelName,
       isFolder: false,
       isRoot: _.isEmpty(chnl?.folderId),
+      parentId: chnl?.folderId,
     };
   };
 
@@ -553,6 +561,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       name: folder?.name,
       isFolder: true,
       isRoot: _.isNull(folder?.parentId),
+      parentId: folder?.parentId || '',
       child: [
         ...(folder?.subFolders?.map(convertFileToListItem) || []),
         ...(channels?.map(convertChannelToListItem) || []),
@@ -636,6 +645,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           setCreateModalOpen={setRenameChannelModalOpen}
           isRenameModal={true}
           channelData={selectedChannelData}
+          selectedFolderIdForCreateChannel={selectedChannelData.folderId}
         />
       )}
       <WarningModal

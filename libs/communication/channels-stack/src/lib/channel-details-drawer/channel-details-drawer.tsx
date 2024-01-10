@@ -254,7 +254,12 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           {contentMap[selectedTab].component}
           <div
             onClick={onClose}
-            style={{ position: 'absolute', top: 40, right: 40 }}
+            style={{
+              position: 'absolute',
+              top: 40,
+              right: 40,
+              cursor: 'pointer',
+            }}
           >
             <CustomSvg
               svg={SHARED_SVGS.CloseIcon}
