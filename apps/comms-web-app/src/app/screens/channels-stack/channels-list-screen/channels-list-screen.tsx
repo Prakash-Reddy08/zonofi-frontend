@@ -1,4 +1,5 @@
 import {
+  ChannelDetailsTabs,
   ListingPageBaseLayout,
   ThemeContext,
   globalStyles,
@@ -14,80 +15,91 @@ import {
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
-    const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
+  const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
+    useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
 
-    const [isNewChannel, setIsNewChannel] = useState(false);
-    return (
-      <ListingPageBaseLayout
-        colors={Object.values([
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ])}
+  const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
+
+  const [isNewChannel, setIsNewChannel] = useState(false);
+
+  const openChannelDetails = (selectedTab: ChannelDetailsTabs) => {
+    setDetailsDrawerState(true);
+    setDetailsDrawerSelectedTab(selectedTab);
+  };
+
+  return (
+    <ListingPageBaseLayout
+      colors={Object.values([
+        theme.table.linearGradient.primary,
+        theme.table.linearGradient.secondary,
+      ])}
+    >
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRow,
+          height: '100%',
+          width: '100%',
+        }}
       >
         <div
           style={{
+            ...globalStyles.flex22Percent,
             ...globalStyles.displayFlex,
             ...globalStyles.flexRow,
-            height: '100%',
-            width: '100%',
+            ...globalStyles.flex1,
+            ...globalStyles.mB8,
+            ...globalStyles.height100,
           }}
         >
           <div
             style={{
-              ...globalStyles.flex22Percent,
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRow,
-              ...globalStyles.flex1,
-              ...globalStyles.mB8,
+              width: '22%',
               ...globalStyles.height100,
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenterJcCenter,
+              borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
             }}
           >
-            <div
-              style={{
-                width: '22%',
-                ...globalStyles.height100,
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowAlCenterJcCenter,
-                borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
+            <ChannelsListLeftContainer
+              addChannelMembersModalOpen={(isNewChannel) => {
+                setOpenModal(true);
+                isNewChannel && setIsNewChannel(true);
               }}
-            >
-              <ChannelsListLeftContainer
-                addChannelMembersModalOpen={() => {
-                  setOpenModal(true);
-                  setIsNewChannel(true);
-                }}
-                openDetailsDrawer={() => setDetailsDrawerState(true)}
-              />
-            </div>
-            <div
-              style={{
-                width: '88%',
-                ...globalStyles.displayFlex,
-                ...globalStyles.alignSelfStretch,
-                ...globalStyles.flex1,
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexColumn,
-              }}
-            >
-              <Conversation
-                openDetailsDrawer={() => setDetailsDrawerState(true)}
-                addCustomerModal={() => setOpenModal(true)}
-              />
-            </div>
+              openDetailsDrawer={() => setDetailsDrawerState(true)}
+            />
+          </div>
+          <div
+            style={{
+              width: '88%',
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignSelfStretch,
+              ...globalStyles.flex1,
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+            }}
+          >
+            <Conversation
+              openDetailsDrawer={openChannelDetails}
+              addCustomerModal={() => setOpenModal(true)}
+            />
           </div>
         </div>
-        <AddChannelMembers
-          open={openModal}
-          onClose={() => {
-            setOpenModal(false);
-            setIsNewChannel(false);
-          }}
-          isNewChannel={isNewChannel}
-        />
-        <ChannelDetailsDrawer
-          open={detailsDrawerState}
-          onClose={() => setDetailsDrawerState(false)}
-        />
-      </ListingPageBaseLayout>
-    );
+      </div>
+      <AddChannelMembers
+        open={openModal}
+        onClose={() => {
+          setOpenModal(false);
+          setIsNewChannel(false);
+        }}
+        isNewChannel={isNewChannel}
+      />
+      <ChannelDetailsDrawer
+        open={detailsDrawerState}
+        selectedTab={detailsDrawerSelectedTab}
+        setSelectedTab={setDetailsDrawerSelectedTab}
+        onClose={() => setDetailsDrawerState(false)}
+      />
+    </ListingPageBaseLayout>
+  );
 };

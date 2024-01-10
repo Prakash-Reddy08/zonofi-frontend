@@ -1,13 +1,5 @@
 import * as React from 'react';
-import { ChannelNameInput } from '../channel-name-input/channel-name-input';
-import {
-  AllInclusiveTable,
-  RadioButton,
-  SHARED_SVGS,
-  ThemeContext,
-  globalStyles,
-} from '@zonofi/shared';
-import { AddChannelMembersModalContent } from '../add-channel-members-modal-content/add-channel-members-modal-content';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -17,12 +9,10 @@ import {
   getConfigByTableKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import AddChannelMembersTable from '../add-channel-members-table/add-channel-members-table';
 import ChannelDetailsMembersTable from '../channel-details-members-table/channel-details-members-table';
 import { Tab, Tabs } from '@mui/material';
 
 export interface IChannelMemberDetailsProps {
-  closeDetailsDrawer: () => void;
   channelData: any;
 }
 const OPTIONS = [
@@ -53,30 +43,27 @@ export default function ChannelMemberDetails(
         flexDirection: 'column',
         alignItems: 'flex-start',
         justifyContent: 'flex-start',
-        paddingTop: 42,
-        paddingLeft: 35,
-        width: '90%',
+        width: '100%',
       }}
     >
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
           ...theme.fontConfig.bold,
           fontSize: 20,
-          marginBottom: 32,
-          width: '100%',
+          marginBottom: 4,
         }}
       >
-        <div>Customers</div>
-        <div
-          onClick={() => props.closeDetailsDrawer()}
-          style={{ cursor: 'pointer' }}
-        >
-          {' '}
-          <img src={SHARED_SVGS.CrossIcon} />{' '}
-        </div>
+        Customers
+      </div>
+      <div
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: 12,
+          marginBottom: 32,
+          color: '#808285',
+        }}
+      >
+        Here’s a list of customer in the channel. Add and manage from here!
       </div>
       <div style={{ height: '80vh', width: '100%' }}>
         <div

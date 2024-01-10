@@ -4,14 +4,16 @@ export interface AddChannelMemberRequest {
   channelId: string;
   customerIds: string[];
   memberIds: string[];
+  inviteId: string | undefined;
 }
 
 export interface CreateChannelRequest {
   channelName: string;
   workspaceId: string;
   inviteId: string;
-  emojiIconId?: string;
+  emojiId?: string;
   folderId?: string;
+  id?: string;
 }
 
 export interface Channel {
@@ -29,7 +31,7 @@ export interface Channel {
   appId: string;
   type: string;
   customerId: null;
-  folderId: null;
+  folderId: string;
 }
 
 export interface ChannelMember {
@@ -55,17 +57,11 @@ export interface ChannelMember {
 
 export interface ChannelListRequest {
   workspaceId: string;
-  inviteId: string;
+  inviteId?: string;
   principalWorkspaceId?: string;
 }
 
 export interface ChannelListResponse {
   folders: any[];
   rootChannels: Channel[];
-}
-
-export interface EditMessage {
-  text: string;
-  channel: string;
-  timetoken: string | number;
 }

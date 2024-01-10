@@ -18,13 +18,6 @@ import {
 import { EmojiPickerElementProps } from '../types';
 import { useOuterClick, useResizeObserver } from '../helpers';
 import './message-input.scss';
-import {
-  dispatch,
-  getEditMessage,
-  updateEditMessage,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
-import { usePubNub } from 'pubnub-react';
 import MessageOptionsMenu from '../message-options-menu/message-options-menu';
 import { FileUploadOutput, MessageType } from '@zonofi/shared';
 import { MessagePreview } from '../message-preview';
@@ -104,11 +97,8 @@ export const MessageInput: FC<MessageInputProps> = (
     typingIndicator,
   });
 
-  const pubnub = usePubNub();
-  const editState = useAppSelector(getEditMessage);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const resizeTextAreaEntry = useResizeObserver(inputRef);
   const textAreaWidth = resizeTextAreaEntry?.contentRect.width;
   const pickerRef = useOuterClick(() => {
@@ -116,35 +106,6 @@ export const MessageInput: FC<MessageInputProps> = (
       return;
     setEmojiPickerShown(false);
   });
-
-  useEffect(() => {
-    if (editState?.isEdit) {
-      const draftMessage = editState?.message?.text || '';
-      setText(draftMessage);
-    }
-  }, [editState]);
-
-  const onEditMessage = async () => {
-    if (editState?.message) {
-      const { message } = editState;
-      try {
-        await pubnub.addMessageAction(
-          {
-            channel: message?.channel || '',
-            messageTimetoken: String(message?.timetoken),
-            action: { type: 'updated', value: text },
-          },
-          function (status, response) {
-            console.log(status, response);
-          }
-        );
-        dispatch(updateEditMessage({ isEdit: false }));
-        clearInput();
-      } catch (error) {
-        onError(error);
-      }
-    }
-  };
 
   /*
   /* Helper functions
@@ -181,10 +142,7 @@ export const MessageInput: FC<MessageInputProps> = (
     try {
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
-        if (editState?.isEdit) {
-          onEditMessage();
-        } else sendMessage();
-        if (fileRef.current) fileRef.current.value = '';
+        sendMessage();
       }
       onKeyPress && onKeyPress(event);
     } catch (e) {
@@ -201,11 +159,15 @@ export const MessageInput: FC<MessageInputProps> = (
     }
   };
 
+  const handleRemoveFile = (index: number) => {
+    autoSize();
+    const updatedFiles = [...file];
+    updatedFiles.splice(index, 1);
+    setFile(updatedFiles);
+  };
+
   const handleSendClick = () => {
-    if (editState?.isEdit) {
-      onEditMessage();
-    } else sendMessage();
-    if (fileRef.current) fileRef.current.value = '';
+    sendMessage();
   };
 
   const handleEmojiInsertion = useCallback(
@@ -222,12 +184,6 @@ export const MessageInput: FC<MessageInputProps> = (
     [onError, setText]
   );
 
-  const handleRemoveFile = () => {
-    autoSize();
-    setFile(null);
-    if (fileRef.current) fileRef.current.value = '';
-  };
-
   useEffect(() => {
     autoSize();
   }, [file, textAreaWidth, text]);
@@ -235,39 +191,6 @@ export const MessageInput: FC<MessageInputProps> = (
   /*
   /* Renderers
   */
-
-  const renderFileUpload = () => {
-    const addTitle = 'Add a file';
-    const removeTitle = 'Remove the file';
-    return file ? (
-      <button
-        aria-label={removeTitle}
-        title={removeTitle}
-        onClick={handleRemoveFile}
-      >
-        <COMMS_SVGS.XCircleIcon />
-      </button>
-    ) : (
-      <>
-        <button
-          aria-label={addTitle}
-          title={addTitle}
-          onClick={() => fileRef.current.click()}
-        >
-          {/* {fileUpload === 'image' ? <ImageIcon /> : <FileIcon />} */}
-        </button>
-        <input
-          accept={fileUpload === 'image' ? 'image/*' : '*'}
-          className="pn-msg-input__fileInput"
-          data-testid="file-upload"
-          id="file-upload"
-          // onChange={handleFileChange}
-          ref={fileRef}
-          type="file"
-        />
-      </>
-    );
-  };
 
   const renderEmojiPicker = () => {
     const title = 'Add an emoji';
@@ -285,7 +208,7 @@ export const MessageInput: FC<MessageInputProps> = (
           <div
             className="pn-msg-input__emoji-picker"
             ref={pickerRef}
-            style={actionsAfterInput ? { left: 'unset' } : { right: 'unset' }}
+            style={{ left: 'unset' }}
           >
             {React.cloneElement(emojiPicker, {
               onEmojiSelect: handleEmojiInsertion,
@@ -301,29 +224,9 @@ export const MessageInput: FC<MessageInputProps> = (
       <div className="pn-msg-input__emoji-toggle">
         {!disabled && emojiPicker && renderEmojiPicker()}
       </div>
-      {!disabled && fileUpload && renderFileUpload()}
-      {extraActionsRenderer && extraActionsRenderer()}
+      <MessageOptionsMenu handleFileChange={handleFileChange} />
     </div>
   );
-
-  // const renderFilePreview = () => {
-  //   if (filePreviewRenderer) {
-  //     return filePreviewRenderer(file);
-  //   }
-
-  //   if (!file) {
-  //     return null;
-  //   }
-
-  //   return (
-  //     <div
-  //       className="pn-msg-input__file-preview-container"
-  //       data-testid="file-preview-container"
-  //     >
-  //       {file.name}
-  //     </div>
-  //   );
-  // };
 
   return (
     <div
@@ -331,9 +234,7 @@ export const MessageInput: FC<MessageInputProps> = (
         disabled ? 'pn-msg-input--disabled' : ''
       }`}
     >
-      {/* {renderFilePreview()} */}
       <div className="pn-msg-input__wrapper">
-        {!actionsAfterInput && renderActions()}
         <textarea
           {...otherTextAreaProps}
           className="pn-msg-input__textarea"
@@ -346,8 +247,7 @@ export const MessageInput: FC<MessageInputProps> = (
           rows={1}
           value={text}
         />
-        {actionsAfterInput && renderActions()}
-        <MessageOptionsMenu handleFileChange={handleFileChange} />
+        {renderActions()}
         {!hideSendButton && !disabled && (
           <button
             aria-label="Send"
@@ -362,7 +262,13 @@ export const MessageInput: FC<MessageInputProps> = (
           </button>
         )}
       </div>
-      {file?.length ? <MessagePreview type={messageType} files={file} /> : null}
+      {file?.length ? (
+        <MessagePreview
+          type={messageType}
+          files={file}
+          handleRemoveFile={handleRemoveFile}
+        />
+      ) : null}
     </div>
   );
 };
