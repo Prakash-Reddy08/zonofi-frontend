@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   TouchableOpacity,
   View,
@@ -19,6 +19,7 @@ import {
   colors,
   CustomSvg,
   AvatarNameStatus,
+  Button,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -755,13 +756,19 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   };
 
   const checkboxData = {
-    checkboxIcon: SVGS.DefaultCheck,
-    // true
-    //   ? true
-    //     ? SVGS.Checked
-    //     : SVGS.Neutral
-    //   : SVGS.DefaultCheck,
-    handleCheckboxClick: () => {},
+    checkboxIcon:
+      selectedRows?.length === customersList?.length
+        ? SVGS.Checked
+        : selectedRows?.length > 0
+        ? SVGS.Neutral
+        : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {
+      if (selectedRows?.length > 0) {
+        setSelectedRows([]);
+      } else {
+        setSelectedRows(customersList?.filter((x) => x?.status === 'N') || []);
+      }
+    },
   };
 
   const columns = useReactTableCell(
@@ -774,7 +781,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     checkboxData
   );
 
-  console.log('selectedRows: ', selectedRows);
+  useEffect(() => {
+    setSelectedRows([]);
+  }, [customersList]);
 
   return (
     <>
@@ -790,7 +799,89 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         onClickClose={() => setOpenShareLinkModal(false)}
         modalContent={shareLinkContent()}
       />
-      <CustomFooter left={<></>} right={<></>} />
+      {selectedRows?.length && (
+        <CustomFooter
+          left={
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              }}
+            >{`${selectedRows.length} Customers Selected`}</Text>
+          }
+          right={
+            <View
+              style={{
+                flexDirection: 'row',
+              }}
+            >
+              <Button
+                variant={'gradient'}
+                text={'Invite with Email'}
+                onPress={() => {
+                  inviteViaEmail({
+                    inviteId: '',
+                    senderWorkspaceId: '',
+                    reInviteType: 'EMAIL',
+                  });
+                }}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
+                ]}
+                style={[
+                  styles.button,
+                  {
+                    marginRight: 10,
+                  },
+                ]}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+                isLoading={false}
+                disabled={inviteResponse?.isLoading}
+              />
+              <Button
+                variant={'gradient'}
+                text={'Invite with SMS'}
+                onPress={() => {
+                  inviteViaEmail({
+                    inviteId: '',
+                    senderWorkspaceId: '',
+                    reInviteType: 'SMS',
+                  });
+                }}
+                gradientColors={Object.values(theme.gradientButton)}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                style={styles.button}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+                isLoading={false}
+                disabled={inviteResponse?.isLoading}
+              />
+            </View>
+          }
+        />
+      )}
     </>
   );
 };
@@ -826,5 +917,15 @@ const styles = StyleSheet.create({
   dataInput: {
     marginRight: 10,
     borderColor: 'transparent',
+  },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    paddingHorizontal: 15,
+  },
+  buttonText: {
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
   },
 });

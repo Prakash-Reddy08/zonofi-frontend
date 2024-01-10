@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -39,7 +39,12 @@ import {
   updateSearchActive,
   CustomerData,
 } from '@zonofi/seller-rtk-store';
-import { TableSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  Environment,
+  TableSkeleton,
+  ThemeContext,
+  getConfigValue,
+} from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
@@ -91,6 +96,7 @@ const Customers: React.FC = () => {
     getConfigByTableKey('cfaSelectCustomer')
   );
   const [sortDirection, setSortDirection] = useState('ASC');
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
@@ -351,7 +357,17 @@ const Customers: React.FC = () => {
     listData = trimMobileNum(response?.data?.customers);
   }
 
-  let selectedConfig = columnConfig;
+  const customersColumnConfig = useMemo(() => {
+    if (isZonoDigital) {
+      const { customerName, ...rest } = columnConfig;
+      return rest;
+    } else {
+      const { customerSelection, ...rest } = columnConfig;
+      return rest;
+    }
+  }, [isZonoDigital]);
+
+  let selectedConfig = customersColumnConfig;
   if (
     (cfaView || isLedgerFlow) &&
     (isCfaOrdersToManualOrderFlow ||
@@ -473,6 +489,7 @@ const Customers: React.FC = () => {
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
+              //@ts-ignore
               columnConfig={selectedConfig}
               navigate={navigate}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}

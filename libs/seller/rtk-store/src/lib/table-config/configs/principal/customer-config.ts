@@ -10,6 +10,10 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     field: 'checkboxText',
     isCheckboxField: true,
   },
+  customerName: {
+    name: 'Customer Name',
+    field: 'avatarNameStatus',
+  },
   status: {
     name: 'Status',
     field: 'customerListStatusTag',
