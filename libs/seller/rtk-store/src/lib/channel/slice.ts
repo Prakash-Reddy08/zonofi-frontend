@@ -53,11 +53,18 @@ export const commsSlice = createSlice({
       );
       const allChannels = [...nestedChannels, ...rootChannels];
 
+      allChannels.forEach((channel) => {
+        if (state.channels[channel.id]) {
+
+          state.channels[channel.id] = { ...state.channels[channel.id], ...channel };
+        } else {
+
+          state.channels[channel.id] = channel;
+        }
+      });
+
       state.folders = Object.fromEntries(
         storedFolders.map((folder) => [folder.id, folder])
-      );
-      state.channels = Object.fromEntries(
-        allChannels.map((channel) => [channel.id, channel])
       );
     },
     updateFolders(state, action: PayloadAction<Folder[]>) {
@@ -68,12 +75,25 @@ export const commsSlice = createSlice({
         state.folders[folder.id] = updatedFldr as StoredFolder;
       });
     },
-    addOrUpdateChannel(state, action: PayloadAction<Channel>) {
-      const newChannel = action.payload;
-      const channels = { ...state.channels };
-      channels[newChannel.id] = newChannel;
-      state.channels = channels;
+
+    upsertChannel(state, action: PayloadAction<Partial<Channel>>) {
+      const updatedChannel = action.payload;
+
+      if (typeof updatedChannel.id !== 'undefined') {
+        const existingChannel = state.channels[updatedChannel.id];
+
+        if (existingChannel) {
+          state.channels[updatedChannel.id] = {
+            ...existingChannel,
+            ...updatedChannel,
+          };
+        } else {
+          state.channels[updatedChannel.id] = updatedChannel as Channel;
+        }
+      }
     },
+
+
     addChannelMembers(
       state,
       action: PayloadAction<{ channelId: string; members: ChannelMembers }>
@@ -113,7 +133,7 @@ export const commsSlice = createSlice({
 export const {
   updateCurrentChannel,
   addChannelMembers,
-  addOrUpdateChannel,
+  upsertChannel,
   updateFolders,
 } = commsSlice.actions;
 

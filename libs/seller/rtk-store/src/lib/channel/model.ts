@@ -34,6 +34,8 @@ export interface Channel {
   folderId: string;
   emojiId: string;
   channelMembers?: ChannelMembers;
+  lastMessageTimeToken: number;
+  unReadMessagesCount: number;
 }
 
 export interface ChannelMembers {

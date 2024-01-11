@@ -28,25 +28,31 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
           limit: 100, // Adjust as needed
           page: { next: nextPageTokenRef.current },
         });
-
-        setChannelMetadata(currentMetadata => {
-          const newMetadata = { ...currentMetadata };
-          response.data.forEach(item => {
-            if (item?.channel?.id && item.channel["custom"]) {
-              newMetadata[item.channel.id] = {
-                id: item.channel.id,
-                custom: item.channel["custom"]
-              };
-            }
+        if (response.status === 200 && response?.data?.length > 0) {
+          setChannelMetadata(currentMetadata => {
+            const newMetadata = { ...currentMetadata };
+            response.data.forEach(item => {
+              if (item?.channel?.id && item["custom"]) {
+                newMetadata[item.channel.id] = {
+                  id: item.channel.id,
+                  custom: {
+                    last_message_time_token: Number(item["custom"]["last_message_time_token"] || 0)
+                  }
+                };
+              }
+            });
+            return newMetadata;
           });
-          return newMetadata;
-        });
 
-        if (response.next !== nextPageTokenRef.current) {
-          nextPageTokenRef.current = response.next;
+          if (response.next !== nextPageTokenRef.current) {
+            nextPageTokenRef.current = response.next;
+          } else {
+            hasNextPage = false;
+          }
         } else {
           hasNextPage = false;
         }
+
       } catch (error) {
         console.error('Error fetching channel metadata:', error);
         hasNextPage = false;
@@ -57,19 +63,13 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
   const fetchUnreadMessages = useCallback(async () => {
     const currentChannelMetadata = { ...channelMetadata };
 
-    for (const channelId in currentChannelMetadata) {
-      const lastMessageTimeToken = currentChannelMetadata[channelId]?.custom.last_message_time_token || 0;
+    const response = await pubnub.messageCounts({
+      channels: Object.keys(currentChannelMetadata),
+      channelTimetokens: Object.values(currentChannelMetadata).map((x) => x.custom.last_message_time_token),
+    });
 
-      const response = await pubnub.messageCounts({
-        channels: [channelId],
-        channelTimetokens: [lastMessageTimeToken + 1],
-      });
+    setUnreadMessages(response.channels)
 
-      setUnreadMessages(currentUnreadMessages => ({
-        ...currentUnreadMessages,
-        [channelId]: response.channels[channelId] || 0
-      }));
-    }
   }, [channelMetadata]);
 
   useEffect(() => {

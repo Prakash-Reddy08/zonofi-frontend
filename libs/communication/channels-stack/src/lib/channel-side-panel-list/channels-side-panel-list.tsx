@@ -36,7 +36,6 @@ import {
   selectedChannelType,
 } from '../move-channel-modal/move-channel-modal';
 import WarningModal from '../warning-modal/warning-modal';
-import { updateHistoryUnreadMessageCounts } from '@zonofi/communication-components';
 import { usePubNub } from 'pubnub-react';
 import { Emoji } from 'emoji-picker-react';
 import { CreateFolderModal } from '../create-folder-modal/create-folder-modal';
@@ -67,6 +66,7 @@ interface Item {
   child?: Item[];
   isRoot: boolean;
   parentId?: string;
+  unReadMessagesCount?: number
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
@@ -106,9 +106,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const channelListData = useAppSelector(getAllChannels);
   const folderListData = useAppSelector(getAllFolders);
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
-  React.useEffect(() => {
-    updateHistoryUnreadMessageCounts(pubNub, user.id);
-  }, []);
+
 
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
@@ -544,10 +542,11 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     return {
       iconId: chnl?.emojiId,
       id: chnl?.id,
-      name: chnl?.channelName,
+      name: `${chnl?.channelName} - ${chnl?.unReadMessagesCount ?? 0}`,
       isFolder: false,
       isRoot: _.isEmpty(chnl?.folderId),
       parentId: chnl?.folderId,
+      unReadMessagesCount: chnl?.unReadMessagesCount ?? 0
     };
   };
 

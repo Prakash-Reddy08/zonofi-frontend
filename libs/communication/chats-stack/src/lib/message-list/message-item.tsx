@@ -14,7 +14,7 @@ import { Avatar } from '../avatar';
 import { MessageType } from '@zonofi/shared';
 import { MessageActions } from '../message-actions';
 import { DisplayMessage } from '../display-message';
-import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
+import { dispatch, getAllChannels, upsertChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -50,6 +50,7 @@ export const MessageListItem = React.memo(Item, (prev, next) => {
   if (prev.envelope.timetoken !== next.envelope.timetoken) return false;
   if (!isEqual(prev.envelope.actions, next.envelope.actions)) return false;
   if (!isEqual(prev.users, next.users)) return false;
+
   return true;
 });
 
@@ -115,6 +116,25 @@ function Item({
       }
     );
   }
+
+  pubnub.objects.setMemberships({
+    uuid: pubnub.getUUID(),
+    channels: [
+      {
+        id: currentChannel?.id,
+        custom: {
+          last_message_time_token: Date.now() + "0000",
+        },
+      },
+    ],
+  });
+  if (currentChannel.unReadMessagesCount) {
+    dispatch(upsertChannel({
+      id: currentChannel.id,
+      unreadMessagesCount: 0
+    }))
+  }
+
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>

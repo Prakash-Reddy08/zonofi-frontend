@@ -4,7 +4,7 @@ import * as React from 'react';
 import EmojiPicker from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
 import {
-  addOrUpdateChannel,
+  upsertChannel,
   dispatch,
   getAllChannels,
   getAllFolders,
@@ -80,7 +80,7 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
       setModalOpen(false);
       const channel = allChannels[selectedChannelData.id];
       channel.folderId = selectedFolder;
-      dispatch(addOrUpdateChannel(channel));
+      dispatch(upsertChannel(channel));
     }
   }, [moveChannelResponse]);
 

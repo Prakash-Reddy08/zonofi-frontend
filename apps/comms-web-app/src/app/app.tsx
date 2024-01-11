@@ -2,8 +2,10 @@ import React, { useEffect } from 'react';
 import { PersistGate } from 'redux-persist/integration/react';
 import {
   getAllChannels,
+  dispatch,
   getUserData,
   persistor,
+  upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { AppNavigator } from './navigation/app-navigator';
@@ -11,6 +13,7 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { DevTools } from 'jotai-devtools';
 import { Provider, createStore } from 'jotai';
+import { useChannelMembersAndUnreadMessages } from '@zonofi/communication-components';
 
 function App(): JSX.Element {
   const userId = useAppSelector(getUserData).id;
@@ -28,6 +31,24 @@ function App(): JSX.Element {
       channelGroup: `${userId}_CGD`,
     });
   }, [channelList]);
+
+  //will change the place
+  const { channelMetadata, unreadMessages } = useChannelMembersAndUnreadMessages(pubnub);
+
+  React.useEffect(() => {
+
+    if (unreadMessages) {
+      for (const channelId in unreadMessages) {
+
+        const id = channelId;
+        const unReadMessagesCount = unreadMessages[channelId];
+
+        dispatch(upsertChannel({ id, unReadMessagesCount }));
+
+      }
+    }
+  }, [unreadMessages]);
+
 
   pubnub.addListener({
     message: (msg) => {

@@ -33,11 +33,13 @@ import {
 import { getMediaUrl } from '../helpers';
 import {
   dispatch,
+  getAllChannels,
   getAllMessages,
   getCurrentChannelId,
   getUserData,
   updateCurrentChannel,
   updateMessages,
+  upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -153,6 +155,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const setMessages = (messages: { [channel: string]: MessageEnvelope[] }) => {
     dispatch(updateMessages(messages));
   };
+  const allChannels = useAppSelector(getAllChannels);
 
   /**
    * Destructure props to easily pass them to dependency arrays
@@ -236,6 +239,15 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
         messagesClone[message.channel] = messagesClone[message.channel] || [];
         messagesClone[message.channel].push(message);
         setMessages(messagesClone);
+
+        const currentChannel = allChannels?.[message.channel]
+        if (currentChannel) {
+          dispatch(upsertChannel({
+            id: message.channel,
+            unreadMessagesCount: currentChannel.unReadMessagesCount + 1
+          }))
+        }
+
         if (onMessageProp) onMessageProp(message);
       } catch (e) {
         onErrorProp(e as Error);
