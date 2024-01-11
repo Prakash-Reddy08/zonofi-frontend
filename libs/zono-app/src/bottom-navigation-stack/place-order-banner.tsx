@@ -1,10 +1,10 @@
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
-import { Text, View } from 'react-native';
-import { Strings } from '../constants';
+import { Image, Text, View } from 'react-native';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { GradientButton } from '../common';
-import { SVGS } from '../assets';
+import { PNGS, SVGS } from '../assets';
 import {
   getLatestOrder,
   getSelectedPrincipalAccount,
@@ -17,6 +17,7 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 interface PlaceOrderBannerProps {
   navigateToProducts: () => void;
 }
+const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
 
 export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   navigateToProducts,
@@ -56,50 +57,72 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
     console.log(fetchProductsResponse, 'PROCUTS');
   }, [fetchProductsResponse]);
 
-  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
   return (
-    <ShimmerPlaceholder visible={!fetchProductsResponse.isLoading}>
-      <LinearGradient
-        colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
-        style={[
-          globalStyles.pH20,
-          globalStyles.pV20,
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.borderRd10,
-          globalStyles.mT12,
-          globalStyles.mB4,
-          globalStyles.mH10,
-        ]}
-      >
-        <View style={[globalStyles.flexColJcSpaceBetn]}>
-          <Text
-            style={[
-              globalStyles.poppinSemiBold16,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {Strings.PLACE_FIRST_ODR}
-          </Text>
-          <GradientButton
-            text={Strings.BROWSE_PRODUCTS}
-            onPress={navigateToProducts}
-            containerStyle={[
-              globalStyles.borderRd4,
-              globalStyles.pV6,
-              globalStyles.pH12,
-              globalStyles.mT16,
-              globalStyles.alignSelfFlexStart,
-            ]}
-            textStyle={[
-              globalStyles.poppinMedium10,
-              { color: colors['lightTheme'].textTertiary },
-            ]}
-          />
-        </View>
-        <View style={[globalStyles.mH60]}>
-          <SVGS.HomeBanner />
-        </View>
-      </LinearGradient>
+    <ShimmerPlaceholder
+      visible={!fetchProductsResponse.isLoading}
+      height={ACTUAL_HEIGHT * 0.2}
+      width={ACTUAL_WIDTH * 0.95}
+      style={{
+        borderRadius: 10,
+      }}
+      shimmerStyle={{ marginVertical: 10, marginLeft: 10 }}
+      shimmerColors={[
+        colors.lightTheme.grey25Opacity,
+        colors.lightTheme.grey50Opacity,
+        colors.lightTheme.grey25Opacity,
+      ]}
+    >
+      {fetchProductsResponse?.data?.products.length > 0 && (
+        <LinearGradient
+          colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
+          style={[
+            globalStyles.pH20,
+            globalStyles.pV20,
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.borderRd10,
+            globalStyles.mT12,
+            globalStyles.mB4,
+            globalStyles.mH10,
+          ]}
+        >
+          <View style={[globalStyles.flexColJcSpaceBetn]}>
+            <Text
+              style={[
+                globalStyles.poppinSemiBold16,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {Strings.PLACE_FIRST_ODR}
+            </Text>
+            <GradientButton
+              text={Strings.BROWSE_PRODUCTS}
+              onPress={navigateToProducts}
+              containerStyle={[
+                globalStyles.borderRd4,
+                globalStyles.pV6,
+                globalStyles.pH12,
+                globalStyles.mT16,
+                globalStyles.alignSelfFlexStart,
+              ]}
+              textStyle={[
+                globalStyles.poppinMedium10,
+                { color: colors['lightTheme'].textTertiary },
+              ]}
+            />
+          </View>
+          <View style={[globalStyles.mH60]}>
+            <Image
+              source={PNGS.ShoppingBagWithProducts}
+              width={ACTUAL_HEIGHT * 0.2}
+              height={ACTUAL_HEIGHT * 0.2}
+              style={{
+                height: ACTUAL_HEIGHT * 0.2,
+                width: ACTUAL_HEIGHT * 0.2,
+              }}
+            />
+          </View>
+        </LinearGradient>
+      )}
     </ShimmerPlaceholder>
   );
 };
