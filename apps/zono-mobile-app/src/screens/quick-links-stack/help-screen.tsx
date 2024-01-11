@@ -1,7 +1,9 @@
 import {
   ACTUAL_WIDTH,
+  AppName,
   SVGS,
   Strings,
+  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -13,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { QuickLinksStackNavProps } from '../../navigation';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface HelpCard {
   onPress: () => void;
@@ -48,9 +51,42 @@ const HelpCard: React.FC<HelpCard> = ({ onPress, Icon, text }) => {
   );
 };
 
-export const HelpScreen: React.FC<
-  QuickLinksStackNavProps<'HelpScreen'>
-> = () => {
+export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
+  navigation,
+}) => {
+  const cardData = [
+    {
+      onPress: () =>
+        Linking.openURL(
+          UltimateConfig.APP === AppName.PHARMCONNECT
+            ? Strings.SUPPORT_PHONE_LINK
+            : Strings.ZONO_SUPPORT_PHONE_LINK
+        ),
+      Icon: <SVGS.CALL />,
+      text: Strings.CALL_SUPPORT,
+    },
+    {
+      onPress: () =>
+        Linking.openURL(
+          UltimateConfig.APP === AppName.PHARMCONNECT
+            ? Strings.SUPPORT_MAIL_LINK
+            : Strings.ZONO_SUPPORT_MAIL_LINK
+        ),
+      Icon: <SVGS.MAIL />,
+      text: Strings.EMAIL_US,
+    },
+    {
+      onPress: () => {
+        if (UltimateConfig.APP === AppName.PHARMCONNECT) {
+          Linking.openURL(Strings.SUPPORT_FAQ_LINK);
+        } else {
+          navigation.navigate(ZONOAPPROUTES.FAQ_SCREEN);
+        }
+      },
+      Icon: <SVGS.FAQ />,
+      text: Strings.FAQ,
+    },
+  ];
   return (
     <SafeAreaView
       style={[
@@ -85,20 +121,17 @@ export const HelpScreen: React.FC<
           {Strings.HELP_QUERY_DETAILS}
         </Text>
         <View
-          style={[globalStyles.flexRow, globalStyles.gap6, globalStyles.mB6]}
+          style={[
+            globalStyles.flexRow,
+            globalStyles.flexWrap,
+            globalStyles.gap6,
+            globalStyles.mB6,
+          ]}
         >
-          <HelpCard
-            onPress={() => Linking.openURL(Strings.SUPPORT_PHONE_LINK)}
-            Icon={<SVGS.CALL />}
-            text={Strings.CALL_SUPPORT}
-          />
-          <HelpCard
-            onPress={() => Linking.openURL(Strings.SUPPORT_MAIL_LINK)}
-            Icon={<SVGS.MAIL />}
-            text={Strings.EMAIL_US}
-          />
+          {cardData.map((cardProps) => (
+            <HelpCard {...cardProps} />
+          ))}
         </View>
-        <HelpCard onPress={() => Linking.openURL(Strings.SUPPORT_FAQ_LINK)} Icon={<SVGS.FAQ />} text={Strings.FAQ} />
       </View>
     </SafeAreaView>
   );

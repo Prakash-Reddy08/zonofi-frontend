@@ -3,6 +3,7 @@ import { QuickLinksStackParamList } from './stack-param-list';
 import React from 'react';
 import {
   ChannelsScreen,
+  FAQScreen,
   HelpScreen,
   InvoiceScreen,
   LedgerScreen,
@@ -73,6 +74,21 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
           header: (props) => (
             <Header
               title={Strings.SCHEME_DETAILS}
+              onPress={() => {
+                const nav = props.navigation;
+                nav.canGoBack() && nav.goBack();
+              }}
+            />
+          ),
+        }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.FAQ_SCREEN}
+        component={FAQScreen}
+        options={{
+          header: (props) => (
+            <Header
+              title={Strings.FAQ}
               onPress={() => {
                 const nav = props.navigation;
                 nav.canGoBack() && nav.goBack();

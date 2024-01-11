@@ -67,6 +67,17 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
         >
           <SVGS.LogoWithName height={69} width={161} />
           <PoweredBy />
+
+          {UltimateConfig.APP === AppName.ZONO_DIGITAL && (
+            <Text
+              style={[
+                globalStyles.poppinRegular12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {Strings.ZONO_ABOUT_SECTION_TEXT}
+            </Text>
+          )}
         </View>
 
         <View

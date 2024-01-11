@@ -45,4 +45,5 @@ export const ZONOAPPROUTES = {
   PRIVACY_POLICY_SCREEN: 'PrivacyPolicyScreen',
   TERMS_AND_POLICIES_SCREEN: 'TermsAndPoliciesScreen',
   NOTIFICATION_ENABLE_SCREEN: 'NotificationEnableScreen',
+  FAQ_SCREEN: 'FAQScreen',
 } as const;

@@ -403,7 +403,10 @@
   "EMAIL_ID": "Email Id",
   "NO_RETURN_DETAILS": "No matching Return Order Details for the applied filter.",
   "SUPPORT_PHONE_LINK": "tel: 020-67660055",
+  "ZONO_SUPPORT_PHONE_LINK": "tel: +91 7893301518",
   "SUPPORT_MAIL_LINK": "mailto:pconnect@pharmarack.com",
+  "ZONO_SUPPORT_MAIL_LINK": "mailto:support@zonoapp.com",
+  "ZONO_ABOUT_SECTION_TEXT": "ZONO is a mobile first Smart Collaboration & Fintech platform specifically designed for distribution supply chains. It helps brands digitize its route to the market, reduce friction with distributors & dealer networks and reach the last mile by bringing people processes and data from multiple business functions on a single platform.",
   "SUPPORT_FAQ_LINK": "https://pharmconnecttes.freshdesk.com/support/home",
   "APP_VERSION": "1.0.0-13",
   "CREDIT_NOTE_GENERATED": "Credit Note Generated",
@@ -472,5 +475,6 @@
   "ACCOUNT": "Account",
   "THREE_CLK_ORD_PLACEMENT": "3 Clicks Order Placement",
   "ZONO_T_N_C_LINK": "https://www.zonoapp.com/terms-of-use.html",
-  "ZONO_PRIV_N_POL_LINK": "https://www.zonoapp.com/privacy-policy.html"
+  "ZONO_PRIV_N_POL_LINK": "https://www.zonoapp.com/privacy-policy.html",
+  "COMMING_SOON": "Comming Soon"
 }

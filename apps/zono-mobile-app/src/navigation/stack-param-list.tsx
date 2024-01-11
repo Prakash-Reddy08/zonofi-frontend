@@ -319,6 +319,7 @@ export type QuickLinksStackParamList = {
   SchemeDetailsScreen: { id: number };
   InvoiceScreen: undefined;
   HelpScreen: undefined;
+  FAQScreen: undefined;
 };
 
 /**
