@@ -593,7 +593,7 @@ export const ProductsScreen: React.FC = () => {
             }}
             iconViewColor={theme.table.linearGradient.primary}
             extraJSXElements={
-              isZonoDigital
+              isZonoDigital && userType === 'principal'
                 ? [
                     <Pressable
                       onPress={() => setIsOpenAddProduct(true)}

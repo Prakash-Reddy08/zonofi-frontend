@@ -89,7 +89,10 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
             />
           )}
         </View>
-        <AddProductForm setFormEdited={() => setFormEdited(true)} />
+        <AddProductForm
+          setFormEdited={() => setFormEdited(true)}
+          closeDrawer={closeDrawer}
+        />
       </Drawer>
       <CustomModal
         open={showWarningModal}

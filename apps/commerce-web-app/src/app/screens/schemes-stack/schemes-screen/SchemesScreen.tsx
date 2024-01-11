@@ -37,7 +37,10 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text, Pressable } from 'react-native';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -70,6 +73,7 @@ export const SchemesScreen: React.FC = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [schemesData, setSchemesData] = useState([]);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const userType = useGetLoggedInUserType();
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -458,7 +462,7 @@ export const SchemesScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             extraJSXElements={
-              isZonoDigital
+              isZonoDigital && userType === 'principal' && false
                 ? [
                     <Pressable
                       onPress={() => setIsOpenAddScheme(true)}

@@ -3,7 +3,15 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { Button, ThemeContext, colors } from '@zonofi/shared';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-export const WarningModal = (content: {
+export const WarningModal = ({
+  btnLeftOnClick,
+  btnLeftText,
+  btnRightOnClick,
+  btnRightText,
+  description,
+  title = 'Warning!',
+}: {
+  title?: string;
   description: string;
   btnLeftText: string;
   btnLeftOnClick: any;
@@ -34,7 +42,7 @@ export const WarningModal = (content: {
               },
             ]}
           >
-            Warning!
+            {title}
           </Text>
         </View>
         <View style={[styles.warningModalDescriptionContainer, {}]}>
@@ -47,14 +55,14 @@ export const WarningModal = (content: {
               },
             ]}
           >
-            {content.description}
+            {description}
           </Text>
         </View>
       </View>
       <View style={styles.warningModalButtonContainer}>
         <TouchableOpacity
           style={[styles.warningModalReturnButton]}
-          onPress={content.btnLeftOnClick}
+          onPress={btnLeftOnClick}
         >
           <Text
             style={[
@@ -65,13 +73,13 @@ export const WarningModal = (content: {
               },
             ]}
           >
-            {content.btnLeftText}
+            {btnLeftText}
           </Text>
         </TouchableOpacity>
         <Button
           variant={'gradient'}
-          text={content.btnRightText}
-          onPress={content.btnRightOnClick}
+          text={btnRightText}
+          onPress={btnRightOnClick}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
             {

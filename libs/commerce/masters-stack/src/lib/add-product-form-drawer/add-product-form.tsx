@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   FormControl,
@@ -9,14 +9,23 @@ import {
   TextField,
 } from '@mui/material';
 import { StyleSheet } from 'react-native';
-import { Button, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  ErrorVariants,
+  Modal,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { Text } from 'react-native';
 import {
+  dispatch,
   getPrincipalWorkspaceDetails,
+  showToast,
   useAppSelector,
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import { WarningModal } from './warning-modal';
 
 interface TextInputProps {
   label: string;
@@ -70,10 +79,14 @@ interface ProductDetails {
   volume: string;
 }
 
-export const AddProductForm: React.FC<any> = ({
-  setFormEdited,
-}: {
+interface AddProductFormProps {
   setFormEdited: () => any;
+  closeDrawer: () => void;
+}
+
+export const AddProductForm: React.FC<AddProductFormProps> = ({
+  setFormEdited,
+  closeDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -110,6 +123,10 @@ export const AddProductForm: React.FC<any> = ({
     volume: '',
   });
   const [isFormValid, setIsFormValid] = useState(false);
+  const [errorModal, setErrorModal] = useState({
+    show: false,
+    message: '',
+  });
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
@@ -264,7 +281,7 @@ export const AddProductForm: React.FC<any> = ({
               label: 'Division',
               value: productDetails?.division,
             })}
-            {dropDownInput({
+            {/* {dropDownInput({
               name: 'collection',
               label: 'Collection',
               value: productDetails?.collection,
@@ -273,7 +290,7 @@ export const AddProductForm: React.FC<any> = ({
                 { label: 'Item 2', value: 'item 2' },
                 { label: 'Item 3', value: 'item 3' },
               ],
-            })}
+            })} */}
           </View>
         </View>
         <View style={{ ...styles.block }}>
@@ -477,7 +494,6 @@ export const AddProductForm: React.FC<any> = ({
   ];
 
   const onSubmit = () => {
-    console.log('submitting: ', productDetails);
     createProduct({
       workspaceId: selectedPrincipal?.sellerId,
       body: {
@@ -526,6 +542,10 @@ export const AddProductForm: React.FC<any> = ({
     });
   };
 
+  const isBtnDisabled = useMemo(() => {
+    return createProductResponse?.isLoading || !isFormValid;
+  }, [createProductResponse, isFormValid]);
+
   useEffect(() => {
     const { title, sku, pts, collection } = productDetails;
     if (title && sku && pts) {
@@ -537,22 +557,35 @@ export const AddProductForm: React.FC<any> = ({
 
   useEffect(() => {
     if (createProductResponse?.isSuccess) {
-      console.log('createProductResponse: ', createProductResponse);
+      if (createProductResponse?.data?.message === 'success') {
+        closeDrawer();
+        dispatch(
+          showToast({
+            message: 'Product created successfully!',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }
+    } else if (createProductResponse?.isError) {
+      setErrorModal({
+        show: true,
+        message: (createProductResponse?.error as any)?.data?.message,
+      });
     }
   }, [createProductResponse]);
-
-  console.log('productDetails: ', productDetails);
 
   return (
     <>
       <TabNavigator TabList={tabs} />
       <Button
-        text="Save"
-        variant={isFormValid ? 'gradient' : 'plain'}
+        text={createProductResponse.isLoading ? 'Please Wait...' : 'Save'}
+        variant={!isBtnDisabled ? 'gradient' : 'plain'}
         plainColor={colors.chineseWhite.primary}
         gradientColors={Object.values(theme.gradientButton)}
         onPress={onSubmit}
-        disabled={!isFormValid}
+        disabled={isBtnDisabled}
         textStyle={{
           ...theme.fontConfig.regular,
           textAlign: 'center',
@@ -561,6 +594,43 @@ export const AddProductForm: React.FC<any> = ({
         }}
         outerStyle={{
           ...styles.btnOuter,
+        }}
+      />
+      <Modal
+        open={errorModal.show}
+        onClickClose={() =>
+          setErrorModal({
+            show: false,
+            message: '',
+          })
+        }
+        modalContent={
+          <WarningModal
+            title="Product Creation Failed!"
+            description={errorModal.message}
+            btnLeftText={'Discard'}
+            btnLeftOnClick={() => {
+              setErrorModal({
+                show: false,
+                message: '',
+              });
+              closeDrawer();
+            }}
+            btnRightText={'Continue Editing'}
+            btnRightOnClick={() =>
+              setErrorModal({
+                show: false,
+                message: '',
+              })
+            }
+          />
+        }
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
         }}
       />
     </>
