@@ -83,13 +83,13 @@ export interface ProductVariants {
   productId: number;
   name: string;
   shortName: string;
-  shortDescription: null;
+  shortDescription: string | null;
   productVariantId: number;
   ean: string;
   erpId: any;
   saleUOM: string;
   hsnCode: null | string;
-  baseUom: null;
+  baseUom: null | string;
   warrentyInformation: string;
   condition: string;
   packSize: number;

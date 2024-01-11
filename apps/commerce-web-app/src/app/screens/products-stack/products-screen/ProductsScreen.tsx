@@ -77,6 +77,7 @@ export const ProductsScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
+  const [selectedEditProduct, setSelectedEditProduct] = useState<number>(-1);
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -500,6 +501,12 @@ export const ProductsScreen: React.FC = () => {
     );
   };
 
+  const onClickEdit = (selectedProductId: number) => {
+    console.log('selectedProductId: ', selectedProductId);
+    setSelectedEditProduct(selectedProductId);
+    setIsOpenAddProduct(true);
+  };
+
   const onOpenDrawer = (id: number) => {
     setIsOpen(true);
     setSelectedId(id);
@@ -652,6 +659,7 @@ export const ProductsScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
+                onClickEdit={onClickEdit}
               />
             ) : filterEmpty ? (
               <EmptyView
@@ -728,6 +736,7 @@ export const ProductsScreen: React.FC = () => {
       <AddProductFormDrawer
         open={isOpenAddProduct}
         closeDrawer={onCloseAddProductDrawer}
+        productId={selectedEditProduct}
       />
     </>
   );

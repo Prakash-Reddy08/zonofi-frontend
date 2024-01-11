@@ -37,6 +37,8 @@ import {
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
+import Popup from 'reactjs-popup';
+import { Hoverable } from 'react-native-web-hover';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -53,9 +55,10 @@ export interface ProductsListProps {
   setOrderData?: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData,
+    updatedLineData: EditLineData
   ) => void;
   editOrder?: boolean;
+  onClickEdit?: (id: number) => any;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -72,6 +75,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   orderData,
   setOrderData,
   editOrder = false,
+  onClickEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -521,6 +525,80 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           productInOrder: productInOrder,
           setOrderData: setOrderData,
         },
+        action: (
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            <Popup
+              trigger={
+                <span
+                  style={{
+                    color: '#9295a5',
+                    fontSize: 24,
+                    cursor: 'pointer',
+                  }}
+                >
+                  &#8942;
+                </span>
+              }
+              position={['bottom right']}
+              on={['hover']}
+              closeOnDocumentClick
+              nested
+            >
+              <View style={styles.popupContainer}>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() => onClickEdit && onClickEdit(product?.id)}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                      >
+                        Edit
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() => {}}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                      >
+                        Disable
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+              </View>
+            </Popup>
+          </View>
+        ),
       };
     });
   };
@@ -633,6 +711,23 @@ const styles = StyleSheet.create({
   },
   marginWrapper: {
     color: '#24118A',
+  },
+  paddingRow: {
+    paddingLeft: 8,
+    paddingVertical: 6,
+    paddingRight: 12,
+  },
+  popupContainer: {
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.29,
+    shadowRadius: 12,
+    shadowOffset: { height: 4, width: 0 },
+    backgroundColor: colors.white.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+    paddingVertical: 6,
+    minWidth: 100,
   },
 });
 export default ProductsList;

@@ -18,6 +18,7 @@ import {
 } from '@zonofi/shared';
 import { Text } from 'react-native';
 import {
+  Product,
   dispatch,
   getPrincipalWorkspaceDetails,
   showToast,
@@ -82,11 +83,13 @@ interface ProductDetails {
 interface AddProductFormProps {
   setFormEdited: () => any;
   closeDrawer: () => void;
+  selectedProductDetails: Product | undefined;
 }
 
 export const AddProductForm: React.FC<AddProductFormProps> = ({
   setFormEdited,
   closeDrawer,
+  selectedProductDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -575,6 +578,43 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
       });
     }
   }, [createProductResponse]);
+
+  useEffect(() => {
+    if (selectedProductDetails) {
+      const details = selectedProductDetails?.productVariants[0];
+      setProductDetails({
+        title: details?.name,
+        sku: details?.sku,
+        description: details?.shortDescription ?? '',
+        upc: details?.upcCode?.toString() ?? '',
+        hsn: details?.hsnCode?.toString() ?? '',
+        division: '',
+        collection: '',
+        pts: details?.price?.toString(),
+        ptr: details?.PTR?.toString() ?? '',
+        mrp: details?.MRP?.toString(),
+        tax: details?.taxCategoryId?.toString(),
+        uom: details?.baseUom?.toString() ?? '',
+        packSize: details?.packSize?.toString(),
+        boxQty: '',
+        currentStock: details?.stock?.toString() ?? '',
+        cfaInventory: '',
+        sales: details?.sales?.toString() ?? '',
+        inventoryDays: '',
+        sortOrder: details?.sortOrder?.toString(),
+        minOrderQty: details?.minOrderQty?.toString(),
+        maxOrderQty: details?.maxOrderQty?.toString(),
+        qtyMultiplier: details?.qtyMultiplier?.toString(),
+        expiry: '',
+        conditions: details?.condition,
+        zins: false,
+        shelfLife: details?.minRemShelfLife?.toString() ?? '',
+        grossWeight: details?.grossWeight?.toString(),
+        netWeight: details?.netWeight?.toString(),
+        volume: details?.volume?.toString(),
+      });
+    }
+  }, [selectedProductDetails]);
 
   return (
     <>

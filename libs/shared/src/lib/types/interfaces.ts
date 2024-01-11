@@ -514,7 +514,8 @@ export type PrincipalProductColumnKey =
   | 'scheme'
   | 'margin'
   | 'taxCategory'
-  | 'packSize';
+  | 'packSize'
+  | 'action';
 
 export type RecommendedProductsColumnKey =
   | 'skuCodeAndProductTitle'
