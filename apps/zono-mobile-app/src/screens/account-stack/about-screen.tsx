@@ -1,4 +1,5 @@
 import {
+  AppName,
   PoweredBy,
   SVGS,
   Strings,
@@ -8,6 +9,7 @@ import {
 } from '@zonofi/zono-app';
 import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
+import UltimateConfig from 'react-native-ultimate-config';
 
 export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
   navigation,
@@ -90,7 +92,12 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
         </View>
       </View>
       <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mB16]}>
-        {[Strings.PHARM_TECH_PVT_LTD, Strings.RIGHTS_RESERVED].map((text) => (
+        {[
+          UltimateConfig.APP === AppName.PHARMCONNECT
+            ? Strings.PHARM_TECH_PVT_LTD
+            : Strings.ZONO_DIGITAL_PVT_LTD,
+          Strings.RIGHTS_RESERVED,
+        ].map((text) => (
           <Text
             style={[
               globalStyles.poppinRegular12,

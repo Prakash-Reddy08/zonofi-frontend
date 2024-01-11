@@ -102,11 +102,9 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 
   return (
     <LinearGradient
-      colors={[
-        colors['lightTheme'].primary,
-        colors['lightTheme'].lavenderBlue,
-        colors['lightTheme'].white,
-      ]}
+      colors={Object.values(
+        colors['lightTheme'].splashScreen.backgroundGradient
+      )}
       start={{ x: 0, y: 0 }}
       end={{ x: 0, y: 0.7 }}
       style={[globalStyles.flex1, globalStyles.alignItemsCenter]}
@@ -122,11 +120,13 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.height100,
         ]}
       >
-        <SVGS.ConnectedDots
-          width={ACTUAL_WIDTH}
-          height={ACTUAL_HEIGHT}
-          viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
-        />
+        {UltimateConfig.APP === AppName.PHARMCONNECT && (
+          <SVGS.ConnectedDots
+            width={ACTUAL_WIDTH}
+            height={ACTUAL_HEIGHT}
+            viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
+          />
+        )}
       </View>
       <View style={[globalStyles.flex80Percent]} />
 
@@ -146,7 +146,12 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
             globalStyles.alignSelfCenter,
           ]}
         />
-        <View style={[globalStyles.mH24]}>
+        <View
+          style={[
+            globalStyles.mH24,
+            UltimateConfig.APP === AppName.ZONO_DIGITAL && globalStyles.mT40,
+          ]}
+        >
           <ProgressBar
             progress={0.5}
             indeterminate

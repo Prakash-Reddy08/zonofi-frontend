@@ -232,7 +232,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   const onGalleryOpen = () => {
     check(
       Platform.OS === 'android'
-        ? PERMISSIONS.ANDROID.READ_MEDIA_IMAGES
+        ? PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
         : PERMISSIONS.IOS.PHOTO_LIBRARY
     )
       .then((result) => {
@@ -332,7 +332,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
     },
     {
       text: userDetails.data?.inviteDetails?.phone
-        ? `+${userDetails.data?.inviteDetails?.phone.slice(1)}`
+        ? `+91 ${userDetails.data?.inviteDetails?.phone.slice(3)}`
         : '',
       textStyle: [
         globalStyles.poppinRegular14,
@@ -359,8 +359,8 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         backgroundColor={colors['lightTheme'].white}
         barStyle="dark-content"
       />
-      <View style={[globalStyles.flexColJcSpaceBetn, globalStyles.mT16]}>
-        <View style={[globalStyles.alignItemsCenter]}>
+      <View style={[globalStyles.flexColJcSpaceBetn, globalStyles.mT10]}>
+        <View style={[globalStyles.alignItemsCenter, globalStyles.mB30]}>
           <AvatarView
             onPress={onOpenUploadModal}
             profilePicUrl={profilePicUrl}
@@ -397,9 +397,12 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
               globalStyles.textAlignCenter,
               { color: colors['lightTheme'].textPrimary },
             ]}
-          >{`${
-            Strings.APP_VERSION
-          } ${UltimateConfig.NX_ENV.toLocaleUpperCase()}`}</Text>
+          >
+            {`${
+              Strings.APP_VERSION
+            } (${UltimateConfig.NX_ENV.toLocaleUpperCase()}`}
+            )
+          </Text>
         </View>
       </View>
       <UploadProfileModal

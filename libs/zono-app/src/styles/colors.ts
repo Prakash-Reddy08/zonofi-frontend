@@ -114,6 +114,7 @@ const common = {
   white60Opacity: 'rgba(255, 255, 255, 0.6)',
   denim: '#3179B6',
   lightGrassGreen: '#ADD219',
+  lynxBlue: '#34A7E8',
 };
 
 const zonoDigitalColors = {
@@ -139,10 +140,10 @@ const zonoDigitalColors = {
     tertiary: '#2B9AD9',
   },
   authScreenColors: {
-    one: '#FFFFFF',
-    two: '#FDA2D721',
-    three: '#FCD0D7E2',
-    four: '#FCD7D7',
+    one: common.white,
+    two: common.white,
+    three: common.white,
+    four: common.white,
   },
   moreOptionsButtonColors: {
     one: '#8546DB',
@@ -162,6 +163,15 @@ const zonoDigitalColors = {
     tabViewBackgroundColor: common.brightGrayOpacity70,
     tabSliderBackgroundColor: '#34A7E8',
     tabViewTextColor: common.grey,
+  },
+  onBoardingScreen: {
+    acitiveDot: common.lynxBlue,
+  },
+  splashScreen: {
+    backgroundGradient: {
+      one: common.white,
+      two: common.white,
+    },
   },
   ...common,
 };
@@ -211,6 +221,16 @@ const pharmConnectColors = {
     tabViewBackgroundColor: common.brightGrayOpacity70,
     tabSliderBackgroundColor: common.white,
     tabViewTextColor: common.white,
+  },
+  onBoardingScreen: {
+    acitiveDot: common.persianBlue,
+  },
+  splashScreen: {
+    backgroundGradient: {
+      one: '#1231A6',
+      two: common.lavenderBlue,
+      three: common.white,
+    },
   },
   ...common,
 };

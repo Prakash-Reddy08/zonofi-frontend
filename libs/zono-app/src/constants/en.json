@@ -354,7 +354,8 @@
   "TWO_STEP_AUTH": "2-step Authentication",
   "CHANNEL_NOT_REGISTERED": "Your X is not registered with us",
   "ADD_CHANNEL_TEXT": "X is a mandatory requirement for 2-step authentication. Enter the Y below and verify it",
-  "SEC_ODR_MNGMT": "Secure Order & Returns Management",
+  "SEC_ODR_RTN_MNGMT": "Secure Order & Returns Management",
+  "SEC_ODR_MNGMT": "Secure Order Management",
   "SEC_ODR_MNGMT_DETAIL": "Trust in our secure order management system. Your transactions are protected, ensuring the confidentiality and integrity of your valuable business data.",
   "ODR_PLACEMENT": "Stay on top with simplified Ledger",
   "ODR_PLACEMENT_DETAIL": "From Catalogue section, search the product, add to cart & checkout the order. Tada! Order is placed.",
@@ -417,6 +418,7 @@
   "BROWSE_PRODUCTS": "Browse Products",
   "EMPOWER_DIST": "Empower your Distribution Business!",
   "PHARM_TECH_PVT_LTD": "© 2023 Pharmarack Technologies Pvt. Ltd.",
+  "ZONO_DIGITAL_PVT_LTD":"© 2023 ZONO Digital Pvt. Ltd.",
   "RIGHTS_RESERVED": "All Rights Reserved.",
   "LEGAL": "LEGAL",
   "TERMS_AND_CONDITIONS": "Terms and Conditions",
@@ -467,5 +469,6 @@
   "BOUNCED_RATE": "Bounced Rate",
   "ROUTES": "Routes",
   "DAYBOOK": "Daybook",
-  "ACCOUNT": "Account"
+  "ACCOUNT": "Account",
+  "THREE_CLK_ORD_PLACEMENT": "3 Clicks Order Placement"
 }

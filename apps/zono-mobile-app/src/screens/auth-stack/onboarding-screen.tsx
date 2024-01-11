@@ -2,6 +2,7 @@ import React from 'react';
 import { AuthStackNavProps } from '../../navigation';
 import { StatusBar, View } from 'react-native';
 import {
+  AppName,
   AsyncStorageKeys,
   GradientButton,
   OnboardingSlide,
@@ -14,11 +15,12 @@ import {
   storeDataInAsyncStorage,
 } from '@zonofi/zono-app';
 import Swiper from 'react-native-swiper';
+import UltimateConfig from 'react-native-ultimate-config';
 
-const SLIDER_DATA = [
+const PHARM_SLIDER_DATA = [
   {
     image: <SVGS.SliderImage1 />,
-    heading: Strings.SEC_ODR_MNGMT,
+    heading: Strings.SEC_ODR_RTN_MNGMT,
   },
   {
     image: <SVGS.SliderImage3 />,
@@ -30,9 +32,31 @@ const SLIDER_DATA = [
   },
 ];
 
-const SliderArray = SLIDER_DATA.map(({ image, heading }, index) => (
-  <OnboardingSlide image={image} heading={heading} key={index} />
-));
+const ZONODIGITAL_SLIDER_DATA = [
+  {
+    image: <SVGS.ZonoDigitalSliderImg1 />,
+    heading: Strings.SEC_ODR_MNGMT,
+  },
+  {
+    image: <SVGS.ZonoDigitalSliderImg2 />,
+    heading: Strings.EXC_SCHMES,
+  },
+  {
+    image: <SVGS.ZonoDigitalSliderImg3 />,
+    heading: Strings.THREE_CLK_ORD_PLACEMENT,
+  },
+  {
+    image: <SVGS.ZonoDigitalSliderImg4 />,
+    heading: Strings.TOP_WTH_INV,
+  },
+];
+
+const SliderArray =
+  UltimateConfig.APP === AppName.PHARMCONNECT
+    ? PHARM_SLIDER_DATA
+    : ZONODIGITAL_SLIDER_DATA.map(({ image, heading }, index) => (
+        <OnboardingSlide image={image} heading={heading} key={index} />
+      ));
 
 export const OnboardingScreen: React.FC<
   AuthStackNavProps<'OnboardingScreen'>
@@ -52,7 +76,7 @@ export const OnboardingScreen: React.FC<
       ]}
     >
       <StatusBar
-        backgroundColor={colors['lightTheme'].white}
+        backgroundColor={colors['lightTheme'].header}
         barStyle="dark-content"
       />
       <Swiper
@@ -61,7 +85,7 @@ export const OnboardingScreen: React.FC<
         index={0}
         showsButtons={false}
         autoplay={false}
-        activeDotColor={colors['lightTheme'].persianBlue}
+        activeDotColor={colors['lightTheme'].onBoardingScreen.acitiveDot}
         dotColor={colors['lightTheme'].spanishGray}
         style={[globalStyles.mB40]}
         dotStyle={globalStyles.mB40}

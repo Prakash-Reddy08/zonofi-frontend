@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface GradientButtonProps {
   onPress: () => void;
@@ -31,7 +33,9 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
   gradientColor = Object.values(colors['lightTheme'].darkBlueGradient),
   containerStyle = [
     globalStyles.alignItemsCenter,
-    globalStyles.borderRd6,
+    UltimateConfig.APP === AppName.PHARMCONNECT
+      ? globalStyles.borderRd6
+      : globalStyles.borderRd50,
     globalStyles.pV16,
   ],
   textStyle = [

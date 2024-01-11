@@ -68,6 +68,11 @@ import SliderImage2 from './slider_2.svg';
 import SliderImage3 from './slider_3.svg';
 import SliderImage4 from './slider_4.svg';
 import SliderImage5 from './slider_5.svg';
+import ZonoDigitalSliderImg1 from './zono_digital_slider1.svg';
+import ZonoDigitalSliderImg2 from './zono_digital_slider2.svg';
+import ZonoDigitalSliderImg3 from './zono_digital_slider3.svg';
+import ZonoDigitalSliderImg4 from './zono_digital_slider4.svg';
+
 import TickWhite from './tick_white.svg';
 import WarningWhite from './warning_white.svg';
 import GuidedTourGirl from './guided-tour-girl.svg';
@@ -171,6 +176,10 @@ export const SVGS = {
   SliderImage3: SliderImage3,
   SliderImage4: SliderImage4,
   SliderImage5: SliderImage5,
+  ZonoDigitalSliderImg1: ZonoDigitalSliderImg1,
+  ZonoDigitalSliderImg2: ZonoDigitalSliderImg2,
+  ZonoDigitalSliderImg3: ZonoDigitalSliderImg3,
+  ZonoDigitalSliderImg4: ZonoDigitalSliderImg4,
   TickWhite: TickWhite,
   WarningWhite: WarningWhite,
   GuidedTourGirl: GuidedTourGirl,
