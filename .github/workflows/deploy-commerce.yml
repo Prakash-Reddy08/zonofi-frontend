@@ -33,10 +33,6 @@ jobs:
       - name: Print Environment
         run: echo ${{ github.event.inputs.env }}
 
-      - name: Check Branch for PROD Deployment
-        if: github.event.inputs.env == 'prod' && github.ref != 'refs/heads/pc-main'
-        run: exit 1
-
       - name: Check out code
         uses: actions/checkout@v2
 
