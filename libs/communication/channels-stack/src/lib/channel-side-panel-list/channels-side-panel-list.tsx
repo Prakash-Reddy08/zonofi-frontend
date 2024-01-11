@@ -437,7 +437,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               : setSelectedChannelData({
                   id: listItem.id,
                   name: listItem.name,
-                  emojiId: listItem.iconId || 'U+1F310',
+                  emojiId: listItem.iconId || '1f310',
                   folderId: listItem.parentId,
                 });
             props.setSelectedFolderIdForCreateChannel(listItem.id);
@@ -655,7 +655,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         }}
         heading="Delete Folder"
         content={
-          'Are you sure, you want to deletefolder? This action cannot be undone.'
+          'Are you sure, you want to delete folder? This action cannot be undone.'
         }
         cancelButton={{
           text: 'Cancel',
