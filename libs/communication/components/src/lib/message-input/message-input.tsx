@@ -4,7 +4,6 @@ import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import { MessagePayload } from '../types';
 import {
-  CurrentChannelAtom,
   ThemeAtom,
   TypingIndicatorTimeoutAtom,
   UsersMetaAtom,
@@ -12,7 +11,11 @@ import {
   LocalFiles,
 } from '../state-atoms';
 import { UriFileInput } from 'pubnub';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannelId,
+  getUserData,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   FileUploadOutput,
   MessageType,
@@ -68,7 +71,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const [loader, setLoader] = useState(false);
   const [users] = useAtom(UsersMetaAtom);
   const [theme] = useAtom(ThemeAtom);
-  const [channel] = useAtom(CurrentChannelAtom);
+  const channel = useAppSelector(getCurrentChannelId);
   const [onErrorObj] = useAtom(ErrorFunctionAtom);
   const onError = onErrorObj.function;
   const [typingIndicatorTimeout] = useAtom(TypingIndicatorTimeoutAtom);
@@ -102,10 +105,10 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           fName: userDetails?.firstName,
           mbl: userDetails?.mobile,
           email: userDetails?.email,
-          id: userDetails?.id
+          id: userDetails?.id,
         },
-        chnType: "M",
-        _v: 2
+        chnType: 'M',
+        _v: 2,
       } as MessagePayload;
       setLoader(true);
 
@@ -128,9 +131,8 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
                 channel,
                 pubnub.getUUID(),
                 {
-
                   name: file.name,
-                  cntType: file.type
+                  cntType: file.type,
                 },
                 'put'
               );

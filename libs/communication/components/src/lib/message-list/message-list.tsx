@@ -10,9 +10,6 @@ import {
 } from '../types';
 import { usePrevious, isFilePayload, getMediaUrl } from '../helpers';
 import {
-  CurrentChannelAtom,
-  CurrentChannelMessagesAtom,
-  CurrentChannelPaginationAtom,
   ErrorFunctionAtom,
   RequestMissingUserAtom,
   RetryFunctionAtom,
@@ -20,6 +17,15 @@ import {
   UsersMetaAtom,
 } from '../state-atoms';
 import { MessageType } from '@zonofi/shared';
+import {
+  dispatch,
+  getCurrentChannelId,
+  getCurrentChannelMessages,
+  getCurrentChannelPagination,
+  updateChannelPagination,
+  updateMessagesByChannelId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export interface MessageRendererProps {
   isOwn: boolean;
@@ -60,18 +66,34 @@ export interface CommonMessageListProps {
 export const useMessageListCore = (props: CommonMessageListProps) => {
   const pubnub = usePubNub();
 
-  const [channel] = useAtom(CurrentChannelAtom);
+  const channel = useAppSelector(getCurrentChannelId);
   const prevChannel = usePrevious(channel);
   const [users] = useAtom(UsersMetaAtom);
   const requestMissingUser = useSetAtom(RequestMissingUserAtom);
   const [theme] = useAtom(ThemeAtom);
   const [retryObj] = useAtom(RetryFunctionAtom);
   const [onErrorObj] = useAtom(ErrorFunctionAtom);
-  const [messages, setMessages] = useAtom(CurrentChannelMessagesAtom);
-  const prevMessages = usePrevious(messages);
-  const [paginationEnd, setPaginationEnd] = useAtom(
-    CurrentChannelPaginationAtom
+  const messages = useAppSelector(getCurrentChannelMessages(channel));
+  const setMessages = useCallback(
+    (messages: MessageEnvelope[]) => {
+      dispatch(updateMessagesByChannelId({ channelId: channel, messages }));
+    },
+    [channel]
   );
+  // const [messages, setMessages] = useAtom(CurrentChannelMessagesAtom);
+  const prevMessages = usePrevious(messages);
+  const paginationEnd = useAppSelector(getCurrentChannelPagination(channel));
+  const setPaginationEnd = useCallback(
+    (value: boolean) => {
+      dispatch(
+        updateChannelPagination({ channelId: channel, pagination: value })
+      );
+    },
+    [channel]
+  );
+  // const [paginationEnd, setPaginationEnd] = useAtom(
+  //   CurrentChannelPaginationAtom
+  // );
   const retry = retryObj.function;
   const onError = onErrorObj.function;
 

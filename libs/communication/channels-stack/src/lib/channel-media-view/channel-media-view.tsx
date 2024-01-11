@@ -1,16 +1,18 @@
 import {
-  CurrentChannelMessagesAtom,
-  Media,
-} from '@zonofi/communication-components';
+  getCurrentChannelId,
+  getCurrentChannelMessages,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { MessageType, ThemeContext } from '@zonofi/shared';
-import { useAtom } from 'jotai';
 import React, { useState } from 'react';
 
 interface ChannelMediaViewProps {}
 
 export const ChannelMediaView: React.FC<ChannelMediaViewProps> = () => {
   const { theme } = React.useContext(ThemeContext);
-  const [messages] = useAtom(CurrentChannelMessagesAtom);
+  // const [messages] = useAtom(CurrentChannelMessagesAtom);
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+  const messages = useAppSelector(getCurrentChannelMessages(currentChannelId));
   const [selectedTab, setSelectedTab] = useState<MessageType>(
     MessageType.IMAGE
   );
