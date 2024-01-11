@@ -135,20 +135,32 @@ export const ProductsScreen: React.FC<
     );
   };
 
-  const renderScene = SceneMap({
-    first: FirstRoute,
-    second: SecondRoute,
-    third: ThirdRoute,
-  });
+  const renderScene =
+    UltimateConfig.APP === AppName.PHARMCONNECT
+      ? SceneMap({
+          first: FirstRoute,
+          second: SecondRoute,
+          third: ThirdRoute,
+        })
+      : SceneMap({
+          first: FirstRoute,
+          second: SecondRoute,
+        });
 
-  const sceneList: Route[] = [
-    { key: 'first', title: Strings.PRODUCTS },
-    { key: 'second', title: Strings.SCHEMES },
-    {
-      key: 'third',
-      title: Strings.RECOMMEND,
-    },
-  ];
+  const sceneList: Route[] =
+    UltimateConfig.APP === AppName.PHARMCONNECT
+      ? [
+          { key: 'first', title: Strings.PRODUCTS },
+          { key: 'second', title: Strings.SCHEMES },
+          {
+            key: 'third',
+            title: Strings.RECOMMEND,
+          },
+        ]
+      : [
+          { key: 'first', title: Strings.PRODUCTS },
+          { key: 'second', title: Strings.SCHEMES },
+        ];
 
   useFocusEffect(
     useCallback(() => {

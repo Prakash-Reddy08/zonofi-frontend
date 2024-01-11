@@ -74,14 +74,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
           });
         },
       },
-      LOGOUT: {
-        icon: SVGS.LogOut,
-        label: Strings.LOGOUT,
-        onPress: async () => {
-          await logout();
-          dispatch(logOut());
-        },
-      },
     };
 
     return (

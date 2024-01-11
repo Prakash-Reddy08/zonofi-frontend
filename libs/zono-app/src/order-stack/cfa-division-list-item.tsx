@@ -140,7 +140,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
                 style={[
                   globalStyles.poppinSemiBold14,
                   {
-                    color: colors['lightTheme'].brandiesBlue,
+                    color: colors['lightTheme'].textSix,
                     textDecorationLine: 'underline',
                   },
                 ]}
@@ -200,7 +200,7 @@ export const CfaDivisionListItem: React.FC<CfaDivisionListItemProps> = ({
             <Icon
               name="chevron-thin-down"
               type="entypo"
-              color={colors['lightTheme'].crayolaBlue}
+              color={colors['lightTheme'].primary}
               size={27}
             />
           </Animated.View>

@@ -128,6 +128,8 @@ const zonoDigitalColors = {
   textSecondary: '#808285',
   textTertiary: '#FFFFFF',
   textFour: '#34A7E8',
+  textFive: '#231F20',
+  textSix: '#34A7E8',
   homeScreenHeaderText: '#231F20',
   darkBlueGradient: {
     firstColor: '#8546DB',
@@ -145,8 +147,8 @@ const zonoDigitalColors = {
     four: '#FCD7D7',
   },
   moreOptionsButtonColors: {
-    one: '#8546DB',
-    two: '#67C3F7',
+    one: '#0067FF',
+    two: '#DBD1F5',
   },
   principalSelectionScreenColors: {
     first: '#FCD7D7',
@@ -178,6 +180,9 @@ const pharmConnectColors = {
   textSecondary: '#808285',
   textTertiary: '#FFFFFF',
   textFour: '#0067FF',
+  textFive: '#FFFFFF',
+  textSix: common.brandiesBlue,
+
   homeScreenHeaderText: '#FFFFFF',
   darkBlueGradient: {
     firstColor: '#183FCD',

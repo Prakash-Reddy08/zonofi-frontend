@@ -129,6 +129,7 @@ export const NotificationEnableScreen: React.FC<
             globalStyles.poppinSemiBold16,
             { color: colors['lightTheme'].textTertiary },
           ]}
+          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           onPress={requestNotificationPermission}
           text={Strings.ENABLE}
         />

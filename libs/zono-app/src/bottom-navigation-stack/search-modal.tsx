@@ -35,7 +35,7 @@ export const SearchBottomSheetModal = forwardRef(
       >
         <View
           style={[
-            { backgroundColor: colors['lightTheme'].primary },
+            { backgroundColor: colors['lightTheme'].header },
             globalStyles.bottomBorderR12,
             globalStyles.pT10,
           ]}
