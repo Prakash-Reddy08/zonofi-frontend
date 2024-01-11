@@ -37,11 +37,15 @@ export const commsSlice = createSlice({
         subFolders: folder.subFolders?.map(convertFolderToStoredFolder),
       });
 
-      const getFolders = (folders: Folder[] | undefined): Folder[] => {
+      const getFolders = (
+        folders: Folder[] | undefined,
+        parentId: string | null = null
+      ): Folder[] => {
         if (!folders) return [];
+
         return folders.flatMap((folder) => [
-          folder,
-          ...getFolders(folder.subFolders),
+          { ...folder, parentId },
+          ...getFolders(folder.subFolders, folder.id),
         ]);
       };
 
@@ -55,10 +59,11 @@ export const commsSlice = createSlice({
 
       allChannels.forEach((channel) => {
         if (state.channels[channel.id]) {
-
-          state.channels[channel.id] = { ...state.channels[channel.id], ...channel };
+          state.channels[channel.id] = {
+            ...state.channels[channel.id],
+            ...channel,
+          };
         } else {
-
           state.channels[channel.id] = channel;
         }
       });
@@ -92,7 +97,6 @@ export const commsSlice = createSlice({
         }
       }
     },
-
 
     addChannelMembers(
       state,
