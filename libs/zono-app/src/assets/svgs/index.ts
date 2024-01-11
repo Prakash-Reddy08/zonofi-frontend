@@ -83,10 +83,13 @@ import MAIL from './mail.svg';
 import MarginPercent from './margin_percent.svg';
 import EmptyAvatar from './empty_avatar.svg';
 import FirmIcon from './firm.svg';
+import FirmSkyBlueIcon from './firm_sky_blue.svg';
 import GreyLeftArrow from './grey-left-array.svg';
 import CameraIcon from './camera.svg';
 import BlueAvatarIcon from './avatar-blue.svg';
+import SkyBlueAvatarIcon from './avatar_sky_blue.svg';
 import BellStraight from './bell_straight.svg';
+import BellStraightSkyBlue from './bell_straight_sky_blue.svg';
 import ConnectedDots from './connected-dots.svg';
 import YellowSearch from './search_yellow.svg';
 import ArrowDiagonalUp from './arrow_diagonal_up.svg';
@@ -202,4 +205,7 @@ export const SVGS = {
   CameraUpload: CameraUpload,
   Rocket: Rocket,
   NotificationBell: NotificationBell,
+  FirmSkyBlueIcon: FirmSkyBlueIcon,
+  SkyBlueAvatarIcon: SkyBlueAvatarIcon,
+  BellStraightSkyBlue: BellStraightSkyBlue
 };

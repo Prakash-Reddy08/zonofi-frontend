@@ -21,6 +21,7 @@ import {
   Encoding,
   uploadToS3,
   ACTUAL_WIDTH,
+  AppName,
 } from '@zonofi/zono-app';
 import React from 'react';
 import {
@@ -273,7 +274,12 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
 
   const firstTabSection = [
     {
-      Icon: <SVGS.BlueAvatarIcon />,
+      Icon:
+        UltimateConfig.APP === AppName.PHARMCONNECT ? (
+          <SVGS.BlueAvatarIcon />
+        ) : (
+          <SVGS.SkyBlueAvatarIcon />
+        ),
       text: Strings.PERSONAL_DETAILS,
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
@@ -282,7 +288,12 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       },
     },
     {
-      Icon: <SVGS.FirmIcon />,
+      Icon:
+        UltimateConfig.APP === AppName.PHARMCONNECT ? (
+          <SVGS.FirmIcon />
+        ) : (
+          <SVGS.FirmSkyBlueIcon />
+        ),
       text: Strings.FIRM_DETAILS,
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
@@ -291,11 +302,16 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       },
     },
     {
-      Icon: <SVGS.BellStraight />,
+      Icon:
+        UltimateConfig.APP === AppName.PHARMCONNECT ? (
+          <SVGS.BellStraight />
+        ) : (
+          <SVGS.BellStraightSkyBlue />
+        ),
       text: Strings.NOTIFICATION_SETTINGS,
       onPress: () => {
         navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.FIRM_DETAILS_SCREEN,
+          screen: ZONOAPPROUTES.NOTIFICATION_SETTING_SCREEN,
         });
       },
     },
@@ -359,7 +375,13 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         backgroundColor={colors['lightTheme'].white}
         barStyle="dark-content"
       />
-      <View style={[globalStyles.flexColJcSpaceBetn, globalStyles.mT10]}>
+      <View
+        style={[
+          globalStyles.flexColJcSpaceBetn,
+          globalStyles.mT10,
+          globalStyles.mB30,
+        ]}
+      >
         <View style={[globalStyles.alignItemsCenter, globalStyles.mB30]}>
           <AvatarView
             onPress={onOpenUploadModal}
@@ -381,7 +403,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
           { backgroundColor: colors['lightTheme'].grey97Opacity },
         ]}
       >
-        <View style={[globalStyles.mL8]}>
+        <View style={[globalStyles.mL8, globalStyles.mT30]}>
           {secondTabSection.map((tab) => (
             <OptionView {...tab} />
           ))}

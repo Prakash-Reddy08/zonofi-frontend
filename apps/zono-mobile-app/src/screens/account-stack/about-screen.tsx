@@ -7,7 +7,13 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Linking,
+  SafeAreaView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { AccountStackNavProps } from '../../navigation';
 import UltimateConfig from 'react-native-ultimate-config';
 
@@ -18,19 +24,27 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
     {
       text: Strings.TERMS_AND_CONDITIONS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
-          params: { variant: Strings.T_AND_C },
-        });
+        if (UltimateConfig.APP === AppName.PHARMCONNECT) {
+          navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+            screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
+            params: { variant: Strings.T_AND_C },
+          });
+        } else {
+          Linking.openURL(Strings.ZONO_T_N_C_LINK);
+        }
       },
     },
     {
       text: Strings.PRIVACY_POLICY,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
-          screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
-          params: { variant: Strings.PRIVACY_AND_POLICIES },
-        });
+        if (UltimateConfig.APP === AppName.PHARMCONNECT) {
+          navigation.navigate(ZONOAPPROUTES.ACCOUNT_STACK, {
+            screen: ZONOAPPROUTES.TERMS_AND_POLICIES_SCREEN,
+            params: { variant: Strings.PRIVACY_AND_POLICIES },
+          });
+        } else {
+          Linking.openURL(Strings.ZONO_PRIV_N_POL_LINK);
+        }
       },
     },
   ];

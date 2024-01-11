@@ -131,7 +131,7 @@ export const NotificationCard: React.FC<NotificationCard> = ({
         <Switch
           trackColor={{
             false: colors['lightTheme'].grey,
-            true: colors['lightTheme'].crayolaBlue,
+            true: colors['lightTheme'].primary,
           }}
           thumbColor={colors['lightTheme'].white}
           onValueChange={(value) => {
