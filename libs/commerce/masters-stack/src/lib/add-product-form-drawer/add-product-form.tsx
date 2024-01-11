@@ -16,6 +16,7 @@ import {
   useAppSelector,
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
+import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
 
 interface TextInputProps {
   label: string;
@@ -52,6 +53,21 @@ interface ProductDetails {
   uom: string;
   packSize: string;
   boxQty: string;
+  currentStock: string;
+  cfaInventory: string;
+  sales: string;
+  inventoryDays: string;
+  sortOrder: string;
+  minOrderQty: string;
+  maxOrderQty: string;
+  qtyMultiplier: string;
+  expiry: string;
+  conditions: string;
+  zins: boolean;
+  shelfLife: string;
+  grossWeight: string;
+  netWeight: string;
+  volume: string;
 }
 
 export const AddProductForm: React.FC<any> = ({
@@ -77,6 +93,21 @@ export const AddProductForm: React.FC<any> = ({
     uom: '',
     packSize: '',
     boxQty: '',
+    currentStock: '',
+    cfaInventory: '',
+    sales: '',
+    inventoryDays: '',
+    sortOrder: '',
+    minOrderQty: '',
+    maxOrderQty: '',
+    qtyMultiplier: '',
+    expiry: '',
+    conditions: '',
+    zins: false,
+    shelfLife: '',
+    grossWeight: '',
+    netWeight: '',
+    volume: '',
   });
   const [isFormValid, setIsFormValid] = useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -183,33 +214,8 @@ export const AddProductForm: React.FC<any> = ({
     );
   };
 
-  const onSubmit = () => {
-    console.log('submitting: ', productDetails);
-    // createProduct({
-    //   workspaceId: selectedPrincipal?.sellerId,
-    //   body: {
-    //     parentSku: '',
-    //     name: '',
-    //     productVariants: [],
-    //     customFields: undefined,
-    //     productAttributes: [],
-    //   },
-    // });
-  };
-
-  useEffect(() => {
-    const { title, sku, pts, collection } = productDetails;
-    if (title && sku && pts) {
-      setIsFormValid(true);
-    } else {
-      setIsFormValid(false);
-    }
-  }, [productDetails]);
-
-  console.log('productDetails: ', productDetails);
-
-  return (
-    <>
+  const formOne = () => {
+    return (
       <ScrollView style={styles.container}>
         <View style={{ ...styles.block }}>
           {blockTitle('Product Details')}
@@ -323,6 +329,223 @@ export const AddProductForm: React.FC<any> = ({
           </View>
         </View>
       </ScrollView>
+    );
+  };
+
+  const formTwo = () => {
+    return (
+      <ScrollView style={styles.container}>
+        <View style={{ ...styles.block }}>
+          {blockTitle('Stock and Sales')}
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'currentStock',
+              label: 'Current Stock',
+              value: productDetails?.currentStock,
+            })}
+
+            {textInput({
+              name: 'cfaInventory',
+              label: 'CFA Inventory',
+              value: productDetails?.cfaInventory,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'sales',
+              label: 'Sales',
+              value: productDetails?.sales,
+            })}
+            {textInput({
+              name: 'inventoryDays',
+              label: 'Inventory Days',
+              value: productDetails?.inventoryDays,
+            })}
+          </View>
+        </View>
+        <View style={{ ...styles.block }}>
+          {blockTitle('Product Attributes')}
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'sortOrder',
+              label: 'Sort Order',
+              value: productDetails?.sortOrder,
+            })}
+            {textInput({
+              name: 'minOrderQty',
+              label: 'Min Order Qty',
+              value: productDetails?.minOrderQty,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'maxOrderQty',
+              label: 'Max Order Qty',
+              value: productDetails?.maxOrderQty,
+            })}
+            {textInput({
+              name: 'qtyMultiplier',
+              label: 'Qty Multiplier',
+              value: productDetails?.qtyMultiplier,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'expiry',
+              label: 'Product Expiry',
+              value: productDetails?.expiry,
+            })}
+            {textInput({
+              name: 'conditions',
+              label: 'Conditions',
+              value: productDetails?.conditions,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {/* {textInput({
+              name: 'zins',
+              label: 'ZINS',
+              value: productDetails?.zins,
+            })} */}
+            {textInput({
+              name: 'shelfLife',
+              label: 'Shelf Life',
+              value: productDetails?.shelfLife,
+            })}
+          </View>
+        </View>
+        <View style={{ ...styles.block }}>
+          {blockTitle('Shipping & Size')}
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'grossWeight',
+              label: 'Gross Weight',
+              value: productDetails?.grossWeight,
+            })}
+            {textInput({
+              name: 'netWeight',
+              label: 'Net Weight',
+              value: productDetails?.netWeight,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'volume',
+              label: 'Volume',
+              value: productDetails?.volume,
+            })}
+          </View>
+        </View>
+      </ScrollView>
+    );
+  };
+
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Details"
+          icon={
+            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+          }
+        />
+      ),
+      tabView: formOne(),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Other Info"
+          icon={
+            focus ? (
+              <img src={SVGS.OtherInfoGreen} />
+            ) : (
+              <img src={SVGS.OtherInfo} />
+            )
+          }
+        />
+      ),
+      tabView: formTwo(),
+    },
+  ];
+
+  const onSubmit = () => {
+    console.log('submitting: ', productDetails);
+    createProduct({
+      workspaceId: selectedPrincipal?.sellerId,
+      body: {
+        parentSku: productDetails?.sku,
+        name: productDetails?.title,
+        productVariants: [
+          {
+            name: productDetails?.title,
+            sku: productDetails?.sku,
+            sortOrder: 0,
+            shortName: productDetails?.title,
+            shortDescription: productDetails?.description,
+            price: Number(productDetails?.pts),
+            taxCategoryId: Number(productDetails?.tax),
+            ean: '',
+            hsnCode: productDetails?.hsn,
+            baseUom: productDetails?.uom,
+            packSize: Number(productDetails?.packSize),
+            minOrderQty: 0,
+            maxOrderQty: 0,
+            qtyMultiplier: 0,
+            grossWeight: 0,
+            netWeight: 0,
+            volume: 0,
+            warrentyInformation: '',
+            condition: '',
+            facets: [],
+            MRP: Number(productDetails?.mrp),
+            upcCode: productDetails?.upc,
+            stock: Number(productDetails?.currentStock),
+            ZINS: productDetails?.zins,
+            listPrice: 0,
+            sales: Number(productDetails?.sales),
+            PTR: Number(productDetails?.ptr),
+            minRemShelfLife: Number(productDetails?.shelfLife),
+          },
+        ],
+        customFields: {},
+        productAttributes: [
+          {
+            baseUom: productDetails?.uom ?? '0',
+            packSize: Number(productDetails?.packSize),
+          },
+        ],
+      },
+    });
+  };
+
+  useEffect(() => {
+    const { title, sku, pts, collection } = productDetails;
+    if (title && sku && pts) {
+      setIsFormValid(true);
+    } else {
+      setIsFormValid(false);
+    }
+  }, [productDetails]);
+
+  useEffect(() => {
+    if (createProductResponse?.isSuccess) {
+      console.log('createProductResponse: ', createProductResponse);
+    }
+  }, [createProductResponse]);
+
+  console.log('productDetails: ', productDetails);
+
+  return (
+    <>
+      <TabNavigator TabList={tabs} />
       <Button
         text="Save"
         variant={isFormValid ? 'gradient' : 'plain'}
@@ -353,7 +576,7 @@ const styles = StyleSheet.create({
   block: {
     borderBottomWidth: 1,
     borderBottomColor: colors.grey.color,
-    paddingBottom: 15,
+    paddingBottom: 25,
     marginBottom: 25,
   },
   blockTitle: {
