@@ -7,13 +7,26 @@ import {
 
 export const notificationsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
+    // getNotifications: builder.query<
+    //   NotificationsResponse,
+    //   { workspaceId: string }
+    // >({
+    //   query(arg) {
+    //     return {
+    //       url: `communication-v2/api/channels/app/communication/${arg.workspaceId}`,
+    //       method: 'GET',
+    //       params: {},
+    //     };
+    //   },
+    //   providesTags: ['Notifications'],
+    // }),
     getNotifications: builder.query<
       NotificationsResponse,
       { workspaceId: string }
     >({
       query(arg) {
         return {
-          url: `communication-v2/api/channels/app/communication/${arg.workspaceId}`,
+          url: `app/communication/${arg.workspaceId}`,
           method: 'GET',
           params: {},
         };
@@ -26,7 +39,8 @@ export const notificationsApi = Api.injectEndpoints({
     >({
       query(Request) {
         return {
-          url: `communication-v2/api/channels/app/communication/${Request.workspaceId}`,
+          // url: `communication-v2/api/channels/app/communication/${Request.workspaceId}`,
+          url: `app/communication/${Request.workspaceId}`,
           method: 'POST',
           body: Request,
         };
