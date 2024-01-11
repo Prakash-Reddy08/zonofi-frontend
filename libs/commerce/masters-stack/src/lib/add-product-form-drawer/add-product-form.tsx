@@ -83,7 +83,7 @@ interface ProductDetails {
 interface AddProductFormProps {
   setFormEdited: () => any;
   closeDrawer: () => void;
-  selectedProductDetails: Product | undefined;
+  selectedProductDetails: Product | undefined | null;
 }
 
 export const AddProductForm: React.FC<AddProductFormProps> = ({
@@ -593,7 +593,7 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
         pts: details?.price?.toString(),
         ptr: details?.PTR?.toString() ?? '',
         mrp: details?.MRP?.toString(),
-        tax: details?.taxCategoryId?.toString(),
+        tax: details?.taxCategory?.name?.toString(),
         uom: details?.baseUom?.toString() ?? '',
         packSize: details?.packSize?.toString(),
         boxQty: '',
@@ -615,6 +615,8 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
       });
     }
   }, [selectedProductDetails]);
+
+  console.log('productDetails: ', productDetails);
 
   return (
     <>

@@ -34,7 +34,7 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [formEdited, setFormEdited] = useState(false);
   const [selectedProductDetails, setSelectedProductDetails] =
-    useState<Product>();
+    useState<Product | null>();
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
@@ -52,6 +52,7 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
     if (formEdited) {
       setShowWarningModal(true);
     } else {
+      setSelectedProductDetails(null);
       closeDrawer();
     }
   };
@@ -77,13 +78,11 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
 
   useEffect(() => {
     if (productDetailsAPIResponse?.isSuccess) {
-      if (productDetailsAPIResponse?.data?.products[0]) {
+      if (productDetailsAPIResponse?.data?.products?.length) {
         setSelectedProductDetails(productDetailsAPIResponse?.data?.products[0]);
       }
     }
   }, [productDetailsAPIResponse]);
-
-  console.log('productId: ', productId);
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -121,8 +120,9 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
           >
             {productId === -1
               ? 'Add New Product'
-              : `${selectedProductDetails?.productVariants[0]?.sku} - SKU Code` ??
-                '-'}
+              : selectedProductDetails?.productVariants[0]?.sku
+              ? `${selectedProductDetails?.productVariants[0]?.sku} - SKU Code`
+              : '-'}
           </Text>
           {isHovered ? (
             <img
@@ -142,6 +142,20 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
         </View>
         {productDetailsAPIResponse?.isLoading ? (
           <LoadingSpinner customStyle={{ flex: 1 }} size={'large'} />
+        ) : productDetailsAPIResponse?.isError ||
+          (productId !== -1 &&
+            !productDetailsAPIResponse?.data?.products?.length) ? (
+          <Text
+            style={{
+              flex: 1,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              ...theme.fontConfig.regular,
+            }}
+          >
+            Something went wrong!
+          </Text>
         ) : (
           <AddProductForm
             setFormEdited={() => setFormEdited(true)}

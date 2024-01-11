@@ -150,7 +150,6 @@ export const ProductsScreen: React.FC = () => {
       filter?.stockFilter === '' &&
       composition === '';
     if (checkNewFilters) {
-      console.log(selectedPrincipal, 'selectedPrincipal', 'data testing');
       salesView
         ? fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -502,7 +501,6 @@ export const ProductsScreen: React.FC = () => {
   };
 
   const onClickEdit = (selectedProductId: number) => {
-    console.log('selectedProductId: ', selectedProductId);
     setSelectedEditProduct(selectedProductId);
     setIsOpenAddProduct(true);
   };
@@ -518,6 +516,7 @@ export const ProductsScreen: React.FC = () => {
   };
 
   const onCloseAddProductDrawer = () => {
+    setSelectedEditProduct(-1);
     setIsOpenAddProduct(false);
   };
 
