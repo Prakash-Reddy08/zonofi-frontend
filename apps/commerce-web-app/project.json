@@ -31,11 +31,11 @@
           ],
           "optimization": true,
           "outputHashing": "all",
-          "sourceMap": false,
+          "sourceMap": true,
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false,
-          "webpackConfig": "apps/commerce-web-app/webpack.config.prod.js"
+          "webpackConfig": "apps/commerce-web-app/webpack.config.dev.js"
         },
         "development": {
           "extractLicenses": false,
