@@ -57,29 +57,29 @@ module.exports = new Promise((resolve) => {
         })
       );
 
-      config.plugins.push(
-        new WebpackObfuscator({
-          disableConsoleOutput: true,
-          stringArray: true,
-          stringArrayIndexShift: true,
-          stringArrayRotate: true,
-          stringArrayShuffle: true,
-          unicodeEscapeSequence: true,
-        })
-      );
+      // config.plugins.push(
+      //   new WebpackObfuscator({
+      //     disableConsoleOutput: true,
+      //     stringArray: true,
+      //     stringArrayIndexShift: true,
+      //     stringArrayRotate: true,
+      //     stringArrayShuffle: true,
+      //     unicodeEscapeSequence: true,
+      //   })
+      // );
 
       config.optimization.minimize = true;
 
-      config.optimization.minimizer = [
-        new TerserPlugin({
-          terserOptions: {
-            compress: {
-              drop_console: true,
-              minify: true,
-            },
-          },
-        }),
-      ];
+      // config.optimization.minimizer = [
+      //   new TerserPlugin({
+      //     terserOptions: {
+      //       compress: {
+      //         drop_console: true,
+      //         minify: true,
+      //       },
+      //     },
+      //   }),
+      // ];
 
       config.module.rules.push(
         {
@@ -185,7 +185,6 @@ module.exports = new Promise((resolve) => {
                     '@babel/plugin-proposal-export-default-from',
                     { loose: true },
                   ],
-                  ['transform-remove-console'],
                   [
                     'babel-plugin-import',
                     {

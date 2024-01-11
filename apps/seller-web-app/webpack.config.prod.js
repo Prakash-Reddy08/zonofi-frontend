@@ -44,7 +44,6 @@ module.exports = new Promise((resolve) => {
         ['@babel/plugin-proposal-class-properties', { loose: true }],
         ['@babel/plugin-transform-react-jsx', { loose: true }],
         ['@babel/plugin-proposal-export-default-from', { loose: true }],
-        ['transform-remove-console'],
         [
           'babel-plugin-import',
           {
@@ -100,16 +99,16 @@ module.exports = new Promise((resolve) => {
         })
       );
 
-      config.plugins.push(
-        new WebpackObfuscator({
-          disableConsoleOutput: true,
-          stringArray: true,
-          stringArrayIndexShift: true,
-          stringArrayRotate: true,
-          stringArrayShuffle: true,
-          unicodeEscapeSequence: true,
-        })
-      );
+      // config.plugins.push(
+      //   new WebpackObfuscator({
+      //     disableConsoleOutput: true,
+      //     stringArray: true,
+      //     stringArrayIndexShift: true,
+      //     stringArrayRotate: true,
+      //     stringArrayShuffle: true,
+      //     unicodeEscapeSequence: true,
+      //   })
+      // );
 
       // config.plugins.push(
       //   new BundleAnalyzerPlugin({
@@ -122,16 +121,16 @@ module.exports = new Promise((resolve) => {
 
       config.optimization.minimize = true;
 
-      config.optimization.minimizer = [
-        new TerserPlugin({
-          terserOptions: {
-            compress: {
-              drop_console: true,
-              minify: true,
-            },
-          },
-        }),
-      ];
+      // config.optimization.minimizer = [
+      //   new TerserPlugin({
+      //     terserOptions: {
+      //       compress: {
+      //         drop_console: true,
+      //         minify: true,
+      //       },
+      //     },
+      //   }),
+      // ];
 
       config.module.rules.push(
         {
