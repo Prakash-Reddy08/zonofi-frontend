@@ -105,7 +105,7 @@ export const OnboardingScreen: React.FC<
           text={Strings.LOGIN}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
         />
-        <PoweredBy containerStyle={[globalStyles.pV10]} />
+        <PoweredBy containerStyle={[globalStyles.mT100]} />
       </View>
     </View>
   );

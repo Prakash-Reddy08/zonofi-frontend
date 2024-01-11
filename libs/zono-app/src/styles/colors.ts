@@ -173,6 +173,13 @@ const zonoDigitalColors = {
       two: common.white,
     },
   },
+  principalSelectionScreen: {
+    statusBackground: '#FCD7D7',
+    backgroundGradient: {
+      one: common.white,
+      two: '#FCD7D7',
+    },
+  },
   ...common,
 };
 
@@ -230,6 +237,13 @@ const pharmConnectColors = {
       one: '#1231A6',
       two: common.lavenderBlue,
       three: common.white,
+    },
+  },
+  principalSelectionScreen: {
+    statusBackground: common.deepSaffron,
+    backgroundGradient: {
+      one: common.white,
+      two: common.deepSaffron,
     },
   },
   ...common,

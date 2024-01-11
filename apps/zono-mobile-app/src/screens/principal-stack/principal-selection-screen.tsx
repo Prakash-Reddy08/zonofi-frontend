@@ -20,6 +20,7 @@ import {
   getDataFromAsyncStorage,
   globalStyles,
   AvatarView,
+  AppName,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -34,6 +35,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CopilotStep, walkthroughable } from 'react-native-copilot';
 import { emitter } from '../../app/App';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const inititalInviteDetails = {
   id: '',
@@ -142,9 +144,15 @@ export const PrincipalSelectionScreen: React.FC<
 
   return (
     <View style={[globalStyles.flex1]}>
-      <StatusBar backgroundColor={colors['lightTheme'].deepSaffron} />
+      <StatusBar
+        backgroundColor={
+          colors['lightTheme'].principalSelectionScreen.statusBackground
+        }
+      />
       <LinearGradient
-        colors={[colors['lightTheme'].white, colors['lightTheme'].deepSaffron]}
+        colors={Object.values(
+          colors['lightTheme'].principalSelectionScreen.backgroundGradient
+        )}
         start={{ x: 0, y: 1 }}
         end={{ x: 0, y: 0 }}
         locations={[0.8, 1]}
@@ -164,11 +172,13 @@ export const PrincipalSelectionScreen: React.FC<
             globalStyles.height100,
           ]}
         >
-          <SVGS.ConnectedDots
-            width={ACTUAL_WIDTH}
-            height={ACTUAL_HEIGHT}
-            viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
-          />
+          {UltimateConfig.APP === AppName.PHARMCONNECT && (
+            <SVGS.ConnectedDots
+              width={ACTUAL_WIDTH}
+              height={ACTUAL_HEIGHT}
+              viewBox={`0 0 ${ACTUAL_WIDTH} ${ACTUAL_HEIGHT}`}
+            />
+          )}
         </View>
         <View
           style={[
@@ -219,6 +229,7 @@ export const PrincipalSelectionScreen: React.FC<
         </View>
       </LinearGradient>
       <PoweredBy
+        containerStyle={[globalStyles.mT30, globalStyles.flexColumnAlCenter]}
         textStyle={[
           globalStyles.poppinMedium14,
           globalStyles.mR4,

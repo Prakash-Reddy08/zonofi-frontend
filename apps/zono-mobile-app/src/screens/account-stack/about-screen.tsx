@@ -66,11 +66,13 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
           ]}
         >
           <SVGS.LogoWithName height={69} width={161} />
-          <PoweredBy />
+          {UltimateConfig.APP === AppName.PHARMCONNECT && <PoweredBy />}
 
           {UltimateConfig.APP === AppName.ZONO_DIGITAL && (
             <Text
               style={[
+                globalStyles.mT20,
+                globalStyles.justifyContentCenter,
                 globalStyles.poppinRegular12,
                 { color: colors['lightTheme'].textPrimary },
               ]}
@@ -117,6 +119,7 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
         </View>
       </View>
       <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mB16]}>
+      {UltimateConfig.APP === AppName.ZONO_DIGITAL && <PoweredBy />}
         {[
           UltimateConfig.APP === AppName.PHARMCONNECT
             ? Strings.PHARM_TECH_PVT_LTD
