@@ -8,7 +8,7 @@ const support = require('../apps/support-web-app/project.json');
 const comms = require('../apps/comms-web-app/project.json');
 const podName = process.argv[2];
 
-const prodCloudfronts = allCloudfronts[podName]['qaCloudfronts'];
+const prodCloudfronts = allCloudfronts[podName]['prodCloudfronts'];
 
 const getHostUrl = (CDN) => {
   return `https://${CDN}.cloudfront.net`;
