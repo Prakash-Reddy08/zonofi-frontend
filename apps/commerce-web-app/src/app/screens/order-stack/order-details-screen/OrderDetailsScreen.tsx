@@ -811,25 +811,30 @@ export const OrderDetailsScreen: React.FC = () => {
     updatedLineData: EditLineData,
     newLines?: EditLineData[]
   ) => {
+    const selectedLineIndex = editableData?.findIndex(
+      (line) => line?.productVariantId === productVariantId
+    );
     switch (actionType) {
       case 'addLine':
         setEditableData((prevState) => {
           return [...prevState, updatedLineData];
         });
         break;
-      case 'updateLine':
-        const selectedLineIndex = editableData?.findIndex(
-          (line) => line?.productVariantId === productVariantId
-        );
+      case 'remapLine':
         if (selectedLineIndex !== -1) {
-          const remapped =
-            editableData[selectedLineIndex]?.productVariantId !==
-            updatedLineData?.productVariantId;
           const newEditableData = [...editableData];
-
           newEditableData[selectedLineIndex] = {
             ...updatedLineData,
-            remapped,
+            remapped: true,
+          };
+          setEditableData(newEditableData);
+        }
+        break;
+      case 'updateLine':
+        if (selectedLineIndex !== -1) {
+          const newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
           };
           setEditableData(newEditableData);
         }
