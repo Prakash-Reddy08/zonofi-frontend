@@ -30,3 +30,4 @@ export * from './permissions';
 export * from './navigation-service';
 export * from './notifcation-services';
 export * from './get-config-value';
+export * from './check-coming-soon';

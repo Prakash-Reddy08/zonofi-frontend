@@ -12,21 +12,16 @@ import {
   colors,
   globalStyles,
   ComingSoonPlaceholder,
-  getConfigValue,
+  checkComingSoon,
 } from '@zonofi/zono-app';
 import React, { useState } from 'react';
 import moment from 'moment';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { getUserData, store } from '@zonofi/seller-rtk-store';
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
 > = ({ navigation }) => {
-  const userId = getUserData(store.getState())?.id;
-  const COMING_SOON = !(
-    getConfigValue('ENV') === 'uat' &&
-    getConfigValue('ACTIVE_USER_IDS').includes(userId)
-  );
+  const COMING_SOON = checkComingSoon();
   const ref = React.useRef<ScreenHeaderModalGroupRefObject>(null);
 
   const showSearchModal = () => ref?.current?.showSearchModal();

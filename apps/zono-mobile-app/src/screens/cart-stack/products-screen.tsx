@@ -16,15 +16,13 @@ import {
   globalStyles,
   AppliedFilters,
   ComingSoonPlaceholder,
-  getConfigValue,
+  checkComingSoon,
 } from '@zonofi/zono-app';
 import {
   useAppSelector,
   getTabsCurrentIndex,
   updateSortField,
   dispatch,
-  getUserData,
-  store,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -38,11 +36,7 @@ import { useFocusEffect } from '@react-navigation/native';
 export const ProductsScreen: React.FC<
   QuickLinksStackNavProps<'ProductsScreen'>
 > = ({ navigation }) => {
-  const userId = getUserData(store.getState())?.id;
-  const COMING_SOON = !(
-    getConfigValue('ENV') === 'uat' &&
-    getConfigValue('ACTIVE_USER_IDS').includes(userId)
-  );
+  const COMING_SOON = checkComingSoon();
 
   const productsScreenFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);

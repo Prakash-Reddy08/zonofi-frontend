@@ -19,13 +19,11 @@ import {
   getDataFromAsyncStorage,
   globalStyles,
   OrderSummarySection,
-  getConfigValue,
+  checkComingSoon,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   getBottomTabBarHeight,
-  getUserData,
-  store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -36,11 +34,7 @@ export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
   const [guidedTourComplete, setGuidedTourComplete] = React.useState(true);
-  const userId = getUserData(store.getState())?.id;
-  const COMING_SOON = !(
-    getConfigValue('ENV') === 'uat' &&
-    getConfigValue('ACTIVE_USER_IDS').includes(userId)
-  );
+  const COMING_SOON = checkComingSoon();
   const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
   const bottomInsets = React.useMemo(
     () => bottomTabBarHeight,

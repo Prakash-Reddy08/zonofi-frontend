@@ -6,10 +6,10 @@ import { Strings } from '../constants';
 import { HeaderWithSub } from './header-with-sub';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import moment from 'moment';
-import { ReturnOrder, getUserData, store } from '@zonofi/seller-rtk-store';
+import { ReturnOrder } from '@zonofi/seller-rtk-store';
 import {
   FileTypeEnum,
-  getConfigValue,
+  checkComingSoon,
   getFormattedAmount,
   getImportSource,
   getReturnStatus,
@@ -37,11 +37,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   isLoading,
   onDownloadPress,
 }) => {
-  const userId = getUserData(store.getState())?.id;
-  const COMING_SOON = !(
-    getConfigValue('ENV') === 'uat' &&
-    getConfigValue('ACTIVE_USER_IDS').includes(userId)
-  );
+  const COMING_SOON = checkComingSoon();
 
   const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
   const showDownload =

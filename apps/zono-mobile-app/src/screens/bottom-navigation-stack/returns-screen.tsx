@@ -22,8 +22,8 @@ import {
   Strings,
   Toast,
   ZONOAPPROUTES,
+  checkComingSoon,
   colors,
-  getConfigValue,
   getSelectedFilterIds,
   getSelectedFilterValues,
   globalStyles,
@@ -39,8 +39,6 @@ import {
   getAppliedFilters,
   getSearchKey,
   getSelectedPrincipalAccount,
-  getUserData,
-  store,
   updateSearchKey,
   useAppSelector,
   useGetReturnsMutation,
@@ -56,11 +54,7 @@ const ICON_SIZE = 28;
 export const ReturnsScreen: React.FC<
   BottomNavigationStackNavProps<'ReturnsScreen'>
 > = ({ navigation, route }) => {
-  const userId = getUserData(store.getState())?.id;
-  const COMING_SOON = !(
-    getConfigValue('ENV') === 'uat' &&
-    getConfigValue('ACTIVE_USER_IDS').includes(userId)
-  );
+  const COMING_SOON = checkComingSoon();
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
