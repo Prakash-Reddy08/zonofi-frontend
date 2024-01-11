@@ -1542,6 +1542,7 @@ export interface EditLineData {
   minOrderQty: number;
   remapped?: boolean;
   deleted?: boolean;
+  moqError?: boolean;
 }
 
 export interface ProductTitle {
