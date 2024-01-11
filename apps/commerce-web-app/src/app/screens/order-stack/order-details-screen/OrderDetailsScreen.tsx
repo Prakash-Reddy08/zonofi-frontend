@@ -856,6 +856,17 @@ export const OrderDetailsScreen: React.FC = () => {
           )
         );
         break;
+      case 'errorLine':
+        setEditableData(
+          editableData?.map((data) => {
+            if (data?.productVariantId === productVariantId) {
+              return { ...data, moqError: updatedLineData.moqError };
+            } else {
+              return data;
+            }
+          })
+        );
+        break;
       case 'addMultipleLines':
         setEditableData((prevState) => {
           return [...prevState, ...newLines];
@@ -1152,6 +1163,7 @@ export const OrderDetailsScreen: React.FC = () => {
           minOrderQty: line?.minOrderQty || 1,
           remapped: false,
           deleted: false,
+          moqError: false,
         })
       );
       setEditableData(filteredData);
