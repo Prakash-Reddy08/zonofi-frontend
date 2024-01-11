@@ -204,6 +204,20 @@ export interface ProductVariantList {
   facets: FacetListObj[];
   MRP?: number;
   upcCode?: null | string;
+
+  taxCategory?: ProductsTaxCategory;
+  enabled?: boolean;
+  price: number;
+  ZINS?: boolean;
+  division?: Divisions[];
+  PTR?: number;
+  collections?: string[];
+  isSpecial?: string;
+  stock?: number;
+  sales?: number;
+  promotions?: Promotion[];
+  packingInfo?: any;
+  minRemShelfLife?: number;
 }
 
 export interface FacetListObj {

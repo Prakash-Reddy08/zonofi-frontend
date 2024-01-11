@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import {
   CustomerSearchCard,
   CustomersData,
@@ -39,7 +39,12 @@ import {
   updateSearchActive,
   CustomerData,
 } from '@zonofi/seller-rtk-store';
-import { TableSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  Environment,
+  TableSkeleton,
+  ThemeContext,
+  getConfigValue,
+} from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
@@ -91,9 +96,8 @@ const Customers: React.FC = () => {
     getConfigByTableKey('cfaSelectCustomer')
   );
   const [sortDirection, setSortDirection] = useState('ASC');
-  const updateIsAdditional = (key: any, value: boolean) => {
-    console.log(123);
-  };
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -109,7 +113,6 @@ const Customers: React.FC = () => {
   );
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
-
 
   const getCustDivisions = () => {
     divisionFetch({
@@ -354,11 +357,17 @@ const Customers: React.FC = () => {
     listData = trimMobileNum(response?.data?.customers);
   }
 
-  const handleNavigate = () => {
-    // navigate(-1);
-  };
+  const customersColumnConfig = useMemo(() => {
+    if (isZonoDigital) {
+      const { customerName, ...rest } = columnConfig;
+      return rest;
+    } else {
+      const { customerSelection, ...rest } = columnConfig;
+      return rest;
+    }
+  }, [isZonoDigital]);
 
-  let selectedConfig = columnConfig;
+  let selectedConfig = customersColumnConfig;
   if (
     (cfaView || isLedgerFlow) &&
     (isCfaOrdersToManualOrderFlow ||
@@ -369,15 +378,6 @@ const Customers: React.FC = () => {
   } else if (cfaView) {
     selectedConfig = cfaColumnConfig;
   }
-
-  const columns = useReactTableCell(
-    selectedConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SVGS.sortbyIcon,
-    handleNavigate
-  );
 
   return (
     <>
@@ -488,12 +488,11 @@ const Customers: React.FC = () => {
               customersList={listData}
               buildData={buildData}
               pageNo={pageNo}
-              columns={columns}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              setColumnConfig={updateIsAdditional}
+              //@ts-ignore
+              columnConfig={selectedConfig}
               navigate={navigate}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
               isLedgerFlow={isLedgerFlow}

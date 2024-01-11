@@ -3,10 +3,14 @@ import {
   SchemesList,
   SchemeDetailsDrawer,
   SchemesSearchCard,
+  AddSchemeFormDrawer,
 } from '@zonofi/commerce-masters-stack';
 import {
   Button,
   colors,
+  CustomSvg,
+  Environment,
+  getConfigValue,
   getSelectedFilterIds,
   highlight,
   KeyboardItemMetaData,
@@ -32,8 +36,11 @@ import {
   getActiveManualPOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { View, StyleSheet, Text } from 'react-native';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { View, StyleSheet, Text, Pressable } from 'react-native';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -51,6 +58,7 @@ export const SchemesScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [open, setOpen] = useState(false);
+  const [isOpenAddScheme, setIsOpenAddScheme] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [pageDetails, setPageSize] = useState(20);
@@ -64,6 +72,8 @@ export const SchemesScreen: React.FC = () => {
   const [toast, setToast] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [schemesData, setSchemesData] = useState([]);
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const userType = useGetLoggedInUserType();
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -107,6 +117,10 @@ export const SchemesScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
+  };
+
+  const onCloseAddSchemeDrawer = () => {
+    setIsOpenAddScheme(false);
   };
 
   React.useEffect(() => {
@@ -389,7 +403,7 @@ export const SchemesScreen: React.FC = () => {
 
   const headerRight: HeaderFeatures[] = cfaView
     ? ['search', 'filter', 'calendar', 'pagination']
-    : ['search', 'filter', 'calendar', 'break', 'pagination'];
+    : ['search', 'filter', 'calendar', 'other', 'break', 'pagination'];
 
   return (
     <>
@@ -447,6 +461,37 @@ export const SchemesScreen: React.FC = () => {
               placeholderText: 'Search by SKU Code, Title',
               searchKeyboardHandler: true,
             }}
+            extraJSXElements={
+              isZonoDigital && userType === 'principal' && false
+                ? [
+                    <Pressable
+                      onPress={() => setIsOpenAddScheme(true)}
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Scheme
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
             iconViewColor={theme.table.linearGradient.primary}
           />
           <AppliedSmartFilterView />
@@ -529,6 +574,10 @@ export const SchemesScreen: React.FC = () => {
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
+      />
+      <AddSchemeFormDrawer
+        open={isOpenAddScheme}
+        closeDrawer={onCloseAddSchemeDrawer}
       />
     </>
   );

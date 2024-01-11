@@ -10,6 +10,7 @@ import {
   ComingSoon,
   getConfigValue,
   Environment,
+  CustomSvg,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -34,7 +35,7 @@ import {
   clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -45,6 +46,7 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
+  AddProductFormDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -73,7 +75,8 @@ export const ProductsScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -90,10 +93,10 @@ export const ProductsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const tabs =
-    userType !== 'distributor' || !isPharmConnect
+    userType !== 'distributor' || isZonoDigital
       ? ['All']
       : ['All', 'Recommended'];
   const columnConfig = UseTableConfigSelector('Products');
@@ -336,7 +339,7 @@ export const ProductsScreen: React.FC = () => {
         includeCFAs: true,
       },
     };
-    if (eventType === 'searchTerm' && searchKey?.length > 2) {
+    if (eventType === 'searchTerm') {
       productSearch(params);
     } else {
       fetchProducts(params);
@@ -507,12 +510,16 @@ export const ProductsScreen: React.FC = () => {
     setSelectedId(0);
   };
 
+  const onCloseAddProductDrawer = () => {
+    setIsOpenAddProduct(false);
+  };
+
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'break', 'pagination'];
+      : ['search', 'filter', 'other', 'break', 'pagination'];
 
   return (
     <>
@@ -585,6 +592,37 @@ export const ProductsScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             iconViewColor={theme.table.linearGradient.primary}
+            extraJSXElements={
+              isZonoDigital && userType === 'principal'
+                ? [
+                    <Pressable
+                      onPress={() => setIsOpenAddProduct(true)}
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
           />
           <AppliedSmartFilterView />
         </View>
@@ -690,6 +728,10 @@ export const ProductsScreen: React.FC = () => {
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
+      />
+      <AddProductFormDrawer
+        open={isOpenAddProduct}
+        closeDrawer={onCloseAddProductDrawer}
       />
     </>
   );

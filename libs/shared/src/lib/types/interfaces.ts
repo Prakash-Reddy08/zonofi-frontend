@@ -278,6 +278,7 @@ export type DivisionColumnKey =
   | 'noOfCustomers';
 
 export type CustomersColumnKey =
+  | 'customerSelection'
   | 'customerName'
   | 'status'
   | 'customerCode'
