@@ -364,9 +364,9 @@ export const OrderDetailsScreen: React.FC = () => {
       if (sortBy === 'sequence') {
         const data = [...filteredData];
         if (sortDirection === 'ASC') {
-          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
-        } else {
           setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
+        } else {
+          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
         }
         return;
       }
@@ -659,9 +659,9 @@ export const OrderDetailsScreen: React.FC = () => {
 
       if (sortBy === 'sequence') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
-        } else {
           tempData = tempData?.sort((a, b) => b?.sequence - a?.sequence);
+        } else {
+          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
         }
       }
 
@@ -811,25 +811,30 @@ export const OrderDetailsScreen: React.FC = () => {
     updatedLineData: EditLineData,
     newLines?: EditLineData[]
   ) => {
+    const selectedLineIndex = editableData?.findIndex(
+      (line) => line?.productVariantId === productVariantId
+    );
     switch (actionType) {
       case 'addLine':
         setEditableData((prevState) => {
           return [...prevState, updatedLineData];
         });
         break;
-      case 'updateLine':
-        const selectedLineIndex = editableData?.findIndex(
-          (line) => line?.productVariantId === productVariantId
-        );
+      case 'remapLine':
         if (selectedLineIndex !== -1) {
-          const remapped =
-            editableData[selectedLineIndex]?.productVariantId !==
-            updatedLineData?.productVariantId;
           const newEditableData = [...editableData];
-
           newEditableData[selectedLineIndex] = {
             ...updatedLineData,
-            remapped,
+            remapped: true,
+          };
+          setEditableData(newEditableData);
+        }
+        break;
+      case 'updateLine':
+        if (selectedLineIndex !== -1) {
+          const newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
           };
           setEditableData(newEditableData);
         }
@@ -849,6 +854,17 @@ export const OrderDetailsScreen: React.FC = () => {
                 }
               : data
           )
+        );
+        break;
+      case 'errorLine':
+        setEditableData(
+          editableData?.map((data) => {
+            if (data?.productVariantId === productVariantId) {
+              return { ...data, moqError: updatedLineData.moqError };
+            } else {
+              return data;
+            }
+          })
         );
         break;
       case 'addMultipleLines':
@@ -1147,6 +1163,7 @@ export const OrderDetailsScreen: React.FC = () => {
           minOrderQty: line?.minOrderQty || 1,
           remapped: false,
           deleted: false,
+          moqError: false,
         })
       );
       setEditableData(filteredData);
@@ -1315,9 +1332,6 @@ export const OrderDetailsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: 0, flex: 1 }}>
           {response?.isLoading ? (
-            // <View style={{ height: '100vh' }}>
-            //   <LoadingSpinner size={'large'} />
-            // </View>
             <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(filteredData) ? (
             isEdit ? (
