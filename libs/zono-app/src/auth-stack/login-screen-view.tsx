@@ -302,10 +302,7 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                   }}
                 >
                   <LinearGradient
-                    colors={[
-                      colors['lightTheme'].steelBlue,
-                      colors['lightTheme'].japaneseIndigo,
-                    ]}
+                    colors={Object.values(colors['lightTheme'].errorButtonGradient)}
                     start={{ x: 0, y: 1 }}
                     end={{ x: 1, y: 1 }}
                     style={[

@@ -66,7 +66,11 @@ export const OrderSummarySection: React.FC = () => {
   ];
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+    <ScrollView
+      horizontal
+      contentContainerStyle={{ paddingVertical: 10 }}
+      showsHorizontalScrollIndicator={false}
+    >
       {cards.map((summary) => (
         <OrderSummaryCard {...summary} />
       ))}

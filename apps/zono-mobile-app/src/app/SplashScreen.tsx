@@ -128,7 +128,13 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           />
         )}
       </View>
-      <View style={[globalStyles.flex80Percent]} />
+      <View
+        style={[
+          UltimateConfig.APP === AppName.PHARMCONNECT
+            ? globalStyles.flex80Percent
+            : globalStyles.flex50Percent,
+        ]}
+      />
 
       <View style={[globalStyles.flex1]}>
         <LottieView

@@ -11,6 +11,9 @@ export const globalStyles = StyleSheet.create({
   flex40Percent: {
     flex: 0.4,
   },
+  flex50Percent: {
+    flex: 0.5,
+  },
   flex60Percent: {
     flex: 0.6,
   },

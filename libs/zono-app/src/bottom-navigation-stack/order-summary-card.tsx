@@ -36,14 +36,14 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
         { backgroundColor: colors['lightTheme'].white },
         containerStyle,
         isShadow && {
-          shadowColor: colors['lightTheme'].grey25Opacity,
+          shadowColor: colors['lightTheme'].grey90Opacity,
           shadowOffset: {
             width: 2,
-            height: 3,
+            height: 2,
           },
-          shadowOpacity: 0.4,
+          shadowOpacity: 1,
           shadowRadius: 15,
-          elevation: 1,
+          elevation: 10,
         },
       ]}
     >

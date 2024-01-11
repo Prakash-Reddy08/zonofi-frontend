@@ -182,9 +182,13 @@ const zonoDigitalColors = {
   },
   guidedToursGraidientColor: {
     one: '#AFFCFF',
-    white: common.white
+    white: common.white,
   },
   tourColor: common.lynxBlue,
+  errorButtonGradient: {
+    one: common.lynxBlue,
+    two: '#2B9AD9',
+  },
   ...common,
 };
 
@@ -256,6 +260,10 @@ const pharmConnectColors = {
     two: common.white,
   },
   tourColor: common.persianBlue,
+  errorButtonGradient: {
+    one: common.steelBlue,
+    two: common.japaneseIndigo,
+  },
   ...common,
 };
 

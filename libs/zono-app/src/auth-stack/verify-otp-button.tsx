@@ -155,7 +155,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
         if (isCfa || isPrincipal) {
           navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
             errorState: {
-              errorString: 'Permission Restricted!',
+              errorMessage: 'Permission Restricted!',
             },
           });
         } else {

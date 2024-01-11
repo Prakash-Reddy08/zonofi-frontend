@@ -115,7 +115,7 @@ export const HomeScreen: React.FC<
   };
   return (
     <View style={[globalStyles.flex1]}>
-      <StatusBar backgroundColor={colors['lightTheme'].header} />
+      <StatusBar backgroundColor={colors['lightTheme'].header} barStyle='dark-content' />
       <ScrollView
         stickyHeaderIndices={[0]}
         showsVerticalScrollIndicator={false}
