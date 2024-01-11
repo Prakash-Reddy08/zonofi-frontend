@@ -117,23 +117,6 @@ function Item({
     );
   }
 
-  pubnub.objects.setMemberships({
-    uuid: pubnub.getUUID(),
-    channels: [
-      {
-        id: currentChannel?.id,
-        custom: {
-          last_message_time_token: Date.now() + "0000",
-        },
-      },
-    ],
-  });
-  if (currentChannel.unReadMessagesCount) {
-    dispatch(upsertChannel({
-      id: currentChannel.id,
-      unreadMessagesCount: 0
-    }))
-  }
 
 
   return (

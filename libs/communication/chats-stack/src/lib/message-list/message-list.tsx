@@ -181,9 +181,22 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   ]);
 
   useEffect(() => {
-    if (isBottomVisible) setUnreadMessages(0);
+    if (isBottomVisible) {
+      setUnreadMessages(0);
+      messages.length > 0 && pubnub.objects.setMemberships({
+        uuid: pubnub.getUUID(),
+        channels: [
+          {
+            id: messages.slice(-1)[0].channel,
+            custom: {
+              last_message_time_token: Date.now() + "0000",
+            },
+          },
+        ],
+      });
+    }
     setScrolledBottom(isBottomVisible);
-  }, [isBottomVisible, setScrolledBottom, setUnreadMessages]);
+  }, [isBottomVisible, setScrolledBottom, setUnreadMessages, messages]);
 
   useEffect(() => {
     if (scrolledBottom && mutationEntry?.addedNodes?.length) scrollToBottom();

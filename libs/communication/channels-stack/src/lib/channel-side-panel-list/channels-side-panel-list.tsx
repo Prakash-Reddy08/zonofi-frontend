@@ -23,6 +23,7 @@ import {
   getAllFolders,
   StoredFolder,
   useLazyGetChannelDetailsQuery,
+  upsertChannel,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
@@ -375,6 +376,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const onChannelPress = (channelId: string) => {
     dispatch(updateCurrentChannel(channelId));
+    dispatch(upsertChannel({
+      id: channelId,
+      unReadMessagesCount: 0
+    }))
+
+
     const channel = channelListData[channelId];
     if (!channel?.channelMembers) {
       getChannelDetails({

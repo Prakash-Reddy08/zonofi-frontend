@@ -28,10 +28,6 @@ export const Conversation: React.FC<ConversationProps> = ({
   openDetailsDrawer,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
-  const user = useAppSelector(getUserData);
-
-
-
   return (
     <Chat
       theme="light"
