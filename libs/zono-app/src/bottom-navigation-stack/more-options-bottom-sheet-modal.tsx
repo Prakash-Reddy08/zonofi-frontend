@@ -1,21 +1,17 @@
 import BottomSheet, {
-  BottomSheetBackdropProps,
   BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
+  useBottomSheetDynamicSnapPoints
 } from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef } from 'react';
-import { colors, globalStyles } from '../styles';
-import { BlurBackground } from '../common';
-import { Text, View, TouchableOpacity } from 'react-native';
-import { SVGS } from '../assets';
-import { Strings, ZONOAPPROUTES } from '../constants';
 import {
-  dispatch,
   getBottomTabBarHeight,
-  logOut,
-  useAppSelector,
-  useLogoutMutation,
+  useAppSelector
 } from '@zonofi/seller-rtk-store';
+import React, { Ref, forwardRef } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { SVGS } from '../assets';
+import { BlurBackground } from '../common';
+import { Strings, ZONOAPPROUTES } from '../constants';
+import { colors, globalStyles } from '../styles';
 
 interface MoreOptionBottomSheetModalProps {
   onChange: (index: number) => void;
@@ -28,7 +24,6 @@ interface MoreOptionBottomSheetModalProps {
 export const MoreOptionBottomSheetModal = forwardRef(
   (props: MoreOptionBottomSheetModalProps, ref: Ref<BottomSheet>) => {
     const bottomTabBarHeight = useAppSelector(getBottomTabBarHeight);
-    const [logout] = useLogoutMutation();
     const bottomInsets = React.useMemo(
       () => bottomTabBarHeight,
       [bottomTabBarHeight]
@@ -72,14 +67,6 @@ export const MoreOptionBottomSheetModal = forwardRef(
           navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.HELP_SCREEN,
           });
-        },
-      },
-      LOGOUT: {
-        icon: SVGS.LogOut,
-        label: Strings.LOGOUT,
-        onPress: async () => {
-          await logout();
-          dispatch(logOut());
         },
       },
     };
@@ -127,7 +114,7 @@ export const MoreOptionBottomSheetModal = forwardRef(
                   {<val.icon height={40} width={40} />}
                   <Text
                     style={[
-                      globalStyles.poppinMedium10,
+                      globalStyles.poppinMedium12,
                       { color: colors['lightTheme'].textPrimary },
                     ]}
                   >

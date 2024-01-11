@@ -72,6 +72,12 @@ import ZonoDigitalSliderImg1 from './zono_digital_slider1.svg';
 import ZonoDigitalSliderImg2 from './zono_digital_slider2.svg';
 import ZonoDigitalSliderImg3 from './zono_digital_slider3.svg';
 import ZonoDigitalSliderImg4 from './zono_digital_slider4.svg';
+import ZonoFAQ from './zono_faq.svg';
+import ZonoMail from './zono_mail.svg';
+import ZonoPhone from './zono_phone.svg';
+import ZonoInvoices from './zono_invoices.svg';
+import ZonoMyAccount from './zono_my_account.svg';
+import ZonoHelp from './zono_help.svg';
 
 import TickWhite from './tick_white.svg';
 import WarningWhite from './warning_white.svg';
@@ -157,10 +163,10 @@ export const SVGS = {
   CartInActive: CartInActive,
   ReturnInActive: ReturnInActive,
   OrderInActive: OrderInActive,
-  Invoices: Invoices,
+  Invoices: Config.APP === AppName.PHARMCONNECT ? Invoices : ZonoInvoices,
   Settings: Settings,
-  MyAccount: MyAccount,
-  Help: Help,
+  MyAccount: Config.APP === AppName.PHARMCONNECT ? MyAccount : ZonoMyAccount,
+  Help: Config.APP === AppName.PHARMCONNECT ? Help : ZonoHelp,
   RaiseTicket: RaiseTicket,
   TotalCredit: TotalCredit,
   SearchIcon: SearchIcon,
@@ -187,9 +193,9 @@ export const SVGS = {
   WarningWhite: WarningWhite,
   GuidedTourGirl: GuidedTourGirl,
   ProfilePic: ProfilePic,
-  FAQ: FAQ,
-  CALL: CALL,
-  MAIL: MAIL,
+  FAQ: Config.APP === AppName.PHARMCONNECT ? FAQ : ZonoFAQ,
+  CALL: Config.APP === AppName.PHARMCONNECT ? CALL : ZonoPhone,
+  MAIL: Config.APP === AppName.PHARMCONNECT ? MAIL : ZonoMail,
   MarginPercent: MarginPercent,
   EmptyAvatar: EmptyAvatar,
   FirmIcon: FirmIcon,
@@ -207,5 +213,5 @@ export const SVGS = {
   NotificationBell: NotificationBell,
   FirmSkyBlueIcon: FirmSkyBlueIcon,
   SkyBlueAvatarIcon: SkyBlueAvatarIcon,
-  BellStraightSkyBlue: BellStraightSkyBlue
+  BellStraightSkyBlue: BellStraightSkyBlue,
 };

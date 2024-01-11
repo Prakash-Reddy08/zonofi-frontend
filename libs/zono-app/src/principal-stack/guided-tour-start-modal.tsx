@@ -14,8 +14,9 @@ import { Text, View } from 'react-native';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { useCopilot } from 'react-native-copilot';
-import { ForwardedModalMethods } from '../types';
+import { AppName, ForwardedModalMethods } from '../types';
 import { Strings } from '../constants';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface GuidedTourStartModalProps {}
 
@@ -55,10 +56,7 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
             globalStyles.pH30,
             globalStyles.pV30,
           ]}
-          colors={[
-            colors['lightTheme'].lavenderBlue,
-            colors['lightTheme'].white,
-          ]}
+          colors={Object.values(colors['lightTheme'].guidedToursGraidientColor)}
           onLayout={handleContentLayout}
         >
           <View style={[globalStyles.alignSelfCenter]}>
@@ -94,7 +92,9 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
-              {Strings.STARTED_PHARMCONNECT_2}
+              {UltimateConfig.APP === AppName.PHARMCONNECT
+                ? Strings.STARTED_PHARMCONNECT_2
+                : Strings.STARTED_ZONODIGITAL_2}
             </Text>
           </View>
           <GradientButton

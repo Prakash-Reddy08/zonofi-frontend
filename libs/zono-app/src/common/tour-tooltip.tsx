@@ -82,7 +82,7 @@ export const TourTooltip: React.FC<TourTooltipProps> = ({
           <Text
             style={[
               globalStyles.poppinSemiBold16,
-              { color: colors['lightTheme'].persianBlue },
+              { color: colors['lightTheme'].tourColor },
               globalStyles.mR6,
             ]}
           >
@@ -93,7 +93,7 @@ export const TourTooltip: React.FC<TourTooltipProps> = ({
               type="fontisto"
               name="arrow-right-l"
               size={22}
-              color={colors['lightTheme'].persianBlue}
+              color={colors['lightTheme'].tourColor}
             />
           )}
         </TouchableOpacity>
