@@ -310,7 +310,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       };
 
       updateEditableData(
-        'updateLine',
+        'remapLine',
         currentLineData?.productVariantId,
         updatedLineData
       );
