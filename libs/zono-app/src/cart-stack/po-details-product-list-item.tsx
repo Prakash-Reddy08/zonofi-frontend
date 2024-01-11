@@ -93,7 +93,7 @@ export const PoDetailsProductListItem: React.FC<
             style={[
               globalStyles.poppinSemiBold16,
               globalStyles.mT2,
-              { color: colors['lightTheme'].crayolaBlue },
+              { color: colors['lightTheme'].textSix },
             ]}
           >
             {_.startCase(_.camelCase(name))}

@@ -274,6 +274,10 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           styles(variant).addToCartButton,
           globalStyles.alignItemsCenter,
         ]}
+        gradientColor={[
+          colors['lightTheme'].primary,
+          colors['lightTheme'].primary,
+        ]}
         textStyle={[
           globalStyles.poppinSemiBold14,
           globalStyles.textAlignCenter,
@@ -395,7 +399,7 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
       gradientColor={
         isMoq
           ? [colors['lightTheme'].spanishGray, colors['lightTheme'].spanishGray]
-          : Object.values(colors['lightTheme'].darkBlueGradient)
+          : [colors['lightTheme'].primary, colors['lightTheme'].primary]
       }
       disabled={isLoading || isMoq}
     />
@@ -413,7 +417,7 @@ const styles = (variant: AddToCartVariant) =>
     addToCartButton:
       variant === AddToCartVariant.DETAILS
         ? { ...globalStyles.pV12, ...globalStyles.borderRd8 }
-        : { ...globalStyles.pV6, ...globalStyles.borderRd4 },
+        : { ...globalStyles.pV6, ...globalStyles.borderRd16 },
     addToCartText:
       variant === AddToCartVariant.DETAILS
         ? globalStyles.poppinBold16

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {
   ActionsHeader,
+  AppName,
   AppliedFilters,
   ComingSoonPlaceholder,
   EmptyStateView,
@@ -49,6 +50,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const ICON_SIZE = 28;
 const COMING_SOON = true;
@@ -206,7 +208,7 @@ export const ReturnsScreen: React.FC<
     showInvoiceDownloadModal();
   };
 
-  if (COMING_SOON) {
+  if (UltimateConfig.APP === AppName.PHARMCONNECT) {
     return (
       <SafeAreaView
         style={[
@@ -239,7 +241,7 @@ export const ReturnsScreen: React.FC<
     >
       <View
         style={[
-          { backgroundColor: colors['lightTheme'].primary },
+          { backgroundColor: colors['lightTheme'].header },
           globalStyles.bottomBorderR12,
           globalStyles.pH12,
         ]}
@@ -250,7 +252,7 @@ export const ReturnsScreen: React.FC<
           <Text
             style={[
               globalStyles.poppinSemiBold18,
-              { color: colors['lightTheme'].textTertiary },
+              { color: colors['lightTheme'].textFive },
             ]}
           >
             {Strings.RETURNS}
@@ -260,7 +262,7 @@ export const ReturnsScreen: React.FC<
               name="sliders"
               type="font-awesome"
               size={ICON_SIZE}
-              color={colors['lightTheme'].secondary}
+              color={colors['lightTheme'].textFive}
               style={[globalStyles.mH12]}
             />
           </TouchableOpacity>

@@ -1,5 +1,5 @@
-import { Text, TouchableOpacity, View } from 'react-native';
-import { AccordionT, AccordionTouchable } from '../common';
+import { Text, View } from 'react-native';
+import { AccordionT, AccordionTouchable, GradientButton } from '../common';
 import { colors, globalStyles } from '../styles';
 import Animated, {
   Easing,
@@ -11,20 +11,21 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Icon from 'react-native-easy-icon';
-import React, { ElementType, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { mix } from '@shopify/react-native-skia';
 import { getFormattedAmount } from '../helpers';
 import { LedgerEntry } from '../order-stack';
 import { Divider } from 'react-native-paper';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../constants';
 import _ from 'lodash';
-import { ImportSourceEnum } from '../types';
+import { AppName, ImportSourceEnum } from '../types';
 import {
   getActivePoOrderFiles,
   getSelectedPos,
   getTabsCurrentIndex,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface OrderDetailsAccordionProps {
   legderData: {
@@ -198,34 +199,27 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
   }, [cartData, selectedPos, currentTabIndex]);
 
   return (
-    <TouchableOpacity
+    <GradientButton
       onPress={onPress}
-      style={[
+      text={Strings.CHECK_OUT}
+      containerStyle={[
         globalStyles.pV20,
         globalStyles.mL4,
-        globalStyles.borderRd8,
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? globalStyles.borderRd8
+          : globalStyles.borderRd50,
         globalStyles.alignItemsCenter,
         {
-          backgroundColor: disableCheckout
-            ? colors['lightTheme'].grey25Opacity
-            : colors['lightTheme'].crayolaBlue,
           width: ACTUAL_WIDTH / 2.5,
         },
       ]}
+      gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+      textStyle={[
+        globalStyles.poppinBold16,
+        globalStyles.textAlignCenter,
+        { color: colors['lightTheme'].textTertiary },
+      ]}
       disabled={disableCheckout}
-    >
-      <Text
-        style={[
-          globalStyles.poppinBold16,
-          {
-            color: disableCheckout
-              ? colors['lightTheme'].grey
-              : colors['lightTheme'].textTertiary,
-          },
-        ]}
-      >
-        {Strings.CHECK_OUT}
-      </Text>
-    </TouchableOpacity>
+    />
   );
 };

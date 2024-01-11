@@ -47,9 +47,12 @@ import ReturnInActive from './return_inactive.svg';
 import CartInActive from './cart_inactive.svg';
 import OrderInActive from './order_inactive.svg';
 import Invoices from './invoices.svg';
+import InvoicesZono from './invoices-zono.svg';
 import Settings from './settings.svg';
 import MyAccount from './my-account.svg';
+import MyAccountZono from './my-account-zono.svg';
 import Help from './help.svg';
+import HelpZono from './help-zono.svg';
 import RaiseTicket from './raise-ticket.svg';
 import TotalCredit from './total-credit.svg';
 import SearchIcon from './search-icon.svg';
@@ -163,10 +166,10 @@ export const SVGS = {
   CartInActive: CartInActive,
   ReturnInActive: ReturnInActive,
   OrderInActive: OrderInActive,
-  Invoices: Config.APP === AppName.PHARMCONNECT ? Invoices : ZonoInvoices,
+  Invoices: Config.APP === AppName.PHARMCONNECT ? Invoices : InvoicesZono,
   Settings: Settings,
-  MyAccount: Config.APP === AppName.PHARMCONNECT ? MyAccount : ZonoMyAccount,
-  Help: Config.APP === AppName.PHARMCONNECT ? Help : ZonoHelp,
+  MyAccount: Config.APP === AppName.PHARMCONNECT ? MyAccount : MyAccountZono,
+  Help: Config.APP === AppName.PHARMCONNECT ? Help : HelpZono,
   RaiseTicket: RaiseTicket,
   TotalCredit: TotalCredit,
   SearchIcon: SearchIcon,

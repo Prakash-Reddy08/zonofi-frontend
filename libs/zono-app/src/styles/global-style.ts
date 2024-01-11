@@ -921,7 +921,7 @@ export const globalStyles = StyleSheet.create({
     elevation: 23,
   },
   shadowLight: {
-    shadowColor: colors['lightTheme'].lightBlack,
+    shadowColor: colors['lightTheme'].grey50Opacity,
     shadowOffset: {
       width: 0,
       height: 2,

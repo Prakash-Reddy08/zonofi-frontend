@@ -28,6 +28,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import Config from 'react-native-ultimate-config';
 import _ from 'lodash';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 const SAFE_MARGINS = 24;
 
@@ -137,7 +139,45 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           bottomInsets={route?.params?.bottomInsets}
         />
       ) : (
-        <SafeAreaView style={[globalStyles.flex1]}>
+        <SafeAreaView
+          style={[
+            globalStyles.flex1,
+            { marginBottom: route?.params?.bottomInsets },
+          ]}
+        >
+          <View
+            style={[
+              { backgroundColor: colors['lightTheme'].header },
+              globalStyles.flexRowAlCenterJcSpaceBetn,
+              globalStyles.pH20,
+              globalStyles.pV20,
+            ]}
+          >
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Icon
+                name="left"
+                type="antdesign"
+                size={24}
+                color={colors['lightTheme'].primary}
+              />
+              <Text style={[globalStyles.poppinSemiBold18, globalStyles.mL12]}>
+                {Strings.CART}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => {
+                cartScreenModalGroupRef?.current?.showSearchModal();
+              }}
+            >
+              <Icon
+                name="search1"
+                type="antdesign"
+                size={25}
+                color={colors['lightTheme'].grey}
+              />
+            </TouchableOpacity>
+          </View>
           <ManualOrderView onDeletePress={onDeletePress} />
         </SafeAreaView>
       )}

@@ -11,12 +11,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import { ImportSourceEnum } from '../types';
+import { AppName, ImportSourceEnum } from '../types';
 import { EmptyStateView } from '../common';
 import { SVGS } from '../assets';
 import { useGroupPoData } from '../helpers';
 import { CfaDivisionListItem } from '../order-stack';
 import { PoDetailsProductListItem } from './po-details-product-list-item';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface ManualOrderViewProps {
   onDeletePress: (val: POLineData[]) => void;
@@ -68,16 +69,18 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
-        <View style={[globalStyles.p12]}>
-          <Text
-            style={[
-              globalStyles.poppinBold16,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {Strings.MANUAL_ORDER}
-          </Text>
-        </View>
+        {UltimateConfig.APP === AppName.PHARMCONNECT && (
+          <View style={[globalStyles.p12]}>
+            <Text
+              style={[
+                globalStyles.poppinBold16,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {Strings.MANUAL_ORDER}
+            </Text>
+          </View>
+        )}
         {_.isEmpty(manualOrders) ? (
           <EmptyStateView
             headerText={Strings.EMPTY_MANUAL_CART}
