@@ -71,7 +71,7 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
             borderTopColor: isFocused
               ? colors['lightTheme'].primary
               : colors['lightTheme'].secondary,
-            borderTopWidth: 2,
+            borderTopWidth: 4,
             borderStyle: 'solid',
           },
         ]}

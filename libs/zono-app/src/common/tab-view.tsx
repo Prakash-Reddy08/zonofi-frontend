@@ -119,7 +119,7 @@ export const TabView: React.FC<TabViewProps> = ({
                 name="left"
                 type="antdesign"
                 size={25}
-                color={colors['lightTheme'].secondary}
+                color={colors['lightTheme'].textFour}
               />
             </TouchableOpacity>
           )}

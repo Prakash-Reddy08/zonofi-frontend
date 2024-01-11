@@ -189,24 +189,9 @@ export const OrdersScreen: React.FC<
               globalStyles.pV20,
             ]}
           >
-            {/* <OrdersScreenHeader
-              onPressSearchBar={() => {
-                ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
-              }}
-              onCalendarPress={() => setOpenDateRange(true)}
-              onSliderPress={handlePresentModalPress}
-            /> */}
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <Icon
-                name="left"
-                type="antdesign"
-                size={24}
-                color={colors['lightTheme'].primary}
-              />
-              <Text style={[globalStyles.poppinSemiBold18, globalStyles.mL12]}>
-                {Strings.ORDERS}
-              </Text>
-            </View>
+            <Text style={[globalStyles.poppinSemiBold18, globalStyles.mL12]}>
+              {Strings.ORDERS}
+            </Text>
 
             <View style={[globalStyles.flexRowAlCenter]}>
               <TouchableOpacity

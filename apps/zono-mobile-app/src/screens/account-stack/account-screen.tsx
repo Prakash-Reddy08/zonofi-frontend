@@ -2,6 +2,7 @@ import {
   Alert,
   Platform,
   SafeAreaView,
+  ScrollView,
   StatusBar,
   Text,
   View,
@@ -375,58 +376,59 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         backgroundColor={colors['lightTheme'].white}
         barStyle="dark-content"
       />
-      <View
-        style={[
-          globalStyles.flexColJcSpaceBetn,
-          globalStyles.mT10,
-          globalStyles.mB30,
-        ]}
-      >
-        <View style={[globalStyles.alignItemsCenter, globalStyles.mB30]}>
-          <AvatarView
-            onPress={onOpenUploadModal}
-            profilePicUrl={profilePicUrl}
-          />
+      <ScrollView>
+        <View
+          style={[
+            globalStyles.flexColJcSpaceBetn,
+            globalStyles.mT10,
+            globalStyles.mB30,
+          ]}
+        >
+          <View style={[globalStyles.alignItemsCenter, globalStyles.mB30]}>
+            <AvatarView
+              onPress={onOpenUploadModal}
+              profilePicUrl={profilePicUrl}
+            />
 
-          {userDetailSection.map((userDetail) => (
-            <Text style={userDetail.textStyle}>{userDetail.text}</Text>
-          ))}
-        </View>
-        {firstTabSection.map((tab) => (
-          <OptionView {...tab} />
-        ))}
-      </View>
-      <View
-        style={[
-          globalStyles.flex1,
-          globalStyles.flexColJcSpaceBetn,
-          { backgroundColor: colors['lightTheme'].grey97Opacity },
-        ]}
-      >
-        <View style={[globalStyles.mL8, globalStyles.mT30]}>
-          {secondTabSection.map((tab) => (
+            {userDetailSection.map((userDetail) => (
+              <Text style={userDetail.textStyle}>{userDetail.text}</Text>
+            ))}
+          </View>
+          {firstTabSection.map((tab) => (
             <OptionView {...tab} />
           ))}
         </View>
-        <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
-          <PoweredBy
-            containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
-          />
-          <Text
-            style={[
-              globalStyles.poppinRegular14,
-              globalStyles.mR16,
-              globalStyles.textAlignCenter,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-          >
-            {`${
-              Strings.APP_VERSION
-            } (${UltimateConfig.NX_ENV.toLocaleUpperCase()}`}
-            )
-          </Text>
+        <View
+          style={[
+            globalStyles.flex1,
+            globalStyles.flexColJcSpaceBetn,
+            { backgroundColor: colors['lightTheme'].grey97Opacity },
+          ]}
+        >
+          <View style={[globalStyles.mL8, globalStyles.mT30]}>
+            {secondTabSection.map((tab) => (
+              <OptionView {...tab} />
+            ))}
+          </View>
+          <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
+            <PoweredBy
+              containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
+            />
+            <Text
+              style={[
+                globalStyles.poppinRegular14,
+                globalStyles.mR16,
+                globalStyles.textAlignCenter,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {`${
+                Strings.APP_VERSION
+              } (${UltimateConfig.NX_ENV.toLocaleUpperCase()}`}
+            </Text>
+          </View>
         </View>
-      </View>
+      </ScrollView>
       <UploadProfileModal
         ref={uploadProfileModalRef}
         onCameraOpen={onCameraOpen}

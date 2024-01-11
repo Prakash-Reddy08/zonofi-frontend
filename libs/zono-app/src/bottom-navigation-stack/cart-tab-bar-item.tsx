@@ -39,7 +39,7 @@ export const CartTabBarItem: React.FC<CartTabBarItemProps> = ({
           borderTopColor: isFocused
             ? colors['lightTheme'].primary
             : colors['lightTheme'].secondary,
-          borderTopWidth: 2,
+          borderTopWidth: 4,
           borderStyle: 'solid',
         },
       ]}
