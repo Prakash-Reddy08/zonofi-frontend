@@ -156,6 +156,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     dispatch(updateMessages(messages));
   };
   const allChannels = useAppSelector(getAllChannels);
+  const selectedChannelId = useAppSelector(getCurrentChannelId);
 
   /**
    * Destructure props to easily pass them to dependency arrays
@@ -241,10 +242,10 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
         setMessages(messagesClone);
 
         const currentChannel = allChannels?.[message.channel]
-        if (currentChannel) {
+        if (currentChannel?.id !== selectedChannelId) {
           dispatch(upsertChannel({
             id: message.channel,
-            unreadMessagesCount: currentChannel.unReadMessagesCount + 1
+            unReadMessagesCount: currentChannel.unReadMessagesCount + 1
           }))
         }
 
