@@ -117,7 +117,10 @@ export const HomeScreen: React.FC<
   };
   return (
     <View style={[globalStyles.flex1]}>
-      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} barStyle='dark-content' />
+      <StatusBar
+        backgroundColor={colors['lightTheme'].homeScreen.header}
+        barStyle="dark-content"
+      />
       <ScrollView
         stickyHeaderIndices={[0]}
         showsVerticalScrollIndicator={false}
@@ -179,7 +182,9 @@ export const HomeScreen: React.FC<
                 { color: colors['lightTheme'].textSecondary },
               ]}
             >
-              {UltimateConfig.APP === AppName.PHARMCONNECT ? Strings.EMPOWER_DIST : Strings.DIGITIZE_DIST}
+              {UltimateConfig.APP === AppName.PHARMCONNECT
+                ? Strings.EMPOWER_DIST
+                : Strings.DIGITIZE_DIST}
             </Text>
             <PoweredBy />
           </View>

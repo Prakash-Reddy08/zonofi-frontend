@@ -13,6 +13,8 @@ import {
   useGetProductsListMutation,
 } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface PlaceOrderBannerProps {
   navigateToProducts: () => void;
@@ -62,9 +64,13 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
       visible={!fetchProductsResponse.isLoading}
       height={ACTUAL_HEIGHT * 0.2}
       width={ACTUAL_WIDTH * 0.95}
-      style={{
-        borderRadius: 10,
-      }}
+      style={[
+        {
+          borderRadius: 10,
+        },
+        UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+          globalStyles.shadowGrey90Effect,
+      ]}
       shimmerStyle={{ marginVertical: 10, marginLeft: 10 }}
       shimmerColors={[
         colors.lightTheme.grey25Opacity,
@@ -111,7 +117,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
             />
           </View>
           <View style={[globalStyles.mH60]}>
-            <SVGS.HomeBanner/>
+            <SVGS.HomeBanner />
           </View>
         </LinearGradient>
       )}

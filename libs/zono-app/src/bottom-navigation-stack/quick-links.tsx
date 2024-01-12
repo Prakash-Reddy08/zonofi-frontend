@@ -40,11 +40,14 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       name: Strings.PAYMENTS,
       iconName: 'Payments',
 
-      onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-          screen: ZONOAPPROUTES.INVOICE_SCREEN,
-        });
-      },
+      onPress:
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? () => {
+              navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+                screen: ZONOAPPROUTES.INVOICE_SCREEN,
+              });
+            }
+          : () => {},
       alignment: UltimateConfig.APP === AppName.PHARMCONNECT ? 'row' : 'col',
       textStyle:
         UltimateConfig.APP === AppName.PHARMCONNECT
@@ -100,6 +103,9 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       >
         {quickLinks.map((val) => {
           const isCatalaog = val.name === Strings.CATALOG;
+          const isCommingSoon =
+            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+            val.name === Strings.PAYMENTS;
           const SVG = SVGS[val.iconName];
           return isCatalaog ? (
             <CopilotStep
@@ -119,6 +125,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             <IconTextBox
               Icon={<SVG />}
               text={val.name}
+              comingSoon={isCommingSoon}
               onPress={val.onPress}
               alignment={val.alignment}
               textStyle={val.textStyle}

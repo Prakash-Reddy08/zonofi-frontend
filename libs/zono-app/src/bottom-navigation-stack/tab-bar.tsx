@@ -11,6 +11,8 @@ import { dispatch, updateBottomTabBarHeight } from '@zonofi/seller-rtk-store';
 import { CartTabBarItem } from './cart-tab-bar-item';
 import { CopilotStep } from 'react-native-copilot';
 import { ReturnTabBarItem } from './return-tab-bar-item';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface TabBarProps {
   bottomTabBarProps: BottomTabBarProps;
@@ -77,6 +79,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
           globalStyles.posLeft0,
           globalStyles.posRight0,
           { backgroundColor: colors['lightTheme'].secondary },
+          UltimateConfig.APP === AppName.ZONO_DIGITAL && globalStyles.shadowEffect,
         ]}
       >
         {state.routes.map((route, index) => {

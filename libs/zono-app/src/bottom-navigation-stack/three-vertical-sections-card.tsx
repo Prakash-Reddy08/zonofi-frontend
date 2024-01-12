@@ -3,6 +3,8 @@ import { Pressable } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface ThreeVerticalSectionsCardProps {
   firstSection: React.ReactNode;
@@ -35,7 +37,9 @@ export const ThreeVerticalSectionsCard: React.FC<
         {
           backgroundColor: colors['lightTheme'].secondary,
         },
-        globalStyles.shadowLight,
+        UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+          border &&
+          globalStyles.shadowGrey90Effect,
         border && globalStyles.borderSolid,
         { borderColor: colors['lightTheme'].gainsboro },
       ]}

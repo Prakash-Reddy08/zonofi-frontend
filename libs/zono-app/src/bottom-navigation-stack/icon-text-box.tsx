@@ -9,8 +9,9 @@ import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import { Copilot } from '../types';
+import { AppName, Copilot } from '../types';
 import { SVGS } from '../assets';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface IconTextBoxProps {
   Icon: React.ReactNode;
@@ -43,7 +44,8 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
         {
           backgroundColor: colors['lightTheme'].secondary,
         },
-        globalStyles.shadowLight,
+        UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+          globalStyles.shadowGrey90Effect,
       ]}
     >
       {comingSoon && (
@@ -51,6 +53,7 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
           style={[
             { backgroundColor: colors['lightTheme'].cashyGreenOpacity20 },
             globalStyles.pV2,
+            globalStyles.topBorderR8,
           ]}
         >
           <Text

@@ -920,6 +920,16 @@ export const globalStyles = StyleSheet.create({
     shadowRadius: 15.19,
     elevation: 23,
   },
+  shadowGrey90Effect: {
+    shadowColor: colors['lightTheme'].grey90Opacity,
+    shadowOffset: {
+      width: 0,
+      height: 11,
+    },
+    shadowOpacity: 0.57,
+    shadowRadius: 15.19,
+    elevation: 23,
+  },
   shadowLight: {
     shadowColor: colors['lightTheme'].grey50Opacity,
     shadowOffset: {
