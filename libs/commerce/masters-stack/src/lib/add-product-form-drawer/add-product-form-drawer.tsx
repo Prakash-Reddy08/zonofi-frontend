@@ -18,7 +18,7 @@ import {
 
 export interface AddProductFormDrawerProps {
   open: boolean;
-  closeDrawer: () => void;
+  closeDrawer: (refreshList: boolean) => void;
   productId: number;
 }
 
@@ -53,7 +53,7 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
       setShowWarningModal(true);
     } else {
       setSelectedProductDetails(null);
-      closeDrawer();
+      closeDrawer(false);
     }
   };
 
@@ -158,7 +158,7 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
           </Text>
         ) : (
           <AddProductForm
-            setFormEdited={() => setFormEdited(true)}
+            setFormEdited={(val: boolean) => setFormEdited(val)}
             closeDrawer={closeDrawer}
             selectedProductDetails={selectedProductDetails}
           />
@@ -176,7 +176,7 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
             btnLeftOnClick={() => {
               setShowWarningModal(false);
               setFormEdited(false);
-              closeDrawer();
+              closeDrawer(false);
             }}
             btnRightText={'Continue Editing'}
             btnRightOnClick={() => setShowWarningModal(false)}

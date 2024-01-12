@@ -218,6 +218,10 @@ export interface ProductVariantList {
   promotions?: Promotion[];
   packingInfo?: any;
   minRemShelfLife?: number;
+  
+  id?: number;
+  productId?: number;
+  productVariantId?: number;
 }
 
 export interface FacetListObj {

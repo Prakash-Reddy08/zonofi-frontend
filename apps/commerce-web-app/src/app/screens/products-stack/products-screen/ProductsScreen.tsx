@@ -515,9 +515,12 @@ export const ProductsScreen: React.FC = () => {
     setSelectedId(0);
   };
 
-  const onCloseAddProductDrawer = () => {
+  const onCloseAddProductDrawer = (refreshList: boolean) => {
     setSelectedEditProduct(-1);
     setIsOpenAddProduct(false);
+    if (refreshList) {
+      getProducts();
+    }
   };
 
   const headerRight: HeaderFeatures[] =
