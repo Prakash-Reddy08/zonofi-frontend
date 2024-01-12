@@ -376,7 +376,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         backgroundColor={colors['lightTheme'].white}
         barStyle="dark-content"
       />
-      <ScrollView>
+      <ScrollView contentContainerStyle={[globalStyles.flex1]}>
         <View
           style={[
             globalStyles.flexColJcSpaceBetn,
@@ -424,7 +424,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
             >
               {`${
                 Strings.APP_VERSION
-              } (${UltimateConfig.NX_ENV.toLocaleUpperCase()}`}
+              } (${UltimateConfig.NX_ENV.toLocaleUpperCase()})`}
             </Text>
           </View>
         </View>
