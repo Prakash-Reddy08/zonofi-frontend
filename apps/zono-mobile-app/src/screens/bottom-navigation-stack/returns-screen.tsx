@@ -252,7 +252,7 @@ export const ReturnsScreen: React.FC<
           <Text
             style={[
               globalStyles.poppinSemiBold18,
-              { color: colors['lightTheme'].textFive },
+              { color: colors['lightTheme'].textTertiary },
             ]}
           >
             {Strings.RETURNS}
@@ -262,7 +262,7 @@ export const ReturnsScreen: React.FC<
               name="sliders"
               type="font-awesome"
               size={ICON_SIZE}
-              color={colors['lightTheme'].textFive}
+              color={colors['lightTheme'].textTertiary}
               style={[globalStyles.mH12]}
             />
           </TouchableOpacity>

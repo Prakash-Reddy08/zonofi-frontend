@@ -48,6 +48,23 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
       },
     },
   ];
+
+  const allRightsReserved = [
+    UltimateConfig.APP === AppName.PHARMCONNECT
+      ? Strings.PHARM_TECH_PVT_LTD
+      : Strings.ZONO_DIGITAL_PVT_LTD,
+    Strings.RIGHTS_RESERVED,
+  ].map((text) => (
+    <Text
+      style={[
+        globalStyles.poppinRegular12,
+        { color: colors['lightTheme'].spanishGray },
+      ]}
+    >
+      {text}
+    </Text>
+  ));
+
   return (
     <SafeAreaView
       style={[
@@ -118,24 +135,24 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
           ))}
         </View>
       </View>
-      <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mB16]}>
-      {UltimateConfig.APP === AppName.ZONO_DIGITAL && <PoweredBy />}
-        {[
-          UltimateConfig.APP === AppName.PHARMCONNECT
-            ? Strings.PHARM_TECH_PVT_LTD
-            : Strings.ZONO_DIGITAL_PVT_LTD,
-          Strings.RIGHTS_RESERVED,
-        ].map((text) => (
-          <Text
-            style={[
-              globalStyles.poppinRegular12,
-              { color: colors['lightTheme'].spanishGray },
-            ]}
-          >
-            {text}
-          </Text>
-        ))}
-      </View>
+      {UltimateConfig.APP === AppName.PHARMCONNECT ? (
+        <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.mB16]}>
+          {allRightsReserved}
+        </View>
+      ) : (
+        <View
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.mB16,
+            globalStyles.pH20,
+          ]}
+        >
+          <PoweredBy containerStyle={[globalStyles.flexColumnAlCenter]}/>
+          <View style={[globalStyles.flexColAlCenterJcCenter]}>
+            {allRightsReserved}
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 };

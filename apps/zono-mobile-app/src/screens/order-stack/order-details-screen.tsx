@@ -1,4 +1,4 @@
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
   AppliedFilters,
@@ -120,6 +120,7 @@ export const OrderDetailsScreen: React.FC<
 
   return (
     <React.Fragment>
+      <StatusBar backgroundColor={colors['lightTheme'].header}/>
       <AppliedFilters openFilters={showFilterModal} />
       <ScrollView
         style={[

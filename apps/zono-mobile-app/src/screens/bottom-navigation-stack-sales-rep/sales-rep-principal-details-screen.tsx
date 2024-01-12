@@ -33,6 +33,7 @@ import {
   ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
   Avatar,
+  AppName,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -56,6 +57,7 @@ import {
   RadialGradient,
 } from '@shopify/react-native-skia';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import UltimateConfig from 'react-native-ultimate-config';
 
 export const SalesRepPrincipalDetailsScreen: React.FC<
   RootStackNavProps<'SalesRepPrincipalDetailsScreen'>
@@ -245,7 +247,9 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {Strings.EMPOWER_DIST}
+            {UltimateConfig.APP === AppName.PHARMCONNECT
+              ? Strings.EMPOWER_DIST
+              : Strings.DIGITIZE_DIST}
           </Text>
           <PoweredBy />
         </View>

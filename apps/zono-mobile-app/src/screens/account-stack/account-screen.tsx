@@ -373,7 +373,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
       ]}
     >
       <StatusBar
-        backgroundColor={colors['lightTheme'].white}
+        backgroundColor={colors['lightTheme'].header}
         barStyle="dark-content"
       />
       <ScrollView contentContainerStyle={[globalStyles.flex1]}>
@@ -419,7 +419,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
                 globalStyles.poppinRegular14,
                 globalStyles.mR16,
                 globalStyles.textAlignCenter,
-                { color: colors['lightTheme'].textPrimary },
+                { color: colors['lightTheme'].textPrimary, lineHeight: 34 },
               ]}
             >
               {`${

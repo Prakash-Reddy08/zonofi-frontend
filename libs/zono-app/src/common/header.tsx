@@ -7,6 +7,8 @@ import {
 import { colors, globalStyles } from '../styles';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface HeaderProps {
   onPress?: () => void;
@@ -24,7 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
   const frame = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
 
-  const headerHeight = getDefaultHeaderHeight(frame, false, insets.top);
+  const headerHeight = getDefaultHeaderHeight(frame, false, insets.top) + (UltimateConfig.APP === AppName.ZONO_DIGITAL ? 10 : 0);
 
   return (
     <View
@@ -46,13 +48,13 @@ export const Header: React.FC<HeaderProps> = ({
           name="left"
           type="antdesign"
           size={ICON_SIZE}
-          color={textColor ?? colors['lightTheme'].textFour}
+          color={textColor ?? colors['lightTheme'].secondary}
         />
       </TouchableOpacity>
       <Text
         style={[
           globalStyles.poppinSemiBold18,
-          { color: textColor ?? colors['lightTheme'].textFive },
+          { color: textColor ?? colors['lightTheme'].textTertiary },
         ]}
       >
         {title}

@@ -120,11 +120,12 @@ const common = {
 
 const zonoDigitalColors = {
   primary: '#34A7E8',
-  header: common.white,
+  header: common.lynxBlue,
+  headerSecondary: common.white,
   background: '#F8F8F8',
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
   secondary: '#FFFFFF',
-  iconPrimary: common.grey,
+  iconPrimary: common.white,
   tertiary: '#F8F8F8',
   textPrimary: '#000000',
   textSecondary: '#808285',
@@ -156,9 +157,12 @@ const zonoDigitalColors = {
     first: '#FCD7D7',
     two: '#FFFFFF',
   },
-  homeScreenBackgroundColors: {
-    first: '#F8F8F8',
-    second: '#FFFFFF',
+  homeScreen: {
+    backgroundGradient: {
+      first: '#F8F8F8',
+      second: '#FFFFFF',
+    },
+    header: '#F8F8F8',
   },
   productsScreenTabHeaderColors: {
     tabsTextColor: common.crayolaBlue,
@@ -193,12 +197,17 @@ const zonoDigitalColors = {
     one: common.lynxBlue,
     two: '#2B9AD9',
   },
+  filter: {
+    clearAll: common.lynxBlue,
+    selected: common.lynxBlue,
+  },
   ...common,
 };
 
 const pharmConnectColors = {
   primary: common.deepSeaBlue,
   header: common.deepSeaBlue,
+  headerSecondary: common.deepSeaBlue,
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
   secondary: '#FFFFFF',
   iconPrimary: common.white,
@@ -234,9 +243,12 @@ const pharmConnectColors = {
     first: '#FFFFFF',
     two: '#FBAA2F',
   },
-  homeScreenBackgroundColors: {
-    first: common.deepSeaBlue,
-    second: '#FFFFFF',
+  homeScreen: {
+    backgroundGradient: {
+      first: common.deepSeaBlue,
+      second: '#FFFFFF',
+    },
+    header: common.deepSeaBlue,
   },
   productsScreenTabHeaderColors: {
     tabsTextColor: common.crayolaBlue,
@@ -270,6 +282,10 @@ const pharmConnectColors = {
   errorButtonGradient: {
     one: common.steelBlue,
     two: common.japaneseIndigo,
+  },
+  filter: {
+    clearAll: common.brandiesBlue,
+    selected: common.crayolaBlue,
   },
   ...common,
 };

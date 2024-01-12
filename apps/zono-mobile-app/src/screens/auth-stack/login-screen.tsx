@@ -44,7 +44,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       style={{ flex: 1 }}
     >
       <StatusBar
-        backgroundColor={colors['lightTheme'].header}
+        backgroundColor={colors['lightTheme'].headerSecondary}
         barStyle="dark-content"
       />
       <LoginScreenView

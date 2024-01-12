@@ -23,6 +23,7 @@ import {
   ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
   QuickLinksGroup,
+  AppName,
 } from '@zonofi/zono-app';
 import {
   EntityType,
@@ -34,6 +35,7 @@ import {
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CopilotStep, useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
+import UltimateConfig from 'react-native-ultimate-config';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
@@ -115,7 +117,7 @@ export const HomeScreen: React.FC<
   };
   return (
     <View style={[globalStyles.flex1]}>
-      <StatusBar backgroundColor={colors['lightTheme'].header} barStyle='dark-content' />
+      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} barStyle='dark-content' />
       <ScrollView
         stickyHeaderIndices={[0]}
         showsVerticalScrollIndicator={false}
@@ -132,7 +134,7 @@ export const HomeScreen: React.FC<
         />
         <LinearGradient
           colors={Object.values(
-            colors['lightTheme'].homeScreenBackgroundColors
+            colors['lightTheme'].homeScreen.backgroundGradient
           )}
           onLayout={() => {
             if (!guidedTourComplete) {
@@ -166,8 +168,9 @@ export const HomeScreen: React.FC<
           <View
             style={[
               globalStyles.flexColAlFlexStartJcCenter,
-              globalStyles.mB20,
+              globalStyles.mB10,
               globalStyles.mH10,
+              globalStyles.gap12,
             ]}
           >
             <Text
@@ -176,7 +179,7 @@ export const HomeScreen: React.FC<
                 { color: colors['lightTheme'].textSecondary },
               ]}
             >
-              {Strings.EMPOWER_DIST}
+              {UltimateConfig.APP === AppName.PHARMCONNECT ? Strings.EMPOWER_DIST : Strings.DIGITIZE_DIST}
             </Text>
             <PoweredBy />
           </View>

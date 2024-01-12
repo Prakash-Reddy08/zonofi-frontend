@@ -83,7 +83,11 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
         )}
         {_.isEmpty(manualOrders) ? (
           <EmptyStateView
-            headerText={Strings.EMPTY_MANUAL_CART}
+            headerText={
+              UltimateConfig.APP === AppName.PHARMCONNECT
+                ? Strings.EMPTY_MANUAL_CART
+                : Strings.EMPTY_CART
+            }
             icon={<SVGS.EmptyCart />}
             subHeaderText={Strings.SEARCH_AND_ADD_TO_CART}
           />

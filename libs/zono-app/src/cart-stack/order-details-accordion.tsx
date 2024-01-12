@@ -110,9 +110,9 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
               style={[
                 globalStyles.poppinSemiBold12,
                 {
-                  color: colors['lightTheme'].brandiesBlue,
+                  color: colors['lightTheme'].textFour,
                   textDecorationLine: 'underline',
-                  textDecorationColor: colors['lightTheme'].brandiesBlue,
+                  textDecorationColor: colors['lightTheme'].textFour,
                 },
               ]}
             >

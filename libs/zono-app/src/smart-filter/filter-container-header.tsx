@@ -45,7 +45,7 @@ export const FilterContainerHeader: React.FC<FilterContainerHeaderProps> = ({
         <Text
           style={[
             globalStyles.poppinSemiBold14,
-            { color: colors['lightTheme'].brandiesBlue },
+            { color: colors['lightTheme'].filter.clearAll },
           ]}
         >
           {Strings.CLEAR_ALL}

@@ -195,23 +195,27 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
             style={[globalStyles.mT12, globalStyles.flexRowAlCenterJcSpaceBetn]}
           >
             <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
-              <Icon
-                size={ICON_SIZE}
-                type="font-awesome"
-                name="circle"
-                color={importSource.color}
-                style={[globalStyles.mR4, globalStyles.mB2]}
-              />
-              <Text
-                style={[
-                  globalStyles.poppinMedium14,
-                  {
-                    color: importSource.color,
-                  },
-                ]}
-              >
-                {importSource.text}
-              </Text>
+              {UltimateConfig.APP === AppName.PHARMCONNECT && (
+                <View style={[globalStyles.flexRowAlCenter]}>
+                  <Icon
+                    size={ICON_SIZE}
+                    type="font-awesome"
+                    name="circle"
+                    color={importSource.color}
+                    style={[globalStyles.mR4, globalStyles.mB2]}
+                  />
+                  <Text
+                    style={[
+                      globalStyles.poppinMedium14,
+                      {
+                        color: importSource.color,
+                      },
+                    ]}
+                  >
+                    {importSource.text}
+                  </Text>
+                </View>
+              )}
               <Icon
                 size={ICON_SIZE}
                 type="font-awesome"

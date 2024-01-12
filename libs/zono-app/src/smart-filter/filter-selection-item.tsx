@@ -41,7 +41,7 @@ export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
           {
             color:
               selectedFilter === (hideSort ? index : index + 1)
-                ? colors['lightTheme'].crayolaBlue
+                ? colors['lightTheme'].filter.selected
                 : colors['lightTheme'].grey,
           },
         ]}

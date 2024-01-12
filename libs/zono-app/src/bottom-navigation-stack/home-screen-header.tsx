@@ -30,7 +30,7 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pR16,
-        { backgroundColor: colors['lightTheme'].header },
+        { backgroundColor: colors['lightTheme'].homeScreen.header },
       ]}
     >
       <CopilotStep

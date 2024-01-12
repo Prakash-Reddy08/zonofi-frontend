@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, View, Text } from 'react-native';
+import { TouchableOpacity, View, Text, StatusBar } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
@@ -31,6 +31,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
         globalStyles.pV12,
       ]}
     >
+     <StatusBar backgroundColor={colors['lightTheme'].header}/>
       <View style={[globalStyles.flexRowAlFlexStart]}>
         {!_.isUndefined(goBack) && (
           <TouchableOpacity onPress={goBack} style={[globalStyles.mH4]}>

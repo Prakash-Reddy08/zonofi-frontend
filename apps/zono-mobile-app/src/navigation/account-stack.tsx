@@ -9,7 +9,8 @@ import {
   PersonalDetailsScreen,
   TermsAndPoliciesScreen,
 } from '../screens';
-import { Header, Strings, ZONOAPPROUTES, colors } from '@zonofi/zono-app';
+import { AppName, Header, Strings, ZONOAPPROUTES, colors } from '@zonofi/zono-app';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const Stack = createNativeStackNavigator<AccountStackParamList>();
 type AccountStackProps = {};
@@ -23,8 +24,8 @@ export const AccountStack: React.FC<AccountStackProps> = () => {
         options={{
           header: (props) => (
             <Header
-              backgroundColor={colors['lightTheme'].white}
-              textColor={colors['lightTheme'].charcoal}
+              backgroundColor={UltimateConfig.APP === AppName.PHARMCONNECT ? colors['lightTheme'].white : colors['lightTheme'].lynxBlue}
+              textColor={UltimateConfig.APP === AppName.PHARMCONNECT ? colors['lightTheme'].charcoal: colors['lightTheme'].white}
               title={Strings.MY_ACC}
               onPress={() => {
                 const nav = props.navigation;

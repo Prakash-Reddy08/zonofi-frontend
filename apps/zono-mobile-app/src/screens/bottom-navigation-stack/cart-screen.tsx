@@ -28,7 +28,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Config from 'react-native-ultimate-config';
 import _ from 'lodash';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
 const SAFE_MARGINS = 24;
@@ -145,22 +145,29 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
             { marginBottom: route?.params?.bottomInsets },
           ]}
         >
+          <StatusBar
+            backgroundColor={colors['lightTheme'].header}
+            barStyle="dark-content"
+          />
           <View
             style={[
               { backgroundColor: colors['lightTheme'].header },
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.pH20,
               globalStyles.pV20,
+              globalStyles.bottomBorderR12,
             ]}
           >
             <View style={[globalStyles.flexRowAlCenter]}>
-              <Icon
-                name="left"
-                type="antdesign"
-                size={24}
-                color={colors['lightTheme'].primary}
-              />
-              <Text style={[globalStyles.poppinSemiBold18, globalStyles.mL12]}>
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold18,
+                  globalStyles.mL12,
+                  {
+                    color: colors['lightTheme'].white,
+                  },
+                ]}
+              >
                 {Strings.CART}
               </Text>
             </View>
@@ -174,7 +181,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                 name="search1"
                 type="antdesign"
                 size={25}
-                color={colors['lightTheme'].grey}
+                color={colors['lightTheme'].white}
               />
             </TouchableOpacity>
           </View>

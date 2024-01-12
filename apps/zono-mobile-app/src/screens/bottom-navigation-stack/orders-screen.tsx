@@ -183,13 +183,20 @@ export const OrdersScreen: React.FC<
           />
           <View
             style={[
-              { backgroundColor: colors['lightTheme'].header },
+              { backgroundColor: colors['lightTheme'].lynxBlue },
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.pH20,
               globalStyles.pV20,
+              globalStyles.bottomBorderR12,
             ]}
           >
-            <Text style={[globalStyles.poppinSemiBold18, globalStyles.mL12]}>
+            <Text
+              style={[
+                globalStyles.poppinSemiBold18,
+                globalStyles.mL12,
+                { color: colors['lightTheme'].white },
+              ]}
+            >
               {Strings.ORDERS}
             </Text>
 
@@ -203,7 +210,7 @@ export const OrdersScreen: React.FC<
                   name="search1"
                   type="antdesign"
                   size={25}
-                  color={colors['lightTheme'].grey}
+                  color={colors['lightTheme'].white}
                 />
               </TouchableOpacity>
               <TouchableOpacity
@@ -215,7 +222,7 @@ export const OrdersScreen: React.FC<
                   name="calendar"
                   type="antdesign"
                   size={25}
-                  color={colors['lightTheme'].grey}
+                  color={colors['lightTheme'].white}
                   style={[globalStyles.mH16]}
                 />
               </TouchableOpacity>
@@ -224,7 +231,7 @@ export const OrdersScreen: React.FC<
                   name="sliders"
                   type="font-awesome"
                   size={25}
-                  color={colors['lightTheme'].grey}
+                  color={colors['lightTheme'].white}
                 />
               </TouchableOpacity>
             </View>
