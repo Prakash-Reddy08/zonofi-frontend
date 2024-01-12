@@ -13,7 +13,7 @@ import {
 import { ALL_ROUTES, currencyFormat } from '@zonofi/shared';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { useNavigate } from 'react-router-dom';
-import { getAllChannels } from '@zonofi/seller-rtk-store';
+import { getAllChannelsSelector } from '@zonofi/seller-rtk-store';
 
 interface OrdersProps {
   latestOrderResponse: any;
@@ -30,7 +30,7 @@ export const Orders: React.FC<OrdersProps> = ({
   const order =
     latestOrderResponse?.data || latestOrderResponse?.data?.[0] || undefined;
   const navigate = useNavigate();
-  const channelID = getAllChannels()?.find(
+  const channelID = getAllChannelsSelector()?.find(
     (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
   )?.id;
 

@@ -20,6 +20,7 @@ import _ from 'lodash';
 import DownloadButton from '../download-button/download-button';
 import { TouchableOpacity } from 'react-native';
 import { downloadOrder } from './download-order';
+import { CONumberPopUp } from '../co-number-pop-up/co-number-pop-up';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
@@ -28,7 +29,11 @@ export interface OrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (id: number, customerId?: string, importSource?: string) => void;
+  handleNavigate: (
+    id: number,
+    customerId?: string,
+    importSource?: string
+  ) => void;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -83,14 +88,19 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             <img alt="special" src={SVGS.Special} />
           ) : null,
           isHyperLink: true,
-          navigate: () => handleNavigate(item.id, item?.customerId, item?.poFile?.importSource),
+          navigate: () =>
+            handleNavigate(
+              item.id,
+              item?.customerId,
+              item?.poFile?.importSource
+            ),
         },
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.documentDate).format('DD/MM/YYYY HH:mm:ss'),
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
-        coNo: item?.erpOrderNumber ?? '-',
+        coNo: item?.erpOrderNumber ?? <CONumberPopUp />,
         skuCount: item.skucount,
         orderedValue: getFormattedAmount(Number(item.totalWithTax)),
         orderSaving: getFormattedAmount(Number(item.discount)),
@@ -121,9 +131,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         invoicedItems: item?.invoice?.invoicedItem,
         invoicedValue: getFormattedAmount(Number(item.invoice?.totalAmount)),
         orderValue: getFormattedAmount(
-
           Number(item?.subTotal) + Number(item?.discount)
-
         ),
         divisions: item?.orderMetaData?.divisionName || '-',
         headerDivision: item?.orderMetaData?.headDivisionName || '-',
@@ -169,6 +177,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       wrapperClassName="fixActionColumn"
       columns={columns}
       data={getRowCellDataMap(data ?? [])}
+      minHeight={'76vh'}
+      maxHeight={'76vh'}
     />
   );
 };

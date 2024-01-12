@@ -75,6 +75,8 @@ import {
   CustomHeader,
   MultiToast,
   MultiToastType,
+  Toast,
+  ToastType,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { AddProductDrawer } from '@zonofi/commerce-order-stack';
@@ -98,6 +100,7 @@ export const OrderDetailsScreen: React.FC = () => {
   >([]);
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get('customerId');
+  const [toast, setToast] = useState(false);
 
   const searchScreenName = 'orderDetailsScreen';
   const searchTerm = useAppSelector(getSearchKey);
@@ -117,6 +120,7 @@ export const OrderDetailsScreen: React.FC = () => {
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
 
+  const [errorMessage, setErrorMessage] = useState('');
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpenProductDetails, setIsOpenProductDetails] = useState(false);
@@ -335,34 +339,34 @@ export const OrderDetailsScreen: React.FC = () => {
 
   useEffect(() => {
     if (!isEdit) {
-      const isMultiMappingAvailable = filteredData?.filter(
-        (x) => x?.isMultiMappingAvailable
-      );
-      const isMultiMappingNotAvailable = filteredData?.filter(
-        (x) => !x?.isMultiMappingAvailable
-      );
+      // const isMultiMappingAvailable = filteredData?.filter(
+      //   (x) => x?.isMultiMappingAvailable
+      // );
+      // const isMultiMappingNotAvailable = filteredData?.filter(
+      //   (x) => !x?.isMultiMappingAvailable
+      // );
 
-      if (sortBy === 'multiMapping') {
-        if (sortDirection === 'ASC') {
-          setFilteredData([
-            ...isMultiMappingAvailable,
-            ...isMultiMappingNotAvailable,
-          ]);
-        } else if (sortDirection === 'DESC') {
-          setFilteredData([
-            ...isMultiMappingNotAvailable,
-            ...isMultiMappingAvailable,
-          ]);
-        }
-        return;
-      }
+      // if (sortBy === 'multiMapping') {
+      //   if (sortDirection === 'ASC') {
+      //     setFilteredData([
+      //       ...isMultiMappingAvailable,
+      //       ...isMultiMappingNotAvailable,
+      //     ]);
+      //   } else if (sortDirection === 'DESC') {
+      //     setFilteredData([
+      //       ...isMultiMappingNotAvailable,
+      //       ...isMultiMappingAvailable,
+      //     ]);
+      //   }
+      //   return;
+      // }
 
       if (sortBy === 'sequence') {
         const data = [...filteredData];
         if (sortDirection === 'ASC') {
-          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
-        } else {
           setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
+        } else {
+          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
         }
         return;
       }
@@ -371,6 +375,7 @@ export const OrderDetailsScreen: React.FC = () => {
       if (
         workspaceId &&
         orderId &&
+        sortBy !== 'sequence' &&
         (_.isUndefined(multiMappingId) ||
           isAppliedFilter ||
           !_.isUndefined(multiMappingId))
@@ -387,6 +392,10 @@ export const OrderDetailsScreen: React.FC = () => {
     sortBy,
     sortDirection,
   ]);
+
+  useEffect(() => {
+    setSortBy('');
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
@@ -479,6 +488,28 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
+  const getErrorMessages = (msg: string[]) => {
+    let productNames = '';
+    msg?.forEach((string) => {
+      const str = string
+        ?.replace('The added product ', '')
+        ?.replace(' does not belong to the given head division', '')
+        ?.replace('cannot be mapped to the product variant', '');
+      productNames = productNames + (msg?.length > 1 ? `${str}, ` : `${str} `);
+    });
+    setErrorMessage(
+      `Product${
+        msg?.length > 1 ? 's' : ''
+      } ${productNames} Cannot be added as ${
+        msg?.length > 1 ? 'they do' : 'it does'
+      } not belong to the Order Header division`
+    );
+    setToast(true);
+    setTimeout(() => {
+      setToast(false);
+    }, 12000);
+  };
+
   useEffect(() => {
     if (submitResponse.isSuccess) {
       dispatch(
@@ -520,14 +551,7 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       setIsEdit(false);
-      dispatch(
-        showToast({
-          message: saveChangesResponse?.data?.errors[0],
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
+      getErrorMessages(saveChangesResponse?.data?.errors);
     } else if (saveChangesResponse?.isError) {
       if ((saveChangesResponse?.error as any)?.data?.message?.message) {
         dispatch(
@@ -635,31 +659,31 @@ export const OrderDetailsScreen: React.FC = () => {
 
       if (sortBy === 'sequence') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
-        } else {
           tempData = tempData?.sort((a, b) => b?.sequence - a?.sequence);
+        } else {
+          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
         }
       }
 
-      if (sortBy === 'multiMapping') {
-        if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) =>
-            a?.multiMapping > b?.multiMapping
-              ? 1
-              : b?.multiMapping > a?.multiMapping
-              ? -1
-              : 0
-          );
-        } else {
-          tempData = tempData?.sort((a, b) =>
-            a?.multiMapping > b?.multiMapping
-              ? -1
-              : b?.multiMapping > a?.multiMapping
-              ? 1
-              : 0
-          );
-        }
-      }
+      // if (sortBy === 'multiMapping') {
+      //   if (sortDirection === 'ASC') {
+      //     tempData = tempData?.sort((a, b) =>
+      //       a?.multiMapping > b?.multiMapping
+      //         ? 1
+      //         : b?.multiMapping > a?.multiMapping
+      //         ? -1
+      //         : 0
+      //     );
+      //   } else {
+      //     tempData = tempData?.sort((a, b) =>
+      //       a?.multiMapping > b?.multiMapping
+      //         ? -1
+      //         : b?.multiMapping > a?.multiMapping
+      //         ? 1
+      //         : 0
+      //     );
+      //   }
+      // }
 
       if (!_.isUndefined(multiMappingId)) {
         const regexPattern = new RegExp('true');
@@ -692,6 +716,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (
       workspaceId &&
       orderId &&
+      sortBy !== 'sequence' &&
       (_.isUndefined(multiMappingId) ||
         isAppliedFilter ||
         !_.isUndefined(multiMappingId))
@@ -786,25 +811,30 @@ export const OrderDetailsScreen: React.FC = () => {
     updatedLineData: EditLineData,
     newLines?: EditLineData[]
   ) => {
+    const selectedLineIndex = editableData?.findIndex(
+      (line) => line?.productVariantId === productVariantId
+    );
     switch (actionType) {
       case 'addLine':
         setEditableData((prevState) => {
           return [...prevState, updatedLineData];
         });
         break;
-      case 'updateLine':
-        const selectedLineIndex = editableData?.findIndex(
-          (line) => line?.productVariantId === productVariantId
-        );
+      case 'remapLine':
         if (selectedLineIndex !== -1) {
-          const remapped =
-            editableData[selectedLineIndex]?.productVariantId !==
-            updatedLineData?.productVariantId;
           const newEditableData = [...editableData];
-
           newEditableData[selectedLineIndex] = {
             ...updatedLineData,
-            remapped,
+            remapped: true,
+          };
+          setEditableData(newEditableData);
+        }
+        break;
+      case 'updateLine':
+        if (selectedLineIndex !== -1) {
+          const newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
           };
           setEditableData(newEditableData);
         }
@@ -824,6 +854,17 @@ export const OrderDetailsScreen: React.FC = () => {
                 }
               : data
           )
+        );
+        break;
+      case 'errorLine':
+        setEditableData(
+          editableData?.map((data) => {
+            if (data?.productVariantId === productVariantId) {
+              return { ...data, moqError: updatedLineData.moqError };
+            } else {
+              return data;
+            }
+          })
         );
         break;
       case 'addMultipleLines':
@@ -1122,6 +1163,7 @@ export const OrderDetailsScreen: React.FC = () => {
           minOrderQty: line?.minOrderQty || 1,
           remapped: false,
           deleted: false,
+          moqError: false,
         })
       );
       setEditableData(filteredData);
@@ -1290,10 +1332,9 @@ export const OrderDetailsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: 0, flex: 1 }}>
           {response?.isLoading ? (
-            // <View style={{ height: '100vh' }}>
-            //   <LoadingSpinner size={'large'} />
-            // </View>
-            <TableSkeleton columnCount={5} />
+            <View style={{ height: '72vh' }}>
+              <TableSkeleton columnCount={5} />
+            </View>
           ) : !_.isEmpty(filteredData) ? (
             isEdit ? (
               !_.isEmpty(filteredEditableData) ? (
@@ -1350,6 +1391,7 @@ export const OrderDetailsScreen: React.FC = () => {
           ) : (
             <EmptyView
               image={SVGS.NoProducts}
+              minHeight={'72vh'}
               header={
                 filterEmpty
                   ? 'Sorry, we couldn’t find any orders.'
@@ -1398,6 +1440,14 @@ export const OrderDetailsScreen: React.FC = () => {
         customModalCloseButtonStyle={{
           color: '#9295A5',
         }}
+      />
+      <Toast
+        open={toast}
+        setToast={() => setToast(false)}
+        showButton={false}
+        title={'Error'}
+        description={errorMessage}
+        toastType={ToastType.ERROR}
       />
     </LinearGradient>
   );

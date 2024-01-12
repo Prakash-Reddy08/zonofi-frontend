@@ -1,10 +1,14 @@
 import {
   AddChannelMemberRequest,
-  getCurrentChannelId,
+  ChannelMembers,
+  dispatch,
+  getCurrentChannel,
   getUser,
+  getUserData,
   getWorkspaceId,
   useAddChannelMemberMutation,
   useAppSelector,
+  addChannelMembers,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect } from 'react';
@@ -18,6 +22,7 @@ interface AddMemberButtonProps {
   memberList: string[];
   addMember: (val: string) => void;
   deleteMember: (val: string) => void;
+  alreadyAdded: boolean;
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
@@ -26,21 +31,24 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   memberList,
   addMember,
   deleteMember,
+  alreadyAdded,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
   const userId = useAppSelector(getUser).id;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const channelId = useAppSelector(getCurrentChannelId);
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const channel = useAppSelector(getCurrentChannel);
 
   const onAddMember = () => {
     const payload: AddChannelMemberRequest = {
-      channelId: channelId,
+      channelId: channel.id,
       workspaceId: workspaceId,
       userId: userId,
       customerIds: [],
       memberIds: [],
+      inviteId,
     };
     if (type === 'customers') {
       addChannelMember({ ...payload, customerIds: [memberId] });
@@ -51,7 +59,26 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
 
   useEffect(() => {
     if (addResponse?.isSuccess) {
+      const member = { inviteId: memberId };
+      let updateMembers: ChannelMembers = {
+        customers: type === 'customers' ? [member] : [],
+        teamMembers: type === 'teamMembers' ? [member] : [],
+      };
+      if (channel.channelMembers) {
+        const existingMembers = channel.channelMembers;
+        const { customers, teamMembers } = existingMembers;
+        updateMembers = {
+          customers: [...updateMembers.customers, ...customers],
+          teamMembers: [...updateMembers.teamMembers, ...teamMembers],
+        };
+      }
       addMember(memberId);
+      dispatch(
+        addChannelMembers({
+          channelId: channel.id,
+          members: updateMembers,
+        })
+      );
     }
   }, [addResponse]);
 
@@ -59,7 +86,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     <div style={{ display: 'flex', flexDirection: 'row' }}>
       {addResponse?.isLoading ? (
         <ActivityIndicator color={'#4481B4'} />
-      ) : memberList?.includes(memberId) ? (
+      ) : memberList?.includes(memberId) || alreadyAdded ? (
         <span
           style={{
             ...theme.fontConfig.semiBold,
@@ -83,6 +110,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
             ...theme.fontConfig.semiBold,
             fontSize: 14,
             color: '#4481B4',
+            cursor: 'pointer',
           }}
           onClick={onAddMember}
         >

@@ -5,7 +5,15 @@ import {
 } from '@zonofi/shared';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
-  customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
+  customerSelection: {
+    name: 'Customer Name',
+    field: 'checkboxText',
+    isCheckboxField: true,
+  },
+  customerName: {
+    name: 'Customer Name',
+    field: 'avatarNameStatus',
+  },
   status: {
     name: 'Status',
     field: 'customerListStatusTag',

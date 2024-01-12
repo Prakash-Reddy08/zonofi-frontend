@@ -13,7 +13,7 @@ import SalesInvoiceLayout from '../../screens/Sales/SalesInvoicesLayout';
 import { SalesHeader } from '@zonofi/seller-components';
 import SalesSettingsNavigator from './SalesSettingsNavigator';
 import {
-  getAllChannels,
+  getAllChannelsSelector,
   getHeaderVisibleState,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -76,7 +76,7 @@ const CustomerStackScreen = () => {
 };
 
 const SalesNavigator = () => {
-  const channels = useAppSelector(getAllChannels);
+  const channels = useAppSelector(getAllChannelsSelector);
   const orderId = channels?.filter((el) => el?.appId === 'ORDAPP01');
   const headerState = useAppSelector(getHeaderVisibleState);
 

@@ -2,17 +2,21 @@ import { useState, useEffect } from 'react';
 import { useAtom } from 'jotai';
 import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
-import { MessagePayload } from '../types';
+import { Media, MessagePayload } from '../types';
 import {
-  CurrentChannelAtom,
   ThemeAtom,
   TypingIndicatorTimeoutAtom,
   UsersMetaAtom,
   ErrorFunctionAtom,
-  LocalFiles,
 } from '../state-atoms';
 import { UriFileInput } from 'pubnub';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getCurrentChannelId,
+  getUserData,
+  updateMessageMedia,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   FileUploadOutput,
   MessageType,
@@ -20,6 +24,7 @@ import {
   UploadToS3,
 } from '@zonofi/shared';
 import { getMediaUrl } from '../helpers';
+import moment from 'moment';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */
@@ -61,13 +66,12 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
 
   const [text, setText] = useState(draftMessage || '');
   const [file, setFile] = useState<FileUploadOutput[]>([]);
-  const [, setFileInfo] = useAtom(LocalFiles);
   const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
   const [loader, setLoader] = useState(false);
   const [users] = useAtom(UsersMetaAtom);
   const [theme] = useAtom(ThemeAtom);
-  const [channel] = useAtom(CurrentChannelAtom);
+  const channel = useAppSelector(getCurrentChannelId);
   const [onErrorObj] = useAtom(ErrorFunctionAtom);
   const onError = onErrorObj.function;
   const [typingIndicatorTimeout] = useAtom(TypingIndicatorTimeoutAtom);
@@ -89,14 +93,22 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       if (!file && !isValidInputText()) return;
       const messageId = uuid.v4() as string;
       let message = {
-        id: messageId,
+        _id: messageId,
         text,
         type: messageType,
-        ...(senderInfo && {
-          sender: users.find((u) => u.id === pubnub.getUUID()),
-        }),
-        createdAt: new Date().toISOString(),
-        userName: userDetails?.firstName,
+        sId: userDetails.id,
+        cId: channel,
+        cAt: moment().valueOf(),
+        user: {
+          name: userDetails?.firstName,
+          lName: userDetails?.lastName,
+          fName: userDetails?.firstName,
+          mbl: userDetails?.mobile,
+          email: userDetails?.email,
+          id: userDetails?.id,
+        },
+        chnType: 'M',
+        _v: 2,
       } as MessagePayload;
       setLoader(true);
 
@@ -115,25 +127,27 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
                 type: file.type,
               };
               const presignedUrl = await getMediaUrl(
-                message?.id,
+                message?._id,
                 channel,
                 pubnub.getUUID(),
-                fileInfo,
+                {
+                  name: file.name,
+                  cntType: file.type,
+                },
                 'put'
               );
-
               const uploadFile = { type: f.file.type, uri: f.uri as string };
               await UploadToS3(presignedUrl, uploadFile);
               files.push(fileInfo);
             })
           );
-          const localFiles = file?.map((f) => ({
+          const localFiles: Media[] = file?.map((f) => ({
             name: f.name,
-            type: f.file.type,
-            url: f.uri as string,
+            cntType: f.file.type,
+            path: f.uri as string,
           }));
-          setFileInfo({ [messageId]: localFiles });
-          message = { ...message, files: files };
+          dispatch(updateMessageMedia({ msgId: messageId, files: localFiles }));
+          message = { ...message, media: files };
         } catch (error) {
           onError(error);
         }

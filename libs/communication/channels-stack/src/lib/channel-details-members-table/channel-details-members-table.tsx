@@ -1,25 +1,12 @@
-import {
-  AllInclusiveTable,
-  ColumnConfig,
-  ColumnKey,
-  getSelectedFilterIds,
-} from '@zonofi/shared';
+import { AllInclusiveTable, ColumnConfig, ColumnKey } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ListInputItemOptions,
-  getAppliedFilters,
-  getWorkspaceId,
-  useAppSelector,
-  useLazyFilterTeamMembersListQuery,
-  useLazyGetCustomerListSearchQuery,
-} from '@zonofi/seller-rtk-store';
-import { AddMemberButton } from '../add-member-button/add-member-button';
+import React, { useMemo } from 'react';
+import { Channel } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  channelData: any;
+  channelData: Channel;
   type: number;
 }
 
@@ -27,29 +14,28 @@ export const ChannelDetailsMembersTable: React.FC<
   ChannelDetailsMembersTableProps
 > = ({ columnConfig, channelData, type }) => {
   const columns = useReactTableCell(columnConfig);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [channelMemberList, setChannelMemberList] = useState<string[]>([]);
-  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const { customers, teamMembers } = channelData?.channelMembers || {};
 
   const data: any[] = useMemo(() => {
     if (type === 0) {
-      if (channelData?.customers) {
-        return channelData?.customers?.map((item) => {
+      if (customers) {
+        return customers?.map((item) => {
           return {
             customerName: {
               companyName: item?.companyName,
               textOverflowLimit: 18,
             },
             customerCode: item.distributorCode,
-            city: item.cityName,
+            city: item.cityName || '-',
             state: item.stateName,
             added: <></>,
           };
         });
       }
     } else {
-      if (channelData?.teamMembers) {
-        return channelData?.teamMembers?.map((item) => {
+      if (teamMembers) {
+        return teamMembers?.map((item) => {
           return {
             teamMemberName: {
               companyName: item?.employeeName,
@@ -57,7 +43,7 @@ export const ChannelDetailsMembersTable: React.FC<
             },
             type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
             customerCode: '',
-            city: item?.cityName,
+            city: item?.cityName || '-',
             state: item?.stateName,
             added: <></>,
           };
@@ -65,7 +51,7 @@ export const ChannelDetailsMembersTable: React.FC<
       }
     }
     return [];
-  }, [type, channelData]);
+  }, [type, customers, teamMembers]);
 
   return <AllInclusiveTable columns={columns} data={data} />;
 };

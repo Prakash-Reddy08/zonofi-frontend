@@ -197,6 +197,7 @@ export const GaugeChart = (props) => {
           height: '100%',
           marginTop: 60,
           maxHeight: 300,
+          width: '100%',
         }}
       >
         <View>
@@ -245,6 +246,7 @@ export const GaugeChart = (props) => {
   return (
     <WrapperChartComponent
       headerText="Order Fulfillment Rate"
+      containerStyles={{ minWidth: 520, flexBasis: '36%' }}
       component={
         orderFulfilmentDataResponse?.isLoading ? (
           <View

@@ -193,6 +193,8 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
       wrapperClassName="fixActionColumn"
       columns={columns}
       data={getRowCellDataMap(data ?? [])}
+      minHeight={'75vh'}
+      maxHeight={'75vh'}
     />
   );
 };

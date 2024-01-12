@@ -9,6 +9,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ListInputItemOptions,
   getAppliedFilters,
+  getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
@@ -30,6 +31,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [channelMemberList, setChannelMemberList] = useState<string[]>([]);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const channel = useAppSelector(getCurrentChannel);
 
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerListSearchQuery();
@@ -64,6 +66,13 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     setChannelMemberList((prev) => prev.filter((val) => val !== id));
   };
 
+  const listOfTeamMemberEmployeeCodes =
+    channel?.channelMembers?.teamMembers?.map((item) => item?.employeeCode) ||
+    [];
+  const listOfCustomerDistributorCodes =
+    channel?.channelMembers?.customers?.map((item) => item?.distributorCode) ||
+    [];
+
   const data: any[] = useMemo(() => {
     if (type === 'customers') {
       if (
@@ -84,6 +93,9 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
                 memberList={channelMemberList}
                 addMember={addMember}
                 deleteMember={deleteMember}
+                alreadyAdded={listOfCustomerDistributorCodes.includes(
+                  item.distributorCode
+                )}
               />
             ),
           };
@@ -105,6 +117,9 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
                 memberList={channelMemberList}
                 addMember={addMember}
                 deleteMember={deleteMember}
+                alreadyAdded={listOfTeamMemberEmployeeCodes.includes(
+                  item.employeeCode
+                )}
               />
             ),
           };

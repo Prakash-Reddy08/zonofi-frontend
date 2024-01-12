@@ -1,15 +1,15 @@
 import { Api } from '../api';
-import { getUserData } from '../auth';
-import { useAppSelector } from '../root';
-import { getWorkspace } from '../workspace';
 import {
   AddChannelMemberRequest,
   Channel,
   CreateChannelRequest,
-  ChannelListRequest,
   ChannelListResponse,
+  ChannelListRequest,
+  ChannelDetailsRequest,
+  ChannelDetails,
+  Folder,
+  MoveChannelRequest,
 } from './model';
-import { commsSlice } from './slice';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -26,9 +26,8 @@ export const communicationApi = Api.injectEndpoints({
         method: 'DELETE',
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
+        queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
-          dispatch(communicationApi.endpoints.getFolders.initiate(request));
         });
       },
     }),
@@ -38,24 +37,17 @@ export const communicationApi = Api.injectEndpoints({
         method: 'DELETE',
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
+        queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
-          dispatch(communicationApi.endpoints.getFolders.initiate(request));
         });
       },
     }),
-    moveChannel: builder.mutation<void, any>({
+    moveChannel: builder.mutation<void, MoveChannelRequest>({
       query: (args) => ({
         url: `communication-v2/api/channels/move/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          dispatch(communicationApi.endpoints.getChannels.initiate(request));
-          dispatch(communicationApi.endpoints.getFolders.initiate(request));
-        });
-      },
     }),
     createChannel: builder.mutation<Channel, CreateChannelRequest>({
       query: (arg) => ({
@@ -63,47 +55,59 @@ export const communicationApi = Api.injectEndpoints({
         method: 'POST',
         body: arg,
       }),
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          dispatch(communicationApi.endpoints.getChannels.initiate(request));
-          dispatch(communicationApi.endpoints.getFolders.initiate(request));
-        });
-      },
     }),
-    createFolder: builder.mutation<any, any>({
+    createFolder: builder.mutation<Folder, any>({
       query: (args) => ({
         url: `communication-v2/api/folder/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
+        queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+        });
+      },
+    }),
+    getChannels: builder.query<ChannelListResponse, ChannelListRequest>({
+      query: (payload) => {
+        const { workspaceId, inviteId, principalWorkspaceId } = payload;
+        const queryParams = [`inviteId=${inviteId}`];
+
+        if (principalWorkspaceId) {
+          queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
+        }
+
+        return {
+          url: `communication-v2/api/channels/${workspaceId}?${queryParams.join(
+            '&'
+          )}`,
+          method: 'GET',
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getFolders.initiate(request));
         });
       },
     }),
-    getChannels: builder.query<ChannelListResponse, any>({
+
+    getFolders: builder.query<Folder[], ChannelListRequest>({
       query: (payload) => {
-        const { workspaceId, inviteId } = payload;
+        const { workspaceId, inviteId, principalWorkspaceId } = payload;
+        const queryParams = [`inviteId=${inviteId}`];
+
+        if (principalWorkspaceId) {
+          queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
+        }
         return {
-          url: `communication-v2/api/channels/${workspaceId}?inviteId=${inviteId}`,
+          url: `communication-v2/api/folder/${workspaceId}?${queryParams.join(
+            '&'
+          )}`,
           method: 'GET',
-          // params: params,
         };
       },
     }),
-    getFolders: builder.query<any, any>({
-      query: (payload) => {
-        const { workspaceId, inviteId } = payload;
-        return {
-          url: `communication-v2/api/folder/${workspaceId}?inviteId=${inviteId}`,
-          method: 'GET',
-          // params: params,
-        };
-      },
-    }),
-    getChannelDetails: builder.query<any, any>({
+    getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
       query: (payload) => {
         const { workspaceId, channelId } = payload;
         return {

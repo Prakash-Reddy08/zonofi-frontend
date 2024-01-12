@@ -10,7 +10,6 @@ import React, {
 import {
   COMMS_SVGS,
   CommonMessageListProps,
-  LocalFiles,
   useMessageListCore,
   usePrevious,
 } from '@zonofi/communication-components';
@@ -25,6 +24,8 @@ import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
 import { useAtom } from 'jotai';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ChannelType } from '@zonofi/shared';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -91,7 +92,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const isBottomVisible = useIntersectionObserver(endRef)?.isIntersecting;
   const mutationEntry = useMutationObserver(listRef, { childList: true });
   const resizeEntry = useResizeObserver(listRef);
-  const [localFiles] = useAtom(LocalFiles);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   /*
   /* Commands
@@ -178,9 +179,23 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   ]);
 
   useEffect(() => {
-    if (isBottomVisible) setUnreadMessages(0);
+    if (isBottomVisible) {
+      setUnreadMessages(0);
+      messages.length > 0 &&
+        pubnub.objects.setMemberships({
+          uuid: pubnub.getUUID(),
+          channels: [
+            {
+              id: messages.slice(-1)[0].channel,
+              custom: {
+                last_message_time_token: Date.now() + '0000',
+              },
+            },
+          ],
+        });
+    }
     setScrolledBottom(isBottomVisible);
-  }, [isBottomVisible, setScrolledBottom, setUnreadMessages]);
+  }, [isBottomVisible, setScrolledBottom, setUnreadMessages, messages]);
 
   useEffect(() => {
     if (scrolledBottom && mutationEntry?.addedNodes?.length) scrollToBottom();
@@ -233,7 +248,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     scrolledBottom,
     setEmojiPickerShown,
     users,
-    localFiles,
   };
 
   return (
@@ -258,9 +272,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
 
         <div className="pn-msg-list__spacer" />
 
-        {(!props.fetchMessages || !fetchingMessages) && (
-          <WelcomeMessage addCustomerModal={props.addCustomerModal} />
-        )}
+        {(!props.fetchMessages || !fetchingMessages) &&
+          currentChannel?.type !== ChannelType.APP && (
+            <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+          )}
 
         {messages &&
           messages.map((m) => (

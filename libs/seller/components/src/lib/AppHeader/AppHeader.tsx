@@ -146,6 +146,7 @@ export const AppHeader = ({
             paddingHorizontal: 12,
             paddingVertical: 8,
             alignItems: 'center',
+            maxWidth: '110vw',
             justifyContent: 'space-between',
           },
           { backgroundColor: theme.header.primary },
@@ -177,6 +178,7 @@ export const AppHeader = ({
                 />
                 <View style={{ marginTop: 2 }}>
                   <CartButton
+                    isHeader={true}
                     navigateToUploadOrderFilePath={() =>
                       navigate(
                         CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(

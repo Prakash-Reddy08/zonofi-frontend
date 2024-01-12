@@ -958,6 +958,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           columns={columnsSet}
           data={getRowCellDataMap(sorter(sortBy, sortDirection, filteredData))}
           wrapperClassName="fixActionColumn"
+          minHeight={'77vh'}
+          maxHeight={'77vh'}
         />
       </View>
       <Modal

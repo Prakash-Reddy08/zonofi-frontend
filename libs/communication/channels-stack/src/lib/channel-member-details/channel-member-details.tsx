@@ -1,30 +1,22 @@
 import * as React from 'react';
-import { ChannelNameInput } from '../channel-name-input/channel-name-input';
-import {
-  AllInclusiveTable,
-  RadioButton,
-  SHARED_SVGS,
-  ThemeContext,
-  globalStyles,
-} from '@zonofi/shared';
-import { AddChannelMembersModalContent } from '../add-channel-members-modal-content/add-channel-members-modal-content';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
+  Channel,
   ListInputItemOptions,
   getConfigByTableKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import AddChannelMembersTable from '../add-channel-members-table/add-channel-members-table';
 import ChannelDetailsMembersTable from '../channel-details-members-table/channel-details-members-table';
 import { Tab, Tabs } from '@mui/material';
 
 export interface IChannelMemberDetailsProps {
-  closeDetailsDrawer: () => void;
-  channelData: any;
+  channelData: Channel;
 }
+
 const OPTIONS = [
   { value: 'customers', label: 'Add Customers' },
   { value: 'teamMembers', label: 'Add Team Members' },
@@ -33,11 +25,9 @@ const OPTIONS = [
 export default function ChannelMemberDetails(
   props: IChannelMemberDetailsProps
 ) {
-  const [channelName, setChannelName] = React.useState('');
-  const [createClicked, setCreateClicked] = React.useState(false);
+  const { channelData } = props;
   const [selectedType, setSelectedType] = React.useState<number>(0);
 
-  const validationError = false;
   const { theme } = React.useContext(ThemeContext);
 
   const customersConfig = useAppSelector(
@@ -53,30 +43,27 @@ export default function ChannelMemberDetails(
         flexDirection: 'column',
         alignItems: 'flex-start',
         justifyContent: 'flex-start',
-        paddingTop: 42,
-        paddingLeft: 35,
-        width: '90%',
+        width: '100%',
       }}
     >
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
           ...theme.fontConfig.bold,
           fontSize: 20,
-          marginBottom: 32,
-          width: '100%',
+          marginBottom: 4,
         }}
       >
-        <div>Customers</div>
-        <div
-          onClick={() => props.closeDetailsDrawer()}
-          style={{ cursor: 'pointer' }}
-        >
-          {' '}
-          <img src={SHARED_SVGS.CrossIcon} />{' '}
-        </div>
+        Customers
+      </div>
+      <div
+        style={{
+          ...theme.fontConfig.regular,
+          fontSize: 12,
+          marginBottom: 32,
+          color: '#808285',
+        }}
+      >
+        Here’s a list of customer in the channel. Add and manage from here!
       </div>
       <div style={{ height: '80vh', width: '100%' }}>
         <div
@@ -159,7 +146,7 @@ export default function ChannelMemberDetails(
             <ChannelDetailsMembersTable
               //@ts-ignore
               columnConfig={selectedType === 0 ? customersConfig : teamConfig}
-              channelData={props.channelData}
+              channelData={channelData}
               type={selectedType}
             />
           </div>

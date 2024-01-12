@@ -27,6 +27,14 @@ export interface CustomPopUpProps {
   position?: PopupPosition | PopupPosition[];
   open?: boolean;
   boxShadow?: boolean;
+  shadowColor?: any;
+  shadowOpacity?: any;
+  shadowRadius?: any;
+  shadowOffset?: {
+    height: number;
+    width: number;
+  };
+  borderRadius?: number;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -46,6 +54,11 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   position,
   open,
   boxShadow = true,
+  shadowColor,
+  shadowOpacity,
+  shadowRadius,
+  shadowOffset,
+  borderRadius,
 }) => {
   return (
     <View>
@@ -79,12 +92,13 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
               alignItems: 'center',
               height: height,
               width: width,
+              borderRadius: borderRadius ?? 0,
             },
             boxShadow && {
-              shadowColor: colors.black.color,
-              shadowOpacity: 0.08,
-              shadowRadius: 12,
-              shadowOffset: { height: 4, width: 0 },
+              shadowColor: shadowColor ?? colors.black.color,
+              shadowOpacity: shadowOpacity ?? 0.08,
+              shadowRadius: shadowRadius ?? 12,
+              shadowOffset: shadowOffset ?? { height: 4, width: 0 },
             },
           ]}
         >

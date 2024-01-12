@@ -21,7 +21,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -30,6 +30,7 @@ import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
 interface Props {
   principal: Principal;
+  selected?: number;
 }
 interface MiniCard {
   name: string;
@@ -188,7 +189,7 @@ const MiniCard: React.FC<MiniCard> = ({
   );
 };
 
-export const PrincipalCard: React.FC<Props> = ({ principal }) => {
+export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const [fetchCartSummary, responseCartSummary] = useCartSummaryMutation();
@@ -365,6 +366,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       iconName: 'search1',
     },
   ];
+  const screenWidth = window.innerWidth;
+
+
   const popupContent = (
     <View
       style={{
@@ -450,8 +454,16 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       </Popup>
     );
   };
+  const windowWidth = useWindowDimensions().width;
+
   return (
-    <View style={styles.container} nativeID="dt-tour-principal-card">
+    <View
+      style={[
+        styles.container,
+        { marginRight: selected === 2 ? windowWidth <= 1374 ? 20 : 0  : 20 },
+      ]}
+      nativeID="dt-tour-principal-card"
+    >
       <View
         style={[
           styles.flexRow,
@@ -508,6 +520,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         >
           {/* cart icon */}
           <CartButton
+            isHeader={false}
             onPressHandle={onCartPress}
             summary={responseCartSummary.data}
             isLoading={responseCartSummary.isLoading}
@@ -637,9 +650,10 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   container: {
-    width: '100%',
-    // flex: 1,
+    width: '32%',
+    minWidth: 390,
     height: 300,
+    marginRight: 20,
     marginBottom: 20,
     paddingTop: 20,
     backgroundColor: colors.zonoWhite.color,

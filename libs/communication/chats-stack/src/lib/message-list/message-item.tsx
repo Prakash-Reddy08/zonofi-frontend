@@ -6,15 +6,14 @@ import {
   useMessageListCore,
   COMMS_SVGS,
   MessagePayload,
-  MessageFile,
 } from '@zonofi/communication-components';
 import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
 import { Avatar } from '../avatar';
-import { ChannelType, MessageType } from '@zonofi/shared';
+import { MessageType } from '@zonofi/shared';
 import { MessageActions } from '../message-actions';
 import { DisplayMessage } from '../display-message';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -43,13 +42,13 @@ export type ItemProps = Pick<
     | 'reactionsPicker'
   >;
   scrollToBottom: () => void;
-  localFiles: { [message: string]: MessageFile[] };
 };
 
 export const MessageListItem = React.memo(Item, (prev, next) => {
   if (prev.envelope.timetoken !== next.envelope.timetoken) return false;
   if (!isEqual(prev.envelope.actions, next.envelope.actions)) return false;
   if (!isEqual(prev.users, next.users)) return false;
+
   return true;
 });
 
@@ -69,7 +68,6 @@ function Item({
   scrolledBottom,
   setEmojiPickerShown,
   users,
-  localFiles,
 }: ItemProps) {
   const {
     bubbleRenderer,
@@ -82,7 +80,7 @@ function Item({
   } = listProps;
 
   const [isEdit, setIsEdit] = useState(false);
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const currentChannel = useAppSelector(getAllChannels)?.[envelope?.channel];
 
   const actions = envelope.actions;
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
@@ -92,8 +90,8 @@ function Item({
   const message = envelope.message as MessagePayload;
   const dateTime = displayDateTime(envelope.timetoken as string);
   const isOwn = isOwnMessage(uuid);
-  const user = message?.sender || getUser(uuid);
-  const userName = envelope.message?.['userName'] || user?.name || uuid;
+  const user = message?.user;
+  const userName = envelope.message?.['userName'] || user?.fName;
   // const file = isFilePayload(envelope.message) && envelope.message.file;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
@@ -122,7 +120,7 @@ function Item({
         size="small"
         id={uuid}
         title={userName}
-        imgUrl={user?.profileUrl}
+        imgUrl={user?.avatar?.contentUrl}
       />
 
       <div className="pn-msg__main">
@@ -162,7 +160,6 @@ function Item({
             channel={currentChannel}
             isEdit={isEdit}
             envelope={envelope}
-            localFiles={localFiles}
             pubnub={pubnub}
             onCloseEdit={() => setIsEdit(false)}
           />

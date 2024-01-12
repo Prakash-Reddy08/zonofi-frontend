@@ -1,61 +1,137 @@
+import React, { useEffect, useState, useContext } from 'react';
 import { Modal } from '@mui/material';
-import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
-import * as React from 'react';
-import EmojiPicker, { Emoji } from 'emoji-picker-react';
-import './styles.css';
 import Icon from 'react-native-easy-icon';
+import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import {
   CreateChannelRequest,
+  upsertChannel,
   dispatch,
+  getAllFolders,
   getUserData,
   getWorkspace,
   updateCurrentChannel,
   useAppSelector,
   useCreateChannelMutation,
-  useLazyGetFoldersQuery,
 } from '@zonofi/seller-rtk-store';
 import { ChannelNameInput } from '../channel-name-input/channel-name-input';
-import { MoveToFolder } from '../move-to-folder/move-to-folder';
+import './styles.css';
+import emojiData from '@emoji-mart/data';
+import Picker from '@emoji-mart/react';
+import { selectedChannelType } from '../move-channel-modal/move-channel-modal';
 
 export interface ICreateChannelModalProps {
   createModalOpen: boolean;
   setCreateModalOpen: (val: boolean) => void;
-  addChannelMembersModalOpen: (val: boolean) => void;
-  selectedFolderIdForCreateChannel: string;
+  addChannelMembersModalOpen?: (val: boolean) => void;
+  selectedFolderIdForCreateChannel?: string;
+  isRenameModal?: true;
+  channelData?: selectedChannelType;
 }
 
 export const CreateChannelModal = (props: ICreateChannelModalProps) => {
-  const { theme } = React.useContext(ThemeContext);
-  const [channelName, setChannelName] = React.useState('');
-  const [createClicked, setCreateClicked] = React.useState(false);
-  const [selectedFolder, setSelectedFolder] = React.useState('');
-
-  const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
+  const { theme } = useContext(ThemeContext);
+  const [channelName, setChannelName] = useState('');
+  const [createClicked, setCreateClicked] = useState(false);
+  const [selectedFolder, setSelectedFolder] = useState('');
+  const [selectedEmojiId, setSelectedEmojiId] = useState('');
 
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const inviteId = useAppSelector(getUserData).inviteId;
   const workspaceId = useAppSelector(getWorkspace).id;
 
-  const validationError = !channelName && createClicked;
+  const folderListData = Object.values(useAppSelector(getAllFolders));
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (createChannelResponse.isSuccess) {
-      props.addChannelMembersModalOpen(true);
+      props.addChannelMembersModalOpen &&
+        props.addChannelMembersModalOpen(true);
       props.setCreateModalOpen(false);
-      dispatch(updateCurrentChannel(createChannelResponse?.data));
+      const channel = createChannelResponse?.data;
+      dispatch(updateCurrentChannel(channel?.id));
+      dispatch(upsertChannel(channel));
     }
   }, [createChannelResponse]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (props.selectedFolderIdForCreateChannel) {
       setSelectedFolder(props.selectedFolderIdForCreateChannel);
     }
   }, [props.selectedFolderIdForCreateChannel]);
 
-  React.useEffect(() => {
-    const payload = { inviteId, workspaceId };
-    getFolders(payload);
+  useEffect(() => {
+    if (props.isRenameModal) {
+      props.channelData?.name && setChannelName(props.channelData?.name);
+      props.channelData?.emojiId &&
+        setSelectedEmojiId(props.channelData?.emojiId);
+    }
   }, []);
+
+  const modalContainerStyle: React.CSSProperties = {
+    background: 'white',
+    width: '640px',
+    borderRadius: '10px',
+    height: '80vh',
+    padding: '32px',
+    overflowY: 'scroll',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  };
+
+  const createButtonContainerStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '16px',
+    cursor: 'pointer',
+  };
+
+  const emojiInputContainerStyle: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    marginTop: '32px',
+    width: '100%',
+  };
+
+  const emojiInputLabelStyle: React.CSSProperties = {
+    ...theme.fontConfig.semiBold,
+    fontSize: '16px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    marginBottom: '8px',
+    color: 'black',
+  };
+  const emojiSelectorComponentStyle: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+  };
+
+  const modalHeaderContainerStyle: React.CSSProperties = {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: '24px',
+    width: '100%',
+  };
+
+  const modalTitleStyle: React.CSSProperties = {
+    fontFamily: theme.fontConfig.bold.fontFamily,
+    fontSize: '24px',
+    color: 'black',
+  };
+
+  const modalSubtitleStyle: React.CSSProperties = {
+    ...theme.fontConfig.semiBold,
+  };
+
+  const closeIconContainerStyle: React.CSSProperties = {
+    cursor: 'pointer',
+  };
 
   const handleCreateChannel = () => {
     const payload: CreateChannelRequest = {
@@ -63,158 +139,149 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       inviteId: inviteId ? inviteId : '',
       channelName: channelName,
       folderId: selectedFolder,
+      emojiId: selectedEmojiId,
+      id: props.channelData?.id,
     };
     createChannel(payload);
   };
 
+  const getPathFormat = () => {
+    const parentFolderExists = folderListData.find(
+      (item) => item.id === props.selectedFolderIdForCreateChannel
+    )?.parentId;
+    let f1;
+    let f2;
+    if (parentFolderExists) {
+      const parentFolderId = folderListData.find(
+        (item) => item.id === props.selectedFolderIdForCreateChannel
+      )?.parentId;
+      f1 = folderListData.find((item) => item.id === parentFolderId)?.name;
+      f2 = folderListData.find(
+        (item) => item.id === props.selectedFolderIdForCreateChannel
+      )?.name;
+    } else {
+      f1 = folderListData.find(
+        (item) => item.id === props.selectedFolderIdForCreateChannel
+      )?.name;
+      f2 = null;
+    }
+    return { f1, f2 };
+  };
+
   const createButton = () => (
     <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-        cursor: 'pointer',
-      }}
+      style={createButtonContainerStyle}
       onClick={(event) => {
-        !channelName && setCreateClicked(true);
-        channelName && handleCreateChannel();
+        (!channelName || !selectedEmojiId) && setCreateClicked(true);
+        channelName && selectedEmojiId && handleCreateChannel();
       }}
     >
-      {channelName ? (
-        <GradientButton width="360px" height="56px" text="Create" />
+      {channelName && selectedEmojiId ? (
+        <GradientButton
+          width="360px"
+          height="56px"
+          text={props.isRenameModal ? 'Rename' : 'Create'}
+        />
       ) : (
         <PlainButton
           color="#DFE0E0"
           textColor="#808285"
           width="360px"
           height="56px"
-          text="Create"
+          text={props.isRenameModal ? 'Rename' : 'Create'}
         />
       )}
     </div>
   );
 
   const emojiInput = () => (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        marginTop: 32,
-        width: '100%',
-      }}
-    >
-      <div
-        style={{
-          ...theme.fontConfig.semiBold,
-          fontSize: 16,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'flex-start',
-          marginBottom: 8,
-          color: 'black',
-        }}
-      >
-        Pick Channel icon of your choice
-      </div>
-      <div>
-        {}
-        <EmojiPicker
-          className="createChannelModalEmojiPicker"
-          height={270}
-          previewConfig={{ showPreview: false }}
-          width={'100%'}
-          searchDisabled={true}
-          lazyLoadEmojis={true}
+    <div style={emojiInputContainerStyle}>
+      <div style={emojiInputLabelStyle}>Pick Channel icon of your choice</div>
+      <div className="emojiPickContainer" style={emojiSelectorComponentStyle}>
+        <Picker
+          onEmojiSelect={(val: any) => {
+            setSelectedEmojiId(val.unified);
+          }}
+          title="Pick your emoji"
+          theme="light"
+          emoji="point_up"
+          emojiButtonSize={30}
+          emojiSize={16}
+          perLine={18}
+          data={emojiData}
+          previewPosition={'none'}
         />
       </div>
     </div>
   );
 
+  const childPathRender = () => (
+    <>
+      / <Icon type="material-community" name="airplane" size={16} />{' '}
+      {getPathFormat().f2}{' '}
+    </>
+  );
+
   const modalHeader = () => (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 24,
-        width: '100%',
-      }}
-    >
+    <div style={modalHeaderContainerStyle}>
       <div>
-        <div
-          style={{
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            fontSize: 24,
-            color: 'black',
-          }}
-        >
-          Add Channel
+        <div style={modalTitleStyle}>
+          {props.isRenameModal ? 'Rename' : 'Add'} Channel
         </div>
-        <div style={{ ...theme.fontConfig.semiBold, color: '#808285' }}>
-          <Icon type="material-community" name="broadcast" size={16} /> Updates
-          / <Icon type="material-community" name="airplane" size={16} />{' '}
-          Divisions
-        </div>
+        {props.selectedFolderIdForCreateChannel && (
+          <div style={modalSubtitleStyle}>
+            <Icon type="material-community" name="broadcast" size={16} />{' '}
+            {getPathFormat().f1}
+            {getPathFormat().f2 && childPathRender()}
+          </div>
+        )}
       </div>
       <div
-        style={{ cursor: 'pointer' }}
+        style={closeIconContainerStyle}
         onClick={() => props.setCreateModalOpen(false)}
       >
-        {' '}
         <Icon type="antdesign" name="closecircle" color="#808285" size={32} />
       </div>
     </div>
   );
 
-  const ModalContainer = () => {
-    return (
-      <div
-        style={{
-          background: 'white',
-          width: '40vw',
-          borderRadius: 10,
-          height: '50vh',
-          padding: 32,
-          overflowY: 'scroll',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        {modalHeader()}
-        <ChannelNameInput
-          channelName={channelName}
-          setCreateClicked={setCreateClicked}
-          setChannelName={setChannelName}
-          validationError={validationError}
-        />
-        {/* {emojiInput()} */}
-        <MoveToFolder
-          folderListData={[...foldersListResponse.data]}
-          selectedFolder={selectedFolder}
-          setSelectedFolder={setSelectedFolder}
-        />
-        {createButton()}
-      </div>
-    );
-  };
+  const ModalContainer = () => (
+    <div style={modalContainerStyle}>
+      {modalHeader()}
+
+      <ChannelNameInput
+        channelName={channelName}
+        setCreateClicked={setCreateClicked}
+        setChannelName={setChannelName}
+        validationError={(!channelName || !selectedEmojiId) && createClicked}
+        selectedEmojiId={selectedEmojiId}
+      />
+      {emojiInput()}
+      {/* <MoveToFolder
+        folderListData={[...foldersListResponse.data]}
+        selectedFolder={selectedFolder}
+        setSelectedFolder={setSelectedFolder}
+      /> */}
+      {createButton()}
+    </div>
+  );
+
   return (
     <Modal
       open={props.createModalOpen}
-      onClose={() => {}}
+      onClose={() => {
+        console.log('');
+      }}
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         height: '100%',
       }}
-      // aria-labelledby="modal-modal-title"
-      // aria-describedby="modal-modal-description"
     >
-      <ModalContainer></ModalContainer>
+      <ModalContainer />
     </Modal>
   );
 };
+
+export default CreateChannelModal;

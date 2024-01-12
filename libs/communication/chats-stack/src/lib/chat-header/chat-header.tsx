@@ -2,23 +2,21 @@ import React from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import {
-  getChannelDetailsMapData,
-  getCurrentChannel,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ChannelDetailsTabs } from '@zonofi/shared';
 
 interface ChatHeaderProps {
-  openDetailsDrawer: () => void;
-  setDetailsDrawerSelectedTab: (val: 'about' | 'members') => void;
+  openDetailsDrawer: (val: ChannelDetailsTabs) => void;
 }
 
-export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
+export const ChatHeader: React.FC<ChatHeaderProps> = ({
+  openDetailsDrawer,
+}) => {
   const channel = useAppSelector(getCurrentChannel);
-  const channelDetailsMap = useAppSelector(getChannelDetailsMapData);
-  const currentChannelDetails = channelDetailsMap[channel.id];
-  const numberOfCompanyUsers = currentChannelDetails?.teamMembers?.length;
-  const numbberOfCustomers = currentChannelDetails?.customers?.length;
+
+  const numberOfCompanyUsers = channel?.channelMembers?.teamMembers?.length;
+  const numbberOfCustomers = channel?.channelMembers?.customers?.length;
+
   return (
     <div className="pn-header">
       <div className="pn-header__left">
@@ -36,8 +34,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
         <span
           style={{ cursor: 'pointer' }}
           onClick={() => {
-            props.setDetailsDrawerSelectedTab('members');
-            props.openDetailsDrawer();
+            openDetailsDrawer(ChannelDetailsTabs.MEMBERS);
           }}
           className="pn-header__right__button"
         >
@@ -46,8 +43,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
         <span
           style={{ cursor: 'pointer' }}
           onClick={() => {
-            props.setDetailsDrawerSelectedTab('about');
-            props.openDetailsDrawer();
+            openDetailsDrawer(ChannelDetailsTabs.ABOUT);
           }}
           className="pn-header__right__button"
         >

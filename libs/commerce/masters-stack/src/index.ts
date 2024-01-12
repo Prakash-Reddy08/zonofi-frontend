@@ -100,3 +100,6 @@ export * from './lib/invoice-download-action/invoice-download-action';
 export * from './lib/order-edit-list/order-edit-list';
 export * from './lib/replace-product/replace-product';
 export * from './lib/order-logs/order-logs';
+export * from './lib/add-product-form-drawer/add-product-form-drawer';
+export * from './lib/add-scheme-form-drawer/add-scheme-form-drawer';
+export * from './lib/co-number-pop-up/co-number-pop-up';
