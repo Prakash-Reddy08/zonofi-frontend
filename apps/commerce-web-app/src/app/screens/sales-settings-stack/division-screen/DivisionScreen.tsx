@@ -1,8 +1,12 @@
 import {
+  CustomSvg,
+  Environment,
   LinearGradientCard,
   LoadingSpinner,
   TableSkeleton,
   ThemeContext,
+  colors,
+  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
@@ -22,15 +26,17 @@ import {
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  AddDivisionFormDrawer,
   DivisionList,
   DivisionSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
@@ -39,9 +45,9 @@ export const DivisionScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const workspaceId = selectedPrincipal?.sellerId;
-  const cfaView = selectedPrincipal.isCfa;
 
   const [data, setData] = useState<Division[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -54,6 +60,9 @@ export const DivisionScreen: React.FC = () => {
   const coluumnConfig = useAppSelector(getConfigByTableKey('divisions'));
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [isOpenAddDivision, setIsOpenAddDivision] = useState(true);
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
   const getData = (filter?: { stateId: any }) => {
     fetch({
       workspaceId: workspaceId,
@@ -164,90 +173,137 @@ export const DivisionScreen: React.FC = () => {
     );
   };
 
-  const headerRight: HeaderFeatures[] = cfaView
-    ? ['search', 'pagination']
-    : ['search', 'break', 'pagination'];
-
-  return (
-    <LinearGradientCard
-      colors={Object.values(theme.table.linearGradient)}
-      cardStyle={{
-        borderRadius: 4,
-        overflow: 'hidden',
-        flex: 1,
-        height: '100%',
-        margin: 8,
-      }}
-    >
-      <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
-        <CustomHeader
-          left={['heading']}
-          right={headerRight}
-          heading={{ text: 'Divisions' }}
-          pagination={{
-            startRecord: response?.data?.startRecord ?? 0,
-            endRecord: response?.data?.endRecord ?? 0,
-            totalRecords: response.data?.totalRecords ?? 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
-            setPageSize: onSelectPage,
-            pageSize: pageDetails,
-          }}
-          filter={{}}
-          search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: searchResponse?.data?.divisions,
-            showSearchCard: showSearchCard,
-            placeholderText: 'Search by Division Name, Division Code ....',
-            isLoading: searchResponse?.isLoading,
-          }}
-          iconViewColor={theme.table.linearGradient.primary}
-        />
-        <AppliedSmartFilterView />
-      </View>
-      <LinearGradientCard
-        cardStyle={{
-          borderRadius: 4,
-          zIndex: -1,
-          flex: 1,
+  const AddNewBtn = (label, name) => {
+    return (
+      <Pressable
+        onPress={() => {
+          if (name === 'division') {
+            setIsOpenAddDivision(true);
+          }
+        }}
+        style={{
+          flexDirection: 'row',
+          padding: 10,
         }}
       >
-        {response?.isLoading ? (
-          <View style={{ height: '83vh' }}>
-            <TableSkeleton
-              // columnCount={Object?.keys(columnConfig)?.length}
-              columnCount={5}
+        <CustomSvg
+          svg={SVGS.AddCircle}
+          colors={{
+            fill: colors.steelBlue.color,
+          }}
+        />
+        <Text
+          style={{
+            color: colors.steelBlue.color,
+            fontSize: 16,
+            marginLeft: 5,
+            ...theme.fontConfig.bold,
+          }}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    );
+  };
+
+  const onCloseDrawer = () => {
+    setIsOpenAddDivision(false);
+  };
+
+  return (
+    <>
+      <LinearGradientCard
+        colors={Object.values(theme.table.linearGradient)}
+        cardStyle={{
+          borderRadius: 4,
+          overflow: 'hidden',
+          flex: 1,
+          height: '100%',
+          margin: 8,
+        }}
+      >
+        <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
+          <CustomHeader
+            left={['heading']}
+            right={['search', 'other', 'break', 'pagination']}
+            heading={{ text: 'Divisions' }}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
+            }}
+            filter={{}}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              searchData: searchResponse?.data?.divisions,
+              showSearchCard: showSearchCard,
+              placeholderText: 'Search by Division Name, Division Code ....',
+              isLoading: searchResponse?.isLoading,
+            }}
+            iconViewColor={theme.table.linearGradient.primary}
+            extraJSXElements={
+              isZonoDigital && loggedInUserType === 'principal'
+                ? [
+                    AddNewBtn('Add Header Division', 'headDivision'),
+                    AddNewBtn('Add Division', 'division'),
+                  ]
+                : []
+            }
+          />
+          <AppliedSmartFilterView />
+        </View>
+        <LinearGradientCard
+          cardStyle={{
+            borderRadius: 4,
+            zIndex: -1,
+            flex: 1,
+          }}
+        >
+          {response?.isLoading ? (
+            <View style={{ height: '83vh' }}>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            </View>
+          ) : response?.data?.totalRecords > 0 ? (
+            <DivisionList
+              data={
+                isSearchShow
+                  ? searchEnterResponse?.data?.divisions ?? []
+                  : response?.data?.divisions ?? []
+              }
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              sortBy={sortBy}
+              isLoading={
+                isSearchShow
+                  ? searchEnterResponse?.isLoading
+                  : response?.isLoading
+              }
+              columnConfig={coluumnConfig}
             />
-          </View>
-        ) : response?.data?.totalRecords > 0 ? (
-          <DivisionList
-            data={
-              isSearchShow
-                ? searchEnterResponse?.data?.divisions ?? []
-                : response?.data?.divisions ?? []
-            }
-            setSortBy={setSortBy}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-            sortBy={sortBy}
-            isLoading={
-              isSearchShow
-                ? searchEnterResponse?.isLoading
-                : response?.isLoading
-            }
-            columnConfig={coluumnConfig}
-          />
-        ) : (
-          <EmptyView
-            image={SVGS.NoCFA}
-            header={'No Divisions Available.'}
-            subHeader={''}
-            minHeight='83vh'
-          />
-        )}
+          ) : (
+            <EmptyView
+              image={SVGS.NoCFA}
+              header={'No Divisions Available.'}
+              subHeader={''}
+              minHeight="83vh"
+            />
+          )}
+        </LinearGradientCard>
       </LinearGradientCard>
-    </LinearGradientCard>
+      <AddDivisionFormDrawer
+        open={isOpenAddDivision}
+        closeDrawer={onCloseDrawer}
+      />
+    </>
   );
 };

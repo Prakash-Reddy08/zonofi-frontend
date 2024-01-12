@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   btnOuter: {
-    marginHorizontal: 15,
+    paddingHorizontal: 15,
     marginVertical: 10,
     paddingTop: 10,
     shadowColor: '#000000',
