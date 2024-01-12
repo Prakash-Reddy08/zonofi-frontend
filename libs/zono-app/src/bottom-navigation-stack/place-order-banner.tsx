@@ -111,15 +111,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
             />
           </View>
           <View style={[globalStyles.mH60]}>
-            <Image
-              source={PNGS.ShoppingBagWithProducts}
-              width={ACTUAL_HEIGHT * 0.2}
-              height={ACTUAL_HEIGHT * 0.2}
-              style={{
-                height: ACTUAL_HEIGHT * 0.2,
-                width: ACTUAL_HEIGHT * 0.2,
-              }}
-            />
+            <SVGS.HomeBanner/>
           </View>
         </LinearGradient>
       )}
