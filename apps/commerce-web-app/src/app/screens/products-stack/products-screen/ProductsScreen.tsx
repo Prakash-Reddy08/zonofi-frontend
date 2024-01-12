@@ -12,7 +12,7 @@ import {
   Environment,
   CustomSvg,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
   dispatch,
@@ -100,7 +100,16 @@ export const ProductsScreen: React.FC = () => {
     userType !== 'distributor' || isZonoDigital
       ? ['All']
       : ['All', 'Recommended'];
-  const columnConfig = UseTableConfigSelector('Products');
+  const productsConfig = UseTableConfigSelector('Products');
+
+  const columnConfig = useMemo(() => {
+    if (!isZonoDigital && userType === 'principal') {
+      const { action, ...rest } = productsConfig;
+      return rest;
+    } else {
+      return productsConfig;
+    }
+  }, [isZonoDigital]);
 
   //Recommended Products Variables
   const [endRecordRecProducts, setEndRecordRecProducts] = useState(0);

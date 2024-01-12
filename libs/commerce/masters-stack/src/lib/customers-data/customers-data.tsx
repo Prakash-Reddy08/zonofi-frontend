@@ -314,6 +314,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
+      const notInvited = item?.status === 'N';
       return {
         customerSelection: {
           title: (
@@ -332,7 +333,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           image: (
             <TouchableOpacity
               onPress={() => {
-                if (item?.status === 'N') {
+                if (notInvited) {
                   if (selectedRows?.includes(item)) {
                     setSelectedRows(
                       selectedRows?.filter((x) => x?.id !== item?.id)
@@ -346,7 +347,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 paddingRight: 20,
                 paddingLeft: 5,
               }}
-              disabled={item?.status !== 'N'}
+              disabled={!notInvited}
             >
               <Image
                 source={{
@@ -354,10 +355,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     ? SVGS.Checked
                     : SVGS.DefaultCheck,
                 }}
-                style={{
-                  height: 15,
-                  width: 15,
-                }}
+                style={[
+                  {
+                    height: 15,
+                    width: 15,
+                  },
+                  !notInvited && { backgroundColor: 'rgba(0,0,0,0.1)' },
+                ]}
               />
             </TouchableOpacity>
           ),
