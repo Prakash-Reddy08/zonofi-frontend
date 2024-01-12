@@ -37,7 +37,6 @@ import {
   selectedChannelType,
 } from '../move-channel-modal/move-channel-modal';
 import WarningModal from '../warning-modal/warning-modal';
-import { usePubNub } from 'pubnub-react';
 import { Emoji } from 'emoji-picker-react';
 import { CreateFolderModal } from '../create-folder-modal/create-folder-modal';
 import CreateChannelModal from '../create-channel-modal/create-channel-modal';
@@ -67,11 +66,10 @@ interface Item {
   child?: Item[];
   isRoot: boolean;
   parentId?: string;
-  unReadMessagesCount?: number
+  unReadMessagesCount?: number;
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
-  const pubNub = usePubNub();
   const { theme } = React.useContext(ThemeContext);
   const [rightClickPopoverOpen, setRightClickPopoverOpen] =
     React.useState(false);
@@ -103,11 +101,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUser = useGetLoggedInUserType();
   const currentChannelId = useAppSelector(getCurrentChannelId);
-  const user = useAppSelector(getUserData);
   const channelListData = useAppSelector(getAllChannels);
   const folderListData = useAppSelector(getAllFolders);
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
-
 
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
@@ -376,11 +372,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const onChannelPress = (channelId: string) => {
     dispatch(updateCurrentChannel(channelId));
-    dispatch(upsertChannel({
-      id: channelId,
-      unReadMessagesCount: 0
-    }))
-
+    dispatch(
+      upsertChannel({
+        id: channelId,
+        unReadMessagesCount: 0,
+      })
+    );
 
     const channel = channelListData[channelId];
     if (!channel?.channelMembers) {
@@ -476,7 +473,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             }
             primary={listItem?.name}
           />
-          {isChannel && currentChannelId === listItem.id && (
+          {isChannel && (
             <ListItemIcon
               sx={{
                 display: 'flex',
@@ -486,7 +483,27 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               className="addMembersIcon"
               onClick={() => props.addChannelMembersModalOpen(false)}
             >
-              <Icon name="user-plus" type="feather" size={16} />
+              {currentChannelId === listItem.id && (
+                <Icon name="user-plus" type="feather" size={16} />
+              )}
+              {listItem?.unReadMessagesCount ? (
+                <div
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    color: '#FFFFFF',
+                    fontSize: 12,
+                    backgroundColor: '#4481b4',
+                    borderRadius: 12,
+                    padding: 4,
+                    marginLeft: 4,
+                    minWidth: 16,
+                    height: 16,
+                    textAlign: 'center',
+                  }}
+                >
+                  {listItem?.unReadMessagesCount}
+                </div>
+              ) : null}
             </ListItemIcon>
           )}
         </ListItemButton>
@@ -549,11 +566,11 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     return {
       iconId: chnl?.emojiId,
       id: chnl?.id,
-      name: `${chnl?.channelName} - ${chnl?.unReadMessagesCount ?? 0}`,
+      name: chnl?.channelName,
       isFolder: false,
       isRoot: _.isEmpty(chnl?.folderId),
       parentId: chnl?.folderId,
-      unReadMessagesCount: chnl?.unReadMessagesCount ?? 0
+      unReadMessagesCount: chnl?.unReadMessagesCount ?? 0,
     };
   };
 
