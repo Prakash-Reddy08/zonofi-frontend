@@ -1,16 +1,16 @@
 import {
+  Media,
   getCurrentChannelId,
   getCurrentChannelMessages,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { MessageType, ThemeContext } from '@zonofi/shared';
+import { MessageType, ThemeContext, openFileInNewTab } from '@zonofi/shared';
 import React, { useState } from 'react';
 
 interface ChannelMediaViewProps {}
 
 export const ChannelMediaView: React.FC<ChannelMediaViewProps> = () => {
   const { theme } = React.useContext(ThemeContext);
-  // const [messages] = useAtom(CurrentChannelMessagesAtom);
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const messages = useAppSelector(getCurrentChannelMessages(currentChannelId));
   const [selectedTab, setSelectedTab] = useState<MessageType>(
@@ -23,14 +23,40 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = () => {
     return files;
   };
 
-  const tabMap: { [tab: string]: { title: string; data: string } } = {
+  const renderMedia = (files: Media[]) => {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexWrap: 'nowrap',
+          gap: 4,
+        }}
+      >
+        {files.map((media) => {
+          const { cUrl, name } = media;
+
+          return (
+            <img
+              alt={name}
+              src={cUrl}
+              onClick={() => openFileInNewTab(cUrl || '', name)}
+              style={{ height: 100, width: 100, borderRadius: 4 }}
+            />
+          );
+        })}
+      </div>
+    );
+  };
+
+  const tabMap: { [tab: string]: { title: string; data: JSX.Element } } = {
     [MessageType.IMAGE]: {
       title: 'Media',
-      data: MessageType.IMAGE,
+      data: renderMedia(getFiles(MessageType.IMAGE)),
     },
     [MessageType.FILE]: {
       title: 'Docs',
-      data: MessageType.FILE,
+      data: <div />,
     },
   };
 
@@ -59,6 +85,7 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = () => {
           width: '100%',
           display: 'flex',
           flexDirection: 'row',
+          marginBottom: 16,
         }}
       >
         {Object.entries(tabMap).map(([key, { title }]) => (

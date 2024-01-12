@@ -1,17 +1,19 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { MessageEnvelope } from './model';
+import { Media, MessageEnvelope } from './model';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
   msgPagination: { [channel: string]: boolean };
+  msgMedia: { [msgId: string]: Media[] };
 }
 
 export const initialMsgState: MsgState = {
   messages: {},
   msgPagination: {},
+  msgMedia: {},
 };
 
 export const msgSlice = createSlice({
@@ -40,6 +42,13 @@ export const msgSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.msgPagination[channelId] = pagination;
     },
+    updateMessageMedia(
+      state,
+      action: PayloadAction<{ msgId: string; files: Media[] }>
+    ) {
+      const { files, msgId } = action.payload;
+      state.msgMedia[msgId] = files;
+    },
   },
 });
 
@@ -47,6 +56,7 @@ export const {
   updateMessages,
   updateMessagesByChannelId,
   updateChannelPagination,
+  updateMessageMedia,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -68,3 +78,8 @@ export const getCurrentChannelPagination = (channelId: string) =>
     getMsgSliceState,
     (state) => state.msgPagination?.[channelId] || false
   );
+
+export const getMessageMedia = createSelector(
+  getMsgSliceState,
+  (state) => state.msgMedia
+);

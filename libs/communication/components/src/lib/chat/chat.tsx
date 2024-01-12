@@ -36,12 +36,14 @@ import {
   getAllChannels,
   getAllMessages,
   getCurrentChannelId,
+  getMessageMedia,
   getUserData,
   updateCurrentChannel,
   updateMessages,
   upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ms } from 'date-fns/locale';
 
 export interface ChatProps {
   children?: ReactNode;
@@ -157,6 +159,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   };
   const allChannels = useAppSelector(getAllChannels);
   const selectedChannelId = useAppSelector(getCurrentChannelId);
+  const messageMedia = useAppSelector(getMessageMedia);
 
   /**
    * Destructure props to easily pass them to dependency arrays
@@ -219,6 +222,9 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
       try {
         const msg = message?.message as MessagePayload;
         if (msg?.media?.length) {
+          // if (messageMedia?.[msg._id]?.length)
+          //   msg.media = messageMedia[msg._id];
+          // else {
           const { media } = msg || {};
           const filePromises = media?.map(async (file) => {
             const presignedUrl = await getMediaUrl(
@@ -232,6 +238,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           });
           const allFiles = await Promise.all(filePromises);
           msg.media = allFiles;
+          // }
         }
         message.message = msg;
         if (!usersMeta.find((u) => u.id === message.publisher))
@@ -241,12 +248,14 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
         messagesClone[message.channel].push(message);
         setMessages(messagesClone);
 
-        const currentChannel = allChannels?.[message.channel]
+        const currentChannel = allChannels?.[message.channel];
         if (currentChannel?.id !== selectedChannelId) {
-          dispatch(upsertChannel({
-            id: message.channel,
-            unReadMessagesCount: currentChannel.unReadMessagesCount + 1
-          }))
+          dispatch(
+            upsertChannel({
+              id: message.channel,
+              unReadMessagesCount: currentChannel.unReadMessagesCount + 1,
+            })
+          );
         }
 
         if (onMessageProp) onMessageProp(message);

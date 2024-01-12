@@ -471,7 +471,32 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 ? listItemTextStyleForChildFolder
                 : listItemTextStyle
             }
-            primary={listItem?.name}
+            primary={
+              <>
+                {listItem?.name}
+                {listItem?.unReadMessagesCount ? (
+                  <div
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      color: '#FFFFFF',
+                      fontSize: 10,
+                      backgroundColor: '#4481b4',
+                      borderRadius: 12,
+                      paddingLeft: 4,
+                      paddingRight: 4,
+                      paddingTop: 1,
+                      paddingBottom: 1,
+                      marginLeft: 4,
+                      width: 16,
+                      height: 14,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {listItem?.unReadMessagesCount}
+                  </div>
+                ) : null}
+              </>
+            }
           />
           {isChannel && (
             <ListItemIcon
@@ -486,24 +511,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               {currentChannelId === listItem.id && (
                 <Icon name="user-plus" type="feather" size={16} />
               )}
-              {listItem?.unReadMessagesCount ? (
-                <div
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    color: '#FFFFFF',
-                    fontSize: 12,
-                    backgroundColor: '#4481b4',
-                    borderRadius: 12,
-                    padding: 4,
-                    marginLeft: 4,
-                    minWidth: 16,
-                    height: 16,
-                    textAlign: 'center',
-                  }}
-                >
-                  {listItem?.unReadMessagesCount}
-                </div>
-              ) : null}
             </ListItemIcon>
           )}
         </ListItemButton>

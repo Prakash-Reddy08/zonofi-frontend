@@ -2,18 +2,19 @@ import { useState, useEffect } from 'react';
 import { useAtom } from 'jotai';
 import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
-import { MessagePayload } from '../types';
+import { Media, MessagePayload } from '../types';
 import {
   ThemeAtom,
   TypingIndicatorTimeoutAtom,
   UsersMetaAtom,
   ErrorFunctionAtom,
-  LocalFiles,
 } from '../state-atoms';
 import { UriFileInput } from 'pubnub';
 import {
+  dispatch,
   getCurrentChannelId,
   getUserData,
+  updateMessageMedia,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -65,7 +66,6 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
 
   const [text, setText] = useState(draftMessage || '');
   const [file, setFile] = useState<FileUploadOutput[]>([]);
-  const [, setFileInfo] = useAtom(LocalFiles);
   const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
   const [loader, setLoader] = useState(false);
@@ -136,18 +136,17 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
                 },
                 'put'
               );
-
               const uploadFile = { type: f.file.type, uri: f.uri as string };
               await UploadToS3(presignedUrl, uploadFile);
               files.push(fileInfo);
             })
           );
-          const localFiles = file?.map((f) => ({
+          const localFiles: Media[] = file?.map((f) => ({
             name: f.name,
-            type: f.file.type,
-            url: f.uri as string,
+            cntType: f.file.type,
+            path: f.uri as string,
           }));
-          setFileInfo({ [messageId]: localFiles });
+          dispatch(updateMessageMedia({ msgId: messageId, files: localFiles }));
           message = { ...message, media: files };
         } catch (error) {
           onError(error);

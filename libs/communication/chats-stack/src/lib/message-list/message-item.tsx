@@ -6,7 +6,6 @@ import {
   useMessageListCore,
   COMMS_SVGS,
   MessagePayload,
-  MessageFile,
 } from '@zonofi/communication-components';
 import { displayDateTime } from '../helpers';
 import Icon from 'react-native-easy-icon';
@@ -14,7 +13,7 @@ import { Avatar } from '../avatar';
 import { MessageType } from '@zonofi/shared';
 import { MessageActions } from '../message-actions';
 import { DisplayMessage } from '../display-message';
-import { dispatch, getAllChannels, upsertChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -43,7 +42,6 @@ export type ItemProps = Pick<
     | 'reactionsPicker'
   >;
   scrollToBottom: () => void;
-  localFiles: { [message: string]: MessageFile[] };
 };
 
 export const MessageListItem = React.memo(Item, (prev, next) => {
@@ -70,7 +68,6 @@ function Item({
   scrolledBottom,
   setEmojiPickerShown,
   users,
-  localFiles,
 }: ItemProps) {
   const {
     bubbleRenderer,
@@ -116,8 +113,6 @@ function Item({
       }
     );
   }
-
-
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
@@ -165,7 +160,6 @@ function Item({
             channel={currentChannel}
             isEdit={isEdit}
             envelope={envelope}
-            localFiles={localFiles}
             pubnub={pubnub}
             onCloseEdit={() => setIsEdit(false)}
           />
