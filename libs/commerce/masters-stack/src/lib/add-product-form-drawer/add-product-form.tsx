@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
   FormControl,
@@ -9,13 +9,25 @@ import {
   TextField,
 } from '@mui/material';
 import { StyleSheet } from 'react-native';
-import { Button, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Button,
+  ErrorVariants,
+  Modal,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { Text } from 'react-native';
 import {
+  Product,
+  ProductVariantList,
+  dispatch,
   getPrincipalWorkspaceDetails,
+  showToast,
   useAppSelector,
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
+import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import { WarningModal } from './warning-modal';
 
 interface TextInputProps {
   label: string;
@@ -38,6 +50,9 @@ interface Item {
 }
 
 interface ProductDetails {
+  id?: number;
+  productId?: number;
+  productVariantId?: number;
   title: string;
   sku: string;
   description: string;
@@ -52,17 +67,41 @@ interface ProductDetails {
   uom: string;
   packSize: string;
   boxQty: string;
+  currentStock: string;
+  cfaInventory: string;
+  sales: string;
+  inventoryDays: string;
+  sortOrder: string;
+  minOrderQty: string;
+  maxOrderQty: string;
+  qtyMultiplier: string;
+  expiry: string;
+  conditions: string;
+  zins: boolean;
+  shelfLife: string;
+  grossWeight: string;
+  netWeight: string;
+  volume: string;
 }
 
-export const AddProductForm: React.FC<any> = ({
+interface AddProductFormProps {
+  setFormEdited: (val: boolean) => any;
+  closeDrawer: (refreshList: boolean) => void;
+  selectedProductDetails: Product | undefined | null;
+}
+
+export const AddProductForm: React.FC<AddProductFormProps> = ({
   setFormEdited,
-}: {
-  setFormEdited: () => any;
+  closeDrawer,
+  selectedProductDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [productDetails, setProductDetails] = useState<ProductDetails>({
+    id: 0,
+    productId: 0,
+    productVariantId: 0,
     title: '',
     sku: '',
     description: '',
@@ -77,8 +116,27 @@ export const AddProductForm: React.FC<any> = ({
     uom: '',
     packSize: '',
     boxQty: '',
+    currentStock: '',
+    cfaInventory: '',
+    sales: '',
+    inventoryDays: '',
+    sortOrder: '',
+    minOrderQty: '',
+    maxOrderQty: '',
+    qtyMultiplier: '',
+    expiry: '',
+    conditions: '',
+    zins: false,
+    shelfLife: '',
+    grossWeight: '',
+    netWeight: '',
+    volume: '',
   });
   const [isFormValid, setIsFormValid] = useState(false);
+  const [errorModal, setErrorModal] = useState({
+    show: false,
+    message: '',
+  });
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
@@ -87,7 +145,7 @@ export const AddProductForm: React.FC<any> = ({
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
     name: string
   ) => {
-    setFormEdited();
+    setFormEdited(true);
     setProductDetails((prevState) => {
       return {
         ...prevState,
@@ -97,7 +155,7 @@ export const AddProductForm: React.FC<any> = ({
   };
 
   const onSelect = (e: SelectChangeEvent<string>, name: string) => {
-    setFormEdited();
+    setFormEdited(true);
     setProductDetails((prevState) => {
       return {
         ...prevState,
@@ -183,33 +241,8 @@ export const AddProductForm: React.FC<any> = ({
     );
   };
 
-  const onSubmit = () => {
-    console.log('submitting: ', productDetails);
-    // createProduct({
-    //   workspaceId: selectedPrincipal?.sellerId,
-    //   body: {
-    //     parentSku: '',
-    //     name: '',
-    //     productVariants: [],
-    //     customFields: undefined,
-    //     productAttributes: [],
-    //   },
-    // });
-  };
-
-  useEffect(() => {
-    const { title, sku, pts, collection } = productDetails;
-    if (title && sku && pts) {
-      setIsFormValid(true);
-    } else {
-      setIsFormValid(false);
-    }
-  }, [productDetails]);
-
-  console.log('productDetails: ', productDetails);
-
-  return (
-    <>
+  const formOne = () => {
+    return (
       <ScrollView style={styles.container}>
         <View style={{ ...styles.block }}>
           {blockTitle('Product Details')}
@@ -258,7 +291,7 @@ export const AddProductForm: React.FC<any> = ({
               label: 'Division',
               value: productDetails?.division,
             })}
-            {dropDownInput({
+            {/* {dropDownInput({
               name: 'collection',
               label: 'Collection',
               value: productDetails?.collection,
@@ -267,7 +300,7 @@ export const AddProductForm: React.FC<any> = ({
                 { label: 'Item 2', value: 'item 2' },
                 { label: 'Item 3', value: 'item 3' },
               ],
-            })}
+            })} */}
           </View>
         </View>
         <View style={{ ...styles.block }}>
@@ -323,13 +356,305 @@ export const AddProductForm: React.FC<any> = ({
           </View>
         </View>
       </ScrollView>
+    );
+  };
+
+  const formTwo = () => {
+    return (
+      <ScrollView style={styles.container}>
+        <View style={{ ...styles.block }}>
+          {blockTitle('Stock and Sales')}
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'currentStock',
+              label: 'Current Stock',
+              value: productDetails?.currentStock,
+            })}
+
+            {textInput({
+              name: 'cfaInventory',
+              label: 'CFA Inventory',
+              value: productDetails?.cfaInventory,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'sales',
+              label: 'Sales',
+              value: productDetails?.sales,
+            })}
+            {textInput({
+              name: 'inventoryDays',
+              label: 'Inventory Days',
+              value: productDetails?.inventoryDays,
+            })}
+          </View>
+        </View>
+        <View style={{ ...styles.block }}>
+          {blockTitle('Product Attributes')}
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'sortOrder',
+              label: 'Sort Order',
+              value: productDetails?.sortOrder,
+            })}
+            {textInput({
+              name: 'minOrderQty',
+              label: 'Min Order Qty',
+              value: productDetails?.minOrderQty,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'maxOrderQty',
+              label: 'Max Order Qty',
+              value: productDetails?.maxOrderQty,
+            })}
+            {textInput({
+              name: 'qtyMultiplier',
+              label: 'Qty Multiplier',
+              value: productDetails?.qtyMultiplier,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'expiry',
+              label: 'Product Expiry',
+              value: productDetails?.expiry,
+            })}
+            {textInput({
+              name: 'conditions',
+              label: 'Conditions',
+              value: productDetails?.conditions,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {/* {textInput({
+              name: 'zins',
+              label: 'ZINS',
+              value: productDetails?.zins,
+            })} */}
+            {textInput({
+              name: 'shelfLife',
+              label: 'Shelf Life',
+              value: productDetails?.shelfLife,
+            })}
+          </View>
+        </View>
+        <View style={{ ...styles.block }}>
+          {blockTitle('Shipping & Size')}
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'grossWeight',
+              label: 'Gross Weight',
+              value: productDetails?.grossWeight,
+            })}
+            {textInput({
+              name: 'netWeight',
+              label: 'Net Weight',
+              value: productDetails?.netWeight,
+            })}
+          </View>
+
+          <View style={{ ...styles.section }}>
+            {textInput({
+              name: 'volume',
+              label: 'Volume',
+              value: productDetails?.volume,
+            })}
+          </View>
+        </View>
+      </ScrollView>
+    );
+  };
+
+  const tabs = [
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Details"
+          icon={
+            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+          }
+        />
+      ),
+      tabView: formOne(),
+    },
+    {
+      tabOption: (focus: boolean) => (
+        <DrawerTab
+          focused={focus}
+          text="Other Info"
+          icon={
+            focus ? (
+              <img src={SVGS.OtherInfoGreen} />
+            ) : (
+              <img src={SVGS.OtherInfo} />
+            )
+          }
+        />
+      ),
+      tabView: formTwo(),
+    },
+  ];
+
+  const onSubmit = () => {
+    let productVariant: ProductVariantList = {
+      name: productDetails?.title,
+      sku: productDetails?.sku,
+      sortOrder: 0,
+      shortName: productDetails?.title,
+      shortDescription: productDetails?.description,
+      taxCategoryId: Number(productDetails?.tax),
+      ean: '',
+      hsnCode: productDetails?.hsn,
+      baseUom: productDetails?.uom,
+      packSize: Number(productDetails?.packSize),
+      minOrderQty: Number(productDetails?.minOrderQty),
+      maxOrderQty: Number(productDetails?.maxOrderQty),
+      qtyMultiplier: Number(productDetails?.qtyMultiplier),
+      grossWeight: Number(productDetails?.grossWeight),
+      netWeight: Number(productDetails?.netWeight),
+      volume: Number(productDetails?.volume),
+      warrentyInformation: '',
+      condition: '',
+      facets: [],
+      MRP: Number(productDetails?.mrp) * 100,
+      PTR: Number(productDetails?.ptr) * 100,
+      price: Number(productDetails?.pts) * 100,
+      upcCode: productDetails?.upc,
+      stock: Number(productDetails?.currentStock),
+      ZINS: productDetails?.zins,
+      listPrice: 0,
+      sales: Number(productDetails?.sales),
+      minRemShelfLife: Number(productDetails?.shelfLife),
+    };
+    if (productDetails?.id !== 0) {
+      productVariant = {
+        ...productVariant,
+        id: productDetails?.id,
+        productId: productDetails?.productId,
+        productVariantId: productDetails?.productVariantId,
+      };
+    }
+    createProduct({
+      workspaceId: selectedPrincipal?.sellerId,
+      body: {
+        parentSku: productDetails?.sku,
+        name: productDetails?.title,
+        productVariants: [productVariant],
+        customFields: {},
+        productAttributes: [
+          {
+            baseUom: productDetails?.uom ?? '0',
+            packSize: Number(productDetails?.packSize),
+          },
+        ],
+      },
+    });
+  };
+
+  const isBtnDisabled = useMemo(() => {
+    return createProductResponse?.isLoading || !isFormValid;
+  }, [createProductResponse, isFormValid]);
+
+  useEffect(() => {
+    const { title, sku, pts, collection } = productDetails;
+    if (title && sku && pts) {
+      setIsFormValid(true);
+    } else {
+      setIsFormValid(false);
+    }
+  }, [productDetails]);
+
+  useEffect(() => {
+    if (createProductResponse?.isSuccess) {
+      if (createProductResponse?.data?.message === 'success') {
+        closeDrawer(true);
+        setFormEdited(false);
+        if (selectedProductDetails) {
+          dispatch(
+            showToast({
+              message: 'Product details updated!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        } else {
+          dispatch(
+            showToast({
+              message: 'Product created successfully!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        }
+      }
+    } else if (createProductResponse?.isError) {
+      setErrorModal({
+        show: true,
+        message: (createProductResponse?.error as any)?.data?.message,
+      });
+    }
+  }, [createProductResponse]);
+
+  useEffect(() => {
+    if (selectedProductDetails) {
+      const details = selectedProductDetails?.productVariants[0];
+      setProductDetails({
+        id: details?.id,
+        productId: details?.productId,
+        productVariantId: details?.productVariantId,
+        title: details?.name,
+        sku: details?.sku,
+        description: details?.shortDescription ?? '',
+        upc: details?.upcCode?.toString() ?? '',
+        hsn: details?.hsnCode?.toString() ?? '',
+        division: '',
+        collection: '',
+        pts: (details?.price / 100).toFixed(2),
+        ptr: details?.PTR ? (details?.PTR / 100).toFixed(2) : '',
+        mrp: (details?.MRP / 100).toFixed(2),
+        tax: details?.taxCategory?.name?.toString(),
+        uom: details?.baseUom?.toString() ?? '',
+        packSize: details?.packSize?.toString(),
+        boxQty: '',
+        currentStock: details?.stock?.toString() ?? '',
+        cfaInventory: '',
+        sales: details?.sales?.toString() ?? '',
+        inventoryDays: '',
+        sortOrder: details?.sortOrder?.toString(),
+        minOrderQty: details?.minOrderQty?.toString(),
+        maxOrderQty: details?.maxOrderQty?.toString(),
+        qtyMultiplier: details?.qtyMultiplier?.toString(),
+        expiry: '',
+        conditions: details?.condition,
+        zins: false,
+        shelfLife: details?.minRemShelfLife?.toString() ?? '',
+        grossWeight: details?.grossWeight?.toString(),
+        netWeight: details?.netWeight?.toString(),
+        volume: details?.volume?.toString(),
+      });
+    }
+  }, [selectedProductDetails]);
+
+  return (
+    <>
+      <TabNavigator TabList={tabs} />
       <Button
-        text="Save"
-        variant={isFormValid ? 'gradient' : 'plain'}
+        text={createProductResponse.isLoading ? 'Please Wait...' : 'Save'}
+        variant={!isBtnDisabled ? 'gradient' : 'plain'}
         plainColor={colors.chineseWhite.primary}
         gradientColors={Object.values(theme.gradientButton)}
         onPress={onSubmit}
-        disabled={!isFormValid}
+        disabled={isBtnDisabled}
         textStyle={{
           ...theme.fontConfig.regular,
           textAlign: 'center',
@@ -338,6 +663,48 @@ export const AddProductForm: React.FC<any> = ({
         }}
         outerStyle={{
           ...styles.btnOuter,
+        }}
+      />
+      <Modal
+        open={errorModal.show}
+        onClickClose={() =>
+          setErrorModal({
+            show: false,
+            message: '',
+          })
+        }
+        modalContent={
+          <WarningModal
+            title={
+              selectedProductDetails
+                ? 'Product Update Failed!'
+                : 'Product Creation Failed!'
+            }
+            description={errorModal.message}
+            btnLeftText={'Discard'}
+            btnLeftOnClick={() => {
+              setErrorModal({
+                show: false,
+                message: '',
+              });
+              closeDrawer(false);
+              setFormEdited(false);
+            }}
+            btnRightText={'Continue Editing'}
+            btnRightOnClick={() =>
+              setErrorModal({
+                show: false,
+                message: '',
+              })
+            }
+          />
+        }
+        customModalStyle={{
+          width: '30%',
+          padding: '2%',
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
         }}
       />
     </>
@@ -353,7 +720,7 @@ const styles = StyleSheet.create({
   block: {
     borderBottomWidth: 1,
     borderBottomColor: colors.grey.color,
-    paddingBottom: 15,
+    paddingBottom: 25,
     marginBottom: 25,
   },
   blockTitle: {

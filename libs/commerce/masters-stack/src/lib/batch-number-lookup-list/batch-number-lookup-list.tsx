@@ -397,12 +397,14 @@ export const BatchNumberLookupList: React.FC<BatchNumberLookupListProps> = ({
             wrapperClassName="fixActionColumn"
             columns={columns}
             data={getRowCellDataMap(filteredData ?? [])}
+            minHeight={'76vh'}
           />
         ) : (
           <EmptyView
             image={SVGS.NoProducts}
             header={'No matching results are available.'}
             subHeader={''}
+            minHeight={'76vh'}
           />
         )}
       </View>

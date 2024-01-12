@@ -20,6 +20,7 @@ import {
   CustomSvg,
   AvatarNameStatus,
   Button,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -87,6 +88,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setCreateReturnType,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
+  const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
+    useInviteViaEmailMutation();
+  const [bulkinviteViaSMS, bulkinviteViaSMSResponse] =
+    useInviteViaEmailMutation();
 
   const [shareInvite, shareInviteResponse] = useLazyGetShareInviteQuery();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
@@ -96,14 +101,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
-  React.useEffect(() => {
-    if (inviteResponse?.data?.success) {
-      setInviteSuccessModal(true);
-      setTimeout(() => {
-        buildData();
-      }, 2500);
-    }
-  }, [inviteResponse?.data]);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -188,12 +185,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  React.useEffect(() => {
-    if (customerStatusRes?.data?.success) {
-      buildData();
-    }
-  }, [customerStatusRes]);
-
   const renderAddTeamModal = () => {
     return (
       <Modal
@@ -256,110 +247,66 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const renderModal = () => {
     return (
-      <Modal
-        animationType="fade"
-        transparent
-        visible={inviteSuccessModal}
-        onRequestClose={() => {
-          setInviteSuccessModal(false);
+      <RNModal
+        open={inviteSuccessModal}
+        onClickClose={() => setInviteSuccessModal(false)}
+        customModalStyle={{
+          width: '28%',
+          padding: '2%',
+          borderRadius: 15,
         }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            bottom: 0,
-            right: 0,
-            background: 'rgba(0, 0, 0, 0.6)',
-            backdropFilter: 'blur(8px)',
-          }}
-        />
-        <View
-          style={{
-            width: 586,
-            height: 669,
-            margin: 'auto',
-            borderRadius: 22,
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            backgroundColor: theme.enableEdit
-              ? theme.drawer.background
-              : theme.primary,
-          }}
-        >
-          <View
-            style={{
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginTop: '90px',
-            }}
-          >
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+        modalContent={
+          <>
             <View
               style={{
-                width: 120,
-                height: 120,
-                borderRadius: 60,
-                alignItems: 'center',
                 justifyContent: 'center',
-                marginBottom: 10,
-                backgroundColor: '',
+                marginHorizontal: 'auto',
+                alignItems: 'center',
+                backgroundColor: theme.enableEdit
+                  ? theme.drawer.background
+                  : theme.primary,
               }}
             >
-              <Icon
-                type="feather"
-                name="check"
-                size={80}
+              <Image
+                source={{ uri: SVGS.AcceptTick }}
                 style={{
-                  color: theme.text.primary,
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  height: 100,
+                  width: 100,
+                  marginTop: 25,
+                  marginBottom: 15,
                 }}
               />
-            </View>
-            <Text
-              style={{
-                fontSize: 12,
-                fontWeight: '500',
-                color: theme.text.primary,
-                lineHeight: 30,
-              }}
-            >
-              {'Invite sent successfully!'}
-            </Text>
-          </View>
-          <TouchableOpacity
-            onPress={() => {
-              setInviteSuccessModal(false);
-            }}
-          >
-            <LinearGradient
-              colors={['#4481B4', '#22415A']}
-              style={{
-                width: 350,
-                height: 56,
-                borderRadius: 6,
-                marginHorizontal: 15,
-                marginVertical: 25,
-                justifyContent: 'center',
-                alignItems: 'center',
-                flexDirection: 'row',
-              }}
-            >
               <Text
-                style={{
-                  fontSize: 12,
-                  color: '#fff',
-                  textAlign: 'center',
-                }}
+                style={[
+                  {
+                    marginTop: 10,
+                    marginBottom: 45,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
               >
-                Dismiss
+                Invite sent successfully
               </Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
-      </Modal>
+            </View>
+            <Button
+              variant={'gradient'}
+              text={'Done'}
+              onPress={() => setInviteSuccessModal(false)}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  color: colors.white.color,
+                },
+              ]}
+            />
+          </>
+        }
+      />
     );
   };
 
@@ -367,6 +314,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
+      const notInvited = item?.status === 'N';
       return {
         customerSelection: {
           title: (
@@ -385,7 +333,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           image: (
             <TouchableOpacity
               onPress={() => {
-                if (item?.status === 'N') {
+                if (notInvited) {
                   if (selectedRows?.includes(item)) {
                     setSelectedRows(
                       selectedRows?.filter((x) => x?.id !== item?.id)
@@ -399,7 +347,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 paddingRight: 20,
                 paddingLeft: 5,
               }}
-              disabled={item?.status !== 'N'}
+              disabled={!notInvited}
             >
               <Image
                 source={{
@@ -407,10 +355,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     ? SVGS.Checked
                     : SVGS.DefaultCheck,
                 }}
-                style={{
-                  height: 15,
-                  width: 15,
-                }}
+                style={[
+                  {
+                    height: 15,
+                    width: 15,
+                  },
+                  !notInvited && { backgroundColor: 'rgba(0,0,0,0.1)' },
+                ]}
               />
             </TouchableOpacity>
           ),
@@ -781,9 +732,54 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     checkboxData
   );
 
+  const inviteAll = (type: string) => {
+    const allRequests = selectedRows?.map(async (item) => {
+      if (type === 'EMAIL') {
+        const response = await bulkinviteViaEmail({
+          inviteId: item?.id,
+          senderWorkspaceId: item?.senderWorkspaceId,
+          reInviteType: type,
+        }).unwrap();
+        console.log('response: ', response);
+        return response;
+      } else {
+        const response = await bulkinviteViaSMS({
+          inviteId: item?.id,
+          senderWorkspaceId: item?.senderWorkspaceId,
+          reInviteType: type,
+        }).unwrap();
+        console.log('response: ', response);
+        return response;
+      }
+    });
+
+    Promise.all(allRequests).then((res) => {
+      setSelectedRows([]);
+      setInviteSuccessModal(true);
+      setTimeout(() => {
+        buildData();
+      }, 2000);
+    });
+  };
+
   useEffect(() => {
     setSelectedRows([]);
   }, [customersList]);
+
+  useEffect(() => {
+    if (customerStatusRes?.data?.success) {
+      buildData();
+    }
+  }, [customerStatusRes]);
+
+  useEffect(() => {
+    if (inviteResponse?.data?.success) {
+      setInviteSuccessModal(true);
+      setTimeout(() => {
+        buildData();
+      }, 2500);
+    }
+  }, [inviteResponse?.data]);
 
   return (
     <>
@@ -816,16 +812,17 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }}
             >
               <Button
-                variant={'gradient'}
-                text={'Invite with Email'}
-                onPress={() => {
-                  inviteViaEmail({
-                    inviteId: '',
-                    senderWorkspaceId: '',
-                    reInviteType: 'EMAIL',
-                  });
-                }}
+                variant={
+                  !bulkinviteViaEmailResponse?.isLoading ? 'gradient' : 'plain'
+                }
+                plainColor={colors.chineseWhite.primary}
                 gradientColors={Object.values(theme.gradientButton)}
+                text={
+                  bulkinviteViaEmailResponse?.isLoading
+                    ? 'Please wait...'
+                    : 'Invite with Email'
+                }
+                onPress={() => inviteAll('EMAIL')}
                 textStyle={[
                   styles.buttonText,
                   {
@@ -848,19 +845,20 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   />
                 }
                 isLoading={false}
-                disabled={inviteResponse?.isLoading}
+                disabled={bulkinviteViaEmailResponse?.isLoading}
               />
               <Button
-                variant={'gradient'}
-                text={'Invite with SMS'}
-                onPress={() => {
-                  inviteViaEmail({
-                    inviteId: '',
-                    senderWorkspaceId: '',
-                    reInviteType: 'SMS',
-                  });
-                }}
+                variant={
+                  !bulkinviteViaSMSResponse?.isLoading ? 'gradient' : 'plain'
+                }
+                plainColor={colors.chineseWhite.primary}
                 gradientColors={Object.values(theme.gradientButton)}
+                text={
+                  bulkinviteViaSMSResponse?.isLoading
+                    ? 'Please wait...'
+                    : 'Invite with SMS'
+                }
+                onPress={() => inviteAll('SMS')}
                 textStyle={[
                   styles.buttonText,
                   { fontFamily: theme.fontConfig.semiBold.fontFamily },
@@ -875,8 +873,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                     style={{ marginLeft: 8, marginTop: 3 }}
                   />
                 }
-                isLoading={false}
-                disabled={inviteResponse?.isLoading}
+                isLoading={bulkinviteViaSMSResponse?.isLoading}
+                disabled={bulkinviteViaSMSResponse?.isLoading}
               />
             </View>
           }

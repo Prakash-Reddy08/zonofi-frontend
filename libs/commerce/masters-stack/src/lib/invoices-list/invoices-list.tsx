@@ -335,6 +335,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       columns={columns}
       data={getRowCellDataMap(invoicesList ?? []) ?? []}
       wrapperClassName="fixActionColumn"
+      minHeight={'76vh'}
+      maxHeight={'76vh'}
     />
   );
 };

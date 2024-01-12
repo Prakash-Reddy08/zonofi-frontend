@@ -1,6 +1,7 @@
 import {
   LinearGradientCard,
   LoadingSpinner,
+  TableSkeleton,
   ThemeContext,
   highlight,
 } from '@zonofi/shared';
@@ -130,8 +131,8 @@ export const CfaScreen: React.FC = () => {
   }, [response]);
 
   useEffect(() => {
-    setPageNo(1)
-  },[Object.keys(appliedFilters)?.length])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length]);
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
@@ -205,7 +206,7 @@ export const CfaScreen: React.FC = () => {
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
-      style={{ flex: 1,}}
+      style={{ flex: 1 }}
     >
       <LinearGradientCard
         cardStyle={{
@@ -257,16 +258,8 @@ export const CfaScreen: React.FC = () => {
           <AppliedSmartFilterView />
         </View>
         {response?.isLoading ? (
-          <View style={{ height: '100vh' }}>
-            <View
-              style={{
-                borderWidth: 1,
-                borderColor: theme.table.highlight,
-                backgroundColor: theme.table.highlight,
-                marginHorizontal: 10,
-              }}
-            ></View>
-            <LoadingSpinner size={'large'} />
+          <View style={{ height: '83vh' }}>
+            <TableSkeleton columnCount={5} />
           </View>
         ) : (
           <View style={{ height: '95%' }}>
@@ -288,6 +281,7 @@ export const CfaScreen: React.FC = () => {
                 image={SVGS.NoCFA}
                 header={'No CFAs records found.'}
                 subHeader={''}
+                minHeight='83vh'
               />
             )}
           </View>

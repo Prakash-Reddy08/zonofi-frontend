@@ -146,6 +146,7 @@ export const AppHeader = ({
             paddingHorizontal: 12,
             paddingVertical: 8,
             alignItems: 'center',
+            maxWidth: '110vw',
             justifyContent: 'space-between',
           },
           { backgroundColor: theme.header.primary },

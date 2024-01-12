@@ -12,7 +12,7 @@ import {
   Environment,
   CustomSvg,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
   dispatch,
@@ -77,6 +77,7 @@ export const ProductsScreen: React.FC = () => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
+  const [selectedEditProduct, setSelectedEditProduct] = useState<number>(-1);
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -99,7 +100,16 @@ export const ProductsScreen: React.FC = () => {
     userType !== 'distributor' || isZonoDigital
       ? ['All']
       : ['All', 'Recommended'];
-  const columnConfig = UseTableConfigSelector('Products');
+  const productsConfig = UseTableConfigSelector('Products');
+
+  const columnConfig = useMemo(() => {
+    if (!isZonoDigital && userType === 'principal') {
+      const { action, ...rest } = productsConfig;
+      return rest;
+    } else {
+      return productsConfig;
+    }
+  }, [isZonoDigital]);
 
   //Recommended Products Variables
   const [endRecordRecProducts, setEndRecordRecProducts] = useState(0);
@@ -149,7 +159,6 @@ export const ProductsScreen: React.FC = () => {
       filter?.stockFilter === '' &&
       composition === '';
     if (checkNewFilters) {
-      console.log(selectedPrincipal, 'selectedPrincipal', 'data testing');
       salesView
         ? fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -339,7 +348,7 @@ export const ProductsScreen: React.FC = () => {
         includeCFAs: true,
       },
     };
-    if (eventType === 'searchTerm' && searchKey?.length > 2) {
+    if (eventType === 'searchTerm') {
       productSearch(params);
     } else {
       fetchProducts(params);
@@ -500,6 +509,11 @@ export const ProductsScreen: React.FC = () => {
     );
   };
 
+  const onClickEdit = (selectedProductId: number) => {
+    setSelectedEditProduct(selectedProductId);
+    setIsOpenAddProduct(true);
+  };
+
   const onOpenDrawer = (id: number) => {
     setIsOpen(true);
     setSelectedId(id);
@@ -510,8 +524,12 @@ export const ProductsScreen: React.FC = () => {
     setSelectedId(0);
   };
 
-  const onCloseAddProductDrawer = () => {
+  const onCloseAddProductDrawer = (refreshList: boolean) => {
+    setSelectedEditProduct(-1);
     setIsOpenAddProduct(false);
+    if (refreshList) {
+      getProducts();
+    }
   };
 
   const headerRight: HeaderFeatures[] =
@@ -593,7 +611,7 @@ export const ProductsScreen: React.FC = () => {
             }}
             iconViewColor={theme.table.linearGradient.primary}
             extraJSXElements={
-              isZonoDigital
+              isZonoDigital && userType === 'principal'
                 ? [
                     <Pressable
                       onPress={() => setIsOpenAddProduct(true)}
@@ -635,10 +653,12 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
+              <View style={{ height: '83vh' }}>
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
+                />
+              </View>
             ) : productsData?.length > 0 &&
               productsResponse?.data?.total > 0 ? (
               <ProductsList
@@ -652,9 +672,11 @@ export const ProductsScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
+                onClickEdit={onClickEdit}
               />
             ) : filterEmpty ? (
               <EmptyView
+                minHeight={'85.5vh'}
                 image={SVGS.NoProducts}
                 header={'No products available.'}
                 subHeader={
@@ -663,6 +685,7 @@ export const ProductsScreen: React.FC = () => {
               />
             ) : (
               <EmptyView
+                minHeight="85.5vh"
                 image={SVGS.NoProducts}
                 header={'No filtered products available.'}
                 subHeader={
@@ -728,6 +751,7 @@ export const ProductsScreen: React.FC = () => {
       <AddProductFormDrawer
         open={isOpenAddProduct}
         closeDrawer={onCloseAddProductDrawer}
+        productId={selectedEditProduct}
       />
     </>
   );
