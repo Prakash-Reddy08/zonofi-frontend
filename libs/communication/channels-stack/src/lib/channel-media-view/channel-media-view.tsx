@@ -29,7 +29,7 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = () => {
         style={{
           display: 'flex',
           flexDirection: 'row',
-          flexWrap: 'nowrap',
+          flexWrap: 'wrap',
           gap: 4,
         }}
       >
@@ -56,7 +56,7 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = () => {
     },
     [MessageType.FILE]: {
       title: 'Docs',
-      data: <div />,
+      data: <div>No Documents</div>,
     },
   };
 
@@ -101,6 +101,7 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = () => {
                 borderBottom: '2px solid #4481B4',
                 color: '#4481B4',
               }),
+              cursor: 'pointer',
             }}
             onClick={() => setSelectedTab(key as MessageType)}
           >
