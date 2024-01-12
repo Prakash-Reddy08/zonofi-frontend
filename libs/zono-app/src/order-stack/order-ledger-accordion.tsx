@@ -11,6 +11,8 @@ import {
   getOrderStatus,
   getOrderStyle,
 } from '../helpers';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface OrderLedgerAccordionProps {
   legderData: {
@@ -45,14 +47,17 @@ export const OrderLedgerAccordion: React.FC<OrderLedgerAccordionProps> = ({
         style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT10]}
       >
         <View style={[globalStyles.flexRowAlCenter]}>
-          <Tag
-            backgroundColor={importSource.backgroundColor}
-            textColor={importSource.color}
-            text={importSource.text}
-            font={globalStyles.sfProMedium14}
-            containerStyle={[globalStyles.borderRd3]}
-          />
+          {UltimateConfig.APP === AppName.PHARMCONNECT && (
+            <Tag
+              backgroundColor={importSource.backgroundColor}
+              textColor={importSource.color}
+              text={importSource.text}
+              font={globalStyles.sfProMedium14}
+              containerStyle={[globalStyles.borderRd3]}
+            />
+          )}
           <View style={[globalStyles.mL4]} />
+
           <Tag
             backgroundColor={getOrderStyle(status).backgroundColor}
             textColor={getOrderStyle(status).text}
