@@ -109,7 +109,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       end={{ x: 0, y: 0.7 }}
       style={[globalStyles.flex1, globalStyles.alignItemsCenter]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].primary} />
+      <StatusBar backgroundColor={colors['lightTheme'].header}  barStyle='dark-content'/>
       <View
         style={[
           globalStyles.posAbsolute,

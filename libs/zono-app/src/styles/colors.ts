@@ -115,11 +115,12 @@ const common = {
   denim: '#3179B6',
   lightGrassGreen: '#ADD219',
   lynxBlue: '#34A7E8',
+  deepSeaBlue: '#1231A6',
 };
 
 const zonoDigitalColors = {
   primary: '#34A7E8',
-  header: '#F8F8F8',
+  header: common.white,
   background: '#F8F8F8',
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
   secondary: '#FFFFFF',
@@ -174,6 +175,7 @@ const zonoDigitalColors = {
       one: common.white,
       two: common.white,
     },
+    header: common.white,
   },
   principalSelectionScreen: {
     statusBackground: '#FCD7D7',
@@ -195,8 +197,8 @@ const zonoDigitalColors = {
 };
 
 const pharmConnectColors = {
-  primary: '#1231A6',
-  header: '#1231A6',
+  primary: common.deepSeaBlue,
+  header: common.deepSeaBlue,
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
   secondary: '#FFFFFF',
   iconPrimary: common.white,
@@ -213,12 +215,12 @@ const pharmConnectColors = {
   darkBlueGradient: {
     firstColor: '#183FCD',
     secondColor: '#1439BB',
-    thirdColor: '#1231A6',
+    thirdColor: common.deepSeaBlue,
   },
   secondaryGradient: {
     primary: '#183FCD',
     secondary: '#183FCD',
-    tertiary: '#1231A6',
+    tertiary: common.deepSeaBlue,
   },
   authScreenColors: {
     one: '#FFFFFF',
@@ -233,7 +235,7 @@ const pharmConnectColors = {
     two: '#FBAA2F',
   },
   homeScreenBackgroundColors: {
-    first: '#1231A6',
+    first: common.deepSeaBlue,
     second: '#FFFFFF',
   },
   productsScreenTabHeaderColors: {
@@ -248,7 +250,7 @@ const pharmConnectColors = {
   },
   splashScreen: {
     backgroundGradient: {
-      one: '#1231A6',
+      one: common.deepSeaBlue,
       two: common.lavenderBlue,
       three: common.white,
     },
