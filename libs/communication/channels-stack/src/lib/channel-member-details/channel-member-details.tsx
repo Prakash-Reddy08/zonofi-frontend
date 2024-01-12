@@ -5,6 +5,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
+  Channel,
   ListInputItemOptions,
   getConfigByTableKey,
   useAppSelector,
@@ -13,8 +14,9 @@ import ChannelDetailsMembersTable from '../channel-details-members-table/channel
 import { Tab, Tabs } from '@mui/material';
 
 export interface IChannelMemberDetailsProps {
-  channelData: any;
+  channelData: Channel;
 }
+
 const OPTIONS = [
   { value: 'customers', label: 'Add Customers' },
   { value: 'teamMembers', label: 'Add Team Members' },
@@ -23,11 +25,9 @@ const OPTIONS = [
 export default function ChannelMemberDetails(
   props: IChannelMemberDetailsProps
 ) {
-  const [channelName, setChannelName] = React.useState('');
-  const [createClicked, setCreateClicked] = React.useState(false);
+  const { channelData } = props;
   const [selectedType, setSelectedType] = React.useState<number>(0);
 
-  const validationError = false;
   const { theme } = React.useContext(ThemeContext);
 
   const customersConfig = useAppSelector(
@@ -146,7 +146,7 @@ export default function ChannelMemberDetails(
             <ChannelDetailsMembersTable
               //@ts-ignore
               columnConfig={selectedType === 0 ? customersConfig : teamConfig}
-              channelData={props.channelData}
+              channelData={channelData}
               type={selectedType}
             />
           </div>
