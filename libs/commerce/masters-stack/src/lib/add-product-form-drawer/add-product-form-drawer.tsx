@@ -1,25 +1,44 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { View, Text, Modal } from 'react-native';
 import Drawer from 'react-modern-drawer';
-import { Modal as CustomModal, ThemeContext } from '@zonofi/shared';
+import {
+  Modal as CustomModal,
+  LoadingSpinner,
+  ThemeContext,
+} from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { AddProductForm } from './add-product-form';
 import { WarningModal } from './warning-modal';
+import {
+  Product,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
 
 export interface AddProductFormDrawerProps {
   open: boolean;
-  closeDrawer: () => void;
+  closeDrawer: (refreshList: boolean) => void;
+  productId: number;
 }
 
 export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
   open,
   closeDrawer,
+  productId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
   const [isHovered, setIsHovered] = useState(false);
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [formEdited, setFormEdited] = useState(false);
+  const [selectedProductDetails, setSelectedProductDetails] =
+    useState<Product | null>();
+
+  const [productDetailsAPI, productDetailsAPIResponse] =
+    useGetProductsListMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -33,9 +52,37 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
     if (formEdited) {
       setShowWarningModal(true);
     } else {
-      closeDrawer();
+      setSelectedProductDetails(null);
+      closeDrawer(false);
     }
   };
+
+  useEffect(() => {
+    if (productId !== -1) {
+      productDetailsAPI({
+        workspaceId: selectedPrincipal.sellerId,
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          productVariantId: productId,
+        },
+        params: {
+          pageNo: 1,
+          pageSize: 10,
+          customerId: selectedPrincipal?.inviteId,
+        },
+      });
+    }
+  }, [productId]);
+
+  useEffect(() => {
+    if (productDetailsAPIResponse?.isSuccess) {
+      if (productDetailsAPIResponse?.data?.products?.length) {
+        setSelectedProductDetails(productDetailsAPIResponse?.data?.products[0]);
+      }
+    }
+  }, [productDetailsAPIResponse]);
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -71,7 +118,11 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
               },
             ]}
           >
-            Add New Product
+            {productId === -1
+              ? 'Add New Product'
+              : selectedProductDetails?.productVariants[0]?.sku
+              ? `${selectedProductDetails?.productVariants[0]?.sku} - SKU Code`
+              : '-'}
           </Text>
           {isHovered ? (
             <img
@@ -89,10 +140,29 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
             />
           )}
         </View>
-        <AddProductForm
-          setFormEdited={() => setFormEdited(true)}
-          closeDrawer={closeDrawer}
-        />
+        {productDetailsAPIResponse?.isLoading ? (
+          <LoadingSpinner customStyle={{ flex: 1 }} size={'large'} />
+        ) : productDetailsAPIResponse?.isError ||
+          (productId !== -1 &&
+            !productDetailsAPIResponse?.data?.products?.length) ? (
+          <Text
+            style={{
+              flex: 1,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              ...theme.fontConfig.regular,
+            }}
+          >
+            Something went wrong!
+          </Text>
+        ) : (
+          <AddProductForm
+            setFormEdited={(val: boolean) => setFormEdited(val)}
+            closeDrawer={closeDrawer}
+            selectedProductDetails={selectedProductDetails}
+          />
+        )}
       </Drawer>
       <CustomModal
         open={showWarningModal}
@@ -105,7 +175,8 @@ export const AddProductFormDrawer: React.FC<AddProductFormDrawerProps> = ({
             btnLeftText={'Discard'}
             btnLeftOnClick={() => {
               setShowWarningModal(false);
-              closeDrawer();
+              setFormEdited(false);
+              closeDrawer(false);
             }}
             btnRightText={'Continue Editing'}
             btnRightOnClick={() => setShowWarningModal(false)}

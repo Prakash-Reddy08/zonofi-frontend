@@ -18,6 +18,8 @@ import {
 } from '@zonofi/shared';
 import { Text } from 'react-native';
 import {
+  Product,
+  ProductVariantList,
   dispatch,
   getPrincipalWorkspaceDetails,
   showToast,
@@ -48,6 +50,9 @@ interface Item {
 }
 
 interface ProductDetails {
+  id?: number;
+  productId?: number;
+  productVariantId?: number;
   title: string;
   sku: string;
   description: string;
@@ -80,18 +85,23 @@ interface ProductDetails {
 }
 
 interface AddProductFormProps {
-  setFormEdited: () => any;
-  closeDrawer: () => void;
+  setFormEdited: (val: boolean) => any;
+  closeDrawer: (refreshList: boolean) => void;
+  selectedProductDetails: Product | undefined | null;
 }
 
 export const AddProductForm: React.FC<AddProductFormProps> = ({
   setFormEdited,
   closeDrawer,
+  selectedProductDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [productDetails, setProductDetails] = useState<ProductDetails>({
+    id: 0,
+    productId: 0,
+    productVariantId: 0,
     title: '',
     sku: '',
     description: '',
@@ -135,7 +145,7 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
     name: string
   ) => {
-    setFormEdited();
+    setFormEdited(true);
     setProductDetails((prevState) => {
       return {
         ...prevState,
@@ -145,7 +155,7 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
   };
 
   const onSelect = (e: SelectChangeEvent<string>, name: string) => {
-    setFormEdited();
+    setFormEdited(true);
     setProductDetails((prevState) => {
       return {
         ...prevState,
@@ -494,43 +504,50 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
   ];
 
   const onSubmit = () => {
+    let productVariant: ProductVariantList = {
+      name: productDetails?.title,
+      sku: productDetails?.sku,
+      sortOrder: 0,
+      shortName: productDetails?.title,
+      shortDescription: productDetails?.description,
+      taxCategoryId: Number(productDetails?.tax),
+      ean: '',
+      hsnCode: productDetails?.hsn,
+      baseUom: productDetails?.uom,
+      packSize: Number(productDetails?.packSize),
+      minOrderQty: Number(productDetails?.minOrderQty),
+      maxOrderQty: Number(productDetails?.maxOrderQty),
+      qtyMultiplier: Number(productDetails?.qtyMultiplier),
+      grossWeight: Number(productDetails?.grossWeight),
+      netWeight: Number(productDetails?.netWeight),
+      volume: Number(productDetails?.volume),
+      warrentyInformation: '',
+      condition: '',
+      facets: [],
+      MRP: Number(productDetails?.mrp) * 100,
+      PTR: Number(productDetails?.ptr) * 100,
+      price: Number(productDetails?.pts) * 100,
+      upcCode: productDetails?.upc,
+      stock: Number(productDetails?.currentStock),
+      ZINS: productDetails?.zins,
+      listPrice: 0,
+      sales: Number(productDetails?.sales),
+      minRemShelfLife: Number(productDetails?.shelfLife),
+    };
+    if (productDetails?.id !== 0) {
+      productVariant = {
+        ...productVariant,
+        id: productDetails?.id,
+        productId: productDetails?.productId,
+        productVariantId: productDetails?.productVariantId,
+      };
+    }
     createProduct({
       workspaceId: selectedPrincipal?.sellerId,
       body: {
         parentSku: productDetails?.sku,
         name: productDetails?.title,
-        productVariants: [
-          {
-            name: productDetails?.title,
-            sku: productDetails?.sku,
-            sortOrder: 0,
-            shortName: productDetails?.title,
-            shortDescription: productDetails?.description,
-            price: Number(productDetails?.pts),
-            taxCategoryId: Number(productDetails?.tax),
-            ean: '',
-            hsnCode: productDetails?.hsn,
-            baseUom: productDetails?.uom,
-            packSize: Number(productDetails?.packSize),
-            minOrderQty: 0,
-            maxOrderQty: 0,
-            qtyMultiplier: 0,
-            grossWeight: 0,
-            netWeight: 0,
-            volume: 0,
-            warrentyInformation: '',
-            condition: '',
-            facets: [],
-            MRP: Number(productDetails?.mrp),
-            upcCode: productDetails?.upc,
-            stock: Number(productDetails?.currentStock),
-            ZINS: productDetails?.zins,
-            listPrice: 0,
-            sales: Number(productDetails?.sales),
-            PTR: Number(productDetails?.ptr),
-            minRemShelfLife: Number(productDetails?.shelfLife),
-          },
-        ],
+        productVariants: [productVariant],
         customFields: {},
         productAttributes: [
           {
@@ -558,15 +575,27 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
   useEffect(() => {
     if (createProductResponse?.isSuccess) {
       if (createProductResponse?.data?.message === 'success') {
-        closeDrawer();
-        dispatch(
-          showToast({
-            message: 'Product created successfully!',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
+        closeDrawer(true);
+        setFormEdited(false);
+        if (selectedProductDetails) {
+          dispatch(
+            showToast({
+              message: 'Product details updated!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        } else {
+          dispatch(
+            showToast({
+              message: 'Product created successfully!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        }
       }
     } else if (createProductResponse?.isError) {
       setErrorModal({
@@ -575,6 +604,46 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
       });
     }
   }, [createProductResponse]);
+
+  useEffect(() => {
+    if (selectedProductDetails) {
+      const details = selectedProductDetails?.productVariants[0];
+      setProductDetails({
+        id: details?.id,
+        productId: details?.productId,
+        productVariantId: details?.productVariantId,
+        title: details?.name,
+        sku: details?.sku,
+        description: details?.shortDescription ?? '',
+        upc: details?.upcCode?.toString() ?? '',
+        hsn: details?.hsnCode?.toString() ?? '',
+        division: '',
+        collection: '',
+        pts: (details?.price / 100).toFixed(2),
+        ptr: details?.PTR ? (details?.PTR / 100).toFixed(2) : '',
+        mrp: (details?.MRP / 100).toFixed(2),
+        tax: details?.taxCategory?.name?.toString(),
+        uom: details?.baseUom?.toString() ?? '',
+        packSize: details?.packSize?.toString(),
+        boxQty: '',
+        currentStock: details?.stock?.toString() ?? '',
+        cfaInventory: '',
+        sales: details?.sales?.toString() ?? '',
+        inventoryDays: '',
+        sortOrder: details?.sortOrder?.toString(),
+        minOrderQty: details?.minOrderQty?.toString(),
+        maxOrderQty: details?.maxOrderQty?.toString(),
+        qtyMultiplier: details?.qtyMultiplier?.toString(),
+        expiry: '',
+        conditions: details?.condition,
+        zins: false,
+        shelfLife: details?.minRemShelfLife?.toString() ?? '',
+        grossWeight: details?.grossWeight?.toString(),
+        netWeight: details?.netWeight?.toString(),
+        volume: details?.volume?.toString(),
+      });
+    }
+  }, [selectedProductDetails]);
 
   return (
     <>
@@ -606,7 +675,11 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
         }
         modalContent={
           <WarningModal
-            title="Product Creation Failed!"
+            title={
+              selectedProductDetails
+                ? 'Product Update Failed!'
+                : 'Product Creation Failed!'
+            }
             description={errorModal.message}
             btnLeftText={'Discard'}
             btnLeftOnClick={() => {
@@ -614,7 +687,8 @@ export const AddProductForm: React.FC<AddProductFormProps> = ({
                 show: false,
                 message: '',
               });
-              closeDrawer();
+              closeDrawer(false);
+              setFormEdited(false);
             }}
             btnRightText={'Continue Editing'}
             btnRightOnClick={() =>
