@@ -162,11 +162,13 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     flex: 1,
     textAlign: 'center',
+    minHeight: '88vh'
   },
   contentMain: {
     width: '100%',
     height: '100%',
     alignSelf: 'center',
+    minHeight: '80vh'
   },
   contentSectionOne: {
     minHeight: 90,

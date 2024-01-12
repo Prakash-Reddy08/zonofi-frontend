@@ -1,21 +1,30 @@
 import {
   COMMS_SVGS,
+  Media,
   MessageEnvelope,
-  MessageFile,
   MessagePayload,
 } from '@zonofi/communication-components';
-import { AppId, ChannelType, MessageType, downloadFile } from '@zonofi/shared';
+import {
+  AppId,
+  ChannelType,
+  MessageType,
+  downloadFile,
+  openFileInNewTab,
+} from '@zonofi/shared';
 import Pubnub from 'pubnub';
 import React, { useRef, useState, KeyboardEvent, ChangeEvent } from 'react';
 import './display-message.scss';
-import { Channel } from '@zonofi/seller-rtk-store';
+import {
+  Channel,
+  getMessageMedia,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { NewProductMessage, OrderMessage } from '@zonofi/comms-channels-stack';
 
 interface DisplayMessageProps {
   messageType: MessageType;
   isEdit: boolean;
   envelope: MessageEnvelope;
-  localFiles: { [messageId: string]: MessageFile[] };
   pubnub: Pubnub;
   onCloseEdit?: () => void;
   channel: Channel;
@@ -25,7 +34,6 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   messageType,
   isEdit,
   envelope,
-  localFiles,
   pubnub,
   onCloseEdit,
   channel,
@@ -39,15 +47,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const message = envelope.message as MessagePayload;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(editedText || message?.text);
-
-  const openFile = (url: string, filename: string) => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.download = filename;
-    link.click();
-  };
+  // const localFiles = useAppSelector(getMessageMedia);
 
   const DownloadButton = ({ url, name }) => {
     return (
@@ -135,22 +135,18 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const renderImageMessages = () => {
-    let files: MessageFile[] = [];
-    if (localFiles?.[message?._id]) {
-      files = localFiles?.[message?._id];
-    } else if (message?.media) {
-
-      files = message?.media.map((x) => ({
-        name: x.name,
-        type: x.cntType,
-        url: x.cUrl
-      }))
-    }
+    // let files: Media[] = [];
+    // if (localFiles?.[message?._id]) {
+    //   files = localFiles?.[message?._id];
+    // } else if (message?.media) {
+    //   files = message?.media;
+    // }
+    const files = message?.media || [];
 
     return (
       <div className="pn-msg__media-wrapper">
         {files?.map((file) => {
-          const { url, name } = file;
+          const { cUrl, name } = file;
           return (
             <div className="pn-msg__image-wrapper">
               <img
@@ -160,10 +156,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                     ? 'pn-msg__image__single'
                     : 'pn-msg__image__multiple'
                 }`}
-                src={url}
-                onClick={() => openFile(url, name)}
+                src={cUrl}
+                onClick={() => openFileInNewTab(cUrl, name)}
               />
-              <DownloadButton url={url} name={name} />
+              <DownloadButton url={cUrl} name={name} />
             </div>
           );
         })}
@@ -181,7 +177,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             return (
               <span
                 className="pn-msg__document"
-                onClick={() => openFile(cUrl, name)}
+                onClick={() => openFileInNewTab(cUrl, name)}
               >
                 {cntType === 'application/pdf' && (
                   <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />

@@ -4,7 +4,7 @@ import Icon from 'react-native-easy-icon';
 import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import {
   CreateChannelRequest,
-  addOrUpdateChannel,
+  upsertChannel,
   dispatch,
   getAllFolders,
   getUserData,
@@ -48,7 +48,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       props.setCreateModalOpen(false);
       const channel = createChannelResponse?.data;
       dispatch(updateCurrentChannel(channel?.id));
-      dispatch(addOrUpdateChannel(channel));
+      dispatch(upsertChannel(channel));
     }
   }, [createChannelResponse]);
 

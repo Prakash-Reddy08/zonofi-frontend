@@ -7,8 +7,10 @@ import {
   TypingIndicator,
 } from '@zonofi/communication-chats-stack';
 import {
+  dispatch,
   getCurrentChannel,
   getUserData,
+  upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import emojiData from '@emoji-mart/data';
@@ -26,27 +28,6 @@ export const Conversation: React.FC<ConversationProps> = ({
   openDetailsDrawer,
 }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
-  const user = useAppSelector(getUserData);
-
-  //will change the place
-  const pubnub = usePubNub();
-  React.useEffect(() => {
-    if (currentChannel?.id) {
-      pubnub.objects.setMemberships({
-        uuid: pubnub.getUUID(),
-        channels: [
-          {
-            id: currentChannel?.id,
-            custom: {
-              last_message_time_token: Date.now() * 1000,
-              username: user?.email + user?.lastName,
-            },
-          },
-        ],
-      });
-    }
-  }, [currentChannel]);
-
   return (
     <Chat
       theme="light"

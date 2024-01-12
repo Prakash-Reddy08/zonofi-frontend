@@ -216,7 +216,7 @@ export const OrderScreen: React.FC = () => {
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
-        importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
+        importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
       },
     };
     fetchOrderFilters(body);
@@ -259,7 +259,7 @@ export const OrderScreen: React.FC = () => {
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             customerIds: getSelectedIds(ListInputItemOptions.customers),
-            importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
+            importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
           },
           includeProductInfo: true,
           includeCFA: true,
@@ -649,6 +649,8 @@ export const OrderScreen: React.FC = () => {
           marginTop: 0,
           borderRadius: 4,
           flex: 1,
+          overflow: 'hidden',
+          height: '100%',
         }}
       >
         <View style={{ paddingHorizontal: 20 }}>
@@ -676,7 +678,7 @@ export const OrderScreen: React.FC = () => {
                       ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
                       ListInputItemOptions.customers,
-                      ListInputItemOptions.importSource
+                      ListInputItemOptions.importSource,
                     ],
               stringInputItemOptions: [],
             }}
@@ -756,10 +758,12 @@ export const OrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
+              <View style={{ height: '72vh' }}>
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
+                />
+              </View>
             ) : !_.isEmpty(ordersList) ? (
               <OrdersList
                 //@ts-ignore
@@ -784,10 +788,12 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-            <TableSkeleton
-              // columnCount={Object?.keys(columnConfig)?.length}
-              columnCount={5}
-            />
+            <View style={{ height: '72vh' }}>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            </View>
           ) : !_.isEmpty(poList) ? (
             <PoOrdersList
               navigate={navigate}
@@ -802,6 +808,7 @@ export const OrderScreen: React.FC = () => {
           ) : (
             <EmptyView
               image={SVGS.NoProducts}
+              minHeight={'75vh'}
               header={
                 filterEmptyPO
                   ? 'Sorry, we couldn’t find any Track PO’s.'

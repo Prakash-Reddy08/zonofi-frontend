@@ -23,6 +23,7 @@ import {
   getAllFolders,
   StoredFolder,
   useLazyGetChannelDetailsQuery,
+  upsertChannel,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
@@ -36,8 +37,6 @@ import {
   selectedChannelType,
 } from '../move-channel-modal/move-channel-modal';
 import WarningModal from '../warning-modal/warning-modal';
-import { updateHistoryUnreadMessageCounts } from '@zonofi/communication-components';
-import { usePubNub } from 'pubnub-react';
 import { Emoji } from 'emoji-picker-react';
 import { CreateFolderModal } from '../create-folder-modal/create-folder-modal';
 import CreateChannelModal from '../create-channel-modal/create-channel-modal';
@@ -67,10 +66,10 @@ interface Item {
   child?: Item[];
   isRoot: boolean;
   parentId?: string;
+  unReadMessagesCount?: number;
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
-  const pubNub = usePubNub();
   const { theme } = React.useContext(ThemeContext);
   const [rightClickPopoverOpen, setRightClickPopoverOpen] =
     React.useState(false);
@@ -102,13 +101,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUser = useGetLoggedInUserType();
   const currentChannelId = useAppSelector(getCurrentChannelId);
-  const user = useAppSelector(getUserData);
   const channelListData = useAppSelector(getAllChannels);
   const folderListData = useAppSelector(getAllFolders);
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
-  React.useEffect(() => {
-    updateHistoryUnreadMessageCounts(pubNub, user.id);
-  }, []);
 
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
@@ -377,6 +372,13 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const onChannelPress = (channelId: string) => {
     dispatch(updateCurrentChannel(channelId));
+    dispatch(
+      upsertChannel({
+        id: channelId,
+        unReadMessagesCount: 0,
+      })
+    );
+
     const channel = channelListData[channelId];
     if (!channel?.channelMembers) {
       getChannelDetails({
@@ -469,9 +471,34 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 ? listItemTextStyleForChildFolder
                 : listItemTextStyle
             }
-            primary={listItem?.name}
+            primary={
+              <>
+                {listItem?.name}
+                {listItem?.unReadMessagesCount ? (
+                  <div
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      color: '#FFFFFF',
+                      fontSize: 10,
+                      backgroundColor: '#4481b4',
+                      borderRadius: 12,
+                      paddingLeft: 4,
+                      paddingRight: 4,
+                      paddingTop: 1,
+                      paddingBottom: 1,
+                      marginLeft: 4,
+                      width: 16,
+                      height: 14,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {listItem?.unReadMessagesCount}
+                  </div>
+                ) : null}
+              </>
+            }
           />
-          {isChannel && currentChannelId === listItem.id && (
+          {isChannel && (
             <ListItemIcon
               sx={{
                 display: 'flex',
@@ -481,7 +508,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               className="addMembersIcon"
               onClick={() => props.addChannelMembersModalOpen(false)}
             >
-              <Icon name="user-plus" type="feather" size={16} />
+              {currentChannelId === listItem.id && (
+                <Icon name="user-plus" type="feather" size={16} />
+              )}
             </ListItemIcon>
           )}
         </ListItemButton>
@@ -548,6 +577,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       isFolder: false,
       isRoot: _.isEmpty(chnl?.folderId),
       parentId: chnl?.folderId,
+      unReadMessagesCount: chnl?.unReadMessagesCount ?? 0,
     };
   };
 

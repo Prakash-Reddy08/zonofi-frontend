@@ -274,6 +274,7 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         left: 0,
         right: 0,
         zIndex: 99,
+        minWidth: 600,
         backdropFilter: 'blur(10px)',
         backgroundColor: colors.eerieBlack.opacity40,
       }}
@@ -392,6 +393,7 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     right: 0,
+    minWidth: '50vw',
     justifyContent: 'space-between',
   },
   header: {
