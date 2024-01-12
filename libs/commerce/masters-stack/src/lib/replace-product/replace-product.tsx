@@ -299,6 +299,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
               ? Number(selectedProduct?.promotions[0])
               : 0,
         },
+        minOrderQty: Number(mappingData?.packing),
         pts: selectedProduct?.price / 100 - disc,
         // (selectedProduct?.price / 100 - disc) *
         // (selectedProduct?.minOrderQty ?? selectedProduct?.promotions?.[0]?.minQtyASC),
@@ -309,7 +310,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       };
 
       updateEditableData(
-        'updateLine',
+        'remapLine',
         currentLineData?.productVariantId,
         updatedLineData
       );

@@ -219,6 +219,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
                 color: theme.enableEdit ? '#ededed' : 'rgb(128, 130, 133)',
                 width: '100%',
                 fontSize: 12,
+                maxWidth: '85%',
                 fontFamily: theme.fontConfig.regular.fontFamily,
               },
             ]}

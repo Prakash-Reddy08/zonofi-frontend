@@ -127,7 +127,6 @@ export const DivisionScreen: React.FC = () => {
     setPageNo(1);
   }, [searchTerm, Object.keys(appliedFilters)?.length]);
 
-
   useEffect(() => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
@@ -216,10 +215,12 @@ export const DivisionScreen: React.FC = () => {
         }}
       >
         {response?.isLoading ? (
-          <TableSkeleton
-            // columnCount={Object?.keys(columnConfig)?.length}
-            columnCount={5}
-          />
+          <View style={{ height: '83vh' }}>
+            <TableSkeleton
+              // columnCount={Object?.keys(columnConfig)?.length}
+              columnCount={5}
+            />
+          </View>
         ) : response?.data?.totalRecords > 0 ? (
           <DivisionList
             data={
@@ -243,6 +244,7 @@ export const DivisionScreen: React.FC = () => {
             image={SVGS.NoCFA}
             header={'No Divisions Available.'}
             subHeader={''}
+            minHeight='83vh'
           />
         )}
       </LinearGradientCard>

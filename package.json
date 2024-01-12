@@ -104,11 +104,13 @@
     "build-commerce-web-app-pharma:prod": "npx env-cmd -f .env.seller.pharma.prod nx build commerce-web-app --configuration=production",
     "build-support-web-app-pharma:prod": "npx env-cmd -f .env.seller.pharma.prod nx build support-web-app --configuration=production",
     "build-super-admin-web-app-pharma:prod": "npx env-cmd -f .env.seller.pharma.prod nx build super-admin-web-app --configuration=production",
+    "build-comms-web-app-pharma:prod": "npx env-cmd -f .env.seller.pharma.prod nx build comms-web-app --configuration=production",
     "_comment1": "==========================================> PROD PUBLISH COMMANDS ",
     "publish-seller-web-app-pharma:prod": "nx run seller-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod seller pharmConnect",
     "publish-commerce-web-app-pharma:prod": "nx run commerce-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod commerce pharmConnect",
     "publish-support-web-app-pharma:prod": "nx run support-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod support pharmConnect",
-    "publish-super-admin-web-app-pharma:prod": "nx run super-admin-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod super-admin pharmConnect"
+    "publish-super-admin-web-app-pharma:prod": "nx run super-admin-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod super-admin pharmConnect",
+    "publish-comms-web-app-pharma:prod": "nx run comms-web-app:compress-before-publish && node scripts/copy-files-to-s3.js prod comms pharmConnect"
   },
   "private": true,
   "dependencies": {
