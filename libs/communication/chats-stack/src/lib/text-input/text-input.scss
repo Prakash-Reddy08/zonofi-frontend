@@ -1,0 +1,37 @@
+:root {
+  --input__emoji-picker__bottom: 16px;
+  --input__emoji-picker__left: 16px;
+  --input__emoji-picker__right: 95px;
+
+  --input__icon__background: none;
+  --input__icon__border: none;
+  --input__icon__color: var(--chat--light__color--2);
+  --input__icon__fontSize: 13px;
+  --input__icon__margin: 0 9px;
+  --input__icon__padding: 0;
+}
+
+.pn-input {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+
+  &__emoji-picker {
+    bottom: var(--input__emoji-picker__bottom);
+    left: var(--input__emoji-picker__left);
+    right: var(--input__emoji-picker__right);
+    position: absolute;
+  }
+
+  button {
+    background: var(--input__icon__background);
+    border: var(--input__icon__border);
+    color: var(--input__icon__color);
+    cursor: pointer;
+    font-size: var(--input__icon__fontSize);
+    margin: var(--input__icon__margin);
+    padding: var(--input__icon__padding);
+  }
+}

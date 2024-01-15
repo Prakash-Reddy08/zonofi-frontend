@@ -23,7 +23,6 @@ import { EmojiPickerElementProps } from '../types';
 import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
-import { useAtom } from 'jotai';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ChannelType } from '@zonofi/shared';
 

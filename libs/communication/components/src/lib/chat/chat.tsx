@@ -9,14 +9,8 @@ import {
   SignalEvent,
   StatusEvent,
 } from 'pubnub';
-import { PubNubProvider, usePubNub } from 'pubnub-react';
-import {
-  MessageEnvelope,
-  MessagePayload,
-  RetryOptions,
-  Themes,
-  UserEntity,
-} from '../types';
+import { usePubNub } from 'pubnub-react';
+import { RetryOptions, Themes, UserEntity } from '../types';
 import { cloneDeep, set as setDeep } from 'lodash';
 import {
   ErrorFunctionAtom,
@@ -42,8 +36,9 @@ import {
   updateMessages,
   upsertChannel,
   useAppSelector,
+  MessageEnvelope,
+  MessagePayload,
 } from '@zonofi/seller-rtk-store';
-import { ms } from 'date-fns/locale';
 
 export interface ChatProps {
   children?: ReactNode;

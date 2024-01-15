@@ -1,9 +1,4 @@
-import {
-  COMMS_SVGS,
-  Media,
-  MessageEnvelope,
-  MessagePayload,
-} from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   AppId,
   ChannelType,
@@ -11,43 +6,43 @@ import {
   downloadFile,
   openFileInNewTab,
 } from '@zonofi/shared';
-import Pubnub from 'pubnub';
-import React, { useRef, useState, KeyboardEvent, ChangeEvent } from 'react';
+import React, { useState } from 'react';
 import './display-message.scss';
 import {
-  Channel,
-  getMessageMedia,
+  MessageEnvelope,
+  MessagePayload,
+  getAllChannels,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { NewProductMessage, OrderMessage } from '@zonofi/comms-channels-stack';
+import { TextInput } from '../text-input';
+import { usePubNub } from 'pubnub-react';
 
 interface DisplayMessageProps {
   messageType: MessageType;
   isEdit: boolean;
   envelope: MessageEnvelope;
-  pubnub: Pubnub;
   onCloseEdit?: () => void;
-  channel: Channel;
+  channel: string;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   messageType,
   isEdit,
   envelope,
-  pubnub,
   onCloseEdit,
   channel,
 }) => {
+  const pubnub = usePubNub();
   const actions = envelope.actions;
-  const appId = channel.appId as AppId;
-  const channelType = channel.type as ChannelType;
+  const currentChannel = useAppSelector(getAllChannels)[channel];
+  const appId = currentChannel.appId as AppId;
+  const channelType = currentChannel.type as ChannelType;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
   const message = envelope.message as MessagePayload;
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(editedText || message?.text);
-  // const localFiles = useAppSelector(getMessageMedia);
 
   const DownloadButton = ({ url, name }) => {
     return (
@@ -81,39 +76,17 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     onCloseEdit();
   };
 
-  const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    try {
-      const { value: newText } = event.target;
-      setText(newText);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const handleKeyPress = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    try {
-      if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
-        onEditMessage();
-        setText('');
-        onCloseEdit();
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
   const renderEditMessage = () => {
     return (
       <div className="pn-msg__bubble__edit">
-        <textarea
+        <TextInput
           className="pn-msg__bubble__edit__textarea"
-          data-testid="message-input"
-          onChange={handleInputChange}
-          onKeyPress={handleKeyPress}
-          ref={inputRef}
-          rows={1}
-          value={text}
+          onInputChange={(txt) => setText(txt)}
+          onEnterPress={() => {
+            onEditMessage();
+            onCloseEdit();
+          }}
+          initialText={text}
         />
         <div className="pn-msg__bubble__edit__options">
           <COMMS_SVGS.CloseCross
@@ -200,10 +173,16 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 
   switch (channelType) {
     case ChannelType.APP: {
-      if (channel.appId === AppId.order || channel.appId === AppId.claim) {
+      if (
+        currentChannel.appId === AppId.order ||
+        currentChannel.appId === AppId.claim
+      ) {
         return <OrderMessage appId={appId} />;
       }
-      if (channel.appId === AppId.product || channel.appId === AppId.scheme) {
+      if (
+        currentChannel.appId === AppId.product ||
+        currentChannel.appId === AppId.scheme
+      ) {
         return <NewProductMessage />;
       }
       return <div> App Channel Message</div>;

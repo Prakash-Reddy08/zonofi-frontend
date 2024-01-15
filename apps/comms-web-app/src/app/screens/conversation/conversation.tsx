@@ -13,8 +13,6 @@ import {
   upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import emojiData from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
 import { ChannelDetailsTabs } from '@zonofi/shared';
 import { usePubNub } from 'pubnub-react';
 
@@ -38,10 +36,7 @@ export const Conversation: React.FC<ConversationProps> = ({
       <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
       <TypingIndicator />
       {!['principal', 'app']?.includes(currentChannel?.type) && (
-        <MessageInput
-          senderInfo={true}
-          emojiPicker={<Picker data={emojiData} />}
-        />
+        <MessageInput senderInfo={true} />
       )}
     </Chat>
   );

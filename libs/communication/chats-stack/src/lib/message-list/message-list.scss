@@ -9,7 +9,7 @@
   --msg-list__margin: 0 16px;
   --msg-list__unread__background: var(--chat--light__color--2);
   --msg-list__unread__borderRadius: 20px;
-  --msg-list__unread__color: var(--chat--light__background--2);
+  --msg-list__unread__color: var(--chat--light__background--1);
   --msg-list__unread__fontSize: 13px;
   --msg-list__unread__fontWeight: 400;
   --msg-list__unread__padding: 8px 16px;
@@ -54,7 +54,7 @@
   --msg__time__fontSize: 12px;
   --msg__time__fontWeight: 400;
   --msg__time__padding: 0;
-  --msg__status__display: block;
+  --msg__status__display: flex;
   --msg__status__color: var(--chat--light__color--2);
   --msg__status__fontSize: 12px;
   --msg__status__fontWeight: 400;
@@ -167,13 +167,9 @@
 }
 
 .pn-msg {
-  align-items: var(--msg__alignItems);
-  display: flex;
-  flex-direction: var(--msg__flexDirection);
   height: var(--msg__height);
   padding: var(--msg__padding);
   position: relative;
-  flex-wrap: wrap;
 
   &:hover {
     background: var(--msg--hover__background);
@@ -181,6 +177,13 @@
     .pn-msg__actions {
       display: flex;
     }
+  }
+
+  &__current {
+    align-items: var(--msg__alignItems);
+    display: flex;
+    flex-direction: var(--msg__flexDirection);
+    flex-wrap: wrap;
   }
 
   &__main {
@@ -200,6 +203,11 @@
     font-family: var(--msg__fontFamily);
     flex-wrap: wrap;
     width: 100%;
+  }
+
+  &__forwarded {
+    border-left: 4px solid var(--chat--light__color--3);
+    padding-left: 8px;
   }
 
   &__title {
@@ -248,6 +256,18 @@
     padding: var(--msg__status__padding);
     font-family: var(--msg__fontFamily);
     font-style: var(--msg__status__fontStyle);
+  }
+
+  &__forward {
+    display: var(--msg__status__display);
+    color: var(--msg__status__color);
+    font-size: var(--msg__status__fontSize);
+    font-weight: var(--msg__status__fontWeight);
+    padding: var(--msg__status__padding);
+    font-family: var(--msg__fontFamily);
+    font-style: var(--msg__status__fontStyle);
+    align-items: center;
+    flex-direction: row;
   }
 
   &__reaction {

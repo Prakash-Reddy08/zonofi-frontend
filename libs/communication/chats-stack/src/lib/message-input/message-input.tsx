@@ -21,6 +21,9 @@ import './message-input.scss';
 import MessageOptionsMenu from '../message-options-menu/message-options-menu';
 import { FileUploadOutput, MessageType } from '@zonofi/shared';
 import { MessagePreview } from '../message-preview';
+import emojiData from '@emoji-mart/data';
+import Picker from '@emoji-mart/react';
+import { TextInput } from '../text-input';
 
 export type MessageInputProps = CommonMessageInputProps & {
   /** Option to hide the Send button. */
@@ -97,15 +100,9 @@ export const MessageInput: FC<MessageInputProps> = (
     typingIndicator,
   });
 
-  const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const resizeTextAreaEntry = useResizeObserver(inputRef);
   const textAreaWidth = resizeTextAreaEntry?.contentRect.width;
-  const pickerRef = useOuterClick(() => {
-    if ((event.target as Element).closest('.pn-msg-input__emoji-toggle'))
-      return;
-    setEmojiPickerShown(false);
-  });
 
   /*
   /* Helper functions
@@ -125,29 +122,11 @@ export const MessageInput: FC<MessageInputProps> = (
   /* Event handlers
   */
 
-  const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    try {
-      const { value: newText } = event.target;
-      if (typingIndicator) {
-        newText.length ? startTypingIndicator() : stopTypingIndicator();
-      }
-      onChange && onChange(event);
-      setText(newText);
-    } catch (e) {
-      onError(e);
+  const handleInputChange = (newText: string) => {
+    if (typingIndicator) {
+      newText.length ? startTypingIndicator() : stopTypingIndicator();
     }
-  };
-
-  const handleKeyPress = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    try {
-      if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
-      }
-      onKeyPress && onKeyPress(event);
-    } catch (e) {
-      onError(e);
-    }
+    setText(newText);
   };
 
   const handleFileChange = (file: FileUploadOutput[], msgType: MessageType) => {
@@ -170,20 +149,6 @@ export const MessageInput: FC<MessageInputProps> = (
     sendMessage();
   };
 
-  const handleEmojiInsertion = useCallback(
-    (emoji: { native: string }) => {
-      try {
-        if (!('native' in emoji)) return;
-        setText((text) => text + emoji.native);
-        setEmojiPickerShown(false);
-        if (inputRef.current) inputRef.current.focus();
-      } catch (e) {
-        onError(e);
-      }
-    },
-    [onError, setText]
-  );
-
   useEffect(() => {
     autoSize();
   }, [file, textAreaWidth, text]);
@@ -192,42 +157,6 @@ export const MessageInput: FC<MessageInputProps> = (
   /* Renderers
   */
 
-  const renderEmojiPicker = () => {
-    const title = 'Add an emoji';
-    return (
-      <>
-        <button
-          aria-label={title}
-          title={title}
-          onClick={() => setEmojiPickerShown(true)}
-        >
-          <COMMS_SVGS.EmojiIcon />
-        </button>
-
-        {emojiPickerShown && (
-          <div
-            className="pn-msg-input__emoji-picker"
-            ref={pickerRef}
-            style={{ left: 'unset' }}
-          >
-            {React.cloneElement(emojiPicker, {
-              onEmojiSelect: handleEmojiInsertion,
-            })}
-          </div>
-        )}
-      </>
-    );
-  };
-
-  const renderActions = () => (
-    <div className="pn-msg-input__icons">
-      <div className="pn-msg-input__emoji-toggle">
-        {!disabled && emojiPicker && renderEmojiPicker()}
-      </div>
-      <MessageOptionsMenu handleFileChange={handleFileChange} />
-    </div>
-  );
-
   return (
     <div
       className={`pn-msg-input pn-msg-input--${theme} ${
@@ -235,19 +164,15 @@ export const MessageInput: FC<MessageInputProps> = (
       }`}
     >
       <div className="pn-msg-input__wrapper">
-        <textarea
-          {...otherTextAreaProps}
+        <TextInput
           className="pn-msg-input__textarea"
-          data-testid="message-input"
-          disabled={disabled}
-          onChange={handleInputChange}
-          onKeyPress={handleKeyPress}
-          placeholder={placeholder}
-          ref={inputRef}
-          rows={1}
-          value={text}
+          placeholder="Type message..."
+          onInputChange={handleInputChange}
+          onEnterPress={sendMessage}
+          initialText={text}
+          emojiEnabled={true}
         />
-        {renderActions()}
+        <MessageOptionsMenu handleFileChange={handleFileChange} />
         {!hideSendButton && !disabled && (
           <button
             aria-label="Send"
@@ -258,7 +183,7 @@ export const MessageInput: FC<MessageInputProps> = (
             onClick={handleSendClick}
             title="Send"
           >
-            {loader ? <COMMS_SVGS.SpinnerIcon /> : sendButton}
+            {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
           </button>
         )}
       </div>
@@ -271,14 +196,4 @@ export const MessageInput: FC<MessageInputProps> = (
       ) : null}
     </div>
   );
-};
-
-MessageInput.defaultProps = {
-  disabled: false,
-  fileUpload: undefined,
-  hideSendButton: false,
-  placeholder: 'Type message...',
-  sendButton: <COMMS_SVGS.Airplane />,
-  senderInfo: false,
-  typingIndicator: true,
 };
