@@ -1,7 +1,5 @@
 import { useRef, useEffect } from 'react';
-import { FilePayload, Media, MessageFile, MessagePayload } from './types';
-import { mediaApi } from '@zonofi/seller-rtk-store';
-
+import { mediaApi, Media, MessagePayload } from '@zonofi/seller-rtk-store';
 import {
   channelsApi,
   dispatch,
@@ -14,8 +12,6 @@ import {
   getThreadsSorted,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
-import { usePubNub } from 'pubnub-react';
-
 
 export const getNameInitials = (name: string): string => {
   if (!name || !name.length) return '';
@@ -58,7 +54,7 @@ export const updateHistoryUnreadMessageCounts = async (
           if (el.updated) {
             channelTimeTokensArray.push(
               el.custom.lastReadTimetoken ??
-              Number(el.custom.lastMessageTimetoken)
+                Number(el.custom.lastMessageTimetoken)
             );
           }
         });
@@ -231,8 +227,6 @@ const updatePubnubCountsInStore = async (recordsPubnubCount: any) => {
   });
 };
 
-
-
 export const getPredefinedColor = (uuid: string): string => {
   if (!uuid || !uuid.length) return;
   const colors = [
@@ -261,9 +255,7 @@ export const usePrevious = <T>(value: T): T => {
   return ref.current;
 };
 
-export function isFilePayload(
-  message: MessagePayload | FilePayload
-): message is FilePayload {
+export function isFilePayload(message: MessagePayload): boolean {
   return (message as MessagePayload)?.media?.length !== 0;
 }
 

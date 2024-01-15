@@ -3,10 +3,8 @@ import { usePubNub } from 'pubnub-react';
 import { useAtom, useSetAtom } from 'jotai';
 import {
   UserEntity,
-  MessageEnvelope,
   FileAttachment,
   ProperFetchMessagesResponse,
-  MessagePayload,
 } from '../types';
 import { usePrevious, isFilePayload, getMediaUrl } from '../helpers';
 import {
@@ -18,6 +16,8 @@ import {
 } from '../state-atoms';
 import { MessageType } from '@zonofi/shared';
 import {
+  MessageEnvelope,
+  MessagePayload,
   dispatch,
   getCurrentChannelId,
   getCurrentChannelMessages,
