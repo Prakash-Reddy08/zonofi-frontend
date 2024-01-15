@@ -540,7 +540,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 </span>
               }
               position={['bottom right']}
-              on={['hover']}
+              on={['click']}
               closeOnDocumentClick
               nested
             >
