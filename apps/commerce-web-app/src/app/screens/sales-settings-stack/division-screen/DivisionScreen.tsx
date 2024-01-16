@@ -26,7 +26,6 @@ import {
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
-  AddDivisionFormDrawer,
   DivisionList,
   DivisionSearchCard,
 } from '@zonofi/commerce-masters-stack';
@@ -60,7 +59,6 @@ export const DivisionScreen: React.FC = () => {
   const coluumnConfig = useAppSelector(getConfigByTableKey('divisions'));
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [isOpenAddDivision, setIsOpenAddDivision] = useState(true);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const getData = (filter?: { stateId: any }) => {
@@ -178,7 +176,7 @@ export const DivisionScreen: React.FC = () => {
       <Pressable
         onPress={() => {
           if (name === 'division') {
-            setIsOpenAddDivision(true);
+            // setIsOpenAddDivision(true);
           }
         }}
         style={{
@@ -204,10 +202,6 @@ export const DivisionScreen: React.FC = () => {
         </Text>
       </Pressable>
     );
-  };
-
-  const onCloseDrawer = () => {
-    setIsOpenAddDivision(false);
   };
 
   return (
@@ -300,10 +294,6 @@ export const DivisionScreen: React.FC = () => {
           )}
         </LinearGradientCard>
       </LinearGradientCard>
-      <AddDivisionFormDrawer
-        open={isOpenAddDivision}
-        closeDrawer={onCloseDrawer}
-      />
     </>
   );
 };
