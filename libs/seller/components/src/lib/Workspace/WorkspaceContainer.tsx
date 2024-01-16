@@ -36,7 +36,7 @@ import {
   useLazyGetTeamInviteQuery,
   useLazyGetThreadsQuery,
   useLazyGetWorkspaceQuery,
-  useLeaveChannelMutation,
+  useLeaveChannelOldMutation,
   writeSessionData,
   useAcceptTeamInviteMutation,
   getPendingTeamInvites,
@@ -62,7 +62,7 @@ const WorkspaceContainer = (props) => {
   const [acceptPendingTeamInvite, setAcceptPendingTeamInvite] = useState(false);
   // const [onselectSubGroupId, setOnSelectSubGroupId] = useState('');
   const [getThreadsFromServer] = useLazyGetThreadsQuery();
-  const [handleLeaveChannelToServer] = useLeaveChannelMutation();
+  const [handleLeaveChannelToServer] = useLeaveChannelOldMutation();
   const [getCustomerChannels] = useLazyGetCustomerGroupChannelsQuery();
   const [onAcceptReceivedPrincipalInvite, acceptPrincipalInviteResponse] =
     useAcceptPrincipalInviteMutation();

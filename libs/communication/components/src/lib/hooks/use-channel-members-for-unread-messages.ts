@@ -1,18 +1,24 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Pubnub from 'pubnub';
+import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ChannelMetadata {
   id: string;
   custom: {
     last_message_time_token: number;
-  }
+  };
 }
 
 export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
-  const [channelMetadata, setChannelMetadata] = useState<Record<string, ChannelMetadata>>({});
-  const [unreadMessages, setUnreadMessages] = useState<Record<string, number>>({});
+  const [channelMetadata, setChannelMetadata] = useState<
+    Record<string, ChannelMetadata>
+  >({});
+  const [unreadMessages, setUnreadMessages] = useState<Record<string, number>>(
+    {}
+  );
   const uuidRef = useRef(pubnub.getUUID());
   const nextPageTokenRef = useRef<string | undefined>(undefined);
+  const allChannels = Object.keys(useAppSelector(getAllChannels));
 
   const fetchAllChannelsMetadata = useCallback(async () => {
     let hasNextPage = true;
@@ -23,21 +29,27 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
           include: {
             customFields: true,
             channelFields: true,
-            customChannelFields: true
+            customChannelFields: true,
           },
           limit: 100, // Adjust as needed
           page: { next: nextPageTokenRef.current },
         });
         if (response.status === 200 && response?.data?.length > 0) {
-          setChannelMetadata(currentMetadata => {
+          setChannelMetadata((currentMetadata) => {
             const newMetadata = { ...currentMetadata };
-            response.data.forEach(item => {
-              if (item?.channel?.id && item["custom"]) {
+            response.data.forEach((item) => {
+              if (
+                item?.channel?.id &&
+                allChannels.includes(item?.channel?.id) &&
+                item['custom']
+              ) {
                 newMetadata[item.channel.id] = {
                   id: item.channel.id,
                   custom: {
-                    last_message_time_token: Number(item["custom"]["last_message_time_token"] || 0)
-                  }
+                    last_message_time_token: Number(
+                      item['custom']['last_message_time_token'] || 0
+                    ),
+                  },
                 };
               }
             });
@@ -52,7 +64,6 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
         } else {
           hasNextPage = false;
         }
-
       } catch (error) {
         console.error('Error fetching channel metadata:', error);
         hasNextPage = false;
@@ -65,11 +76,12 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
 
     const response = await pubnub.messageCounts({
       channels: Object.keys(currentChannelMetadata),
-      channelTimetokens: Object.values(currentChannelMetadata).map((x) => x.custom.last_message_time_token),
+      channelTimetokens: Object.values(currentChannelMetadata).map(
+        (x) => x.custom.last_message_time_token
+      ),
     });
 
-    setUnreadMessages(response.channels)
-
+    setUnreadMessages(response.channels);
   }, [channelMetadata]);
 
   useEffect(() => {
