@@ -14,7 +14,10 @@ import {
   getAllChannels,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { NewProductMessage, OrderMessage } from '@zonofi/comms-channels-stack';
+import {
+  NewProductMessage,
+  OrderMessageCard,
+} from '@zonofi/comms-channels-stack';
 import { TextInput } from '../text-input';
 import { usePubNub } from 'pubnub-react';
 
@@ -177,7 +180,13 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         currentChannel.appId === AppId.order ||
         currentChannel.appId === AppId.claim
       ) {
-        return <OrderMessage appId={appId} />;
+        return (
+          <OrderMessageCard
+            //@ts-ignore
+            messageData={envelope.message.data?.addInfo}
+            appId={appId}
+          />
+        );
       }
       if (
         currentChannel.appId === AppId.product ||
