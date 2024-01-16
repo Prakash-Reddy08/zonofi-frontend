@@ -11,6 +11,7 @@ import {
   getConfigValue,
   Environment,
   CustomSvg,
+  AllInclusiveDrawer,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -33,6 +34,7 @@ import {
   Products,
   updateSearchActive,
   clearAppliedFilter,
+  getConfigByDrawerKey,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
@@ -51,6 +53,7 @@ import {
 import Icon from 'react-native-easy-icon';
 import {
   UseTableConfigSelector,
+  useDrawer,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
@@ -75,8 +78,14 @@ export const ProductsScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
+  const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
+  const [isOpenDrawer, setIsOpenDrawer] = useState<{
+    open: boolean;
+    type: 'edit' | 'details' | 'new';
+  }>({
+    open: false,
+    type: 'new',
+  });
   const [selectedEditProduct, setSelectedEditProduct] = useState<number>(-1);
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -501,7 +510,7 @@ export const ProductsScreen: React.FC = () => {
         ]}
         setSelectedId={setSelectedId}
         selectedId={item?.productVariants[0]?.id}
-        setIsOpen={setIsOpen}
+        setIsOpen={setIsOpenDeatilsDrawer}
         data={item?.productVariants[0]}
         enableDivider={true}
         keyboardItemMetaData={keyboardItemMetaData}
@@ -511,26 +520,36 @@ export const ProductsScreen: React.FC = () => {
 
   const onClickEdit = (selectedProductId: number) => {
     setSelectedEditProduct(selectedProductId);
-    setIsOpenAddProduct(true);
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
   };
 
   const onOpenDrawer = (id: number) => {
-    setIsOpen(true);
+    setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
   };
 
   const onCloseDrawer = () => {
-    setIsOpen(false);
+    setIsOpenDeatilsDrawer(false);
     setSelectedId(0);
   };
 
   const onCloseAddProductDrawer = (refreshList: boolean) => {
     setSelectedEditProduct(-1);
-    setIsOpenAddProduct(false);
+    setIsOpenDrawer({
+      open: false,
+      type: 'new',
+    });
     if (refreshList) {
       getProducts();
     }
   };
+
+  const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
+
+  const drawer = useDrawer({ drawerConfig });
 
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
@@ -614,7 +633,12 @@ export const ProductsScreen: React.FC = () => {
               isZonoDigital && userType === 'principal'
                 ? [
                     <Pressable
-                      onPress={() => setIsOpenAddProduct(true)}
+                      onPress={() =>
+                        setIsOpenDrawer({
+                          open: true,
+                          type: 'new',
+                        })
+                      }
                       style={{
                         flexDirection: 'row',
                         paddingHorizontal: 15,
@@ -743,15 +767,26 @@ export const ProductsScreen: React.FC = () => {
         )}
       </LinearGradientCard>
       <ProductDetailsDrawer
-        open={isOpen}
+        open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
       />
-      <AddProductFormDrawer
+      {/* <AddProductFormDrawer
         open={isOpenAddProduct}
         closeDrawer={onCloseAddProductDrawer}
         productId={selectedEditProduct}
+      /> */}
+      <AllInclusiveDrawer
+        open={isOpenDrawer?.open}
+        closeDrawer={onCloseAddProductDrawer}
+        type={isOpenDrawer?.type}
+        isLoading={false}
+        isError={false}
+        btnIsLoading={false}
+        isBtnDisabled={false}
+        onSubmit={() => {}}
+        tabs={drawer.tabs}
       />
     </>
   );
