@@ -1,4 +1,4 @@
-import { MessageType } from '@zonofi/shared';
+import { MessageType, OrderStatusEnum } from '@zonofi/shared';
 
 export interface MessageEnvelope {
   channel?: string;
@@ -115,8 +115,8 @@ export interface Media {
 }
 
 export interface OrderMessage {
-  status: string;
-  totalWithTax: string;
+  status: OrderStatusEnum;
+  totalWithTax: number;
   refOrderNumber: string;
   suggestedOrderNumber: string;
   principalWorkspaceId: string;
@@ -129,6 +129,8 @@ export interface OrderMessage {
   erpOrderNumber: string;
   orderDate: string;
   billingRefNumber: string;
+  orderSaving: number;
+  orderType: string;
 }
 
 export interface ClaimMessage {

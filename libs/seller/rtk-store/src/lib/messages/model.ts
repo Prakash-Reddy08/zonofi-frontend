@@ -287,7 +287,7 @@ interface ClaimMessage {
 
 interface OrderMessage {
   status: string;
-  totalWithTax: string;
+  totalWithTax: number;
   refOrderNumber: string;
   suggestedOrderNumber: string;
   principalWorkspaceId: string;
@@ -300,6 +300,7 @@ interface OrderMessage {
   erpOrderNumber: string;
   orderDate: string;
   billingRefNumber: string;
+  orderSaving: number;
 }
 interface UserData {
   fName: string;

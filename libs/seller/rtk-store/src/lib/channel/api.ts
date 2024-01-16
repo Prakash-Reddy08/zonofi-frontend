@@ -59,10 +59,27 @@ export const communicationApi = Api.injectEndpoints({
         method: 'POST',
         body: arg,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+        });
+      },
     }),
     createFolder: builder.mutation<Folder, any>({
       query: (args) => ({
         url: `communication-v2/api/folder/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+        });
+      },
+    }),
+    moveFolder: builder.mutation<Folder, any>({
+      query: (args) => ({
+        url: `communication-v2/api/folder/move/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
@@ -140,4 +157,5 @@ export const {
   useDeleteFolderV2Mutation,
   useRemoveChannelMemberMutation,
   useLeaveChannelMutation,
+  useMoveFolderMutation,
 } = communicationApi;
