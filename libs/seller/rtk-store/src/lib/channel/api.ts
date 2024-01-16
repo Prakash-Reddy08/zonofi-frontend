@@ -55,6 +55,11 @@ export const communicationApi = Api.injectEndpoints({
         method: 'POST',
         body: arg,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+        });
+      },
     }),
     createFolder: builder.mutation<Folder, any>({
       query: (args) => ({

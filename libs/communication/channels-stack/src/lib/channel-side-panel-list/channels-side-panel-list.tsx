@@ -618,7 +618,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const getNestedChannelsList = (): Item[] => {
     const rootChannels: Item[] = Object.values(channelListData)
-      .filter((chnl) => !chnl?.folderId && chnl?.type !== 'app')
+      .filter(
+        (chnl) => !chnl?.folderId && chnl?.type !== 'app' && chnl.channelName
+      )
       .map(convertChannelToListItem);
 
     const nestedChannels: Item[] = Object.values(folderListData)

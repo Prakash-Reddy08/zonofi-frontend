@@ -42,17 +42,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
 }) => {
   const category = appId === AppId.order ? 'Order' : 'Returns';
 
-  const waitingForCNFMessage =
-    'A new order has been sumbitted  and  is awaiting approval.';
-  const acknowledgedByCFA =
-    'Your latest order has been acknowledged by your CFA';
-  const confirmedMessage =
-    'Your order is confirmed. Preparing for billing and dispatch';
-  const billedMessage = 'Invoice generated against your billed order.';
-  const message =
-    appId === AppId.order
-      ? `Order has been successfully placed and is awaiting for the CFA Acknowledgment.`
-      : `Return Order has been successfully submitted and is awaiting for CFA Acknowledgment.`;
+
   const { theme } = React.useContext(ThemeContext);
 
   const orderTypeConfig: OrderTypeConfig = {
@@ -86,6 +76,12 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     },
     [OrderStatusEnum.APPROVED]: {
       text: 'Your latest order has been acknowledged by your CFA',
+    },
+    [OrderStatusEnum.CONFIRMED]: {
+      text: 'Your order is confirmed. Preparing for billing and dispatch',
+    },
+    [OrderStatusEnum.BILLED]: {
+      text: 'Invoice generated against your billed order.',
     },
   };
 
