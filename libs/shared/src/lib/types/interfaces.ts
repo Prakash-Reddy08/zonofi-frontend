@@ -328,6 +328,32 @@ export type CfaCustomersColumnKey =
   | 'gstNumber'
   | 'inCart';
 
+export type BulkCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'actionEdit'
+  | 'actionLocking'
+  | 'customerPhone'
+  | 'emailId'
+  | 'gstNumber'
+  | 'cstNumber'
+  | 'dlNumber'
+  | 'dlExpiry'
+  | 'distributorChannel'
+  | 'shippingAddress1'
+  | 'shippingAddress2'
+  | 'companyName'
+  | 'physicalAddress1'
+  | 'physicalAddress2'
+  | 'postalCode'
+  | 'stateCode'
+  | 'countryCode'
+  | 'cityName'
+  | 'mobileNumber'
+  | 'companyCode'
+  | 'alternativeMobile'
+  | 'cfa';
+
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
   | 'status'
@@ -680,6 +706,7 @@ export type TableKey =
   | 'commsDetailsCustomers'
   | 'commsDetailsTeamMembers'
   | 'orderEditUpload'
+  | 'bulkCustomerUpload'
   | 'cfaAddProductToOrder';
 
 export type BankAccountColumnKey =

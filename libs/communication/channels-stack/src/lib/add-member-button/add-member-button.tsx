@@ -9,6 +9,7 @@ import {
   useAddChannelMemberMutation,
   useAppSelector,
   addChannelMembers,
+  useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect } from 'react';
@@ -21,8 +22,7 @@ interface AddMemberButtonProps {
   type: string;
   memberList: string[];
   addMember: (val: string) => void;
-  deleteMember: (val: string) => void;
-  alreadyAdded: boolean;
+  removeMember: (val: string) => void;
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
@@ -30,30 +30,40 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   type,
   memberList,
   addMember,
-  deleteMember,
-  alreadyAdded,
+  removeMember,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
+  const [removeChannelMember, removeResponse] =
+    useRemoveChannelMemberMutation();
   const userId = useAppSelector(getUser).id;
   const workspaceId = useAppSelector(getWorkspaceId);
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
 
+  const payload: AddChannelMemberRequest = {
+    channelId: channel.id,
+    workspaceId: workspaceId,
+    userId: userId,
+    customerIds: [],
+    memberIds: [],
+    inviteId,
+  };
+
   const onAddMember = () => {
-    const payload: AddChannelMemberRequest = {
-      channelId: channel.id,
-      workspaceId: workspaceId,
-      userId: userId,
-      customerIds: [],
-      memberIds: [],
-      inviteId,
-    };
     if (type === 'customers') {
       addChannelMember({ ...payload, customerIds: [memberId] });
     } else if (type === 'teamMembers') {
       addChannelMember({ ...payload, memberIds: [memberId] });
+    }
+  };
+
+  const onRemoveMember = () => {
+    if (type === 'customers') {
+      removeChannelMember({ ...payload, customerIds: [memberId] });
+    } else if (type === 'teamMembers') {
+      removeChannelMember({ ...payload, memberIds: [memberId] });
     }
   };
 
@@ -82,27 +92,53 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     }
   }, [addResponse]);
 
+  useEffect(() => {
+    if (removeResponse?.isSuccess) {
+      if (channel?.channelMembers) {
+        const existingMembers = channel.channelMembers;
+        const { customers, teamMembers } = existingMembers;
+        const updatedMembers = {
+          customers: customers.filter((x) => x.inviteId !== memberId),
+          teamMembers: teamMembers.filter((x) => x.inviteId !== memberId),
+        };
+        removeMember(memberId);
+        dispatch(
+          addChannelMembers({
+            channelId: channel.id,
+            members: updatedMembers,
+          })
+        );
+      }
+    }
+  }, [removeResponse]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'row' }}>
       {addResponse?.isLoading ? (
         <ActivityIndicator color={'#4481B4'} />
-      ) : memberList?.includes(memberId) || alreadyAdded ? (
+      ) : memberList?.includes(memberId) ? (
         <span
           style={{
             ...theme.fontConfig.semiBold,
             fontSize: 14,
             color: '#6BBE4D',
+            alignItems: 'center',
+            justifyContent: 'center',
+            display: 'flex',
           }}
         >
-          <img alt="" src={SHARED_SVGS.Verified} />
+          <img
+            alt=""
+            src={SHARED_SVGS.Verified}
+            style={{ marginRight: 4, height: 16 }}
+          />
           Added
-          {/* <Icon
-            type="evilicon"
-            name="trash"
-            size={14}
-            color="#808285"
-            style={{ marginLeft: 12 }}
-          /> */}
+          <img
+            src={SHARED_SVGS.DeleteIcon}
+            alt=""
+            style={{ marginLeft: 12, height: 16 }}
+            onClick={onRemoveMember}
+          />
         </span>
       ) : (
         <span

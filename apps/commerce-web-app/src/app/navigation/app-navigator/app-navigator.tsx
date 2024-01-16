@@ -31,6 +31,7 @@ import {
   CustomersGroupsScreen,
   DivisionScreen,
   PaymentDetailsScreen,
+  CustomersBulkUploadScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -367,6 +368,12 @@ export const AppNavigator = () => {
             ),
           })
         )
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CUSTOMER_BULK_FILE_UPLOAD].map((path) => ({
+          path,
+          element: permissionWrapper([], CustomersBulkUploadScreen),
+        }))
       )}
     </>
   );

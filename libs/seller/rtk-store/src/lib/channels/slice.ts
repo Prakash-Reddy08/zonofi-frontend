@@ -102,7 +102,7 @@ export const channelsSlice = createSlice({
       }
     );
     builder.addMatcher(
-      channelsApi.endpoints.removeChannelMember.matchFulfilled,
+      channelsApi.endpoints.removeChannelMemberOld.matchFulfilled,
       (state, action) => {
         if (action?.payload?.channelType !== 'TH') {
           //@ts-ignore
@@ -111,7 +111,7 @@ export const channelsSlice = createSlice({
       }
     );
     builder.addMatcher(
-      channelsApi.endpoints.leaveChannel.matchFulfilled,
+      channelsApi.endpoints.leaveChannelOld.matchFulfilled,
       (state, action) => {
         if (action?.payload?.channelType !== 'TH') {
           //@ts-ignore

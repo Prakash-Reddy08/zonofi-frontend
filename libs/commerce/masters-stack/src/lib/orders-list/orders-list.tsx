@@ -100,7 +100,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
-        coNo: item?.erpOrderNumber ?? <CONumberPopUp />,
+        coNo: item?.erpOrderNumber ?? '-', // <CONumberPopUp />,
         skuCount: item.skucount,
         orderedValue: getFormattedAmount(Number(item.totalWithTax)),
         orderSaving: getFormattedAmount(Number(item.discount)),

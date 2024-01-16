@@ -191,7 +191,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       },
     },
     {
-      name: 'Create Folder',
+      name: 'Create Sub-folder',
       icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
       onClick: () => {
         setRightClickPopoverOpen(false);
@@ -431,17 +431,26 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           onContextMenu={(e) => {
             handleItemClickForAnchor(e);
             setRightClickPopoverOpen(true);
-            listItem.isFolder
-              ? setSelectedFolderData({
-                  id: listItem.id,
-                  name: listItem.name,
-                })
-              : setSelectedChannelData({
-                  id: listItem.id,
-                  name: listItem.name,
-                  emojiId: listItem.iconId || '1f310',
-                  folderId: listItem.parentId,
-                });
+            if (listItem.isFolder) {
+              setSelectedFolderData({
+                id: listItem.id,
+                name: listItem.name,
+              });
+              setSelectedChannelData({
+                id: '',
+                name: '',
+                emojiId: '',
+                folderId: undefined,
+              });
+            } else {
+              setSelectedFolderData({ id: '', name: '' });
+              setSelectedChannelData({
+                id: listItem.id,
+                name: listItem.name,
+                emojiId: listItem.iconId || '1f310',
+                folderId: listItem.parentId,
+              });
+            }
             props.setSelectedFolderIdForCreateChannel(listItem.id);
             e.preventDefault();
           }}
@@ -456,8 +465,16 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 type="antdesign"
               />
             )}
-            {listItem?.isFolder ? (
+
+            {listItem?.isFolder && !isParentFolder ? (
               <Icon name="folder" size={20} color="#5995C7" type="ionicon" />
+            ) : isParentFolder ? (
+              <Icon
+                name="megaphone"
+                size={20}
+                color="#5995C7"
+                type="foundation"
+              />
             ) : (
               <Emoji unified={listItem.iconId || 'U+1F310'} size={16} />
             )}
@@ -601,7 +618,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const getNestedChannelsList = (): Item[] => {
     const rootChannels: Item[] = Object.values(channelListData)
-      .filter((chnl) => !chnl?.folderId && chnl?.type !== 'app')
+      .filter(
+        (chnl) => !chnl?.folderId && chnl?.type !== 'app' && chnl.channelName
+      )
       .map(convertChannelToListItem);
 
     const nestedChannels: Item[] = Object.values(folderListData)

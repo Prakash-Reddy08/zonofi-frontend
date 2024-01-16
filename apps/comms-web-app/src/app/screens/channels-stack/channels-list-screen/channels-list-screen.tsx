@@ -11,13 +11,22 @@ import {
   AddChannelMembers,
   ChannelDetailsDrawer,
 } from '@zonofi/comms-channels-stack';
+import { MultiToast, MultiToastType } from '@zonofi/seller-design-system';
+import {
+  dispatch,
+  getActionToastData,
+  updateActionToastDataVisibility,
+  useAppSelector,
+  getCurrentChannelId
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
-
+  const channelId = useAppSelector(getCurrentChannelId);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
 
   const [isNewChannel, setIsNewChannel] = useState(false);
@@ -26,6 +35,8 @@ export const ChannelsListScreen: React.FC = () => {
     setDetailsDrawerState(true);
     setDetailsDrawerSelectedTab(selectedTab);
   };
+
+  const actionToastData = useAppSelector(getActionToastData);
 
   return (
     <ListingPageBaseLayout
@@ -50,9 +61,9 @@ export const ChannelsListScreen: React.FC = () => {
             ...globalStyles.flex1,
             ...globalStyles.mB8,
             ...globalStyles.height100,
-              minHeight: '86.5vh',
-              overflow: 'auto',
-              maxWidth: '110vw',
+            minHeight: '86.5vh',
+            overflow: 'auto',
+            maxWidth: '110vw',
           }}
         >
           <div
@@ -61,9 +72,9 @@ export const ChannelsListScreen: React.FC = () => {
               ...globalStyles.height100,
               ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
-                ...globalStyles.flexColJcSpaceBetn,
+              ...globalStyles.flexColJcSpaceBetn,
               borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
-                minHeight: '86.5vh'
+              minHeight: '86.5vh',
             }}
           >
             <ChannelsListLeftContainer
@@ -82,14 +93,16 @@ export const ChannelsListScreen: React.FC = () => {
               ...globalStyles.flex1,
               ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
-                minHeight: '86.5vh',
-                maxHeight: '86.5vh',
+              minHeight: '86.5vh',
+              maxHeight: '86.5vh',
             }}
           >
-            <Conversation
-              openDetailsDrawer={openChannelDetails}
-              addCustomerModal={() => setOpenModal(true)}
-            />
+            {!_.isEmpty(channelId) && (
+              <Conversation
+                openDetailsDrawer={openChannelDetails}
+                addCustomerModal={() => setOpenModal(true)}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -107,6 +120,21 @@ export const ChannelsListScreen: React.FC = () => {
         setSelectedTab={setDetailsDrawerSelectedTab}
         onClose={() => setDetailsDrawerState(false)}
       />
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: MultiToastType.SUCCESS,
+              onButtonClick: () => {},
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </ListingPageBaseLayout>
   );
 };

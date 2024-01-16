@@ -11,16 +11,30 @@ import { communicationApi } from './api';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
+
+
+interface ActionToastDataType {
+  visibility: boolean;
+  title: string;
+  description: string;
+}
+
 export interface CommsState {
   channels: { [channelId: string]: Channel };
   folders: { [folderId: string]: StoredFolder };
   currentChannelId: string;
+  actionToastData: ActionToastDataType;
 }
 
 export const initialCommsState: CommsState = {
   channels: {},
   folders: {},
   currentChannelId: '',
+  actionToastData: {
+    visibility: false,
+    title: '',
+    description: '',
+  },
 };
 
 export const commsSlice = createSlice({
@@ -75,10 +89,19 @@ export const commsSlice = createSlice({
     updateFolders(state, action: PayloadAction<Folder[]>) {
       const folders = action.payload;
       folders.forEach((folder) => {
-        const reqFldr = { ...state.folders?.[folder.id] };
+        const reqFldr = { ...state.folders?.[folder?.id] };
         const updatedFldr = { ...reqFldr, ...folder };
-        state.folders[folder.id] = updatedFldr as StoredFolder;
+        state.folders[folder?.id] = updatedFldr as StoredFolder;
       });
+    },
+
+    updateActionToastData(state, action: PayloadAction<ActionToastDataType>) {
+      state.actionToastData = action.payload;
+    },
+    updateActionToastDataVisibility(state, action: PayloadAction<boolean>) {
+      const tempData = state.actionToastData;
+
+      state.actionToastData = { ...tempData, visibility: action.payload };
     },
 
     upsertChannel(state, action: PayloadAction<Partial<Channel>>) {
@@ -97,7 +120,6 @@ export const commsSlice = createSlice({
         }
       }
     },
-
     addChannelMembers(
       state,
       action: PayloadAction<{ channelId: string; members: ChannelMembers }>
@@ -106,18 +128,20 @@ export const commsSlice = createSlice({
       const channel = state.channels?.[channelId];
       channel.channelMembers = members;
     },
+    removeChannel(state, action: PayloadAction<string>) {
+      const channelId = action.payload;
+      const allChannels = Object.entries({ ...state.channels });
+      const filteredChannels = allChannels.filter(
+        ([key, _v]) => key !== channelId
+      );
+      state.channels = Object.fromEntries(filteredChannels);
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
       communicationApi.endpoints.getChannels.matchFulfilled,
       (state, action) => {
         commsSlice.caseReducers.addChannelsAndFolders(state, action);
-      }
-    );
-    builder.addMatcher(
-      communicationApi.endpoints.getFolders.matchFulfilled,
-      (state, action) => {
-        commsSlice.caseReducers.updateFolders(state, action);
       }
     );
     builder.addMatcher(
@@ -131,6 +155,40 @@ export const commsSlice = createSlice({
         commsSlice.caseReducers.addChannelMembers(state, payload);
       }
     );
+    builder.addMatcher(
+      communicationApi.endpoints.deleteChannelV2.matchFulfilled,
+      (state, action) => {
+        const channelId = action.meta.arg.originalArgs.channelId;
+        const payload = {
+          ...action,
+          payload: channelId,
+        };
+        commsSlice.caseReducers.removeChannel(state, payload);
+        const newChannelId = Object.keys(state.channels)[0];
+        const newPayload = {
+          ...action,
+          payload: newChannelId,
+        };
+        commsSlice.caseReducers.updateCurrentChannel(state, newPayload);
+      }
+    );
+    builder.addMatcher(
+      communicationApi.endpoints.leaveChannel.matchFulfilled,
+      (state, action) => {
+        const channelId = action.meta.arg.originalArgs.channelId;
+        const payload = {
+          ...action,
+          payload: channelId,
+        };
+        commsSlice.caseReducers.removeChannel(state, payload);
+        const newChannelId = Object.keys(state.channels)[0];
+        const newPayload = {
+          ...action,
+          payload: newChannelId,
+        };
+        commsSlice.caseReducers.updateCurrentChannel(state, newPayload);
+      }
+    );
   },
 });
 
@@ -139,6 +197,8 @@ export const {
   addChannelMembers,
   upsertChannel,
   updateFolders,
+  updateActionToastData,
+  updateActionToastDataVisibility,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -162,4 +222,9 @@ export const getAllFolders = createSelector(
 export const getCurrentChannel = createSelector(
   getCommsSliceState,
   (state) => state?.channels?.[state.currentChannelId]
+);
+
+export const getActionToastData = createSelector(
+  getCommsSliceState,
+  (state) => state?.actionToastData
 );

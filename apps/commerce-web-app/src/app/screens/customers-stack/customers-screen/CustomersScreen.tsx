@@ -6,7 +6,7 @@ import {
   CustomerDetailsDrawer,
   CfaSelectionModal,
 } from '@zonofi/commerce-masters-stack';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View, Text } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import {
   AppliedSmartFilterView,
@@ -40,9 +40,12 @@ import {
   CustomerData,
 } from '@zonofi/seller-rtk-store';
 import {
+  CustomPopUp,
+  CustomSvg,
   Environment,
   TableSkeleton,
   ThemeContext,
+  colors,
   getConfigValue,
 } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
@@ -90,6 +93,8 @@ const Customers: React.FC = () => {
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
+  const [headerOpened, setHeaderOpened] = useState(false);
+
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
   const cfaSelectCustomerConfig = useAppSelector(
@@ -113,6 +118,8 @@ const Customers: React.FC = () => {
   );
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
+
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getCustDivisions = () => {
     divisionFetch({
@@ -379,6 +386,79 @@ const Customers: React.FC = () => {
     selectedConfig = cfaColumnConfig;
   }
 
+  const goToUploadOrder = () => {
+    return navigateFunctions.navigateToUploadCustomers();
+  };
+
+  const CreateCustomerDropdown = () => {
+    return (
+      <View
+        style={{
+          backgroundColor: theme.dropDown.background,
+          borderWidth: 1,
+          borderColor: colors.chineseWhite.primary,
+          borderRadius: 6,
+          borderStyle: 'solid',
+        }}
+      >
+        <CustomPopUp
+          icon={
+            <>
+              Add Customer&nbsp;&nbsp;
+              <CustomSvg
+                svg={SVGS.DropDown}
+                colors={{
+                  fill: colors.steelBlue.color,
+                }}
+              />
+            </>
+          }
+          iconStyles={{
+            padding: 10,
+            marginHorizontal: 2,
+            marginVertical: 4,
+            fontFamily: theme.fontConfig.bold.fontFamily,
+            color: colors.steelBlue.color,
+            cursor: 'pointer',
+            flexDirection: 'row',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            backgroundColor: headerOpened ? theme.dropDown.primary : 'inherit',
+            borderRadius: 4,
+          }}
+          event="click"
+          arrow={false}
+          onOpen={() => setHeaderOpened(true)}
+          onClose={() => setHeaderOpened(false)}
+          position={['bottom left', 'bottom right']}
+          content={
+            !isPharmConnect && (
+              <Pressable onPress={goToUploadOrder} style={[]}>
+                <View style={[styles.listItem]}>
+                  <CustomSvg
+                    svg={SVGS.UploadIcon}
+                    colors={{ fill: theme.text.primary }}
+                  />
+                  <Text
+                    style={[
+                      styles.listText,
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    Bulk Upload Order
+                  </Text>
+                </View>
+              </Pressable>
+            )
+          }
+        />
+      </View>
+    );
+  };
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -413,7 +493,7 @@ const Customers: React.FC = () => {
         <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'break', 'pagination']}
+            right={['search', 'filter', 'other', 'break', 'pagination']}
             heading={{
               text: isCfaReturnsToManualOrUploadReturnFlow
                 ? 'Find customer & create return'
@@ -455,11 +535,12 @@ const Customers: React.FC = () => {
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
+            extraJSXElements={[<CreateCustomerDropdown />]}
           />
           <AppliedSmartFilterView />
         </View>
         {response?.isFetching ? (
-         <View style={{ height: '83vh' }}>
+          <View style={{ height: '83vh' }}>
             <TableSkeleton
               // columnCount={Object?.keys(columnConfig)?.length}
               columnCount={5}
@@ -531,5 +612,19 @@ const Customers: React.FC = () => {
     </>
   );
 };
+
+const styles = StyleSheet.create({
+  listItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    cursor: 'pointer',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  listText: {
+    paddingLeft: 8,
+    fontSize: 16,
+  },
+});
 
 export const CustomersScreen = Customers;

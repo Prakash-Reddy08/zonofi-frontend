@@ -13,29 +13,49 @@ export interface AvatarNameStatusProps {
   onClick: () => void;
   textStyle?: React.CSSProperties;
   textOverflowLimit?: number;
+  isHyperLink?: boolean;
+  swapIcon?: boolean;
 }
 
 export function AvatarNameStatus(props: AvatarNameStatusProps) {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const renderContext = (color: string, status: string, icon: any[]) => (
-    <div style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <span
-        style={{
-          fontSize: 12,
-          fontFamily: theme.fontConfig.regular.fontFamily,
-          color: color,
-          marginRight: 5,
-        }}
-      >
-        {status}
-      </span>
-      {icon?.length > 0 && (
-        <Icon type={icon[0]} name={icon[1]} size={10} color={color} />
-      )}
-    </div>
-  );
+  const renderContext = (color: string, status: string, icon: any[]) => {
+    return props.swapIcon ? (
+      <div style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {icon?.length > 0 && (
+          <Icon type={icon[0]} name={icon[1]} size={14} color={color} />
+        )}
+        <span
+          style={{
+            fontSize: 12,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: color,
+            marginLeft: 5,
+          }}
+        >
+          {status}
+        </span>
+      </div>
+    ) : (
+      <div style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <span
+          style={{
+            fontSize: 12,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: color,
+            marginRight: 5,
+          }}
+        >
+          {status}
+        </span>
+        {icon?.length > 0 && (
+          <Icon type={icon[0]} name={icon[1]} size={10} color={color} />
+        )}
+      </div>
+    );
+  };
 
   const getStatus = (status: string) => {
     switch (status) {
@@ -45,6 +65,8 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
         return 'Not Invited';
       case 'A':
         return 'Accepted';
+      case 'missing':
+        return 'Details Missing';
       default:
         return '';
     }
@@ -59,6 +81,8 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
         return renderContext(theme.text.primary, status, []);
       case 'A':
         return renderContext('#4F9E52', status, ['antdesign', 'checkcircle']);
+      case 'missing':
+        return renderContext('#C93532', status, ['foundation', 'alert']);
       default:
         return '';
     }
@@ -90,13 +114,15 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
       >
         {props?.companyName?.length < (props?.textOverflowLimit ?? 12) ? (
           <span
-            onClick={() =>  props.onClick()}
+            onClick={() => props.onClick()}
             style={{
               fontFamily: theme.fontConfig.regular.fontFamily,
               whiteSpace: 'nowrap',
               cursor: 'pointer',
-              textDecoration: 'underline',
-              color: theme.table.underline,
+              textDecoration:
+                props.isHyperLink === false ? 'none' : 'underline',
+              color:
+                props.isHyperLink === false ? '#000000' : theme.table.underline,
               ...(props.textStyle ? props.textStyle : {}),
             }}
             id="generic-table-cell-text"
@@ -163,7 +189,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
             </TouchableOpacity>
           </Popup>
         )}
-        {['P', 'N', 'A'].includes(props?.status) && (
+        {['P', 'N', 'A', 'missing'].includes(props?.status) && (
           <div
             style={{
               display: 'flex',

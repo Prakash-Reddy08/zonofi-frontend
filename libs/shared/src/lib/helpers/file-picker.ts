@@ -153,6 +153,9 @@ export const getCSVDocumentAsync = async ({
         Array.from(input.files || []).every((f) => f.type === type)
       ) {
         const files = input.files || [];
+        const lastModified = files[0].lastModified;
+        const size = files[0].size;
+
         if (files.length) {
           for (let index = 0; index < files.length; index++) {
             //instantiate a FileReader for each file to read
@@ -169,6 +172,9 @@ export const getCSVDocumentAsync = async ({
               finalData[index] = {
                 data: result ? result : null,
                 name: !_.isNull(input.files) ? input.files[index].name : '',
+                lastModified,
+                size,
+                type: 'text/csv',
               };
               if (index === files.length - 1) {
                 resolve({
