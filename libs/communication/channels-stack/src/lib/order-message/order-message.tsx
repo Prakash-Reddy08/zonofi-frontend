@@ -85,7 +85,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     },
   };
 
-  const orderType = messageData.orderType;
+  const orderType = messageData.orderType || 'manual';
   const config = orderTypeConfig[orderType];
 
   const orderStatusStyles = getOrderStatusTagStyle(messageData.status, theme);
@@ -477,9 +477,9 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
               </span>
             </div>
             <Tag
-              label={config.label}
-              style={config.theme}
-              iconLeft={<img src={config.svg} alt="order icon" />}
+              label={config?.label}
+              style={config?.theme}
+              iconLeft={<img src={config?.svg} alt="order icon" />}
             />
           </div>
         </div>
