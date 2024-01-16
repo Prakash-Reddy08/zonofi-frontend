@@ -62,16 +62,18 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     setChannelMemberList((prev) => [...prev, id]);
   };
 
-  const deleteMember = (id: string) => {
+  const removeMember = (id: string) => {
     setChannelMemberList((prev) => prev.filter((val) => val !== id));
   };
 
-  const listOfTeamMemberEmployeeCodes =
-    channel?.channelMembers?.teamMembers?.map((item) => item?.employeeCode) ||
-    [];
-  const listOfCustomerDistributorCodes =
-    channel?.channelMembers?.customers?.map((item) => item?.distributorCode) ||
-    [];
+  useEffect(() => {
+    const customerIds =
+      channel.channelMembers?.customers?.map((x) => x.inviteId) || [];
+    const teamMemberIds =
+      channel.channelMembers?.teamMembers?.map((x) => x.inviteId) || [];
+
+    setChannelMemberList([...customerIds, ...teamMemberIds]);
+  }, [channel]);
 
   const data: any[] = useMemo(() => {
     if (type === 'customers') {
@@ -92,10 +94,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
                 type="customers"
                 memberList={channelMemberList}
                 addMember={addMember}
-                deleteMember={deleteMember}
-                alreadyAdded={listOfCustomerDistributorCodes.includes(
-                  item.distributorCode
-                )}
+                removeMember={removeMember}
               />
             ),
           };
@@ -116,10 +115,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
                 type="teamMembers"
                 memberList={channelMemberList}
                 addMember={addMember}
-                deleteMember={deleteMember}
-                alreadyAdded={listOfTeamMemberEmployeeCodes.includes(
-                  item.employeeCode
-                )}
+                removeMember={removeMember}
               />
             ),
           };

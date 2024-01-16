@@ -11,7 +11,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import ChannelDetailsMembersTable from '../channel-details-members-table/channel-details-members-table';
-import { Tab, Tabs } from '@mui/material';
 
 export interface IChannelMemberDetailsProps {
   channelData: Channel;
@@ -36,6 +35,14 @@ export default function ChannelMemberDetails(
   const teamConfig = useAppSelector(
     getConfigByTableKey('commsDetailsTeamMembers')
   );
+
+  const { customers, teamMembers } = channelData.channelMembers || {};
+
+  const tabs = [
+    `${customers?.length || ''} Customers`,
+    `${teamMembers?.length || ''} Team Members`,
+  ];
+
   return (
     <div
       style={{
@@ -101,37 +108,27 @@ export default function ChannelMemberDetails(
                     }
                   : undefined
               }
-              extraJSXElements={[
+              extraJSXElements={tabs.map((item, index) => (
                 <div
                   style={{
-                    ...globalStyles.displayFlex,
-                    ...globalStyles.flexRowAlCenter,
+                    ...theme.fontConfig.semiBold,
+                    fontSize: 14,
+                    color: '#808285',
+                    paddingLeft: 30,
+                    paddingRight: 30,
+                    ...(selectedType === index && {
+                      borderBottom: '2px solid #4481B4',
+                      color: '#4481B4',
+                    }),
+                    cursor: 'pointer',
+                    marginBottom: -10,
+                    paddingBottom: 8,
                   }}
+                  onClick={() => setSelectedType(index)}
                 >
-                  <Tabs
-                    value={selectedType}
-                    onChange={(e, val) => {
-                      setSelectedType(val);
-                    }}
-                    aria-label="basic tabs example"
-                  >
-                    <Tab
-                      label={
-                        <div style={{ ...theme.fontConfig.bold, fontSize: 14 }}>
-                          Customers
-                        </div>
-                      }
-                    />
-                    <Tab
-                      label={
-                        <div style={{ ...theme.fontConfig.bold, fontSize: 14 }}>
-                          Team Members
-                        </div>
-                      }
-                    />
-                  </Tabs>
-                </div>,
-              ]}
+                  {item}
+                </div>
+              ))}
             />
             <AppliedSmartFilterView />
           </div>

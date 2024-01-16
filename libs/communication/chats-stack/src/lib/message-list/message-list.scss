@@ -60,7 +60,8 @@
   --msg__status__fontWeight: 400;
   --msg__status__padding: 0;
   --msg__status__fontStyle: italic;
-  --msg__title__alignItems: baseline;
+  --msg__status__alignItems: center;
+  --msg__title__alignItems: center;
   --msg__title__display: flex;
   --msg__title__flexDirection: row;
   --msg__title__margin: 0 0 10px;
@@ -246,6 +247,7 @@
     font-weight: var(--msg__status__fontWeight);
     padding: var(--msg__status__padding);
     font-family: var(--msg__fontFamily);
+    align-items: var(--msg__status__alignItems);
   }
 
   &__edited {

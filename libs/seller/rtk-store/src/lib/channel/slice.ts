@@ -97,7 +97,6 @@ export const commsSlice = createSlice({
         }
       }
     },
-
     addChannelMembers(
       state,
       action: PayloadAction<{ channelId: string; members: ChannelMembers }>
@@ -106,18 +105,20 @@ export const commsSlice = createSlice({
       const channel = state.channels?.[channelId];
       channel.channelMembers = members;
     },
+    removeChannel(state, action: PayloadAction<string>) {
+      const channelId = action.payload;
+      const allChannels = Object.entries({ ...state.channels });
+      const filteredChannels = allChannels.filter(
+        ([key, _v]) => key !== channelId
+      );
+      state.channels = Object.fromEntries(filteredChannels);
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
       communicationApi.endpoints.getChannels.matchFulfilled,
       (state, action) => {
         commsSlice.caseReducers.addChannelsAndFolders(state, action);
-      }
-    );
-    builder.addMatcher(
-      communicationApi.endpoints.getFolders.matchFulfilled,
-      (state, action) => {
-        commsSlice.caseReducers.updateFolders(state, action);
       }
     );
     builder.addMatcher(
@@ -129,6 +130,40 @@ export const commsSlice = createSlice({
           payload: { channelId: id, members: { customers, teamMembers } },
         };
         commsSlice.caseReducers.addChannelMembers(state, payload);
+      }
+    );
+    builder.addMatcher(
+      communicationApi.endpoints.deleteChannelV2.matchFulfilled,
+      (state, action) => {
+        const channelId = action.meta.arg.originalArgs.channelId;
+        const payload = {
+          ...action,
+          payload: channelId,
+        };
+        commsSlice.caseReducers.removeChannel(state, payload);
+        const newChannelId = Object.keys(state.channels)[0];
+        const newPayload = {
+          ...action,
+          payload: newChannelId,
+        };
+        commsSlice.caseReducers.updateCurrentChannel(state, newPayload);
+      }
+    );
+    builder.addMatcher(
+      communicationApi.endpoints.leaveChannel.matchFulfilled,
+      (state, action) => {
+        const channelId = action.meta.arg.originalArgs.channelId;
+        const payload = {
+          ...action,
+          payload: channelId,
+        };
+        commsSlice.caseReducers.removeChannel(state, payload);
+        const newChannelId = Object.keys(state.channels)[0];
+        const newPayload = {
+          ...action,
+          payload: newChannelId,
+        };
+        commsSlice.caseReducers.updateCurrentChannel(state, newPayload);
       }
     );
   },

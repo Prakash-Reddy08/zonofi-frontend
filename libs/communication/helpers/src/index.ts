@@ -1,1 +1,1 @@
-export * from './lib/communication-helpers';
+export * from './lib/functions';

@@ -1,7 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { PersistGate } from 'redux-persist/integration/react';
 import {
-  getAllChannels,
   dispatch,
   getUserData,
   persistor,
@@ -17,7 +16,6 @@ import { useChannelMembersAndUnreadMessages } from '@zonofi/communication-compon
 
 function App(): JSX.Element {
   const userId = useAppSelector(getUserData).id;
-  const channelList = Object.keys(useAppSelector(getAllChannels));
 
   const pubnub = new PubNub({
     publishKey: 'pub-c-03b2a2d2-188f-4eaf-8871-fd9a5c969e3b',
@@ -25,30 +23,20 @@ function App(): JSX.Element {
     userId: userId,
   });
 
-  useEffect(() => {
-    pubnub.channelGroups.addChannels({
-      channels: channelList,
-      channelGroup: `${userId}_CGD`,
-    });
-  }, [channelList]);
-
   //will change the place
-  const { channelMetadata, unreadMessages } = useChannelMembersAndUnreadMessages(pubnub);
+  const { channelMetadata, unreadMessages } =
+    useChannelMembersAndUnreadMessages(pubnub);
 
   React.useEffect(() => {
-
     if (unreadMessages) {
       for (const channelId in unreadMessages) {
-
         const id = channelId;
         const unReadMessagesCount = unreadMessages[channelId];
 
         dispatch(upsertChannel({ id, unReadMessagesCount }));
-
       }
     }
   }, [unreadMessages]);
-
 
   pubnub.addListener({
     message: (msg) => {

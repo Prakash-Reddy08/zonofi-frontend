@@ -68,11 +68,13 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   } = {
     channel: {
       title: 'Channels',
-      list: Object.values(channelsList).map((chnl) => ({
-        id: chnl.id,
-        name: chnl.channelName,
-        icon: chnl.emojiId,
-      })),
+      list: Object.values(channelsList)
+        .filter((ch) => ch?.type !== 'app')
+        .map((chnl) => ({
+          id: chnl.id,
+          name: chnl.channelName,
+          icon: chnl.emojiId,
+        })),
     },
     thread: {
       title: 'Threads',

@@ -132,3 +132,15 @@ export interface MoveChannelRequest {
     folderId: string;
   };
 }
+
+export interface LeaveChannelRequest {
+  workspaceId: string;
+  channelId: string;
+  inviteId: string;
+  principalWorkspaceId?: string;
+}
+
+export interface DeleteChannelV2Request {
+  workspaceId: string;
+  channelId: string;
+}

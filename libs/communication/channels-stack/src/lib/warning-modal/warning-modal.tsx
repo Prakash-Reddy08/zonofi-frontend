@@ -1,5 +1,6 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Modal, ThemeContext, colors, globalStyles } from '@zonofi/shared';
+import _ from 'lodash';
 import React from 'react';
 
 /* eslint-disable-next-line */
@@ -7,7 +8,7 @@ export interface WarningModalProps {
   open: boolean;
   onClose: () => void;
   heading: string;
-  content?: string;
+  content?: string | JSX.Element;
   cancelButton: {
     text: string;
     onPress: () => void;
@@ -24,7 +25,7 @@ export const WarningModal: React.FC<WarningModalProps> = ({
   open,
   onClose,
   heading,
-  content,
+  content = '',
   cancelButton,
   primaryButton,
   primaryButtonColors = ['#4481B4', '#22415A'],
@@ -67,16 +68,20 @@ export const WarningModal: React.FC<WarningModalProps> = ({
           >
             {heading}
           </div>
-          <div
-            style={{
-              ...theme.fontConfig.regular,
-              fontSize: 16,
-              color: colors.gray.primary,
-              paddingTop: 12,
-            }}
-          >
-            {content}
-          </div>
+          {_.isString(content) ? (
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 16,
+                color: colors.gray.primary,
+                paddingTop: 12,
+              }}
+            >
+              {content}
+            </div>
+          ) : (
+            content
+          )}
           <div
             style={{
               ...globalStyles.displayFlex,
