@@ -1,3 +1,4 @@
+import { actionToastContent } from '@zonofi/comms-helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -10,6 +11,7 @@ import {
   Folder,
   MoveChannelRequest,
 } from './model';
+import { commsSlice } from './slice';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -28,6 +30,17 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'deleted',
+            entity: 'channel',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
@@ -39,6 +52,17 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'deleted',
+            entity: 'folder',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
@@ -48,6 +72,22 @@ export const communicationApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+        });
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'moved',
+          entity: 'channel',
+        });
+        dispatch(
+          commsSlice.actions.updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+          })
+        );
+      },
     }),
     createChannel: builder.mutation<Channel, CreateChannelRequest>({
       query: (arg) => ({
@@ -58,6 +98,18 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: request.id ? 'renamed' : 'created',
+            entity: 'channel',
+          });
+          request.id &&
+            dispatch(
+              commsSlice.actions.updateActionToastData({
+                visibility: true,
+                title: actionToastContentData.title,
+                description: actionToastContentData.description,
+              })
+            );
         });
       },
     }),
@@ -70,6 +122,17 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: request.body.id ? 'renamed' : 'created',
+            entity: 'folder',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
@@ -82,6 +145,17 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'moved',
+            entity: 'folder',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),

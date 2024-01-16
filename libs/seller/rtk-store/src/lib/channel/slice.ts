@@ -11,16 +11,30 @@ import { communicationApi } from './api';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
+
+
+interface ActionToastDataType {
+  visibility: boolean;
+  title: string;
+  description: string;
+}
+
 export interface CommsState {
   channels: { [channelId: string]: Channel };
   folders: { [folderId: string]: StoredFolder };
   currentChannelId: string;
+  actionToastData: ActionToastDataType;
 }
 
 export const initialCommsState: CommsState = {
   channels: {},
   folders: {},
   currentChannelId: '',
+  actionToastData: {
+    visibility: false,
+    title: '',
+    description: '',
+  },
 };
 
 export const commsSlice = createSlice({
@@ -81,6 +95,15 @@ export const commsSlice = createSlice({
       });
     },
 
+    updateActionToastData(state, action: PayloadAction<ActionToastDataType>) {
+      state.actionToastData = action.payload;
+    },
+    updateActionToastDataVisibility(state, action: PayloadAction<boolean>) {
+      const tempData = state.actionToastData;
+
+      state.actionToastData = { ...tempData, visibility: action.payload };
+    },
+
     upsertChannel(state, action: PayloadAction<Partial<Channel>>) {
       const updatedChannel = action.payload;
 
@@ -139,6 +162,8 @@ export const {
   addChannelMembers,
   upsertChannel,
   updateFolders,
+  updateActionToastData,
+  updateActionToastDataVisibility,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -162,4 +187,9 @@ export const getAllFolders = createSelector(
 export const getCurrentChannel = createSelector(
   getCommsSliceState,
   (state) => state?.channels?.[state.currentChannelId]
+);
+
+export const getActionToastData = createSelector(
+  getCommsSliceState,
+  (state) => state?.actionToastData
 );

@@ -85,11 +85,11 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     },
   };
 
-  const orderType = messageData.orderType || 'manual';
+  const orderType = messageData?.orderType || 'manual';
   const config = orderTypeConfig[orderType];
 
-  const orderStatusStyles = getOrderStatusTagStyle(messageData.status, theme);
-  const orderStatusText = getOrderStatusText(messageData.status, theme);
+  const orderStatusStyles = getOrderStatusTagStyle(messageData?.status, theme);
+  const orderStatusText = getOrderStatusText(messageData?.status, theme);
 
   const manualOrderSubmittedSection = [
     {
@@ -127,7 +127,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     {
       name: 'Order Number',
       icon: '',
-      value: messageData.refOrderNumber || '-',
+      value: messageData?.refOrderNumber || '-',
       onClick: () => {},
       isLink: true,
     },
@@ -139,7 +139,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     {
       name: 'SKU Count',
       icon: '',
-      value: messageData.itemCount || '-',
+      value: messageData?.itemCount || '-',
     },
     {
       name: 'Ordered by',
@@ -149,12 +149,12 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     {
       name: 'Net Order value',
       icon: '',
-      value: getFormattedAmount(messageData.totalWithTax),
+      value: getFormattedAmount(messageData?.totalWithTax),
     },
     {
       name: 'Order Savings',
       icon: '',
-      value: getFormattedAmount(messageData.orderSaving),
+      value: getFormattedAmount(messageData?.orderSaving),
     },
   ];
 
@@ -228,7 +228,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
       name: 'Order Number',
       icon: '',
       //@ts-ignore
-      value: messageData.addInfo?.refOrderNumber,
+      value: messageData?.addInfo?.refOrderNumber,
       onClick: () => {},
       isLink: true,
     },
@@ -440,7 +440,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
               color: colors.zonoWhite.color,
             }}
           >
-            {orderMessageHeaderText[messageData.status].text}
+            {orderMessageHeaderText[messageData?.status]?.text}
           </div>
           <div
             style={{
