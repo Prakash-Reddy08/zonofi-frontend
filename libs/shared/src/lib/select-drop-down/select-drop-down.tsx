@@ -47,6 +47,7 @@ export interface SelectDropDownProps {
   containerStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   width?: string | number;
+  crossColor?: string;
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -69,6 +70,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   arrowSize,
   containerStyle,
   textStyle,
+  crossColor,
   width = '100%',
 }) => {
   const DropdownButton = useRef(undefined) as any;
@@ -168,6 +170,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         if (selectedItems.includes(item)) {
           setSelectedItems(selectedItems.filter((x) => x.id !== item.id));
         } else {
+          console.log('itemmmmmmmmmmm', item);
           setSelectedItems([...selectedItems, item]);
         }
       } else {
@@ -319,7 +322,7 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
                     type="entypo"
                     name="cross"
                     size={15}
-                    color={colors.white.color}
+                    color={crossColor ? crossColor : colors.white.color}
                     onPress={() => setSelectedItems([])}
                   />
                 )}

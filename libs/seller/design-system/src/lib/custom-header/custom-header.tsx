@@ -97,6 +97,7 @@ export interface CustomHeaderProps {
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
   iconSize?: number;
+  headingStyle?: any;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -114,6 +115,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   extraJSXElements,
   iconViewColor = colors.transparent.color,
   iconSize = 30,
+  headingStyle = {},
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -135,6 +137,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 color: theme.text.primary,
                 fontSize: heading.fontSize ?? 20,
               },
+              ...headingStyle,
             ]}
           >
             {heading.text}

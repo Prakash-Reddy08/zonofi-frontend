@@ -367,6 +367,8 @@ export const useReactTableCell = (
             onClick={value.onClick}
             textStyle={value?.textStyle}
             textOverflowLimit={value?.textOverflowLimit}
+            isHyperLink={value?.isHyperLink}
+            swapIcon={value?.swapIcon}
           />
         );
       case 'avatarName':

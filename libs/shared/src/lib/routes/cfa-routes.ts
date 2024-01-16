@@ -36,6 +36,7 @@ export const CFA_COMMERCE_APP_ROUTES = {
   RETURNS_VIEW_DETAILS: '/admin/returns/:id',
   INVOICES_LIST: '/admin/invoices',
   INVOICE_VIEW_DETAILS: '/admin/invoices/details',
+  CUSTOMER_BULK_FILE_UPLOAD: '/admin/customer/bulk/upload',
 };
 
 export const CFA_COMMERCE_APP_ROUTES_SETTINGS = {
