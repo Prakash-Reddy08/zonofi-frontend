@@ -17,12 +17,12 @@ import {
   unreadMessegeObjectUpdateInTree,
   updateChannel,
   updateMediaItems,
-  updateMessages,
   getThreadById,
   OldChannel,
   updateThread,
   unreadMessageCountThread,
   getThreadsSorted,
+  updateMessagesOld,
 } from '@zonofi/seller-rtk-store';
 import { MessageTypeEnum, ThreadTypesEnum } from '@zonofi/shared';
 import {
@@ -271,7 +271,7 @@ export const parseAndDispatchAddChannelMessages = (
 
     dispatch(
       message.thId
-        ? updateMessages(messagePayLoad)
+        ? updateMessagesOld(messagePayLoad)
         : addMessages(messagePayLoad)
     );
 
@@ -311,7 +311,7 @@ export const parseAndDispatchDeleteChannelMessages = async (
     messagesMap[parseInt(key)] = msg;
   }
   await dispatch(
-    updateMessages({
+    updateMessagesOld({
       channelID,
       messages: Object.values(messagesMap),
       userId,
@@ -398,7 +398,7 @@ const sendMessages = async (messages: Message[], receiver = false) => {
                 storageStatus: 'U',
               };
               dispatch(
-                updateMessages({
+                updateMessagesOld({
                   cId,
                   messages: [msgObj],
                 })

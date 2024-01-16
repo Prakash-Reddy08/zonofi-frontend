@@ -83,13 +83,13 @@ export interface ProductVariants {
   productId: number;
   name: string;
   shortName: string;
-  shortDescription: null;
+  shortDescription: string | null;
   productVariantId: number;
   ean: string;
   erpId: any;
   saleUOM: string;
   hsnCode: null | string;
-  baseUom: null;
+  baseUom: null | string;
   warrentyInformation: string;
   condition: string;
   packSize: number;
@@ -204,6 +204,24 @@ export interface ProductVariantList {
   facets: FacetListObj[];
   MRP?: number;
   upcCode?: null | string;
+
+  taxCategory?: ProductsTaxCategory;
+  enabled?: boolean;
+  price: number;
+  ZINS?: boolean;
+  division?: Divisions[];
+  PTR?: number;
+  collections?: string[];
+  isSpecial?: string;
+  stock?: number;
+  sales?: number;
+  promotions?: Promotion[];
+  packingInfo?: any;
+  minRemShelfLife?: number;
+  
+  id?: number;
+  productId?: number;
+  productVariantId?: number;
 }
 
 export interface FacetListObj {

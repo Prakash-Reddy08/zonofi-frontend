@@ -9,7 +9,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ListInputItemOptions,
   getAppliedFilters,
-  getChannelDetailsMapData,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
@@ -32,7 +31,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [channelMemberList, setChannelMemberList] = useState<string[]>([]);
   const appliedFilters = useAppSelector(getAppliedFilters);
-  const currentChannel = useAppSelector(getCurrentChannel);
+  const channel = useAppSelector(getCurrentChannel);
 
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerListSearchQuery();
@@ -67,15 +66,12 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     setChannelMemberList((prev) => prev.filter((val) => val !== id));
   };
 
-  const channelDetailsMapData = useAppSelector(getChannelDetailsMapData);
   const listOfTeamMemberEmployeeCodes =
-    channelDetailsMapData[currentChannel.id]?.teamMembers?.map(
-      (item) => item?.employeeCode
-    ) || [];
+    channel?.channelMembers?.teamMembers?.map((item) => item?.employeeCode) ||
+    [];
   const listOfCustomerDistributorCodes =
-    channelDetailsMapData[currentChannel.id]?.customers?.map(
-      (item) => item?.distributorCode
-    ) || [];
+    channel?.channelMembers?.customers?.map((item) => item?.distributorCode) ||
+    [];
 
   const data: any[] = useMemo(() => {
     if (type === 'customers') {

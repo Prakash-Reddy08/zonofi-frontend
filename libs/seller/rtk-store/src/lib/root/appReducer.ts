@@ -34,7 +34,8 @@ import { importsSlice } from '../imports';
 import { tableConfigSlice } from '../table-config';
 import { returnsSlice } from '../returns';
 import { superAdminSlice } from '../super-admin';
-import { commsSlice } from '../communication';
+import { commsSlice } from '../channel';
+import { msgSlice } from '../message';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -77,6 +78,7 @@ const appReducer = combineReducers({
   [returnsSlice.name]: returnsSlice.reducer,
   [superAdminSlice.name]: superAdminSlice.reducer,
   [commsSlice.name]: commsSlice.reducer,
+  [msgSlice.name]: msgSlice.reducer,
 });
 
 export default appReducer;

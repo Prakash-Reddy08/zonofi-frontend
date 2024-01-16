@@ -10,8 +10,9 @@ import {
   ComingSoon,
   getConfigValue,
   Environment,
+  CustomSvg,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
   dispatch,
@@ -34,7 +35,7 @@ import {
   clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -45,6 +46,7 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
+  AddProductFormDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -73,7 +75,9 @@ export const ProductsScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
+  const [selectedEditProduct, setSelectedEditProduct] = useState<number>(-1);
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -90,13 +94,22 @@ export const ProductsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const tabs =
-    userType !== 'distributor' || !isPharmConnect
+    userType !== 'distributor' || isZonoDigital
       ? ['All']
       : ['All', 'Recommended'];
-  const columnConfig = UseTableConfigSelector('Products');
+  const productsConfig = UseTableConfigSelector('Products');
+
+  const columnConfig = useMemo(() => {
+    if (!isZonoDigital && userType === 'principal') {
+      const { action, ...rest } = productsConfig;
+      return rest;
+    } else {
+      return productsConfig;
+    }
+  }, [isZonoDigital]);
 
   //Recommended Products Variables
   const [endRecordRecProducts, setEndRecordRecProducts] = useState(0);
@@ -146,7 +159,6 @@ export const ProductsScreen: React.FC = () => {
       filter?.stockFilter === '' &&
       composition === '';
     if (checkNewFilters) {
-      console.log(selectedPrincipal, 'selectedPrincipal', 'data testing');
       salesView
         ? fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -336,7 +348,7 @@ export const ProductsScreen: React.FC = () => {
         includeCFAs: true,
       },
     };
-    if (eventType === 'searchTerm' && searchKey?.length > 2) {
+    if (eventType === 'searchTerm') {
       productSearch(params);
     } else {
       fetchProducts(params);
@@ -497,6 +509,11 @@ export const ProductsScreen: React.FC = () => {
     );
   };
 
+  const onClickEdit = (selectedProductId: number) => {
+    setSelectedEditProduct(selectedProductId);
+    setIsOpenAddProduct(true);
+  };
+
   const onOpenDrawer = (id: number) => {
     setIsOpen(true);
     setSelectedId(id);
@@ -507,12 +524,20 @@ export const ProductsScreen: React.FC = () => {
     setSelectedId(0);
   };
 
+  const onCloseAddProductDrawer = (refreshList: boolean) => {
+    setSelectedEditProduct(-1);
+    setIsOpenAddProduct(false);
+    if (refreshList) {
+      getProducts();
+    }
+  };
+
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'break', 'pagination'];
+      : ['search', 'filter', 'other', 'break', 'pagination'];
 
   return (
     <>
@@ -585,6 +610,37 @@ export const ProductsScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             iconViewColor={theme.table.linearGradient.primary}
+            extraJSXElements={
+              isZonoDigital && userType === 'principal'
+                ? [
+                    <Pressable
+                      onPress={() => setIsOpenAddProduct(true)}
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
           />
           <AppliedSmartFilterView />
         </View>
@@ -597,10 +653,12 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
+              <View style={{ height: '83vh' }}>
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
+                />
+              </View>
             ) : productsData?.length > 0 &&
               productsResponse?.data?.total > 0 ? (
               <ProductsList
@@ -614,9 +672,11 @@ export const ProductsScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
+                onClickEdit={onClickEdit}
               />
             ) : filterEmpty ? (
               <EmptyView
+                minHeight={'85.5vh'}
                 image={SVGS.NoProducts}
                 header={'No products available.'}
                 subHeader={
@@ -625,6 +685,7 @@ export const ProductsScreen: React.FC = () => {
               />
             ) : (
               <EmptyView
+                minHeight="85.5vh"
                 image={SVGS.NoProducts}
                 header={'No filtered products available.'}
                 subHeader={
@@ -686,6 +747,11 @@ export const ProductsScreen: React.FC = () => {
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
+      />
+      <AddProductFormDrawer
+        open={isOpenAddProduct}
+        closeDrawer={onCloseAddProductDrawer}
+        productId={selectedEditProduct}
       />
     </>
   );

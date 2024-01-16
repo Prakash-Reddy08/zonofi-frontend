@@ -515,6 +515,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
       />
     </View>
   );

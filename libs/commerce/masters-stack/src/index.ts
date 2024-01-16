@@ -104,3 +104,6 @@ export * from './lib/bulk-customers-upload/bulk-customers-upload';
 export * from './lib/bulk-customers-upload/uploadHeader';
 export * from './lib/bulk-customers-upload/bulk-customers-edit';
 export * from './lib/bulk-customers-upload/messageModal';
+export * from './lib/add-product-form-drawer/add-product-form-drawer';
+export * from './lib/add-scheme-form-drawer/add-scheme-form-drawer';
+export * from './lib/co-number-pop-up/co-number-pop-up';

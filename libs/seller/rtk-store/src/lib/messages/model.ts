@@ -76,7 +76,7 @@ export interface PnGcm {
   android?: Android;
 }
 
-export interface DownloadMessage {
+interface DownloadMessage {
   downloadContentType: string;
   fileName: string;
   id: string;
@@ -226,22 +226,22 @@ export enum OrderStatus {
   WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
 }
 
-export interface Media {
-  _id: string;
+interface Media {
+  _id?: string;
   /**
    *  content Url.
    */
-  cUrl: string;
+  cUrl?: string;
   /**
    *  local path.
    */
-  path: string;
+  path?: string;
   /**
    *  store status.
    */
-  sSts: string;
+  sSts?: string;
 
-  mime: string;
+  mime?: string;
   /**
    *  content Type.
    */
@@ -249,23 +249,23 @@ export interface Media {
   /**
    *  Is Loading.
    */
-  isL: boolean;
+  isL?: boolean;
 
-  size: number;
+  size?: number;
 
   name: string;
   /**
    *  destination.
    */
-  dstn: string;
+  dstn?: string;
 
   /**
    *  channel Id.
    */
-  cId: string;
+  cId?: string;
 }
 
-export interface ClaimMessage {
+interface ClaimMessage {
   status: string;
   taxAmount: number;
   profilePic: any;
@@ -285,9 +285,9 @@ export interface ClaimMessage {
   claimSubmissionDate: any;
 }
 
-export interface OrderMessage {
+interface OrderMessage {
   status: string;
-  totalWithTax: string;
+  totalWithTax: number;
   refOrderNumber: string;
   suggestedOrderNumber: string;
   principalWorkspaceId: string;
@@ -300,8 +300,9 @@ export interface OrderMessage {
   erpOrderNumber: string;
   orderDate: string;
   billingRefNumber: string;
+  orderSaving: number;
 }
-export interface UserData {
+interface UserData {
   fName: string;
   mbl: string; // mobile Number
   lName: string;
@@ -309,7 +310,7 @@ export interface UserData {
   email: string;
   id: string;
 }
-export interface UserAvatar {
+interface UserAvatar {
   mimeType: string;
   contentUrl: string;
   mediaID: string;
@@ -318,5 +319,3 @@ export interface UserAvatar {
   contentType: string;
   storageStatus: string;
 }
-
-

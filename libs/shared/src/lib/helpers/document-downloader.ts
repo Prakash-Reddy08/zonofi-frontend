@@ -83,3 +83,12 @@ export const downloadFile = async (linkSource: string, fileName: string) => {
   link.click();
   link.parentNode?.removeChild(link);
 };
+
+export const openFileInNewTab = (url: string, filename: string) => {
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.download = filename;
+  link.click();
+};

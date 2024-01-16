@@ -1,25 +1,39 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './message-actions.scss';
-import { COMMS_SVGS, MessagePayload } from '@zonofi/communication-components';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { COMMS_SVGS } from '@zonofi/communication-components';
+import {
+  MessageEnvelope,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { ForwardMessage } from '../forward-message';
+import { usePubNub } from 'pubnub-react';
 
 interface MessageActionsProps {
-  message: MessagePayload;
+  envelope: MessageEnvelope;
   isOwn: boolean;
-  onDeleteMessage?: () => void;
   onEditMessage?: () => void;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
-  message,
+  envelope,
   isOwn,
-  onDeleteMessage,
   onEditMessage,
 }) => {
+  const pubnub = usePubNub();
+  const { message } = envelope;
   const handleCopy = async (text: string) => {
     navigator.clipboard.writeText(text);
   };
+  const onDeleteMessage = () =>
+    pubnub.addMessageAction({
+      channel: envelope.channel,
+      messageTimetoken: envelope.timetoken as string,
+      action: { type: 'deleted', value: '.' },
+    });
+
   const channel = useAppSelector(getCurrentChannel);
+  const [openForwardModal, setOpenForwardModal] = useState(false);
 
   switch (channel?.type) {
     case 'principal':
@@ -33,8 +47,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         <div className="pn-msg__actions">
           {isOwn && <COMMS_SVGS.EditIcon onClick={onEditMessage} />}
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
-          {/* <COMMS_SVGS.ShareIcon />
-          <COMMS_SVGS.ReplyArrow /> */}
+          {/* <COMMS_SVGS.ShareIcon /> */}
+          <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
           <COMMS_SVGS.DeleteIcon onClick={onDeleteMessage} />
           {/* {reactionsPicker && message?.type !== 'welcome' ? (
             <div
@@ -49,6 +63,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
               <COMMS_SVGS.EmojiIcon />
             </div>
           ) : null} */}
+          <ForwardMessage
+            openModal={openForwardModal}
+            onClose={() => setOpenForwardModal(false)}
+            envelope={envelope}
+          />
         </div>
       );
 

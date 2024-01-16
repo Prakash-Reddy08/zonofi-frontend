@@ -144,8 +144,8 @@ export const channelsSlice = createSlice({
 });
 
 export const {
-  addChannel,
-  addChannels,
+  // addChannel,
+  // addChannels,
   updateChannel,
   updateChannels,
   updateChannelsPropsById,
