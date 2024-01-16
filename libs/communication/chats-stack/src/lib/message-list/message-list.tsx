@@ -25,6 +25,7 @@ import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ChannelType } from '@zonofi/shared';
+import { AppChannelWelcomeMessage } from './app-channel-welcome-message';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -274,6 +275,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         {(!props.fetchMessages || !fetchingMessages) &&
           currentChannel?.type !== ChannelType.APP && (
             <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+          )}
+        {(!props.fetchMessages || !fetchingMessages) &&
+          currentChannel?.type === ChannelType.APP && (
+            <AppChannelWelcomeMessage />
           )}
 
         {messages &&

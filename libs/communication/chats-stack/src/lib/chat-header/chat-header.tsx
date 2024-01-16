@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import { ChannelDetailsTabs } from '@zonofi/shared';
+import { ChannelDetailsTabs, ThemeContext } from '@zonofi/shared';
+import { Tooltip } from '@mui/material';
+import { View } from 'react-native';
+import { Text } from 'react-native-paper';
+import { white } from 'react-native-paper/lib/typescript/styles/colors';
 
 interface ChatHeaderProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
@@ -13,9 +17,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   openDetailsDrawer,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
+  const { theme } = useContext(ThemeContext);
 
   const numberOfCompanyUsers = channel?.channelMembers?.teamMembers?.length;
   const numbberOfCustomers = channel?.channelMembers?.customers?.length;
+  const isAppChannel = channel?.type === 'app';
 
   return (
     <div className="pn-header">
@@ -23,33 +29,41 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <Avatar size="medium" id={channel?.channelName} />
         <div>
           <div className="pn-header__left__text">{channel?.channelName}</div>
-          <div className="pn-header__left__about">
-            {' '}
-            Customers - {numbberOfCustomers}, Company Users -{' '}
-            {numberOfCompanyUsers}
-          </div>
+          {!isAppChannel && (
+            <div className="pn-header__left__about">
+              {' '}
+              Customers - {numbberOfCustomers}, Company Users -{' '}
+              {numberOfCompanyUsers}
+            </div>
+          )}
         </div>
       </div>
-      <div className="pn-header__right">
-        <span
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            openDetailsDrawer(ChannelDetailsTabs.MEMBERS);
-          }}
-          className="pn-header__right__button"
-        >
-          <COMMS_SVGS.MemberIcon />
-        </span>
-        <span
-          style={{ cursor: 'pointer' }}
-          onClick={() => {
-            openDetailsDrawer(ChannelDetailsTabs.ABOUT);
-          }}
-          className="pn-header__right__button"
-        >
-          <COMMS_SVGS.InfoIcon />
-        </span>
-      </div>
+      {!isAppChannel && (
+        <div className="pn-header__right">
+          <span
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              openDetailsDrawer(ChannelDetailsTabs.MEMBERS);
+            }}
+            className="pn-header__right__button"
+          >
+            <Tooltip title="Members">
+              <COMMS_SVGS.MemberIcon />
+            </Tooltip>
+          </span>
+          <span
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              openDetailsDrawer(ChannelDetailsTabs.ABOUT);
+            }}
+            className="pn-header__right__button"
+          >
+            <Tooltip title="Info">
+              <COMMS_SVGS.InfoIcon />
+            </Tooltip>
+          </span>
+        </div>
+      )}
     </div>
   );
 };

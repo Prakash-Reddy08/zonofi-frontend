@@ -14,6 +14,7 @@ import {
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
 import { selectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
+import { select } from 'd3';
 
 export interface ICreateFolderModalProps {
   createModalOpen: boolean;
@@ -72,37 +73,48 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     createFolder(selectedFolder ? payload2 : payload);
   };
 
-  const createButton = () => (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-        cursor: 'pointer',
-      }}
-      onClick={(event) => {
-        !folderName && setCreateClicked(true);
-        folderName && handleCreateChannel();
-      }}
-    >
-      {folderName ? (
-        <GradientButton
-          width="360px"
-          height="56px"
-          text={props.isRenameFolder ? 'Rename' : 'Create'}
-        />
-      ) : (
-        <PlainButton
-          color="#DFE0E0"
-          textColor="#808285"
-          width="360px"
-          height="56px"
-          text={props.isRenameFolder ? 'Rename' : 'Create'}
-        />
-      )}
-    </div>
-  );
+  const createButton = () => {
+    let validate = false;
+
+    if (folderName) {
+      validate = true;
+    }
+
+    if (folderName && props.isSubFolder && !selectedFolder) {
+      validate = false;
+    }
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 16,
+          cursor: 'pointer',
+        }}
+        onClick={(event) => {
+          !folderName && setCreateClicked(true);
+          folderName && handleCreateChannel();
+        }}
+      >
+        {validate ? (
+          <GradientButton
+            width="360px"
+            height="56px"
+            text={props.isRenameFolder ? 'Rename' : 'Create'}
+          />
+        ) : (
+          <PlainButton
+            color="#DFE0E0"
+            textColor="#808285"
+            width="360px"
+            height="56px"
+            text={props.isRenameFolder ? 'Rename' : 'Create'}
+          />
+        )}
+      </div>
+    );
+  };
 
   const modalHeader = () => (
     <div
@@ -123,7 +135,8 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             color: 'black',
           }}
         >
-          {props.isRenameFolder ? 'Rename' : 'Add'} Folder
+          {props.isRenameFolder ? 'Rename' : 'Add'}
+          {props.isSubFolder ? 'Sub-folder' : 'Folder'}
         </div>
       </div>
       <div
@@ -166,6 +179,9 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             ]}
             selectedFolder={selectedFolder}
             setSelectedFolder={setSelectedFolder}
+            validationError={
+              props.isSubFolder && !selectedFolder && createClicked
+            }
           />
         )}
         {createButton()}
