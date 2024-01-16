@@ -23,7 +23,7 @@ interface AppSectionProps {
 }
 export const AppSection: React.FC<AppSectionProps> = ({ channnelList }) => {
   const { theme } = React.useContext(ThemeContext);
-  const currentChannelId:string = useAppSelector(getCurrentChannelId);
+  const currentChannelId: string = useAppSelector(getCurrentChannelId);
   const [open, setOpen] = React.useState(false);
   const getAppChannelItem = (channel: Channel) => {
     switch (channel.appId) {
@@ -124,7 +124,7 @@ export const AppSection: React.FC<AppSectionProps> = ({ channnelList }) => {
                   : {}),
               }}
               onClick={(e) => {
-                dispatch(updateCurrentChannel(channel.item));
+                dispatch(updateCurrentChannel(channel.item.id));
               }}
             >
               <ListItemIcon style={listItemIconStyle}>

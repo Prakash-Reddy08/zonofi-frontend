@@ -1,53 +1,48 @@
+import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  COMMS_SVGS,
-  MessageEnvelope,
-  MessageFile,
-  MessagePayload,
-} from '@zonofi/communication-components';
-import { AppId, ChannelType, MessageType, downloadFile } from '@zonofi/shared';
-import Pubnub from 'pubnub';
-import React, { useRef, useState, KeyboardEvent, ChangeEvent } from 'react';
+  AppId,
+  ChannelType,
+  MessageType,
+  downloadFile,
+  openFileInNewTab,
+} from '@zonofi/shared';
+import React, { useState } from 'react';
 import './display-message.scss';
-import { Channel } from '@zonofi/seller-rtk-store';
+import {
+  MessageEnvelope,
+  MessagePayload,
+  getAllChannels,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { NewProductMessage, OrderMessage } from '@zonofi/comms-channels-stack';
+import { TextInput } from '../text-input';
+import { usePubNub } from 'pubnub-react';
 
 interface DisplayMessageProps {
   messageType: MessageType;
   isEdit: boolean;
   envelope: MessageEnvelope;
-  localFiles: { [messageId: string]: MessageFile[] };
-  pubnub: Pubnub;
   onCloseEdit?: () => void;
-  channel: Channel;
+  channel: string;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   messageType,
   isEdit,
   envelope,
-  localFiles,
-  pubnub,
   onCloseEdit,
   channel,
 }) => {
+  const pubnub = usePubNub();
   const actions = envelope.actions;
-  const appId = channel.appId as AppId;
-  const channelType = channel.type as ChannelType;
+  const currentChannel = useAppSelector(getAllChannels)[channel];
+  const appId = currentChannel.appId as AppId;
+  const channelType = currentChannel.type as ChannelType;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
   const message = envelope.message as MessagePayload;
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(editedText || message?.text);
-
-  const openFile = (url: string, filename: string) => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.download = filename;
-    link.click();
-  };
 
   const DownloadButton = ({ url, name }) => {
     return (
@@ -81,39 +76,17 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     onCloseEdit();
   };
 
-  const handleInputChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    try {
-      const { value: newText } = event.target;
-      setText(newText);
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const handleKeyPress = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    try {
-      if (event.key === 'Enter' && !event.shiftKey) {
-        event.preventDefault();
-        onEditMessage();
-        setText('');
-        onCloseEdit();
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
   const renderEditMessage = () => {
     return (
       <div className="pn-msg__bubble__edit">
-        <textarea
+        <TextInput
           className="pn-msg__bubble__edit__textarea"
-          data-testid="message-input"
-          onChange={handleInputChange}
-          onKeyPress={handleKeyPress}
-          ref={inputRef}
-          rows={1}
-          value={text}
+          onInputChange={(txt) => setText(txt)}
+          onEnterPress={() => {
+            onEditMessage();
+            onCloseEdit();
+          }}
+          initialText={text}
         />
         <div className="pn-msg__bubble__edit__options">
           <COMMS_SVGS.CloseCross
@@ -135,22 +108,18 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const renderImageMessages = () => {
-    let files: MessageFile[] = [];
-    if (localFiles?.[message?._id]) {
-      files = localFiles?.[message?._id];
-    } else if (message?.media) {
-
-      files = message?.media.map((x) => ({
-        name: x.name,
-        type: x.cntType,
-        url: x.cUrl
-      }))
-    }
+    // let files: Media[] = [];
+    // if (localFiles?.[message?._id]) {
+    //   files = localFiles?.[message?._id];
+    // } else if (message?.media) {
+    //   files = message?.media;
+    // }
+    const files = message?.media || [];
 
     return (
       <div className="pn-msg__media-wrapper">
         {files?.map((file) => {
-          const { url, name } = file;
+          const { cUrl, name } = file;
           return (
             <div className="pn-msg__image-wrapper">
               <img
@@ -160,10 +129,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                     ? 'pn-msg__image__single'
                     : 'pn-msg__image__multiple'
                 }`}
-                src={url}
-                onClick={() => openFile(url, name)}
+                src={cUrl}
+                onClick={() => openFileInNewTab(cUrl, name)}
               />
-              <DownloadButton url={url} name={name} />
+              <DownloadButton url={cUrl} name={name} />
             </div>
           );
         })}
@@ -181,7 +150,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             return (
               <span
                 className="pn-msg__document"
-                onClick={() => openFile(cUrl, name)}
+                onClick={() => openFileInNewTab(cUrl, name)}
               >
                 {cntType === 'application/pdf' && (
                   <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
@@ -204,10 +173,16 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 
   switch (channelType) {
     case ChannelType.APP: {
-      if (channel.appId === AppId.order || channel.appId === AppId.claim) {
+      if (
+        currentChannel.appId === AppId.order ||
+        currentChannel.appId === AppId.claim
+      ) {
         return <OrderMessage appId={appId} />;
       }
-      if (channel.appId === AppId.product || channel.appId === AppId.scheme) {
+      if (
+        currentChannel.appId === AppId.product ||
+        currentChannel.appId === AppId.scheme
+      ) {
         return <NewProductMessage />;
       }
       return <div> App Channel Message</div>;

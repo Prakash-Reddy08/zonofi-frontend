@@ -5,7 +5,7 @@ import {
   mediaApi,
   Message,
   store,
-  updateMessages,
+  updateMessagesOld,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3 } from '@zonofi/shared';
 import { InteractionManager } from 'react-native';
@@ -96,7 +96,7 @@ export const publishMediaItems = async (
     }
     messageData.media = mediaItems;
     dispatch(
-      updateMessages({
+      updateMessagesOld({
         messages: [messageData],
         channelID: messageData.cId,
       })

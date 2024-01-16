@@ -10,12 +10,9 @@ import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-
 import ChannelMemberDetails from '../channel-member-details/channel-member-details';
 import {
   dispatch,
-  getChannelDetailsMapData,
   getCurrentChannel,
-  getCurrentChannelId,
   getUserData,
-  getWorkspace,
-  updateChanelDetailsMapData,
+  getWorkspaceId,
   updateCurrentChannel,
   useAppSelector,
   useDeleteChannelV2Mutation,
@@ -36,45 +33,26 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const { theme } = React.useContext(ThemeContext);
   const [warningModalOpen, setWarningModalOpen] = React.useState(false);
 
-  const [getChannelDetails, getChannelDetailsResponse] =
-    useLazyGetChannelDetailsQuery();
-  const currentChannelId = useAppSelector(getCurrentChannelId);
-  const currentChannelName = useAppSelector(getCurrentChannel)?.channelName;
+  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const channel = useAppSelector(getCurrentChannel);
+  const currentChannelName = channel?.channelName;
 
-  const workspaceId = useAppSelector(getWorkspace).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const inviteId = useAppSelector(getUserData).inviteId;
   const [deleteChannnel, deleteChannelResponse] = useDeleteChannelV2Mutation();
-  const channelDetailsMapData = useAppSelector(getChannelDetailsMapData);
-  const currentChannelDetailsData = channelDetailsMapData[currentChannelId];
 
   React.useEffect(() => {
-    console.log(channelDetailsMapData);
-    console.log(channelDetailsMapData);
-    if (currentChannelId) {
-      if (!channelDetailsMapData[currentChannelId]) {
-        getChannelDetails({
-          workspaceId: workspaceId,
-          channelId: currentChannelId,
-        });
-      }
+    if (open) {
+      getChannelDetails({
+        workspaceId: workspaceId,
+        channelId: channel?.id,
+      });
     }
-  }, [currentChannelId]);
-
-  React.useEffect(() => {
-    if (getChannelDetailsResponse.isSuccess) {
-      const currentMap = channelDetailsMapData;
-      dispatch(
-        updateChanelDetailsMapData({
-          ...currentMap,
-          [currentChannelId]: getChannelDetailsResponse.data,
-        })
-      );
-    }
-  }, [getChannelDetailsResponse]);
+  }, [channel?.id, open]);
 
   React.useEffect(() => {
     if (deleteChannelResponse.isSuccess) {
-      dispatch(updateCurrentChannel(null));
+      dispatch(updateCurrentChannel(''));
       setWarningModalOpen(false);
       props.onClose();
     }
@@ -225,9 +203,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
     },
     [ChannelDetailsTabs.MEMBERS]: {
       title: 'Members',
-      component: (
-        <ChannelMemberDetails channelData={currentChannelDetailsData} />
-      ),
+      component: <ChannelMemberDetails channelData={channel} />,
     },
   };
 
@@ -312,7 +288,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           onPress: () => {
             deleteChannnel({
               workspaceId,
-              channelId: currentChannelId,
+              channelId: channel.id,
               inviteId,
             });
           },

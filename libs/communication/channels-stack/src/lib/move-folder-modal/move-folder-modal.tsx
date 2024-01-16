@@ -3,11 +3,11 @@ import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
 import {
+  getAllFolders,
   getUserData,
   getWorkspace,
   useAppSelector,
   useCreateFolderMutation,
-  useLazyGetFoldersQuery,
 } from '@zonofi/seller-rtk-store';
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
@@ -25,7 +25,7 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
   const [folderName, setFolderName] = React.useState('');
   const [createClicked, setCreateClicked] = React.useState(false);
   const [selectedFolder, setSelectedFolder] = React.useState('');
-  const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
+  const foldersListData = Object.values(useAppSelector(getAllFolders));
 
   const [createFolder, createFolderResponse] = useCreateFolderMutation();
   const inviteId = useAppSelector(getUserData).inviteId || '';
@@ -43,11 +43,6 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
   React.useEffect(() => {
     setFolderName(props.selectedFolderData.name);
   }, [props.selectedFolderData]);
-
-  React.useEffect(() => {
-    const payload = { inviteId, workspaceId };
-    getFolders(payload);
-  }, []);
 
   const handleCreateChannel = () => {
     const payload = {
@@ -148,9 +143,7 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
           disableInput={true}
         />
         <MoveToFolder
-          folderListData={[
-            ...foldersListResponse.data.filter((item) => !item.parentId),
-          ]}
+          folderListData={[...foldersListData.filter((item) => !item.parentId)]}
           selectedFolder={selectedFolder}
           setSelectedFolder={setSelectedFolder}
         />
