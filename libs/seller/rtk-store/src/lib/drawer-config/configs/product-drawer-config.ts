@@ -13,14 +13,25 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
-                  required: false,
+                  name: 'title',
+                  label: 'Product Title',
+                  required: true,
                 },
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'sku',
+                  label: 'SKU',
+                  required: false,
+                },
+              ],
+            },
+            {
+              width: 'full',
+              inputs: [
+                {
+                  inputType: 'textInput',
+                  name: 'description',
+                  label: 'Description',
                   required: false,
                 },
               ],
@@ -30,14 +41,14 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'upc',
+                  label: 'UPC',
                   required: false,
                 },
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'hsn',
+                  label: 'HSN Code',
                   required: false,
                 },
               ],
@@ -48,18 +59,18 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
           sectionName: 'Pricing & Tax',
           blocks: [
             {
-              width: 'full',
+              width: 'half',
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'pts',
+                  label: 'PTS',
                   required: false,
                 },
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'ptr',
+                  label: 'PTR',
                   required: false,
                 },
               ],
@@ -69,14 +80,14 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'mrp',
+                  label: 'MRP',
                   required: false,
                 },
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'tax',
+                  label: 'Tax Category',
                   required: false,
                 },
               ],
@@ -87,18 +98,18 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
           sectionName: 'Base Unit & Pack Size',
           blocks: [
             {
-              width: 'full',
+              width: 'half',
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'uom',
+                  label: 'Base UoM',
                   required: false,
                 },
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'packSize',
+                  label: 'Pack Size',
                   required: false,
                 },
               ],
@@ -108,14 +119,8 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
-                  required: false,
-                },
-                {
-                  inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'boxQty',
+                  label: 'Box Qty',
                   required: false,
                 },
               ],
@@ -128,21 +133,21 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
       tabName: 'Other Info',
       sections: [
         {
-          sectionName: 'section 1',
+          sectionName: 'Stock and Sales',
           blocks: [
             {
               width: 'full',
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'currentStock',
+                  label: 'Current Stock',
                   required: false,
                 },
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'cfaInventory',
+                  label: 'CFA Inventory',
                   required: false,
                 },
               ],
@@ -152,14 +157,14 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'sales',
+                  label: 'Sales',
                   required: false,
                 },
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'inventoryDays',
+                  label: 'Inventory Days',
                   required: false,
                 },
               ],
@@ -167,21 +172,21 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
           ],
         },
         {
-          sectionName: 'section 2',
+          sectionName: 'Product Attributes',
           blocks: [
             {
               width: 'full',
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'sortOrder',
+                  label: 'Sort Order',
                   required: false,
                 },
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'minOrderQty',
+                  label: 'Min Order Qty',
                   required: false,
                 },
               ],
@@ -191,14 +196,76 @@ export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
               inputs: [
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'maxOrderQty',
+                  label: 'Max Order Qty',
                   required: false,
                 },
                 {
                   inputType: 'textInput',
-                  name: '',
-                  label: '',
+                  name: 'qtyMultiplier',
+                  label: 'Qty Multiplier',
+                  required: false,
+                },
+              ],
+            },
+            {
+              width: 'full',
+              inputs: [
+                {
+                  inputType: 'textInput',
+                  name: 'expiry',
+                  label: 'Product Expiry',
+                  required: false,
+                },
+                {
+                  inputType: 'textInput',
+                  name: 'conditions',
+                  label: 'Conditions',
+                  required: false,
+                },
+              ],
+            },
+            {
+              width: 'full',
+              inputs: [
+                {
+                  inputType: 'textInput',
+                  name: 'shelfLife',
+                  label: 'Shelf Life',
+                  required: false,
+                },
+              ],
+            },
+          ],
+        },
+
+        {
+          sectionName: 'Shipping & Size',
+          blocks: [
+            {
+              width: 'full',
+              inputs: [
+                {
+                  inputType: 'textInput',
+                  name: 'grossWeight',
+                  label: 'Gross Weight',
+                  required: false,
+                },
+                {
+                  inputType: 'textInput',
+                  name: 'netWeight',
+                  label: 'Net Weight',
+                  required: false,
+                },
+              ],
+            },
+            {
+              width: 'full',
+              inputs: [
+                {
+                  inputType: 'textInput',
+                  name: 'volume',
+                  label: 'Volume',
                   required: false,
                 },
               ],

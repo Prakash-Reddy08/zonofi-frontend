@@ -1,13 +1,14 @@
 import React, { useContext, useMemo, useState } from 'react';
 import { Drawer } from '@mui/material';
 import {
+  Button,
   Modal as CustomModal,
   LoadingSpinner,
   ThemeContext,
+  colors,
 } from '@zonofi/shared';
-import { SVGS, TabBarItem } from '@zonofi/commerce-design-system';
+import { SVGS, TabBarItem, TabNavigator } from '@zonofi/commerce-design-system';
 import { WarningModal } from './warning-modal';
-import { AllInclusiveDrawerForm } from './all-inclusive-drawer-form';
 
 export interface AllInclusiveDrawerProps {
   open: boolean;
@@ -16,6 +17,7 @@ export interface AllInclusiveDrawerProps {
   isLoading: boolean;
   isError: boolean;
   btnIsLoading: boolean;
+  btnText: string;
   isBtnDisabled: boolean;
   onSubmit: () => any;
   tabs: TabBarItem[];
@@ -28,6 +30,7 @@ export const AllInclusiveDrawer = ({
   isLoading,
   isError,
   btnIsLoading,
+  btnText,
   isBtnDisabled,
   onSubmit,
   tabs,
@@ -75,7 +78,7 @@ export const AllInclusiveDrawer = ({
       onClose={onCloseDrawer}
       anchor="right"
       PaperProps={{
-        sx: { width: '35%' },
+        sx: { width: '35%', overflowX: 'hidden' },
       }}
     >
       <div
@@ -127,12 +130,32 @@ export const AllInclusiveDrawer = ({
           Something went wrong!
         </span>
       ) : (
-        <AllInclusiveDrawerForm
-          btnIsLoading={btnIsLoading}
-          isBtnDisabled={isBtnDisabled}
-          onSubmit={onSubmit}
-          tabs={tabs}
-        />
+        <>
+          <TabNavigator TabList={tabs} />
+          <Button
+            text={btnIsLoading ? 'Please Wait...' : btnText}
+            variant={!isBtnDisabled ? 'gradient' : 'plain'}
+            plainColor={colors.chineseWhite.primary}
+            gradientColors={Object.values(theme.gradientButton)}
+            onPress={onSubmit}
+            disabled={isBtnDisabled}
+            textStyle={{
+              ...theme.fontConfig.regular,
+              textAlign: 'center',
+              fontSize: 16,
+              color: colors.white.color,
+            }}
+            outerStyle={{
+              paddingHorizontal: 15,
+              marginVertical: 10,
+              paddingTop: 10,
+              shadowColor: '#000000',
+              shadowOffset: { height: -6, width: 0 },
+              shadowOpacity: 0.1,
+              shadowRadius: 20,
+            }}
+          />
+        </>
       )}
       <CustomModal
         open={showWarningModal}

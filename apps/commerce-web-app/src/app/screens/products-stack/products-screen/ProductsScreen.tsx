@@ -35,6 +35,7 @@ import {
   updateSearchActive,
   clearAppliedFilter,
   getConfigByDrawerKey,
+  ProductFormDetails,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
@@ -547,9 +548,63 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
+  const [productDetails, setProductDetails] = useState<ProductFormDetails>({
+    id: 0,
+    productId: 0,
+    productVariantId: 0,
+    title: '',
+    sku: '',
+    description: '',
+    upc: '',
+    hsn: '',
+    division: '',
+    collection: '',
+    pts: '',
+    ptr: '',
+    mrp: '',
+    tax: '',
+    uom: '',
+    packSize: '',
+    boxQty: '',
+    currentStock: '',
+    cfaInventory: '',
+    sales: '',
+    inventoryDays: '',
+    sortOrder: '',
+    minOrderQty: '',
+    maxOrderQty: '',
+    qtyMultiplier: '',
+    expiry: '',
+    conditions: '',
+    zins: false,
+    shelfLife: '',
+    grossWeight: '',
+    netWeight: '',
+    volume: '',
+  });
+
+  const onChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+    name: string
+  ) => {
+    // setFormEdited(true);
+    setProductDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
+  };
+
+  console.log('productDetails: ', productDetails);
+
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
-  const drawer = useDrawer({ drawerConfig });
+  const drawer = useDrawer({
+    drawerConfig,
+    onChange,
+    formDetails: productDetails,
+  });
 
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
@@ -784,6 +839,7 @@ export const ProductsScreen: React.FC = () => {
         isLoading={false}
         isError={false}
         btnIsLoading={false}
+        btnText={'Save'}
         isBtnDisabled={false}
         onSubmit={() => {}}
         tabs={drawer.tabs}

@@ -7,21 +7,26 @@ import {
   colors,
   DrawerSection,
   ThemeContext,
+  DrawerInput,
 } from '@zonofi/shared';
-import { TextField } from '@mui/material';
+import { SelectChangeEvent, TextField } from '@mui/material';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
+  onChange: (
+    e:
+      | React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+      | SelectChangeEvent<string>,
+    name: string
+  ) => any;
+  formDetails: any;
 }
 
-interface TextInputProps {
-  label: string;
-  name: string;
-  value: string;
-  required?: boolean;
-}
-
-export const useDrawer = ({ drawerConfig }: useDrawerProps) => {
+export const useDrawer = ({
+  drawerConfig,
+  onChange,
+  formDetails,
+}: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -31,38 +36,60 @@ export const useDrawer = ({ drawerConfig }: useDrawerProps) => {
     const tabHeading = tabDetails?.tabName;
     const tabSections = tabDetails?.sections;
 
-    const textInput = ({
-      label,
-      name,
-      value,
-      required = false,
-    }: TextInputProps) => {
-      return (
-        <TextField
-          variant="outlined"
-          inputProps={{ style: { fontSize: 13 } }}
-          InputLabelProps={{ style: { fontSize: 13 } }}
-          label={label}
-          name={name}
-          value={value}
-          id={name}
-          key={name}
-          required={required}
-          //   onChange={(e) => onChangeText(e, name)}
-          style={{
-            flex: 1,
-            marginLeft: 5,
-            marginRight: 5,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-        />
-      );
+    const renderInput = (drawerInput: DrawerInput, index: number) => {
+      switch (drawerInput?.inputType) {
+        case 'textInput':
+          return (
+            <TextField
+              variant="outlined"
+              inputProps={{ style: { fontSize: 13 } }}
+              InputLabelProps={{ style: { fontSize: 13 } }}
+              label={drawerInput?.label}
+              name={drawerInput?.name}
+              id={drawerInput?.name}
+              key={index}
+              required={drawerInput?.required}
+              onChange={(e) => onChange(e, drawerInput?.name)}
+              value={formDetails[drawerInput?.name]}
+              style={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            />
+          );
+        case 'dropdownInput':
+          return (
+            <TextField
+              variant="outlined"
+              //   inputProps={{ style: { fontSize: 13 } }}
+              //   InputLabelProps={{ style: { fontSize: 13 } }}
+              //   label={drawerInput?.label}
+              //   name={drawerInput?.name}
+              //   id={drawerInput?.name}
+              //   key={index}
+              //   required={drawerInput?.required}
+              //   onChange={(e) => onChangeText(e, name)}
+              //   value={''}
+              //   style={{
+              //     flex: 1,
+              //     marginLeft: 5,
+              //     marginRight: 5,
+              //     fontFamily: theme.fontConfig.regular.fontFamily,
+              //   }}
+            />
+          );
+        default:
+          return null;
+      }
     };
 
-    const drawerBlock = (block: DrawerBlock) => {
+    const drawerBlock = (block: DrawerBlock, index: number) => {
       return (
         <div
           id="drawerBlock"
+          key={index}
           style={{
             flex: 1,
             display: 'flex',
@@ -70,13 +97,8 @@ export const useDrawer = ({ drawerConfig }: useDrawerProps) => {
             marginBottom: 15,
           }}
         >
-          {block?.inputs?.map((input) => {
-            return textInput({
-              name: input?.name,
-              label: input?.label,
-              value: '',
-              required: input?.required,
-            });
+          {block?.inputs?.map((input, index) => {
+            return renderInput(input, index);
           })}
         </div>
       );
@@ -97,7 +119,7 @@ export const useDrawer = ({ drawerConfig }: useDrawerProps) => {
           <p
             style={{
               fontSize: 16,
-              marginBottom: 25,
+              marginTop: 0,
               marginLeft: 5,
               ...theme.fontConfig.bold,
             }}
@@ -105,8 +127,8 @@ export const useDrawer = ({ drawerConfig }: useDrawerProps) => {
             {section?.sectionName}
           </p>
 
-          {section?.blocks?.map((block) => {
-            return drawerBlock(block);
+          {section?.blocks?.map((block, index) => {
+            return drawerBlock(block, index);
           })}
         </div>
       );
@@ -117,9 +139,10 @@ export const useDrawer = ({ drawerConfig }: useDrawerProps) => {
         <div
           id="drawerFormRoot"
           style={{
+            flex: 1,
             display: 'flex',
             flexDirection: 'column',
-            flex: 1,
+            overflowY: 'auto',
             paddingLeft: 15,
             paddingRight: 15,
             paddingTop: 20,
