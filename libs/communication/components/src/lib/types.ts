@@ -344,7 +344,7 @@ export interface ClaimMessage {
 
 export interface OrderMessage {
   status: string;
-  totalWithTax: string;
+  totalWithTax: number;
   refOrderNumber: string;
   suggestedOrderNumber: string;
   principalWorkspaceId: string;
@@ -357,6 +357,7 @@ export interface OrderMessage {
   erpOrderNumber: string;
   orderDate: string;
   billingRefNumber: string;
+  orderSaving: number;
 }
 export interface UserData {
   fName: string;

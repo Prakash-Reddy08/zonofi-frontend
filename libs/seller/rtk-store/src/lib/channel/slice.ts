@@ -75,9 +75,9 @@ export const commsSlice = createSlice({
     updateFolders(state, action: PayloadAction<Folder[]>) {
       const folders = action.payload;
       folders.forEach((folder) => {
-        const reqFldr = { ...state.folders?.[folder.id] };
+        const reqFldr = { ...state.folders?.[folder?.id] };
         const updatedFldr = { ...reqFldr, ...folder };
-        state.folders[folder.id] = updatedFldr as StoredFolder;
+        state.folders[folder?.id] = updatedFldr as StoredFolder;
       });
     },
 
