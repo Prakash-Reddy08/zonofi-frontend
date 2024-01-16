@@ -70,7 +70,7 @@ export const LedgerScreen: React.FC<
     <SafeAreaView
       style={[
         globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].tertiary },
+        { backgroundColor: colors['lightTheme'].background },
       ]}
     >
       <ActionsHeader

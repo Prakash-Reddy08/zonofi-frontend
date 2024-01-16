@@ -26,7 +26,9 @@ export const Header: React.FC<HeaderProps> = ({
   const frame = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
 
-  const headerHeight = getDefaultHeaderHeight(frame, false, insets.top) + (UltimateConfig.APP === AppName.ZONO_DIGITAL ? 10 : 0);
+  const headerHeight =
+    getDefaultHeaderHeight(frame, false, insets.top) +
+    (UltimateConfig.APP === AppName.ZONO_DIGITAL ? 10 : 0);
 
   return (
     <View
@@ -48,13 +50,13 @@ export const Header: React.FC<HeaderProps> = ({
           name="left"
           type="antdesign"
           size={ICON_SIZE}
-          color={textColor ?? colors['lightTheme'].secondary}
+          color={textColor ?? colors['lightTheme'].textFive}
         />
       </TouchableOpacity>
       <Text
         style={[
           globalStyles.poppinSemiBold18,
-          { color: textColor ?? colors['lightTheme'].textTertiary },
+          { color: textColor ?? colors['lightTheme'].textFive },
         ]}
       >
         {title}

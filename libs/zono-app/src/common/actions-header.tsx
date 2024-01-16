@@ -24,14 +24,14 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
   return (
     <View
       style={[
-        { backgroundColor: colors['lightTheme'].primary },
+        { backgroundColor: colors['lightTheme'].header },
         globalStyles.bottomBorderR12,
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pH12,
         globalStyles.pV12,
       ]}
     >
-     <StatusBar backgroundColor={colors['lightTheme'].header}/>
+      <StatusBar backgroundColor={colors['lightTheme'].header} />
       <View style={[globalStyles.flexRowAlFlexStart]}>
         {!_.isUndefined(goBack) && (
           <TouchableOpacity onPress={goBack} style={[globalStyles.mH4]}>
@@ -39,7 +39,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
               name="left"
               type="antdesign"
               size={ICON_SIZE}
-              color={colors['lightTheme'].secondary}
+              color={colors['lightTheme'].textFive}
             />
           </TouchableOpacity>
         )}
@@ -47,7 +47,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
           style={[
             globalStyles.poppinSemiBold18,
             globalStyles.mL2,
-            { color: colors['lightTheme'].textTertiary },
+            { color: colors['lightTheme'].textFive },
           ]}
         >
           {title}
@@ -60,7 +60,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
               type="feather"
               name="search"
               size={ICON_SIZE}
-              color={colors['lightTheme'].secondary}
+              color={colors['lightTheme'].textFive}
               style={[globalStyles.mH12]}
             />
           </TouchableOpacity>
@@ -71,7 +71,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
               name="sliders"
               type="font-awesome"
               size={ICON_SIZE}
-              color={colors['lightTheme'].secondary}
+              color={colors['lightTheme'].textFive}
               style={[globalStyles.mH12]}
             />
           </TouchableOpacity>
@@ -82,7 +82,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
               name="download"
               type="feather"
               size={ICON_SIZE}
-              color={colors['lightTheme'].secondary}
+              color={colors['lightTheme'].textFive}
               style={[globalStyles.mH12]}
             />
           </TouchableOpacity>

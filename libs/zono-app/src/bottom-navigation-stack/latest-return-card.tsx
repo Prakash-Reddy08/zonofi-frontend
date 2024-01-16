@@ -58,7 +58,8 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
-      border={isLatest}
+      // border={isLatest}
+      border={true}
       onPress={() => {
         !_.isUndefined(onPress) && onPress(item?.id);
       }}

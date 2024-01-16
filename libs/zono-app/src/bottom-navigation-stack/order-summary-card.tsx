@@ -35,15 +35,13 @@ export const OrderSummaryCard: React.FC<OrderSummaryCardProps> = ({
         globalStyles.mL10,
         { backgroundColor: colors['lightTheme'].white },
         containerStyle,
-        isShadow && {
-          shadowColor: colors['lightTheme'].grey90Opacity,
+        isShadow && globalStyles.shadowGrey90Effect,
+        {
           shadowOffset: {
-            width: 2,
-            height: 2,
+            height: 3,
+            width: 0,
           },
-          shadowOpacity: 1,
-          shadowRadius: 15,
-          elevation: 10,
+          elevation: 2,
         },
       ]}
     >

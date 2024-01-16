@@ -174,7 +174,12 @@ export const OrdersScreen: React.FC<
           bottomInsets={route?.params?.bottomInsets}
         />
       ) : (
-        <View style={[globalStyles.flex1]}>
+        <View
+          style={[
+            globalStyles.flex1,
+            { backgroundColor: colors['lightTheme'].background },
+          ]}
+        >
           <View
             style={{
               height: top,
@@ -183,7 +188,7 @@ export const OrdersScreen: React.FC<
           />
           <View
             style={[
-              { backgroundColor: colors['lightTheme'].lynxBlue },
+              { backgroundColor: colors['lightTheme'].header },
               globalStyles.flexRowAlCenterJcSpaceBetn,
               globalStyles.pH20,
               globalStyles.pV20,
@@ -194,7 +199,7 @@ export const OrdersScreen: React.FC<
               style={[
                 globalStyles.poppinSemiBold18,
                 globalStyles.mL12,
-                { color: colors['lightTheme'].white },
+                { color: colors['lightTheme'].textFive },
               ]}
             >
               {Strings.ORDERS}
@@ -210,7 +215,7 @@ export const OrdersScreen: React.FC<
                   name="search1"
                   type="antdesign"
                   size={25}
-                  color={colors['lightTheme'].white}
+                  color={colors['lightTheme'].textFive}
                 />
               </TouchableOpacity>
               <TouchableOpacity
@@ -222,7 +227,7 @@ export const OrdersScreen: React.FC<
                   name="calendar"
                   type="antdesign"
                   size={25}
-                  color={colors['lightTheme'].white}
+                  color={colors['lightTheme'].textFive}
                   style={[globalStyles.mH16]}
                 />
               </TouchableOpacity>
@@ -231,7 +236,7 @@ export const OrdersScreen: React.FC<
                   name="sliders"
                   type="font-awesome"
                   size={25}
-                  color={colors['lightTheme'].white}
+                  color={colors['lightTheme'].textFive}
                 />
               </TouchableOpacity>
             </View>

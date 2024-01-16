@@ -142,7 +142,10 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         <SafeAreaView
           style={[
             globalStyles.flex1,
-            { marginBottom: route?.params?.bottomInsets },
+            {
+              marginBottom: route?.params?.bottomInsets,
+              backgroundColor: colors['lightTheme'].background,
+            },
           ]}
         >
           <StatusBar
@@ -164,7 +167,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                   globalStyles.poppinSemiBold18,
                   globalStyles.mL12,
                   {
-                    color: colors['lightTheme'].white,
+                    color: colors['lightTheme'].textFive,
                   },
                 ]}
               >
@@ -181,7 +184,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                 name="search1"
                 type="antdesign"
                 size={25}
-                color={colors['lightTheme'].white}
+                color={colors['lightTheme'].textFive}
               />
             </TouchableOpacity>
           </View>

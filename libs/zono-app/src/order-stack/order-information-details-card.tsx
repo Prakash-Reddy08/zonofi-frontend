@@ -35,6 +35,7 @@ export const OrderInformationDetailsCard: React.FC<
         globalStyles.pH12,
         globalStyles.mV12,
         { backgroundColor: colors['lightTheme'].secondary },
+        globalStyles.shadowGrey90Effect,
       ]}
     >
       <View style={[globalStyles.flexRowAlCenter]}>

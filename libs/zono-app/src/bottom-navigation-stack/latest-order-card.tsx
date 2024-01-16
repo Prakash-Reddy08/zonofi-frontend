@@ -25,6 +25,7 @@ interface LatestOrderCardProps {
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
+  showShadow?: boolean;
 }
 
 const ICON_SIZE = 8;
@@ -35,6 +36,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   onLatestPress,
   isLoading = false,
   onDownloadPress,
+  showShadow = true,
 }) => {
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
@@ -57,7 +59,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
-      border={isLatest}
+      border={showShadow || isLatest}
       onPress={() => onPress(orderItem?.id)}
       firstSection={
         <>

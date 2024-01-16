@@ -42,6 +42,8 @@ export const IconButtonGroup: React.FC<IconButtonGroupProps> = ({
         globalStyles.pV16,
         globalStyles.pH20,
         globalStyles.flexRowAlCenterJcSpaceAr,
+
+        globalStyles.shadowGrey90Effect,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >

@@ -103,6 +103,9 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
               bottomSheetRef?.current?.close();
             }}
             text={Strings.START_TOUR}
+            gradientColor={Object.values(
+              colors['lightTheme'].secondaryGradient
+            )}
           />
         </LinearGradient>
       </BottomSheetModalWrapper>

@@ -252,7 +252,7 @@ export const ReturnsScreen: React.FC<
           <Text
             style={[
               globalStyles.poppinSemiBold18,
-              { color: colors['lightTheme'].textTertiary },
+              { color: colors['lightTheme'].textFive },
             ]}
           >
             {Strings.RETURNS}

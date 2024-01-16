@@ -71,12 +71,20 @@ export const ProductDetailsScreen: React.FC<
         tabBarConfig={{
           height: 32,
           safeMargins: 24,
-          tabsTextColor: colors['lightTheme'].textSecondary,
-          tabSliderTextColor: colors['lightTheme'].white,
-          tabViewBackgroundColor: colors['lightTheme'].white,
-          tabSliderBackgroundColor: colors['lightTheme'].crayolaBlue,
+          tabsTextColor:
+            colors['lightTheme'].productsScreenTabHeaderColors.tabsTextColor,
+          tabSliderTextColor:
+            colors['lightTheme'].productsScreenTabHeaderColors
+              .tabSliderTextColor,
+          tabViewBackgroundColor:
+            colors['lightTheme'].productsScreenTabHeaderColors
+              .tabViewBackgroundColor,
+          tabSliderBackgroundColor:
+            colors['lightTheme'].productsScreenTabHeaderColors
+              .tabSliderBackgroundColor,
           tabContainerStyle: [globalStyles.mV12],
-          tabViewTextColor: colors['lightTheme'].textSecondary,
+          tabViewTextColor:
+            colors['lightTheme'].productsScreenTabHeaderColors.tabViewTextColor,
           showBack: false,
         }}
         tabBarBackgroundColor={colors['lightTheme'].transparent}

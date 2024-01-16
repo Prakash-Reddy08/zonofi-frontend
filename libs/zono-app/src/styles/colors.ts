@@ -120,7 +120,7 @@ const common = {
 
 const zonoDigitalColors = {
   primary: '#34A7E8',
-  header: common.lynxBlue,
+  header: '#F8F8F8',
   headerSecondary: common.white,
   background: '#F8F8F8',
   primaryOpacity80: 'rgba(18, 49, 166, 0.8)',
@@ -189,7 +189,7 @@ const zonoDigitalColors = {
     },
   },
   guidedToursGraidientColor: {
-    one: '#AFFCFF',
+    one: common.white,
     white: common.white,
   },
   tourColor: common.lynxBlue,

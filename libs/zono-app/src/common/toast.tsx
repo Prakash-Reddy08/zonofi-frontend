@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { ACTUAL_WIDTH } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { ErrorVariants } from '../types';
+import { AppName, ErrorVariants } from '../types';
 import {
   dispatch,
   getToast,
@@ -14,6 +14,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { Text } from 'react-native';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const ToastVariantConfig = {
   [ErrorVariants.SUCCESS]: {
@@ -67,7 +68,9 @@ export const Toast: React.FC<ToastProps> = ({
       style={[
         globalStyles.alignSelfCenter,
         globalStyles.posAbsolute,
-        globalStyles.borderRd8,
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? globalStyles.borderRd8
+          : globalStyles.borderRd24,
         globalStyles.flexRowAlCenterJcCenter,
         globalStyles.pH8,
         {
