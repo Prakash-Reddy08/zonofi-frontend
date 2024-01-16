@@ -386,15 +386,6 @@ const Customers: React.FC = () => {
     selectedConfig = cfaColumnConfig;
   }
 
-  const columns = useReactTableCell(
-    selectedConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SVGS.sortbyIcon,
-    handleNavigate
-  );
-
   const goToUploadOrder = () => {
     return navigateFunctions.navigateToUploadCustomers();
   };

@@ -622,6 +622,26 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
     setSuccessCount(successCount);
   };
 
+  const getDetailsStatus = (i: any) => {
+    const empty: any = [];
+    const allValues = Object?.values(i);
+    allValues?.map((i: any) => {
+      if (isObject(i)) {
+        const vals = Object?.values(i)?.filter((i) => i?.replaceAll === '');
+        if (vals?.length > 0) {
+          empty.push(true);
+        }
+      } else if (Array.isArray(i) && i?.length === 0) {
+        empty.push(true);
+      } else {
+        if (i?.toString()?.replaceAll(' ', '') === '') {
+          empty.push(true);
+        }
+      }
+    });
+    return empty?.includes(true);
+  };
+
   useEffect(() => {
     updateCount();
   }, [editableData]);
@@ -671,7 +691,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
         customerName: {
           companyName: item?.customerDetails?.companyName,
           profilePic: item?.customerDetails?.profilePic,
-          status: item?.status,
+          status: getDetailsStatus(item) ? 'missing' : '',
           textOverflowLimit: 40,
           isHyperLink: false,
           swapIcon: true,
