@@ -6,9 +6,9 @@ import {
   LoadingSpinner,
   ThemeContext,
   colors,
+  WarningModal
 } from '@zonofi/shared';
 import { SVGS, TabBarItem, TabNavigator } from '@zonofi/commerce-design-system';
-import { WarningModal } from './warning-modal';
 
 export interface AllInclusiveDrawerProps {
   open: boolean;
@@ -21,6 +21,9 @@ export interface AllInclusiveDrawerProps {
   isBtnDisabled: boolean;
   onSubmit: () => any;
   tabs: TabBarItem[];
+  formEdited: boolean;
+  setFormEdited: (val: boolean) => any;
+  drawerName: string;
 }
 
 export const AllInclusiveDrawer = ({
@@ -34,13 +37,15 @@ export const AllInclusiveDrawer = ({
   isBtnDisabled,
   onSubmit,
   tabs,
+  formEdited,
+  setFormEdited,
+  drawerName,
 }: AllInclusiveDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [isHovered, setIsHovered] = useState(false);
   const [showWarningModal, setShowWarningModal] = useState(false);
-  const [formEdited, setFormEdited] = useState(false);
 
   const handlePressIn = () => {
     setIsHovered(true);
@@ -62,9 +67,9 @@ export const AllInclusiveDrawer = ({
   const headingText = useMemo(() => {
     switch (type) {
       case 'new':
-        return 'Add New';
+        return 'Add New ' + drawerName;
       case 'edit':
-        return 'Edit Item';
+        return 'Edit ' + drawerName;
       case 'details':
         return 'View Item';
       default:
