@@ -38,9 +38,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const actions = envelope.actions;
-  const currentChannel = useAppSelector(getAllChannels)[channel];
-  const appId = currentChannel.appId as AppId;
-  const channelType = currentChannel.type as ChannelType;
+  const currentChannel = useAppSelector(getAllChannels)?.[channel];
+  const appId = currentChannel?.appId as AppId;
+  const channelType = currentChannel?.type as ChannelType;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;

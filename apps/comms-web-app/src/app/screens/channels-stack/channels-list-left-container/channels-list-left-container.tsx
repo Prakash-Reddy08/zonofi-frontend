@@ -11,6 +11,7 @@ import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import './styles.scss';
 
+
 export interface IChannelsListLeftContainerProps {
   addChannelMembersModalOpen: (val: boolean) => void;
   openDetailsDrawer: () => void;
@@ -33,8 +34,8 @@ export const ChannelsListLeftContainer = (
     setSelectedFolderIdForCreateChannel,
   ] = React.useState('');
 
-  const [anchorEl, setAnchorEl] = React.useState<HTMLDivElement | null>(null);
-  const popupRef = React.useRef();
+
+
 
   const createPopupItem = (name, icon, onClick) => (
     <div

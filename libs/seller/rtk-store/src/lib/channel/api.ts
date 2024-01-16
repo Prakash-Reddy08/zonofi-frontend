@@ -1,3 +1,4 @@
+import { actionToastContent } from '@zonofi/comms-helpers';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -9,7 +10,10 @@ import {
   ChannelDetails,
   Folder,
   MoveChannelRequest,
+  LeaveChannelRequest,
+  DeleteChannelV2Request,
 } from './model';
+import { commsSlice } from './slice';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -20,14 +24,31 @@ export const communicationApi = Api.injectEndpoints({
         body: arg,
       }),
     }),
-    deleteChannelV2: builder.mutation<void, any>({
+    removeChannelMember: builder.mutation<void, AddChannelMemberRequest>({
+      query: (arg) => ({
+        url: `communication-v2/api/channel/member`,
+        method: 'PUT',
+        body: arg,
+      }),
+    }),
+    deleteChannelV2: builder.mutation<void, DeleteChannelV2Request>({
       query: (args) => ({
         url: `communication-v2/api/channels/${args.workspaceId}?channelId=${args.channelId}`,
         method: 'DELETE',
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
-          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'deleted',
+            entity: 'channel',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
@@ -39,6 +60,17 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'deleted',
+            entity: 'folder',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
@@ -48,6 +80,22 @@ export const communicationApi = Api.injectEndpoints({
         method: 'POST',
         body: args.body,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+        });
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'moved',
+          entity: 'channel',
+        });
+        dispatch(
+          commsSlice.actions.updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+          })
+        );
+      },
     }),
     createChannel: builder.mutation<Channel, CreateChannelRequest>({
       query: (arg) => ({
@@ -58,6 +106,18 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: request.id ? 'renamed' : 'created',
+            entity: 'channel',
+          });
+          request.id &&
+            dispatch(
+              commsSlice.actions.updateActionToastData({
+                visibility: true,
+                title: actionToastContentData.title,
+                description: actionToastContentData.description,
+              })
+            );
         });
       },
     }),
@@ -70,6 +130,17 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: request.body.id ? 'renamed' : 'created',
+            entity: 'folder',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
@@ -82,6 +153,17 @@ export const communicationApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'moved',
+            entity: 'folder',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
@@ -101,13 +183,7 @@ export const communicationApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(communicationApi.endpoints.getFolders.initiate(request));
-        });
-      },
     }),
-
     getFolders: builder.query<Folder[], ChannelListRequest>({
       query: (payload) => {
         const { workspaceId, inviteId, principalWorkspaceId } = payload;
@@ -133,6 +209,17 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    leaveChannel: builder.mutation<void, LeaveChannelRequest>({
+      query: (arg) => {
+        const { channelId, ...params } = arg;
+        return {
+          url: `communication-v2/api/channels/leave/${channelId}`,
+          method: 'GET',
+          params: params,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
   }),
 });
 
@@ -146,5 +233,7 @@ export const {
   useDeleteChannelV2Mutation,
   useMoveChannelMutation,
   useDeleteFolderV2Mutation,
+  useRemoveChannelMemberMutation,
+  useLeaveChannelMutation,
   useMoveFolderMutation,
 } = communicationApi;

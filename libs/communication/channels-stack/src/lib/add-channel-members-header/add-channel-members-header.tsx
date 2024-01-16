@@ -1,3 +1,5 @@
+import { getChannelPath } from '@zonofi/comms-helpers';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
   SHARED_SVGS,
@@ -18,6 +20,7 @@ export const AddChannelMembersHeader: React.FC<
   AddChannelMembersHeaderProps
 > = ({ onClose, isNewChannel, openSkipModal }) => {
   const { theme } = useContext(ThemeContext);
+  const channel = useAppSelector(getCurrentChannel);
 
   return (
     <div
@@ -44,7 +47,9 @@ export const AddChannelMembersHeader: React.FC<
             color: colors.gray.primary,
           }}
         >
-          Updates / Divisions / Skin Care
+          {`${getChannelPath(channel?.folderId || '')} / ${
+            channel?.channelName
+          }`}
         </div>
       </div>
       <div

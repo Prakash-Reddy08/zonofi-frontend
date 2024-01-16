@@ -79,8 +79,8 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
     if (moveChannelResponse.isSuccess) {
       setModalOpen(false);
       const channel = allChannels[selectedChannelData.id];
-      channel.folderId = selectedFolder;
-      dispatch(upsertChannel(channel));
+      
+      dispatch(upsertChannel({ ...channel, folderId: selectedFolder }));
     }
   }, [moveChannelResponse]);
 

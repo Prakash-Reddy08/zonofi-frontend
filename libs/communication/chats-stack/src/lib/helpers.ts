@@ -114,20 +114,28 @@ export const displayDateTime = (timestamp: string) => {
     date.getFullYear() === yesterday.getFullYear();
 
   let formattedDate;
-  let options: Intl.DateTimeFormatOptions = {};
+
+  const timeOptions: Intl.DateTimeFormatOptions = {
+    hour: 'numeric',
+    minute: 'numeric',
+    hour12: true,
+  };
+
+  const dateOptions: Intl.DateTimeFormatOptions = {
+    day: '2-digit',
+    month: 'short',
+    year: '2-digit',
+  };
 
   if (isToday || isYesterday) {
-    options = {
-      hour: 'numeric',
-      minute: 'numeric',
-      hour12: true,
-    };
     formattedDate =
       (isToday ? 'Today at ' : 'Yesterday at ') +
-      date.toLocaleString('en-US', options);
+      date.toLocaleString('en-US', timeOptions);
   } else {
-    options = { ...options, day: '2-digit', month: 'short', year: '2-digit' };
-    formattedDate = date.toLocaleString('en-US', options);
+    formattedDate = `${date.toLocaleString(
+      'en-US',
+      dateOptions
+    )} at ${date.toLocaleString('en-US', timeOptions)}`;
   }
   return formattedDate;
 };

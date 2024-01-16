@@ -40,6 +40,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       return (
         <div className="pn-msg__actions">
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+          <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
         </div>
       );
     case 'customer':
