@@ -11,6 +11,7 @@ import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-
 import ChannelMemberDetails from '../channel-member-details/channel-member-details';
 import {
   LeaveChannelRequest,
+  getAllFolders,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
@@ -49,6 +50,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const [leaveChannel, leaveResponse] = useLeaveChannelMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUser = useGetLoggedInUserType();
+  const folderList = useAppSelector(getAllFolders);
 
   React.useEffect(() => {
     if (open) {
@@ -110,7 +112,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             paddingRight: 12,
           }}
         >
-          {getChannelPath(channel?.folderId || '').join(' / ')}
+          {getChannelPath(folderList, channel?.folderId || '').join(' / ')}
         </div>
         <div style={{ marginTop: 16, marginBottom: 16, width: '100%' }}>
           {Object.entries(contentMap).map(([key, { title }]) => (

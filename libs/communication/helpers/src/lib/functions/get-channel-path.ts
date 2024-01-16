@@ -1,13 +1,14 @@
-import { getAllFolders, store } from '@zonofi/seller-rtk-store';
+import { StoredFolder } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
-const folderList = getAllFolders(store.getState());
-
-export const getChannelPath = (parentId: string): string[] => {
+export const getChannelPath = (
+  folders: { [id: string]: StoredFolder },
+  parentId: string
+): string[] => {
   if (!_.isEmpty(parentId)) {
-    const folder = folderList[parentId];
+    const folder = folders[parentId];
     const folderName = folder.name;
     const newParent = folder.parentId || '';
-    return [...getChannelPath(newParent), folderName];
+    return [...getChannelPath(folders, newParent), folderName];
   } else return [];
 };
