@@ -17,7 +17,9 @@ import Calendar from './calendar.svg';
 import Cart from './cart.svg';
 import Bell from './bell.svg';
 import Orders from './orders.svg';
+import OrdersZono from './orders-zono.svg';
 import Returns from './returns.svg';
+import ReturnsZono from './returns-zono.svg';
 import MoreOptions from './more-options.svg';
 import FreeItem from './free-item.svg';
 import NoProduct from './no-product.svg';
@@ -96,6 +98,7 @@ import NotificationBell from './notificationBell.svg';
 import ZonoLogo from './zono-logo.svg';
 import ZonoHorizontal from './zono-horizontal.svg';
 import ShoppingBagZono from './shopping-bag-zono.svg';
+import MapPin from './map_pin.svg';
 import { AppName } from '../../types';
 
 export const SVGS = {
@@ -116,8 +119,8 @@ export const SVGS = {
   Home: Config.APP === AppName.PHARMCONNECT ? PharmConnectLogo : ZonoLogo,
   Cart: Cart,
   Bell: Bell,
-  Orders: Orders,
-  Returns: Returns,
+  Orders: Config.APP === AppName.PHARMCONNECT ? Orders : OrdersZono,
+  Returns: Config.APP === AppName.PHARMCONNECT ? Returns : ReturnsZono,
   MoreOptions: MoreOptions,
   FreeItem: FreeItem,
   NoProduct: NoProduct,
@@ -196,4 +199,5 @@ export const SVGS = {
   CameraUpload: CameraUpload,
   Rocket: Rocket,
   NotificationBell: NotificationBell,
+  MapPin: MapPin,
 };

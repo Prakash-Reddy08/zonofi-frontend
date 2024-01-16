@@ -6,11 +6,15 @@ import {
   HelpScreen,
   InvoiceScreen,
   LedgerScreen,
+  OrdersScreen,
   ProductDetailsScreen,
+  ProductsScreen,
+  ReturnsScreen,
   SchemeDetailsScreen,
   ZonoMoneyScreen,
 } from '../screens';
-import { Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
+import { AppName, Header, Strings, ZONOAPPROUTES } from '@zonofi/zono-app';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const Stack = createNativeStackNavigator<QuickLinksStackParamList>();
 type QuickLinkStackProps = {};
@@ -22,7 +26,7 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         name={ZONOAPPROUTES.INVOICE_SCREEN}
         component={InvoiceScreen}
         options={{ headerShown: false }}
-      /> 
+      />
       <Stack.Screen
         name={ZONOAPPROUTES.HELP_SCREEN}
         component={HelpScreen}
@@ -81,6 +85,27 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
           ),
         }}
       />
+      {UltimateConfig.APP === AppName.SALES_REP && (
+        <Stack.Screen
+          name={ZONOAPPROUTES.PRODUCTS_SCREEN}
+          component={ProductsScreen}
+          options={{ headerShown: false }}
+        />
+      )}
+      {UltimateConfig.APP === AppName.SALES_REP && (
+        <Stack.Screen
+          name={ZONOAPPROUTES.RETURNS_SCREEN}
+          component={ReturnsScreen}
+          options={{ headerShown: false }}
+        />
+      )}
+      {UltimateConfig.APP === AppName.SALES_REP && (
+        <Stack.Screen
+          name={ZONOAPPROUTES.ORDERS_SCREEN}
+          component={OrdersScreen}
+          options={{ headerShown: false }}
+        />
+      )}
     </Stack.Navigator>
   );
 };

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+ <defs>
+    <radialGradient id="radialGradient" cx="50%" cy="50%" r="60%" fx="50%" fy="50%">
+      <stop offset="0%" style="stop-color:#AFFCFF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:0.9" />
+    </radialGradient>
+  </defs>
+  
+  <rect width="100%" height="100%" fill="url(#radialGradient)" />
+  <g id="Group_29" data-name="Group 29" transform="translate(-178 -1298)">
+    <rect id="Rectangle_10" data-name="Rectangle 10" width="32" height="32" transform="translate(178 1298)" opacity="0"/>
+    <path id="icons8-purchase_order" d="M9.929,5A2.916,2.916,0,0,0,6.971,7.842V22.684H5.986A.967.967,0,0,0,5,23.631v1.263A4.206,4.206,0,0,0,9.271,29H23.729A4.206,4.206,0,0,0,28,24.895V7.842A2.916,2.916,0,0,0,25.043,5Zm0,1.895H25.043a.953.953,0,0,1,.986.947V24.895a2.3,2.3,0,0,1-4.6,0V23.632a.967.967,0,0,0-.986-.947H8.943V7.842A.953.953,0,0,1,9.929,6.895Zm2.629,3.158a.948.948,0,1,0,.986.947A.967.967,0,0,0,12.557,10.053Zm3.286,0a.948.948,0,1,0,0,1.895h6.571a.948.948,0,1,0,0-1.895Zm-3.286,3.789a.948.948,0,1,0,.986.947A.967.967,0,0,0,12.557,13.842Zm3.286,0a.948.948,0,1,0,0,1.895h6.571a.948.948,0,1,0,0-1.895Zm-3.286,3.789a.948.948,0,1,0,.986.947A.967.967,0,0,0,12.557,17.632Zm3.286,0a.948.948,0,1,0,0,1.895h6.571a.948.948,0,1,0,0-1.895ZM6.971,24.579H19.457v.316a3.882,3.882,0,0,0,.771,2.211H9.271a2.243,2.243,0,0,1-2.3-2.211Z" transform="translate(177.5 1297)" stroke="rgba(0,0,0,0)" stroke-width="1"/>
+  </g>
+</svg>
