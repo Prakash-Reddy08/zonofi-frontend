@@ -76,7 +76,7 @@ export const OnboardingScreen: React.FC<
       ]}
     >
       <StatusBar
-        backgroundColor={colors['lightTheme'].header}
+        backgroundColor={colors['lightTheme'].headerSecondary}
         barStyle="dark-content"
       />
       <Swiper
