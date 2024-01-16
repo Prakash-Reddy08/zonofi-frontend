@@ -1,6 +1,9 @@
 import React from 'react';
 import {
   AppId,
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
   OrderImportSourceEnum,
   OrderStatusEnum,
   SHARED_SVGS,
@@ -15,7 +18,14 @@ import {
 } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
-import { OrderMessage } from '@zonofi/seller-rtk-store';
+import {
+  OrderMessage,
+  getNavigateFunctions,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface OrderMessageCardProps {
   appId: AppId;
@@ -42,7 +52,8 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
 }) => {
   const category = appId === AppId.order ? 'Order' : 'Returns';
 
-
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
   const { theme } = React.useContext(ThemeContext);
 
   const orderTypeConfig: OrderTypeConfig = {
@@ -90,6 +101,8 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
 
   const orderStatusStyles = getOrderStatusTagStyle(messageData?.status, theme);
   const orderStatusText = getOrderStatusText(messageData?.status, theme);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal.spaceName;
 
   const manualOrderSubmittedSection = [
     {
@@ -134,7 +147,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     {
       name: 'PO Number',
       icon: '',
-      value: '4321',
+      value: '-',
     },
     {
       name: 'SKU Count',
@@ -144,7 +157,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     {
       name: 'Ordered by',
       icon: '',
-      value: 'Aditya Tahasildar',
+      value: '-',
     },
     {
       name: 'Net Order value',
@@ -337,7 +350,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     },
   ];
 
-  const Button = ({ isInvoice = false, text = 'View Details' }) => {
+  const Button = ({ isInvoice = false, text = 'View Details', onClick }) => {
     const [isHover, setIsHover] = React.useState(false);
 
     return (
@@ -364,6 +377,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
         }}
         onMouseEnter={() => setIsHover(true)}
         onMouseLeave={() => setIsHover(false)}
+        onClick={onClick}
       >
         <div
           style={{
@@ -606,16 +620,35 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
             }}
           >
             <Button
+              onClick={() => {
+                loggedInUserType === 'distributor' &&
+                  navigate(
+                    CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+                      messageData.orderId,
+                      selectedPrincipalName
+                    )
+                  );
+                loggedInUserType === 'cfa' &&
+                  navigate(
+                    CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+                      messageData.orderId
+                    )
+                  );
+              }}
               text={`View ${
                 appId === AppId.order ? 'Order' : 'Return Order'
               } Details`}
             />
             {appId === AppId.order &&
               orderType === OrderImportSourceEnum.UPLOAD && (
-                <Button text="View PO Details" />
+                <Button onClick={() => {}} text="View PO Details" />
               )}
             {orderStatusText === 'BILLED' && (
-              <Button isInvoice={true} text="View Invoice Details" />
+              <Button
+                onClick={() => {}}
+                isInvoice={true}
+                text="View Invoice Details"
+              />
             )}
           </div>
         </section>
