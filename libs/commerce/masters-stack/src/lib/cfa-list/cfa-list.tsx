@@ -3,15 +3,18 @@ import { Location, UpdateProps } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
   colors,
+  Environment,
   fontConfig,
+  getConfigValue,
   ReactTable,
   ThemeContext,
   titleTruncate,
 } from '@zonofi/shared';
 import { sortBy } from 'lodash';
 import React, { useContext } from 'react';
-import { View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { Hoverable } from 'react-native-web-hover';
 import Popup from 'reactjs-popup';
 
 /* eslint-disable-next-line */
@@ -23,6 +26,7 @@ export interface CfaListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   sortBy: string;
+  onClickEdit?: (id: string) => any;
 }
 
 export const CfaList: React.FC<CfaListProps> = ({
@@ -32,9 +36,12 @@ export const CfaList: React.FC<CfaListProps> = ({
   sortDirection,
   setSortDirection,
   sortBy,
+  onClickEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -132,7 +139,7 @@ export const CfaList: React.FC<CfaListProps> = ({
       </div>
     );
   };
-  const columns = [
+  let columns = [
     {
       id: 'cfaName',
       Header: () => tableHeader('CFA Name'),
@@ -185,7 +192,7 @@ export const CfaList: React.FC<CfaListProps> = ({
               flexDirection: 'row',
               justifyContent: 'flex-start',
               width: '9vw',
-              marginLeft:20,
+              marginLeft: 20,
             }}
           >
             <p
@@ -463,6 +470,83 @@ export const CfaList: React.FC<CfaListProps> = ({
     //   },
     // },
   ];
+
+  if (isZonoDigital) {
+    columns.push({
+      id: 'options',
+      Header: () => tableHeader(''),
+      accessor: (data: Location) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <Popup
+              trigger={
+                <View>
+                  <Icon
+                    type={'feather'}
+                    name={'more-vertical'}
+                    color={colors.manatee.color}
+                    size={25}
+                  />
+                </View>
+              }
+              on={['click']}
+              position={['bottom right', 'top right']}
+              closeOnDocumentClick
+              arrowStyle={{ color: theme.tag }}
+            >
+              <View
+                style={{
+                  shadowColor: colors.black.color,
+                  shadowOpacity: 0.29,
+                  shadowRadius: 12,
+                  shadowOffset: { height: 4, width: 0 },
+                  backgroundColor: colors.white.color,
+                  borderWidth: 1,
+                  borderColor: '#C9CCD680',
+                  borderRadius: 4,
+                  paddingVertical: 6,
+                  minWidth: 100,
+                }}
+              >
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={{
+                        backgroundColor: hovered ? '#4481B41F' : 'white',
+                        paddingLeft: 8,
+                        paddingVertical: 6,
+                        paddingRight: 12,
+                      }}
+                      onPress={() => onClickEdit && onClickEdit(data?.id)}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                      >
+                        Edit
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+              </View>
+            </Popup>
+          </div>
+        );
+      },
+    });
+  }
+
   return (
     <View
       style={{
