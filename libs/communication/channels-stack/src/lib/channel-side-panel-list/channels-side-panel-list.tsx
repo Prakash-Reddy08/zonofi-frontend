@@ -415,14 +415,14 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       selectedFolderData.id === listItem.id &&
       rightClickPopoverOpen
     ) {
-      itemStyle = { background: '#0000000a' };
+      itemStyle = { background: '#0000000a', paddingRight: '4px' };
     }
     if (
       isChannel &&
       selectedChannelData.id === listItem.id &&
       rightClickPopoverOpen
     ) {
-      itemStyle = { background: '#0000000a' };
+      itemStyle = { background: '#0000000a', paddingRight: '4px' };
     }
 
     return (
@@ -438,31 +438,34 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           }}
           sx={itemStyle}
           onContextMenu={(e) => {
-            handleItemClickForAnchor(e);
-            setRightClickPopoverOpen(true);
-            if (listItem.isFolder) {
-              setSelectedFolderData({
-                id: listItem.id,
-                name: listItem.name,
-                isEmpty:
-                  _.isUndefined(listItem?.child) || _.isEmpty(listItem?.child),
-              });
-              setSelectedChannelData({
-                id: '',
-                name: '',
-                emojiId: '',
-                folderId: undefined,
-              });
-            } else {
-              setSelectedFolderData({ id: '', name: '', isEmpty: false });
-              setSelectedChannelData({
-                id: listItem.id,
-                name: listItem.name,
-                emojiId: listItem.iconId || '1f310',
-                folderId: listItem.parentId,
-              });
+            if (loggedInUser === 'principal') {
+              handleItemClickForAnchor(e);
+              setRightClickPopoverOpen(true);
+              if (listItem.isFolder) {
+                setSelectedFolderData({
+                  id: listItem.id,
+                  name: listItem.name,
+                  isEmpty:
+                    _.isUndefined(listItem?.child) ||
+                    _.isEmpty(listItem?.child),
+                });
+                setSelectedChannelData({
+                  id: '',
+                  name: '',
+                  emojiId: '',
+                  folderId: undefined,
+                });
+              } else {
+                setSelectedFolderData({ id: '', name: '', isEmpty: false });
+                setSelectedChannelData({
+                  id: listItem.id,
+                  name: listItem.name,
+                  emojiId: listItem.iconId || '1f310',
+                  folderId: listItem.parentId,
+                });
+              }
+              props.setSelectedFolderIdForCreateChannel(listItem.id);
             }
-            props.setSelectedFolderIdForCreateChannel(listItem.id);
             e.preventDefault();
           }}
         >
@@ -535,55 +538,57 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               }}
               className="addMembersIcon"
             >
-              {currentChannelId === listItem.id && (
-                <Icon
-                  onPress={() => props.addChannelMembersModalOpen(false)}
-                  name="user-plus"
-                  type="feather"
-                  size={16}
-                  style={{ marginRight: 4 }}
-                />
-              )}
-              {currentChannelId === listItem.id && (
-                <Icon
-                  onPress={(e) => {
-                    handleItemClickForAnchor(e);
-                    setRightClickPopoverOpen(true);
-                    if (listItem.isFolder) {
-                      setSelectedFolderData({
-                        id: listItem.id,
-                        name: listItem.name,
-                        isEmpty:
-                          _.isUndefined(listItem?.child) ||
-                          _.isEmpty(listItem?.child),
-                      });
-                      setSelectedChannelData({
-                        id: '',
-                        name: '',
-                        emojiId: '',
-                        folderId: undefined,
-                      });
-                    } else {
-                      setSelectedFolderData({
-                        id: '',
-                        name: '',
-                        isEmpty: false,
-                      });
-                      setSelectedChannelData({
-                        id: listItem.id,
-                        name: listItem.name,
-                        emojiId: listItem.iconId || '1f310',
-                        folderId: listItem.parentId,
-                      });
-                    }
-                    props.setSelectedFolderIdForCreateChannel(listItem.id);
-                    e.preventDefault();
-                  }}
-                  name="options-vertical"
-                  type="simple-line-icon"
-                  size={16}
-                />
-              )}
+              {currentChannelId === listItem.id &&
+                loggedInUser === 'principal' && (
+                  <Icon
+                    onPress={() => props.addChannelMembersModalOpen(false)}
+                    name="user-plus"
+                    type="feather"
+                    size={16}
+                    style={{ marginRight: 4 }}
+                  />
+                )}
+              {currentChannelId === listItem.id &&
+                loggedInUser === 'principal' && (
+                  <Icon
+                    onPress={(e) => {
+                      handleItemClickForAnchor(e);
+                      setRightClickPopoverOpen(true);
+                      if (listItem.isFolder) {
+                        setSelectedFolderData({
+                          id: listItem.id,
+                          name: listItem.name,
+                          isEmpty:
+                            _.isUndefined(listItem?.child) ||
+                            _.isEmpty(listItem?.child),
+                        });
+                        setSelectedChannelData({
+                          id: '',
+                          name: '',
+                          emojiId: '',
+                          folderId: undefined,
+                        });
+                      } else {
+                        setSelectedFolderData({
+                          id: '',
+                          name: '',
+                          isEmpty: false,
+                        });
+                        setSelectedChannelData({
+                          id: listItem.id,
+                          name: listItem.name,
+                          emojiId: listItem.iconId || '1f310',
+                          folderId: listItem.parentId,
+                        });
+                      }
+                      props.setSelectedFolderIdForCreateChannel(listItem.id);
+                      e.preventDefault();
+                    }}
+                    name="options-vertical"
+                    type="simple-line-icon"
+                    size={16}
+                  />
+                )}
             </ListItemIcon>
           )}
         </ListItemButton>

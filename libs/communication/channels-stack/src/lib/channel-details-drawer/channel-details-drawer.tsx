@@ -33,6 +33,7 @@ export interface IChannelDetailDrawerProps {
   onClose: () => void;
   selectedTab: ChannelDetailsTabs;
   setSelectedTab: (val: ChannelDetailsTabs) => void;
+  onOpenAddChannelMembers: (val: string) => void;
 }
 
 export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
@@ -187,7 +188,12 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
     },
     [ChannelDetailsTabs.MEMBERS]: {
       title: 'Members',
-      component: <ChannelMemberDetails channelData={channel} />,
+      component: (
+        <ChannelMemberDetails
+          onOpenAddChannelMembers={props.onOpenAddChannelMembers}
+          channelData={channel}
+        />
+      ),
     },
   };
 

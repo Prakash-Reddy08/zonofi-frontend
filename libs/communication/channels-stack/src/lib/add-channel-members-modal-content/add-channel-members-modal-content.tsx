@@ -19,6 +19,7 @@ export interface IAddChannelMembersModalContentProps {
   isNewChannel: boolean;
   shareModal?: React.FC;
   setSkipModal: (val: any) => void;
+  tabSelection?: string;
 }
 const OPTIONS = [
   { value: 'customers', label: 'Add Customers' },
@@ -33,6 +34,13 @@ export const AddChannelMembersModalContent = (
   const [selectedType, setSelectedType] = React.useState<string>('customers');
   const customersConfig = useAppSelector(getConfigByTableKey('commsCustomers'));
   const teamConfig = useAppSelector(getConfigByTableKey('commsTeamMembers'));
+
+
+  React.useEffect(() => {
+    if (props.tabSelection) {
+      setSelectedType(props.tabSelection);
+    }
+  }, [props.tabSelection]);
   return (
     <>
       <AddChannelMembersHeader

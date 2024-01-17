@@ -8,6 +8,7 @@ import { Tooltip } from '@mui/material';
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { white } from 'react-native-paper/lib/typescript/styles/colors';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface ChatHeaderProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
@@ -22,6 +23,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   const numberOfCompanyUsers = channel?.channelMembers?.teamMembers?.length;
   const numbberOfCustomers = channel?.channelMembers?.customers?.length;
   const isAppChannel = channel?.type === 'app';
+  const loggedInUserType = useGetLoggedInUserType();
 
   return (
     <div className="pn-header">
@@ -29,7 +31,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <Avatar size="medium" id={channel?.channelName} />
         <div>
           <div className="pn-header__left__text">{channel?.channelName}</div>
-          {!isAppChannel && (
+          {!isAppChannel && loggedInUserType !== 'distributor' && (
             <div className="pn-header__left__about">
               {' '}
               Customers - {numbberOfCustomers}, Company Users -{' '}

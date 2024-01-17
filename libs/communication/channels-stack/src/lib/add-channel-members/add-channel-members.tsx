@@ -23,12 +23,14 @@ export interface AddChannelMembersProps {
   open: boolean;
   onClose: () => void;
   isNewChannel?: boolean;
+  tabSelection: string;
 }
 
 export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
   open,
   onClose,
   isNewChannel = false,
+  tabSelection,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
@@ -144,6 +146,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
             isNewChannel={isNewChannel}
             shareModal={ShareModal}
             setSkipModal={setSkipModal}
+            tabSelection={tabSelection}
           />
         </div>
         <SkipModal
