@@ -15,6 +15,7 @@ import React, { useState, useEffect, useContext, useMemo } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
+  CfaFormDetails,
   dispatch,
   getAppliedFilters,
   getConfigByDrawerKey,
@@ -27,6 +28,7 @@ import {
   UpdateProps,
   useAppSelector,
   useLazyGetAllLocationsQuery,
+  useLazyGetLocationDetailsByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -48,6 +50,8 @@ export const CfaScreen: React.FC = () => {
   const [fetch, response] = useLazyGetAllLocationsQuery();
   const [search, SearchResponse] = useLazyGetAllLocationsQuery();
   const [searchEnter, searchEnterResponse] = useLazyGetAllLocationsQuery();
+  const [cfaDetailsAPI, cfaDetailsAPIResponse] =
+    useLazyGetLocationDetailsByIdQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -84,7 +88,8 @@ export const CfaScreen: React.FC = () => {
     };
   }, []);
 
-  const [cfaDetails, setCfaDetails] = useState<any>(detailsInitialState);
+  const [cfaDetails, setCfaDetails] =
+    useState<CfaFormDetails>(detailsInitialState);
   const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -249,7 +254,7 @@ export const CfaScreen: React.FC = () => {
       <CustomPopUp
         icon={
           <>
-            Add CFA&nbsp;&nbsp;
+            Add CFA&nbsp;
             <CustomSvg
               svg={SVGS.DropDown}
               colors={{
@@ -313,16 +318,26 @@ export const CfaScreen: React.FC = () => {
                 Add CFA
               </Text>
             </Pressable>
-            {/* <Pressable onPress={goToUploadOrder} style={[]}>
-              <View style={[styles.listItem]}>
+            <Pressable onPress={() => {}} style={[]}>
+              <View
+                style={[
+                  {
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                  },
+                ]}
+              >
                 <CustomSvg
                   svg={SVGS.UploadIcon}
                   colors={{ fill: theme.text.primary }}
                 />
                 <Text
                   style={[
-                    styles.listText,
                     {
+                      paddingLeft: 8,
+                      fontSize: 16,
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.regular.fontFamily,
                     },
@@ -331,14 +346,14 @@ export const CfaScreen: React.FC = () => {
                   Bulk Upload CFA
                 </Text>
               </View>
-            </Pressable> */}
+            </Pressable>
           </View>
         }
       />
     );
   };
 
-  const onCloseAddProductDrawer = (refreshList: boolean) => {
+  const onCloseAddCfaDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
       open: false,
       type: 'new',
@@ -367,22 +382,40 @@ export const CfaScreen: React.FC = () => {
     drawerConfig,
     onChange,
     formDetails: cfaDetails,
+    tabIcons: [
+      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
+      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+    ],
   });
 
   const onSave = () => {};
 
-  const onClickEdit = (selectedCustomerId: number) => {
+  const onClickEdit = (selectedCFAId: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
     });
-    // getCustomerDetails({
-    //   workspaceId: workspaceId,
-    //   inviteId: selectedCustomerId?.toString(),
-    //   includeInactive: true,
-    //   includeCFA: true,
-    // });
+    cfaDetailsAPI(selectedCFAId);
   };
+
+  useEffect(() => {
+    if (cfaDetailsAPIResponse?.isSuccess && cfaDetailsAPIResponse?.data?.cfa) {
+      const details = cfaDetailsAPIResponse?.data?.cfa;
+      setCfaDetails({
+        name: details?.supplierName,
+        code: details?.fulfillmentLocationCode,
+        phone: details?.phone,
+        email: details?.email,
+        address: details?.fulfillmentAddress,
+        pin: details?.postalCode,
+        city: details?.city?.name,
+        state: details?.state?.name,
+        country: details?.country,
+        divisions: details?.numberOfDivisions?.toString(),
+        customers: details?.numberOfCustomers?.toString(),
+      });
+    }
+  }, [cfaDetailsAPIResponse]);
 
   return (
     <LinearGradient
@@ -457,6 +490,7 @@ export const CfaScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 sortBy={sortBy}
+                onClickEdit={onClickEdit}
               />
             ) : (
               <EmptyView
@@ -477,10 +511,10 @@ export const CfaScreen: React.FC = () => {
       />
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}
-        closeDrawer={onCloseAddProductDrawer}
+        closeDrawer={onCloseAddCfaDrawer}
         type={isOpenDrawer?.type}
-        isLoading={false}
-        isError={false}
+        isLoading={cfaDetailsAPIResponse?.isLoading}
+        isError={cfaDetailsAPIResponse?.isError}
         btnIsLoading={false}
         btnText={false ? 'Please Wait...' : 'Save'}
         isBtnDisabled={false}

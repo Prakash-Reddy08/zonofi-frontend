@@ -8,7 +8,6 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
         sectionName: 'CFA Details',
         blocks: [
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -19,7 +18,6 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -30,7 +28,6 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -41,7 +38,6 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -52,7 +48,6 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -63,7 +58,6 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -80,7 +74,6 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -102,7 +95,6 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
         sectionName: 'Division & Customers',
         blocks: [
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',

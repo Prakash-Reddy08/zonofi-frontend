@@ -690,6 +690,10 @@ export const ProductsScreen: React.FC = () => {
     drawerConfig,
     onChange,
     formDetails: productDetails,
+    tabIcons: [
+      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
+      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+    ],
   });
 
   const headerRight: HeaderFeatures[] =
