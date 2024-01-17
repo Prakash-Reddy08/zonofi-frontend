@@ -11,8 +11,6 @@ import { communicationApi } from './api';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
-
-
 interface ActionToastDataType {
   visibility: boolean;
   title: string;

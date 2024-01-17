@@ -584,7 +584,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       channelListResponse?.data?.rootChannels?.length
     ) {
       const { rootChannels } = channelListResponse.data;
-      onChannelPress(rootChannels[0]?.id);
       const appSectionList =
         rootChannels?.filter((channel) => channel.type === 'app') ?? [];
       setAppChannelList(appSectionList);
@@ -659,17 +658,16 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         component="nav"
         aria-labelledby="nested-list-subheader"
       >
-        {channelListResponse?.isLoading &&
-          items.map((item) => {
-            return (
-              <Skeleton
-                sx={{ height: '16px', ...globalStyles.m12 }}
-                animation="wave"
-              />
-            );
-          })}
-        {!channelListResponse?.isLoading &&
-          getNestedChannelsList().map(channelItem)}
+        {channelListResponse?.isFetching
+          ? items.map((item) => {
+              return (
+                <Skeleton
+                  sx={{ height: '16px', ...globalStyles.m4 }}
+                  animation="wave"
+                />
+              );
+            })
+          : getNestedChannelsList().map(channelItem)}
         <AppSection channnelList={appChannelList} />
       </List>
       <MoveFolderModal

@@ -17,16 +17,13 @@ import {
   getActionToastData,
   updateActionToastDataVisibility,
   useAppSelector,
-  getCurrentChannelId
 } from '@zonofi/seller-rtk-store';
-import _ from 'lodash';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
-  const channelId = useAppSelector(getCurrentChannelId);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
 
   const [isNewChannel, setIsNewChannel] = useState(false);
@@ -91,18 +88,15 @@ export const ChannelsListScreen: React.FC = () => {
               ...globalStyles.displayFlex,
               ...globalStyles.alignSelfStretch,
               ...globalStyles.flex1,
-              ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
               minHeight: '86.5vh',
               maxHeight: '86.5vh',
             }}
           >
-            {!_.isEmpty(channelId) && (
-              <Conversation
-                openDetailsDrawer={openChannelDetails}
-                addCustomerModal={() => setOpenModal(true)}
-              />
-            )}
+            <Conversation
+              openDetailsDrawer={openChannelDetails}
+              addCustomerModal={() => setOpenModal(true)}
+            />
           </div>
         </div>
       </div>

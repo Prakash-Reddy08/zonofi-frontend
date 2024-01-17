@@ -43,6 +43,7 @@ export const TextInput: React.FC<TextInputProps> = ({
     try {
       const { value: newText } = event.target;
       setText(newText);
+      onInputChange(newText);
     } catch (e) {
       console.error(e);
     }
@@ -52,7 +53,7 @@ export const TextInput: React.FC<TextInputProps> = ({
     try {
       if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
-        onEnterPress();
+        onEnterPress && onEnterPress();
         setText('');
       }
     } catch (e) {
@@ -64,6 +65,7 @@ export const TextInput: React.FC<TextInputProps> = ({
     (emoji: { native: string }) => {
       try {
         if (!('native' in emoji)) return;
+        onInputChange && onInputChange(text + emoji.native);
         setText((text) => text + emoji.native);
         setEmojiPickerShown(false);
         if (inputRef.current) inputRef.current.focus();
@@ -77,10 +79,6 @@ export const TextInput: React.FC<TextInputProps> = ({
   const clearInput = () => {
     setText('');
   };
-
-  useEffect(() => {
-    onInputChange(text);
-  }, [text]);
 
   return (
     <div className="pn-input">
@@ -116,7 +114,7 @@ export const TextInput: React.FC<TextInputProps> = ({
           )}
         </div>
       )}
-      {actions(clearInput)}
+      {actions && actions(clearInput)}
     </div>
   );
 };

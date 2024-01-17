@@ -26,6 +26,7 @@ import { WelcomeMessage } from './welcome-message';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ChannelType } from '@zonofi/shared';
 import { AppChannelWelcomeMessage } from './app-channel-welcome-message';
+import _ from 'lodash';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -250,7 +251,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     users,
   };
 
-  return (
+  return _.isEmpty(channel) ? (
+    <div className="pn-msg__empty">Please select a Channel</div>
+  ) : (
     <div className={`pn-msg-list pn-msg-list--${theme}`}>
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>

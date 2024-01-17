@@ -10,8 +10,6 @@ import {
 import { AppNavigator } from './navigation/app-navigator';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
-import { DevTools } from 'jotai-devtools';
-import { Provider, createStore } from 'jotai';
 import { useChannelMembersAndUnreadMessages } from '@zonofi/communication-components';
 
 function App(): JSX.Element {
@@ -57,16 +55,12 @@ function App(): JSX.Element {
     },
   });
 
-  const customStore = createStore();
   return (
-    <Provider store={customStore}>
-      <DevTools store={customStore} />
-      <PersistGate loading={null} persistor={persistor}>
-        <PubNubProvider client={pubnub}>
-          <AppNavigator />
-        </PubNubProvider>
-      </PersistGate>
-    </Provider>
+    <PersistGate loading={null} persistor={persistor}>
+      <PubNubProvider client={pubnub}>
+        <AppNavigator />
+      </PubNubProvider>
+    </PersistGate>
   );
 }
 

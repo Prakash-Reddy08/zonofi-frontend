@@ -17,7 +17,6 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   openDetailsDrawer,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
-  const { theme } = useContext(ThemeContext);
 
   const numberOfCompanyUsers = channel?.channelMembers?.teamMembers?.length;
   const numbberOfCustomers = channel?.channelMembers?.customers?.length;
@@ -26,7 +25,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   return (
     <div className="pn-header">
       <div className="pn-header__left">
-        <Avatar size="medium" id={channel?.channelName} />
+        <Avatar
+          size="medium"
+          title={channel?.channelName}
+          id={channel?.id}
+          emoji={channel?.emojiId}
+        />
         <div>
           <div className="pn-header__left__text">{channel?.channelName}</div>
           {!isAppChannel && (
