@@ -56,6 +56,7 @@ interface StringBooleanObject {
 export type selectedFolderType = {
   id: string;
   name: string;
+  isEmpty: boolean;
 };
 
 interface Item {
@@ -88,7 +89,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const [collapseOpenState, setCollapseOpenState] =
     React.useState<StringBooleanObject>({});
   const [selectedFolderData, setSelectedFolderData] =
-    React.useState<selectedFolderType>({ id: '', name: '' });
+    React.useState<selectedFolderType>({ id: '', name: '', isEmpty: false });
   const [selectedChannelData, setSelectedChannelData] =
     React.useState<selectedChannelType>({
       id: '',
@@ -316,9 +317,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         horizontal: 'center',
       }}
     >
-      {popupItemContentForFolder.map((item) =>
-        createPopupItem(item.name, item.icon, item.onClick)
-      )}
+      {(!selectedFolderData.isEmpty
+        ? popupItemContentForFolder.slice(0, 3)
+        : popupItemContentForFolder
+      ).map((item) => createPopupItem(item.name, item.icon, item.onClick))}
     </Popover>
   );
 
@@ -335,9 +337,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         horizontal: 'center',
       }}
     >
-      {popupItemContentForSubFolder.map((item) =>
-        createPopupItem(item.name, item.icon, item.onClick)
-      )}
+      {(!selectedFolderData?.isEmpty
+        ? popupItemContentForSubFolder.slice(0, 3)
+        : popupItemContentForSubFolder
+      ).map((item) => createPopupItem(item.name, item.icon, item.onClick))}
     </Popover>
   );
 
@@ -435,6 +438,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               setSelectedFolderData({
                 id: listItem.id,
                 name: listItem.name,
+                isEmpty:
+                  _.isUndefined(listItem?.child) || _.isEmpty(listItem?.child),
               });
               setSelectedChannelData({
                 id: '',
@@ -443,7 +448,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 folderId: undefined,
               });
             } else {
-              setSelectedFolderData({ id: '', name: '' });
+              setSelectedFolderData({ id: '', name: '', isEmpty: false });
               setSelectedChannelData({
                 id: listItem.id,
                 name: listItem.name,
@@ -619,7 +624,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const getNestedChannelsList = (): Item[] => {
     const rootChannels: Item[] = Object.values(channelListData)
       .filter(
-        (chnl) => !chnl?.folderId && chnl?.type !== 'app' && chnl.channelName
+        (chnl) =>
+          (!chnl?.folderId || chnl?.type === 'principal') &&
+          chnl?.type !== 'app'
       )
       .map(convertChannelToListItem);
 
@@ -685,6 +692,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           folderData={{
             name: selectedFolderData.name,
             id: selectedFolderData.id,
+            isEmpty: true,
           }}
         />
       )}
