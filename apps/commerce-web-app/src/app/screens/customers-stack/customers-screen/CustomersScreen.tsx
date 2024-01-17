@@ -151,7 +151,8 @@ const Customers: React.FC = () => {
     };
   }, []);
 
-  const [customerDetails, setCustomerDetails] = useState<CustomerFormDetails>(detailsInitialState);
+  const [customerDetails, setCustomerDetails] =
+    useState<CustomerFormDetails>(detailsInitialState);
   const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -568,10 +569,26 @@ const Customers: React.FC = () => {
       getCustomerDetailsResponse?.isSuccess &&
       getCustomerDetailsResponse?.data
     ) {
-      // setCustomerDetails({
-      // });
+      const details = getCustomerDetailsResponse?.data;
+      setCustomerDetails({
+        name: details?.name,
+        code: details?.distributorCode,
+        mobile: details?.telephone,
+        email: details?.email,
+        address: details?.physicalAddress?.address1,
+        pin: details?.postalCode,
+        state: details?.stateDetails?.name,
+        city: details?.cityName,
+        gst: details?.gstin,
+        cst: details?.CSTNumber,
+        dlNumber: details?.dlNumber,
+        dlExpiry: details?.dlExpiry,
+        upDownCountry: ''
+      });
     }
   }, [getCustomerDetailsResponse]);
+
+  console.log('customerDetails: ', customerDetails);
 
   return (
     <>
@@ -728,8 +745,8 @@ const Customers: React.FC = () => {
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddProductDrawer}
         type={isOpenDrawer?.type}
-        isLoading={false}
-        isError={false}
+        isLoading={getCustomerDetailsResponse?.isLoading}
+        isError={getCustomerDetailsResponse?.isError}
         btnIsLoading={false}
         btnText={false ? 'Please Wait...' : 'Save'}
         isBtnDisabled={false}
