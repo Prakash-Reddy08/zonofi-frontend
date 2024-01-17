@@ -1003,7 +1003,10 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
 
     const payload = {
       entity: 'CUSTOMER_MASTER',
-      records: customers?.length > 0 ? customers : [],
+      records:
+        customers?.length > 0
+          ? customers?.filter((item: any) => !getDetailsStatus(item))
+          : [],
       companyCode: companyName,
       workspaceId: workspaceDetails?.businessDetails?.id,
     };
@@ -1172,7 +1175,10 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
         }
         buttonText={'Done'}
         onClose={() => setSuccessModal(false)}
-        deleteHandler={() => setSuccessModal(false)}
+        deleteHandler={() => {
+          goBack();
+          setSuccessModal(false);
+        }}
       />
     </>
   );
