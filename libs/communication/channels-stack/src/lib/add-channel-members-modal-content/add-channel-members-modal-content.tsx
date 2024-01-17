@@ -77,6 +77,12 @@ export const AddChannelMembersModalContent = (
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
 
+  React.useEffect(() => {
+    if (props.tabSelection) {
+      setSelectedType(props.tabSelection);
+    }
+  }, [props.tabSelection]);
+
   const fetchCustomersList = () => {
     const divisionIds = getSelectedFilterIds(
       appliedFilters,
