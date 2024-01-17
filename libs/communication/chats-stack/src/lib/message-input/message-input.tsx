@@ -3,10 +3,8 @@ import React, {
   FC,
   KeyboardEvent,
   ReactElement,
-  useCallback,
   useEffect,
   useRef,
-  useState,
   DetailedHTMLProps,
   TextareaHTMLAttributes,
 } from 'react';
@@ -16,13 +14,11 @@ import {
   useMessageInputCore,
 } from '@zonofi/communication-components';
 import { EmojiPickerElementProps } from '../types';
-import { useOuterClick, useResizeObserver } from '../helpers';
+import { useResizeObserver } from '../helpers';
 import './message-input.scss';
 import MessageOptionsMenu from '../message-options-menu/message-options-menu';
 import { FileUploadOutput, MessageType } from '@zonofi/shared';
 import { MessagePreview } from '../message-preview';
-import emojiData from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
 import { TextInput } from '../text-input';
 
 export type MessageInputProps = CommonMessageInputProps & {
@@ -171,21 +167,26 @@ export const MessageInput: FC<MessageInputProps> = (
           onEnterPress={sendMessage}
           initialText={text}
           emojiEnabled={true}
+          actions={(clearInput) => (
+            <>
+              <MessageOptionsMenu handleFileChange={handleFileChange} />
+              <button
+                aria-label="Send"
+                className={`pn-msg-input__send ${
+                  isValidInputText() ? 'pn-msg-input__send--active' : ''
+                }`}
+                disabled={loader || disabled}
+                onClick={() => {
+                  handleSendClick();
+                  clearInput();
+                }}
+                title="Send"
+              >
+                {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
+              </button>
+            </>
+          )}
         />
-        <MessageOptionsMenu handleFileChange={handleFileChange} />
-        {!hideSendButton && !disabled && (
-          <button
-            aria-label="Send"
-            className={`pn-msg-input__send ${
-              isValidInputText() && 'pn-msg-input__send--active'
-            }`}
-            disabled={loader || disabled}
-            onClick={handleSendClick}
-            title="Send"
-          >
-            {loader ? <COMMS_SVGS.SpinnerIcon /> : <COMMS_SVGS.Airplane />}
-          </button>
-        )}
       </div>
       {file?.length ? (
         <MessagePreview

@@ -28,6 +28,7 @@ import { SmartFilter } from '../smart-filter/smart-filter';
 import _ from 'lodash';
 import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
+import AddMembersButton from './add-members-button';
 
 export type HeaderFeatures =
   | 'heading'
@@ -39,7 +40,10 @@ export type HeaderFeatures =
   | 'pagination'
   | 'other'
   | 'share'
+  | 'add-members'
   | 'break';
+
+export type AddMembersContent = { entity: string; onClick: () => void };
 
 export interface CustomHeaderProps {
   left: HeaderFeatures[];
@@ -98,6 +102,7 @@ export interface CustomHeaderProps {
   iconViewColor?: string;
   iconSize?: number;
   headingStyle?: any;
+  addMembersContent?: AddMembersContent;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -116,6 +121,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   iconViewColor = colors.transparent.color,
   iconSize = 30,
   headingStyle = {},
+  addMembersContent
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -305,6 +311,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           content={share}
         />
       ) : null,
+    },
+    {
+      id: 'add-members',
+      content: <AddMembersButton addMembersContent={addMembersContent} />,
     },
     {
       id: 'break',

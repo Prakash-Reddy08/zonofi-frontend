@@ -80,7 +80,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   /* Helper functions
   */
   const isValidInputText = () => {
-    return !!text.trim().length || file?.length;
+    return !!text.trim().length || !!file?.length;
   };
 
   /*

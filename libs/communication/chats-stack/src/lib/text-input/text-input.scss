@@ -25,7 +25,7 @@
     position: absolute;
   }
 
-  button {
+  &__emoji-toggle button {
     background: var(--input__icon__background);
     border: var(--input__icon__border);
     color: var(--input__icon__color);
