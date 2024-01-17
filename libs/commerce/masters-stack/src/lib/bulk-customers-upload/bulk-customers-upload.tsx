@@ -1,32 +1,19 @@
+import { PNGS } from '@zonofi/commerce-design-system';
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { v4 as uuidv4 } from 'uuid';
-import { EmptyView, PNGS, SVGS } from '@zonofi/commerce-design-system';
 import {
   AlertMessage,
   Button,
-  Modal,
   Strings,
   ThemeContext,
   checkIsValidFile,
   colors,
-  downloadFile,
   getCSVDocumentAsync,
-  getConfigValue,
   getDocumentAsync,
   getFileSize,
 } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
-import { useUploadOrderFileMutation } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import { convertCsvToJson } from '@zonofi/seller-utilities';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 export interface FileUploadOutput {
   uri: string | null | ArrayBuffer;
@@ -55,11 +42,8 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
 
-  const [uploadAPI, uploadFileResponse] = useUploadOrderFileMutation();
   const [fileUploaded, setFileUploaded] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<any>();
-
-  const [file, setFile] = useState<any>();
 
   const [fileData, setFileData] = useState<any>();
 
@@ -125,9 +109,9 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
     return result;
   };
 
-  const handlePaymentInvoiceUpload = async () => {
+  const handleFileUpload = async () => {
     const fileUploadResult: any = await pickCustomersDocuments();
-    console.log('fileUploadResult', fileUploadResult);
+    console.log(' fileUploadResult ', fileUploadResult);
     if (fileUploadResult.type !== 'fail') {
       const { name, type, size } = fileUploadResult.output[0];
 
@@ -149,7 +133,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
   };
 
   const uploadFile = () => {
-    handlePaymentInvoiceUpload();
+    handleFileUpload();
   };
 
   return (
