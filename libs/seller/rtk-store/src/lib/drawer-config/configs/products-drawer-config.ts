@@ -1,6 +1,6 @@
 import { DrawerConfigValues, ProductDrawerKey } from '@zonofi/shared';
 
-export const ProductDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
+export const ProductsDrawerConfig: Record<ProductDrawerKey, DrawerConfigValues> =
   {
     details: {
       tabName: 'Details',

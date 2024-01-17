@@ -44,6 +44,8 @@ export type ProductDrawerKey = 'details' | 'other';
 
 export type DivisionDrawerKey = 'details' | 'other';
 
+export type CustomerDrawerKey = 'details';
+
 export type ColumnKey =
   | TrackPOColumnKey
   | CustomerOrdersColumnKey

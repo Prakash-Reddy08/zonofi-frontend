@@ -1,5 +1,5 @@
 import { createSelector, createSlice } from '@reduxjs/toolkit';
-import { ProductDrawerConfig } from './configs';
+import { CustomersDrawerConfig, ProductsDrawerConfig } from './configs';
 import { RootState } from '../root';
 
 export const DRAWER_CONFIG_FEATURE_KEY = 'drawerConfig';
@@ -10,7 +10,8 @@ interface DrawerConfig {
 
 export const initialDrawerConfigState: DrawerConfig = {
   config: {
-    ProductDrawer: ProductDrawerConfig,
+    ProductDrawer: ProductsDrawerConfig,
+    CustomerDrawer: CustomersDrawerConfig
   },
 };
 

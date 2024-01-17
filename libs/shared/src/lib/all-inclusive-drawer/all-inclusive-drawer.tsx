@@ -6,7 +6,7 @@ import {
   LoadingSpinner,
   ThemeContext,
   colors,
-  WarningModal
+  WarningModal,
 } from '@zonofi/shared';
 import { SVGS, TabBarItem, TabNavigator } from '@zonofi/commerce-design-system';
 
@@ -136,7 +136,7 @@ export const AllInclusiveDrawer = ({
         </span>
       ) : (
         <>
-          <TabNavigator TabList={tabs} />
+          <TabNavigator TabList={tabs} hideTabHeader={tabs?.length === 1} />
           <Button
             text={btnIsLoading ? 'Please Wait...' : btnText}
             variant={!isBtnDisabled ? 'gradient' : 'plain'}

@@ -69,6 +69,7 @@ interface CustomerListProps {
   isCfaReturnsToManualOrUploadReturnFlow?: boolean;
   setOpenSelectionModal?: (value: boolean) => void;
   setCreateReturnType?: (value: string) => void;
+  onClickEdit?: (id: number) => any;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -86,6 +87,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   isCfaReturnsToManualOrUploadReturnFlow,
   setOpenSelectionModal,
   setCreateReturnType,
+  onClickEdit
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -447,6 +449,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             });
             setOpenShareLinkModal(true);
           },
+          onClickEdit: onClickEdit
         },
         cfaAction: [
           {
