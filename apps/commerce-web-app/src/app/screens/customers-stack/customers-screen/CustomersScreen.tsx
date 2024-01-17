@@ -41,6 +41,7 @@ import {
   CustomerData,
   getConfigByDrawerKey,
   useLazySearchCustomerQuery,
+  CustomerFormDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   AllInclusiveDrawer,
@@ -131,24 +132,26 @@ const Customers: React.FC = () => {
   });
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
-  const detailsInitialState = useMemo(() => {
-    const flattenedObject = {};
-    const allKeys = Object.keys(drawerConfig);
-    allKeys?.forEach((key) => {
-      drawerConfig[key]?.sections?.forEach((section) => {
-        section?.blocks?.forEach((block) => {
-          block?.inputs?.forEach((input) => {
-            flattenedObject[input?.name] = '';
-          });
-        });
-      });
-    });
 
-    console.log(flattenedObject);
-    return flattenedObject;
+  const detailsInitialState = useMemo(() => {
+    return {
+      name: '',
+      code: '',
+      mobile: '',
+      email: '',
+      address: '',
+      pin: '',
+      state: '',
+      city: '',
+      gst: '',
+      cst: '',
+      dlNumber: '',
+      dlExpiry: '',
+      upDownCountry: '',
+    };
   }, []);
-  const [customerDetails, setCustomerDetails] =
-    useState<any>(detailsInitialState);
+
+  const [customerDetails, setCustomerDetails] = useState<CustomerFormDetails>(detailsInitialState);
   const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -561,12 +564,14 @@ const Customers: React.FC = () => {
   };
 
   useEffect(() => {
-    if(getCustomerDetailsResponse?.isSuccess && getCustomerDetailsResponse?.data){
-      setCustomerDetails({
-        
-      })
+    if (
+      getCustomerDetailsResponse?.isSuccess &&
+      getCustomerDetailsResponse?.data
+    ) {
+      // setCustomerDetails({
+      // });
     }
-  },[getCustomerDetailsResponse])
+  }, [getCustomerDetailsResponse]);
 
   return (
     <>
@@ -693,7 +698,7 @@ const Customers: React.FC = () => {
               setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
               setOpenSelectionModal={setOpenSelectionModal}
               setCreateReturnType={setCreateReturnType}
-              onClickEdit={onClickEdit}
+              onClickEdit={isZonoDigital ? onClickEdit : undefined}
             />
           </View>
         )}

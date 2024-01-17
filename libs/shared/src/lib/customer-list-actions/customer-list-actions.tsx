@@ -36,8 +36,6 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const loggedInUserType = useGetLoggedInUserType();
 
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (
@@ -263,7 +261,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             More Options
           </Text>
 
-          {/* {isZonoDigital && loggedInUserType === 'principal' && ( */}
+          {onClickEdit && (
             <Hoverable>
               {({ hovered }) => (
                 <TouchableOpacity
@@ -289,7 +287,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 </TouchableOpacity>
               )}
             </Hoverable>
-          {/* )} */}
+          )}
 
           {item.status === 'N' &&
             renderInviteOptions(inviteId, senderWorkspaceId)}
