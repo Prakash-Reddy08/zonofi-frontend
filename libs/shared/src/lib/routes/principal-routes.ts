@@ -23,6 +23,7 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   WORKSPACE_SETTINGS: '/admin/workspace-config',
   DIVISION_CONFIGURATION_SETTINGS: '/admin/division-config',
   CUSTOMER_GROUP_SETTINGS: '/admin/customer-group-config',
+  PRODUCTS_BULK_UPLOAD: '/admin/products/bulk/upload'
 };
 
 export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {

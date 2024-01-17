@@ -14,6 +14,7 @@ import {
   InvoicesScreen,
   LedgerScreen,
   ProductsScreen,
+  BulkUploadProductScreen,
   DivisionsScreen,
   PoOrderDetailsScreen,
   InvoiceDetailsScreen,
@@ -129,6 +130,15 @@ export const AppNavigator = () => {
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
             ProductsScreen
+          ),
+        }))
+      )}
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_BULK_UPLOAD].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+            BulkUploadProductScreen
           ),
         }))
       )}
