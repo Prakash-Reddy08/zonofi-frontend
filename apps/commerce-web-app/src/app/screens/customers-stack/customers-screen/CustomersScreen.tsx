@@ -594,8 +594,6 @@ const Customers: React.FC = () => {
     }
   }, [getCustomerDetailsResponse]);
 
-  console.log('customerDetails: ', customerDetails);
-
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (

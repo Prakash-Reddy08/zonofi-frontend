@@ -139,7 +139,7 @@ export const CfaList: React.FC<CfaListProps> = ({
       </div>
     );
   };
-  const columns = [
+  let columns = [
     {
       id: 'cfaName',
       Header: () => tableHeader('CFA Name'),
@@ -411,7 +411,68 @@ export const CfaList: React.FC<CfaListProps> = ({
         );
       },
     },
-    isZonoDigital && {
+    // {
+    //   id: 'options',
+    //   Header: () => tableHeader(''),
+    //   accessor: (data: Location) => {
+    //     return (
+    //       <div
+    //         style={{
+    //           display: 'flex',
+    //           flexDirection: 'row',
+    //           justifyContent: 'flex-start',
+    //           width: '3vw',
+    //         }}
+    //       >
+    //         <Popup
+    //           trigger={
+    //             <View>
+    //               <Icon
+    //                 type={'feather'}
+    //                 name={'more-vertical'}
+    //                 color={colors.manatee.color}
+    //                 size={25}
+    //               />
+    //             </View>
+    //           }
+    //           on={['click']}
+    //           position={['bottom right', 'top right']}
+    //           closeOnDocumentClick
+    //           contentStyle={{ zIndex: 1500 }}
+    //           arrowStyle={{ color: theme.tag }}
+    //         >
+    //           <div
+    //             style={{
+    //               backgroundColor: theme.tag,
+    //               borderRadius: '4px',
+    //               borderColor: '#C9CCD6',
+    //               padding: '15px',
+    //               borderWidth: 1,
+    //               justifyContent: 'center',
+    //               alignItems: 'center',
+    //             }}
+    //           >
+    //             <p
+    //               style={{
+    //                 fontSize: 16,
+    //                 color: theme.text.primary,
+    //                 fontFamily: theme.fontConfig.regular.fontFamily,
+    //                 borderColor: '#C9CCD6',
+    //                 borderWidth: 1,
+    //               }}
+    //             >
+    //               {data?.isActive ? 'Deactivate' : 'Activate'}
+    //             </p>
+    //           </div>
+    //         </Popup>
+    //       </div>
+    //     );
+    //   },
+    // },
+  ];
+
+  if (isZonoDigital) {
+    columns.push({
       id: 'options',
       Header: () => tableHeader(''),
       accessor: (data: Location) => {
@@ -483,66 +544,9 @@ export const CfaList: React.FC<CfaListProps> = ({
           </div>
         );
       },
-    },
-    // {
-    //   id: 'options',
-    //   Header: () => tableHeader(''),
-    //   accessor: (data: Location) => {
-    //     return (
-    //       <div
-    //         style={{
-    //           display: 'flex',
-    //           flexDirection: 'row',
-    //           justifyContent: 'flex-start',
-    //           width: '3vw',
-    //         }}
-    //       >
-    //         <Popup
-    //           trigger={
-    //             <View>
-    //               <Icon
-    //                 type={'feather'}
-    //                 name={'more-vertical'}
-    //                 color={colors.manatee.color}
-    //                 size={25}
-    //               />
-    //             </View>
-    //           }
-    //           on={['click']}
-    //           position={['bottom right', 'top right']}
-    //           closeOnDocumentClick
-    //           contentStyle={{ zIndex: 1500 }}
-    //           arrowStyle={{ color: theme.tag }}
-    //         >
-    //           <div
-    //             style={{
-    //               backgroundColor: theme.tag,
-    //               borderRadius: '4px',
-    //               borderColor: '#C9CCD6',
-    //               padding: '15px',
-    //               borderWidth: 1,
-    //               justifyContent: 'center',
-    //               alignItems: 'center',
-    //             }}
-    //           >
-    //             <p
-    //               style={{
-    //                 fontSize: 16,
-    //                 color: theme.text.primary,
-    //                 fontFamily: theme.fontConfig.regular.fontFamily,
-    //                 borderColor: '#C9CCD6',
-    //                 borderWidth: 1,
-    //               }}
-    //             >
-    //               {data?.isActive ? 'Deactivate' : 'Activate'}
-    //             </p>
-    //           </div>
-    //         </Popup>
-    //       </div>
-    //     );
-    //   },
-    // },
-  ];
+    });
+  }
+
   return (
     <View
       style={{

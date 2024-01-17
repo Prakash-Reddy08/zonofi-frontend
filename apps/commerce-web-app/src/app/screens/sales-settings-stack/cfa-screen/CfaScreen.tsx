@@ -406,7 +406,7 @@ export const CfaScreen: React.FC = () => {
         code: details?.fulfillmentLocationCode,
         phone: details?.phone,
         email: details?.email,
-        address: details?.physicalAddress,
+        address: details?.fulfillmentAddress,
         pin: details?.postalCode,
         city: details?.city?.name,
         state: details?.state?.name,
