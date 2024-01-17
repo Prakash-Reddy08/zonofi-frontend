@@ -24,11 +24,12 @@ export const RadioButton: React.FC<RadioButtonProps> = ({
         name={isSelected ? 'radio-button-on' : 'radio-button-off'}
         size={16}
         color={isSelected ? '#6BBE4D' : '#707070'}
+        style={{marginRight: 2}}
       />
       <Text
         style={[
           theme.fontConfig.regular,
-          { color: theme.text.primary, fontSize: 14 },
+          { color: theme.text.primary, fontSize: 14, marginBottom: 2 },
         ]}
       >
         {text}
