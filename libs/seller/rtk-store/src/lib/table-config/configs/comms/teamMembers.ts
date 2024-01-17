@@ -6,7 +6,6 @@ export const commsTeamMembersConfig: Record<
 > = {
   teamMemberName: { name: 'Team Members', field: 'avatarNameStatus' },
   type: { name: 'Type' },
-  customerCode: { name: 'Customer ID' },
   city: { name: 'City' },
   state: { name: 'State' },
   added: { name: '' },

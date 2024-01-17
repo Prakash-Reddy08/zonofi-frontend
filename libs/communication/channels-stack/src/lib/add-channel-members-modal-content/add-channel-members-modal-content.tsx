@@ -6,6 +6,7 @@ import {
   ListInputItemOptions,
   getAppliedFilters,
   getConfigByTableKey,
+  getSearchKey,
   getWorkspaceId,
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
@@ -42,6 +43,7 @@ export const AddChannelMembersModalContent = (
   const customersConfig = useAppSelector(getConfigByTableKey('commsCustomers'));
   const teamConfig = useAppSelector(getConfigByTableKey('commsTeamMembers'));
   const [channelMemberList, setChannelMemberList] = useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerListSearchQuery();
   const [pageNo, setPageNo] = useState(1);
@@ -50,6 +52,7 @@ export const AddChannelMembersModalContent = (
     setPageSize(pageSize);
     setPageNo(1);
   };
+  const searchTerm = useAppSelector(getSearchKey);
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -57,7 +60,7 @@ export const AddChannelMembersModalContent = (
   const [fetchTeamMember, teamMemberResponse] =
     useLazyFilterTeamMembersListQuery();
 
-  useEffect(() => {
+  const fetchCustomersList = () => {
     const divisionIds = getSelectedFilterIds(
       appliedFilters,
       ListInputItemOptions.divisions
@@ -66,14 +69,19 @@ export const AddChannelMembersModalContent = (
       appliedFilters,
       ListInputItemOptions.cfa
     );
+    fetchCustomers({
+      workspaceId: workspaceId,
+      divisionIds,
+      cfaIds,
+      pageNo,
+      pageSize,
+      searchKey: searchTerm?.length && searchTerm?.length > 1 ? searchTerm : '',
+    });
+  };
+
+  useEffect(() => {
     if (selectedType === 'customers') {
-      fetchCustomers({
-        workspaceId: workspaceId,
-        divisionIds,
-        cfaIds,
-        pageNo,
-        pageSize,
-      });
+      fetchCustomersList();
     } else if (selectedType === 'teamMembers') {
       fetchTeamMember({ workspaceId: workspaceId });
     }
@@ -85,6 +93,11 @@ export const AddChannelMembersModalContent = (
     pageNo,
     pageSize,
   ]);
+
+  useEffect(() => {
+    fetchCustomersList();
+  }, [searchTerm]);
+
 
   return (
     <>
@@ -148,7 +161,7 @@ export const AddChannelMembersModalContent = (
                 style={{
                   ...globalStyles.displayFlex,
                   ...globalStyles.flexRowAlCenter,
-                  height: 30,
+                  height: 35,
                 }}
               >
                 {OPTIONS.map(({ value, label }) => (
@@ -175,6 +188,9 @@ export const AddChannelMembersModalContent = (
           teamMemberList={teamMemberResponse?.data ?? []}
           channelMemberList={channelMemberList}
           setChannelMemberList={setChannelMemberList}
+          setSelectedIds={setSelectedIds}
+          selectedIds={selectedIds}
+          handleNavigate={() => {}}
         />
       </div>
     </>

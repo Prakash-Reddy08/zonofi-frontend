@@ -1,11 +1,12 @@
 import {
   AllInclusiveTable,
+  CheckboxNavigate,
   ColumnConfig,
   ColumnKey,
-  getSelectedFilterIds,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect } from 'react';
 import {
   CustomerData,
   TeamMember,
@@ -13,6 +14,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { AddMemberButton } from '../add-member-button/add-member-button';
+import { TouchableOpacity, Image } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface AddChannelMembersTableProps {
@@ -22,6 +24,9 @@ export interface AddChannelMembersTableProps {
   teamMemberList: TeamMember[];
   channelMemberList: string[];
   setChannelMemberList: (value: React.SetStateAction<string[]>) => void;
+  setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
+  selectedIds: string[];
+  handleNavigate: (id: string) => void;
 }
 
 export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
@@ -30,9 +35,11 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
   customersList,
   teamMemberList,
   channelMemberList,
-  setChannelMemberList
+  setChannelMemberList,
+  setSelectedIds,
+  selectedIds,
+  handleNavigate,
 }) => {
-  const columns = useReactTableCell(columnConfig);
   const channel = useAppSelector(getCurrentChannel);
 
   const addMember = (id: string) => {
@@ -61,13 +68,79 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     setChannelMemberList([...customerIds, ...teamMemberIds]);
   }, [channel]);
 
-  console.log('customers47', customersList)
+  const checkboxData = {
+    checkboxIcon:
+      selectedIds?.length > 0
+        ? selectedIds?.length === customersList?.length
+          ? SHARED_SVGS.CheckBoxBlueSVG
+          : SHARED_SVGS.Neutral
+        : SHARED_SVGS.CheckBoxDefault,
+    handleCheckboxClick: () => {
+      if (selectedIds?.length === customersList?.length) {
+        setSelectedIds([]);
+      } else {
+        setSelectedIds(
+          type === 'customers'
+            ? customersList?.map((item) => item?.id)
+            : teamMemberList.map((item) => item?.id)
+        );
+      }
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    checkboxData
+  );
 
   const getRowCellDataMap = () => {
     if (type === 'customers') {
       return customersList?.map((item: CustomerData) => {
         return {
-          customerName: { companyName: item?.name, textOverflowLimit: 18 },
+          customerName: (
+            <CheckboxNavigate
+              title={item?.name ?? 'frgr'}
+              image={
+                <TouchableOpacity
+                  onPress={() => {
+                    selectedIds?.some((id) => id === item?.id)
+                      ? setSelectedIds(
+                          selectedIds.filter((id) => id !== item?.id)
+                        )
+                      : setSelectedIds([...selectedIds, item.id]);
+                  }}
+                  style={{
+                    paddingRight: 20,
+                    paddingLeft: 5,
+                  }}
+                >
+                  <Image
+                    source={{
+                      uri: channelMemberList?.includes(item?.id)
+                        ? SHARED_SVGS.ChechBoxGreySVG
+                        : selectedIds.some((id) => id === item.id)
+                        ? SHARED_SVGS.CheckBoxBlueSVG
+                        : SHARED_SVGS.CheckBoxDefault,
+                    }}
+                    style={{
+                      height: 15,
+                      width: 15,
+                    }}
+                  />
+                </TouchableOpacity>
+              }
+              textOverflowLimit={16}
+              isHyperLink={true}
+              navigate={() => {
+                handleNavigate(item?.id);
+              }}
+            />
+          ),
           customerCode: item.distributorCode,
           city: item.cityName,
           state: item.stateName,
@@ -105,7 +178,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     return [];
   };
 
-  return <AllInclusiveTable columns={columns} data={getRowCellDataMap} />;
+  return <AllInclusiveTable columns={columns} data={getRowCellDataMap()} />;
 };
 
 export default AddChannelMembersTable;

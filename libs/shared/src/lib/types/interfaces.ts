@@ -715,7 +715,6 @@ export type CommsDetailsCustomersColumnKey =
 export type CommsTeamMembersColumnKey =
   | 'teamMemberName'
   | 'type'
-  | 'customerCode'
   | 'city'
   | 'state'
   | 'added';
