@@ -19,17 +19,29 @@ interface ActionToastDataType {
   description: string;
 }
 
+export interface InviteChannelData {
+  principalWorkspaceId: string;
+  channelId: string;
+  modalOpen: boolean;
+}
+
 export interface CommsState {
   channels: { [channelId: string]: Channel };
   folders: { [folderId: string]: StoredFolder };
   currentChannelId: string;
   actionToastData: ActionToastDataType;
+  inviteChannelData: InviteChannelData;
 }
 
 export const initialCommsState: CommsState = {
   channels: {},
   folders: {},
   currentChannelId: '',
+  inviteChannelData: {
+    principalWorkspaceId: '',
+    channelId: '',
+    modalOpen: false,
+  },
   actionToastData: {
     visibility: false,
     title: '',
@@ -97,6 +109,9 @@ export const commsSlice = createSlice({
 
     updateActionToastData(state, action: PayloadAction<ActionToastDataType>) {
       state.actionToastData = action.payload;
+    },
+    updateInviteChannelData(state, action: PayloadAction<InviteChannelData>) {
+      state.inviteChannelData = action.payload;
     },
     updateActionToastDataVisibility(state, action: PayloadAction<boolean>) {
       const tempData = state.actionToastData;
@@ -199,6 +214,7 @@ export const {
   updateFolders,
   updateActionToastData,
   updateActionToastDataVisibility,
+  updateInviteChannelData,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -227,4 +243,9 @@ export const getCurrentChannel = createSelector(
 export const getActionToastData = createSelector(
   getCommsSliceState,
   (state) => state?.actionToastData
+);
+
+export const getInviteChannelData = createSelector(
+  getCommsSliceState,
+  (state) => state?.inviteChannelData
 );

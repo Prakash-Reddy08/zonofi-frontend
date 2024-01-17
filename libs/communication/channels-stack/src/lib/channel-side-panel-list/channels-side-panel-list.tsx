@@ -41,6 +41,7 @@ import { Emoji } from 'emoji-picker-react';
 import { CreateFolderModal } from '../create-folder-modal/create-folder-modal';
 import CreateChannelModal from '../create-channel-modal/create-channel-modal';
 import _ from 'lodash';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -277,7 +278,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           alt="move"
         />
       ),
-      onClick: () => {},
+      onClick: () => {
+        const protocol =
+          window.location.hostname === 'localhost' ? 'http' : 'https';
+        const string = `${protocol}://${window.location.host}/channels/invite?channelId=${selectedChannelData.id}&principalWorkspaceId=${workspaceId}`;
+        Clipboard.setString(string);
+      },
     },
     {
       name: 'Rename Channel',
@@ -520,6 +526,21 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               </>
             }
           />
+          {isChannel && (
+            <ListItemIcon
+              sx={{
+                display: 'flex',
+                flexDirection: 'row',
+                justifyContent: 'flex-end',
+              }}
+              className="addMembersIcon"
+              onClick={() => props.addChannelMembersModalOpen(false)}
+            >
+              {currentChannelId === listItem.id && (
+                <Icon name="user-plus" type="feather" size={16} />
+              )}
+            </ListItemIcon>
+          )}
           {isChannel && (
             <ListItemIcon
               sx={{

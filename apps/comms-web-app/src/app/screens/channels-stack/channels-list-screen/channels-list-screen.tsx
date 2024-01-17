@@ -10,6 +10,7 @@ import { Conversation } from '../../conversation/conversation';
 import {
   AddChannelMembers,
   ChannelDetailsDrawer,
+  ChannelInviteAcceptModal,
 } from '@zonofi/comms-channels-stack';
 import { MultiToast, MultiToastType } from '@zonofi/seller-design-system';
 import {
@@ -17,7 +18,9 @@ import {
   getActionToastData,
   updateActionToastDataVisibility,
   useAppSelector,
-  getCurrentChannelId
+  getCurrentChannelId,
+  getInviteChannelData,
+  updateInviteChannelData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 
@@ -37,6 +40,7 @@ export const ChannelsListScreen: React.FC = () => {
   };
 
   const actionToastData = useAppSelector(getActionToastData);
+  const inviteChannelData = useAppSelector(getInviteChannelData);
 
   return (
     <ListingPageBaseLayout
@@ -133,6 +137,19 @@ export const ChannelsListScreen: React.FC = () => {
               showButton: false,
             },
           ]}
+        />
+      )}
+      {inviteChannelData?.modalOpen && (
+        <ChannelInviteAcceptModal
+          setModalOpen={() => {
+            dispatch(
+              updateInviteChannelData({
+                ...inviteChannelData,
+                modalOpen: false,
+              })
+            );
+          }}
+          modalOpen={inviteChannelData.modalOpen}
         />
       )}
     </ListingPageBaseLayout>

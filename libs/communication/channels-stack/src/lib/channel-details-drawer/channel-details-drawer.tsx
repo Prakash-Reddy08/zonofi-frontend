@@ -242,10 +242,12 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       title: 'Delete Channel',
       icon: <img src={SHARED_SVGS.DeleteIcon} alt="" height={20} />,
       onModalButton: () => {
-        deleteChannnel({
-          workspaceId,
-          channelId: channel.id,
-        });
+       inviteId &&
+         deleteChannnel({
+           workspaceId,
+           channelId: channel.id,
+           inviteId,
+         });
       },
       modalContent: (
         <span
