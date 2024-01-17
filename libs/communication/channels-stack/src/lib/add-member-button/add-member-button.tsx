@@ -42,7 +42,6 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
-  const [warningMessage, setWarningMessage] = useState('');
   const [openWarningModal, setOpenWarningModal] = useState(false);
 
   const payload: AddChannelMemberRequest = {
@@ -53,12 +52,6 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     memberIds: [],
     inviteId,
   };
-
-  const renderWarningMessage = (
-    <Text>
-      <strong>{warningMessage}</strong>
-    </Text>
-  );
 
   const onAddMember = () => {
     if (type === 'customers') {
@@ -147,10 +140,6 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
             alt=""
             style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
             onClick={() => {
-              const msg = `Are You sure?, want to remove the ${
-                type === 'customers' ? 'Customer' : 'Team Member'
-              } from the chat.`;
-              setWarningMessage(msg);
               setOpenWarningModal(true);
             }}
           />
@@ -177,15 +166,15 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
       )}
       <WarningModal
         open={openWarningModal}
-        heading={'Warning'}
-        content={renderWarningMessage}
+        heading={''}
+        content={'Do you want to remove this user?'}
         primaryButton={{
           text: 'Cancel',
           onPress: () => setOpenWarningModal(false),
         }}
         onClose={() => setOpenWarningModal(false)}
         cancelButton={{
-          text: 'Remove',
+          text: 'Yes',
           onPress: onRemoveMember,
         }}
       />
