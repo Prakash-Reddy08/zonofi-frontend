@@ -15,8 +15,8 @@ interface WelcomeMessageProps {
 export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
   addCustomerModal,
 }) => {
-  const channelName = useAppSelector(getCurrentChannel)?.channelName;
-  const channelId = useAppSelector(getCurrentChannel)?.id;
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = channel?.id;
   const workspaceId = useAppSelector(getWorkspace).id;
 
   const actions = [
@@ -39,16 +39,22 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
 
   return (
     <div className="pn-msg-welcome">
-      <Avatar size="large" id={channelName} />
+      <Avatar
+        size="large"
+        title={channel?.channelName}
+        id={channel?.id}
+        emoji={channel.emojiId}
+      />
       <div className="pn-msg-welcome__header">
         Welcome to
         <span className="pn-msg-welcome__header__highlight">
-          &nbsp;{channelName}&nbsp;
+          &nbsp;{channel?.channelName}&nbsp;
         </span>{' '}
         channel!
       </div>
       <div className="pn-msg-welcome__subText">
-        This is the very beginning of the {channelName} channel. You can use{' '}
+        This is the very beginning of the {channel?.channelName} channel. You
+        can use{' '}
         <span className="pn-msg-welcome__subText__highlight">
           @customername
         </span>{' '}

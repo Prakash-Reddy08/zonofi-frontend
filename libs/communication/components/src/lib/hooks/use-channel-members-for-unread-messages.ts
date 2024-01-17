@@ -18,7 +18,7 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
   );
   const uuidRef = useRef(pubnub.getUUID());
   const nextPageTokenRef = useRef<string | undefined>(undefined);
-  const allChannels = Object.keys(useAppSelector(getAllChannels));
+  const allChannels = useRef(Object.keys(useAppSelector(getAllChannels)));
 
   const fetchAllChannelsMetadata = useCallback(async () => {
     let hasNextPage = true;
@@ -38,11 +38,7 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
           setChannelMetadata((currentMetadata) => {
             const newMetadata = { ...currentMetadata };
             response.data.forEach((item) => {
-              if (
-                item?.channel?.id &&
-                allChannels.includes(item?.channel?.id) &&
-                item['custom']
-              ) {
+              if (item?.channel?.id && item['custom']) {
                 newMetadata[item.channel.id] = {
                   id: item.channel.id,
                   custom: {
@@ -72,7 +68,12 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
   }, [uuidRef]);
 
   const fetchUnreadMessages = useCallback(async () => {
-    const currentChannelMetadata = { ...channelMetadata };
+    const currentChannelMetadata = Object.fromEntries(
+      Object.entries(channelMetadata)
+        .filter(([key, _v]) => allChannels.current.includes(key))
+        .map((obj) => obj)
+    );
+    // const currentChannelMetadata = { ...channelMetadata };
 
     const response = await pubnub.messageCounts({
       channels: Object.keys(currentChannelMetadata),
@@ -82,7 +83,7 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
     });
 
     setUnreadMessages(response.channels);
-  }, [channelMetadata]);
+  }, [channelMetadata, allChannels]);
 
   useEffect(() => {
     fetchAllChannelsMetadata();
