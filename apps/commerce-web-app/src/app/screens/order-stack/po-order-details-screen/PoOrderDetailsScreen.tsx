@@ -11,6 +11,7 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   downloadFile,
   TableSkeleton,
+  CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -78,12 +79,23 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const [filteredData, setFilteredData] = useState<POLines[]>([]);
   const [filterEmpty, setFilterEmpty] = useState(false);
-  const poFileId = location?.pathname?.split('/')[6];
+  const loggedInUserType = useGetLoggedInUserType();
+  const poFileId =
+    loggedInUserType === 'cfa'
+      ? location?.pathname?.split('/')[4]
+      : location?.pathname?.split('/')[6];
 
   const goBack = () => {
     if (loggedInUserType === 'distributor') {
       navigate(
         CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.method(selectedPrincipalName),
+        {
+          state: location.state,
+        }
+      );
+    } else if (loggedInUserType === 'cfa') {
+      navigate(
+        CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
         {
           state: location.state,
         }
@@ -160,8 +172,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     sortDirection,
   ]);
 
-  const loggedInUserType = useGetLoggedInUserType();
-
   const handleNavigate = (id: number) => {
     if (loggedInUserType === 'distributor') {
       navigate(
@@ -175,6 +185,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
       navigate(CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id), {
         state: location.state,
       });
+    } else if (loggedInUserType === 'cfa') {
+      navigate(
+        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+          id
+        )}?customerId=${location.state?.customerId}`,
+        {state: location.state}
+      );
+
     }
 
     dispatch(updateHeaderVisible(false));

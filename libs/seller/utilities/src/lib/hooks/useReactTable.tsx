@@ -352,6 +352,7 @@ export const useReactTableCell = (
             shareLinkHandler={value.shareLinkHandler}
             setData={value.setData}
             alignment={alignment || 'flex-end'}
+            onClickEdit={value.onClickEdit}
           />
         );
       case 'customerGroups':

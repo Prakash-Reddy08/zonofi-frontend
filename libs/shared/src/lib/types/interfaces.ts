@@ -14,6 +14,40 @@ export interface ValidationResult {
   success: boolean;
 }
 
+export type DrawerInputTypes = 'textInput' | 'dropdownInput';
+
+export interface DrawerInput {
+  inputType: DrawerInputTypes;
+  name: string;
+  required: boolean;
+  label: string;
+}
+
+export interface DrawerBlock {
+  width: 'full' | 'half';
+  inputs: DrawerInput[];
+}
+
+export interface DrawerSection {
+  sectionName: string;
+  blocks: DrawerBlock[];
+}
+
+export interface DrawerConfigValues {
+  tabName: string;
+  sections: DrawerSection[];
+}
+
+export type DrawerKey = ProductDrawerKey | DivisionDrawerKey;
+
+export type ProductDrawerKey = 'details' | 'other';
+
+export type DivisionDrawerKey = 'details' | 'other';
+
+export type CustomerDrawerKey = 'details';
+
+export type CFADrawerKey = 'details' | 'customers';
+
 export type ColumnKey =
   | TrackPOColumnKey
   | CustomerOrdersColumnKey

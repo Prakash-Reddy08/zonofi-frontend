@@ -122,42 +122,6 @@
       color: var(--msg-input__send--active__color);
     }
   }
-
-  &__file-preview-container {
-    margin: var(--msg-input__file-preview-container__margin);
-    color: var(--msg__preview__color);
-    font-size: var(--msg__preview__fontSize);
-  }
-
-  &__emoji-picker {
-    bottom: var(--msg-input__emoji-picker__bottom);
-    left: var(--msg-input__emoji-picker__left);
-    right: var(--msg-input__emoji-picker__right);
-    position: absolute;
-  }
-
-  &__icons {
-    align-items: center;
-    display: flex;
-
-    button {
-      background: var(--msg-input__icon__background);
-      border: var(--msg-input__icon__border);
-      color: var(--msg-input__icon__color);
-      cursor: pointer;
-      font-size: var(--msg-input__icon__fontSize);
-      margin: var(--msg-input__icon__margin);
-      padding: var(--msg-input__icon__padding);
-    }
-  }
-
-  &__fileLabel {
-    cursor: pointer;
-  }
-
-  &__fileInput {
-    display: none;
-  }
 }
 
 .pn-msg-input--disabled {

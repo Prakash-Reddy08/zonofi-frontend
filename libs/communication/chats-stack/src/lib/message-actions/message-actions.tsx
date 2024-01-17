@@ -8,6 +8,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ForwardMessage } from '../forward-message';
 import { usePubNub } from 'pubnub-react';
+import { ChannelType } from '@zonofi/shared';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -35,23 +36,21 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const channel = useAppSelector(getCurrentChannel);
   const [openForwardModal, setOpenForwardModal] = useState(false);
 
-  switch (channel?.type) {
-    case 'principal':
-      return (
-        <div className="pn-msg__actions">
-          <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
-          <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
-        </div>
-      );
-    case 'customer':
-      return (
-        <div className="pn-msg__actions">
-          {isOwn && <COMMS_SVGS.EditIcon onClick={onEditMessage} />}
-          <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
-          {/* <COMMS_SVGS.ShareIcon /> */}
-          <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
-          <COMMS_SVGS.DeleteIcon onClick={onDeleteMessage} />
-          {/* {reactionsPicker && message?.type !== 'welcome' ? (
+  const actions: { [key in ChannelType]: JSX.Element } = {
+    principal: (
+      <div className="pn-msg__actions">
+        <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+        {/* <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} /> */}
+      </div>
+    ),
+    customer: (
+      <div className="pn-msg__actions">
+        {isOwn && <COMMS_SVGS.EditIcon onClick={onEditMessage} />}
+        <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+        {/* <COMMS_SVGS.ShareIcon /> */}
+        <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
+        <COMMS_SVGS.DeleteIcon onClick={onDeleteMessage} />
+        {/* {reactionsPicker && message?.type !== 'welcome' ? (
             <div
               className="pn-msg__reactions-toggle"
               title="Add a reaction"
@@ -64,15 +63,19 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
               <COMMS_SVGS.EmojiIcon />
             </div>
           ) : null} */}
-          <ForwardMessage
-            openModal={openForwardModal}
-            onClose={() => setOpenForwardModal(false)}
-            envelope={envelope}
-          />
-        </div>
-      );
+      </div>
+    ),
+    app: null,
+  };
 
-    default:
-      return null;
-  }
+  return (
+    <>
+      {actions[channel?.type]}
+      <ForwardMessage
+        openModal={openForwardModal}
+        onClose={() => setOpenForwardModal(false)}
+        envelope={envelope}
+      />
+    </>
+  );
 };

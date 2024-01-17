@@ -1,4 +1,4 @@
-import { actionToastContent } from '@zonofi/comms-helpers';
+import { actionToastContent } from '@zonofi/shared';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -12,6 +12,7 @@ import {
   MoveChannelRequest,
   LeaveChannelRequest,
   DeleteChannelV2Request,
+  AcceptChannelInviteRequest,
 } from './model';
 import { commsSlice } from './slice';
 
@@ -38,6 +39,8 @@ export const communicationApi = Api.injectEndpoints({
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+
           const actionToastContentData = actionToastContent({
             actionPerformed: 'deleted',
             entity: 'channel',
@@ -220,6 +223,18 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    acceptChannelInvite: builder.mutation<any, AcceptChannelInviteRequest>({
+      query: (payload) => ({
+        url: `communication-v2/api/channels/invite`,
+        method: 'POST',
+        body: payload,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+        });
+      },
+    }),
   }),
 });
 
@@ -236,4 +251,5 @@ export const {
   useRemoveChannelMemberMutation,
   useLeaveChannelMutation,
   useMoveFolderMutation,
+  useAcceptChannelInviteMutation,
 } = communicationApi;

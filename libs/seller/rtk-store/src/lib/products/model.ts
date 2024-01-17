@@ -14,6 +14,41 @@ export interface Products {
   input?: Input;
 }
 
+export interface ProductFormDetails {
+  id?: number;
+  productId?: number;
+  productVariantId?: number;
+  title: string;
+  sku: string;
+  description: string;
+  upc: string;
+  hsn: string;
+  division: string;
+  collection: string;
+  pts: string;
+  ptr: string;
+  mrp: string;
+  tax: string;
+  uom: string;
+  packSize: string;
+  boxQty: string;
+  currentStock: string;
+  cfaInventory: string;
+  sales: string;
+  inventoryDays: string;
+  sortOrder: string;
+  minOrderQty: string;
+  maxOrderQty: string;
+  qtyMultiplier: string;
+  expiry: string;
+  conditions: string;
+  zins: boolean;
+  shelfLife: string;
+  grossWeight: string;
+  netWeight: string;
+  volume: string;
+}
+
 export interface CfaSummary {
   cfaCode: string;
   cfaId: string;

@@ -52,14 +52,14 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const loggedInUser = useGetLoggedInUserType();
   const folderList = useAppSelector(getAllFolders);
 
-  React.useEffect(() => {
-    if (open) {
-      getChannelDetails({
-        workspaceId: workspaceId,
-        channelId: channel?.id,
-      });
-    }
-  }, [channel?.id, open]);
+  // React.useEffect(() => {
+  //   if (open) {
+  //     getChannelDetails({
+  //       workspaceId: workspaceId,
+  //       channelId: channel?.id,
+  //     });
+  //   }
+  // }, [channel?.id, open]);
 
   React.useEffect(() => {
     if (deleteChannelResponse.isSuccess) {
@@ -146,25 +146,27 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             height: 1,
           }}
         />
-        {Object.entries(actionsMap).map(([key, { title, icon }]) => (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              ...theme.fontConfig.semiBold,
-              fontSize: 14,
-              color: '#808285',
-              cursor: 'pointer',
-              padding: 12,
-              justifyContent: 'space-between',
-              width: '90%',
-            }}
-            onClick={() => setWarningModal({ open: true, state: key })}
-          >
-            {title}
-            {icon}
-          </div>
-        ))}
+        {Object.entries(actionsMap)
+          .slice(channel?.type === 'customer' ? 1 : 0)
+          .map(([key, { title, icon }]) => (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                ...theme.fontConfig.semiBold,
+                fontSize: 14,
+                color: '#808285',
+                cursor: 'pointer',
+                padding: 12,
+                justifyContent: 'space-between',
+                width: '90%',
+              }}
+              onClick={() => setWarningModal({ open: true, state: key })}
+            >
+              {title}
+              {icon}
+            </div>
+          ))}
       </div>
     );
   };
@@ -242,10 +244,12 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       title: 'Delete Channel',
       icon: <img src={SHARED_SVGS.DeleteIcon} alt="" height={20} />,
       onModalButton: () => {
-        deleteChannnel({
-          workspaceId,
-          channelId: channel.id,
-        });
+        inviteId &&
+          deleteChannnel({
+            workspaceId,
+            channelId: channel.id,
+            inviteId,
+          });
       },
       modalContent: (
         <span

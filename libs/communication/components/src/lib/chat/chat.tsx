@@ -46,7 +46,7 @@ export interface ChatProps {
    * Exact looks can be tweaked later on with the use of CSS variables. */
   theme?: Themes;
   /** Current channel to display the messages and members from. */
-  currentChannel: string;
+  // currentChannel: string;
   /** Array of channels to subscribe to get events. Allows up to 50 channels. Setting this option will disable the auto subscription when switching the current channel. */
   channels?: string[];
   /** Array of channel groups to subscribe to get events. Allows up to 50 channel groups. Setting this option will disable the auto subscription when switching the current channel group. */
@@ -163,7 +163,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const {
     children: childrenProp,
     theme: themeProp = 'light',
-    currentChannel: currentChannelProp,
+    // currentChannel: currentChannelProp,
     channels: channelsProp = [],
     channelGroups: channelGroupsProp = [],
     users: usersProp = [],
@@ -408,9 +408,9 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     setTheme(themeProp);
   }, [themeProp, setTheme]);
 
-  useEffect(() => {
-    dispatch(updateCurrentChannel(currentChannelProp));
-  }, [currentChannelProp]);
+  // useEffect(() => {
+  //   dispatch(updateCurrentChannel(currentChannelProp));
+  // }, [currentChannelProp]);
 
   useEffect(() => {
     setChannels(channelsProp);

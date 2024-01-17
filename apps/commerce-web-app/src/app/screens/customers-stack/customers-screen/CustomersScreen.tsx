@@ -13,6 +13,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
+  useDrawer,
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
@@ -38,8 +39,12 @@ import {
   updateSearchKey,
   updateSearchActive,
   CustomerData,
+  getConfigByDrawerKey,
+  useLazySearchCustomerQuery,
+  CustomerFormDetails,
 } from '@zonofi/seller-rtk-store';
 import {
+  AllInclusiveDrawer,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -74,6 +79,8 @@ const Customers: React.FC = () => {
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
+  const [getCustomerDetails, getCustomerDetailsResponse] =
+    useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [search, setSearch] = useState(false);
   const searchText = useAppSelector(getSearchKey);
@@ -93,7 +100,6 @@ const Customers: React.FC = () => {
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
-  const [headerOpened, setHeaderOpened] = useState(false);
 
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
@@ -117,9 +123,43 @@ const Customers: React.FC = () => {
       : ''
   );
 
-  const isLedgerFlow = location.pathname.includes('ledgers/customers');
+  const [isOpenDrawer, setIsOpenDrawer] = useState<{
+    open: boolean;
+    type: 'edit' | 'details' | 'new';
+  }>({
+    open: false,
+    type: 'new',
+  });
 
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
+
+  const detailsInitialState = useMemo(() => {
+    return {
+      name: '',
+      code: '',
+      mobile: '',
+      email: '',
+      address: '',
+      pin: '',
+      state: '',
+      city: '',
+      gst: '',
+      cst: '',
+      dlNumber: '',
+      dlExpiry: '',
+      upDownCountry: '',
+    };
+  }, []);
+
+  const [customerDetails, setCustomerDetails] =
+    useState<CustomerFormDetails>(detailsInitialState);
+  const [formEdited, setFormEdited] = useState(false);
+  const [errorModal, setErrorModal] = useState({
+    show: false,
+    message: '',
+  });
+
+  const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
   const getCustDivisions = () => {
     divisionFetch({
@@ -392,72 +432,163 @@ const Customers: React.FC = () => {
 
   const CreateCustomerDropdown = () => {
     return (
-      <View
-        style={{
-          backgroundColor: theme.dropDown.background,
-          borderWidth: 1,
-          borderColor: colors.chineseWhite.primary,
-          borderRadius: 6,
-          borderStyle: 'solid',
+      <CustomPopUp
+        icon={
+          <>
+            Add Customer&nbsp;&nbsp;
+            <CustomSvg
+              svg={SVGS.DropDown}
+              colors={{
+                fill: colors.steelBlue.color,
+              }}
+            />
+          </>
+        }
+        iconStyles={{
+          padding: 10,
+          marginHorizontal: 2,
+          marginVertical: 4,
+          fontFamily: theme.fontConfig.bold.fontFamily,
+          color: colors.steelBlue.color,
+          cursor: 'pointer',
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          borderRadius: 4,
         }}
-      >
-        <CustomPopUp
-          icon={
-            <>
-              Add Customer&nbsp;&nbsp;
-              <CustomSvg
-                svg={SVGS.DropDown}
-                colors={{
-                  fill: colors.steelBlue.color,
-                }}
-              />
-            </>
-          }
-          iconStyles={{
-            padding: 10,
-            marginHorizontal: 2,
-            marginVertical: 4,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-            color: colors.steelBlue.color,
-            cursor: 'pointer',
-            flexDirection: 'row',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            backgroundColor: headerOpened ? theme.dropDown.primary : 'inherit',
-            borderRadius: 4,
-          }}
-          event="click"
-          arrow={false}
-          onOpen={() => setHeaderOpened(true)}
-          onClose={() => setHeaderOpened(false)}
-          position={['bottom left', 'bottom right']}
-          content={
-            !isPharmConnect && (
-              <Pressable onPress={goToUploadOrder} style={[]}>
-                <View style={[styles.listItem]}>
-                  <CustomSvg
-                    svg={SVGS.UploadIcon}
-                    colors={{ fill: theme.text.primary }}
-                  />
-                  <Text
-                    style={[
-                      styles.listText,
-                      {
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Bulk Upload Order
-                  </Text>
-                </View>
-              </Pressable>
-            )
-          }
-        />
-      </View>
+        event="click"
+        arrow={false}
+        position={['bottom left', 'bottom right']}
+        content={
+          <View
+            style={{
+              backgroundColor: theme.dropDown.background,
+              borderWidth: 1,
+              borderColor: colors.chineseWhite.primary,
+              borderRadius: 6,
+              borderStyle: 'solid',
+            }}
+          >
+            <Pressable
+              onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+              style={[]}
+            >
+              <View style={[styles.listItem]}>
+                <CustomSvg
+                  svg={SVGS.AddCircle}
+                  colors={{
+                    fill: colors.steelBlue.color,
+                  }}
+                />
+                <Text
+                  style={[
+                    styles.listText,
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Add Customer
+                </Text>
+              </View>
+            </Pressable>
+            <Pressable onPress={goToUploadOrder} style={[]}>
+              <View style={[styles.listItem]}>
+                <CustomSvg
+                  svg={SVGS.UploadIcon}
+                  colors={{ fill: theme.text.primary }}
+                />
+                <Text
+                  style={[
+                    styles.listText,
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Bulk Upload Customer
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        }
+      />
     );
   };
+
+  const onCloseAddProductDrawer = (refreshList: boolean) => {
+    setIsOpenDrawer({
+      open: false,
+      type: 'new',
+    });
+    if (refreshList) {
+      // getProducts();
+    } else {
+      setCustomerDetails(detailsInitialState);
+    }
+  };
+
+  const onChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+    name: string
+  ) => {
+    setFormEdited(true);
+    setCustomerDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
+  };
+
+  const drawer = useDrawer({
+    drawerConfig,
+    onChange,
+    formDetails: customerDetails,
+  });
+
+  const onSave = () => {};
+
+  const onClickEdit = (selectedCustomerId: number) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    getCustomerDetails({
+      workspaceId: workspaceId,
+      inviteId: selectedCustomerId?.toString(),
+      includeInactive: true,
+      includeCFA: true,
+    });
+  };
+
+  useEffect(() => {
+    if (
+      getCustomerDetailsResponse?.isSuccess &&
+      getCustomerDetailsResponse?.data
+    ) {
+      const details = getCustomerDetailsResponse?.data;
+      setCustomerDetails({
+        name: details?.name,
+        code: details?.distributorCode,
+        mobile: details?.telephone,
+        email: details?.email,
+        address: details?.physicalAddress?.address1,
+        pin: details?.postalCode,
+        state: details?.stateDetails?.name,
+        city: details?.cityName,
+        gst: details?.gstin,
+        cst: details?.CSTNumber,
+        dlNumber: details?.dlNumber,
+        dlExpiry: details?.dlExpiry,
+        upDownCountry: ''
+      });
+    }
+  }, [getCustomerDetailsResponse]);
+
+  console.log('customerDetails: ', customerDetails);
 
   return (
     <>
@@ -535,7 +666,7 @@ const Customers: React.FC = () => {
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
-            extraJSXElements={[<CreateCustomerDropdown />]}
+            extraJSXElements={isZonoDigital ? [<CreateCustomerDropdown />] : []}
           />
           <AppliedSmartFilterView />
         </View>
@@ -584,6 +715,7 @@ const Customers: React.FC = () => {
               setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
               setOpenSelectionModal={setOpenSelectionModal}
               setCreateReturnType={setCreateReturnType}
+              onClickEdit={isZonoDigital ? onClickEdit : undefined}
             />
           </View>
         )}
@@ -608,6 +740,21 @@ const Customers: React.FC = () => {
           dispatch(updateHeaderVisible(false));
           setOpenSelectionModal(false);
         }}
+      />
+      <AllInclusiveDrawer
+        open={isOpenDrawer?.open}
+        closeDrawer={onCloseAddProductDrawer}
+        type={isOpenDrawer?.type}
+        isLoading={getCustomerDetailsResponse?.isLoading}
+        isError={getCustomerDetailsResponse?.isError}
+        btnIsLoading={false}
+        btnText={false ? 'Please Wait...' : 'Save'}
+        isBtnDisabled={false}
+        onSubmit={onSave}
+        tabs={drawer.tabs}
+        formEdited={formEdited}
+        setFormEdited={setFormEdited}
+        drawerName="Customer"
       />
     </>
   );

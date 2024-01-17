@@ -10,7 +10,7 @@ import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import './styles.scss';
-
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface IChannelsListLeftContainerProps {
   addChannelMembersModalOpen: (val: boolean) => void;
@@ -29,13 +29,11 @@ export const ChannelsListLeftContainer = (
     React.useState(false);
   const [createSubFolderModalOpen, setCreateSubFolderModalOpen] =
     React.useState(false);
+  const loggedInUserType = useGetLoggedInUserType();
   const [
     selectedFolderIdForCreateChannel,
     setSelectedFolderIdForCreateChannel,
   ] = React.useState('');
-
-
-
 
   const createPopupItem = (name, icon, onClick) => (
     <div
@@ -172,7 +170,7 @@ export const ChannelsListLeftContainer = (
         setCreateSubFolderModalOpen={setCreateSubFolderModalOpen}
         addChannelMembersModalOpen={props.addChannelMembersModalOpen}
       />
-      <CreateButton />
+      {loggedInUserType === 'principal' && <CreateButton />}
       {createFolderModalOpen && (
         <CreateFolderModal
           createModalOpen={createFolderModalOpen}

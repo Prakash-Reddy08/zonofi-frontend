@@ -25,6 +25,7 @@ import { Emoji } from 'emoji-picker-react';
 import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
+import _ from 'lodash';
 
 interface ForwardMessageProps {
   envelope: MessageEnvelope;
@@ -45,7 +46,6 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   const user = message?.user;
   const userName = envelope.message?.['userName'] || user?.fName;
   const channelsList = useAppSelector(getAllChannels);
-  const currentChannel = channelsList?.[envelope?.channel];
   const [selectedOption, setSelectedOption] = useState('channel');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const userDetails = useAppSelector(getUserData);
@@ -76,24 +76,24 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
           icon: chnl.emojiId,
         })),
     },
-    thread: {
-      title: 'Threads',
-      list: [],
-    },
-    customer: {
-      title: 'Customers',
-      list: currentChannel?.channelMembers?.customers?.map((cust) => ({
-        id: cust.inviteId,
-        name: cust.companyName || '',
-      })),
-    },
-    teamMember: {
-      title: 'Team Members',
-      list: currentChannel?.channelMembers?.teamMembers?.map((cust) => ({
-        id: cust.inviteId,
-        name: cust.employeeName || '',
-      })),
-    },
+    // thread: {
+    //   title: 'Threads',
+    //   list: [],
+    // },
+    // customer: {
+    //   title: 'Customers',
+    //   list: currentChannel?.channelMembers?.customers?.map((cust) => ({
+    //     id: cust.inviteId,
+    //     name: cust.companyName || '',
+    //   })),
+    // },
+    // teamMember: {
+    //   title: 'Team Members',
+    //   list: currentChannel?.channelMembers?.teamMembers?.map((cust) => ({
+    //     id: cust.inviteId,
+    //     name: cust.employeeName || '',
+    //   })),
+    // },
   };
 
   const forwardMessage = async (channel: string) => {
@@ -180,10 +180,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
               <RadioButton
                 text={title}
                 isSelected={selectedOption === key}
-                onPress={() => {
-                  setSelectedOption(key);
-                  setSelectedIds([]);
-                }}
+                onPress={() => setSelectedOption(key)}
               />
             ))}
           </div>
@@ -201,7 +198,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
             ) : (
               <COMMS_SVGS.CheckboxNeutral onClick={() => setSelectedIds([])} />
             )}
-            Customer Name
+            {`${_.startCase(_.camelCase(selectedOption))} Name`}
           </div>
           <div className="pn-forward__message__divider" />
           <div

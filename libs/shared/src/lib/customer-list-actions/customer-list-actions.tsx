@@ -6,6 +6,9 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import { colors } from '../colors/colors';
 import { Hoverable } from 'react-native-web-hover';
 import { SHARED_SVGS } from '../assets';
+import { getConfigValue } from '../helpers';
+import { Environment } from '../types';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface CustomerListActionsProps {
@@ -16,6 +19,7 @@ export interface CustomerListActionsProps {
   setData: any;
   alignment: string;
   shareLinkHandler: () => void;
+  onClickEdit: (id: number) => any;
 }
 
 export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
@@ -26,6 +30,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   setData,
   alignment,
   shareLinkHandler,
+  onClickEdit,
 }) => {
   const linkTo = useLinkTo();
 
@@ -255,6 +260,35 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
           >
             More Options
           </Text>
+
+          {onClickEdit && (
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  style={[
+                    {
+                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                    },
+                    styles.paddingRow,
+                  ]}
+                  onPress={() => onClickEdit && onClickEdit(inviteId)}
+                >
+                  <Text
+                    style={[
+                      {
+                        fontSize: 16,
+                        color: theme.text.primary,
+                        ...theme.fontConfig.regular,
+                      },
+                    ]}
+                  >
+                    Edit
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+          )}
+
           {item.status === 'N' &&
             renderInviteOptions(inviteId, senderWorkspaceId)}
 
