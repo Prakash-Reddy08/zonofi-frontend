@@ -28,7 +28,7 @@ export interface PoOrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (value: string) => void;
+  handleNavigate: (id: string, customerId: string) => void;
 }
 
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
@@ -92,7 +92,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onPress={() => handleNavigate(item.id)}
+              onPress={() => handleNavigate(item.id, item?.customerId)}
             >
               {itemNumber}
             </Text>

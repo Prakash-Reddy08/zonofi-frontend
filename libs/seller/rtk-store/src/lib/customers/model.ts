@@ -1,3 +1,19 @@
+export interface CustomerFormDetails {
+  name: string;
+  code: string;
+  mobile: string;
+  email: string;
+  address: string;
+  pin: string;
+  state: string;
+  city: string;
+  gst: string;
+  cst: string;
+  dlNumber: string;
+  dlExpiry: string;
+  upDownCountry: string;
+}
+
 export interface InviteIds {
   inviteId?: string;
   profilePic?: string;

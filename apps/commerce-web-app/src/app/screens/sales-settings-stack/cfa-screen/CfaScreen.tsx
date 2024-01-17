@@ -1,16 +1,23 @@
 import {
+  AllInclusiveDrawer,
+  CustomPopUp,
+  CustomSvg,
+  Environment,
   LinearGradientCard,
   LoadingSpinner,
   TableSkeleton,
   ThemeContext,
+  colors,
+  getConfigValue,
   highlight,
 } from '@zonofi/shared';
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getAppliedFilters,
+  getConfigByDrawerKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -21,7 +28,7 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
-import { View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   CfaDetailsDrawer,
@@ -32,6 +39,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
+import { useDrawer } from '@zonofi/seller-utilities';
 
 export const CfaScreen: React.FC = () => {
   const [open, setOpen] = useState(false);
@@ -49,6 +57,39 @@ export const CfaScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const [isOpenDrawer, setIsOpenDrawer] = useState<{
+    open: boolean;
+    type: 'edit' | 'details' | 'new';
+  }>({
+    open: false,
+    type: 'new',
+  });
+
+  const drawerConfig = useAppSelector(getConfigByDrawerKey('CFADrawer'));
+
+  const detailsInitialState = useMemo(() => {
+    return {
+      name: '',
+      code: '',
+      phone: '',
+      email: '',
+      address: '',
+      pin: '',
+      city: '',
+      state: '',
+      country: '',
+      divisions: '',
+      customers: '',
+    };
+  }, []);
+
+  const [cfaDetails, setCfaDetails] = useState<any>(detailsInitialState);
+  const [formEdited, setFormEdited] = useState(false);
+  const [errorModal, setErrorModal] = useState({
+    show: false,
+    message: '',
+  });
 
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
@@ -203,6 +244,146 @@ export const CfaScreen: React.FC = () => {
     handleSearch('keyEnter');
   };
 
+  const CreateCFADropdown = () => {
+    return (
+      <CustomPopUp
+        icon={
+          <>
+            Add CFA&nbsp;&nbsp;
+            <CustomSvg
+              svg={SVGS.DropDown}
+              colors={{
+                fill: colors.steelBlue.color,
+              }}
+            />
+          </>
+        }
+        iconStyles={{
+          padding: 10,
+          marginHorizontal: 2,
+          marginVertical: 4,
+          fontFamily: theme.fontConfig.bold.fontFamily,
+          color: colors.steelBlue.color,
+          cursor: 'pointer',
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          borderRadius: 4,
+        }}
+        event="click"
+        arrow={false}
+        position={['bottom left', 'bottom right']}
+        content={
+          <View
+            style={{
+              backgroundColor: theme.dropDown.background,
+              borderWidth: 1,
+              borderColor: colors.chineseWhite.primary,
+              borderRadius: 6,
+              borderStyle: 'solid',
+            }}
+          >
+            <Pressable
+              onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+              style={[
+                {
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  alignItems: 'center',
+                  flexDirection: 'row',
+                },
+              ]}
+            >
+              <CustomSvg
+                svg={SVGS.AddCircle}
+                colors={{
+                  fill: colors.steelBlue.color,
+                }}
+              />
+              <Text
+                style={[
+                  {
+                    paddingLeft: 8,
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Add CFA
+              </Text>
+            </Pressable>
+            {/* <Pressable onPress={goToUploadOrder} style={[]}>
+              <View style={[styles.listItem]}>
+                <CustomSvg
+                  svg={SVGS.UploadIcon}
+                  colors={{ fill: theme.text.primary }}
+                />
+                <Text
+                  style={[
+                    styles.listText,
+                    {
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Bulk Upload CFA
+                </Text>
+              </View>
+            </Pressable> */}
+          </View>
+        }
+      />
+    );
+  };
+
+  const onCloseAddProductDrawer = (refreshList: boolean) => {
+    setIsOpenDrawer({
+      open: false,
+      type: 'new',
+    });
+    if (refreshList) {
+      // getProducts();
+    } else {
+      setCfaDetails(detailsInitialState);
+    }
+  };
+
+  const onChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+    name: string
+  ) => {
+    setFormEdited(true);
+    setCfaDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
+  };
+
+  const drawer = useDrawer({
+    drawerConfig,
+    onChange,
+    formDetails: cfaDetails,
+  });
+
+  const onSave = () => {};
+
+  const onClickEdit = (selectedCustomerId: number) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    // getCustomerDetails({
+    //   workspaceId: workspaceId,
+    //   inviteId: selectedCustomerId?.toString(),
+    //   includeInactive: true,
+    //   includeCFA: true,
+    // });
+  };
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -228,7 +409,7 @@ export const CfaScreen: React.FC = () => {
         >
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'break', 'pagination']}
+            right={['search', 'filter', 'other', 'break', 'pagination']}
             heading={{ text: 'CFA' }}
             pagination={{
               startRecord: response?.data?.startRecord ?? 0,
@@ -254,6 +435,7 @@ export const CfaScreen: React.FC = () => {
               showSearchCard: showSearchCard,
               isLoading: SearchResponse?.isLoading,
             }}
+            extraJSXElements={isZonoDigital ? [<CreateCFADropdown />] : []}
           />
           <AppliedSmartFilterView />
         </View>
@@ -281,7 +463,7 @@ export const CfaScreen: React.FC = () => {
                 image={SVGS.NoCFA}
                 header={'No CFAs records found.'}
                 subHeader={''}
-                minHeight='83vh'
+                minHeight="83vh"
               />
             )}
           </View>
@@ -292,6 +474,21 @@ export const CfaScreen: React.FC = () => {
         cfaCode={cfaCode}
         onClose={onCloseDrawer}
         locationId={selectedId}
+      />
+      <AllInclusiveDrawer
+        open={isOpenDrawer?.open}
+        closeDrawer={onCloseAddProductDrawer}
+        type={isOpenDrawer?.type}
+        isLoading={false}
+        isError={false}
+        btnIsLoading={false}
+        btnText={false ? 'Please Wait...' : 'Save'}
+        isBtnDisabled={false}
+        onSubmit={onSave}
+        tabs={drawer.tabs}
+        formEdited={formEdited}
+        setFormEdited={setFormEdited}
+        drawerName="CFA"
       />
     </LinearGradient>
   );

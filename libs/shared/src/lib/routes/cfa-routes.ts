@@ -54,4 +54,6 @@ export const CFA_COMMERCE_ROUTES_VARIABLES = {
   RETURNS_VIEW_DETAILS: (id: number) => `/admin/returns/${id}`,
   INVOICE_VIEW_DETAILS: (id: string, inviteId: string) =>
     `/admin/invoices/details?id=${id}&inviteId=${inviteId}`,
+  TRACK_PO_VIEW_DETAILS: (id: string) => 
+  `/admin/orders/poFiles/${id}`
 };

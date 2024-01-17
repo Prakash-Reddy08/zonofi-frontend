@@ -687,13 +687,13 @@ export const OrderScreen: React.FC = () => {
               startRecord: getPaginationField('startRecord'),
               endRecord: getPaginationField('endRecord'),
               totalRecords: getPaginationField('totalRecords'),
-              setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
-              pageNo: selectedTab === 0 ? pageNo : poPageNo,
+              setPageNo: selectedTab === 2 ? setPoPageNo : setPageNo,
+              pageNo: selectedTab === 2 ? poPageNo : pageNo,
               lastPage: Math.ceil(
                 getPaginationField('totalRecords') /
-                  (selectedTab === 0 ? pageSize : poPageSize)
+                  (selectedTab === 2 ? poPageSize : pageSize)
               ),
-              pageSize: selectedTab === 0 ? pageSize : poPageSize,
+              pageSize: selectedTab === 2 ? poPageSize : pageSize,
               setPageSize: onSelectPage,
             }}
             tabs={{

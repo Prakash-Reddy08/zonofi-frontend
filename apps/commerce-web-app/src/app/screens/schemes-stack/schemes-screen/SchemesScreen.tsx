@@ -3,7 +3,6 @@ import {
   SchemesList,
   SchemeDetailsDrawer,
   SchemesSearchCard,
-  AddSchemeFormDrawer,
 } from '@zonofi/commerce-masters-stack';
 import {
   Button,
@@ -58,7 +57,6 @@ export const SchemesScreen: React.FC = () => {
     endDate: new Date(moment().format('YYYY-MM-DD')),
   });
   const [open, setOpen] = useState(false);
-  const [isOpenAddScheme, setIsOpenAddScheme] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
   const [selectedId, setSelectedId] = useState(0);
   const [pageDetails, setPageSize] = useState(20);
@@ -117,10 +115,6 @@ export const SchemesScreen: React.FC = () => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
-  };
-
-  const onCloseAddSchemeDrawer = () => {
-    setIsOpenAddScheme(false);
   };
 
   React.useEffect(() => {
@@ -465,7 +459,7 @@ export const SchemesScreen: React.FC = () => {
               isZonoDigital && userType === 'principal' && false
                 ? [
                     <Pressable
-                      onPress={() => setIsOpenAddScheme(true)}
+                      // onPress={() => setIsOpenAddScheme(true)}
                       style={{
                         flexDirection: 'row',
                         paddingHorizontal: 15,
@@ -574,10 +568,6 @@ export const SchemesScreen: React.FC = () => {
         open={open}
         onClose={onCloseDrawer}
         schemeId={selectedId}
-      />
-      <AddSchemeFormDrawer
-        open={isOpenAddScheme}
-        closeDrawer={onCloseAddSchemeDrawer}
       />
     </>
   );
