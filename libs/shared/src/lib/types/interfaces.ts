@@ -24,7 +24,6 @@ export interface DrawerInput {
 }
 
 export interface DrawerBlock {
-  width: 'full' | 'half';
   inputs: DrawerInput[];
 }
 

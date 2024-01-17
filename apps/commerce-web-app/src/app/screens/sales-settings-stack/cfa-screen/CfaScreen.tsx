@@ -15,6 +15,7 @@ import React, { useState, useEffect, useContext, useMemo } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
+  CfaFormDetails,
   dispatch,
   getAppliedFilters,
   getConfigByDrawerKey,
@@ -27,6 +28,7 @@ import {
   UpdateProps,
   useAppSelector,
   useLazyGetAllLocationsQuery,
+  useLazyGetLocationDetailsByIdQuery,
 } from '@zonofi/seller-rtk-store';
 import { Pressable, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -48,6 +50,8 @@ export const CfaScreen: React.FC = () => {
   const [fetch, response] = useLazyGetAllLocationsQuery();
   const [search, SearchResponse] = useLazyGetAllLocationsQuery();
   const [searchEnter, searchEnterResponse] = useLazyGetAllLocationsQuery();
+  const [cfaDetailsAPI, cfaDetailsAPIResponse] =
+    useLazyGetLocationDetailsByIdQuery();
   const workspaceId = useAppSelector(getPrincipalWorkspaceDetails)?.sellerId;
   const [data, setData] = useState<Location[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -84,7 +88,8 @@ export const CfaScreen: React.FC = () => {
     };
   }, []);
 
-  const [cfaDetails, setCfaDetails] = useState<any>(detailsInitialState);
+  const [cfaDetails, setCfaDetails] =
+    useState<CfaFormDetails>(detailsInitialState);
   const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -367,22 +372,40 @@ export const CfaScreen: React.FC = () => {
     drawerConfig,
     onChange,
     formDetails: cfaDetails,
+    tabIcons: [
+      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
+      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+    ],
   });
 
   const onSave = () => {};
 
-  const onClickEdit = (selectedCustomerId: number) => {
+  const onClickEdit = (selectedCFAId: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
     });
-    // getCustomerDetails({
-    //   workspaceId: workspaceId,
-    //   inviteId: selectedCustomerId?.toString(),
-    //   includeInactive: true,
-    //   includeCFA: true,
-    // });
+    cfaDetailsAPI(selectedCFAId);
   };
+
+  useEffect(() => {
+    if (cfaDetailsAPIResponse?.isSuccess && cfaDetailsAPIResponse?.data?.cfa) {
+      const details = cfaDetailsAPIResponse?.data?.cfa;
+      setCfaDetails({
+        name: details?.supplierName,
+        code: details?.fulfillmentLocationCode,
+        phone: details?.phone,
+        email: details?.email,
+        address: details?.physicalAddress,
+        pin: details?.postalCode,
+        city: details?.city?.name,
+        state: details?.state?.name,
+        country: details?.country,
+        divisions: details?.numberOfDivisions?.toString(),
+        customers: details?.numberOfCustomers?.toString(),
+      });
+    }
+  }, [cfaDetailsAPIResponse]);
 
   return (
     <LinearGradient
@@ -457,6 +480,7 @@ export const CfaScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 sortBy={sortBy}
+                onClickEdit={onClickEdit}
               />
             ) : (
               <EmptyView
@@ -479,8 +503,8 @@ export const CfaScreen: React.FC = () => {
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddProductDrawer}
         type={isOpenDrawer?.type}
-        isLoading={false}
-        isError={false}
+        isLoading={cfaDetailsAPIResponse?.isLoading}
+        isError={cfaDetailsAPIResponse?.isError}
         btnIsLoading={false}
         btnText={false ? 'Please Wait...' : 'Save'}
         isBtnDisabled={false}
