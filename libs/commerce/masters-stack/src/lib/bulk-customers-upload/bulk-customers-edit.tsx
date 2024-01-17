@@ -35,7 +35,14 @@ import {
   getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TextStyle,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   FloatingTextInput,
   SVGS as OtherSVGS,
@@ -148,7 +155,13 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
   const [searchData, setSearchData] = useState([]);
 
   const [isSearchShow, setIsSearchShow] = useState(false);
-
+  const textStyle: TextStyle = {
+    fontSize: 16,
+    color: theme.text.primary,
+    fontFamily: theme.fontConfig.regular.fontFamily,
+    // @ts-ignore
+    textWrap: 'nowrap',
+  };
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
   const companyName = ['principal', 'cfa'].includes(loggedInUserType)
@@ -370,7 +383,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               setIsEdit('');
             }}
           >
-            <Text>Confirm</Text>
+            <Text style={[textStyle]}>Confirm</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -485,7 +498,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
             fieldEdit === `${index}${field}${item?.customerDetails?.gstin}`
           }
           keyboardType="numeric"
-          style={styles.textInput}
+          style={[styles.textInput, textStyle]}
           onBlur={() => {
             // updateHandler();
           }}
@@ -707,23 +720,31 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.distributorCode}</Text>
+            <Text style={[textStyle]}>
+              {item?.customerDetails?.distributorCode}
+            </Text>
           ),
         customerPhone:
-          isEdit === `${item?.customerDetails?.gstin}`
-            ? TextField(
-                item,
-                index,
-                'telephone',
-                item?.customerDetails?.telephone,
-                'nested',
-                ''
-              )
-            : item?.customerDetails?.telephone?.length > 10
-            ? `+91-${item?.customerDetails?.telephone?.slice(3)}`
-            : item?.customerDetails?.telephone
-            ? `+91-${item?.customerDetails?.telephone}`
-            : '-',
+          isEdit === `${item?.customerDetails?.gstin}` ? (
+            TextField(
+              item,
+              index,
+              'telephone',
+              item?.customerDetails?.telephone,
+              'nested',
+              ''
+            )
+          ) : item?.customerDetails?.telephone?.length > 10 ? (
+            <Text
+              style={[textStyle]}
+            >{`+91-${item?.customerDetails?.telephone?.slice(3)}`}</Text>
+          ) : item?.customerDetails?.telephone ? (
+            <Text style={[textStyle]}>
+              {`+91-${item?.customerDetails?.telephone}`}
+            </Text>
+          ) : (
+            <Text style={[textStyle]}>-</Text>
+          ),
         emailId:
           isEdit === `${item?.customerDetails?.gstin}` ? (
             TextField(
@@ -735,7 +756,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.email}</Text>
+            <Text style={[textStyle]}>{item?.customerDetails?.email}</Text>
           ),
         gstNumber:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -748,7 +769,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.gstin}</Text>
+            <Text style={[textStyle]}>{item?.customerDetails?.gstin}</Text>
           ),
         cstNumber:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -761,7 +782,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.CSTNumber}</Text>
+            <Text style={[textStyle]}>{item?.customerDetails?.CSTNumber}</Text>
           ),
         dlNumber:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -774,7 +795,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.dlNumber}</Text>
+            <Text style={[textStyle]}>{item?.customerDetails?.dlNumber}</Text>
           ),
         dlExpiry:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -787,7 +808,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.dlExpiry}</Text>
+            <Text style={[textStyle]}>{item?.customerDetails?.dlExpiry}</Text>
           ),
         distributorChannel:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -800,13 +821,17 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.distributorChannel}</Text>
+            <Text style={[textStyle]}>
+              {item?.customerDetails?.distributorChannel}
+            </Text>
           ),
         cfa:
           isEdit === `${item?.customerDetails?.gstin}` ? (
             dropdownField(item, index, 'cfa', item?.cfa, 'nonest', '')
           ) : (
-            <Text>{item?.cfa?.map((i: any) => i?.cfaCode)?.join(',')}</Text>
+            <Text style={[textStyle]}>
+              {item?.cfa?.map((i: any) => i?.cfaCode)?.join(',')}
+            </Text>
           ),
         shippingAddress1:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -819,7 +844,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               'shippingAddress'
             )
           ) : (
-            <Text>
+            <Text style={[textStyle]}>
               {item?.customerDetails?.shippingAddress?.shippingAddress1}
             </Text>
           ),
@@ -834,7 +859,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               'shippingAddress'
             )
           ) : (
-            <Text>
+            <Text style={[textStyle]}>
               {item?.customerDetails?.shippingAddress?.shippingAddress2}
             </Text>
           ),
@@ -849,7 +874,9 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.companyName}</Text>
+            <Text style={[textStyle]}>
+              {item?.customerDetails?.companyName}
+            </Text>
           ),
         physicalAddress1:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -862,7 +889,9 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               'physicalAddress'
             )
           ) : (
-            <Text>{item?.customerDetails?.physicalAddress?.address1}</Text>
+            <Text style={[textStyle]}>
+              {item?.customerDetails?.physicalAddress?.address1}
+            </Text>
           ),
         physicalAddress2:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -875,7 +904,9 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               'physicalAddress'
             )
           ) : (
-            <Text>{item?.customerDetails?.physicalAddress?.address2}</Text>
+            <Text style={[textStyle]}>
+              {item?.customerDetails?.physicalAddress?.address2}
+            </Text>
           ),
         postalCode:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -888,7 +919,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.postalCode}</Text>
+            <Text style={[textStyle]}>{item?.customerDetails?.postalCode}</Text>
           ),
         stateCode:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -901,7 +932,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.stateCode}</Text>
+            <Text style={[textStyle]}>{item?.customerDetails?.stateCode}</Text>
           ),
         countryCode:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -914,7 +945,9 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.countryCode}</Text>
+            <Text style={[textStyle]}>
+              {item?.customerDetails?.countryCode}
+            </Text>
           ),
         cityName:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -927,7 +960,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.customerDetails?.cityName}</Text>
+            <Text style={[textStyle]}>{item?.customerDetails?.cityName}</Text>
           ),
         companyCode:
           isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -940,24 +973,28 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
               ''
             )
           ) : (
-            <Text>{item?.companyCode}</Text>
+            <Text style={[textStyle]}>{item?.companyCode}</Text>
           ),
         mobileNumber:
-          isEdit === `${item?.customerDetails?.gstin}`
-            ? TextField(item, index, 'phone', item?.phone, 'nonest', '')
-            : item?.phone?.length > 10
-            ? `+91-${item?.phone?.slice(3)}`
-            : item?.phone
-            ? `+91-${item?.phone}`
-            : '-',
+          isEdit === `${item?.customerDetails?.gstin}` ? (
+            TextField(item, index, 'phone', item?.phone, 'nonest', '')
+          ) : item?.phone?.length > 10 ? (
+            <Text style={[textStyle]}>{`+91-${item?.phone?.slice(3)}`}</Text>
+          ) : <Text style={[textStyle]}>{item?.phone}</Text> ? (
+            <Text style={[textStyle]}>{`+91-${item?.phone}`}</Text>
+          ) : (
+            <Text style={[textStyle]}>'-'</Text>
+          ),
         alternativeMobile:
-          isEdit === `${item?.customerDetails?.gstin}`
-            ? TextField(item, index, 'phone2', item?.phone2, 'nonest', '')
-            : item?.phone2?.length > 10
-            ? `+91-${item?.phone2?.slice(3)}`
-            : item?.phone2
-            ? `+91-${item?.phone2}`
-            : '-',
+          isEdit === `${item?.customerDetails?.gstin}` ? (
+            TextField(item, index, 'phone2', item?.phone2, 'nonest', '')
+          ) : item?.phone2?.length > 10 ? (
+            <Text style={[textStyle]}>{`+91-${item?.phone2?.slice(3)}`}</Text>
+          ) : item?.phone2 ? (
+            <Text style={[textStyle]}>{`+91-${item?.phone2}`}</Text>
+          ) : (
+            <Text style={[textStyle]}>-</Text>
+          ),
         actionLocking: checkSwitch(item),
         actionEdit: editIcon(item),
       };
@@ -1003,7 +1040,10 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
 
     const payload = {
       entity: 'CUSTOMER_MASTER',
-      records: customers?.length > 0 ? customers : [],
+      records:
+        customers?.length > 0
+          ? customers?.filter((item: any) => !getDetailsStatus(item))
+          : [],
       companyCode: companyName,
       workspaceId: workspaceDetails?.businessDetails?.id,
     };
@@ -1076,7 +1116,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
                     marginRight: 2,
                   }}
                 ></div>
-                <Text>{`${successCount} Success`}</Text>
+                <Text style={[textStyle]}>{`${successCount} Success`}</Text>
               </View>
               <View
                 style={{
@@ -1096,7 +1136,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
                     marginRight: 2,
                   }}
                 ></div>
-                <Text>{`${errorCount} Error`}</Text>
+                <Text style={[textStyle]}>{`${errorCount} Error`}</Text>
               </View>
             </View>,
           ]}
@@ -1146,7 +1186,15 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
           editableData?.length > 1 ? 'customers' : 'customer'
         }`}
         warningMessage={
-          <Text>{`We have ${editableData?.length} customer details, ${
+          <Text
+            style={[
+              {
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+          >{`We have ${editableData?.length} customer details, ${
             errorCount > 0
               ? `but there are ${errorCount} customer details with errors.`
               : ''
@@ -1164,7 +1212,15 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
         gradient
         warningText={`${successCount} Customers Added`}
         warningMessage={
-          <Text>{`We’ve added ${successCount} customers successfully, ${
+          <Text
+            style={[
+              {
+                fontSize: 16,
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              },
+            ]}
+          >{`We’ve added ${successCount} customers successfully, ${
             errorCount > 0
               ? `but there are ${errorCount} customer details with errors that have been excluded. Kindly correct the data and upload it again.`
               : ''
@@ -1172,7 +1228,10 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
         }
         buttonText={'Done'}
         onClose={() => setSuccessModal(false)}
-        deleteHandler={() => setSuccessModal(false)}
+        deleteHandler={() => {
+          goBack();
+          setSuccessModal(false);
+        }}
       />
     </>
   );

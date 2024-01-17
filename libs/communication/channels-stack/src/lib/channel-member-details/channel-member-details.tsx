@@ -14,6 +14,7 @@ import ChannelDetailsMembersTable from '../channel-details-members-table/channel
 
 export interface IChannelMemberDetailsProps {
   channelData: Channel;
+  onOpenAddChannelMembers: (val: string) => void;
 }
 
 const OPTIONS = [
@@ -95,7 +96,7 @@ export default function ChannelMemberDetails(
           >
             <CustomHeader
               left={['other']}
-              right={['search', 'filter', 'share']}
+              right={['search', 'filter', 'share', 'break', 'add-members']}
               iconSize={24}
               search={{}}
               filter={
@@ -108,6 +109,14 @@ export default function ChannelMemberDetails(
                     }
                   : undefined
               }
+              addMembersContent={{
+                entity: selectedType === 0 ? 'Customers' : 'Team',
+                onClick: () => {
+                  props.onOpenAddChannelMembers(
+                    selectedType === 0 ? 'customers' : 'teamMembers'
+                  );
+                },
+              }}
               extraJSXElements={tabs.map((item, index) => (
                 <div
                   style={{

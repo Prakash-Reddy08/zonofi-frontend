@@ -49,11 +49,9 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
         label="Folder Name"
         style={{ width: '100%' }}
         onChange={(e) => {
-          if (channelName.length < 24 && e.target.value.length < 24) {
-            setChannelName(e.target.value);
-            setCreateClicked(false);
-          }
-          if (channelName.length === 24 && e.target.value.length < 24) {
+          const maxLength = 24;
+
+          if (e.target.value.length <= maxLength) {
             setChannelName(e.target.value);
             setCreateClicked(false);
           }

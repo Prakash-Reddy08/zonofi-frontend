@@ -11,7 +11,6 @@ export const CustomersDrawerConfig: Record<
         sectionName: '',
         blocks: [
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -22,7 +21,6 @@ export const CustomersDrawerConfig: Record<
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -39,7 +37,6 @@ export const CustomersDrawerConfig: Record<
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -55,7 +52,6 @@ export const CustomersDrawerConfig: Record<
         sectionName: 'Address Details',
         blocks: [
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -66,7 +62,6 @@ export const CustomersDrawerConfig: Record<
             ],
           },
           {
-            width: 'half',
             inputs: [
               {
                 inputType: 'textInput',
@@ -83,7 +78,6 @@ export const CustomersDrawerConfig: Record<
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',
@@ -99,7 +93,6 @@ export const CustomersDrawerConfig: Record<
         sectionName: 'Other Details',
         blocks: [
           {
-            width: 'half',
             inputs: [
               {
                 inputType: 'textInput',
@@ -116,7 +109,6 @@ export const CustomersDrawerConfig: Record<
             ],
           },
           {
-            width: 'half',
             inputs: [
               {
                 inputType: 'textInput',
@@ -133,7 +125,6 @@ export const CustomersDrawerConfig: Record<
             ],
           },
           {
-            width: 'full',
             inputs: [
               {
                 inputType: 'textInput',

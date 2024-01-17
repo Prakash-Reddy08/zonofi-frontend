@@ -116,3 +116,9 @@ export interface HeadDivision {
   isDefault: boolean | null;
   isActive: boolean;
 }
+
+export interface DivisionFormDetails {
+  name: string;
+  code: string;
+  headDivision: string;
+}

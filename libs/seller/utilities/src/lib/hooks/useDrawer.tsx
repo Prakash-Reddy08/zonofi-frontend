@@ -8,6 +8,7 @@ import {
   DrawerSection,
   ThemeContext,
   DrawerInput,
+  CustomSvg,
 } from '@zonofi/shared';
 import { SelectChangeEvent, TextField } from '@mui/material';
 
@@ -20,17 +21,22 @@ interface useDrawerProps {
     name: string
   ) => any;
   formDetails: any;
+  tabIcons?: {
+    icon: string;
+    focused: string;
+  }[];
 }
 
 export const useDrawer = ({
   drawerConfig,
   onChange,
   formDetails,
+  tabIcons,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const tabs = Object.keys(drawerConfig)?.map((key) => {
+  const tabs = Object.keys(drawerConfig)?.map((key, index) => {
     const tabKey = key as DrawerKey;
     const tabDetails = drawerConfig[tabKey];
     const tabHeading = tabDetails?.tabName;
@@ -162,7 +168,17 @@ export const useDrawer = ({
           focused={focus}
           text={tabHeading}
           icon={
-            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+            tabIcons ? (
+              focus ? (
+                <img src={tabIcons[index].focused} />
+              ) : (
+                <img src={tabIcons[index].icon} />
+              )
+            ) : focus ? (
+              <img src={SVGS.DetailsGreen} />
+            ) : (
+              <img src={SVGS.Details} />
+            )
           }
         />
       ),

@@ -39,6 +39,7 @@ export interface IAddChannelMembersModalContentProps {
   isNewChannel: boolean;
   shareModal?: React.FC;
   setSkipModal: (val: any) => void;
+  tabSelection?: string;
 }
 const OPTIONS = [
   { value: 'customers', label: 'Add Customers' },
