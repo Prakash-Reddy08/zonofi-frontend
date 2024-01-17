@@ -3,7 +3,9 @@ import { Location, UpdateProps } from '@zonofi/seller-rtk-store';
 import {
   Avatar,
   colors,
+  Environment,
   fontConfig,
+  getConfigValue,
   ReactTable,
   ThemeContext,
   titleTruncate,
@@ -38,6 +40,8 @@ export const CfaList: React.FC<CfaListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
   const tableHeader = (headerText: string) => {
     const renderWidth = () => {
       switch (headerText) {
@@ -407,7 +411,7 @@ export const CfaList: React.FC<CfaListProps> = ({
         );
       },
     },
-    {
+    isZonoDigital && {
       id: 'options',
       Header: () => tableHeader(''),
       accessor: (data: Location) => {

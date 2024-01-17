@@ -17,6 +17,7 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   Division,
+  DivisionFormDetails,
   getAppliedFilters,
   getConfigByDrawerKey,
   getConfigByTableKey,
@@ -59,11 +60,10 @@ export const DivisionScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
-  const coluumnConfig = useAppSelector(getConfigByTableKey('divisions'));
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
-  const [selectedTab, setSelectedTab] = useState(0);
+  const [selectedTab, setSelectedTab] = useState(1);
   const tabs = isZonoDigital && ['Head Divisions', 'Divisions'];
   const [isOpenDrawer, setIsOpenDrawer] = useState<{
     open: boolean;
@@ -75,30 +75,30 @@ export const DivisionScreen: React.FC = () => {
   const headDivisionDrawerConfig = useAppSelector(
     getConfigByDrawerKey('HeadDivisionDrawer')
   );
-  // const divisionDrawerConfig = useAppSelector(
-  //   getConfigByDrawerKey('CFADrawer')
-  // );
+  const divisionDrawerConfig = useAppSelector(
+    getConfigByDrawerKey('DivisionDrawer')
+  );
+  const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
 
-  const detailsInitialState = useMemo(() => {
-    return {
-      name: '',
-      code: '',
-      phone: '',
-      email: '',
-      address: '',
-      pin: '',
-      city: '',
-      state: '',
-      country: '',
-      divisions: '',
-      customers: '',
-    };
-  }, []);
+  const columnConfig = useMemo(() => {
+    if (isZonoDigital) {
+      return divisionColumnConfig;
+    } else {
+      const { action, ...rest } = divisionColumnConfig;
+      return rest;
+    }
+  }, [isZonoDigital]);
 
-  const [headDivisionDetails, setHeadDivisionDetails] =
-    useState<any>(detailsInitialState);
-  const [divisionDetails, setDivisionDetails] =
-    useState<any>(detailsInitialState);
+  const [headDivisionDetails, setHeadDivisionDetails] = useState<any>({
+    name: '',
+    code: '',
+    companyCode: '',
+  });
+  const [divisionDetails, setDivisionDetails] = useState<DivisionFormDetails>({
+    name: '',
+    code: '',
+    headDivision: '',
+  });
 
   const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
@@ -112,6 +112,19 @@ export const DivisionScreen: React.FC = () => {
   ) => {
     setFormEdited(true);
     setHeadDivisionDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
+  };
+
+  const onChangeDivision = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+    name: string
+  ) => {
+    setFormEdited(true);
+    setDivisionDetails((prevState) => {
       return {
         ...prevState,
         [name]: e.target.value,
@@ -229,12 +242,12 @@ export const DivisionScreen: React.FC = () => {
     );
   };
 
-  const CreateDropdown = ({ name, label }) => {
+  const CreateDropdown = (props: { name: string; label: string }) => {
     return (
       <CustomPopUp
         icon={
           <>
-            Add {label}&nbsp;&nbsp;
+            Add {props.label}&nbsp;
             <CustomSvg
               svg={SVGS.DropDown}
               colors={{
@@ -296,7 +309,7 @@ export const DivisionScreen: React.FC = () => {
                   },
                 ]}
               >
-                Add {label}
+                Add {props.label}
               </Text>
             </Pressable>
             {/* <Pressable onPress={() => {}} style={[]}>
@@ -344,15 +357,15 @@ export const DivisionScreen: React.FC = () => {
     ],
   });
 
-  // const headDivisiondrawer = useDrawer({
-  //   headDivisionDrawerConfig,
-  //   onChange,
-  //   formDetails: cfaDetails,
-  //   tabIcons: [
-  //     { icon: SVGS.Details, focused: SVGS.DetailsGreen },
-  //     { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
-  //   ],
-  // });
+  const divisiondrawer = useDrawer({
+    drawerConfig: divisionDrawerConfig,
+    onChange: onChangeDivision,
+    formDetails: divisionDetails,
+    tabIcons: [
+      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
+      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+    ],
+  });
 
   const onCloseAddDivisionDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -362,8 +375,33 @@ export const DivisionScreen: React.FC = () => {
     if (refreshList) {
       // getProducts();
     } else {
-      setHeadDivisionDetails(detailsInitialState);
+      setDivisionDetails({
+        name: '',
+        code: '',
+        headDivision: '',
+      });
+      setHeadDivisionDetails({});
     }
+  };
+
+  const drawerName = useMemo(() => {
+    return selectedTab === 0 ? 'Head Division' : 'Division';
+  }, [selectedTab]);
+
+  const onClickEdit = (selectedDivisionId: string) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    const selectedDivision = response?.data?.divisions?.filter(
+      (division) => division?.id === selectedDivisionId
+    )[0];
+
+    setDivisionDetails({
+      name: selectedDivision?.name,
+      code: selectedDivision?.code,
+      headDivision: selectedDivision?.headDivision?.name,
+    });
   };
 
   return (
@@ -412,17 +450,12 @@ export const DivisionScreen: React.FC = () => {
               isZonoDigital && loggedInUserType === 'principal'
                 ? selectedTab === 0
                   ? [
-                      CreateDropdown({
-                        name: 'headDivision',
-                        label: 'Head Division',
-                      }),
+                      <CreateDropdown
+                        name={'headDivision'}
+                        label={'Head Division'}
+                      />,
                     ]
-                  : [
-                      CreateDropdown({
-                        name: 'division',
-                        label: 'Division',
-                      }),
-                    ]
+                  : [<CreateDropdown name="division" label="Division" />]
                 : []
             }
           />
@@ -442,6 +475,8 @@ export const DivisionScreen: React.FC = () => {
                 columnCount={5}
               />
             </View>
+          ) : selectedTab === 0 ? (
+            <></>
           ) : response?.data?.totalRecords > 0 ? (
             <DivisionList
               data={
@@ -453,12 +488,8 @@ export const DivisionScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               sortBy={sortBy}
-              isLoading={
-                isSearchShow
-                  ? searchEnterResponse?.isLoading
-                  : response?.isLoading
-              }
-              columnConfig={coluumnConfig}
+              columnConfig={columnConfig}
+              onClickEdit={onClickEdit}
             />
           ) : (
             <EmptyView
@@ -480,10 +511,10 @@ export const DivisionScreen: React.FC = () => {
         btnText={false ? 'Please Wait...' : 'Save'}
         isBtnDisabled={false}
         onSubmit={() => {}}
-        tabs={selectedTab === 0 ? headDivisiondrawer.tabs : []}
+        tabs={selectedTab === 0 ? headDivisiondrawer.tabs : divisiondrawer.tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}
-        drawerName={selectedTab === 0 ? 'Head Division' : 'Division'}
+        drawerName={drawerName}
       />
     </>
   );

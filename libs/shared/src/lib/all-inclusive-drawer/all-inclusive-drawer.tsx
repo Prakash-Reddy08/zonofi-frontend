@@ -83,7 +83,7 @@ export const AllInclusiveDrawer = ({
       onClose={onCloseDrawer}
       anchor="right"
       PaperProps={{
-        sx: { width: '35%', overflowX: 'hidden' },
+        sx: { width: '35%', overflowX: 'hidden', zIndex: 999999 },
       }}
     >
       <div

@@ -254,7 +254,7 @@ export const CfaScreen: React.FC = () => {
       <CustomPopUp
         icon={
           <>
-            Add CFA&nbsp;&nbsp;
+            Add CFA&nbsp;
             <CustomSvg
               svg={SVGS.DropDown}
               colors={{

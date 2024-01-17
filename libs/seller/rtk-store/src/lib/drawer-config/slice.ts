@@ -2,6 +2,7 @@ import { createSelector, createSlice } from '@reduxjs/toolkit';
 import {
   CFADrawerConfig,
   CustomersDrawerConfig,
+  DivisionDrawerConfig,
   HeadDivisionDrawerConfig,
   ProductsDrawerConfig,
 } from './configs';
@@ -19,6 +20,7 @@ export const initialDrawerConfigState: DrawerConfig = {
     CustomerDrawer: CustomersDrawerConfig,
     CFADrawer: CFADrawerConfig,
     HeadDivisionDrawer: HeadDivisionDrawerConfig,
+    DivisionDrawer: DivisionDrawerConfig,
   },
 };
 

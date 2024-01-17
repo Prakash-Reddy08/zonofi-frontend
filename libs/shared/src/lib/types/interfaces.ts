@@ -315,7 +315,8 @@ export type DivisionColumnKey =
   | 'divisionCode'
   | 'headerDivisionName'
   | 'headerDivisionCode'
-  | 'noOfCustomers';
+  | 'noOfCustomers'
+  | 'action';
 
 export type CustomersColumnKey =
   | 'customerSelection'

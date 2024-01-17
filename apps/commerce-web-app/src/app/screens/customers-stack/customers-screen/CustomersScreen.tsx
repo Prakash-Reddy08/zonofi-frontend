@@ -56,6 +56,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
+import { Hoverable } from 'react-native-web-hover';
 
 interface SortBy {
   sortBy: string;
@@ -432,89 +433,94 @@ const Customers: React.FC = () => {
 
   const CreateCustomerDropdown = () => {
     return (
-      <CustomPopUp
-        icon={
-          <>
-            Add Customer&nbsp;&nbsp;
-            <CustomSvg
-              svg={SVGS.DropDown}
-              colors={{
-                fill: colors.steelBlue.color,
-              }}
-            />
-          </>
-        }
-        iconStyles={{
-          padding: 10,
-          marginHorizontal: 2,
-          marginVertical: 4,
-          fontFamily: theme.fontConfig.bold.fontFamily,
-          color: colors.steelBlue.color,
-          cursor: 'pointer',
-          flexDirection: 'row',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          borderRadius: 4,
-        }}
-        event="click"
-        arrow={false}
-        position={['bottom left', 'bottom right']}
-        content={
-          <View
-            style={{
-              backgroundColor: theme.dropDown.background,
-              borderWidth: 1,
-              borderColor: colors.chineseWhite.primary,
-              borderRadius: 6,
-              borderStyle: 'solid',
-            }}
-          >
-            <Pressable
-              onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
-              style={[]}
-            >
-              <View style={[styles.listItem]}>
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            icon={
+              <>
+                Add Customer&nbsp;
                 <CustomSvg
-                  svg={SVGS.AddCircle}
+                  svg={SVGS.DropDown}
                   colors={{
                     fill: colors.steelBlue.color,
                   }}
                 />
-                <Text
-                  style={[
-                    styles.listText,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
+              </>
+            }
+            iconStyles={{
+              padding: 10,
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: hovered ? '#4481B41F' : 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
+                style={{
+                  backgroundColor: theme.dropDown.background,
+                  borderWidth: 1,
+                  borderColor: colors.chineseWhite.primary,
+                  borderRadius: 6,
+                  borderStyle: 'solid',
+                }}
+              >
+                <Pressable
+                  onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+                  style={[]}
                 >
-                  Add Customer
-                </Text>
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.AddCircle}
+                      colors={{
+                        fill: colors.steelBlue.color,
+                      }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Add Customer
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable onPress={goToUploadOrder} style={[]}>
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Bulk Upload Customer
+                    </Text>
+                  </View>
+                </Pressable>
               </View>
-            </Pressable>
-            <Pressable onPress={goToUploadOrder} style={[]}>
-              <View style={[styles.listItem]}>
-                <CustomSvg
-                  svg={SVGS.UploadIcon}
-                  colors={{ fill: theme.text.primary }}
-                />
-                <Text
-                  style={[
-                    styles.listText,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
-                >
-                  Bulk Upload Customer
-                </Text>
-              </View>
-            </Pressable>
-          </View>
-        }
-      />
+            }
+          />
+        )}
+      </Hoverable>
     );
   };
 
