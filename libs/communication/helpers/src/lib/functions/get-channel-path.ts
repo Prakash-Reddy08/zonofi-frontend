@@ -7,7 +7,7 @@ export const getChannelPath = (
 ): string[] => {
   if (!_.isEmpty(parentId)) {
     const folder = folders[parentId];
-    const folderName = folder.name;
+    const folderName = folder?.name;
     const newParent = folder.parentId || '';
     return [...getChannelPath(folders, newParent), folderName];
   } else return [];

@@ -1,4 +1,4 @@
-import { actionToastContent } from '@zonofi/comms-helpers';
+import { actionToastContent } from '@zonofi/shared';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
