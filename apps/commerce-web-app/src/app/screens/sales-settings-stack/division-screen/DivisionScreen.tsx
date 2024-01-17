@@ -1,4 +1,6 @@
 import {
+  AllInclusiveDrawer,
+  CustomPopUp,
   CustomSvg,
   Environment,
   LinearGradientCard,
@@ -9,13 +11,14 @@ import {
   getConfigValue,
   highlight,
 } from '@zonofi/shared';
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   Division,
   getAppliedFilters,
+  getConfigByDrawerKey,
   getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
@@ -35,7 +38,7 @@ import {
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
@@ -60,6 +63,61 @@ export const DivisionScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const [selectedTab, setSelectedTab] = useState(0);
+  const tabs = isZonoDigital && ['Head Divisions', 'Divisions'];
+  const [isOpenDrawer, setIsOpenDrawer] = useState<{
+    open: boolean;
+    type: 'edit' | 'details' | 'new';
+  }>({
+    open: false,
+    type: 'new',
+  });
+  const headDivisionDrawerConfig = useAppSelector(
+    getConfigByDrawerKey('HeadDivisionDrawer')
+  );
+  // const divisionDrawerConfig = useAppSelector(
+  //   getConfigByDrawerKey('CFADrawer')
+  // );
+
+  const detailsInitialState = useMemo(() => {
+    return {
+      name: '',
+      code: '',
+      phone: '',
+      email: '',
+      address: '',
+      pin: '',
+      city: '',
+      state: '',
+      country: '',
+      divisions: '',
+      customers: '',
+    };
+  }, []);
+
+  const [headDivisionDetails, setHeadDivisionDetails] =
+    useState<any>(detailsInitialState);
+  const [divisionDetails, setDivisionDetails] =
+    useState<any>(detailsInitialState);
+
+  const [formEdited, setFormEdited] = useState(false);
+  const [errorModal, setErrorModal] = useState({
+    show: false,
+    message: '',
+  });
+
+  const onChangeHeadDivision = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+    name: string
+  ) => {
+    setFormEdited(true);
+    setHeadDivisionDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
+  };
 
   const getData = (filter?: { stateId: any }) => {
     fetch({
@@ -171,37 +229,141 @@ export const DivisionScreen: React.FC = () => {
     );
   };
 
-  const AddNewBtn = (label, name) => {
+  const CreateDropdown = ({ name, label }) => {
     return (
-      <Pressable
-        onPress={() => {
-          if (name === 'division') {
-            // setIsOpenAddDivision(true);
-          }
-        }}
-        style={{
-          flexDirection: 'row',
+      <CustomPopUp
+        icon={
+          <>
+            Add {label}&nbsp;&nbsp;
+            <CustomSvg
+              svg={SVGS.DropDown}
+              colors={{
+                fill: colors.steelBlue.color,
+              }}
+            />
+          </>
+        }
+        iconStyles={{
           padding: 10,
+          marginHorizontal: 2,
+          marginVertical: 4,
+          fontFamily: theme.fontConfig.bold.fontFamily,
+          color: colors.steelBlue.color,
+          cursor: 'pointer',
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          borderRadius: 4,
         }}
-      >
-        <CustomSvg
-          svg={SVGS.AddCircle}
-          colors={{
-            fill: colors.steelBlue.color,
-          }}
-        />
-        <Text
-          style={{
-            color: colors.steelBlue.color,
-            fontSize: 16,
-            marginLeft: 5,
-            ...theme.fontConfig.bold,
-          }}
-        >
-          {label}
-        </Text>
-      </Pressable>
+        event="click"
+        arrow={false}
+        position={['bottom left', 'bottom right']}
+        content={
+          <View
+            style={{
+              backgroundColor: theme.dropDown.background,
+              borderWidth: 1,
+              borderColor: colors.chineseWhite.primary,
+              borderRadius: 6,
+              borderStyle: 'solid',
+            }}
+          >
+            <Pressable
+              onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+              style={[
+                {
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  alignItems: 'center',
+                  display: 'flex',
+                  flexDirection: 'row',
+                },
+              ]}
+            >
+              <CustomSvg
+                svg={SVGS.AddCircle}
+                colors={{
+                  fill: colors.steelBlue.color,
+                }}
+              />
+              <Text
+                style={[
+                  {
+                    paddingLeft: 8,
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Add {label}
+              </Text>
+            </Pressable>
+            {/* <Pressable onPress={() => {}} style={[]}>
+              <View
+                style={[
+                  {
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                  },
+                ]}
+              >
+                <CustomSvg
+                  svg={SVGS.UploadIcon}
+                  colors={{ fill: theme.text.primary }}
+                />
+                <Text
+                  style={[
+                    {
+                      paddingLeft: 8,
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Bulk Upload {label}
+                </Text>
+              </View>
+            </Pressable> */}
+          </View>
+        }
+      />
     );
+  };
+
+  const headDivisiondrawer = useDrawer({
+    drawerConfig: headDivisionDrawerConfig,
+    onChange: onChangeHeadDivision,
+    formDetails: headDivisionDetails,
+    tabIcons: [
+      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
+      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+    ],
+  });
+
+  // const headDivisiondrawer = useDrawer({
+  //   headDivisionDrawerConfig,
+  //   onChange,
+  //   formDetails: cfaDetails,
+  //   tabIcons: [
+  //     { icon: SVGS.Details, focused: SVGS.DetailsGreen },
+  //     { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+  //   ],
+  // });
+
+  const onCloseAddDivisionDrawer = (refreshList: boolean) => {
+    setIsOpenDrawer({
+      open: false,
+      type: 'new',
+    });
+    if (refreshList) {
+      // getProducts();
+    } else {
+      setHeadDivisionDetails(detailsInitialState);
+    }
   };
 
   return (
@@ -218,7 +380,7 @@ export const DivisionScreen: React.FC = () => {
       >
         <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
           <CustomHeader
-            left={['heading']}
+            left={isZonoDigital ? ['tabs'] : ['heading']}
             right={['search', 'other', 'break', 'pagination']}
             heading={{ text: 'Divisions' }}
             pagination={{
@@ -232,6 +394,11 @@ export const DivisionScreen: React.FC = () => {
               pageSize: pageDetails,
             }}
             filter={{}}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
+            }}
             search={{
               handleKeyEnter: handleKeyEnter,
               renderSearchCard: renderSearchCard,
@@ -243,10 +410,19 @@ export const DivisionScreen: React.FC = () => {
             iconViewColor={theme.table.linearGradient.primary}
             extraJSXElements={
               isZonoDigital && loggedInUserType === 'principal'
-                ? [
-                    AddNewBtn('Add Header Division', 'headDivision'),
-                    AddNewBtn('Add Division', 'division'),
-                  ]
+                ? selectedTab === 0
+                  ? [
+                      CreateDropdown({
+                        name: 'headDivision',
+                        label: 'Head Division',
+                      }),
+                    ]
+                  : [
+                      CreateDropdown({
+                        name: 'division',
+                        label: 'Division',
+                      }),
+                    ]
                 : []
             }
           />
@@ -294,6 +470,21 @@ export const DivisionScreen: React.FC = () => {
           )}
         </LinearGradientCard>
       </LinearGradientCard>
+      <AllInclusiveDrawer
+        open={isOpenDrawer?.open}
+        closeDrawer={onCloseAddDivisionDrawer}
+        type={isOpenDrawer?.type}
+        isLoading={false}
+        isError={false}
+        btnIsLoading={false}
+        btnText={false ? 'Please Wait...' : 'Save'}
+        isBtnDisabled={false}
+        onSubmit={() => {}}
+        tabs={selectedTab === 0 ? headDivisiondrawer.tabs : []}
+        formEdited={formEdited}
+        setFormEdited={setFormEdited}
+        drawerName={selectedTab === 0 ? 'Head Division' : 'Division'}
+      />
     </>
   );
 };

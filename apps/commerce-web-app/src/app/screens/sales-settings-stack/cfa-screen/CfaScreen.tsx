@@ -318,16 +318,26 @@ export const CfaScreen: React.FC = () => {
                 Add CFA
               </Text>
             </Pressable>
-            {/* <Pressable onPress={goToUploadOrder} style={[]}>
-              <View style={[styles.listItem]}>
+            <Pressable onPress={() => {}} style={[]}>
+              <View
+                style={[
+                  {
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                  },
+                ]}
+              >
                 <CustomSvg
                   svg={SVGS.UploadIcon}
                   colors={{ fill: theme.text.primary }}
                 />
                 <Text
                   style={[
-                    styles.listText,
                     {
+                      paddingLeft: 8,
+                      fontSize: 16,
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.regular.fontFamily,
                     },
@@ -336,14 +346,14 @@ export const CfaScreen: React.FC = () => {
                   Bulk Upload CFA
                 </Text>
               </View>
-            </Pressable> */}
+            </Pressable>
           </View>
         }
       />
     );
   };
 
-  const onCloseAddProductDrawer = (refreshList: boolean) => {
+  const onCloseAddCfaDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
       open: false,
       type: 'new',
@@ -501,7 +511,7 @@ export const CfaScreen: React.FC = () => {
       />
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}
-        closeDrawer={onCloseAddProductDrawer}
+        closeDrawer={onCloseAddCfaDrawer}
         type={isOpenDrawer?.type}
         isLoading={cfaDetailsAPIResponse?.isLoading}
         isError={cfaDetailsAPIResponse?.isError}

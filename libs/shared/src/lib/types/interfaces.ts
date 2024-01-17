@@ -37,15 +37,22 @@ export interface DrawerConfigValues {
   sections: DrawerSection[];
 }
 
-export type DrawerKey = ProductDrawerKey | DivisionDrawerKey;
+export type DrawerKey =
+  | ProductDrawerKey
+  | CustomerDrawerKey
+  | CFADrawerKey
+  | HeadDivisionDrawerKey
+  | DivisionDrawerKey;
 
 export type ProductDrawerKey = 'details' | 'other';
 
-export type DivisionDrawerKey = 'details' | 'other';
+export type DivisionDrawerKey = 'details';
 
 export type CustomerDrawerKey = 'details';
 
 export type CFADrawerKey = 'details' | 'customers';
+
+export type HeadDivisionDrawerKey = 'details';
 
 export type ColumnKey =
   | TrackPOColumnKey

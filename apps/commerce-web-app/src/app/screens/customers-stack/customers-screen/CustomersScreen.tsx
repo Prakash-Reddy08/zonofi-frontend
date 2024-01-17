@@ -518,7 +518,7 @@ const Customers: React.FC = () => {
     );
   };
 
-  const onCloseAddProductDrawer = (refreshList: boolean) => {
+  const onCloseAddCustomerDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
       open: false,
       type: 'new',
@@ -583,7 +583,7 @@ const Customers: React.FC = () => {
         cst: details?.CSTNumber,
         dlNumber: details?.dlNumber,
         dlExpiry: details?.dlExpiry,
-        upDownCountry: ''
+        upDownCountry: '',
       });
     }
   }, [getCustomerDetailsResponse]);
@@ -743,7 +743,7 @@ const Customers: React.FC = () => {
       />
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}
-        closeDrawer={onCloseAddProductDrawer}
+        closeDrawer={onCloseAddCustomerDrawer}
         type={isOpenDrawer?.type}
         isLoading={getCustomerDetailsResponse?.isLoading}
         isError={getCustomerDetailsResponse?.isError}
