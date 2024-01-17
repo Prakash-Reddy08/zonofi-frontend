@@ -6,8 +6,7 @@ export const commsDetailsTeamMembersConfig: Record<
 > = {
   teamMemberName: {
     name: 'Team Members',
-    isCheckboxField: true,
-    isComponent: true,
+    field: 'avatarNameStatus',
   },
   city: { name: 'City' },
   state: { name: 'State' },

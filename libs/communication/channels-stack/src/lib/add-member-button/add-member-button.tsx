@@ -12,10 +12,11 @@ import {
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native';
+import WarningModal from '../warning-modal/warning-modal';
 
 interface AddMemberButtonProps {
   memberId: string;
@@ -41,6 +42,8 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
+  const [warningMessage, setWarningMessage] = useState('');
+  const [openWarningModal, setOpenWarningModal] = useState(false);
 
   const payload: AddChannelMemberRequest = {
     channelId: channel.id,
@@ -50,6 +53,12 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     memberIds: [],
     inviteId,
   };
+
+  const renderWarningMessage = (
+    <Text>
+      <strong>{warningMessage}</strong>
+    </Text>
+  );
 
   const onAddMember = () => {
     if (type === 'customers') {
@@ -136,8 +145,14 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
           <img
             src={SHARED_SVGS.DeleteIcon}
             alt=""
-            style={{ marginLeft: 12, height: 16 }}
-            onClick={onRemoveMember}
+            style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
+            onClick={() => {
+              const msg = `Are You sure?, want to remove the ${
+                type === 'customers' ? 'Customer' : 'Team Member'
+              } from the chat.`;
+              setWarningMessage(msg);
+              setOpenWarningModal(true);
+            }}
           />
         </span>
       ) : (
@@ -160,6 +175,20 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
           Add
         </span>
       )}
+      <WarningModal
+        open={openWarningModal}
+        heading={'Warning'}
+        content={renderWarningMessage}
+        primaryButton={{
+          text: 'Cancel',
+          onPress: () => setOpenWarningModal(false),
+        }}
+        onClose={() => setOpenWarningModal(false)}
+        cancelButton={{
+          text: 'Remove',
+          onPress: onRemoveMember,
+        }}
+      />
     </div>
   );
 };

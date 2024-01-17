@@ -98,49 +98,52 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     checkboxData
   );
 
+  const renderCheckBoxNavigate = (item: CustomerData | TeamMember) => {
+    return (
+      <CheckboxNavigate
+        title={item?.name ?? '-'}
+        image={
+          <TouchableOpacity
+            onPress={() => {
+              selectedIds?.some((id) => id === item?.id)
+                ? setSelectedIds(selectedIds.filter((id) => id !== item?.id))
+                : setSelectedIds([...selectedIds, item.id]);
+            }}
+            style={{
+              paddingRight: 20,
+              paddingLeft: 5,
+            }}
+            disabled={channelMemberList?.includes(item?.id)}
+          >
+            <Image
+              source={{
+                uri: channelMemberList?.includes(item?.id)
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : selectedIds.some((id) => id === item.id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.CheckBoxDefault,
+              }}
+              style={{
+                height: 15,
+                width: 15,
+              }}
+            />
+          </TouchableOpacity>
+        }
+        textOverflowLimit={16}
+        isHyperLink={true}
+        navigate={() => {
+          handleNavigate(item?.id);
+        }}
+      />
+    );
+  };
+
   const getRowCellDataMap = () => {
     if (type === 'customers') {
       return customersList?.map((item: CustomerData) => {
         return {
-          customerName: (
-            <CheckboxNavigate
-              title={item?.name ?? 'frgr'}
-              image={
-                <TouchableOpacity
-                  onPress={() => {
-                    selectedIds?.some((id) => id === item?.id)
-                      ? setSelectedIds(
-                          selectedIds.filter((id) => id !== item?.id)
-                        )
-                      : setSelectedIds([...selectedIds, item.id]);
-                  }}
-                  style={{
-                    paddingRight: 20,
-                    paddingLeft: 5,
-                  }}
-                >
-                  <Image
-                    source={{
-                      uri: channelMemberList?.includes(item?.id)
-                        ? SHARED_SVGS.ChechBoxGreySVG
-                        : selectedIds.some((id) => id === item.id)
-                        ? SHARED_SVGS.CheckBoxBlueSVG
-                        : SHARED_SVGS.CheckBoxDefault,
-                    }}
-                    style={{
-                      height: 15,
-                      width: 15,
-                    }}
-                  />
-                </TouchableOpacity>
-              }
-              textOverflowLimit={16}
-              isHyperLink={true}
-              navigate={() => {
-                handleNavigate(item?.id);
-              }}
-            />
-          ),
+          customerName: renderCheckBoxNavigate(item),
           customerCode: item.distributorCode,
           city: item.cityName,
           state: item.stateName,
@@ -156,9 +159,9 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
         };
       });
     } else if (type === 'teamMembers') {
-      return teamMemberList.map((item) => {
+      return teamMemberList.map((item: TeamMember) => {
         return {
-          teamMemberName: { companyName: item?.name, textOverflowLimit: 18 },
+          teamMemberName: renderCheckBoxNavigate(item),
           type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
           customerCode: '',
           city: item?.cityName,

@@ -3,16 +3,26 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
+  AddChannelMemberRequest,
+  ChannelMembers,
   ListInputItemOptions,
+  addChannelMembers,
+  dispatch,
   getAppliedFilters,
   getConfigByTableKey,
+  getCurrentChannel,
   getSearchKey,
+  getUser,
+  getUserData,
   getWorkspaceId,
+  useAddChannelMemberMutation,
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  Button,
+  CustomFooter,
   RadioButton,
   ThemeContext,
   getSelectedFilterIds,
@@ -20,8 +30,9 @@ import {
 } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { AddChannelMembersHeader } from '../add-channel-members-header/add-channel-members-header';
-import { ShareModal } from '@zonofi/seller-components';
+import { Text } from 'react-native';
 import AddChannelMembersTable from '../add-channel-members-table/add-channel-members-table';
+import Icon from 'react-native-easy-icon';
 
 export interface IAddChannelMembersModalContentProps {
   onClose: () => void;
@@ -44,6 +55,7 @@ export const AddChannelMembersModalContent = (
   const teamConfig = useAppSelector(getConfigByTableKey('commsTeamMembers'));
   const [channelMemberList, setChannelMemberList] = useState<string[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [addChannelMember, addResponse] = useAddChannelMemberMutation();
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerListSearchQuery();
   const [pageNo, setPageNo] = useState(1);
@@ -59,6 +71,10 @@ export const AddChannelMembersModalContent = (
 
   const [fetchTeamMember, teamMemberResponse] =
     useLazyFilterTeamMembersListQuery();
+
+  const userId = useAppSelector(getUser).id;
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const channel = useAppSelector(getCurrentChannel);
 
   const fetchCustomersList = () => {
     const divisionIds = getSelectedFilterIds(
@@ -98,6 +114,33 @@ export const AddChannelMembersModalContent = (
     fetchCustomersList();
   }, [searchTerm]);
 
+  useEffect(() => {
+    if (addResponse?.isSuccess) {
+      const members = selectedIds?.map((id) => ({
+        inviteId: id,
+      }));
+      let updateMembers: ChannelMembers = {
+        customers: selectedType === 'customers' ? members : [],
+        teamMembers: selectedType === 'teamMembers' ? members : [],
+      };
+      if (channel.channelMembers) {
+        const existingMembers = channel.channelMembers;
+        const { customers, teamMembers } = existingMembers;
+        updateMembers = {
+          customers: [...updateMembers.customers, ...customers],
+          teamMembers: [...updateMembers.teamMembers, ...teamMembers],
+        };
+      }
+      setChannelMemberList((prev) => [...prev, ...selectedIds]);
+      dispatch(
+        addChannelMembers({
+          channelId: channel.id,
+          members: updateMembers,
+        })
+      );
+      setSelectedIds([]);
+    }
+  }, [addResponse]);
 
   return (
     <>
@@ -193,6 +236,70 @@ export const AddChannelMembersModalContent = (
           handleNavigate={() => {}}
         />
       </div>
+      {selectedIds?.length > 0 && (
+        <CustomFooter
+          left={
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              }}
+            >{`${selectedIds.length} ${
+              selectedType === 'customers'
+                ? selectedIds?.length > 1
+                  ? 'Customers'
+                  : 'Customer'
+                : selectedIds?.length > 1
+                ? 'Team Members'
+                : 'Team Member'
+            } Selected`}</Text>
+          }
+          width={'94.7%'}
+          right={
+            <Button
+              variant={'gradient'}
+              text={'+ Add'}
+              onPress={() => {
+                const payload: AddChannelMemberRequest = {
+                  channelId: channel.id,
+                  workspaceId: workspaceId,
+                  userId: userId,
+                  customerIds: [],
+                  memberIds: [],
+                  inviteId,
+                };
+                selectedType === 'customers'
+                  ? addChannelMember({ ...payload, customerIds: selectedIds })
+                  : selectedType === 'teamMembers' &&
+                    addChannelMember({ ...payload, memberIds: selectedIds });
+              }}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  color: '#fff',
+                  fontSize: 15,
+                },
+              ]}
+              style={{
+                paddingVertical: 10,
+                borderRadius: 10,
+                paddingHorizontal: 15,
+              }}
+              icon={
+                <Icon
+                  type={'font-awesome'}
+                  name={'arrow-circle-right'}
+                  color={'white'}
+                  size={16}
+                  style={{ marginLeft: 8, marginTop: 3 }}
+                />
+              }
+              isLoading={addResponse?.isLoading}
+            />
+          }
+        />
+      )}
     </>
   );
 };
