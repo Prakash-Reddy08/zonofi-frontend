@@ -745,7 +745,7 @@ export interface ListOrderRequest {
 }
 
 export interface PoListOrderRequest {
-  customerId: string;
+  customerId?: string;
   pageNo?: number;
   pageSize?: number;
   sortBy?: string;
@@ -1032,6 +1032,7 @@ export interface PoFile {
   lines?: POLineData[];
   orderState?: string;
   createdBy?: string;
+  customerId: string;
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
