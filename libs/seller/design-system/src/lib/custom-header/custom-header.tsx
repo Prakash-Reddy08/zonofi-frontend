@@ -278,6 +278,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         <CustomPopUp
           event={'click'}
           arrow={false}
+          position={['bottom right']}
           icon={
             <View
               style={[

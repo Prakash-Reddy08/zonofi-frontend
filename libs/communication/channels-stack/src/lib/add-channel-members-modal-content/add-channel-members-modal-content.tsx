@@ -174,7 +174,7 @@ export const AddChannelMembersModalContent = (
           <CustomHeader
             left={['other']}
             right={['search', 'filter', 'share', 'pagination']}
-            iconSize={24}
+            iconSize={20}
             search={{}}
             filter={
               selectedType === 'customers'
