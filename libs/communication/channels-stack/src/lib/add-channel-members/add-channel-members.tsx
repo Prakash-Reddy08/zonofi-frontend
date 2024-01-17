@@ -1,4 +1,5 @@
 import {
+  getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
   useLazyGetAllLocationsQuery,
@@ -15,6 +16,7 @@ import { Modal } from 'react-bootstrap';
 
 import { AddChannelMembersModalContent } from '../add-channel-members-modal-content/add-channel-members-modal-content';
 import { SkipModal } from '../skip-modal/skip-modal';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 /* eslint-disable-next-line */
 export interface AddChannelMembersProps {
@@ -32,6 +34,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
   const [fetchCfa] = useLazyGetAllLocationsQuery();
   const [skipModal, setSkipModal] = React.useState<boolean>(false);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const { theme } = useContext(ThemeContext);
 
@@ -89,9 +92,21 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
               fontSize: 16,
             }}
           >
-            https://pharmconnect.com/VyrwakAe
+            {`${
+              window.location.hostname === 'localhost' ? 'http' : 'https'
+            }://${window.location.host}
+            /channels/invite?channelId=${currentChannel.id}
+            &principalWorkspaceId=${workspaceId}`}
           </span>
-          <span>
+          <span
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              const protocol =
+                window.location.hostname === 'localhost' ? 'http' : 'https';
+              const string = `${protocol}://${window.location.host}/channels/invite?channelId=${currentChannel.id}&principalWorkspaceId=${workspaceId}`;
+              Clipboard.setString(string);
+            }}
+          >
             <img src={SHARED_SVGS.CopyIcon} alt="" />
           </span>
         </div>

@@ -1,7 +1,12 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import React from 'react';
 import { Avatar } from '../avatar';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannel,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;
@@ -11,6 +16,9 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
   addCustomerModal,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
+  const channelId = channel?.id;
+  const workspaceId = useAppSelector(getWorkspace).id;
+
   const actions = [
     {
       icon: <COMMS_SVGS.AddCustomer />,
@@ -20,7 +28,12 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
     {
       icon: <COMMS_SVGS.LinkIcon />,
       text: 'Copy Invite Link',
-      onPress: () => {},
+      onPress: () => {
+        const protocol =
+          window.location.hostname === 'localhost' ? 'http' : 'https';
+        const string = `${protocol}://${window.location.host}/channels/invite?channelId=${channelId}&principalWorkspaceId=${workspaceId}`;
+        Clipboard.setString(string);
+      },
     },
   ];
 

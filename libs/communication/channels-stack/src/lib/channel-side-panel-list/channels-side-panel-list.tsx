@@ -41,6 +41,7 @@ import { Emoji } from 'emoji-picker-react';
 import { CreateFolderModal } from '../create-folder-modal/create-folder-modal';
 import CreateChannelModal from '../create-channel-modal/create-channel-modal';
 import _ from 'lodash';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -145,7 +146,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const [anchor, setAnchor] = React.useState<null | HTMLElement>(null);
 
-  const handleItemClickForAnchor = (event: React.MouseEvent<HTMLElement>) => {
+  const handleItemClickForAnchor = (event: any) => {
     setAnchor(event.currentTarget);
   };
   const openAnchor = Boolean(anchor);
@@ -277,7 +278,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           alt="move"
         />
       ),
-      onClick: () => {},
+      onClick: () => {
+        const protocol =
+          window.location.hostname === 'localhost' ? 'http' : 'https';
+        const string = `${protocol}://${window.location.host}/channels/invite?channelId=${selectedChannelData.id}&principalWorkspaceId=${workspaceId}`;
+        Clipboard.setString(string);
+      },
     },
     {
       name: 'Rename Channel',
@@ -364,7 +370,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           item.onClick
             ? item.onClick
             : () => {
-                dispatch(updateCurrentChannel(listItem));
+                dispatch(updateCurrentChannel(listItem.id));
                 props.openDetailsDrawer();
                 setRightClickPopoverOpen(false);
               }
@@ -402,7 +408,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
     let itemStyle = {};
     if (listItem?.id === currentChannelId) {
-      itemStyle = { background: '#E0F1FF' };
+      itemStyle = { background: '#E0F1FF', paddingRight: '4px' };
     }
     if (
       !isChannel &&
@@ -528,10 +534,55 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 justifyContent: 'flex-end',
               }}
               className="addMembersIcon"
-              onClick={() => props.addChannelMembersModalOpen(false)}
             >
               {currentChannelId === listItem.id && (
-                <Icon name="user-plus" type="feather" size={16} />
+                <Icon
+                  onPress={() => props.addChannelMembersModalOpen(false)}
+                  name="user-plus"
+                  type="feather"
+                  size={16}
+                  style={{ marginRight: 4 }}
+                />
+              )}
+              {currentChannelId === listItem.id && (
+                <Icon
+                  onPress={(e) => {
+                    handleItemClickForAnchor(e);
+                    setRightClickPopoverOpen(true);
+                    if (listItem.isFolder) {
+                      setSelectedFolderData({
+                        id: listItem.id,
+                        name: listItem.name,
+                        isEmpty:
+                          _.isUndefined(listItem?.child) ||
+                          _.isEmpty(listItem?.child),
+                      });
+                      setSelectedChannelData({
+                        id: '',
+                        name: '',
+                        emojiId: '',
+                        folderId: undefined,
+                      });
+                    } else {
+                      setSelectedFolderData({
+                        id: '',
+                        name: '',
+                        isEmpty: false,
+                      });
+                      setSelectedChannelData({
+                        id: listItem.id,
+                        name: listItem.name,
+                        emojiId: listItem.iconId || '1f310',
+                        folderId: listItem.parentId,
+                      });
+                    }
+                    props.setSelectedFolderIdForCreateChannel(listItem.id);
+                    e.preventDefault();
+                  }}
+                  name="options-vertical"
+                  type="simple-line-icon"
+                  size={16}
+                />
               )}
             </ListItemIcon>
           )}

@@ -60,7 +60,7 @@ export default function ChannelMemberDetails(
           marginBottom: 4,
         }}
       >
-        Customers
+        {selectedType === 0 ? 'Customers' : 'Team Members'}
       </div>
       <div
         style={{
@@ -70,7 +70,7 @@ export default function ChannelMemberDetails(
           color: '#808285',
         }}
       >
-        Here’s a list of customer in the channel. Add and manage from here!
+        Here’s a list of participants in the channel. Add and manage from here!
       </div>
       <div style={{ height: '80vh', width: '100%' }}>
         <div

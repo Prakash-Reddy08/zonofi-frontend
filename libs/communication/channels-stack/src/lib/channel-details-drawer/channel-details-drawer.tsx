@@ -52,14 +52,14 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const loggedInUser = useGetLoggedInUserType();
   const folderList = useAppSelector(getAllFolders);
 
-  React.useEffect(() => {
-    if (open) {
-      getChannelDetails({
-        workspaceId: workspaceId,
-        channelId: channel?.id,
-      });
-    }
-  }, [channel?.id, open]);
+  // React.useEffect(() => {
+  //   if (open) {
+  //     getChannelDetails({
+  //       workspaceId: workspaceId,
+  //       channelId: channel?.id,
+  //     });
+  //   }
+  // }, [channel?.id, open]);
 
   React.useEffect(() => {
     if (deleteChannelResponse.isSuccess) {
@@ -244,10 +244,12 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       title: 'Delete Channel',
       icon: <img src={SHARED_SVGS.DeleteIcon} alt="" height={20} />,
       onModalButton: () => {
-        deleteChannnel({
-          workspaceId,
-          channelId: channel.id,
-        });
+        inviteId &&
+          deleteChannnel({
+            workspaceId,
+            channelId: channel.id,
+            inviteId,
+          });
       },
       modalContent: (
         <span

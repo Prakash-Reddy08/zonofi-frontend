@@ -85,6 +85,13 @@ export interface ChannelDetailsRequest {
   channelId: string;
 }
 
+export interface AcceptChannelInviteRequest {
+  workspaceId: string;
+  channelId: string;
+  principalWorkspaceId?: string;
+  inviteId: string;
+}
+
 export interface ChannelDetails {
   id: string;
   createdAt: string;
@@ -143,4 +150,5 @@ export interface LeaveChannelRequest {
 export interface DeleteChannelV2Request {
   workspaceId: string;
   channelId: string;
+  inviteId: string;
 }
