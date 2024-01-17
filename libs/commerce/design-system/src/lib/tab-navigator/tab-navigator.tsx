@@ -8,6 +8,7 @@ export interface TabNavigatorProps {
   setSelectedTab?: (id: number) => void;
   separator?: JSX.Element;
   selectedTab?: number;
+  hideTabHeader?: boolean;
 }
 
 export interface TabBarItem {
@@ -19,7 +20,8 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
   TabList,
   setSelectedTab,
   separator,
-  selectedTab
+  selectedTab,
+  hideTabHeader = false,
 }) => {
   const tabs = TabList.length === 0 ? 1 : TabList.length;
   const TAB_SIZE = 100 / tabs + 1;
@@ -28,32 +30,34 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
   const { theme } = currentTheme;
   return (
     <>
-      <View
-        style={{
-          flexDirection: 'row',
-          width: '100%',
-          alignItems: 'center',
-          backgroundColor: theme.drawer.header,
-        }}
-      >
-        {TabList.map((item, index) => {
-          return (
-            <TouchableOpacity
-              style={{
-                width: `${TAB_SIZE}%`,
-                paddingLeft: 20,
-                paddingRight: index === TabList.length - 1 ? 30 : 0,
-              }}
-              onPress={() => {
-                setSelectedId(index);
-                setSelectedTab && setSelectedTab(index);
-              }}
-            >
-              {item.tabOption(index === selectedId)}
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      {!hideTabHeader && (
+        <View
+          style={{
+            flexDirection: 'row',
+            width: '100%',
+            alignItems: 'center',
+            backgroundColor: theme.drawer.header,
+          }}
+        >
+          {TabList.map((item, index) => {
+            return (
+              <TouchableOpacity
+                style={{
+                  width: `${TAB_SIZE}%`,
+                  paddingLeft: 20,
+                  paddingRight: index === TabList.length - 1 ? 30 : 0,
+                }}
+                onPress={() => {
+                  setSelectedId(index);
+                  setSelectedTab && setSelectedTab(index);
+                }}
+              >
+                {item.tabOption(index === selectedId)}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
       {separator}
       {TabList[selectedId]?.tabView}
     </>

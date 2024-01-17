@@ -76,24 +76,24 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
           icon: chnl.emojiId,
         })),
     },
-    thread: {
-      title: 'Threads',
-      list: [],
-    },
-    customer: {
-      title: 'Customers',
-      list: currentChannel?.channelMembers?.customers?.map((cust) => ({
-        id: cust.inviteId,
-        name: cust.companyName || '',
-      })),
-    },
-    teamMember: {
-      title: 'Team Members',
-      list: currentChannel?.channelMembers?.teamMembers?.map((cust) => ({
-        id: cust.inviteId,
-        name: cust.employeeName || '',
-      })),
-    },
+    // thread: {
+    //   title: 'Threads',
+    //   list: [],
+    // },
+    // customer: {
+    //   title: 'Customers',
+    //   list: currentChannel?.channelMembers?.customers?.map((cust) => ({
+    //     id: cust.inviteId,
+    //     name: cust.companyName || '',
+    //   })),
+    // },
+    // teamMember: {
+    //   title: 'Team Members',
+    //   list: currentChannel?.channelMembers?.teamMembers?.map((cust) => ({
+    //     id: cust.inviteId,
+    //     name: cust.employeeName || '',
+    //   })),
+    // },
   };
 
   const forwardMessage = async (channel: string) => {

@@ -5,6 +5,7 @@ import React, {
   useState,
   KeyboardEvent,
   useCallback,
+  useEffect,
 } from 'react';
 import emojiData from '@emoji-mart/data';
 import Picker from '@emoji-mart/react';
@@ -18,20 +19,22 @@ interface TextInputProps {
   onEnterPress?: () => void;
   placeholder?: string;
   emojiEnabled?: boolean;
+  actions?: (clear: () => void) => JSX.Element;
 }
 
 export const TextInput: React.FC<TextInputProps> = ({
   className,
   initialText = '',
-  onInputChange = () => {},
-  onEnterPress = () => {},
+  onInputChange,
+  onEnterPress,
   placeholder = '',
   emojiEnabled = false,
+  actions,
 }) => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(initialText);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
-  const pickerRef = useOuterClick(() => {
+  const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.pn-input__emoji-toggle')) return;
     setEmojiPickerShown(false);
   });
@@ -40,7 +43,6 @@ export const TextInput: React.FC<TextInputProps> = ({
     try {
       const { value: newText } = event.target;
       setText(newText);
-      onInputChange(newText);
     } catch (e) {
       console.error(e);
     }
@@ -72,6 +74,14 @@ export const TextInput: React.FC<TextInputProps> = ({
     [setText]
   );
 
+  const clearInput = () => {
+    setText('');
+  };
+
+  useEffect(() => {
+    onInputChange(text);
+  }, [text]);
+
   return (
     <div className="pn-input">
       <textarea
@@ -84,30 +94,29 @@ export const TextInput: React.FC<TextInputProps> = ({
         rows={1}
         value={text}
       />
-      <div className="pn-input__emoji-toggle">
-        {emojiEnabled && (
-          <>
-            <button
-              aria-label={'Add an emoji'}
-              title={'Add an emoji'}
-              onClick={() => setEmojiPickerShown(true)}
+      {emojiEnabled && (
+        <div className="pn-input__emoji-toggle">
+          <button
+            aria-label={'Add an emoji'}
+            title={'Add an emoji'}
+            onClick={() => setEmojiPickerShown(true)}
+          >
+            <COMMS_SVGS.EmojiIcon />
+          </button>
+          {emojiPickerShown && (
+            <div
+              className="pn-input__emoji-picker"
+              ref={pickerRef}
+              style={{ left: 'unset' }}
             >
-              <COMMS_SVGS.EmojiIcon />
-            </button>
-            {emojiPickerShown && (
-              <div
-                className="pn-input__emoji-picker"
-                ref={pickerRef}
-                style={{ left: 'unset' }}
-              >
-                {React.cloneElement(<Picker data={emojiData} />, {
-                  onEmojiSelect: handleEmojiInsertion,
-                })}
-              </div>
-            )}
-          </>
-        )}
-      </div>
+              {React.cloneElement(<Picker data={emojiData} />, {
+                onEmojiSelect: handleEmojiInsertion,
+              })}
+            </div>
+          )}
+        </div>
+      )}
+      {actions(clearInput)}
     </div>
   );
 };
