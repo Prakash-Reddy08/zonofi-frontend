@@ -62,16 +62,17 @@ export const useDrawer = ({
     const tabKey = key as DrawerKey;
     const tabDetails = drawerConfig[tabKey];
     const tabHeading = tabDetails?.tabName;
-    const tabSections = tabDetails?.sections ||
-      (customSectionComponent && customSectionComponent[tabKey]) || (
-        <div
-          style={{
-            flex: 1,
-          }}
-        >
-          Default View
-        </div>
-      );
+    const tabSections = tabDetails?.sections;
+    const customSection = (customSectionComponent &&
+      customSectionComponent[tabKey]) || (
+      <div
+        style={{
+          flex: 1,
+        }}
+      >
+        Default View
+      </div>
+    );
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
       switch (drawerInput?.inputType) {
@@ -85,6 +86,7 @@ export const useDrawer = ({
               name={drawerInput?.name}
               id={drawerInput?.name}
               key={index}
+              placeholder={drawerInput?.placeholder || ''}
               required={drawerInput?.required}
               onChange={(e) => onChange(e, drawerInput?.name)}
               value={formDetails[drawerInput?.name]}
@@ -124,6 +126,7 @@ export const useDrawer = ({
                   <OutlinedInput
                     label={drawerInput?.label}
                     sx={{ fontSize: 13 }}
+                    placeholder={drawerInput?.placeholder || ''}
                   />
                 }
                 MenuProps={{
@@ -181,6 +184,7 @@ export const useDrawer = ({
                   <OutlinedInput
                     label={drawerInput?.label}
                     sx={{ fontSize: 13 }}
+                    placeholder={drawerInput?.placeholder || ''}
                   />
                 }
                 renderValue={(selected) => selected.join(', ')}
@@ -274,7 +278,7 @@ export const useDrawer = ({
       );
     };
 
-    const drawerForm = (tabSections: DrawerSection[] | JSX.Element) => {
+    const drawerForm = (tabSections: DrawerSection[]) => {
       return (
         <div
           id="drawerFormRoot"
@@ -289,14 +293,9 @@ export const useDrawer = ({
             paddingBottom: 20,
           }}
         >
-          {isArray(tabSections)
-            ? tabSections?.map((section, index) => {
-                return drawerSection(
-                  section,
-                  tabSections?.length === index + 1
-                );
-              })
-            : tabSections}
+          {tabSections?.map((section, index) => {
+            return drawerSection(section, tabSections?.length === index + 1);
+          })}
         </div>
       );
     };
@@ -321,7 +320,7 @@ export const useDrawer = ({
           }
         />
       ),
-      tabView: drawerForm(tabSections),
+      tabView: isArray(tabSections) ? drawerForm(tabSections) : customSection,
     };
   });
 

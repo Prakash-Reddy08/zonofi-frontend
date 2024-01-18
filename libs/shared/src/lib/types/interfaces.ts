@@ -24,6 +24,7 @@ export interface DrawerInput {
   name: string;
   required: boolean;
   label: string;
+  placeholder?: string;
 }
 
 export interface DrawerBlock {
