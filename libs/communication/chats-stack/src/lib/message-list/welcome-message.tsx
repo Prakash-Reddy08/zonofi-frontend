@@ -2,11 +2,14 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import React from 'react';
 import { Avatar } from '../avatar';
 import {
+  commsSlice,
+  dispatch,
   getCurrentChannel,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
+import { actionToastContent } from '@zonofi/shared';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;
@@ -33,6 +36,17 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
           window.location.hostname === 'localhost' ? 'http' : 'https';
         const string = `${protocol}://${window.location.host}/channels/invite?channelId=${channelId}&principalWorkspaceId=${workspaceId}`;
         Clipboard.setString(string);
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'copied',
+          entity: 'link',
+        });
+        dispatch(
+          commsSlice.actions.updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+          })
+        );
       },
     },
   ];
@@ -43,7 +57,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
         size="large"
         title={channel?.channelName}
         id={channel?.id}
-        emoji={channel.emojiId}
+        emoji={channel?.emojiId}
       />
       <div className="pn-msg-welcome__header">
         Welcome to

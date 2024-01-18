@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    maxWidth: '110vw'
+    maxWidth: '110vw',
   },
   heading: {
     fontSize: 24,
@@ -412,6 +412,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
+    cursor: 'pointer',
   },
   margin: {
     marginHorizontal: 6,

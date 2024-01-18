@@ -29,12 +29,18 @@ export interface CommsState {
   currentChannelId: string;
   actionToastData: ActionToastDataType;
   inviteChannelData: InviteChannelData;
+  channelListSearchQuery: string;
+  channelListResponse: ChannelListResponse;
+  tempFolderData: { [folderId: string]: StoredFolder };
 }
 
 export const initialCommsState: CommsState = {
   channels: {},
   folders: {},
   currentChannelId: '',
+  channelListSearchQuery: '',
+  channelListResponse: { folders: [], rootChannels: [] },
+  tempFolderData: {},
   inviteChannelData: {
     principalWorkspaceId: '',
     channelId: '',
@@ -54,6 +60,94 @@ export const commsSlice = createSlice({
     updateCurrentChannel(state, action: PayloadAction<string>) {
       state.currentChannelId = action.payload;
     },
+    resetChannelAndFolderData(state) {
+      state.channels = {};
+      state.folders = {};
+    },
+    updateChannelListSearchQuery(state, action: PayloadAction<string>) {
+      function searchByName(
+        data: { folders: Record<string, StoredFolder> },
+        query: string
+      ): Record<string, StoredFolder> {
+        const results: Record<string, StoredFolder> = {};
+
+        function searchItems(items: StoredFolder[], parentId?: string | null) {
+          for (const item of items) {
+            // Check if the item name matches the query
+            const itemNameMatches = item.name
+              .toLowerCase()
+              .includes(query.toLowerCase());
+
+            // If the item name matches or it's a channel and matches, include it
+            if (
+              itemNameMatches ||
+              (item.channels &&
+                item.channels.some((channel) =>
+                  state.channels[channel].channelName
+                    .toLowerCase()
+                    .includes(query.toLowerCase())
+                ))
+            ) {
+              results[item.id] = {
+                ...item,
+                channels: item.channels?.filter((channel) =>
+                  state.channels[channel].channelName
+                    .toLowerCase()
+                    .includes(query.toLowerCase())
+                ),
+              };
+            }
+
+            // If the item has subfolders, recursively search them
+            if (item.subFolders && item.subFolders.length > 0) {
+              searchItems(item.subFolders, item.id);
+            }
+
+            // If the item has channels, check if any channel matches the query
+            if (item.channels && item.channels.length > 0) {
+              const matchingChannels = item.channels.filter((channel) =>
+                state.channels[channel].channelName
+                  .toLowerCase()
+                  .includes(query.toLowerCase())
+              );
+              if (matchingChannels.length > 0) {
+                results[item.id] = { ...item, channels: matchingChannels };
+              }
+            }
+
+            // // Include parent folders in the results
+            // if (parentId && results[parentId] && item.parentId) {
+            //   results[item.parentId] = state.tempFolderData[item.parentId];
+            // }
+            // //
+            // Include parent folders in the results with parentId preserved
+            if (parentId && results[parentId]) {
+              results[item.id] = { ...item, parentId };
+            }
+          }
+        }
+
+        const foldersArray = Object.values(data.folders);
+        searchItems(foldersArray);
+
+        return results;
+      }
+
+      // Example usage:
+      const data: { folders: Record<string, StoredFolder> } = {
+        folders: state.tempFolderData,
+      };
+      const query = action.payload; // replace with your search query
+      const searchResults: Record<string, StoredFolder> = searchByName(
+        data,
+        query
+      );
+      console.log(searchResults);
+      console.log(searchResults);
+      state.folders = searchResults;
+      state.channelListSearchQuery = action.payload;
+    },
+
     addChannelsAndFolders(state, action: PayloadAction<ChannelListResponse>) {
       const convertFolderToStoredFolder = (folder: Folder): StoredFolder => ({
         ...folder,
@@ -95,6 +189,8 @@ export const commsSlice = createSlice({
       state.folders = Object.fromEntries(
         storedFolders.map((folder) => [folder.id, folder])
       );
+      state.channelListResponse = action.payload;
+      state.tempFolderData = state.folders;
     },
     updateFolders(state, action: PayloadAction<Folder[]>) {
       const folders = action.payload;
@@ -213,6 +309,8 @@ export const {
   updateActionToastData,
   updateActionToastDataVisibility,
   updateInviteChannelData,
+  updateChannelListSearchQuery,
+  resetChannelAndFolderData,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -246,4 +344,9 @@ export const getActionToastData = createSelector(
 export const getInviteChannelData = createSelector(
   getCommsSliceState,
   (state) => state?.inviteChannelData
+);
+
+export const getChannelListSearchQuery = createSelector(
+  getCommsSliceState,
+  (state) => state?.channelListSearchQuery
 );
