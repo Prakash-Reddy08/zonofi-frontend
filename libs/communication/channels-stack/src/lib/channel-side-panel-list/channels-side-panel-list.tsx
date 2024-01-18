@@ -24,6 +24,7 @@ import {
   StoredFolder,
   useLazyGetChannelDetailsQuery,
   upsertChannel,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
@@ -105,6 +106,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const channelListData = useAppSelector(getAllChannels);
   const folderListData = useAppSelector(getAllFolders);
+  const sellerWorkspaceId = selectedPrincipal.workspaceId;
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
 
   const listItemTextStyle: React.CSSProperties = {
@@ -393,6 +395,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       getChannelDetails({
         channelId,
         workspaceId,
+        sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
       });
     }
   };
@@ -406,7 +409,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         : collapseOpenState[listItem.id];
     const isParentFolder = listItem.isRoot && listItem.isFolder;
 
-    let itemStyle = {};
+    let itemStyle: React.CSSProperties = { paddingRight: '4px' };
     if (listItem?.id === currentChannelId) {
       itemStyle = { background: '#E0F1FF', paddingRight: '4px' };
     }
@@ -425,9 +428,20 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       itemStyle = { background: '#0000000a', paddingRight: '4px' };
     }
 
+    let isItemHovered = false;
+
     return (
       <>
         <ListItemButton
+          onMouseOver={() => {
+            console.log('im here');
+            isItemHovered = true;
+          }}
+          onMouseLeave={() => {
+            console.log('im here');
+
+            isItemHovered = false;
+          }}
           key={listItem.id}
           onClick={() => {
             isChannel && onChannelPress(listItem.id);
@@ -529,7 +543,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               </>
             }
           />
-          {isChannel && (
+          {true && (
             <ListItemIcon
               sx={{
                 display: 'flex',
@@ -539,6 +553,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               className="addMembersIcon"
             >
               {currentChannelId === listItem.id &&
+                !listItem.isFolder &&
                 loggedInUser === 'principal' && (
                   <Icon
                     onPress={() => props.addChannelMembersModalOpen(false)}
@@ -548,7 +563,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                     style={{ marginRight: 4 }}
                   />
                 )}
-              {currentChannelId === listItem.id &&
+              {(currentChannelId === listItem.id ||
+                (listItem.isFolder && true)) &&
                 loggedInUser === 'principal' && (
                   <Icon
                     onPress={(e) => {
@@ -622,12 +638,17 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   };
 
   React.useEffect(() => {
-    let payload: ChannelListRequest = { inviteId, workspaceId };
+    let payload: ChannelListRequest = {
+      inviteId,
+      workspaceId,
+      sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+    };
     if (loggedInUser === 'distributor') {
       payload = {
         ...payload,
         principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
         inviteId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId,
       };
     }
     getChannels(payload);
