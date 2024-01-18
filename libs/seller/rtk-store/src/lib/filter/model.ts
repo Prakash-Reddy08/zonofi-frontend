@@ -375,6 +375,8 @@ export interface TranslationsResponseData {
 
 export interface TeamMembersRequest {
   workspaceId: string;
+  includePendingInvites: boolean;
+  includeInactive : boolean;
 }
 
 export interface OrderFilterRequest {
