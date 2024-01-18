@@ -22,9 +22,18 @@ import {
   getAllChannels,
   useLazyGetChannelDetailsQuery,
   upsertChannel,
+  getPrincipalWorkspaceDetails,
+  getChannelListSearchQuery,
+  resetChannelAndFolderData,
+  commsSlice,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  ThemeContext,
+  actionToastContent,
+  globalStyles,
+} from '@zonofi/shared';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
 import { AppSection } from './app-section';
@@ -68,6 +77,14 @@ interface Item {
   isRoot: boolean;
   parentId?: string;
   unReadMessagesCount?: number;
+}
+
+interface PopupItem {
+  name: string;
+  icon: JSX.Element; // Assuming JSX.Element for the icon, you can adjust it based on your Icon component type
+  onClick: (() => void) | null;
+  onListItemMoveHover?: () => void;
+  onListItemMoveLeave?: () => void;
 }
 
 export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
@@ -159,31 +176,57 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     }
   }, [deleteFolderResponse]);
 
-  const createPopupItem = (name, icon, onClick) => (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        padding: 12,
-        cursor: 'pointer',
-      }}
-      onClick={onClick}
-      className="rightClickPopupItem"
-    >
-      <div style={{ marginRight: 8, alignItems: 'center', display: 'flex' }}>
-        {' '}
-        {icon}
-      </div>
+  const createPopupItem = ({
+    name,
+    icon,
+    onClick,
+    onListItemMoveHover,
+    onListItemMoveLeave,
+  }: PopupItem) => (
+    <>
       <div
-        style={{ ...theme.fontConfig.regular, fontSize: 14, color: 'black' }}
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          padding: 12,
+          cursor: 'pointer',
+        }}
+        onClick={() => {
+          onClick && onClick();
+        }}
+        className="rightClickPopupItem"
+        onMouseEnter={() => onListItemMoveHover && onListItemMoveHover()}
+        onMouseLeave={() => onListItemMoveLeave && onListItemMoveLeave()}
       >
-        {' '}
-        {name}{' '}
+        <div style={{ marginRight: 8, alignItems: 'center', display: 'flex' }}>
+          {' '}
+          {icon}
+        </div>
+        <div
+          style={{ ...theme.fontConfig.regular, fontSize: 14, color: 'black' }}
+        >
+          {' '}
+          {name}{' '}
+        </div>
       </div>
-    </div>
+      {/* <Popover
+        open={true}
+        anchorEl={anchor}
+        className="rightClickPopover"
+        onClose={() => {
+          setRightClickPopoverOpen(false);
+        }}
+        anchorOrigin={{
+          vertical: 'center',
+          horizontal: 'center',
+        }}
+      >
+        Test
+      </Popover> */}
+    </>
   );
 
-  const popupItemContentForFolder = [
+  const popupItemContentForFolder: PopupItem[] = [
     {
       name: 'Create Channel',
       icon: <Icon name="globe" size={12} color="#808285" type="feather" />,
@@ -218,7 +261,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     },
   ];
 
-  const popupItemContentForSubFolder = [
+  const popupItemContentForSubFolder: PopupItem[] = [
     {
       name: 'Move',
       icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
@@ -226,6 +269,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         setMoveFolderModalOpen(true);
         setRightClickPopoverOpen(false);
       },
+      onListItemMoveHover: () => {},
+      onListItemMoveLeave: () => {},
     },
     {
       name: 'Create Channel',
@@ -253,7 +298,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     },
   ];
 
-  const popupItemContentForChannel = [
+  const popupItemContentForChannel: PopupItem[] = [
     {
       name: 'View Details',
       icon: (
@@ -283,6 +328,17 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           window.location.hostname === 'localhost' ? 'http' : 'https';
         const string = `${protocol}://${window.location.host}/channels/invite?channelId=${selectedChannelData.id}&principalWorkspaceId=${workspaceId}`;
         Clipboard.setString(string);
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'copied',
+          entity: 'link',
+        });
+        dispatch(
+          commsSlice.actions.updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+          })
+        );
       },
     },
     {
@@ -308,6 +364,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         setMoveChannelModalOpen(true);
         setRightClickPopoverOpen(false);
       },
+      onListItemMoveHover: () => {},
+      onListItemMoveLeave: () => {},
     },
   ];
   const PopoverRightClickForFolder = () => (
@@ -326,7 +384,15 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       {(!selectedFolderData.isEmpty
         ? popupItemContentForFolder.slice(0, 3)
         : popupItemContentForFolder
-      ).map((item) => createPopupItem(item.name, item.icon, item.onClick))}
+      ).map((item) =>
+        createPopupItem({
+          name: item.name,
+          icon: item.icon,
+          onClick: item.onClick,
+          onListItemMoveHover: item.onListItemMoveHover,
+          onListItemMoveLeave: item.onListItemMoveLeave,
+        })
+      )}
     </Popover>
   );
 
@@ -346,7 +412,15 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       {(!selectedFolderData?.isEmpty
         ? popupItemContentForSubFolder.slice(0, 3)
         : popupItemContentForSubFolder
-      ).map((item) => createPopupItem(item.name, item.icon, item.onClick))}
+      ).map((item) =>
+        createPopupItem({
+          name: item.name,
+          icon: item.icon,
+          onClick: item.onClick,
+          onListItemMoveHover: item.onListItemMoveHover,
+          onListItemMoveLeave: item.onListItemMoveLeave,
+        })
+      )}
     </Popover>
   );
 
@@ -364,17 +438,13 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       }}
     >
       {popupItemContentForChannel.map((item) =>
-        createPopupItem(
-          item.name,
-          item.icon,
-          item.onClick
-            ? item.onClick
-            : () => {
-                dispatch(updateCurrentChannel(listItem.id));
-                props.openDetailsDrawer();
-                setRightClickPopoverOpen(false);
-              }
-        )
+        createPopupItem({
+          name: item.name,
+          icon: item.icon,
+          onClick: item.onClick,
+          onListItemMoveHover: item.onListItemMoveHover,
+          onListItemMoveLeave: item.onListItemMoveLeave,
+        })
       )}
     </Popover>
   );
@@ -406,7 +476,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         : collapseOpenState[listItem.id];
     const isParentFolder = listItem.isRoot && listItem.isFolder;
 
-    let itemStyle = {};
+    let itemStyle: React.CSSProperties = { paddingRight: '4px' };
     if (listItem?.id === currentChannelId) {
       itemStyle = { background: '#E0F1FF', paddingRight: '4px' };
     }
@@ -425,9 +495,20 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       itemStyle = { background: '#0000000a', paddingRight: '4px' };
     }
 
+    let isItemHovered = false;
+
     return (
       <>
         <ListItemButton
+          onMouseOver={() => {
+            console.log('im here');
+            isItemHovered = true;
+          }}
+          onMouseLeave={() => {
+            console.log('im here');
+
+            isItemHovered = false;
+          }}
           key={listItem.id}
           onClick={() => {
             isChannel && onChannelPress(listItem.id);
@@ -529,7 +610,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               </>
             }
           />
-          {isChannel && (
+          {true && (
             <ListItemIcon
               sx={{
                 display: 'flex',
@@ -539,6 +620,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               className="addMembersIcon"
             >
               {currentChannelId === listItem.id &&
+                !listItem.isFolder &&
                 loggedInUser === 'principal' && (
                   <Icon
                     onPress={() => props.addChannelMembersModalOpen(false)}
@@ -548,7 +630,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                     style={{ marginRight: 4 }}
                   />
                 )}
-              {currentChannelId === listItem.id &&
+              {(currentChannelId === listItem.id ||
+                (listItem.isFolder && true)) &&
                 loggedInUser === 'principal' && (
                   <Icon
                     onPress={(e) => {
@@ -622,7 +705,11 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   };
 
   React.useEffect(() => {
-    let payload: ChannelListRequest = { inviteId, workspaceId };
+    let payload: ChannelListRequest = {
+      inviteId,
+      workspaceId,
+    };
+    dispatch(resetChannelAndFolderData());
     if (loggedInUser === 'distributor') {
       payload = {
         ...payload,
