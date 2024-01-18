@@ -1,26 +1,21 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../navigation';
-import { ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { StatusBar, StyleSheet, Text, View, Animated } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   AsyncStorageKeys,
   EmitterKeys,
   FeedsModal,
-  IconTextBox,
-  LedgerInfoScroll,
   OrdersAndDashboardInfo,
   PlaceOrderBanner,
   PoweredBy,
   HomeScreenHeader,
-  SVGS,
   Strings,
-  TourGuideConfig,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
   globalStyles,
   OrderSummarySection,
-  ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
   QuickLinksGroup,
   AppName,
@@ -28,14 +23,16 @@ import {
 import {
   EntityType,
   getBottomTabBarHeight,
-  getUserData,
   useAppSelector,
-  useUpdateFCMTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { CopilotStep, useCopilot } from 'react-native-copilot';
+import { useCopilot } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
+import { BlurView } from '@react-native-community/blur';
+// import Animated, { useSharedValue } from 'react-native-reanimated';
+
+const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
@@ -50,6 +47,7 @@ export const HomeScreen: React.FC<
   const handlePresentModalPress = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const forceRender = new Animated.Value(0);
 
   const { goToNth } = useCopilot();
 
@@ -115,26 +113,36 @@ export const HomeScreen: React.FC<
       }
     } catch (e) {}
   };
+
   return (
-    <View style={[globalStyles.flex1]}>
-      <StatusBar
-        backgroundColor={colors['lightTheme'].homeScreen.header}
-        barStyle="dark-content"
-      />
-      <ScrollView
-        stickyHeaderIndices={[0]}
+    <View
+      style={[
+        globalStyles.flex1,
+        globalStyles.mT24,
+        { backgroundColor: colors['lightTheme'].homeScreen.header },
+      ]}
+    >
+      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
+
+      <Animated.ScrollView
+        scrollEventThrottle={30}
+        onScroll={Animated.event(
+          [
+            {
+              nativeEvent: {
+                contentOffset: {
+                  y: forceRender,
+                },
+              },
+            },
+          ],
+          {
+            useNativeDriver: true,
+          }
+        )}
+        contentContainerStyle={{ marginTop: ACTUAL_HEIGHT * 0.15 }}
         showsVerticalScrollIndicator={false}
       >
-        <HomeScreenHeader
-          navigateToFeeds={() => {
-            handlePresentModalPress();
-          }}
-          openDrawer={() => {
-            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
-              screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
-            });
-          }}
-        />
         <LinearGradient
           colors={Object.values(
             colors['lightTheme'].homeScreen.backgroundGradient
@@ -155,7 +163,7 @@ export const HomeScreen: React.FC<
                 styles.scrollHeader,
               ]}
             >
-              {`${Strings.ORDERS}`}
+              {`${Strings.ORDS_SUMM}`}
             </Text>
             <OrderSummarySection />
           </View>
@@ -179,21 +187,55 @@ export const HomeScreen: React.FC<
             <Text
               style={[
                 globalStyles.calibriBoldItalic50,
-                { color: colors['lightTheme'].textSecondary },
+                {
+                  color: colors['lightTheme'].textSecondary,
+                },
               ]}
             >
               {UltimateConfig.APP === AppName.PHARMCONNECT
                 ? Strings.EMPOWER_DIST
                 : Strings.DIGITIZE_DIST}
             </Text>
-            <PoweredBy />
+            <PoweredBy
+              textStyle={[
+                globalStyles.poppinRegular12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            />
           </View>
           <FeedsModal
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
           />
         </LinearGradient>
-      </ScrollView>
+      </Animated.ScrollView>
+
+      <AnimatedBlurView
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            height: ACTUAL_HEIGHT * 0.15,
+            opacity: forceRender.interpolate({
+              inputRange: [0, 10],
+              outputRange: [0, 1],
+            }),
+          },
+        ]}
+        blurType="light"
+        reducedTransparencyFallbackColor="black"
+      />
+      <View style={[globalStyles.posAbsolute]}>
+        <HomeScreenHeader
+          navigateToFeeds={() => {
+            handlePresentModalPress();
+          }}
+          openDrawer={() => {
+            navigation.navigate(ZONOAPPROUTES.PRINCIPAL_STACK, {
+              screen: ZONOAPPROUTES.PRINCIPAL_SELECTION_SCREEN,
+            });
+          }}
+        />
+      </View>
     </View>
   );
 };

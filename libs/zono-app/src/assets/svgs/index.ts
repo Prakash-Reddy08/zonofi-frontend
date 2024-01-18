@@ -107,6 +107,7 @@ import GalleryUpload from './gallery_upload.svg';
 import CameraUpload from './camera_upload.svg';
 import Rocket from './rocket.svg';
 import NotificationBell from './notificationBell.svg';
+import NotificationBellZono from './notificationBell-zono.svg';
 import ZonoLogo from './zono-logo.svg';
 import ZonoHorizontal from './zono-horizontal.svg';
 import ShoppingBagZono from './shopping-bag-zono.svg';
@@ -213,7 +214,10 @@ export const SVGS = {
   GalleryUpload: GalleryUpload,
   CameraUpload: CameraUpload,
   Rocket: Rocket,
-  NotificationBell: NotificationBell,
+  NotificationBell:
+    Config.APP === AppName.PHARMCONNECT
+      ? NotificationBell
+      : NotificationBellZono,
   FirmSkyBlueIcon: FirmSkyBlueIcon,
   SkyBlueAvatarIcon: SkyBlueAvatarIcon,
   BellStraightSkyBlue: BellStraightSkyBlue,

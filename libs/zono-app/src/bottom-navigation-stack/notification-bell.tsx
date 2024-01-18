@@ -53,6 +53,7 @@ export const NofiticationBell: React.FC<NofiticationBell> = ({
       style={[
         globalStyles.p8,
         globalStyles.borderRd20,
+        globalStyles.shadowGrey90Effect,
         { backgroundColor: colors['lightTheme'].secondary },
       ]}
     >

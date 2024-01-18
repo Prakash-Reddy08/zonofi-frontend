@@ -13,14 +13,16 @@ interface AvatarProps {
   onPress?: () => void;
   profilePicUrl: string;
   hideCameraIcon?: boolean;
+  showPicTag?: boolean;
 }
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.3;
 
 export const AvatarView: React.FC<AvatarProps> = ({
-  onPress = () => {},
+  onPress,
   profilePicUrl,
   hideCameraIcon = false,
+  showPicTag = true,
 }) => {
   const userData = useAppSelector(getUserData);
   const loggedInUserType = useGetLoggedInUserType();
@@ -49,7 +51,13 @@ export const AvatarView: React.FC<AvatarProps> = ({
 
   return (
     <TouchableOpacity
-      style={[globalStyles.alignItemsCenter, globalStyles.borderRd50]}
+      style={[
+        globalStyles.alignItemsCenter,
+        globalStyles.alignSelfCenter,
+        globalStyles.shadowGrey90EffectY2,
+        { borderRadius: IMAGE_DIMENTION / 2 },
+        { height: IMAGE_DIMENTION, width: IMAGE_DIMENTION },
+      ]}
       onPress={onPress}
       disabled={hideCameraIcon}
     >
@@ -60,7 +68,7 @@ export const AvatarView: React.FC<AvatarProps> = ({
         <Image
           source={{ uri: profilePicUrl }}
           style={[
-            globalStyles.borderRd100,
+            { borderRadius: IMAGE_DIMENTION / 2 },
             {
               width: IMAGE_DIMENTION,
               height: IMAGE_DIMENTION,
@@ -69,7 +77,7 @@ export const AvatarView: React.FC<AvatarProps> = ({
           resizeMode="contain"
         />
       )}
-      {profilePicTag && (
+      {profilePicTag && showPicTag && (
         <Tag
           backgroundColor={colors['lightTheme'].grannyApple}
           textColor={colors['lightTheme'].oxley}
@@ -77,8 +85,8 @@ export const AvatarView: React.FC<AvatarProps> = ({
           variant="small"
           containerStyle={[
             globalStyles.posAbsolute,
-            globalStyles.posLeft0,
             globalStyles.posBottom10,
+            globalStyles.posLeft0,
             globalStyles.borderRd50,
             globalStyles.borderSolid,
             globalStyles.pV2,
@@ -90,8 +98,8 @@ export const AvatarView: React.FC<AvatarProps> = ({
         <View
           style={[
             globalStyles.posAbsolute,
-            globalStyles.posTop50,
-            globalStyles.posRightMin20,
+            globalStyles.posBottom10,
+            globalStyles.posRight0,
             globalStyles.borderSolid3,
             globalStyles.borderRd50,
             globalStyles.p5,

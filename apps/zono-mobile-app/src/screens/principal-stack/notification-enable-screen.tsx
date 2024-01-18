@@ -4,6 +4,7 @@ import { View, Text, TouchableOpacity, Alert, Linking } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  AppName,
   GradientButton,
   PoweredBy,
   SVGS,
@@ -13,6 +14,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import { RESULTS, requestNotifications } from 'react-native-permissions';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const IMAGE_HEIGHT = ACTUAL_HEIGHT * 0.2;
 const IMAGE_WIDTH = ACTUAL_WIDTH * 0.5;
@@ -113,7 +115,13 @@ export const NotificationEnableScreen: React.FC<
               },
             ]}
           >
-            {Strings.NOTIFICATION_INFO}
+            {
+              Strings[
+                `NOTIFICATION_INFO_${
+                  UltimateConfig.APP === AppName.ZONO_DIGITAL ? 'ZONO' : ''
+                }`
+              ]
+            }
           </Text>
         </View>
       </View>
@@ -138,7 +146,7 @@ export const NotificationEnableScreen: React.FC<
             style={[
               globalStyles.p30,
               {
-                color: colors['lightTheme'].persianBlue,
+                color: colors['lightTheme'].primary,
               },
               globalStyles.poppinMedium16,
             ]}
@@ -146,7 +154,12 @@ export const NotificationEnableScreen: React.FC<
             {Strings.MAY_BE_LATER}
           </Text>
         </TouchableOpacity>
-        <PoweredBy />
+        <PoweredBy
+          textStyle={[
+            globalStyles.poppinRegular12,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        />
       </View>
     </View>
   );

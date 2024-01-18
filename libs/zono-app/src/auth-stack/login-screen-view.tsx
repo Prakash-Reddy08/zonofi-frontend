@@ -7,6 +7,7 @@ import { NetInfoState, useNetInfo } from '@react-native-community/netinfo';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {
   AnimatedTextInputRef,
+  AppName,
   AuthErrorState,
   AuthErrorStateRefObject,
   InputKeyboardType,
@@ -18,6 +19,7 @@ import { AnimatedTextInput, GradientButton } from '../common';
 import { emailOrMobileValidate, emailOrMobileValueRequired } from '../helpers';
 import { OtpLockMessage } from './otp-lock';
 import { PoweredBy } from './powered-by';
+import UltimateConfig from 'react-native-ultimate-config';
 
 const MASK_NUM = '9999999999';
 const MAX_LEN = 10;
@@ -203,9 +205,13 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
     onDismissError,
   }));
 
+  React.useEffect(() => {
+    inputRef?.current?.onFocus();
+  }, []);
+
   return (
     <KeyboardAwareScrollView
-      style={[globalStyles.pH16]}
+      style={[globalStyles.pH36]}
       contentContainerStyle={[
         globalStyles.flexColAlCenterJcSpaceArnd,
         globalStyles.gap24,
@@ -241,7 +247,12 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
             { color: colors['lightTheme'].grey },
           ]}
         >
-          {Strings.ACCESS_PHARMA_CONNECT}
+          {Strings.ACCESS_X_CONNECT.replace(
+            'X',
+            UltimateConfig.APP === AppName.PHARMCONNECT
+              ? Strings.PHARM_CONNECT
+              : Strings.ZONO_DIGITAL
+          )}
         </Text>
         <AnimatedTextInput
           ref={inputRef}
@@ -302,7 +313,9 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
                   }}
                 >
                   <LinearGradient
-                    colors={Object.values(colors['lightTheme'].errorButtonGradient)}
+                    colors={Object.values(
+                      colors['lightTheme'].errorButtonGradient
+                    )}
                     start={{ x: 0, y: 1 }}
                     end={{ x: 1, y: 1 }}
                     style={[

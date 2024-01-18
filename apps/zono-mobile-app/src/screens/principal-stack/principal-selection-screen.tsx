@@ -36,6 +36,13 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CopilotStep, walkthroughable } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Canvas,
+  Rect,
+  vec,
+  LinearGradient as RNSLinearGradient,
+} from '@shopify/react-native-skia';
 
 const inititalInviteDetails = {
   id: '',
@@ -143,24 +150,31 @@ export const PrincipalSelectionScreen: React.FC<
   }, []);
 
   return (
-    <View style={[globalStyles.flex1]}>
+    <SafeAreaView style={[globalStyles.flex1]}>
       <StatusBar
         backgroundColor={
           colors['lightTheme'].principalSelectionScreen.statusBackground
         }
       />
+
       <LinearGradient
         colors={Object.values(
           colors['lightTheme'].principalSelectionScreen.backgroundGradient
         )}
-        start={{ x: 0, y: 1 }}
-        end={{ x: 0, y: 0 }}
-        locations={[0.8, 1]}
-        style={[
-          globalStyles.flex1,
-          globalStyles.justifyContentFlexEnd,
-          globalStyles.bottomBorderR32,
-        ]}
+        start={
+          UltimateConfig.APP === AppName.PHARMCONNECT
+            ? { x: 0, y: 1 }
+            : { x: 0.7, y: 0 }
+        }
+        end={
+          UltimateConfig.APP === AppName.PHARMCONNECT
+            ? { x: 0, y: 0 }
+            : undefined
+        }
+        locations={
+          UltimateConfig.APP === AppName.PHARMCONNECT ? [0.8, 1] : undefined
+        }
+        style={[globalStyles.flex1, globalStyles.justifyContentFlexEnd]}
       >
         <View
           style={[
@@ -180,69 +194,65 @@ export const PrincipalSelectionScreen: React.FC<
             />
           )}
         </View>
+
         <View
           style={[
-            globalStyles.flex90Percent,
+            globalStyles.flex1,
             globalStyles.borderRd32,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
+            globalStyles.shadowGrey90Effect,
+            { backgroundColor: colors['lightTheme'].white },
+            { marginTop: ACTUAL_WIDTH * 0.3 },
           ]}
         >
           <View
             style={[
+              { marginTop: -ACTUAL_WIDTH * 0.2 },
               globalStyles.flexColAlCenterJcCenter,
-              globalStyles.mB24,
-              globalStyles.mT16,
             ]}
           >
-            <View style={[styles.avatar]}>
-              <AvatarView profilePicUrl={profilePicUrl} hideCameraIcon={true} />
-            </View>
+            <AvatarView
+              profilePicUrl={profilePicUrl}
+              hideCameraIcon={true}
+              showPicTag={UltimateConfig.APP === AppName.PHARMCONNECT}
+            />
             <Text
               style={[
                 globalStyles.montserratAlternatesMedium20,
-                globalStyles.mT60,
+
+                globalStyles.mT16,
                 { color: colors['lightTheme'].textPrimary },
               ]}
             >
               {Strings.WELCOME_X.replace('X', user?.firstName)}
             </Text>
           </View>
-          <CopilotStep
-            text={TourGuideConfig.one.text}
-            order={TourGuideConfig.one.order}
-            name={TourGuideConfig.one.name}
-          >
-            <CoPilotView
-              style={[
-                globalStyles.flex1,
-                { backgroundColor: colors['lightTheme'].transparent },
-              ]}
-            >
-              <PrincipalsInviteesList
-                navigation={navigation}
-                onPressInvite={onPressInvite}
-              />
-            </CoPilotView>
-          </CopilotStep>
+          <PrincipalsInviteesList
+            navigation={navigation}
+            onPressInvite={onPressInvite}
+          />
         </View>
+        <PoweredBy
+          containerStyle={[
+            globalStyles.mB30,
+            globalStyles.mT30,
+            globalStyles.flexColumnAlCenter,
+          ]}
+          textStyle={[
+            UltimateConfig.APP === AppName.PHARMCONNECT
+              ? globalStyles.poppinMedium14
+              : globalStyles.poppinRegular12,
+            globalStyles.mR4,
+            { color: colors['lightTheme'].textPrimary },
+          ]}
+        />
       </LinearGradient>
-      <PoweredBy
-        containerStyle={[globalStyles.mT30, globalStyles.flexColumnAlCenter]}
-        textStyle={[
-          globalStyles.poppinMedium14,
-          globalStyles.mR4,
-          { color: colors['lightTheme'].textPrimary },
-        ]}
-      />
       <PrincipalInviteModal
         selectedInviteDetails={selectedInviteDetails}
         ref={ref}
         navigation={navigation}
       />
       <GuidedTourStartModal ref={guidedTourModalRef} />
-    </View>
+    </SafeAreaView>
   );
 };
 

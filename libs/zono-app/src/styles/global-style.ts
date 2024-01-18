@@ -470,6 +470,9 @@ export const globalStyles = StyleSheet.create({
   pH30: {
     paddingHorizontal: 30,
   },
+  pH36: {
+    paddingHorizontal: 36,
+  },
   pH40: {
     paddingHorizontal: 40,
   },
@@ -928,6 +931,16 @@ export const globalStyles = StyleSheet.create({
     shadowOffset: {
       width: 0,
       height: 11,
+    },
+    shadowOpacity: 0.57,
+    shadowRadius: 15.19,
+    elevation: 23,
+  },
+  shadowGrey90EffectY2: {
+    shadowColor: colors['lightTheme'].grey90Opacity,
+    shadowOffset: {
+      width: 0,
+      height: 2,
     },
     shadowOpacity: 0.57,
     shadowRadius: 15.19,

@@ -103,8 +103,15 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
             <GradientButton
               text={Strings.BROWSE_PRODUCTS}
               onPress={navigateToProducts}
+              gradientColor={
+                UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? undefined
+                  : Object.values(colors['lightTheme'].secondaryGradient)
+              }
               containerStyle={[
-                globalStyles.borderRd4,
+                UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? globalStyles.borderRd4
+                  : globalStyles.borderRd50,
                 globalStyles.pV6,
                 globalStyles.pH12,
                 globalStyles.mT16,

@@ -67,7 +67,7 @@ export const OtpScreenView: React.FC<OtpScreenViewProps> = ({
       style={[
         globalStyles.flex1,
         globalStyles.flexColAlCenterJcSpaceArnd,
-        globalStyles.pH16,
+        globalStyles.pH36,
       ]}
     >
       <View style={[globalStyles.flexColAlCenterJcCenter]}>

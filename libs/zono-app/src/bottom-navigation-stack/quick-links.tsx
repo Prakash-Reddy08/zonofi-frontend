@@ -103,9 +103,10 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
       >
         {quickLinks.map((val) => {
           const isCatalaog = val.name === Strings.CATALOG;
-          const isCommingSoon =
-            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
-            val.name === Strings.PAYMENTS;
+          const isComingSoon =
+            (UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+              val.name === Strings.PAYMENTS) ||
+            val.name === Strings.CHANNELS;
           const SVG = SVGS[val.iconName];
           return isCatalaog ? (
             <CopilotStep
@@ -125,7 +126,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
             <IconTextBox
               Icon={<SVG />}
               text={val.name}
-              comingSoon={isCommingSoon}
+              comingSoon={isComingSoon}
               onPress={val.onPress}
               alignment={val.alignment}
               textStyle={val.textStyle}

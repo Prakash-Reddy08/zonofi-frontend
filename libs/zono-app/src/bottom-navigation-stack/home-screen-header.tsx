@@ -4,13 +4,14 @@ import { colors, globalStyles } from '../styles';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Avatar } from '../common';
 import {
+  getLinkedWorkspaces,
   getSelectedPrincipalAccount,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CopilotStep, walkthroughable } from 'react-native-copilot';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { TourGuideConfig } from '../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, TourGuideConfig } from '../constants';
 import { NofiticationBell } from './notification-bell';
 
 interface HomeScreenHeaderProps {
@@ -24,13 +25,17 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
   navigateToFeeds,
 }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
 
   return (
     <SafeAreaView
       style={[
         globalStyles.flexRowAlCenterJcSpaceBetn,
         globalStyles.pR16,
-        { backgroundColor: colors['lightTheme'].homeScreen.header },
+        {
+          width: ACTUAL_WIDTH,
+          height: ACTUAL_HEIGHT * 0.15,
+        },
       ]}
     >
       <CopilotStep
@@ -57,13 +62,15 @@ export const HomeScreenHeader: React.FC<HomeScreenHeaderProps> = ({
               >
                 {_.startCase(selectedPrincipalAccount?.spaceName)}
               </Text>
-              <Icon
-                type="feather"
-                name="chevron-down"
-                color={colors['lightTheme'].homeScreenHeaderText}
-                size={20}
-                style={globalStyles.mL8}
-              />
+              {linkedWorkSpaces.length > 1 && (
+                <Icon
+                  type="feather"
+                  name="chevron-down"
+                  color={colors['lightTheme'].homeScreenHeaderText}
+                  size={20}
+                  style={globalStyles.mL8}
+                />
+              )}
             </View>
             <Text
               style={[

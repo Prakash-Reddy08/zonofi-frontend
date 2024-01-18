@@ -184,8 +184,10 @@ const zonoDigitalColors = {
   principalSelectionScreen: {
     statusBackground: '#FCD7D7',
     backgroundGradient: {
-      one: common.white,
+      one: '#FDA2D721',
       two: '#FCD7D7',
+      three: common.white,
+      four: '#FCD7D7',
     },
   },
   guidedToursGraidientColor: {

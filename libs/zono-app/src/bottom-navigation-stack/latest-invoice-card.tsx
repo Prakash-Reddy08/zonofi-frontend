@@ -16,7 +16,7 @@ interface LatestInvoiceCardProps {
   onDownloadPress: () => void;
 }
 
-const ICON_SIZE = 8;
+const ICON_SIZE = 15;
 
 export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
   invoiceItem,
@@ -69,10 +69,10 @@ export const LatestInvoiceCard: React.FC<LatestInvoiceCardProps> = ({
                 {Strings.VIEW_ALL_INVOICES}
               </Text>
               <Icon
-                type="antdesign"
-                name="right"
+                type="entypo"
+                name="chevron-thin-right"
                 color={colors['lightTheme'].textFour}
-                size={12}
+                size={ICON_SIZE}
                 style={[globalStyles.mL4]}
               />
             </TouchableOpacity>

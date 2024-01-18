@@ -28,7 +28,7 @@ interface LatestOrderCardProps {
   showShadow?: boolean;
 }
 
-const ICON_SIZE = 8;
+const ICON_SIZE = 15;
 const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   orderItem,
   isLatest = true,
@@ -90,8 +90,8 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                   {Strings.VIEW_ALL_ORDERS}
                 </Text>
                 <Icon
-                  type="antdesign"
-                  name="right"
+                  type="entypo"
+                  name="chevron-thin-right"
                   color={colors['lightTheme'].textFour}
                   size={ICON_SIZE}
                   style={[globalStyles.mL4]}
