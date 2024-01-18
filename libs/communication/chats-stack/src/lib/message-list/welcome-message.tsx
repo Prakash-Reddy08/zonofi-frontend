@@ -3,23 +3,23 @@ import React from 'react';
 import { Avatar } from '../avatar';
 import {
   getCurrentChannel,
-  getWorkspace,
+  getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
+import { ChannelType } from '@zonofi/shared';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;
-  isAppChannel?: boolean;
 }
 
 export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
   addCustomerModal,
-  isAppChannel = false,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
-  const workspaceId = useAppSelector(getWorkspace).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const hasActions = channel?.type === ChannelType.CUSTOMER;
 
   const actions = [
     {
@@ -56,7 +56,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
       </div>
       <div className="pn-msg-welcome__subText">
         This is the very beginning of the {channel?.channelName} channel.
-        {!isAppChannel && (
+        {hasActions && (
           <>
             {' '}
             You can use{' '}
@@ -67,7 +67,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
           </>
         )}
       </div>
-      {!isAppChannel && (
+      {hasActions && (
         <div className="pn-msg-welcome__actions">
           {actions.map(({ icon, onPress, text }) => (
             <div className="pn-msg-welcome__actions__button" onClick={onPress}>
