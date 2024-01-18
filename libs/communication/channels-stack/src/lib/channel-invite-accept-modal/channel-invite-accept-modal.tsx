@@ -40,34 +40,37 @@ export const ChannelInviteAcceptModal = (
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const inviteChannelData = useAppSelector(getInviteChannelData);
+    const sellerWorkspaceId = selectedPrincipal.workspaceId;
 
-  React.useEffect(() => {
-    if (acceptInviteResponse.isSuccess) {
-      dispatch(
-        updateInviteChannelData({ ...inviteChannelData, modalOpen: false })
-      );
-    }
-  }, [acceptInviteResponse]);
+    React.useEffect(() => {
+      if (acceptInviteResponse.isSuccess) {
+        dispatch(
+          updateInviteChannelData({ ...inviteChannelData, modalOpen: false })
+        );
+      }
+    }, [acceptInviteResponse]);
 
-  //   React.useEffect(() => {
-  //     setFolderName(props.selectedFolderData.name);
-  //   }, [props.selectedFolderData]);
+    //   React.useEffect(() => {
+    //     setFolderName(props.selectedFolderData.name);
+    //   }, [props.selectedFolderData]);
 
-  const handleAccept = () => {
-    const { channelId } = inviteChannelData;
-    let payload: AcceptChannelInviteRequest = {
-      inviteId,
-      workspaceId,
-      channelId,
-    };
-    if (loggedInUser === 'distributor') {
-      payload = {
-        ...payload,
-        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+    const handleAccept = () => {
+      const { channelId } = inviteChannelData;
+      let payload: AcceptChannelInviteRequest = {
+        inviteId,
+        workspaceId,
+        channelId,
+        sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
       };
-    }
-    acceptInvite(payload);
-  };
+      if (loggedInUser === 'distributor') {
+        payload = {
+          ...payload,
+          principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+          sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+        };
+      }
+      acceptInvite(payload);
+    };
 
   const acceptButton = () => (
     <div
