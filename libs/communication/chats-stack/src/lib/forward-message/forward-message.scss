@@ -47,6 +47,8 @@
   --forward__list__padding: 0 16px;
   --forward__list__item__font: normal normal normal 14px/20px
     var(--chat__fontFamily);
+  --forward__list__item__fontBold: normal normal bold 14px/20px
+    var(--chat__fontFamily);
   --forward__list__item__color: var(--chat--light__color--1);
 }
 
@@ -175,6 +177,16 @@
         font: var(--forward__list__item__font);
         color: var(--forward__list__item__color);
         gap: 4px;
+        margin-left: 16px;
+      }
+
+      &__folder {
+        cursor: pointer;
+        font: var(forward__list__item__fontBold);
+      }
+
+      &__child {
+        margin-left: 8px;
       }
     }
   }
