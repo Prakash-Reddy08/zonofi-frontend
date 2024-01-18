@@ -279,7 +279,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           renderSearchCard={renderSearchCard}
           getSearch={(text) => setSearchKey(text)}
         />
-        {isPharmConnect && (
+        {/* {isPharmConnect && ( */}
           <View style={styles.zIndexNeg}>
             <CartTabs
               variant="separated"
@@ -289,7 +289,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
               onChangeTab={onChangeTab}
             />
           </View>
-        )}
+        {/* )} */}
         <View
           style={[
             { backgroundColor: theme.primary },

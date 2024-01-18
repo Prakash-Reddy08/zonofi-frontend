@@ -3,7 +3,6 @@ import {
   colors,
   highlight,
   LinearGradientCard,
-  LoadingSpinner,
   ThemeContext,
   KeyboardItemMetaData,
   TableSkeleton,
@@ -44,7 +43,7 @@ import {
   showToast,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -55,7 +54,6 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
-  AddProductFormDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -693,7 +691,51 @@ export const ProductsScreen: React.FC = () => {
     tabIcons: [
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
     ],
+    dropdownOptions: {},
+    customSectionComponent: {
+      cfa: (
+        <>
+          <View
+            style={{
+              height: 50,
+              borderBottomColor: '#00000029',
+              borderBottomWidth: 1,
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingVertical: 10,
+              paddingHorizontal: 20,
+            }}
+          >
+            <TextInput
+              style={{ width: '100%' }}
+              placeholder="Add atleast one CFA to this product"
+              placeholderTextColor={'#707D92'}
+              onChangeText={(txt) => {
+                console.log(txt);
+              }}
+            />
+            <Icon
+              type={'feather'}
+              name={'search'}
+              size={20}
+              style={{ marginRight: 10 }}
+              color={colors.gray.primary}
+            />
+          </View>
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              overflowY: 'auto',
+              padding: 20,
+            }}
+          ></div>
+        </>
+      ),
+    },
   });
 
   const headerRight: HeaderFeatures[] =
@@ -993,11 +1035,6 @@ export const ProductsScreen: React.FC = () => {
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
       />
-      {/* <AddProductFormDrawer
-        open={isOpenAddProduct}
-        closeDrawer={onCloseAddProductDrawer}
-        productId={selectedEditProduct}
-      /> */}
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddProductDrawer}
