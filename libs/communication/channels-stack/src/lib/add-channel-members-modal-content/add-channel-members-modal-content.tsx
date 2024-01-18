@@ -83,6 +83,11 @@ export const AddChannelMembersModalContent = (
     }
   }, [props.tabSelection]);
 
+  React.useEffect(() => {
+    setPageNo(1);
+    setPageSize(20);
+  }, [selectedType]);
+
   const fetchCustomersList = () => {
     const divisionIds = getSelectedFilterIds(
       appliedFilters,
@@ -106,7 +111,11 @@ export const AddChannelMembersModalContent = (
     if (selectedType === 'customers') {
       fetchCustomersList();
     } else if (selectedType === 'teamMembers') {
-      fetchTeamMember({ workspaceId: workspaceId });
+      fetchTeamMember({
+        workspaceId: workspaceId,
+        includeInactive: true,
+        includePendingInvites: false,
+      });
     }
   }, [
     workspaceId,
@@ -180,7 +189,11 @@ export const AddChannelMembersModalContent = (
         >
           <CustomHeader
             left={['other']}
-            right={['search', 'filter', 'share', 'pagination']}
+            right={
+              selectedType === 'customers'
+                ? ['search', 'filter', 'share', 'pagination']
+                : ['search', 'filter', 'share']
+            }
             iconSize={20}
             search={{}}
             filter={
