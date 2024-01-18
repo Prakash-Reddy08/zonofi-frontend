@@ -482,5 +482,7 @@
   "THREE_CLK_ORD_PLACEMENT": "3 Clicks Order Placement",
   "ZONO_T_N_C_LINK": "https://www.zonoapp.com/terms-of-use.html",
   "ZONO_PRIV_N_POL_LINK": "https://www.zonoapp.com/privacy-policy.html",
-  "COMMING_SOON": "Comming Soon"
+  "COMMING_SOON": "Comming Soon",
+  "CHECKIN": "Check In",
+  "YOU_SURE_CHECK_IN_X": "Are sure you want to check in at X."
 }

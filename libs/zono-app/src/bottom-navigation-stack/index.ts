@@ -27,3 +27,4 @@ export * from './order-summary-section';
 export * from './notification-bell';
 export * from './chart-header';
 export * from './quick-links';
+export * from './quick-links-sales-rep';

@@ -294,7 +294,7 @@ const pharmConnectColors = {
 
 export const colors = {
   lightTheme:
-    Config.APP === AppName.ZONO_DIGITAL || AppName.SALES_REP
-      ? zonoDigitalColors
-      : pharmConnectColors,
+    Config.APP === AppName.PHARMCONNECT
+      ? pharmConnectColors
+      : zonoDigitalColors,
 };

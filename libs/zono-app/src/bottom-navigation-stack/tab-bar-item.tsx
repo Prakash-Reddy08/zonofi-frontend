@@ -55,52 +55,50 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   const SVG = Icons[routeName];
   const isVisible = toShow[routeName];
   return (
-    isVisible && (
-      <Pressable
-        {...copilot}
-        accessibilityRole="button"
-        accessibilityState={isFocused ? { selected: true } : {}}
-        accessibilityLabel={options.tabBarAccessibilityLabel}
-        testID={options.tabBarTestID}
-        onPress={onPress}
-        onLongPress={onLongPress}
-        style={[
-          globalStyles.flex1,
+    <Pressable
+      {...copilot}
+      accessibilityRole="button"
+      accessibilityState={isFocused ? { selected: true } : {}}
+      accessibilityLabel={options.tabBarAccessibilityLabel}
+      testID={options.tabBarTestID}
+      onPress={onPress}
+      onLongPress={onLongPress}
+      style={[
+        globalStyles.flex1,
 
-          {
-            borderTopColor: isFocused
+        {
+          borderTopColor: isFocused
+            ? colors['lightTheme'].primary
+            : colors['lightTheme'].secondary,
+          borderTopWidth: 2,
+          borderStyle: 'solid',
+        },
+      ]}
+    >
+      <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
+        <SVG
+          fill={
+            isFocused
               ? colors['lightTheme'].primary
-              : colors['lightTheme'].secondary,
-            borderTopWidth: 4,
-            borderStyle: 'solid',
-          },
-        ]}
-      >
-        <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
-          <SVG
-            fill={
-              isFocused
+              : colors['lightTheme'].davysGrey
+          }
+        />
+        <Text
+          style={[
+            globalStyles.poppinMedium10,
+            routeName === ZONOAPPROUTES.HOME_SCREEN
+              ? globalStyles.mT6
+              : globalStyles.mT2,
+            {
+              color: isFocused
                 ? colors['lightTheme'].primary
-                : colors['lightTheme'].davysGrey
-            }
-          />
-          <Text
-            style={[
-              globalStyles.poppinMedium10,
-              routeName === ZONOAPPROUTES.HOME_SCREEN
-                ? globalStyles.mT6
-                : globalStyles.mT2,
-              {
-                color: isFocused
-                  ? colors['lightTheme'].primary
-                  : colors['lightTheme'].davysGrey,
-              },
-            ]}
-          >
-            {label}
-          </Text>
-        </View>
-      </Pressable>
-    )
+                : colors['lightTheme'].davysGrey,
+            },
+          ]}
+        >
+          {label}
+        </Text>
+      </View>
+    </Pressable>
   );
 };

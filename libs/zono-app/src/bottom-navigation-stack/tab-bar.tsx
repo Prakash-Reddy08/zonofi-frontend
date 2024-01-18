@@ -73,7 +73,6 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
         }}
         style={[
           globalStyles.flexRowAlCenterJcSpaceAr,
-
           globalStyles.posAbsolute,
           globalStyles.posBottom0,
           globalStyles.posLeft0,
