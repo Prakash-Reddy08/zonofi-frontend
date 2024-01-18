@@ -280,7 +280,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         {(!props.fetchMessages || !fetchingMessages) && (
           <WelcomeMessage
             addCustomerModal={props.addCustomerModal}
-            isAppChannel={currentChannel?.type === ChannelType.APP}
+            // isAppChannel={currentChannel?.type === ChannelType.APP}
           />
         )}
 
