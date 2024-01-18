@@ -1,5 +1,6 @@
 import {
   AllInclusiveDrawer,
+  AvatarNameStatus,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -40,6 +41,7 @@ import {
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { SelectChangeEvent } from '@mui/material';
 
 export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
@@ -97,7 +99,7 @@ export const DivisionScreen: React.FC = () => {
   const [divisionDetails, setDivisionDetails] = useState<DivisionFormDetails>({
     name: '',
     code: '',
-    headDivision: '',
+    headDivision: [],
   });
 
   const [formEdited, setFormEdited] = useState(false);
@@ -120,7 +122,9 @@ export const DivisionScreen: React.FC = () => {
   };
 
   const onChangeDivision = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+    e:
+      | React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+      | SelectChangeEvent<string>,
     name: string
   ) => {
     setFormEdited(true);
@@ -360,12 +364,36 @@ export const DivisionScreen: React.FC = () => {
   const divisiondrawer = useDrawer({
     drawerConfig: divisionDrawerConfig,
     onChange: onChangeDivision,
+    onChangeDropdown: onChangeDivision,
+    onChangeCheckboxDropdown: onChangeDivision,
     formDetails: divisionDetails,
     tabIcons: [
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
     ],
+    dropdownOptions: {
+      headDivision: ['Cross Div Pharma', 'Common Division CHC'],
+    },
+    customOptionsComponent: {
+      // headDivision: (option) => (
+      //   <AvatarNameStatus
+      //     companyName={option}
+      //     profilePic={undefined}
+      //     status={undefined}
+      //     onClick={() => {}}
+      //     isHyperLink={false}
+      //     textOverflowLimit={40}
+      //     rootStyle={{
+      //       display: 'flex',
+      //       flexDirection: 'row',
+      //       alignItems: 'center',
+      //     }}
+      //   />
+      // ),
+    },
   });
+
+  console.log('divisionDetails: ', divisionDetails);
 
   const onCloseAddDivisionDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -378,7 +406,7 @@ export const DivisionScreen: React.FC = () => {
       setDivisionDetails({
         name: '',
         code: '',
-        headDivision: '',
+        headDivision: [],
       });
       setHeadDivisionDetails({});
     }
@@ -400,7 +428,7 @@ export const DivisionScreen: React.FC = () => {
     setDivisionDetails({
       name: selectedDivision?.name,
       code: selectedDivision?.code,
-      headDivision: selectedDivision?.headDivision?.name,
+      headDivision: [selectedDivision?.headDivision?.name],
     });
   };
 

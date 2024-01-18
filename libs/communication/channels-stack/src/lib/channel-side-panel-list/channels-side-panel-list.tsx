@@ -20,8 +20,6 @@ import {
   ChannelListRequest,
   useDeleteFolderV2Mutation,
   getAllChannels,
-  getAllFolders,
-  StoredFolder,
   useLazyGetChannelDetailsQuery,
   upsertChannel,
   getPrincipalWorkspaceDetails,
@@ -51,6 +49,7 @@ import { CreateFolderModal } from '../create-folder-modal/create-folder-modal';
 import CreateChannelModal from '../create-channel-modal/create-channel-modal';
 import _ from 'lodash';
 import Clipboard from '@react-native-clipboard/clipboard';
+import { useGetNestedChannelList } from '@zonofi/comms-helpers';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -121,9 +120,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const loggedInUser = useGetLoggedInUserType();
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const channelListData = useAppSelector(getAllChannels);
-  const folderListData = useAppSelector(getAllFolders);
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
   const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
+
+  const nestedChannelsList = useGetNestedChannelList();
 
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
@@ -734,57 +734,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     }
   }, [channelListResponse]);
 
-  const convertChannelToListItem = (chnl: Channel): Item => {
-    return {
-      iconId: chnl?.emojiId,
-      id: chnl?.id,
-      name: chnl?.channelName,
-      isFolder: false,
-      isRoot: _.isEmpty(chnl?.folderId),
-      parentId: chnl?.folderId,
-      unReadMessagesCount: chnl?.unReadMessagesCount ?? 0,
-    };
-  };
-
-  const convertFileToListItem = (folder: StoredFolder): Item => {
-    const channels = folder?.channels?.map(
-      (chnlId) => channelListData?.[chnlId]
-    );
-
-    return {
-      id: folder?.id,
-      name: folder?.name,
-      isFolder: true,
-      isRoot: _.isNull(folder?.parentId),
-      parentId: folder?.parentId || '',
-      child: [
-        ...(folder?.subFolders?.map(convertFileToListItem) || []),
-        ...(channels?.map(convertChannelToListItem) || []),
-      ],
-    };
-  };
-
-
-  const getNestedChannelsList = (): Item[] => {
-   
-    const rootChannels: Item[] = Object.values(channelListData)
-      .filter(
-        (chnl) =>
-          (!chnl?.folderId || chnl?.type === 'principal') &&
-          chnl?.type !== 'app' &&
-          chnl.channelName
-            .toLowerCase()
-            .includes(channelListSearchQuery.toLowerCase())
-      )
-      .map(convertChannelToListItem);
-
-    const nestedChannels: Item[] = Object.values(folderListData)
-      ?.filter((folder) => !folder?.parentId)
-      .map(convertFileToListItem);
-
-    return [...nestedChannels, ...rootChannels];
-  };
-
   const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
   return (
@@ -816,7 +765,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 />
               );
             })
-          : getNestedChannelsList().map(channelItem)}
+          : nestedChannelsList?.map(channelItem)}
         <AppSection channnelList={appChannelList} />
       </List>
       <MoveFolderModal
