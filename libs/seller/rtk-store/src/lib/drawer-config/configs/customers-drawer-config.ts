@@ -46,6 +46,16 @@ export const CustomersDrawerConfig: Record<
               },
             ],
           },
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'teamMember',
+                label: 'Assign to Team Member',
+                required: false,
+              },
+            ],
+          },
         ],
       },
       {
@@ -70,7 +80,7 @@ export const CustomersDrawerConfig: Record<
                 required: false,
               },
               {
-                inputType: 'textInput',
+                inputType: 'dropdownInput',
                 name: 'state',
                 label: 'State',
                 required: false,
@@ -127,7 +137,7 @@ export const CustomersDrawerConfig: Record<
           {
             inputs: [
               {
-                inputType: 'textInput',
+                inputType: 'dropdownInput',
                 name: 'upDownCountry',
                 label: 'Up/Down Country',
                 required: false,

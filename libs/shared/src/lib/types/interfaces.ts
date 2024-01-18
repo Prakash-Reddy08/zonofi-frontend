@@ -14,13 +14,17 @@ export interface ValidationResult {
   success: boolean;
 }
 
-export type DrawerInputTypes = 'textInput' | 'dropdownInput';
+export type DrawerInputTypes =
+  | 'textInput'
+  | 'dropdownInput'
+  | 'checkboxDropdownInput';
 
 export interface DrawerInput {
   inputType: DrawerInputTypes;
   name: string;
   required: boolean;
   label: string;
+  placeholder?: string;
 }
 
 export interface DrawerBlock {
@@ -34,7 +38,7 @@ export interface DrawerSection {
 
 export interface DrawerConfigValues {
   tabName: string;
-  sections: DrawerSection[];
+  sections?: DrawerSection[];
 }
 
 export type DrawerKey =
@@ -44,7 +48,7 @@ export type DrawerKey =
   | HeadDivisionDrawerKey
   | DivisionDrawerKey;
 
-export type ProductDrawerKey = 'details' | 'other';
+export type ProductDrawerKey = 'details' | 'inventory' | 'cfa';
 
 export type DivisionDrawerKey = 'details';
 
