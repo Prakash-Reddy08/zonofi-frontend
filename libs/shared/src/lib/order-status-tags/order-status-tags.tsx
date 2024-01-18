@@ -1,4 +1,6 @@
-import { OrderStatusEnum, ThemeContext, Tag, Theme } from '@zonofi/shared';
+import Tag from '../tag/tag';
+import { OrderStatusEnum, Theme } from '../types';
+import { ThemeContext } from '../contexts/ThemeContext';
 import React, { useContext } from 'react';
 import { View, ViewStyle } from 'react-native';
 

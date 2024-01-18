@@ -8,7 +8,10 @@ export const commsDetailsTeamMembersConfig: Record<
     name: 'Team Members',
     field: 'avatarNameStatus',
   },
+  type: { name: 'Type' },
   city: { name: 'City' },
   state: { name: 'State' },
-  added: { name: '' },
+  // mobile: { name: 'Mobile' },
+  // status: { name: 'Status' },
+  action: { name: '' },
 };
