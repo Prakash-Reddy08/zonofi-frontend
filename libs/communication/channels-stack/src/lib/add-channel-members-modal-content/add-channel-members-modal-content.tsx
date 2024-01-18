@@ -6,6 +6,7 @@ import {
   AddChannelMemberRequest,
   ChannelMembers,
   ListInputItemOptions,
+  TeamMember,
   addChannelMembers,
   dispatch,
   getAppliedFilters,
@@ -65,6 +66,9 @@ export const AddChannelMembersModalContent = (
     setPageSize(pageSize);
     setPageNo(1);
   };
+  const [filteredTeamMembers, setFilteredTeamMembers] = useState<TeamMember[]>(
+    []
+  );
   const searchTerm = useAppSelector(getSearchKey);
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -86,6 +90,7 @@ export const AddChannelMembersModalContent = (
   React.useEffect(() => {
     setPageNo(1);
     setPageSize(20);
+    setSelectedIds([]);
   }, [selectedType]);
 
   const fetchCustomersList = () => {
@@ -108,6 +113,12 @@ export const AddChannelMembersModalContent = (
   };
 
   useEffect(() => {
+    if (teamMemberResponse?.data && teamMemberResponse?.isSuccess) {
+      setFilteredTeamMembers(teamMemberResponse?.data);
+    }
+  }, [teamMemberResponse]);
+
+  useEffect(() => {
     if (selectedType === 'customers') {
       fetchCustomersList();
     } else if (selectedType === 'teamMembers') {
@@ -127,7 +138,26 @@ export const AddChannelMembersModalContent = (
   ]);
 
   useEffect(() => {
-    fetchCustomersList();
+    if (selectedType === 'customers') {
+      fetchCustomersList();
+    } else {
+      if (searchTerm && searchTerm?.length > 1) {
+        const filteredList = searchTerm
+          ? teamMemberResponse?.data?.filter(
+              (x) =>
+                x.name
+                  .toLowerCase()
+                  .includes(searchTerm.toLowerCase().replace(' ', '')) ||
+                x.mobile
+                  .toLowerCase()
+                  .includes(searchTerm.toLowerCase().replace(' ', ''))
+            )
+          : teamMemberResponse?.data;
+        setFilteredTeamMembers(filteredList ?? []);
+      } else {
+        setFilteredTeamMembers(teamMemberResponse?.data ?? []);
+      }
+    }
   }, [searchTerm]);
 
   useEffect(() => {
@@ -192,10 +222,15 @@ export const AddChannelMembersModalContent = (
             right={
               selectedType === 'customers'
                 ? ['search', 'filter', 'share', 'pagination']
-                : ['search', 'filter', 'share']
+                : ['search', 'filter', 'share', 'msg']
             }
             iconSize={20}
-            search={{}}
+            search={{
+              placeholderText:
+                selectedType === 'customers'
+                  ? 'Search by Customer Name, Customer Code, Mobile Number'
+                  : 'Search by Name, and Mobile Number',
+            }}
             filter={
               selectedType === 'customers'
                 ? {
@@ -238,6 +273,7 @@ export const AddChannelMembersModalContent = (
                 ))}
               </div>,
             ]}
+            extraMessage={`  Members (${teamMemberResponse?.data?.length ?? 0})`}
           />
           <AppliedSmartFilterView />
         </div>
@@ -248,7 +284,7 @@ export const AddChannelMembersModalContent = (
           }
           type={selectedType}
           customersList={customersResponse?.data?.customers ?? []}
-          teamMemberList={teamMemberResponse?.data ?? []}
+          teamMemberList={filteredTeamMembers ?? []}
           channelMemberList={channelMemberList}
           setChannelMemberList={setChannelMemberList}
           setSelectedIds={setSelectedIds}

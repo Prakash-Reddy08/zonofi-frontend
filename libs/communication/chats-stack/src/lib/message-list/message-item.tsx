@@ -77,7 +77,6 @@ function Item({
   } = listProps;
 
   const [isEdit, setIsEdit] = useState(false);
-
   const actions = envelope.actions;
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
@@ -94,6 +93,7 @@ function Item({
   const reactions = envelope.actions?.['reaction'];
   const isForwarded = message?.type === MessageType.FORWARD;
   const forwardMessage = message?.data as MessageEnvelope;
+
 
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
@@ -209,7 +209,6 @@ function Item({
             ) : null}
           </div>
         </div>
-
         <MessageActions
           envelope={envelope}
           isOwn={isOwn}
