@@ -37,7 +37,7 @@ export interface DrawerSection {
 
 export interface DrawerConfigValues {
   tabName: string;
-  sections: DrawerSection[];
+  sections?: DrawerSection[];
 }
 
 export type DrawerKey =
@@ -47,7 +47,7 @@ export type DrawerKey =
   | HeadDivisionDrawerKey
   | DivisionDrawerKey;
 
-export type ProductDrawerKey = 'details' | 'other';
+export type ProductDrawerKey = 'details' | 'inventory' | 'cfa';
 
 export type DivisionDrawerKey = 'details';
 

@@ -43,7 +43,12 @@ import {
   ProductVariantList,
   showToast,
 } from '@zonofi/seller-rtk-store';
-import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import {
+  CustomFooter,
+  EmptyView,
+  SVGS,
+  SearchBar,
+} from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import {
   AppliedSmartFilterView,
@@ -55,7 +60,6 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
-  AddProductFormDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -693,7 +697,12 @@ export const ProductsScreen: React.FC = () => {
     tabIcons: [
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
     ],
+    dropdownOptions: {},
+    customSectionComponent: {
+      cfa: <SearchBar searchText="" />,
+    },
   });
 
   const headerRight: HeaderFeatures[] =
@@ -993,11 +1002,6 @@ export const ProductsScreen: React.FC = () => {
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
       />
-      {/* <AddProductFormDrawer
-        open={isOpenAddProduct}
-        closeDrawer={onCloseAddProductDrawer}
-        productId={selectedEditProduct}
-      /> */}
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddProductDrawer}

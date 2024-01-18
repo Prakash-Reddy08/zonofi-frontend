@@ -1,5 +1,6 @@
 import {
   AllInclusiveDrawer,
+  AvatarNameStatus,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -40,6 +41,7 @@ import {
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { SelectChangeEvent } from '@mui/material';
 
 export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
@@ -120,7 +122,9 @@ export const DivisionScreen: React.FC = () => {
   };
 
   const onChangeDivision = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+    e:
+      | React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+      | SelectChangeEvent<string>,
     name: string
   ) => {
     setFormEdited(true);
@@ -360,6 +364,8 @@ export const DivisionScreen: React.FC = () => {
   const divisiondrawer = useDrawer({
     drawerConfig: divisionDrawerConfig,
     onChange: onChangeDivision,
+    onChangeDropdown: onChangeDivision,
+    onChangeCheckboxDropdown: onChangeDivision,
     formDetails: divisionDetails,
     tabIcons: [
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
@@ -368,7 +374,26 @@ export const DivisionScreen: React.FC = () => {
     dropdownOptions: {
       headDivision: ['Cross Div Pharma', 'Common Division CHC'],
     },
+    customOptionsComponent: {
+      // headDivision: (option) => (
+      //   <AvatarNameStatus
+      //     companyName={option}
+      //     profilePic={undefined}
+      //     status={undefined}
+      //     onClick={() => {}}
+      //     isHyperLink={false}
+      //     textOverflowLimit={40}
+      //     rootStyle={{
+      //       display: 'flex',
+      //       flexDirection: 'row',
+      //       alignItems: 'center',
+      //     }}
+      //   />
+      // ),
+    },
   });
+
+  console.log('divisionDetails: ', divisionDetails);
 
   const onCloseAddDivisionDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -505,8 +530,7 @@ export const DivisionScreen: React.FC = () => {
         </LinearGradientCard>
       </LinearGradientCard>
       <AllInclusiveDrawer
-        open={true}
-        // open={isOpenDrawer?.open}
+        open={isOpenDrawer?.open}
         closeDrawer={onCloseAddDivisionDrawer}
         type={isOpenDrawer?.type}
         isLoading={false}

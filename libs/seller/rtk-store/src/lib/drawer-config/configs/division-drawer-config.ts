@@ -29,7 +29,7 @@ export const DivisionDrawerConfig: Record<
                 required: true,
               },
               {
-                inputType: 'checkboxDropdownInput',
+                inputType: 'dropdownInput',
                 name: 'headDivision',
                 label: 'Head Division',
                 required: true,

@@ -18,6 +18,10 @@ export const ProductsDrawerConfig: Record<
                 label: 'Product Title',
                 required: true,
               },
+            ],
+          },
+          {
+            inputs: [
               {
                 inputType: 'textInput',
                 name: 'sku',
@@ -52,6 +56,26 @@ export const ProductsDrawerConfig: Record<
               },
             ],
           },
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'headDivision',
+                label: 'Head Division',
+                required: true,
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'division',
+                label: 'Division',
+                required: true,
+              },
+            ],
+          },
         ],
       },
       {
@@ -82,7 +106,7 @@ export const ProductsDrawerConfig: Record<
                 required: false,
               },
               {
-                inputType: 'textInput',
+                inputType: 'dropdownInput',
                 name: 'tax',
                 label: 'Tax Category',
                 required: false,
@@ -124,8 +148,8 @@ export const ProductsDrawerConfig: Record<
       },
     ],
   },
-  other: {
-    tabName: 'Other Info',
+  inventory: {
+    tabName: 'Inventory',
     sections: [
       {
         sectionName: 'Stock and Sales',
@@ -260,5 +284,9 @@ export const ProductsDrawerConfig: Record<
         ],
       },
     ],
+  },
+  cfa: {
+    tabName: 'CFA',
+    sections: [],
   },
 };

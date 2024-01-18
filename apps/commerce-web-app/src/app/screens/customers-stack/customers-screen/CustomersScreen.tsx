@@ -57,6 +57,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
 import { Hoverable } from 'react-native-web-hover';
+import { SelectChangeEvent } from '@mui/material';
 
 interface SortBy {
   sortBy: string;
@@ -149,6 +150,7 @@ const Customers: React.FC = () => {
       dlNumber: '',
       dlExpiry: '',
       upDownCountry: '',
+      teamMember: '',
     };
   }, []);
 
@@ -537,7 +539,9 @@ const Customers: React.FC = () => {
   };
 
   const onChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
+    e:
+      | React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+      | SelectChangeEvent<string>,
     name: string
   ) => {
     setFormEdited(true);
@@ -552,6 +556,10 @@ const Customers: React.FC = () => {
   const drawer = useDrawer({
     drawerConfig,
     onChange,
+    onChangeDropdown: onChange,
+    dropdownOptions: {
+      state: ['Telangana', 'Punjab', 'Gujrat'],
+    },
     formDetails: customerDetails,
   });
 
@@ -590,6 +598,7 @@ const Customers: React.FC = () => {
         dlNumber: details?.dlNumber,
         dlExpiry: details?.dlExpiry,
         upDownCountry: '',
+        teamMember: '',
       });
     }
   }, [getCustomerDetailsResponse]);

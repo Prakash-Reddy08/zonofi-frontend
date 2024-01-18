@@ -21,6 +21,7 @@ import {
   SelectChangeEvent,
   TextField,
 } from '@mui/material';
+import { isArray } from 'lodash';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
@@ -33,20 +34,26 @@ interface useDrawerProps {
     icon: string;
     focused: string;
   }[];
+  onChangeDropdown?: (e: SelectChangeEvent<string>, name: string) => any;
   onChangeCheckboxDropdown?: (
     e: SelectChangeEvent<string>,
     name: string
   ) => any;
   dropdownOptions?: Record<any, any[]>;
+  customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
+  customSectionComponent?: Record<any, JSX.Element>;
 }
 
 export const useDrawer = ({
   drawerConfig,
   onChange,
+  onChangeDropdown,
   onChangeCheckboxDropdown,
   formDetails,
   tabIcons,
   dropdownOptions,
+  customOptionsComponent,
+  customSectionComponent,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -55,7 +62,16 @@ export const useDrawer = ({
     const tabKey = key as DrawerKey;
     const tabDetails = drawerConfig[tabKey];
     const tabHeading = tabDetails?.tabName;
-    const tabSections = tabDetails?.sections;
+    const tabSections = tabDetails?.sections ||
+      (customSectionComponent && customSectionComponent[tabKey]) || (
+        <div
+          style={{
+            flex: 1,
+          }}
+        >
+          Default View
+        </div>
+      );
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
       switch (drawerInput?.inputType) {
@@ -82,24 +98,59 @@ export const useDrawer = ({
           );
         case 'dropdownInput':
           return (
-            <TextField
-              variant="outlined"
-              //   inputProps={{ style: { fontSize: 13 } }}
-              //   InputLabelProps={{ style: { fontSize: 13 } }}
-              //   label={drawerInput?.label}
-              //   name={drawerInput?.name}
-              //   id={drawerInput?.name}
-              //   key={index}
-              //   required={drawerInput?.required}
-              //   onChange={(e) => onChangeText(e, name)}
-              //   value={''}
-              //   style={{
-              //     flex: 1,
-              //     marginLeft: 5,
-              //     marginRight: 5,
-              //     fontFamily: theme.fontConfig.regular.fontFamily,
-              //   }}
-            />
+            <FormControl
+              style={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              required={drawerInput?.required}
+            >
+              <InputLabel id="select-label" style={{ fontSize: 13 }}>
+                {drawerInput?.label}
+              </InputLabel>
+              <Select
+                labelId="select-label"
+                name={drawerInput?.name}
+                id={drawerInput?.name}
+                key={index}
+                required={drawerInput?.required}
+                value={formDetails[drawerInput?.name]}
+                onChange={(e) =>
+                  onChangeDropdown && onChangeDropdown(e, drawerInput?.name)
+                }
+                input={
+                  <OutlinedInput
+                    label={drawerInput?.label}
+                    sx={{ fontSize: 13 }}
+                  />
+                }
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      fontSize: 13,
+                    },
+                  },
+                }}
+              >
+                {dropdownOptions &&
+                  dropdownOptions[drawerInput?.name]?.map((option) => (
+                    <MenuItem key={option} value={option}>
+                      {customOptionsComponent &&
+                      customOptionsComponent[drawerInput?.name] ? (
+                        customOptionsComponent[drawerInput?.name](option)
+                      ) : (
+                        <ListItemText
+                          disableTypography
+                          primary={option}
+                          sx={{ fontSize: 13, margin: 0 }}
+                        />
+                      )}
+                    </MenuItem>
+                  ))}
+              </Select>
+            </FormControl>
           );
         case 'checkboxDropdownInput':
           return (
@@ -110,6 +161,7 @@ export const useDrawer = ({
                 marginRight: 5,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
+              required={drawerInput?.required}
             >
               <InputLabel id="multiple-checkbox-label" style={{ fontSize: 13 }}>
                 {drawerInput?.label}
@@ -120,7 +172,6 @@ export const useDrawer = ({
                 name={drawerInput?.name}
                 id={drawerInput?.name}
                 key={index}
-                required={drawerInput?.required}
                 value={formDetails[drawerInput?.name]}
                 onChange={(e) =>
                   onChangeCheckboxDropdown &&
@@ -154,11 +205,16 @@ export const useDrawer = ({
                         }}
                         size="small"
                       />
-                      <ListItemText
-                        disableTypography
-                        primary={option}
-                        sx={{ fontSize: 13 }}
-                      />
+                      {customOptionsComponent &&
+                      customOptionsComponent[drawerInput?.name] ? (
+                        customOptionsComponent[drawerInput?.name](option)
+                      ) : (
+                        <ListItemText
+                          disableTypography
+                          primary={option}
+                          sx={{ fontSize: 13 }}
+                        />
+                      )}
                     </MenuItem>
                   ))}
               </Select>
@@ -218,7 +274,7 @@ export const useDrawer = ({
       );
     };
 
-    const drawerForm = (tabSections: DrawerSection[]) => {
+    const drawerForm = (tabSections: DrawerSection[] | JSX.Element) => {
       return (
         <div
           id="drawerFormRoot"
@@ -233,9 +289,14 @@ export const useDrawer = ({
             paddingBottom: 20,
           }}
         >
-          {tabSections?.map((section, index) => {
-            return drawerSection(section, tabSections?.length === index + 1);
-          })}
+          {isArray(tabSections)
+            ? tabSections?.map((section, index) => {
+                return drawerSection(
+                  section,
+                  tabSections?.length === index + 1
+                );
+              })
+            : tabSections}
         </div>
       );
     };
