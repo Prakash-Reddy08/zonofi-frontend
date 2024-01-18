@@ -14,7 +14,10 @@ export interface ValidationResult {
   success: boolean;
 }
 
-export type DrawerInputTypes = 'textInput' | 'dropdownInput';
+export type DrawerInputTypes =
+  | 'textInput'
+  | 'dropdownInput'
+  | 'checkboxDropdownInput';
 
 export interface DrawerInput {
   inputType: DrawerInputTypes;

@@ -97,7 +97,7 @@ export const DivisionScreen: React.FC = () => {
   const [divisionDetails, setDivisionDetails] = useState<DivisionFormDetails>({
     name: '',
     code: '',
-    headDivision: '',
+    headDivision: [],
   });
 
   const [formEdited, setFormEdited] = useState(false);
@@ -365,6 +365,9 @@ export const DivisionScreen: React.FC = () => {
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
     ],
+    dropdownOptions: {
+      headDivision: ['Cross Div Pharma', 'Common Division CHC'],
+    },
   });
 
   const onCloseAddDivisionDrawer = (refreshList: boolean) => {
@@ -378,7 +381,7 @@ export const DivisionScreen: React.FC = () => {
       setDivisionDetails({
         name: '',
         code: '',
-        headDivision: '',
+        headDivision: [],
       });
       setHeadDivisionDetails({});
     }
@@ -400,7 +403,7 @@ export const DivisionScreen: React.FC = () => {
     setDivisionDetails({
       name: selectedDivision?.name,
       code: selectedDivision?.code,
-      headDivision: selectedDivision?.headDivision?.name,
+      headDivision: [selectedDivision?.headDivision?.name],
     });
   };
 
@@ -502,7 +505,8 @@ export const DivisionScreen: React.FC = () => {
         </LinearGradientCard>
       </LinearGradientCard>
       <AllInclusiveDrawer
-        open={isOpenDrawer?.open}
+        open={true}
+        // open={isOpenDrawer?.open}
         closeDrawer={onCloseAddDivisionDrawer}
         type={isOpenDrawer?.type}
         isLoading={false}

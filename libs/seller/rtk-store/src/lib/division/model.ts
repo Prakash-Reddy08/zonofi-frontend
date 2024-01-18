@@ -120,5 +120,5 @@ export interface HeadDivision {
 export interface DivisionFormDetails {
   name: string;
   code: string;
-  headDivision: string;
+  headDivision: string[];
 }

@@ -10,14 +10,22 @@ import {
   DrawerInput,
   CustomSvg,
 } from '@zonofi/shared';
-import { SelectChangeEvent, TextField } from '@mui/material';
+import {
+  Checkbox,
+  FormControl,
+  InputLabel,
+  ListItemText,
+  MenuItem,
+  OutlinedInput,
+  Select,
+  SelectChangeEvent,
+  TextField,
+} from '@mui/material';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
   onChange: (
-    e:
-      | React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
-      | SelectChangeEvent<string>,
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
     name: string
   ) => any;
   formDetails: any;
@@ -25,13 +33,20 @@ interface useDrawerProps {
     icon: string;
     focused: string;
   }[];
+  onChangeCheckboxDropdown?: (
+    e: SelectChangeEvent<string>,
+    name: string
+  ) => any;
+  dropdownOptions?: Record<any, any[]>;
 }
 
 export const useDrawer = ({
   drawerConfig,
   onChange,
+  onChangeCheckboxDropdown,
   formDetails,
   tabIcons,
+  dropdownOptions,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -85,6 +100,69 @@ export const useDrawer = ({
               //     fontFamily: theme.fontConfig.regular.fontFamily,
               //   }}
             />
+          );
+        case 'checkboxDropdownInput':
+          return (
+            <FormControl
+              style={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+            >
+              <InputLabel id="multiple-checkbox-label" style={{ fontSize: 13 }}>
+                {drawerInput?.label}
+              </InputLabel>
+              <Select
+                labelId="multiple-checkbox-label"
+                multiple
+                name={drawerInput?.name}
+                id={drawerInput?.name}
+                key={index}
+                required={drawerInput?.required}
+                value={formDetails[drawerInput?.name]}
+                onChange={(e) =>
+                  onChangeCheckboxDropdown &&
+                  onChangeCheckboxDropdown(e, drawerInput?.name)
+                }
+                input={
+                  <OutlinedInput
+                    label={drawerInput?.label}
+                    sx={{ fontSize: 13 }}
+                  />
+                }
+                renderValue={(selected) => selected.join(', ')}
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      fontSize: 13,
+                    },
+                  },
+                }}
+              >
+                {dropdownOptions &&
+                  dropdownOptions[drawerInput?.name]?.map((option) => (
+                    <MenuItem key={option} value={option}>
+                      <Checkbox
+                        checked={
+                          formDetails[drawerInput?.name].indexOf(option) > -1
+                        }
+                        style={{
+                          padding: 0,
+                          paddingRight: 6,
+                        }}
+                        size="small"
+                      />
+                      <ListItemText
+                        disableTypography
+                        primary={option}
+                        sx={{ fontSize: 13 }}
+                      />
+                    </MenuItem>
+                  ))}
+              </Select>
+            </FormControl>
           );
         default:
           return null;

@@ -670,7 +670,9 @@ const Customers: React.FC = () => {
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
-            extraJSXElements={isZonoDigital ? [<CreateCustomerDropdown />] : []}
+            extraJSXElements={
+              isZonoDigital && !isLedgerFlow ? [<CreateCustomerDropdown />] : []
+            }
           />
           <AppliedSmartFilterView />
         </View>
