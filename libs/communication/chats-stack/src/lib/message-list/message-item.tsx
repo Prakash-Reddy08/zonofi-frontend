@@ -158,6 +158,8 @@ function Item({
                 isEdit={false}
                 envelope={forwardMessage}
                 onCloseEdit={() => setIsEdit(false)}
+                scrolledBottom={scrolledBottom}
+                scrollToBottom={scrollToBottom}
               />
             </div>
           )}
@@ -175,8 +177,8 @@ function Item({
                       (i) => i.uuid === pubnub.getUUID()
                     );
                     const userNames = instancesLimited.map((i) => {
-                      const user = users.find((u) => u.id === i.uuid);
-                      return user ? user.name : i.uuid;
+                      const user = users?.[i.uuid];
+                      return user ? user.fName : i.uuid;
                     });
                     const tooltipContent = `
                   ${userNames.join(', ')}

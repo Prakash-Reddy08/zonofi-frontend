@@ -10,10 +10,12 @@ import Clipboard from '@react-native-clipboard/clipboard';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;
+  isAppChannel?: boolean;
 }
 
 export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
   addCustomerModal,
+  isAppChannel = false,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
@@ -43,7 +45,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
         size="large"
         title={channel?.channelName}
         id={channel?.id}
-        emoji={channel.emojiId}
+        emoji={channel?.emojiId}
       />
       <div className="pn-msg-welcome__header">
         Welcome to
@@ -53,21 +55,28 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
         channel!
       </div>
       <div className="pn-msg-welcome__subText">
-        This is the very beginning of the {channel?.channelName} channel. You
-        can use{' '}
-        <span className="pn-msg-welcome__subText__highlight">
-          @customername
-        </span>{' '}
-        to address them.
+        This is the very beginning of the {channel?.channelName} channel.
+        {!isAppChannel && (
+          <>
+            {' '}
+            You can use{' '}
+            <span className="pn-msg-welcome__subText__highlight">
+              @customername
+            </span>{' '}
+            to address them.
+          </>
+        )}
       </div>
-      <div className="pn-msg-welcome__actions">
-        {actions.map(({ icon, onPress, text }) => (
-          <div className="pn-msg-welcome__actions__button" onClick={onPress}>
-            <span className="pn-msg-welcome__actions__icon">{icon}</span>
-            <span>{text}</span>
-          </div>
-        ))}
-      </div>
+      {!isAppChannel && (
+        <div className="pn-msg-welcome__actions">
+          {actions.map(({ icon, onPress, text }) => (
+            <div className="pn-msg-welcome__actions__button" onClick={onPress}>
+              <span className="pn-msg-welcome__actions__icon">{icon}</span>
+              <span>{text}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
