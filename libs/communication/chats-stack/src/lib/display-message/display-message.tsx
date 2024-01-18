@@ -27,6 +27,8 @@ interface DisplayMessageProps {
   envelope: MessageEnvelope;
   onCloseEdit?: () => void;
   channel: string;
+  scrollToBottom?: () => void;
+  scrolledBottom?: boolean;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -35,6 +37,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   envelope,
   onCloseEdit,
   channel,
+  scrollToBottom,
+  scrolledBottom,
 }) => {
   const pubnub = usePubNub();
   const actions = envelope.actions;
@@ -134,6 +138,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 }`}
                 src={cUrl}
                 onClick={() => openFileInNewTab(cUrl, name)}
+                onLoad={() => {
+                  if (scrolledBottom) scrollToBottom();
+                }}
               />
               <DownloadButton url={cUrl} name={name} />
             </div>
@@ -154,6 +161,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
               <span
                 className="pn-msg__document"
                 onClick={() => openFileInNewTab(cUrl, name)}
+                onLoad={() => {
+                  if (scrolledBottom) scrollToBottom();
+                }}
               >
                 {cntType === 'application/pdf' && (
                   <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />

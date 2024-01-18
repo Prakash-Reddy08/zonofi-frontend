@@ -158,6 +158,8 @@ function Item({
                 isEdit={false}
                 envelope={forwardMessage}
                 onCloseEdit={() => setIsEdit(false)}
+                scrolledBottom={scrolledBottom}
+                scrollToBottom={scrollToBottom}
               />
             </div>
           )}
