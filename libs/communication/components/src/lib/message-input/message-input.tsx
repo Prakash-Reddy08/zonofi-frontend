@@ -103,26 +103,20 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
 
       if (file?.length) {
         try {
-          const files = [];
+          const files: Media[] = [];
           await Promise.all(
             file?.map(async (f) => {
-              if (message?.type === MessageType.IMAGE) {
-                const resizedPics: any = await ResizeImages([f]);
-                f.uri = resizedPics[0].path;
-              }
               const { file } = f;
               const fileInfo = {
                 name: file.name,
-                type: file.type,
+                cntType: file.type,
               };
+
               const presignedUrl = await getMediaUrl(
                 message?._id,
                 channel,
                 pubnub.getUUID(),
-                {
-                  name: file.name,
-                  cntType: file.type,
-                },
+                fileInfo,
                 'put'
               );
               const uploadFile = { type: f.file.type, uri: f.uri as string };
