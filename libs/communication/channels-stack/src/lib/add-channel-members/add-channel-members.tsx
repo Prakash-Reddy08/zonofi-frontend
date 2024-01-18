@@ -55,6 +55,9 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
           border: '1px solid #C9CCD680',
           borderRadius: 4,
           padding: 24,
+          position: 'fixed',
+          top: 130,
+          right: 270
         }}
       >
         <div

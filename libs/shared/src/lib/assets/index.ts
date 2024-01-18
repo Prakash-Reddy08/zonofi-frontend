@@ -52,6 +52,8 @@ import Bot from './svgs/bot.svg';
 import ViewDetailsIcon from './svgs/view-details-icon.svg';
 import InviteLinkIcon from './svgs/invite-link-icon.svg';
 import MoveChannelIcon from './svgs/move-channel-icon.svg';
+import CheckBoxDefault from './svgs/DefaultCheck.svg';
+import Neutral from './svgs/Neutral.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -87,8 +89,10 @@ export const SHARED_SVGS = {
   KebabMenuIcon,
   CrossIcon,
   CheckBoxGreenSVG,
+  CheckBoxDefault,
   CheckBoxBlueSVG,
   ChechBoxGreySVG,
+  Neutral,
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,

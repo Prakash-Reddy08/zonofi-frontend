@@ -412,6 +412,8 @@ export interface CustomerListRequest {
 export interface CustomerSearchListRequest {
   workspaceId: string;
   searchKey?: string;
+  pageNo?: number;
+  pageSize?: number;
   customerGroupIds?: string[];
   customerCode?: string;
   inviteIds?: any[];

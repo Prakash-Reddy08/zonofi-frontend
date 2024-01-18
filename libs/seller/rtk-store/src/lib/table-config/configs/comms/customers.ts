@@ -4,7 +4,11 @@ export const commsCustomerConfig: Record<
   CommsCustomersColumnKey,
   ColumnConfig
 > = {
-  customerName: { name: 'Customer Name', field: 'avatarNameStatus' },
+  customerName: {
+    name: 'Customer Name',
+    isCheckboxField: true,
+    isComponent: true,
+  },
   customerCode: { name: 'Customer ID' },
   city: { name: 'City' },
   state: { name: 'State' },
