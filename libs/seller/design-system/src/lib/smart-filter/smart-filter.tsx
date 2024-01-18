@@ -112,7 +112,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.teamMembers:
-            workspaceId && teamMemberList({ workspaceId });
+            workspaceId &&
+              teamMemberList({
+                workspaceId,
+                includeInactive: true,
+                includePendingInvites: true,
+              });
             break;
           case ListInputItemOptions.multiMapping:
             dispatch(

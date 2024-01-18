@@ -9,6 +9,7 @@ import {
 import { ForwardMessage } from '../forward-message';
 import { usePubNub } from 'pubnub-react';
 import { ChannelType } from '@zonofi/shared';
+import { WarningModal } from '@zonofi/comms-channels-stack';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -21,6 +22,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   isOwn,
   onEditMessage,
 }) => {
+  const [openWarningModal, setOpenWarningModal] = useState(false);
   const pubnub = usePubNub();
   const { message } = envelope;
   const handleCopy = async (text: string) => {
@@ -49,7 +51,12 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
         {/* <COMMS_SVGS.ShareIcon /> */}
         <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
-        <COMMS_SVGS.DeleteIcon onClick={onDeleteMessage} />
+
+        <COMMS_SVGS.DeleteIcon
+          onClick={() => {
+            setOpenWarningModal(true);
+          }}
+        />
         {/* {reactionsPicker && message?.type !== 'welcome' ? (
             <div
               className="pn-msg__reactions-toggle"
@@ -63,6 +70,20 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
               <COMMS_SVGS.EmojiIcon />
             </div>
           ) : null} */}
+        <WarningModal
+          open={openWarningModal}
+          heading={'Warning'}
+          content={'Do you want to delete this message?'}
+          primaryButton={{
+            text: 'Cancel',
+            onPress: () => setOpenWarningModal(false),
+          }}
+          onClose={() => setOpenWarningModal(false)}
+          cancelButton={{
+            text: 'Yes',
+            onPress: onDeleteMessage,
+          }}
+        />
       </div>
     ),
     app: null,

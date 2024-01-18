@@ -41,7 +41,8 @@ export type HeaderFeatures =
   | 'other'
   | 'share'
   | 'add-members'
-  | 'break';
+  | 'break'
+  | 'msg';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 
@@ -103,6 +104,7 @@ export interface CustomHeaderProps {
   iconSize?: number;
   headingStyle?: any;
   addMembersContent?: AddMembersContent;
+  extraMessage?: string;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -121,7 +123,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   iconViewColor = colors.transparent.color,
   iconSize = 30,
   headingStyle = {},
-  addMembersContent
+  addMembersContent,
+  extraMessage,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -329,6 +332,20 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             marginRight: 14,
           }}
         />
+      ),
+    },
+    {
+      id: 'msg',
+      content: (
+        <Text
+          style={{
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.text.primary,
+          }}
+        >
+          {extraMessage}
+        </Text>
       ),
     },
   ];

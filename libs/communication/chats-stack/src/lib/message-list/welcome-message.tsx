@@ -5,11 +5,12 @@ import {
   commsSlice,
   dispatch,
   getCurrentChannel,
-  getWorkspace,
+  getWorkspaceId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { actionToastContent } from '@zonofi/shared';
+import { ChannelType } from '@zonofi/shared';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;
@@ -20,7 +21,8 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
-  const workspaceId = useAppSelector(getWorkspace).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const hasActions = channel?.type === ChannelType.CUSTOMER;
 
   const actions = [
     {
@@ -67,21 +69,28 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
         channel!
       </div>
       <div className="pn-msg-welcome__subText">
-        This is the very beginning of the {channel?.channelName} channel. You
-        can use{' '}
-        <span className="pn-msg-welcome__subText__highlight">
-          @customername
-        </span>{' '}
-        to address them.
+        This is the very beginning of the {channel?.channelName} channel.
+        {hasActions && (
+          <>
+            {' '}
+            You can use{' '}
+            <span className="pn-msg-welcome__subText__highlight">
+              @customername
+            </span>{' '}
+            to address them.
+          </>
+        )}
       </div>
-      <div className="pn-msg-welcome__actions">
-        {actions.map(({ icon, onPress, text }) => (
-          <div className="pn-msg-welcome__actions__button" onClick={onPress}>
-            <span className="pn-msg-welcome__actions__icon">{icon}</span>
-            <span>{text}</span>
-          </div>
-        ))}
-      </div>
+      {hasActions && (
+        <div className="pn-msg-welcome__actions">
+          {actions.map(({ icon, onPress, text }) => (
+            <div className="pn-msg-welcome__actions__button" onClick={onPress}>
+              <span className="pn-msg-welcome__actions__icon">{icon}</span>
+              <span>{text}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

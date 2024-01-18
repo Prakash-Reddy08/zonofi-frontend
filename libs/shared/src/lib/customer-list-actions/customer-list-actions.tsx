@@ -6,9 +6,6 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import { colors } from '../colors/colors';
 import { Hoverable } from 'react-native-web-hover';
 import { SHARED_SVGS } from '../assets';
-import { getConfigValue } from '../helpers';
-import { Environment } from '../types';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface CustomerListActionsProps {

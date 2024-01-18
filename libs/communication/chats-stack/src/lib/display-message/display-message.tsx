@@ -9,6 +9,7 @@ import {
 import React, { useState } from 'react';
 import './display-message.scss';
 import {
+  Media,
   MessageEnvelope,
   MessagePayload,
   getAllChannels,
@@ -27,6 +28,8 @@ interface DisplayMessageProps {
   envelope: MessageEnvelope;
   onCloseEdit?: () => void;
   channel: string;
+  scrollToBottom?: () => void;
+  scrolledBottom?: boolean;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -35,6 +38,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   envelope,
   onCloseEdit,
   channel,
+  scrollToBottom,
+  scrolledBottom,
 }) => {
   const pubnub = usePubNub();
   const actions = envelope.actions;
@@ -47,11 +52,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const message = envelope.message as MessagePayload;
   const [text, setText] = useState(editedText || message?.text);
 
-  const DownloadButton = ({ url, name }) => {
+  const DownloadButton = ({ url, name, type }) => {
     return (
       <div
         className={`pn-msg__downloadIcon ${
-          messageType === MessageType.IMAGE
+          messageType === MessageType.IMAGE || type?.startsWith('image')
             ? 'pn-msg__downloadIcon__image'
             : 'pn-msg__downloadIcon__document'
         }`}
@@ -110,19 +115,19 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       : text && <div className="pn-msg__bubble">{text}</div>;
   };
 
-  const renderImageMessages = () => {
+  const renderImageMessages = (file?: Media[]) => {
     // let files: Media[] = [];
     // if (localFiles?.[message?._id]) {
     //   files = localFiles?.[message?._id];
     // } else if (message?.media) {
     //   files = message?.media;
     // }
-    const files = message?.media || [];
+    const files = file || message?.media || [];
 
     return (
       <div className="pn-msg__media-wrapper">
         {files?.map((file) => {
-          const { cUrl, name } = file;
+          const { cUrl, name, cntType } = file;
           return (
             <div className="pn-msg__image-wrapper">
               <img
@@ -134,8 +139,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 }`}
                 src={cUrl}
                 onClick={() => openFileInNewTab(cUrl, name)}
+                onLoad={() => {
+                  if (scrolledBottom) scrollToBottom();
+                }}
               />
-              <DownloadButton url={cUrl} name={name} />
+              <DownloadButton url={cUrl} name={name} type={cntType} />
             </div>
           );
         })}
@@ -150,10 +158,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         <div className="pn-msg__media-wrapper">
           {media?.map((file) => {
             const { cUrl, name, cntType } = file;
-            return (
+            return cntType?.startsWith('image') ? (
+              renderImageMessages([file])
+            ) : (
               <span
                 className="pn-msg__document"
                 onClick={() => openFileInNewTab(cUrl, name)}
+                onLoad={() => {
+                  if (scrolledBottom) scrollToBottom();
+                }}
               >
                 {cntType === 'application/pdf' && (
                   <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
@@ -164,7 +177,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                     {name?.slice(name?.lastIndexOf('.') + 1)?.toUpperCase()}
                   </div>
                 </div>
-                <DownloadButton url={cUrl} name={name} />
+                {!cntType?.startsWith('image') && (
+                  <DownloadButton url={cUrl} name={name} type={cntType} />
+                )}
               </span>
             );
           })}

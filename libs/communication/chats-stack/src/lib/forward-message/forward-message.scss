@@ -4,6 +4,8 @@
   --forward__coordinates: 0 0 0 25vw;
   --forward__background: var(--chat--light__background--1);
   --forward__padding: 32px;
+  --forward__overflow: scroll;
+
   --forward__heading__font: normal normal bold 20px/25px var(--chat__fontFamily);
   --forward__heading__color: var(--chat--light__color--1);
   --forward__sub-heading__font: normal normal 400 14px/20px
@@ -27,7 +29,6 @@
   --forward__message__margin: 8px 16px;
   --forward__message__resize: none;
   --forward__message__width: 100%;
-  --forward__message__overflow: hidden;
   --forward__message__border: 1px solid var(--chat--light__border--1);
 
   --forward__original__padding: 10px 8px;
@@ -59,6 +60,7 @@
   background: var(--forward__background);
   padding: var(--forward__padding);
   justify-content: space-between;
+  overflow: var(--forward__overflow);
 
   &__header {
     display: var(--forward__display);
@@ -92,7 +94,6 @@
       line-height: var(--forward__message__lineHeight);
       margin: var(--forward__message__margin);
       outline: var(--forward__message__outline);
-      overflow: var(--forward__message__overflow);
       resize: var(--forward__message__resize);
       width: var(--forward__message__width);
     }
@@ -146,7 +147,6 @@
     flex: 1;
     margin: var(--forward__container__margin);
     flex-direction: column;
-    overflow: hidden;
 
     &__options {
       display: flex;
@@ -163,7 +163,6 @@
     }
 
     &__list {
-      overflow: scroll;
       padding: var(--forward__list__padding);
       display: flex;
       flex-direction: column;
