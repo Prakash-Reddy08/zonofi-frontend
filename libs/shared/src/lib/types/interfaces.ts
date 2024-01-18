@@ -184,6 +184,7 @@ export type PrincipalTeamInvitesColumnKey =
   | 'role'
   | 'divisionsCFALocation'
   | 'status'
+  | 'customer'
   | 'actions';
 
 export type SupportUserColumnKey =
@@ -327,6 +328,7 @@ export type CustomersColumnKey =
   | 'numberOfDivisions'
   | 'dlNumber'
   | 'groups'
+  | 'teamMember'
   | 'action'
   | 'gstNumber';
 
@@ -954,6 +956,7 @@ export interface Theme {
   text: {
     primary: string;
     secondary: string;
+    tertiary: string;
   };
   dropDown: {
     background: string;
