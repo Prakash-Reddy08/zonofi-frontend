@@ -115,11 +115,16 @@ export const commsSlice = createSlice({
               }
             }
 
-            // // Include parent folders in the results
-            // if (parentId && results[parentId] && item.parentId) {
-            //   results[item.parentId] = state.tempFolderData[item.parentId];
-            // }
-            // //
+            // If the item has sub folders, check if any subfolder matches the query
+            if (item.subFolders && item.subFolders.length > 0) {
+              const matchingSubfolders = item.subFolders.filter((subfolder) =>
+                subfolder.name.toLowerCase().includes(query.toLowerCase())
+              );
+              if (matchingSubfolders.length > 0) {
+                results[item.id] = { ...item, subFolders: matchingSubfolders };
+              }
+            }
+
             // Include parent folders in the results with parentId preserved
             if (parentId && results[parentId]) {
               results[item.id] = { ...item, parentId };

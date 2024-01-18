@@ -123,6 +123,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const channelListData = useAppSelector(getAllChannels);
   const folderListData = useAppSelector(getAllFolders);
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
+  const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
 
   const listItemTextStyle: React.CSSProperties = {
     marginTop: 4,
@@ -770,7 +771,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       .filter(
         (chnl) =>
           (!chnl?.folderId || chnl?.type === 'principal') &&
-          chnl?.type !== 'app'
+          chnl?.type !== 'app' &&
+          chnl.channelName
+            .toLowerCase()
+            .includes(channelListSearchQuery.toLowerCase())
       )
       .map(convertChannelToListItem);
 
