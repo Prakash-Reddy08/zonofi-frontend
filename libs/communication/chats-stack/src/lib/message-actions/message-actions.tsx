@@ -84,7 +84,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             text: 'Yes',
             onPress: onDeleteMessage,
           }}
-          primaryButtonColors={['#C93532']}
+          primaryButtonColors={['#C93532','#C93532']}
         />
       </div>
     ),
