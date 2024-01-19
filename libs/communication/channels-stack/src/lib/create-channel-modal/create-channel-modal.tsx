@@ -145,7 +145,8 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       folderId: selectedFolder,
       emojiId: selectedEmojiId,
       id: props.channelData?.id,
-      sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+      sellerWorkspaceId:
+        sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
     };
     createChannel(payload);
   };
