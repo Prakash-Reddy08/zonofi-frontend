@@ -92,11 +92,6 @@ export const commsSlice = createSlice({
               };
             }
 
-            // If the item has subfolders, recursively search them
-            if (item.subFolders && item.subFolders.length > 0) {
-              searchItems(item.subFolders, item.id);
-            }
-
             // If the item has channels, check if any channel matches the query
             if (item.channels && item.channels.length > 0) {
               const matchingChannels = item.channels.filter((channel) =>
@@ -118,6 +113,27 @@ export const commsSlice = createSlice({
                 results[item.id] = { ...item, subFolders: matchingSubfolders };
               }
             }
+
+            // // If the item has subfolders, search for matches inside
+            // if (item.subFolders && item.subFolders.length > 0) {
+            //   const parentFolderIds = item.subFolders.
+            //   results[item.id] = {
+            //     ...item,
+            //     subFolders: item.subFolders?.filter((subfolder) => {
+            //       if (
+            //         subfolder?.channels &&
+            //         subfolder.channels.some((channel) =>
+            //           state.channels[channel].channelName
+            //             .toLowerCase()
+            //             .includes(query.toLowerCase())
+            //         )
+            //       ) {
+            //         return true;
+            //       }
+            //       return false;
+            //     }),
+            //   };
+            // }
 
             // Include parent folders in the results with parentId preserved
             if (parentId && results[parentId]) {

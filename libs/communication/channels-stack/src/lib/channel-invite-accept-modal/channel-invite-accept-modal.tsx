@@ -47,6 +47,8 @@ export const ChannelInviteAcceptModal = (
         dispatch(
           updateInviteChannelData({ ...inviteChannelData, modalOpen: false })
         );
+                  props.setModalOpen(false);
+
       }
     }, [acceptInviteResponse]);
 

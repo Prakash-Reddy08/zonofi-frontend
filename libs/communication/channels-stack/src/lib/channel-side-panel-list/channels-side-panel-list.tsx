@@ -558,7 +558,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           }}
         >
           {(!selectedFolderData.isEmpty
-            ? popupItemContentForFolder.slice(0, 3)
+            ? popupItemContentForFolder
             : popupItemContentForFolder
           ).map((item) =>
             createPopupItem({
@@ -587,8 +587,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         >
           {(!selectedFolderData?.isEmpty
             ? popupItemContentForSubFolder
-                .slice(0, 2)
-                .concat(popupItemContentForSubFolder.slice(3))
             : popupItemContentForSubFolder
           ).map((item) =>
             createPopupItem({
