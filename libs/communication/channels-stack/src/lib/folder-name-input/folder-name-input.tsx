@@ -80,7 +80,7 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
             }}
             htmlFor="outlined-adornment-password"
           >
-            Folder Name
+            Name
           </InputLabel>
           {StreamInput()}
           {props.isNameAlreadyExists && (
