@@ -19,6 +19,7 @@ import {
   dispatch,
   getAppliedFilters,
   getConfigByDrawerKey,
+  getNavigateFunctions,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -106,6 +107,12 @@ export const CfaScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
+  const goToUploadCfa = () => {
+    return navigateFunctions.navigateToUploadCfa();
+  };
 
   const getData = (filter?: { isActive?: boolean; stateId: any }) => {
     fetch({
@@ -318,7 +325,7 @@ export const CfaScreen: React.FC = () => {
                 Add CFA
               </Text>
             </Pressable>
-            <Pressable onPress={() => {}} style={[]}>
+            <Pressable onPress={goToUploadCfa} style={[]}>
               <View
                 style={[
                   {
@@ -343,7 +350,7 @@ export const CfaScreen: React.FC = () => {
                     },
                   ]}
                 >
-                  Bulk Upload CFA
+                  Bulk Upload
                 </Text>
               </View>
             </Pressable>

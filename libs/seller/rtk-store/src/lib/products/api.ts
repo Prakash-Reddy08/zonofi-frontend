@@ -168,6 +168,15 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+    postProductsUpload: builder.mutation<any, any>({
+      query(params: any) {
+        return {
+          url: `mdm-integration/uploadbatch`,
+          method: 'POST',
+          body: params,
+        };
+      },
+    }),
     getTaxCategory: builder.query<TaxCategoryResponse, string>({
       query(arg) {
         return {
@@ -224,6 +233,7 @@ export const {
   useGetProductsListMutation,
   useGetProductsBySKUIdsMutation,
   usePostProductDetailsMutation,
+  usePostProductsUploadMutation,
   useLazyGetTaxCategoryQuery,
   useAddDivisionsToProductMutation,
   useGetCfaProductsListMutation,

@@ -234,7 +234,6 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
           value={Boolean(item?.isActive)}
           onValueChange={(value) => {
             setFieldEdit('');
-            console.log('innnnnn', editableData);
             setEditableData(
               editableData?.map((i: any) => {
                 if (
@@ -309,7 +308,6 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
           }}
           onChange={(newValue) => {
             const value = dayjs(newValue).format('YYYY-MM-DD');
-            console.log('newValue', newValue);
             setFieldEdit(`${index}${field}${item?.customerDetails?.gstin}`);
             setCurrentEdit(
               type === 'nonest'
@@ -360,7 +358,6 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
   };
 
   const editIcon = (item: any) => {
-    console.log(isEdit, item?.customerDetails?.gstin, 'aaaaaaaaaaaa');
     return (
       <View>
         {isEdit === `${item?.customerDetails?.gstin}` ? (
@@ -535,8 +532,6 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
         multiSelect={true}
         inputHeight={30}
         onSelect={(value: any) => {
-          console.log('value', value);
-
           // setFieldEdit(`${field}${item?.gstin}`);
           // setCurrentEdit(
           //   type === 'nonest'

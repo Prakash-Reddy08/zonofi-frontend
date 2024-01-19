@@ -47,4 +47,9 @@ export const ROUTES = {
   CFA_CUSTOMERS_SCREEN: '/admin/customers',
   CFA_SEARCH_AND_ADD_SCREEN: '/admin/searchAndAdd',
   CUSTOMER_BULK_FILE_UPLOAD: '/admin/customer/bulk/upload',
+  PRODUCTS_BULK_FILE_UPLOAD: '/admin/product/bulk/upload',
+  DIVISIONS_BULK_FILE_UPLOAD: '/admin/divisions/bulk/upload',
+  HEAD_DIVISIONS_BULK_FILE_UPLOAD: '/admin/head/divisions/bulk/upload',
+  SCHEMES_BULK_FILE_UPLOAD: '/admin/schemes/bulk/upload',
+  CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
 };
