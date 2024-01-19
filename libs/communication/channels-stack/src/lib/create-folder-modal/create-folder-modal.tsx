@@ -5,6 +5,7 @@ import Icon from 'react-native-easy-icon';
 import {
   dispatch,
   getAllFolders,
+  getSelectedPrincipalAccount,
   getUserData,
   getWorkspace,
   updateFolders,
@@ -33,6 +34,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   const [selectedFolder, setSelectedFolder] = React.useState('');
   const [isNameAlreadyExists, setIsNameAlreadyExists] = React.useState(false);
   const foldersListData = Object.values(useAppSelector(getAllFolders));
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [createFolder, createFolderResponse] = useCreateFolderMutation();
   const inviteId = useAppSelector(getUserData).inviteId || '';
@@ -81,12 +83,26 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
       const payload = {
         workspaceId: workspaceId,
         inviteId,
-        body: { name: folderName, id: props?.folderData?.id },
+        body: {
+          name: folderName,
+          id: props?.folderData?.id,
+          sellerWorkspaceId:
+            selectedPrincipal?.workspaceId === ''
+              ? workspaceId
+              : selectedPrincipal?.workspaceId,
+        },
       };
       const payload2 = {
         workspaceId: workspaceId,
         inviteId,
-        body: { name: folderName, parentId: selectedFolder },
+        body: {
+          name: folderName,
+          parentId: selectedFolder,
+          sellerWorkspaceId:
+            selectedPrincipal?.workspaceId === ''
+              ? workspaceId
+              : selectedPrincipal?.workspaceId,
+        },
       };
       createFolder(selectedFolder ? payload2 : payload);
     }
