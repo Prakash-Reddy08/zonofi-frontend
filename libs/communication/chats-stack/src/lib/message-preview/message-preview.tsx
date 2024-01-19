@@ -29,11 +29,11 @@ export const MessagePreview: React.FC<MessagePreviewProps> = ({
         <div className="pn-preview">
           {files?.map((file, index) =>
             file.file.type?.startsWith('image') ? (
-              <span className="pn-preview__item">
+              <span className="pn-preview__item pn-preview-image">
                 <img
                   className="pn-preview-image"
                   src={file.uri as string}
-                  alt=""
+                  alt={file.name}
                 />
                 {removeItem(index)}
               </span>
@@ -65,7 +65,7 @@ export const MessagePreview: React.FC<MessagePreviewProps> = ({
               <img
                 className="pn-preview-image"
                 src={file.uri as string}
-                alt=""
+                alt={file.name}
               />
               {removeItem(index)}
             </span>
