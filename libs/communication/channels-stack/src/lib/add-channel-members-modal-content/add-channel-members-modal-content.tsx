@@ -82,6 +82,7 @@ export const AddChannelMembersModalContent = (
     useLazyGetCustomerListSearchQuery();
   const [fetchCustomerFilters, customerFiltersResponse] =
     useLazyGetCustomerListSearchQuery();
+  const [isCustomPagination, setIsCustomPagination] = useState(false);
 
   const [filteredCustomersList, setFilterdCustomersList] = useState<
     CustomerData[]
@@ -180,6 +181,7 @@ export const AddChannelMembersModalContent = (
         searchKey: searchTerm,
         pageSize: customersResponse?.data?.totalCount ?? pageSize,
       });
+      setIsCustomPagination(true);
     } else {
       fetchCustomers({
         ...params,
@@ -187,8 +189,10 @@ export const AddChannelMembersModalContent = (
         pageSize,
         searchKey: '',
       });
+      setIsCustomPagination(false);
     }
   };
+
   useEffect(() => {
     return () => {
       dispatch(clearAppliedFilter());
@@ -366,9 +370,15 @@ export const AddChannelMembersModalContent = (
                 : undefined
             }
             pagination={{
-              startRecord: customersResponse?.data?.startRecord ?? 0,
-              endRecord: customersResponse?.data?.endRecord ?? 0,
-              totalRecords: customersResponse?.data?.totalCount ?? 0,
+              startRecord: isCustomPagination
+                ? 0
+                : customersResponse?.data?.startRecord ?? 0,
+              endRecord: isCustomPagination
+                ? filteredCustomersList?.length
+                : customersResponse?.data?.endRecord ?? 0,
+              totalRecords: isCustomPagination
+                ? filteredCustomersList?.length
+                : customersResponse?.data?.totalCount ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo,
               lastPage: Math.ceil(

@@ -85,7 +85,7 @@ function Item({
   const message = envelope.message as MessagePayload;
   const isOwn = isOwnMessage(uuid);
   const user = message?.user;
-  const userName = envelope.message?.['userName'] || user?.fName;
+  const userName = user?.fName;
   // const file = isFilePayload(envelope.message) && envelope.message.file;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
@@ -93,7 +93,7 @@ function Item({
   const reactions = envelope.actions?.['reaction'];
   const isForwarded = message?.type === MessageType.FORWARD;
   const forwardMessage = message?.data as MessageEnvelope;
-
+  const forwardMessageUser = forwardMessage?.message?.user;
 
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
@@ -148,7 +148,7 @@ function Item({
           {isForwarded && (
             <div className="pn-msg__content pn-msg__forwarded">
               <MessageInfo
-                userName={userName}
+                userName={forwardMessageUser?.fName}
                 timetoken={forwardMessage.timetoken as string}
                 channel={forwardMessage.channel}
               />

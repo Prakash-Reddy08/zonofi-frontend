@@ -104,9 +104,11 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       if (file?.length) {
         try {
           const files: Media[] = [];
+          const localFiles: Media[] = [];
           await Promise.all(
             file?.map(async (f) => {
               const { file } = f;
+              const fileId = uuid.v4() as string;
               const fileInfo = {
                 name: file.name,
                 cntType: file.type,
@@ -121,14 +123,15 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
               );
               const uploadFile = { type: f.file.type, uri: f.uri as string };
               await UploadToS3(presignedUrl, uploadFile);
-              files.push(fileInfo);
+              files.push({ ...fileInfo, _id: fileId });
+              localFiles.push({
+                name: f.name,
+                cntType: f.file.type,
+                path: f.uri as string,
+                _id: fileId,
+              });
             })
           );
-          const localFiles: Media[] = file?.map((f) => ({
-            name: f.name,
-            cntType: f.file.type,
-            path: f.uri as string,
-          }));
           dispatch(updateMessageMedia({ msgId: messageId, files: localFiles }));
           message = { ...message, media: files };
         } catch (error) {

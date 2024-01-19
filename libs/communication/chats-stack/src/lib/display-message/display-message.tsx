@@ -6,12 +6,11 @@ import {
   downloadFile,
   openFileInNewTab,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import './display-message.scss';
 import {
   Media,
   MessageEnvelope,
-  MessagePayload,
   getAllChannels,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -49,8 +48,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
-  const message = envelope.message as MessagePayload;
+  const message = envelope.message;
   const [text, setText] = useState(editedText || message?.text);
+  const [mediaIds, setMediaIds] = useState<string[]>(
+    Object.keys(actions?.['deletedMedia'] || {})
+  );
+  const media = useMemo(
+    () => message?.media?.filter((f) => !mediaIds?.includes(f._id)),
+    [mediaIds, message?.media]
+  );
 
   const DownloadButton = ({ url, name, type }) => {
     return (
@@ -70,6 +76,28 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     );
   };
 
+  const RemoveButton = ({ id }) => {
+    return (
+      <COMMS_SVGS.XCircleIcon
+        className="pn-msg__media-edit__remove"
+        onClick={() => setMediaIds((prev) => [...prev, id])}
+      />
+    );
+  };
+
+  const deleteMediaAction = async (mediaId: string) => {
+    await pubnub.addMessageAction(
+      {
+        channel: envelope?.channel || '',
+        messageTimetoken: String(envelope?.timetoken),
+        action: { type: 'deletedMedia', value: mediaId },
+      },
+      function (status, response) {
+        console.log(status, response);
+      }
+    );
+  };
+
   const onEditMessage = async () => {
     await pubnub.addMessageAction(
       {
@@ -81,6 +109,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         console.log(status, response);
       }
     );
+    Promise.all(mediaIds.map(deleteMediaAction));
     onCloseEdit();
   };
 
@@ -122,28 +151,36 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     // } else if (message?.media) {
     //   files = message?.media;
     // }
-    const files = file || message?.media || [];
+    // const files = file || message?.media || [];
 
     return (
       <div className="pn-msg__media-wrapper">
-        {files?.map((file) => {
-          const { cUrl, name, cntType } = file;
+        {media?.map((file) => {
+          const { cUrl, name, cntType, _id } = file;
           return (
-            <div className="pn-msg__image-wrapper">
+            <div
+              className={`pn-msg__image-wrapper ${
+                isEdit ? 'pn-msg__media-edit' : ''
+              }`}
+            >
               <img
                 alt={name}
                 className={`pn-msg__image ${
-                  files.length === 1
+                  media?.length === 1
                     ? 'pn-msg__image__single'
                     : 'pn-msg__image__multiple'
                 }`}
                 src={cUrl}
-                onClick={() => openFileInNewTab(cUrl, name)}
+                onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
                 onLoad={() => {
                   if (scrolledBottom) scrollToBottom();
                 }}
               />
-              <DownloadButton url={cUrl} name={name} type={cntType} />
+              {isEdit ? (
+                <RemoveButton id={_id} />
+              ) : (
+                <DownloadButton url={cUrl} name={name} type={cntType} />
+              )}
             </div>
           );
         })}
@@ -152,41 +189,43 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const renderFileMessage = () => {
-    if (message?.media) {
-      const { media } = message;
-      return (
-        <div className="pn-msg__media-wrapper">
-          {media?.map((file) => {
-            const { cUrl, name, cntType } = file;
-            return cntType?.startsWith('image') ? (
-              renderImageMessages([file])
-            ) : (
-              <span
-                className="pn-msg__document"
-                onClick={() => openFileInNewTab(cUrl, name)}
-                onLoad={() => {
-                  if (scrolledBottom) scrollToBottom();
-                }}
-              >
-                {cntType === 'application/pdf' && (
-                  <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
-                )}
-                <div>
-                  <div className="pn-msg__document__name">{name}</div>
-                  <div className="pn-msg__document__type">
-                    {name?.slice(name?.lastIndexOf('.') + 1)?.toUpperCase()}
-                  </div>
+    return (
+      <div className="pn-msg__media-wrapper">
+        {media?.map((file) => {
+          const { cUrl, name, cntType, _id } = file;
+          return cntType?.startsWith('image') ? (
+            renderImageMessages([file])
+          ) : (
+            <span
+              className={`pn-msg__document  ${
+                isEdit ? 'pn-msg__media__edit' : ''
+              }`}
+              onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
+              onLoad={() => {
+                if (scrolledBottom) scrollToBottom();
+              }}
+            >
+              {cntType === 'application/pdf' && (
+                <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
+              )}
+              <div>
+                <div className="pn-msg__document__name">{name}</div>
+                <div className="pn-msg__document__type">
+                  {name?.slice(name?.lastIndexOf('.') + 1)?.toUpperCase()}
                 </div>
-                {!cntType?.startsWith('image') && (
+              </div>
+              {isEdit ? (
+                <RemoveButton id={_id} />
+              ) : (
+                !cntType?.startsWith('image') && (
                   <DownloadButton url={cUrl} name={name} type={cntType} />
-                )}
-              </span>
-            );
-          })}
-        </div>
-      );
-    }
-    return null;
+                )
+              )}
+            </span>
+          );
+        })}
+      </div>
+    );
   };
 
   switch (channelType) {
