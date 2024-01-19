@@ -86,30 +86,20 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const deleteMediaAction = async (mediaId: string) => {
-    await pubnub.addMessageAction(
-      {
-        channel: envelope?.channel || '',
-        messageTimetoken: String(envelope?.timetoken),
-        action: { type: 'deletedMedia', value: mediaId },
-      },
-      function (status, response) {
-        console.log(status, response);
-      }
-    );
+    await pubnub.addMessageAction({
+      channel: envelope?.channel || '',
+      messageTimetoken: String(envelope?.timetoken),
+      action: { type: 'deletedMedia', value: mediaId },
+    });
   };
 
   const onEditMessage = async () => {
-    await pubnub.addMessageAction(
-      {
-        channel: envelope?.channel || '',
-        messageTimetoken: String(envelope?.timetoken),
-        action: { type: 'updated', value: text },
-      },
-      function (status, response) {
-        console.log(status, response);
-      }
-    );
-    Promise.all(mediaIds.map(deleteMediaAction));
+    await pubnub.addMessageAction({
+      channel: envelope?.channel || '',
+      messageTimetoken: String(envelope?.timetoken),
+      action: { type: 'updated', value: text },
+    });
+    await Promise.all(mediaIds.map(deleteMediaAction));
     onCloseEdit();
   };
 
