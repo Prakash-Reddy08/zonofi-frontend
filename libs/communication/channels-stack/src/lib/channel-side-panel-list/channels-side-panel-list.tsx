@@ -241,6 +241,39 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               });
             }
 
+            if (children.length !== 0) {
+              children.unshift({
+                label: (
+                  <div
+                    style={{
+                      ...theme.fontConfig.regular,
+                      fontSize: 14,
+                      color: 'black',
+                      textTransform: 'none',
+                    }}
+                  >
+                    {' '}
+                    <Icon
+                      name="slack"
+                      size={12}
+                      color="#5995C7"
+                      type="antdesign"
+                      style={{ marginRight: 10 }}
+                    />
+                    Move to Root
+                  </div>
+                ),
+
+                callback: (event, item) => {
+                  console.log('Save As > Option 1 clicked', event, item);
+                  setSelectedMoveFolderId(folder.id);
+
+                  setMoveChannelModalOpen(true);
+                  setRightClickPopoverOpen(false);
+                },
+              });
+            }
+
             return {
               label: (
                 <div
@@ -262,15 +295,16 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                   {folder.name}{' '}
                 </div>
               ),
-              rightIcon: (
-                <Icon
-                  type="antdesign"
-                  style={{ marginRight: 6, marginLeft: 10 }}
-                  size={8}
-                  color="black"
-                  name="caretright"
-                />
-              ),
+              rightIcon:
+                children.length > 0 ? (
+                  <Icon
+                    type="antdesign"
+                    style={{ marginRight: 6, marginLeft: 10 }}
+                    size={8}
+                    color="black"
+                    name="caretright"
+                  />
+                ) : null,
               callback: (event, item) => {
                 console.log('Save As > Option 1 clicked', event, item);
                 setSelectedMoveFolderId(folder.id);
@@ -318,7 +352,40 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         ),
         leftIcon: <img src={SHARED_SVGS.MoveChannelIcon} />,
 
-        items: getFolderItems(),
+        items: [
+          {
+            label: (
+              <div
+                style={{
+                  ...theme.fontConfig.regular,
+                  fontSize: 14,
+                  color: 'black',
+                  textTransform: 'none',
+                }}
+              >
+                {' '}
+                <Icon
+                  name="slack"
+                  size={12}
+                  color="#5995C7"
+                  type="antdesign"
+                  style={{ marginRight: 10 }}
+                />
+                Move to Root
+              </div>
+            ),
+
+            callback: (event, item) => {
+              console.log('Save As > Option 1 clicked', event, item);
+              setSelectedMoveFolderId('');
+
+              setMoveChannelModalOpen(true);
+              setRightClickPopoverOpen(false);
+            },
+            items: [],
+          },
+          ...getFolderItems(),
+        ],
       };
 
       const createPopupItem = ({
