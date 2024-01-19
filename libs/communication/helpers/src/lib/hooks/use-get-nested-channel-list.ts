@@ -58,8 +58,8 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
         (!chnl?.folderId || chnl?.type === 'principal') &&
         chnl?.type !== 'app' &&
         chnl.channelName
-          .toLowerCase()
-          .includes(channelListSearchQuery.toLowerCase())
+          ?.toLowerCase()
+          ?.includes(channelListSearchQuery.toLowerCase())
     )
     .map(convertChannelToListItem);
 
