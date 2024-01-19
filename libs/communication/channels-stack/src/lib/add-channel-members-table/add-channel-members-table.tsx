@@ -106,6 +106,8 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     return (
       <CheckboxNavigate
         title={item?.name ?? '-'}
+        icon={true}
+        profilePic={item?.profilePic}
         image={
           <TouchableOpacity
             onPress={() => {
@@ -114,7 +116,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
                 : setSelectedIds([...selectedIds, item.id]);
             }}
             style={{
-              paddingRight: 20,
+              paddingRight: 10,
               paddingLeft: 5,
             }}
             disabled={channelMemberList?.includes(item?.id)}

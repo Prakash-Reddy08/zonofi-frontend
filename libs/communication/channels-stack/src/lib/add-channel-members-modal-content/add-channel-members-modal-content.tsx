@@ -5,6 +5,7 @@ import {
 import {
   AddChannelMemberRequest,
   ChannelMembers,
+  CustomerData,
   ListInputItemOptions,
   TeamMember,
   addChannelMembers,
@@ -34,6 +35,7 @@ import { AddChannelMembersHeader } from '../add-channel-members-header/add-chann
 import { Text } from 'react-native';
 import AddChannelMembersTable from '../add-channel-members-table/add-channel-members-table';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 export interface IAddChannelMembersModalContentProps {
   onClose: () => void;
@@ -46,6 +48,21 @@ const OPTIONS = [
   { value: 'customers', label: 'Add Customers' },
   { value: 'teamMembers', label: 'Add Team Members' },
 ];
+
+enum Alphabets {
+  'A-C' = 'a-c',
+  'D-F' = 'd-f',
+  'G-I' = 'g-i',
+  'J-L' = 'j-l',
+  'M-P' = 'm-p',
+  'Q-S' = 'q-s',
+  'T-V' = 't-v',
+  'W-Z' = 'w-z',
+}
+enum View {
+  ALL = 'all',
+  ADDED = 'alreadyAdded',
+}
 
 export const AddChannelMembersModalContent = (
   props: IAddChannelMembersModalContentProps
@@ -60,6 +77,10 @@ export const AddChannelMembersModalContent = (
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerListSearchQuery();
+  const [filteredCustomersList, setFilterdCustomersList] = useState<
+    CustomerData[]
+  >([]);
+
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const onSelectPage = (pageSize: number) => {
@@ -93,23 +114,71 @@ export const AddChannelMembersModalContent = (
     setSelectedIds([]);
   }, [selectedType]);
 
+  const getAlphabetFilters = (key: Alphabets) => {
+    const getFilteredList = (list: string[]) =>
+      filteredCustomersList?.filter((item: CustomerData) =>
+        list.includes(item?.name ? item?.name[0] : '')
+      );
+    switch (key) {
+      case Alphabets['A-C']:
+        return getFilteredList(['a', 'b', 'c', 'A', 'B', 'C']);
+      case Alphabets['D-F']:
+        return getFilteredList(['d', 'e', 'f', 'D', 'E', 'F']);
+      case Alphabets['G-I']:
+        return getFilteredList(['g', 'h', 'i', 'G', 'H', 'I']);
+      case Alphabets['J-L']:
+        return getFilteredList(['j', 'k', 'l', 'J', 'K', 'L']);
+      case Alphabets['M-P']:
+        return getFilteredList(['m', 'n', 'o', 'p', 'M', 'N', 'O', 'P']);
+      case Alphabets['Q-S']:
+        return getFilteredList(['q', 'r', 's', 'Q', 'R', 'S']);
+      case Alphabets['T-V']:
+        return getFilteredList(['t', 'u', 'v', 'T', 'U', 'V']);
+      case Alphabets['W-Z']:
+        return getFilteredList(['w', 'x', 'y', 'z', 'W', 'X', 'Y', 'Z']);
+      default:
+        return filteredCustomersList;
+        break;
+    }
+  };
+
+  const divisionIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.divisions
+  );
+  const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
+
+  const viewId = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.view
+  )[0];
+
+  const alphabetsId = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.alphabets
+  )[0];
+
   const fetchCustomersList = () => {
-    const divisionIds = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.divisions
-    );
-    const cfaIds = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.cfa
-    );
-    fetchCustomers({
+    const isAppliedFilter = !_.isUndefined(viewId) || !_.isEmpty(alphabetsId);
+
+    const params = {
       workspaceId: workspaceId,
       divisionIds,
       cfaIds,
-      pageNo,
-      pageSize,
-      searchKey: searchTerm?.length && searchTerm?.length > 1 ? searchTerm : '',
-    });
+    };
+    if ((searchTerm?.length && searchTerm?.length > 1) || isAppliedFilter) {
+      fetchCustomers({
+        ...params,
+        searchKey: searchTerm,
+      });
+    } else {
+      fetchCustomers({
+        ...params,
+        pageNo,
+        pageSize,
+        searchKey: '',
+      });
+    }
   };
 
   useEffect(() => {
@@ -117,6 +186,28 @@ export const AddChannelMembersModalContent = (
       setFilteredTeamMembers(teamMemberResponse?.data);
     }
   }, [teamMemberResponse]);
+
+  useEffect(() => {
+    if (customersResponse?.data && customersResponse?.isSuccess) {
+      if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
+        const filteredList = !_.isUndefined(alphabetsId)
+          ? getAlphabetFilters(alphabetsId as Alphabets)
+          : customersResponse?.data?.customers ?? [];
+
+        if (_.isUndefined(viewId)) {
+          setFilterdCustomersList(filteredList);
+        } else {
+          const filteredViewList =
+            viewId === View.ADDED
+              ? filteredList?.filter((x) => channelMemberList?.includes(x?.id))
+              : filteredList;
+          setFilterdCustomersList(filteredViewList);
+        }
+      } else {
+        setFilterdCustomersList(customersResponse?.data?.customers ?? []);
+      }
+    }
+  }, [customersResponse]);
 
   useEffect(() => {
     if (selectedType === 'customers') {
@@ -224,7 +315,7 @@ export const AddChannelMembersModalContent = (
                 ? ['search', 'filter', 'share', 'pagination']
                 : ['search', 'filter', 'share', 'msg']
             }
-            iconSize={20}
+            iconSize={27}
             search={{
               placeholderText:
                 selectedType === 'customers'
@@ -235,8 +326,12 @@ export const AddChannelMembersModalContent = (
               selectedType === 'customers'
                 ? {
                     listInputItemOptions: [
+                      ListInputItemOptions.view,
+                      ListInputItemOptions.alphabets,
+                      ListInputItemOptions.groups,
                       ListInputItemOptions.divisions,
                       ListInputItemOptions.cfa,
+                      ListInputItemOptions.cities,
                     ],
                   }
                 : undefined
@@ -263,17 +358,20 @@ export const AddChannelMembersModalContent = (
                 }}
               >
                 {OPTIONS.map(({ value, label }) => (
-                  <div style={{ ...globalStyles.pR12 }}>
+                  <div style={{ ...globalStyles.pR16 }}>
                     <RadioButton
                       text={label}
                       isSelected={selectedType === value}
                       onPress={() => setSelectedType(value)}
+                      size={20}
                     />
                   </div>
                 ))}
               </div>,
             ]}
-            extraMessage={`  Members (${teamMemberResponse?.data?.length ?? 0})`}
+            extraMessage={`  Members (${
+              teamMemberResponse?.data?.length ?? 0
+            })`}
           />
           <AppliedSmartFilterView />
         </div>
@@ -283,7 +381,7 @@ export const AddChannelMembersModalContent = (
             selectedType === 'customers' ? customersConfig : teamConfig
           }
           type={selectedType}
-          customersList={customersResponse?.data?.customers ?? []}
+          customersList={filteredCustomersList ?? []}
           teamMemberList={filteredTeamMembers ?? []}
           channelMemberList={channelMemberList}
           setChannelMemberList={setChannelMemberList}

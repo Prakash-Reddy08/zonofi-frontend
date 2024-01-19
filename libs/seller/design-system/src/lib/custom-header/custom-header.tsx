@@ -284,36 +284,38 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'share',
       content: share ? (
-        <CustomPopUp
-          event={'click'}
-          arrow={false}
-          position={['bottom right']}
-          icon={
-            <View
-              style={[
-                {
-                  paddingHorizontal: 5,
-                  backgroundColor: iconViewColor,
-                  borderColor: iconViewColor,
-                },
-              ]}
-            >
-              <CustomSvg
-                svg={Z_SVGS.ShareGrey}
-                height={iconSize}
-                width={iconSize}
-                colors={{
-                  stroke: shareOpen
-                    ? theme.filter.highlight
-                    : theme.filter.text,
-                }}
-              />
-            </View>
-          }
-          onOpen={() => setShareOpen(true)}
-          onClose={() => setShareOpen(false)}
-          content={share}
-        />
+        <TouchableOpacity>
+          <CustomPopUp
+            event={'click'}
+            arrow={false}
+            position={['bottom right']}
+            icon={
+              <View
+                style={[
+                  {
+                    paddingHorizontal: 5,
+                    backgroundColor: iconViewColor,
+                    borderColor: iconViewColor,
+                  },
+                ]}
+              >
+                <CustomSvg
+                  svg={Z_SVGS.ShareGrey}
+                  height={20}
+                  width={20}
+                  colors={{
+                    stroke: shareOpen
+                      ? theme.filter.highlight
+                      : theme.filter.text,
+                  }}
+                />
+              </View>
+            }
+            onOpen={() => setShareOpen(true)}
+            onClose={() => setShareOpen(false)}
+            content={share}
+          />
+        </TouchableOpacity>
       ) : null,
     },
     {
