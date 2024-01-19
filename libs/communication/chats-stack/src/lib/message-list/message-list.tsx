@@ -23,8 +23,6 @@ import { EmojiPickerElementProps } from '../types';
 import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import { ChannelType } from '@zonofi/shared';
 import _ from 'lodash';
 
 export type MessageListProps = CommonMessageListProps & {
@@ -90,7 +88,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const isBottomVisible = useIntersectionObserver(endRef)?.isIntersecting;
   const mutationEntry = useMutationObserver(listRef, { childList: true });
   const resizeEntry = useResizeObserver(listRef);
-  const currentChannel = useAppSelector(getCurrentChannel);
 
   /*
   /* Commands
@@ -251,9 +248,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   return _.isEmpty(channel) ? (
     <div className="pn-msg__empty">
       Please select a Channel
-      <div className="pn-msg-list__bottom-ref">
-        <div ref={endRef} />
-      </div>
+      <div ref={endRef} className="pn-msg-list__bottom-ref" />
     </div>
   ) : (
     <div className={`pn-msg-list pn-msg-list--light`}>
@@ -278,10 +273,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         <div className="pn-msg-list__spacer" />
 
         {(!props.fetchMessages || !fetchingMessages) && (
-          <WelcomeMessage
-            addCustomerModal={props.addCustomerModal}
-            // isAppChannel={currentChannel?.type === ChannelType.APP}
-          />
+          <WelcomeMessage addCustomerModal={props.addCustomerModal} />
         )}
 
         {messages &&
@@ -293,9 +285,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
             />
           ))}
 
-        <div className="pn-msg-list__bottom-ref">
-          <div ref={endRef} />
-        </div>
+        <div ref={endRef} className="pn-msg-list__bottom-ref" />
 
         {props.reactionsPicker && (
           <div
