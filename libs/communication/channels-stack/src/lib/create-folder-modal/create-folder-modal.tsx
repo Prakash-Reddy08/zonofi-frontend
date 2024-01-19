@@ -170,8 +170,8 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             color: 'black',
           }}
         >
-          {props.isRenameFolder ? 'Rename' : 'Add'}
-          {props.isSubFolder ? 'Sub-folder' : 'Folder'}
+          {props.isRenameFolder ? 'Rename' : 'Add '}
+          {props.isSubFolder ? 'Sub-folder' : 'Folder '}
         </div>
       </div>
       <div

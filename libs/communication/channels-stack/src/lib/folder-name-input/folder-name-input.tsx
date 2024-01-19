@@ -47,7 +47,7 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
         }}
         disabled={props.disableInput || false}
         value={props.channelName}
-        label="Folder Name"
+        label="Name"
         style={{ width: '100%' }}
         onChange={(e) => {
           const maxLength = 24;
