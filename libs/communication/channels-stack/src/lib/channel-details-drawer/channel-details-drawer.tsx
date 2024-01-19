@@ -54,14 +54,14 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const loggedInUser = useGetLoggedInUserType();
   const folderList = useAppSelector(getAllFolders);
 
-  // React.useEffect(() => {
-  //   if (open) {
-  //     getChannelDetails({
-  //       workspaceId: workspaceId,
-  //       channelId: channel?.id,
-  //     });
-  //   }
-  // }, [channel?.id, open]);
+  React.useEffect(() => {
+    if (open) {
+      getChannelDetails({
+        workspaceId: workspaceId,
+        channelId: channel?.id,
+      });
+    }
+  }, [channel?.id, open]);
 
   React.useEffect(() => {
     if (deleteChannelResponse.isSuccess) {

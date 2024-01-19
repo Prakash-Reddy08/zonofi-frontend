@@ -92,6 +92,8 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
           members: updateMembers,
         })
       );
+    } else {
+      setOpenWarningModal(false)
     }
   }, [addResponse]);
 
@@ -167,7 +169,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
       )}
       <WarningModal
         open={openWarningModal}
-        heading={''}
+        heading={'Warning'}
         content={'Do you want to remove this user?'}
         primaryButton={{
           text: 'Cancel',

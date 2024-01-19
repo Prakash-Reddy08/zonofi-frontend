@@ -114,8 +114,9 @@ export const filtersApi = Api.injectEndpoints({
       query: (args) => ({
         url: `teams/list/${
           args.workspaceId
-        }?includeCustomerGroups=${true}&includePendingInvites=${true}&includeInactive=${true}`,
+        }?includeCustomerGroups=${true}`,
         method: 'GET',
+        params: args
       }),
       providesTags: ['TeamInvites'],
     }),

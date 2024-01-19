@@ -135,6 +135,8 @@ export interface ChannelTeamMember {
   employeeName?: string;
   cityName?: null | string;
   stateName?: null | string;
+  isActive?: boolean;
+  mobile?: string;
 }
 
 export interface MoveChannelRequest {

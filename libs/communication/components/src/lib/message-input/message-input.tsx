@@ -1,18 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useAtom } from 'jotai';
 import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import { Media, MessagePayload } from '../types';
 import {
-  ThemeAtom,
-  TypingIndicatorTimeoutAtom,
-  UsersMetaAtom,
-  ErrorFunctionAtom,
-} from '../state-atoms';
-import { UriFileInput } from 'pubnub';
-import {
   dispatch,
   getCurrentChannelId,
+  getTypingIndicatorTimeout,
   getUserData,
   updateMessageMedia,
   useAppSelector,
@@ -47,11 +40,11 @@ export interface CommonMessageInputProps {
   /** Callback to modify message content before sending it. This only works for text messages, not files. */
   onBeforeSend?: (value: MessagePayload) => MessagePayload;
   /** Callback for extra actions after sending a message. */
-  onSend?: (value: MessagePayload | File | UriFileInput) => void;
+  onSend?: (value: MessagePayload) => void;
   /** Option to provide an extra actions renderer to add custom action buttons to the input. */
   extraActionsRenderer?: () => JSX.Element;
   /** Callback to render custom file preview JSX Element */
-  filePreviewRenderer?: (file: File | UriFileInput) => JSX.Element | null;
+  filePreviewRenderer?: (file: File) => JSX.Element | null;
 }
 
 /**
@@ -69,12 +62,8 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
   const [loader, setLoader] = useState(false);
-  const [users] = useAtom(UsersMetaAtom);
-  const [theme] = useAtom(ThemeAtom);
   const channel = useAppSelector(getCurrentChannelId);
-  const [onErrorObj] = useAtom(ErrorFunctionAtom);
-  const onError = onErrorObj.function;
-  const [typingIndicatorTimeout] = useAtom(TypingIndicatorTimeoutAtom);
+  const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
 
   /*
   /* Helper functions
@@ -114,26 +103,20 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
 
       if (file?.length) {
         try {
-          const files = [];
+          const files: Media[] = [];
           await Promise.all(
             file?.map(async (f) => {
-              if (message?.type === MessageType.IMAGE) {
-                const resizedPics: any = await ResizeImages([f]);
-                f.uri = resizedPics[0].path;
-              }
               const { file } = f;
               const fileInfo = {
                 name: file.name,
-                type: file.type,
+                cntType: file.type,
               };
+
               const presignedUrl = await getMediaUrl(
                 message?._id,
                 channel,
                 pubnub.getUUID(),
-                {
-                  name: file.name,
-                  cntType: file.type,
-                },
+                fileInfo,
                 'put'
               );
               const uploadFile = { type: f.file.type, uri: f.uri as string };
@@ -149,7 +132,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           dispatch(updateMessageMedia({ msgId: messageId, files: localFiles }));
           message = { ...message, media: files };
         } catch (error) {
-          onError(error);
+          console.error(error);
         }
       }
 
@@ -158,9 +141,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       if (typingIndicator) stopTypingIndicator();
       clearInput();
     } catch (e) {
-      console.log('ERROR: ', e);
-
-      onError(e);
+      console.error('ERROR: ', e);
     } finally {
       setLoader(false);
     }
@@ -173,7 +154,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       const message = { message: { type: 'typing_on' }, channel };
       pubnub.signal(message);
     } catch (e) {
-      onError(e);
+      console.error(e);
     }
   };
 
@@ -184,7 +165,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       const message = { message: { type: 'typing_off' }, channel };
       pubnub.signal(message);
     } catch (e) {
-      onError(e);
+      console.error(e);
     }
   };
 
@@ -214,11 +195,9 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     setFile,
     isValidInputText,
     loader,
-    onError,
     sendMessage,
     setText,
     text,
-    theme,
     startTypingIndicator,
     stopTypingIndicator,
     messageType,

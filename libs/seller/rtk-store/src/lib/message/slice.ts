@@ -1,6 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Media, MessageEnvelope } from './model';
+import { Media, MessageEnvelope, UserData } from './model';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
@@ -8,12 +8,18 @@ export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
   msgPagination: { [channel: string]: boolean };
   msgMedia: { [msgId: string]: Media[] };
+  typingIndicator: { [chnlId: string]: { [userId: string]: string | null } };
+  typingIndicatorTimeout: number;
+  usersMetaData: { [userId: string]: UserData };
 }
 
 export const initialMsgState: MsgState = {
   messages: {},
   msgPagination: {},
   msgMedia: {},
+  typingIndicator: {},
+  typingIndicatorTimeout: 10,
+  usersMetaData: {},
 };
 
 export const msgSlice = createSlice({
@@ -49,6 +55,19 @@ export const msgSlice = createSlice({
       const { files, msgId } = action.payload;
       state.msgMedia[msgId] = files;
     },
+    updateTypingIndicator(
+      state,
+      action: PayloadAction<{
+        [chnlId: string]: { [userId: string]: string | null };
+      }>
+    ) {
+      const typingIndicator = { ...state.typingIndicator };
+      const updated = { ...typingIndicator, ...action.payload };
+      state.typingIndicator = updated;
+    },
+    addUserMetaData(state, action: PayloadAction<UserData>) {
+      state.usersMetaData[action.payload.id] = action.payload;
+    },
   },
 });
 
@@ -57,6 +76,8 @@ export const {
   updateMessagesByChannelId,
   updateChannelPagination,
   updateMessageMedia,
+  updateTypingIndicator,
+  addUserMetaData,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -82,4 +103,25 @@ export const getCurrentChannelPagination = (channelId: string) =>
 export const getMessageMedia = createSelector(
   getMsgSliceState,
   (state) => state.msgMedia
+);
+
+export const getTypingIndicators = createSelector(
+  getMsgSliceState,
+  (state) => state.typingIndicator
+);
+
+export const getCurrentChannelTypingIndicator = (channelId: string) =>
+  createSelector(
+    getMsgSliceState,
+    (state) => state.typingIndicator?.[channelId] || {}
+  );
+
+export const getTypingIndicatorTimeout = createSelector(
+  getMsgSliceState,
+  (state) => state.typingIndicatorTimeout
+);
+
+export const getAllUsersMetaData = createSelector(
+  getMsgSliceState,
+  (state) => state.usersMetaData
 );

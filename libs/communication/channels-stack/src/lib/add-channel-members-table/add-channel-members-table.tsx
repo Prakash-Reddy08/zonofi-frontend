@@ -76,14 +76,18 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
           : SHARED_SVGS.Neutral
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      if (selectedIds?.length === customersList?.length) {
-        setSelectedIds([]);
+      if (type === 'customers') {
+        if (selectedIds?.length === customersList?.length) {
+          setSelectedIds([]);
+        } else {
+          setSelectedIds(customersList?.map((item) => item?.id));
+        }
       } else {
-        setSelectedIds(
-          type === 'customers'
-            ? customersList?.map((item) => item?.id)
-            : teamMemberList.map((item) => item?.id)
-        );
+        if (selectedIds?.length === teamMemberList?.length) {
+          setSelectedIds([]);
+        } else {
+          setSelectedIds(teamMemberList.map((item) => item?.id));
+        }
       }
     },
   };
@@ -163,9 +167,8 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
         return {
           teamMemberName: renderCheckBoxNavigate(item),
           type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
-          customerCode: '',
-          city: item?.cityName,
-          state: '',
+          mobile: item?.mobile,
+          status: item?.isActive ? 'Active' : 'Inactive',
           added: (
             <AddMemberButton
               memberId={item?.id}
