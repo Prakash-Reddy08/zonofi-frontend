@@ -157,6 +157,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
             <AddMemberButton
               memberId={item?.id}
               type="customers"
+              isDisabled={selectedIds?.includes(item?.id)}
               memberList={channelMemberList}
               addMember={addMember}
               removeMember={removeMember}
@@ -175,6 +176,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
             <AddMemberButton
               memberId={item?.id}
               type="teamMembers"
+              isDisabled={selectedIds?.includes(item?.id)}
               memberList={channelMemberList}
               addMember={addMember}
               removeMember={removeMember}
