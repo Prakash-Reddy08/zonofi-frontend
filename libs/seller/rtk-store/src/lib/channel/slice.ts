@@ -114,26 +114,42 @@ export const commsSlice = createSlice({
               }
             }
 
-            // // If the item has subfolders, search for matches inside
-            // if (item.subFolders && item.subFolders.length > 0) {
-            //   const parentFolderIds = item.subFolders.
-            //   results[item.id] = {
-            //     ...item,
-            //     subFolders: item.subFolders?.filter((subfolder) => {
-            //       if (
-            //         subfolder?.channels &&
-            //         subfolder.channels.some((channel) =>
-            //           state.channels[channel].channelName
-            //             .toLowerCase()
-            //             .includes(query.toLowerCase())
-            //         )
-            //       ) {
-            //         return true;
-            //       }
-            //       return false;
-            //     }),
-            //   };
-            // }
+            // If the item has subfolders, search for matches inside
+            if (item.subFolders && item.subFolders.length > 0) {
+              const isThisParentHasMatchingSubChannels = item.subFolders.some(
+                (subfolder) => {
+                  if (
+                    subfolder?.channels &&
+                    subfolder.channels.some((channel) =>
+                      state.channels[channel].channelName
+                        .toLowerCase()
+                        .includes(query.toLowerCase())
+                    )
+                  ) {
+                    return true;
+                  }
+                  return false;
+                }
+              );
+              if (isThisParentHasMatchingSubChannels) {
+                results[item.id] = {
+                  ...item,
+                  subFolders: item.subFolders?.filter((subfolder) => {
+                    if (
+                      subfolder?.channels &&
+                      subfolder.channels.some((channel) =>
+                        state.channels[channel].channelName
+                          .toLowerCase()
+                          .includes(query.toLowerCase())
+                      )
+                    ) {
+                      return true;
+                    }
+                    return false;
+                  }),
+                };
+              }
+            }
 
             // Include parent folders in the results with parentId preserved
             if (parentId && results[parentId]) {
