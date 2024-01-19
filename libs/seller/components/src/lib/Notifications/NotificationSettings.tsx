@@ -158,6 +158,7 @@ export const NotificationSettings: React.FC = () => {
       await updateNotifications({
         workspaceId,
         NotificationPreferences: NotificationPreferences,
+        sellerWorkspaceId: workspaceId,
       });
     } catch (e) {
       console.log('error', e);

@@ -16,7 +16,7 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { ActivityIndicator, Text } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import WarningModal from '../warning-modal/warning-modal';
 
 interface AddMemberButtonProps {
@@ -55,10 +55,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     customerIds: [],
     memberIds: [],
     inviteId,
-    sellerWorkspaceId:
-      selectedPrincipal?.workspaceId === ''
-        ? workspaceId
-        : selectedPrincipal?.workspaceId,
+    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
   };
 
   const onAddMember = () => {
