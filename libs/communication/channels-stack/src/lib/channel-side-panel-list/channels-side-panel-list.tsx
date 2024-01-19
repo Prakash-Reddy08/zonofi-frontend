@@ -186,78 +186,90 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   }, [deleteFolderResponse]);
 
   const getFolderItems = () => {
-    return Object.values(folderListData).map((folder) => {
-      const children = [];
-      if (
-        folder.subFolders &&
-        folder?.subFolders?.length > 0 &&
-        selectedChannelData.id
-      ) {
-        folder.subFolders?.forEach((subfolder) => {
-          children.push({
-            label: (
-              <div
-                style={{
-                  ...theme.fontConfig.regular,
-                  fontSize: 14,
-                  color: 'black',
-                  textTransform: 'none',
-                }}
-              >
-                {' '}
-                <Icon
-                  name="folder"
-                  style={{ marginRight: 10 }}
-                  size={12}
-                  color="#5995C7"
-                  type="ionicon"
-                />
-                {subfolder.name}{' '}
-              </div>
-            ),
-            callback: (event, item) => {
-              console.log('Save As > Option 1 clicked', event, item);
-              setSelectedMoveFolderId(subfolder.id);
-              selectedFolderData.id
-                ? setMoveFolderModalOpen(true)
-                : setMoveChannelModalOpen(true);
-              setRightClickPopoverOpen(false);
-            },
+    return Object.values(folderListData)
+      .filter((folder) => !folder.parentId)
+      .map((folder) => {
+        const children = [];
+        if (
+          folder.subFolders &&
+          folder?.subFolders?.length > 0 &&
+          selectedChannelData.id
+        ) {
+          folder.subFolders?.forEach((subfolder) => {
+            children.push({
+              label: (
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: 14,
+                    color: 'black',
+                    textTransform: 'none',
+                  }}
+                >
+                  {' '}
+                  <Icon
+                    name="folder"
+                    style={{ marginRight: 6 }}
+                    size={12}
+                    color="#5995C7"
+                    type="ionicon"
+                  />
+                  {subfolder.name}{' '}
+                </div>
+              ),
+
+              callback: (event, item) => {
+                console.log('Save As > Option 1 clicked', event, item);
+                setSelectedMoveFolderId(subfolder.id);
+                selectedFolderData.id
+                  ? setMoveFolderModalOpen(true)
+                  : setMoveChannelModalOpen(true);
+                setRightClickPopoverOpen(false);
+              },
+            });
           });
-        });
-      }
+        }
 
-      return {
-        label: (
-          <div
-            style={{
-              ...theme.fontConfig.regular,
-              fontSize: 14,
-              color: 'black',
-              textTransform: 'none',
-            }}
-          >
-            {' '}
+        return {
+          label: (
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 14,
+                color: 'black',
+                textTransform: 'none',
+              }}
+            >
+              {' '}
+              <Icon
+                name="megaphone"
+                size={12}
+                color="#5995C7"
+                type="foundation"
+                style={{ marginRight: 10 }}
+              />
+              {folder.name}{' '}
+            </div>
+          ),
+          rightIcon: (
             <Icon
-              name="megaphone"
-              size={12}
-              color="#5995C7"
-              type="foundation"
-              style={{ marginRight: 10 }}
+              type="antdesign"
+              style={{ marginRight: 6, marginLeft: 10 }}
+              size={8}
+              color="black"
+              name="caretright"
             />
-            {folder.name}{' '}
-          </div>
-        ),
-        callback: (event, item) => {
-          console.log('Save As > Option 1 clicked', event, item);
-          setSelectedMoveFolderId(folder.id);
+          ),
+          callback: (event, item) => {
+            console.log('Save As > Option 1 clicked', event, item);
+            setSelectedMoveFolderId(folder.id);
 
-          setMoveChannelModalOpen(true);
-          setRightClickPopoverOpen(false);
-        },
-        items: children,
-      };
-    });
+            setMoveChannelModalOpen(true);
+            setRightClickPopoverOpen(false);
+          },
+          items: children,
+        };
+      });
   };
 
   const menuItemsData = {
@@ -351,6 +363,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           }}
           ButtonProps={{
             variant: 'text',
+            endIcon: null,
             style: {
               width: '100%',
               display: 'flex',
