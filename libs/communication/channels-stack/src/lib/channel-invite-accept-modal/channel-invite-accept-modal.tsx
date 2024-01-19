@@ -40,34 +40,41 @@ export const ChannelInviteAcceptModal = (
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const inviteChannelData = useAppSelector(getInviteChannelData);
+    const sellerWorkspaceId = selectedPrincipal.workspaceId;
 
-  React.useEffect(() => {
-    if (acceptInviteResponse.isSuccess) {
-      dispatch(
-        updateInviteChannelData({ ...inviteChannelData, modalOpen: false })
-      );
-    }
-  }, [acceptInviteResponse]);
+    React.useEffect(() => {
+      if (acceptInviteResponse.isSuccess) {
+        dispatch(
+          updateInviteChannelData({ ...inviteChannelData, modalOpen: false })
+        );
+                  props.setModalOpen(false);
 
-  //   React.useEffect(() => {
-  //     setFolderName(props.selectedFolderData.name);
-  //   }, [props.selectedFolderData]);
+      }
+    }, [acceptInviteResponse]);
 
-  const handleAccept = () => {
-    const { channelId } = inviteChannelData;
-    let payload: AcceptChannelInviteRequest = {
-      inviteId,
-      workspaceId,
-      channelId,
-    };
-    if (loggedInUser === 'distributor') {
-      payload = {
-        ...payload,
-        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+    //   React.useEffect(() => {
+    //     setFolderName(props.selectedFolderData.name);
+    //   }, [props.selectedFolderData]);
+
+    const handleAccept = () => {
+      const { channelId } = inviteChannelData;
+      let payload: AcceptChannelInviteRequest = {
+        inviteId,
+        workspaceId,
+        channelId,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       };
-    }
-    acceptInvite(payload);
-  };
+      if (loggedInUser === 'distributor') {
+        payload = {
+          ...payload,
+          principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+          sellerWorkspaceId:
+            sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+        };
+      }
+      acceptInvite(payload);
+    };
 
   const acceptButton = () => (
     <div
@@ -137,9 +144,9 @@ export const ChannelInviteAcceptModal = (
             color: 'black',
           }}
         >
-          Congratulations! You're invited to join [Channel Name] as a
-          distributor by [Principal's Name]. Click "Accept" to access the
-          channel. Welcome aboard!
+          Congratulations! You're invited to join a channel as a distributor by{' '}
+          {selectedPrincipal.spaceName}. Click "Accept" to access the channel.
+          Welcome aboard!
         </div>
       </div>
     </div>

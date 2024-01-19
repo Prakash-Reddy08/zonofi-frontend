@@ -1,6 +1,8 @@
 import React, { useContext } from 'react';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Button, ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { Button } from '../button/button';
+import { colors } from '../colors/colors';
+import { SHARED_SVGS } from '../assets';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export const WarningModal = ({
@@ -25,7 +27,7 @@ export const WarningModal = ({
       <View style={styles.warningModalContentSectionOne}>
         <View style={styles.warningModalIconContainer}>
           <Image
-            source={{ uri: SVGS.WarningSymbol }}
+            source={{ uri: SHARED_SVGS.WarningSymbol }}
             style={{
               height: 100,
               width: 100,

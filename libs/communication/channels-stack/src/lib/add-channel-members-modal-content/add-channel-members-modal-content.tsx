@@ -5,12 +5,16 @@ import {
 import {
   AddChannelMemberRequest,
   ChannelMembers,
+  CustomerData,
   ListInputItemOptions,
-  addChannelMembers,
+  TeamMember,
+  upsertChannel,
+  clearAppliedFilter,
   dispatch,
   getAppliedFilters,
   getConfigByTableKey,
   getCurrentChannel,
+  getPrincipalWorkspaceDetails,
   getSearchKey,
   getUser,
   getUserData,
@@ -24,15 +28,17 @@ import {
   Button,
   CustomFooter,
   RadioButton,
+  TableSkeleton,
   ThemeContext,
   getSelectedFilterIds,
   globalStyles,
 } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { AddChannelMembersHeader } from '../add-channel-members-header/add-channel-members-header';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import AddChannelMembersTable from '../add-channel-members-table/add-channel-members-table';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 export interface IAddChannelMembersModalContentProps {
   onClose: () => void;
@@ -45,6 +51,21 @@ const OPTIONS = [
   { value: 'customers', label: 'Add Customers' },
   { value: 'teamMembers', label: 'Add Team Members' },
 ];
+
+enum Alphabets {
+  'A-C' = 'a-c',
+  'D-F' = 'd-f',
+  'G-I' = 'g-i',
+  'J-L' = 'j-l',
+  'M-P' = 'm-p',
+  'Q-S' = 'q-s',
+  'T-V' = 't-v',
+  'W-Z' = 'w-z',
+}
+enum View_ {
+  NOT_ADDED = 'notAdded',
+  ADDED = 'alreadyAdded',
+}
 
 export const AddChannelMembersModalContent = (
   props: IAddChannelMembersModalContentProps
@@ -59,12 +80,23 @@ export const AddChannelMembersModalContent = (
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerListSearchQuery();
+  const [fetchCustomerFilters, customerFiltersResponse] =
+    useLazyGetCustomerListSearchQuery();
+  const [isCustomPagination, setIsCustomPagination] = useState(false);
+
+  const [filteredCustomersList, setFilterdCustomersList] = useState<
+    CustomerData[]
+  >([]);
+
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
+  const [filteredTeamMembers, setFilteredTeamMembers] = useState<TeamMember[]>(
+    []
+  );
   const searchTerm = useAppSelector(getSearchKey);
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -76,6 +108,9 @@ export const AddChannelMembersModalContent = (
   const userId = useAppSelector(getUser).id;
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
+  const sellerWorkspaceId = useAppSelector(
+    getPrincipalWorkspaceDetails
+  )?.sellerId;
 
   React.useEffect(() => {
     if (props.tabSelection) {
@@ -86,26 +121,126 @@ export const AddChannelMembersModalContent = (
   React.useEffect(() => {
     setPageNo(1);
     setPageSize(20);
+    setSelectedIds([]);
   }, [selectedType]);
 
+  const getAlphabetFilters = (key: Alphabets, customerData: CustomerData[]) => {
+    const getFilteredList = (list: string[]) =>
+      customerData?.filter((item: CustomerData) =>
+        list.includes(item?.name ? item?.name[0] : '')
+      ) ?? [];
+    switch (key) {
+      case Alphabets['A-C']:
+        return getFilteredList(['a', 'b', 'c', 'A', 'B', 'C']);
+      case Alphabets['D-F']:
+        return getFilteredList(['d', 'e', 'f', 'D', 'E', 'F']);
+      case Alphabets['G-I']:
+        return getFilteredList(['g', 'h', 'i', 'G', 'H', 'I']);
+      case Alphabets['J-L']:
+        return getFilteredList(['j', 'k', 'l', 'J', 'K', 'L']);
+      case Alphabets['M-P']:
+        return getFilteredList(['m', 'n', 'o', 'p', 'M', 'N', 'O', 'P']);
+      case Alphabets['Q-S']:
+        return getFilteredList(['q', 'r', 's', 'Q', 'R', 'S']);
+      case Alphabets['T-V']:
+        return getFilteredList(['t', 'u', 'v', 'T', 'U', 'V']);
+      case Alphabets['W-Z']:
+        return getFilteredList(['w', 'x', 'y', 'z', 'W', 'X', 'Y', 'Z']);
+      default:
+        return filteredCustomersList;
+    }
+  };
+
+  const divisionIds = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.divisions
+  );
+  const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
+
+  const viewId = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.view
+  )[0];
+
+  const alphabetsId = getSelectedFilterIds(
+    appliedFilters,
+    ListInputItemOptions.alphabets
+  )[0];
+
   const fetchCustomersList = () => {
-    const divisionIds = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.divisions
-    );
-    const cfaIds = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.cfa
-    );
-    fetchCustomers({
+    const isAppliedFilter = !_.isUndefined(viewId) || !_.isEmpty(alphabetsId);
+
+    const params = {
       workspaceId: workspaceId,
       divisionIds,
       cfaIds,
-      pageNo,
-      pageSize,
-      searchKey: searchTerm?.length && searchTerm?.length > 1 ? searchTerm : '',
-    });
+    };
+    if ((searchTerm?.length && searchTerm?.length > 1) || isAppliedFilter) {
+      fetchCustomerFilters({
+        ...params,
+        searchKey: searchTerm,
+        pageSize: customersResponse?.data?.totalCount ?? pageSize,
+      });
+      setIsCustomPagination(true);
+    } else {
+      fetchCustomers({
+        ...params,
+        pageNo,
+        pageSize,
+        searchKey: '',
+      });
+      setIsCustomPagination(false);
+    }
   };
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearAppliedFilter());
+    };
+  }, []);
+
+  useEffect(() => {
+    if (teamMemberResponse?.data && teamMemberResponse?.isSuccess) {
+      setFilteredTeamMembers(teamMemberResponse?.data);
+    }
+  }, [teamMemberResponse]);
+
+  const setFilters = (customerData: CustomerData[]) => {
+    if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
+      const filteredList = !_.isUndefined(alphabetsId)
+        ? getAlphabetFilters(alphabetsId as Alphabets, customerData)
+        : customerData ?? [];
+      if (_.isUndefined(viewId)) {
+        setFilterdCustomersList(filteredList);
+      } else {
+        const filteredViewList =
+          viewId === View_.ADDED
+            ? filteredList?.filter((x) => channelMemberList?.includes(x?.id))
+            : filteredList?.filter((x) => !channelMemberList?.includes(x?.id));
+        setFilterdCustomersList(filteredViewList);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (customerFiltersResponse?.data && customerFiltersResponse?.isSuccess) {
+      if (searchTerm && searchTerm?.length > 1) {
+        setFilterdCustomersList(customerFiltersResponse?.data?.customers ?? []);
+      } else {
+        setFilters(customerFiltersResponse?.data?.customers ?? []);
+      }
+    }
+  }, [customerFiltersResponse]);
+
+  useEffect(() => {
+    if (customersResponse?.data && customersResponse?.isSuccess) {
+      if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
+        setFilters(customersResponse?.data?.customers ?? []);
+      } else {
+        setFilterdCustomersList(customersResponse?.data?.customers ?? []);
+      }
+    }
+  }, [customersResponse]);
 
   useEffect(() => {
     if (selectedType === 'customers') {
@@ -127,7 +262,26 @@ export const AddChannelMembersModalContent = (
   ]);
 
   useEffect(() => {
-    fetchCustomersList();
+    if (selectedType === 'customers') {
+      fetchCustomersList();
+    } else {
+      if (searchTerm && searchTerm?.length > 1) {
+        const filteredList = searchTerm
+          ? teamMemberResponse?.data?.filter(
+              (x) =>
+                x.name
+                  .toLowerCase()
+                  .includes(searchTerm.toLowerCase().replace(' ', '')) ||
+                x.mobile
+                  .toLowerCase()
+                  .includes(searchTerm.toLowerCase().replace(' ', ''))
+            )
+          : teamMemberResponse?.data;
+        setFilteredTeamMembers(filteredList ?? []);
+      } else {
+        setFilteredTeamMembers(teamMemberResponse?.data ?? []);
+      }
+    }
   }, [searchTerm]);
 
   useEffect(() => {
@@ -149,9 +303,9 @@ export const AddChannelMembersModalContent = (
       }
       setChannelMemberList((prev) => [...prev, ...selectedIds]);
       dispatch(
-        addChannelMembers({
-          channelId: channel.id,
-          members: updateMembers,
+        upsertChannel({
+          ...channel,
+          channelMembers: updateMembers,
         })
       );
       setSelectedIds([]);
@@ -192,24 +346,39 @@ export const AddChannelMembersModalContent = (
             right={
               selectedType === 'customers'
                 ? ['search', 'filter', 'share', 'pagination']
-                : ['search', 'filter', 'share']
+                : ['search', 'filter', 'share', 'msg']
             }
-            iconSize={20}
-            search={{}}
+            iconSize={27}
+            search={{
+              placeholderText:
+                selectedType === 'customers'
+                  ? 'Search by Customer Name, Customer Code, Mobile Number'
+                  : 'Search by Name, and Mobile Number',
+            }}
             filter={
               selectedType === 'customers'
                 ? {
                     listInputItemOptions: [
+                      ListInputItemOptions.view,
+                      ListInputItemOptions.alphabets,
+                      ListInputItemOptions.groups,
                       ListInputItemOptions.divisions,
                       ListInputItemOptions.cfa,
+                      ListInputItemOptions.cities,
                     ],
                   }
                 : undefined
             }
             pagination={{
-              startRecord: customersResponse?.data?.startRecord ?? 0,
-              endRecord: customersResponse?.data?.endRecord ?? 0,
-              totalRecords: customersResponse?.data?.totalCount ?? 0,
+              startRecord: isCustomPagination
+                ? 0
+                : customersResponse?.data?.startRecord ?? 0,
+              endRecord: isCustomPagination
+                ? filteredCustomersList?.length
+                : customersResponse?.data?.endRecord ?? 0,
+              totalRecords: isCustomPagination
+                ? filteredCustomersList?.length
+                : customersResponse?.data?.totalCount ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo,
               lastPage: Math.ceil(
@@ -228,33 +397,61 @@ export const AddChannelMembersModalContent = (
                 }}
               >
                 {OPTIONS.map(({ value, label }) => (
-                  <div style={{ ...globalStyles.pR12 }}>
+                  <div style={{ ...globalStyles.pR16 }}>
                     <RadioButton
                       text={label}
                       isSelected={selectedType === value}
                       onPress={() => setSelectedType(value)}
+                      size={20}
                     />
                   </div>
                 ))}
               </div>,
             ]}
+            extraMessage={`  Members (${
+              teamMemberResponse?.data?.length ?? 0
+            })`}
           />
           <AppliedSmartFilterView />
         </div>
-        <AddChannelMembersTable
-          // @ts-ignore
-          columnConfig={
-            selectedType === 'customers' ? customersConfig : teamConfig
-          }
-          type={selectedType}
-          customersList={customersResponse?.data?.customers ?? []}
-          teamMemberList={teamMemberResponse?.data ?? []}
-          channelMemberList={channelMemberList}
-          setChannelMemberList={setChannelMemberList}
-          setSelectedIds={setSelectedIds}
-          selectedIds={selectedIds}
-          handleNavigate={() => {}}
-        />
+        {customersResponse?.isLoading ||
+        customerFiltersResponse?.isLoading ||
+        teamMemberResponse?.isLoading ? (
+          <View style={{ height: '75vh' }}>
+            <TableSkeleton columnCount={4} />
+          </View>
+        ) : (selectedType === 'customers' &&
+            _.isEmpty(filteredCustomersList)) ||
+          (selectedType === 'teamMembers' && _.isEmpty(filteredTeamMembers)) ? (
+          <View
+            style={{ height: '72vh', ...globalStyles.flexRowAlCenterJcCenter }}
+          >
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: theme.text.primary,
+                fontSize: 16,
+              }}
+            >
+              No Results Found.
+            </Text>
+          </View>
+        ) : (
+          <AddChannelMembersTable
+            // @ts-ignore
+            columnConfig={
+              selectedType === 'customers' ? customersConfig : teamConfig
+            }
+            type={selectedType}
+            customersList={filteredCustomersList ?? []}
+            teamMemberList={filteredTeamMembers ?? []}
+            channelMemberList={channelMemberList}
+            setChannelMemberList={setChannelMemberList}
+            setSelectedIds={setSelectedIds}
+            selectedIds={selectedIds}
+            handleNavigate={() => {}}
+          />
+        )}
       </div>
       {selectedIds?.length > 0 && (
         <CustomFooter
@@ -287,11 +484,26 @@ export const AddChannelMembersModalContent = (
                   customerIds: [],
                   memberIds: [],
                   inviteId,
+                  sellerWorkspaceId: '',
                 };
                 selectedType === 'customers'
-                  ? addChannelMember({ ...payload, customerIds: selectedIds })
+                  ? addChannelMember({
+                      ...payload,
+                      customerIds: selectedIds,
+                      sellerWorkspaceId:
+                        sellerWorkspaceId === ''
+                          ? workspaceId
+                          : sellerWorkspaceId,
+                    })
                   : selectedType === 'teamMembers' &&
-                    addChannelMember({ ...payload, memberIds: selectedIds });
+                    addChannelMember({
+                      ...payload,
+                      memberIds: selectedIds,
+                      sellerWorkspaceId:
+                        sellerWorkspaceId === ''
+                          ? workspaceId
+                          : sellerWorkspaceId,
+                    });
               }}
               gradientColors={Object.values(theme.gradientButton)}
               textStyle={[

@@ -23,9 +23,6 @@ import { EmojiPickerElementProps } from '../types';
 import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import { ChannelType } from '@zonofi/shared';
-import { AppChannelWelcomeMessage } from './app-channel-welcome-message';
 import _ from 'lodash';
 
 export type MessageListProps = CommonMessageListProps & {
@@ -56,7 +53,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     getUser,
     isOwnMessage,
     messages,
-    onError,
     paginationEnd,
     prevChannel,
     prevMessages,
@@ -68,7 +64,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     setReactingToMessage,
     setScrolledBottom,
     setUnreadMessages,
-    theme,
     unreadMessages,
     users,
     initMessagesLoaded,
@@ -93,7 +88,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const isBottomVisible = useIntersectionObserver(endRef)?.isIntersecting;
   const mutationEntry = useMutationObserver(listRef, { childList: true });
   const resizeEntry = useResizeObserver(listRef);
-  const currentChannel = useAppSelector(getCurrentChannel);
 
   /*
   /* Commands
@@ -122,7 +116,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
       setReactingToMessage(timetoken);
       setEmojiPickerShown(true);
     } catch (e) {
-      onError(e);
+      console.error(e);
     }
   }
 
@@ -138,7 +132,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
       addReaction(emoji.native, reactingToMessage);
       setEmojiPickerShown(false);
     } catch (e) {
-      onError(e);
+      console.error(e);
     }
   }
 
@@ -196,7 +190,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         });
     }
     setScrolledBottom(isBottomVisible);
-  }, [isBottomVisible, setScrolledBottom, setUnreadMessages, messages]);
+  }, [isBottomVisible, setScrolledBottom, setUnreadMessages, messages, pubnub]);
 
   useEffect(() => {
     if (scrolledBottom && mutationEntry?.addedNodes?.length) scrollToBottom();
@@ -252,9 +246,12 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   };
 
   return _.isEmpty(channel) ? (
-    <div className="pn-msg__empty">Please select a Channel</div>
+    <div className="pn-msg__empty">
+      Please select a Channel
+      <div ref={endRef} className="pn-msg-list__bottom-ref" />
+    </div>
   ) : (
-    <div className={`pn-msg-list pn-msg-list--${theme}`}>
+    <div className={`pn-msg-list pn-msg-list--light`}>
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
           {unreadMessages} new message{unreadMessages > 1 ? 's' : ''}{' '}
@@ -275,14 +272,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
 
         <div className="pn-msg-list__spacer" />
 
-        {(!props.fetchMessages || !fetchingMessages) &&
-          currentChannel?.type !== ChannelType.APP && (
-            <WelcomeMessage addCustomerModal={props.addCustomerModal} />
-          )}
-        {(!props.fetchMessages || !fetchingMessages) &&
-          currentChannel?.type === ChannelType.APP && (
-            <AppChannelWelcomeMessage />
-          )}
+        {(!props.fetchMessages || !fetchingMessages) && (
+          <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+        )}
 
         {messages &&
           messages.map((m) => (
@@ -293,11 +285,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
             />
           ))}
 
-        {props.children}
-
-        <div className="pn-msg-list__bottom-ref">
-          <div ref={endRef}></div>
-        </div>
+        <div ref={endRef} className="pn-msg-list__bottom-ref" />
 
         {props.reactionsPicker && (
           <div

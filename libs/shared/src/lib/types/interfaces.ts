@@ -755,20 +755,23 @@ export type CommsDetailsCustomersColumnKey =
   | 'customerCode'
   | 'city'
   | 'state'
-  | 'added';
+  | 'action';
 
 export type CommsTeamMembersColumnKey =
   | 'teamMemberName'
   | 'type'
-  | 'city'
-  | 'state'
+  | 'mobile'
+  | 'status'
   | 'added';
 
 export type CommsDetailsTeamMembersColumnKey =
   | 'teamMemberName'
+  | 'type'
   | 'city'
   | 'state'
-  | 'added';
+  // | 'mobile'
+  // | 'status'
+  | 'action';
 
 export interface ColumnConfig {
   name: string;

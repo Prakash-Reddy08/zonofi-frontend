@@ -1,8 +1,6 @@
-import { ReactNode } from "react";
-import { usePubNub } from "pubnub-react";
-import { useAtom } from "jotai";
-import { UserEntity } from "../types";
-import { ThemeAtom } from "../state-atoms";
+import { ReactNode } from 'react';
+import { usePubNub } from 'pubnub-react';
+import { UserEntity } from '../types';
 
 export interface CommonMemberListProps {
   children?: ReactNode;
@@ -32,7 +30,6 @@ export interface CommonMemberListProps {
  */
 export const useMemberListCore = (props: CommonMemberListProps) => {
   const pubnub = usePubNub();
-  const [theme] = useAtom(ThemeAtom);
 
   /*
   /* Helper functions
@@ -55,11 +52,11 @@ export const useMemberListCore = (props: CommonMemberListProps) => {
     if (isPresentMember(a.id) && !isPresentMember(b.id)) return -1;
     if (isPresentMember(b.id) && !isPresentMember(a.id)) return 1;
 
-    return a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+    return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
   };
 
   const memberFromString = (member: UserEntity | string) => {
-    if (typeof member === "string") {
+    if (typeof member === 'string') {
       return {
         id: member,
         name: member,
@@ -82,6 +79,5 @@ export const useMemberListCore = (props: CommonMemberListProps) => {
     isPresentMember,
     memberFromString,
     memberSorter,
-    theme,
   };
 };
