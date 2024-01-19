@@ -10,6 +10,7 @@ import {
   useAppSelector,
   addChannelMembers,
   useRemoveChannelMemberMutation,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect, useState } from 'react';
@@ -43,6 +44,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
   const [openWarningModal, setOpenWarningModal] = useState(false);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const payload: AddChannelMemberRequest = {
     channelId: channel.id,
@@ -51,7 +53,10 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     customerIds: [],
     memberIds: [],
     inviteId,
-    sellerWorkspaceId: '',
+    sellerWorkspaceId:
+      selectedPrincipal?.workspaceId === ''
+        ? workspaceId
+        : selectedPrincipal?.workspaceId,
   };
 
   const onAddMember = () => {
@@ -93,7 +98,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
         })
       );
     } else {
-      setOpenWarningModal(false)
+      setOpenWarningModal(false);
     }
   }, [addResponse]);
 
