@@ -165,7 +165,7 @@ export const CfaList: React.FC<CfaListProps> = ({
                 alignSelf: 'center',
               }}
             >
-              <Avatar title={data.supplierName} cfa={true} size={22} />
+              <Avatar title={data.supplierName} cfa={true} size={32} />
             </span>
             <p
               style={{

@@ -25,6 +25,7 @@ interface AddMemberButtonProps {
   memberList: string[];
   addMember: (val: string) => void;
   removeMember: (val: string) => void;
+  isDisabled: boolean;
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
@@ -33,6 +34,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   memberList,
   addMember,
   removeMember,
+  isDisabled,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -146,7 +148,11 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
           <img
             src={SHARED_SVGS.DeleteIcon}
             alt=""
-            style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
+            style={{
+              marginLeft: 12,
+              height: 16,
+              cursor: 'pointer',
+            }}
             onClick={() => {
               setOpenWarningModal(true);
             }}
@@ -157,16 +163,18 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
           style={{
             ...theme.fontConfig.semiBold,
             fontSize: 14,
-            color: '#4481B4',
-            cursor: 'pointer',
+            color: isDisabled ? '#808285' : '#4481B4',
+            cursor: !isDisabled ? 'pointer' : undefined,
           }}
-          onClick={onAddMember}
+          onClick={() => {
+            !isDisabled && onAddMember();
+          }}
         >
           <Icon
             type="antdesign"
             name="plus"
             size={14}
-            color="#4481B4"
+            color={isDisabled ? '#808285' : '#4481B4'}
             style={{ marginRight: 4 }}
           />
           Add
