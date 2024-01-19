@@ -13,6 +13,8 @@ import {
 import {
   Checkbox,
   FormControl,
+  IconButton,
+  InputAdornment,
   InputLabel,
   ListItemText,
   MenuItem,
@@ -22,6 +24,7 @@ import {
   TextField,
 } from '@mui/material';
 import { isArray } from 'lodash';
+import Icon from 'react-native-easy-icon';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
@@ -42,6 +45,8 @@ interface useDrawerProps {
   dropdownOptions?: Record<any, any[]>;
   customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
   customSectionComponent?: Record<any, JSX.Element>;
+  handleRefreshClick?: Record<any, any>;
+  refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
 }
 
 export const useDrawer = ({
@@ -54,6 +59,8 @@ export const useDrawer = ({
   dropdownOptions,
   customOptionsComponent,
   customSectionComponent,
+  handleRefreshClick,
+  refreshIcon,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -136,6 +143,29 @@ export const useDrawer = ({
                     },
                   },
                 }}
+                endAdornment={
+                  refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={
+                          handleRefreshClick &&
+                          handleRefreshClick[drawerInput?.name]
+                        }
+                        edge="end"
+                        style={{ marginRight: 12 }}
+                      >
+                        <Icon
+                          name="reload"
+                          type="simple-line-icon"
+                          size={18}
+                          color={colors.gray.primary}
+                        />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : (
+                    <></>
+                  )
+                }
               >
                 {dropdownOptions &&
                   dropdownOptions[drawerInput?.name]?.map((option) => (
@@ -152,6 +182,16 @@ export const useDrawer = ({
                       )}
                     </MenuItem>
                   ))}
+                {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                  <MenuItem
+                    key={'new'}
+                    value={'new'}
+                    onClick={() => refreshIcon[drawerInput?.name]?.onClick()}
+                    sx={{ fontSize: 13, margin: 0 }}
+                  >
+                    + Add New {drawerInput?.label}
+                  </MenuItem>
+                ) : null}
               </Select>
             </FormControl>
           );

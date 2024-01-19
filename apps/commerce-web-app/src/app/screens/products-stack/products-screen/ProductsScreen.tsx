@@ -50,7 +50,6 @@ import {
 import Icon from 'react-native-easy-icon';
 import {
   UseTableConfigSelector,
-  useDrawer,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';

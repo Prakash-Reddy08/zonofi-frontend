@@ -31,6 +31,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { Hoverable } from 'react-native-web-hover';
+import { Checkbox, ListItemText, MenuItem } from '@mui/material';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -125,10 +126,19 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       >
         {productDetails?.cfas?.map((cfa) => {
           return (
-            <div>
-              {cfa?.supplierName}
-              <div>{cfa?.fulfillmentLocationCode}</div>
-            </div>
+            <AvatarNameStatus
+              companyName={cfa?.supplierName}
+              onClick={() => {}}
+              profilePic={cfa?.supplierName}
+              textOverflowLimit={40}
+              status={cfa?.fulfillmentLocationCode}
+              isHyperLink={false}
+              rootStyle={{
+                marginTop: 10,
+                marginBottom: 10,
+                display: 'flex',
+              }}
+            />
           );
         })}
       </div>
@@ -139,7 +149,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     return (
       <div
         style={{
-          height: 40,
+          height: 35,
           borderBottomColor: '#00000029',
           borderBottomWidth: 1,
           display: 'flex',
@@ -147,7 +157,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           alignItems: 'center',
           position: 'relative',
           paddingTop: 10,
-          paddingBottom: 10,
           paddingLeft: 20,
           paddingRight: 20,
         }}
@@ -160,6 +169,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
             onCfaSearch(e.target.value);
             setCfaSearchKey(e.target.value);
           }}
+          value={cfaSearchKey}
           style={{
             width: '100%',
             border: 'none',
@@ -167,6 +177,18 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
             ...theme.fontConfig.regular,
           }}
         />
+        {cfaSearchKey ? (
+          <Icon
+            type={'antdesign'}
+            name={'close'}
+            color={theme.text.primary}
+            size={20}
+            style={{ marginRight: 5 }}
+            onPress={() => {
+              setCfaSearchKey('');
+            }}
+          />
+        ) : null}
         <Icon
           type={'feather'}
           name={'search'}
@@ -187,6 +209,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
             width: '90%',
             backgroundColor: colors.white.color,
             overflowY: 'auto',
+            zIndex: 1,
           }}
         >
           {cfaSearchAPIResponse?.isLoading ? (
@@ -197,7 +220,23 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           ) : (
             cfaSearchAPIResponse?.data?.cfas?.map((cfa) => {
               return (
-                <div style={{ padding: 10 }} onClick={() => onSelectCfa(cfa)}>
+                <MenuItem
+                  key={cfa?.id}
+                  value={cfa?.id}
+                  onClick={() => onSelectCfa(cfa)}
+                >
+                  <Checkbox
+                    checked={
+                      productDetails?.cfas?.filter(
+                        (selectedCfa) => selectedCfa?.id === cfa?.id
+                      )?.length !== 0
+                    }
+                    style={{
+                      padding: 0,
+                      paddingRight: 6,
+                    }}
+                    size="small"
+                  />
                   <AvatarNameStatus
                     companyName={cfa?.supplierName}
                     onClick={() => {}}
@@ -206,7 +245,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                     status={cfa?.fulfillmentLocationCode}
                     isHyperLink={false}
                   />
-                </div>
+                </MenuItem>
               );
             })
           )}
@@ -257,6 +296,13 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       listPrice: 0,
       sales: Number(productDetails?.sales),
       minRemShelfLife: Number(productDetails?.shelfLife),
+      divisionCFACodes: productDetails?.cfas?.map((cfa) => {
+        return {
+          cfaCode: cfa?.fulfillmentLocationCode,
+          divisionCode: '',
+          isActive: cfa?.isActive,
+        };
+      }),
     };
     if (productDetails?.id !== 0) {
       productVariant = {
@@ -296,18 +342,25 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
-  const onSelectCfa = (cfa: Location) => {
+  const onSelectCfa = (selectedCfa: Location) => {
     setFormEdited(true);
     setProductDetails((prevState) => {
-      if (prevState?.cfas) {
-        return {
-          ...prevState,
-          cfas: [...prevState?.cfas, cfa],
-        };
+      if (prevState?.cfas?.length) {
+        const exists = prevState?.cfas?.filter(
+          (cfa) => cfa?.id === selectedCfa?.id
+        );
+        if (exists?.length === 0) {
+          return {
+            ...prevState,
+            cfas: [...prevState?.cfas, selectedCfa],
+          };
+        } else {
+          return prevState;
+        }
       } else {
         return {
           ...prevState,
-          cfas: [cfa],
+          cfas: [selectedCfa],
         };
       }
     });
@@ -332,6 +385,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           {renderSelectedCfas}
         </>
       ),
+    },
+    refreshIcon: {
+      division: {
+        enable: true,
+        onClick: () => {},
+      },
     },
   });
 

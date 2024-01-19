@@ -1,4 +1,4 @@
-import { Location } from "../cfa";
+import { Location } from '../cfa';
 
 export interface Products {
   total: number;
@@ -260,6 +260,11 @@ export interface ProductVariantList {
   id?: number;
   productId?: number;
   productVariantId?: number;
+  divisionCFACodes?: {
+    cfaCode: string;
+    divisionCode: string;
+    isActive: boolean;
+  }[];
 }
 
 export interface FacetListObj {
