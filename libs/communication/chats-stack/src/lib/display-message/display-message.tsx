@@ -76,40 +76,34 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     );
   };
 
-  const RemoveButton = ({ id }) => {
+  const RemoveButton = ({ id, isImage }) => {
     return (
       <COMMS_SVGS.XCircleIcon
-        className="pn-msg__media-edit__remove"
+        className={`pn-msg__media-edit__remove ${
+          isImage
+            ? 'pn-msg__media-edit__remove__image'
+            : 'pn-msg__media-edit__remove__document'
+        }`}
         onClick={() => setMediaIds((prev) => [...prev, id])}
       />
     );
   };
 
   const deleteMediaAction = async (mediaId: string) => {
-    await pubnub.addMessageAction(
-      {
-        channel: envelope?.channel || '',
-        messageTimetoken: String(envelope?.timetoken),
-        action: { type: 'deletedMedia', value: mediaId },
-      },
-      function (status, response) {
-        console.log(status, response);
-      }
-    );
+    await pubnub.addMessageAction({
+      channel: envelope?.channel || '',
+      messageTimetoken: String(envelope?.timetoken),
+      action: { type: 'deletedMedia', value: mediaId },
+    });
   };
 
   const onEditMessage = async () => {
-    await pubnub.addMessageAction(
-      {
-        channel: envelope?.channel || '',
-        messageTimetoken: String(envelope?.timetoken),
-        action: { type: 'updated', value: text },
-      },
-      function (status, response) {
-        console.log(status, response);
-      }
-    );
-    Promise.all(mediaIds.map(deleteMediaAction));
+    await pubnub.addMessageAction({
+      channel: envelope?.channel || '',
+      messageTimetoken: String(envelope?.timetoken),
+      action: { type: 'updated', value: text },
+    });
+    await Promise.all(mediaIds.map(deleteMediaAction));
     onCloseEdit();
   };
 
@@ -177,7 +171,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 }}
               />
               {isEdit ? (
-                <RemoveButton id={_id} />
+                <RemoveButton id={_id} isImage={true} />
               ) : (
                 <DownloadButton url={cUrl} name={name} type={cntType} />
               )}
@@ -198,7 +192,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           ) : (
             <span
               className={`pn-msg__document  ${
-                isEdit ? 'pn-msg__media__edit' : ''
+                isEdit ? 'pn-msg__media-edit' : ''
               }`}
               onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
               onLoad={() => {
@@ -215,7 +209,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 </div>
               </div>
               {isEdit ? (
-                <RemoveButton id={_id} />
+                <RemoveButton id={_id} isImage={false} />
               ) : (
                 !cntType?.startsWith('image') && (
                   <DownloadButton url={cUrl} name={name} type={cntType} />

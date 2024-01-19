@@ -6,7 +6,12 @@ import {
   ProperFetchMessagesResponse,
   UserData,
 } from '../types';
-import { usePrevious, isFilePayload, getMediaUrl } from '../helpers';
+import {
+  usePrevious,
+  isFilePayload,
+  getMediaUrl,
+  setMessageDelivered,
+} from '../helpers';
 import { MessageType } from '@zonofi/shared';
 import {
   MessageEnvelope,
@@ -174,6 +179,8 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
           //         requestMissingUser(r.uuid);
           //     });
           // }
+          setMessageDelivered(pubnub, m);
+
           return (m.message as MessagePayload).type !== MessageType.TEXT &&
             !m.actions?.['deleted']
             ? fetchFileUrl(m)

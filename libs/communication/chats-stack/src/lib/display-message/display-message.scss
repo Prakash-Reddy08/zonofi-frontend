@@ -116,12 +116,21 @@
     }
 
     &__remove {
-      position: absolute;
-      top: -8px;
-      right: -8px;
       background: white;
       border-radius: 16px;
       color: var(--msg__media__remove__color);
+
+      &__image {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+      }
+
+      &__document {
+        position: relative;
+        top: -24px;
+        right: -24px;
+      }
     }
   }
 

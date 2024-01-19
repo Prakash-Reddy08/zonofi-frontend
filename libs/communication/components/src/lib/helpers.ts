@@ -1,5 +1,10 @@
 import { useRef, useEffect } from 'react';
-import { mediaApi, Media, MessagePayload } from '@zonofi/seller-rtk-store';
+import {
+  mediaApi,
+  Media,
+  MessagePayload,
+  MessageEnvelope,
+} from '@zonofi/seller-rtk-store';
 import {
   channelsApi,
   dispatch,
@@ -280,4 +285,41 @@ export const getMediaUrl = async (
   );
   const { presignedUrl } = signedUrl?.data || {};
   return presignedUrl as string;
+};
+
+export const setMessageDelivered = (
+  pubnub: Pubnub,
+  message: MessageEnvelope
+) => {
+  const pnuuid = pubnub.getUUID();
+  const msguuid = message.publisher || message.uuid;
+  const isDelivered = message.actions?.['status']?.['delivered']
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
+  if (pnuuid !== msguuid && !isDelivered) {
+    pubnub.addMessageAction({
+      channel: message.channel,
+      messageTimetoken: message.timetoken as string,
+      action: { type: 'status', value: 'delivered' },
+    });
+  }
+};
+
+export const setMessageSeen = (
+  pubnub: Pubnub,
+  message: MessageEnvelope,
+  currentChannel: string
+) => {
+  const pnuuid = pubnub.getUUID();
+  const msguuid = message.publisher || message.uuid;
+  const isSeen = message.actions?.['status']?.['seen']
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
+  if (pnuuid !== msguuid && !isSeen && currentChannel === message.channel) {
+    pubnub.addMessageAction({
+      channel: message.channel,
+      messageTimetoken: message.timetoken as string,
+      action: { type: 'status', value: 'seen' },
+    });
+  }
 };

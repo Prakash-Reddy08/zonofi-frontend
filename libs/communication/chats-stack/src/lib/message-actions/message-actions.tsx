@@ -10,6 +10,7 @@ import { ForwardMessage } from '../forward-message';
 import { usePubNub } from 'pubnub-react';
 import { ChannelType } from '@zonofi/shared';
 import { WarningModal } from '@zonofi/comms-channels-stack';
+import { Tooltip } from '@mui/material';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -41,22 +42,34 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const actions: { [key in ChannelType]: JSX.Element } = {
     principal: (
       <div className="pn-msg__actions">
-        <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+        <Tooltip title={'Copy Message'}>
+          <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+        </Tooltip>
         {/* <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} /> */}
       </div>
     ),
     customer: (
       <div className="pn-msg__actions">
-        {isOwn && <COMMS_SVGS.EditIcon onClick={onEditMessage} />}
-        <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
-        {/* <COMMS_SVGS.ShareIcon /> */}
-        <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
         {isOwn && (
-          <COMMS_SVGS.DeleteIcon
-            onClick={() => {
-              setOpenWarningModal(true);
-            }}
-          />
+          <Tooltip title={'Edit Message'}>
+            <COMMS_SVGS.EditIcon onClick={onEditMessage} />
+          </Tooltip>
+        )}
+        <Tooltip title={'Copy Message'}>
+          <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+        </Tooltip>
+        {/* <COMMS_SVGS.ShareIcon /> */}
+        <Tooltip title={'Forward Message'}>
+          <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
+        </Tooltip>
+        {isOwn && (
+          <Tooltip title={'Delete Message'}>
+            <COMMS_SVGS.DeleteIcon
+              onClick={() => {
+                setOpenWarningModal(true);
+              }}
+            />
+          </Tooltip>
         )}
         {/* {reactionsPicker && message?.type !== 'welcome' ? (
             <div
@@ -84,7 +97,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             text: 'Yes',
             onPress: onDeleteMessage,
           }}
-          primaryButtonColors={['#C93532','#C93532']}
+          primaryButtonColors={['#C93532', '#C93532']}
         />
       </div>
     ),
