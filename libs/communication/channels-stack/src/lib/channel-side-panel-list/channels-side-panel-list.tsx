@@ -208,7 +208,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 <Icon
                   name="folder"
                   style={{ marginRight: 10 }}
-                  size={14}
+                  size={12}
                   color="#5995C7"
                   type="ionicon"
                 />
@@ -311,6 +311,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             flexDirection: 'row',
             padding: 12,
             cursor: 'pointer',
+            width: '150px',
           }}
           onClick={() => {
             onClick && onClick();
@@ -346,6 +347,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             onClick: (e) => {
               setCurrentHoveredItemAnchor(e.currentTarget);
             },
+            style: { width: '250px' },
           }}
           ButtonProps={{
             variant: 'text',
