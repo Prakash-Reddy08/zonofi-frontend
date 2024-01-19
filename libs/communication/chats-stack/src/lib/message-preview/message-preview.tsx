@@ -61,7 +61,7 @@ export const MessagePreview: React.FC<MessagePreviewProps> = ({
       return (
         <div className="pn-preview">
           {files?.map((file, index) => (
-            <span className="pn-preview__item">
+            <span className="pn-preview__item pn-preview-image">
               <img
                 className="pn-preview-image"
                 src={file.uri as string}
