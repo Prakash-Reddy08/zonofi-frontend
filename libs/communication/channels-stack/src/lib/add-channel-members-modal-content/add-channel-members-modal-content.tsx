@@ -12,7 +12,6 @@ import {
   getAppliedFilters,
   getConfigByTableKey,
   getCurrentChannel,
-  getPrincipalWorkspaceDetails,
   getSearchKey,
   getUser,
   getUserData,
@@ -81,9 +80,6 @@ export const AddChannelMembersModalContent = (
   const userId = useAppSelector(getUser).id;
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
-  const sellerWorkspaceId = useAppSelector(
-    getPrincipalWorkspaceDetails
-  )?.sellerId;
 
   React.useEffect(() => {
     if (props.tabSelection) {
@@ -327,20 +323,11 @@ export const AddChannelMembersModalContent = (
                   customerIds: [],
                   memberIds: [],
                   inviteId,
-                  sellerWorkspaceId: '',
                 };
                 selectedType === 'customers'
-                  ? addChannelMember({
-                      ...payload,
-                      customerIds: selectedIds,
-                      sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
-                    })
+                  ? addChannelMember({ ...payload, customerIds: selectedIds })
                   : selectedType === 'teamMembers' &&
-                    addChannelMember({
-                      ...payload,
-                      memberIds: selectedIds,
-                      sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
-                    });
+                    addChannelMember({ ...payload, memberIds: selectedIds });
               }}
               gradientColors={Object.values(theme.gradientButton)}
               textStyle={[

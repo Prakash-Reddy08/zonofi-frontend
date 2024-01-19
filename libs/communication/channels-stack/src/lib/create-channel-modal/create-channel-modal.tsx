@@ -12,7 +12,6 @@ import {
   updateCurrentChannel,
   useAppSelector,
   useCreateChannelMutation,
-  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { ChannelNameInput } from '../channel-name-input/channel-name-input';
 import './styles.css';
@@ -39,9 +38,6 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
   const [createChannel, createChannelResponse] = useCreateChannelMutation();
   const inviteId = useAppSelector(getUserData).inviteId;
   const workspaceId = useAppSelector(getWorkspace).id;
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-
-  const sellerWorkspaceId = selectedPrincipal.workspaceId;
 
   const folderListData = Object.values(useAppSelector(getAllFolders));
 
@@ -145,7 +141,6 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       folderId: selectedFolder,
       emojiId: selectedEmojiId,
       id: props.channelData?.id,
-      sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
     };
     createChannel(payload);
   };
