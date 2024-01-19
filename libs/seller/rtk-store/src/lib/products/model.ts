@@ -47,6 +47,7 @@ export interface ProductFormDetails {
   grossWeight: string;
   netWeight: string;
   volume: string;
+  cfas?: Cfa[];
 }
 
 export interface CfaSummary {
@@ -253,7 +254,7 @@ export interface ProductVariantList {
   promotions?: Promotion[];
   packingInfo?: any;
   minRemShelfLife?: number;
-  
+
   id?: number;
   productId?: number;
   productVariantId?: number;
