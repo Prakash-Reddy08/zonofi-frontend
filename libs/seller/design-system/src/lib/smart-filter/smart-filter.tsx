@@ -598,6 +598,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                       }
                       containerStyles={{ width: '100%' }}
                       setSearchTerm={(value) => {
+                        console.log('value47', value)
                         dispatch(
                           updateListSearchInputItem({
                             searchTerm: value,
