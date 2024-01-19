@@ -45,7 +45,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
       {image}
       {icon && (
         <View style={{ marginRight: 10 }}>
-          <Avatar title={title} profileUrl={profilePic} size={34} cfa={true} />
+          <Avatar title={title} profileUrl={profilePic} size={32} cfa={true} />
         </View>
       )}
       {title?.length < (textOverflowLimit ?? 12) ? (

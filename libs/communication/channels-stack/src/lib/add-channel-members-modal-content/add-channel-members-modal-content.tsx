@@ -60,7 +60,7 @@ enum Alphabets {
   'W-Z' = 'w-z',
 }
 enum View {
-  ALL = 'all',
+  NOT_ADDED = 'notAdded',
   ADDED = 'alreadyAdded',
 }
 
@@ -77,6 +77,9 @@ export const AddChannelMembersModalContent = (
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
   const [fetchCustomers, customersResponse] =
     useLazyGetCustomerListSearchQuery();
+  const [fetchCustomerFilters, customerFiltersResponse] =
+    useLazyGetCustomerListSearchQuery();
+
   const [filteredCustomersList, setFilterdCustomersList] = useState<
     CustomerData[]
   >([]);
@@ -114,11 +117,11 @@ export const AddChannelMembersModalContent = (
     setSelectedIds([]);
   }, [selectedType]);
 
-  const getAlphabetFilters = (key: Alphabets) => {
+  const getAlphabetFilters = (key: Alphabets, customerData: CustomerData[]) => {
     const getFilteredList = (list: string[]) =>
-      filteredCustomersList?.filter((item: CustomerData) =>
+    customerData?.filter((item: CustomerData) =>
         list.includes(item?.name ? item?.name[0] : '')
-      );
+      ) ?? [];
     switch (key) {
       case Alphabets['A-C']:
         return getFilteredList(['a', 'b', 'c', 'A', 'B', 'C']);
@@ -138,7 +141,6 @@ export const AddChannelMembersModalContent = (
         return getFilteredList(['w', 'x', 'y', 'z', 'W', 'X', 'Y', 'Z']);
       default:
         return filteredCustomersList;
-        break;
     }
   };
 
@@ -167,9 +169,10 @@ export const AddChannelMembersModalContent = (
       cfaIds,
     };
     if ((searchTerm?.length && searchTerm?.length > 1) || isAppliedFilter) {
-      fetchCustomers({
+      fetchCustomerFilters({
         ...params,
         searchKey: searchTerm,
+        pageSize: customersResponse?.data?.totalCount ?? pageSize,
       });
     } else {
       fetchCustomers({
@@ -187,22 +190,41 @@ export const AddChannelMembersModalContent = (
     }
   }, [teamMemberResponse]);
 
+  const setFilters = (customerData: CustomerData[]) => {
+    if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
+      const filteredList = !_.isUndefined(alphabetsId)
+        ? getAlphabetFilters(alphabetsId as Alphabets, customerData)
+        : customerData ?? [];
+      if (_.isUndefined(viewId)) {
+        setFilterdCustomersList(filteredList);
+      } else {
+        const filteredViewList =
+          viewId === View.ADDED
+            ? filteredList?.filter((x) =>
+                channelMemberList?.includes(x?.id)
+              )
+            : filteredList?.filter(
+                (x) => !channelMemberList?.includes(x?.id)
+              );
+        setFilterdCustomersList(filteredViewList);
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (customerFiltersResponse?.data && customerFiltersResponse?.isSuccess) {
+      if (searchTerm && searchTerm?.length > 1) {
+        setFilterdCustomersList(customerFiltersResponse?.data?.customers ?? []);
+      } else {
+        setFilters(customerFiltersResponse?.data?.customers ?? [])
+      }
+    }
+  }, [customerFiltersResponse]);
+
   useEffect(() => {
     if (customersResponse?.data && customersResponse?.isSuccess) {
       if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
-        const filteredList = !_.isUndefined(alphabetsId)
-          ? getAlphabetFilters(alphabetsId as Alphabets)
-          : customersResponse?.data?.customers ?? [];
-
-        if (_.isUndefined(viewId)) {
-          setFilterdCustomersList(filteredList);
-        } else {
-          const filteredViewList =
-            viewId === View.ADDED
-              ? filteredList?.filter((x) => channelMemberList?.includes(x?.id))
-              : filteredList;
-          setFilterdCustomersList(filteredViewList);
-        }
+        setFilters(customersResponse?.data?.customers ?? [])
       } else {
         setFilterdCustomersList(customersResponse?.data?.customers ?? []);
       }
@@ -375,6 +397,7 @@ export const AddChannelMembersModalContent = (
           />
           <AppliedSmartFilterView />
         </div>
+        
         <AddChannelMembersTable
           // @ts-ignore
           columnConfig={

@@ -474,7 +474,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.view,
                 inputItems: [
-                  { id: 'all', value: 'All', selected: false, eitherOr: true },
+                  { id: 'notAdded', value: 'Not Added', selected: false, eitherOr: true },
                   {
                     id: 'alreadyAdded',
                     value: 'Already Added',

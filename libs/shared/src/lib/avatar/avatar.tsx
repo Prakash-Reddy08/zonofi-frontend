@@ -16,7 +16,7 @@ export interface AvatarProps {
 export const Avatar: React.FC<AvatarProps> = ({
   profileUrl,
   title,
-  size = 25,
+  size = 32,
   cfa,
 }) => {
   const backGrounds = [
