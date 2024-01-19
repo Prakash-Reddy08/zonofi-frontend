@@ -304,8 +304,7 @@ const ChannelList: React.FC<ChannelListProps> = ({
           {isFolder ? (
             <Icon
               name={isExpanded ? 'caretdown' : 'caretright'}
-              style={{ marginRight: 8 }}
-              size={12}
+              size={14}
               color="#BFC0C2"
               type="antdesign"
             />

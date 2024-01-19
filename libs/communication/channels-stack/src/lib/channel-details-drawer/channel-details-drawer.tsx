@@ -50,7 +50,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const [deleteChannnel, deleteChannelResponse] = useDeleteChannelV2Mutation();
   const [leaveChannel, leaveResponse] = useLeaveChannelMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-    const sellerWorkspaceId = selectedPrincipal.workspaceId;
+  const sellerWorkspaceId = selectedPrincipal.workspaceId;
   const loggedInUser = useGetLoggedInUserType();
   const folderList = useAppSelector(getAllFolders);
 
@@ -279,7 +279,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           </span>{' '}
           channel?
           <br />
-          This action cannot be undone.`
+          This action cannot be undone.
         </span>
       ),
     },
@@ -360,8 +360,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
         primaryButton={{
           text: actionsMap[warningModal.state].title,
           onPress: actionsMap[warningModal.state].onModalButton,
-          backgroundColor: '#C93532',
         }}
+        primaryButtonColors={['#C93532', '#C93532']}
       />
     </Drawer>
   );
