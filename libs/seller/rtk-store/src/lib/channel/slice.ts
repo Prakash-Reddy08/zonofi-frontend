@@ -250,6 +250,9 @@ export const commsSlice = createSlice({
       );
       state.channels = Object.fromEntries(filteredChannels);
     },
+    clearAllChannelData(state) {
+      state = initialCommsState;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -316,6 +319,7 @@ export const {
   updateInviteChannelData,
   updateChannelListSearchQuery,
   resetChannelAndFolderData,
+  clearAllChannelData,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>

@@ -23,9 +23,6 @@ import {
   getAllChannels,
   useLazyGetChannelDetailsQuery,
   upsertChannel,
-  getPrincipalWorkspaceDetails,
-  getChannelListSearchQuery,
-  resetChannelAndFolderData,
   commsSlice,
   getAllFolders,
 } from '@zonofi/seller-rtk-store';
@@ -179,7 +176,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   React.useEffect(() => {
     if (deleteFolderResponse.isSuccess) {
-      dispatch(updateCurrentChannel(''));
+      dispatch(updateCurrentChannel(Object.keys(channelListData)[0]));
       setWarningModalOpen(false);
       // props.onClose();
     }
@@ -189,7 +186,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     return Object.values(folderListData)
       .filter((folder) => !folder.parentId)
       .map((folder) => {
-        const children = [];
+        const children: {
+          label: JSX.Element;
+          callback: (event: any, item: any) => void;
+        }[] = [];
         if (
           folder.subFolders &&
           folder?.subFolders?.length > 0 &&
@@ -621,9 +621,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         channelId,
         workspaceId,
         sellerWorkspaceId:
-          selectedPrincipal?.workspaceId === ''
-            ? workspaceId
-            : selectedPrincipal?.workspaceId,
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
       });
     }
   };
@@ -869,7 +867,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       workspaceId,
       sellerWorkspaceId: workspaceId,
     };
-    dispatch(resetChannelAndFolderData());
     if (loggedInUser === 'distributor') {
       payload = {
         ...payload,
@@ -989,8 +986,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               inviteId,
             });
           },
-          backgroundColor: '#C93532',
         }}
+        primaryButtonColors={['#C93532', '#C93532']}
       />
     </div>
   );
