@@ -90,6 +90,7 @@ export const ChannelsListScreen: React.FC = () => {
           <div
             style={{
               width: '88%',
+              overflow: 'hidden',
               ...globalStyles.displayFlex,
               ...globalStyles.alignSelfStretch,
               ...globalStyles.flex1,

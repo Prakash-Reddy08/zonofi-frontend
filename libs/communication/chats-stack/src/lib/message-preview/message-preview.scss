@@ -21,6 +21,7 @@
   flex-direction: var(--preview__flexDirection);
   align-items: var(--preview__alignItems);
   margin-top: var(--preview__margin);
+  overflow: scroll;
 
   &__item {
     display: var(--preview__display);

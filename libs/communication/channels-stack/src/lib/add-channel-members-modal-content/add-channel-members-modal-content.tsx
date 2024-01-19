@@ -8,7 +8,7 @@ import {
   CustomerData,
   ListInputItemOptions,
   TeamMember,
-  addChannelMembers,
+  upsertChannel,
   clearAppliedFilter,
   dispatch,
   getAppliedFilters,
@@ -303,9 +303,9 @@ export const AddChannelMembersModalContent = (
       }
       setChannelMemberList((prev) => [...prev, ...selectedIds]);
       dispatch(
-        addChannelMembers({
-          channelId: channel.id,
-          members: updateMembers,
+        upsertChannel({
+          ...channel,
+          channelMembers: updateMembers,
         })
       );
       setSelectedIds([]);

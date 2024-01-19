@@ -26,7 +26,10 @@ import { ChannelMediaView } from '../channel-media-view/channel-media-view';
 import { Emoji } from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
 import { getChannelPath } from '@zonofi/comms-helpers';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
@@ -78,6 +81,10 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       props.onClose();
     }
   }, [leaveResponse]);
+
+  const isUserPermittedToCreateChannel = useGetIsUserPermitted([
+    'channel_write',
+  ]);
 
   const DrawerLeft = () => {
     return (
@@ -139,19 +146,32 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             </div>
           ))}
         </div>
-        <div
-          style={{
-            marginTop: 8,
-            marginBottom: 8,
-            background: '#BFC0C2',
-            marginLeft: 0,
-            marginRight: 0,
-            width: '100%',
-            height: 1,
-          }}
-        />
         {Object.entries(actionsMap)
           .slice(channel?.type === 'customer' ? 1 : 0)
+          .filter(([key, { title, icon }]) => {
+            if (!isUserPermittedToCreateChannel && key === 'delete')
+              return false;
+            return true;
+          }).length > 0 && (
+          <div
+            style={{
+              marginTop: 8,
+              marginBottom: 8,
+              background: '#BFC0C2',
+              marginLeft: 0,
+              marginRight: 0,
+              width: '100%',
+              height: 1,
+            }}
+          />
+        )}
+        {Object.entries(actionsMap)
+          .slice(channel?.type === 'customer' ? 1 : 0)
+          .filter(([key, { title, icon }]) => {
+            if (!isUserPermittedToCreateChannel && key === 'delete')
+              return false;
+            return true;
+          })
           .map(([key, { title, icon }]) => (
             <div
               style={{
