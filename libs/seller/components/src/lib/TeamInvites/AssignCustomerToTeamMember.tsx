@@ -53,6 +53,7 @@ export const AssignCustomerToTeamMember: React.FC<
     fetchAssignedMemberList({
       workspaceId,
       teamMemberId,
+      includeTeamCustomersMapping: true
     });
   };
 

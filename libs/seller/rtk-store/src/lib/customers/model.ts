@@ -755,6 +755,7 @@ export interface AssignedMemberListRequest {
   workspaceId: string;
   customerId?: string;
   teamMemberId?: string;
+  includeTeamCustomersMapping?: boolean;
 }
 
 export interface AssignTeamMemberOrCustomerRequest {

@@ -44,6 +44,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
     fetchAssignedMemberList({
       workspaceId,
       customerId,
+      includeTeamCustomersMapping: true,
     });
   };
 
