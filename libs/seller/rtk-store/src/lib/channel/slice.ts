@@ -30,7 +30,6 @@ export interface CommsState {
   actionToastData: ActionToastDataType;
   inviteChannelData: InviteChannelData;
   channelListSearchQuery: string;
-  channelListResponse: ChannelListResponse;
   tempFolderData: { [folderId: string]: StoredFolder };
 }
 
@@ -39,7 +38,6 @@ export const initialCommsState: CommsState = {
   folders: {},
   currentChannelId: '',
   channelListSearchQuery: '',
-  channelListResponse: { folders: [], rootChannels: [] },
   tempFolderData: {},
   inviteChannelData: {
     principalWorkspaceId: '',
@@ -59,10 +57,6 @@ export const commsSlice = createSlice({
   reducers: {
     updateCurrentChannel(state, action: PayloadAction<string>) {
       state.currentChannelId = action.payload;
-    },
-    resetChannelAndFolderData(state) {
-      state.channels = {};
-      state.folders = {};
     },
     updateChannelListSearchQuery(state, action: PayloadAction<string>) {
       function searchByName(
@@ -194,7 +188,6 @@ export const commsSlice = createSlice({
       state.folders = Object.fromEntries(
         storedFolders.map((folder) => [folder.id, folder])
       );
-      state.channelListResponse = action.payload;
       state.tempFolderData = state.folders;
     },
     updateFolders(state, action: PayloadAction<Folder[]>) {
@@ -251,7 +244,21 @@ export const commsSlice = createSlice({
       state.channels = Object.fromEntries(filteredChannels);
     },
     clearAllChannelData(state) {
-      state = initialCommsState;
+      state.channels = {};
+      state.folders = {};
+      state.currentChannelId = '';
+      state.channelListSearchQuery = '';
+      state.tempFolderData = {};
+      state.inviteChannelData = {
+        principalWorkspaceId: '',
+        channelId: '',
+        modalOpen: false,
+      };
+      state.actionToastData = {
+        visibility: false,
+        title: '',
+        description: '',
+      };
     },
   },
   extraReducers: (builder) => {
@@ -318,7 +325,6 @@ export const {
   updateActionToastDataVisibility,
   updateInviteChannelData,
   updateChannelListSearchQuery,
-  resetChannelAndFolderData,
   clearAllChannelData,
 } = commsSlice.actions;
 
