@@ -137,9 +137,9 @@ export const ChannelInviteAcceptModal = (
             color: 'black',
           }}
         >
-          Congratulations! You're invited to join [Channel Name] as a
-          distributor by [Principal's Name]. Click "Accept" to access the
-          channel. Welcome aboard!
+          Congratulations! You're invited to join a channel as a distributor by{' '}
+          {selectedPrincipal.spaceName}. Click "Accept" to access the channel.
+          Welcome aboard!
         </div>
       </div>
     </div>

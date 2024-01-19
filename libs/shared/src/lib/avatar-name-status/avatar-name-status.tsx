@@ -15,6 +15,7 @@ export interface AvatarNameStatusProps {
   textOverflowLimit?: number;
   isHyperLink?: boolean;
   swapIcon?: boolean;
+  rootStyle?: React.CSSProperties;
 }
 
 export function AvatarNameStatus(props: AvatarNameStatusProps) {
@@ -90,13 +91,17 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
 
   return (
     <div
-      style={{
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingBottom: 5,
-        paddingTop: 5,
-      }}
+      style={
+        props?.rootStyle
+          ? props?.rootStyle
+          : {
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingBottom: 5,
+              paddingTop: 5,
+            }
+      }
     >
       <span style={{ textDecoration: 'none', marginRight: 12 }}>
         <Avatar

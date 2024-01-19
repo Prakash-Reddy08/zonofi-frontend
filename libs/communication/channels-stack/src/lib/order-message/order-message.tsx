@@ -628,7 +628,7 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
                       selectedPrincipalName
                     )
                   );
-                loggedInUserType === 'cfa' &&
+                loggedInUserType !== 'distributor' &&
                   navigate(
                     CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
                       messageData.orderId

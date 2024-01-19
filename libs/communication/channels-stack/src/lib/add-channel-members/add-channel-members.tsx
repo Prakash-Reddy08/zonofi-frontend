@@ -1,6 +1,10 @@
 import {
+  commsSlice,
+  dispatch,
+  getActionToastData,
   getCurrentChannel,
   getWorkspaceId,
+  updateActionToastDataVisibility,
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetFilterDivisionsQuery,
@@ -8,6 +12,7 @@ import {
 import {
   SHARED_SVGS,
   ThemeContext,
+  actionToastContent,
   colors,
   globalStyles,
 } from '@zonofi/shared';
@@ -17,6 +22,7 @@ import { Modal } from 'react-bootstrap';
 import { AddChannelMembersModalContent } from '../add-channel-members-modal-content/add-channel-members-modal-content';
 import { SkipModal } from '../skip-modal/skip-modal';
 import Clipboard from '@react-native-clipboard/clipboard';
+import { MultiToast, MultiToastType } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface AddChannelMembersProps {
@@ -47,6 +53,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
 
   const ShareModal: React.FC = () => {
     const { theme } = useContext(ThemeContext);
+    const actionToastData = useAppSelector(getActionToastData);
 
     return (
       <div
@@ -57,7 +64,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
           padding: 24,
           position: 'fixed',
           top: 130,
-          right: 270
+          right: 270,
         }}
       >
         <div
@@ -110,11 +117,37 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
                 window.location.hostname === 'localhost' ? 'http' : 'https';
               const string = `${protocol}://${window.location.host}/channels/invite?channelId=${currentChannel.id}&principalWorkspaceId=${workspaceId}`;
               Clipboard.setString(string);
+              const actionToastContentData = actionToastContent({
+                actionPerformed: 'copied',
+                entity: 'link',
+              });
+              dispatch(
+                commsSlice.actions.updateActionToastData({
+                  visibility: true,
+                  title: actionToastContentData.title,
+                  description: actionToastContentData.description,
+                })
+              );
             }}
           >
             <img src={SHARED_SVGS.CopyIcon} alt="" />
           </span>
         </div>
+        {actionToastData.visibility && (
+          <MultiToast
+            toastsInfoList={[
+              {
+                open: actionToastData.visibility,
+                onClose: () => dispatch(updateActionToastDataVisibility(false)),
+                toastType: MultiToastType.SUCCESS,
+                onButtonClick: () => {},
+                title: actionToastData.title,
+                description: actionToastData.description,
+                showButton: false,
+              },
+            ]}
+          />
+        )}
       </div>
     );
   };
