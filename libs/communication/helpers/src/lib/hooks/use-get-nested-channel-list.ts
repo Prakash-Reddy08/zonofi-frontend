@@ -3,6 +3,7 @@ import {
   StoredFolder,
   getAllChannels,
   getAllFolders,
+  getChannelListSearchQuery,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -21,6 +22,7 @@ export interface ChannelListItem {
 export const useGetNestedChannelList = (): ChannelListItem[] => {
   const channelData = useAppSelector(getAllChannels);
   const folderData = useAppSelector(getAllFolders);
+  const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
 
   const convertChannelToListItem = (chnl: Channel): ChannelListItem => {
     return {
@@ -53,7 +55,11 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
   const rootChannels: ChannelListItem[] = Object.values(channelData)
     .filter(
       (chnl) =>
-        (!chnl?.folderId || chnl?.type === 'principal') && chnl?.type !== 'app'
+        (!chnl?.folderId || chnl?.type === 'principal') &&
+        chnl?.type !== 'app' &&
+        chnl.channelName
+          .toLowerCase()
+          .includes(channelListSearchQuery.toLowerCase())
     )
     .map(convertChannelToListItem);
 

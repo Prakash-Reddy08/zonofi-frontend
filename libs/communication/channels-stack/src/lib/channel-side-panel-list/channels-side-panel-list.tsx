@@ -7,6 +7,7 @@ import {
   Skeleton,
   Popover,
 } from '@mui/material';
+import { NestedDropdown } from 'mui-nested-menu';
 import {
   dispatch,
   getUserData,
@@ -26,6 +27,7 @@ import {
   getChannelListSearchQuery,
   resetChannelAndFolderData,
   commsSlice,
+  getAllFolders,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
@@ -94,6 +96,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const [moveFolderModalOpen, setMoveFolderModalOpen] = React.useState(false);
   const [moveChannelModalOpen, setMoveChannelModalOpen] = React.useState(false);
   const [warningModalOpen, setWarningModalOpen] = React.useState(false);
+  const [isMoveDropdownOpen, setIsMoveDropdownOpen] = React.useState(false);
+
   const [renameFolderModalOpen, setRenameFolderModalOpen] =
     React.useState(false);
   const [renameChannelModalOpen, setRenameChannelModalOpen] =
@@ -114,12 +118,15 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       emojiId: '',
       folderId: undefined,
     });
+  const [selectedMoveFolderId, setSelectedMoveFolderId] = React.useState('');
   const inviteId = useAppSelector(getUserData).inviteId || '';
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUser = useGetLoggedInUserType();
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const channelListData = useAppSelector(getAllChannels);
+  const folderListData = useAppSelector(getAllFolders);
+
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
 
   const nestedChannelsList = useGetNestedChannelList();
@@ -162,6 +169,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   };
 
   const [anchor, setAnchor] = React.useState<null | HTMLElement>(null);
+  const [currentHoverItemAnchor, setCurrentHoveredItemAnchor] =
+    React.useState<HTMLElement | null>(null);
 
   const handleItemClickForAnchor = (event: any) => {
     setAnchor(event.currentTarget);
@@ -176,6 +185,129 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     }
   }, [deleteFolderResponse]);
 
+  const getFolderItems = () => {
+    return Object.values(folderListData)
+      .filter((folder) => !folder.parentId)
+      .map((folder) => {
+        const children = [];
+        if (
+          folder.subFolders &&
+          folder?.subFolders?.length > 0 &&
+          selectedChannelData.id
+        ) {
+          folder.subFolders?.forEach((subfolder) => {
+            children.push({
+              label: (
+                <div
+                  style={{
+                    ...theme.fontConfig.regular,
+                    fontSize: 14,
+                    color: 'black',
+                    textTransform: 'none',
+                  }}
+                >
+                  {' '}
+                  <Icon
+                    name="folder"
+                    style={{ marginRight: 6 }}
+                    size={12}
+                    color="#5995C7"
+                    type="ionicon"
+                  />
+                  {subfolder.name}{' '}
+                </div>
+              ),
+
+              callback: (event, item) => {
+                console.log('Save As > Option 1 clicked', event, item);
+                setSelectedMoveFolderId(subfolder.id);
+                selectedFolderData.id
+                  ? setMoveFolderModalOpen(true)
+                  : setMoveChannelModalOpen(true);
+                setRightClickPopoverOpen(false);
+              },
+            });
+          });
+        }
+
+        return {
+          label: (
+            <div
+              style={{
+                ...theme.fontConfig.regular,
+                fontSize: 14,
+                color: 'black',
+                textTransform: 'none',
+              }}
+            >
+              {' '}
+              <Icon
+                name="megaphone"
+                size={12}
+                color="#5995C7"
+                type="foundation"
+                style={{ marginRight: 10 }}
+              />
+              {folder.name}{' '}
+            </div>
+          ),
+          rightIcon: (
+            <Icon
+              type="antdesign"
+              style={{ marginRight: 6, marginLeft: 10 }}
+              size={8}
+              color="black"
+              name="caretright"
+            />
+          ),
+          callback: (event, item) => {
+            console.log('Save As > Option 1 clicked', event, item);
+            setSelectedMoveFolderId(folder.id);
+
+            setMoveChannelModalOpen(true);
+            setRightClickPopoverOpen(false);
+          },
+          items: children,
+        };
+      });
+  };
+
+  const menuItemsData = {
+    label: (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          cursor: 'pointer',
+        }}
+      >
+        <div style={{ marginRight: 8, alignItems: 'center', display: 'flex' }}>
+          {' '}
+          <img
+            src={SHARED_SVGS.MoveChannelIcon}
+            color="#808285"
+            width={'12px'}
+            height={'12px'}
+            alt="move"
+          />
+        </div>
+        <div
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 14,
+            color: 'black',
+            textTransform: 'none',
+          }}
+        >
+          Move
+        </div>
+      </div>
+    ),
+    leftIcon: <img src={SHARED_SVGS.MoveChannelIcon} />,
+
+    items: getFolderItems(),
+  };
+
   const createPopupItem = ({
     name,
     icon,
@@ -184,45 +316,66 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     onListItemMoveLeave,
   }: PopupItem) => (
     <>
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          padding: 12,
-          cursor: 'pointer',
-        }}
-        onClick={() => {
-          onClick && onClick();
-        }}
-        className="rightClickPopupItem"
-        onMouseEnter={() => onListItemMoveHover && onListItemMoveHover()}
-        onMouseLeave={() => onListItemMoveLeave && onListItemMoveLeave()}
-      >
-        <div style={{ marginRight: 8, alignItems: 'center', display: 'flex' }}>
-          {' '}
-          {icon}
-        </div>
+      {name !== 'Move' && (
         <div
-          style={{ ...theme.fontConfig.regular, fontSize: 14, color: 'black' }}
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            padding: 12,
+            cursor: 'pointer',
+            width: '150px',
+          }}
+          onClick={() => {
+            onClick && onClick();
+          }}
+          className="rightClickPopupItem"
+          onMouseEnter={() => onListItemMoveHover && onListItemMoveHover()}
+          onMouseLeave={() => onListItemMoveLeave && onListItemMoveLeave()}
         >
-          {' '}
-          {name}{' '}
+          <div
+            style={{ marginRight: 8, alignItems: 'center', display: 'flex' }}
+          >
+            {' '}
+            {icon}
+          </div>
+          <div
+            style={{
+              ...theme.fontConfig.regular,
+              fontSize: 14,
+              color: 'black',
+            }}
+          >
+            {' '}
+            {name}{' '}
+          </div>
         </div>
-      </div>
-      {/* <Popover
-        open={true}
-        anchorEl={anchor}
-        className="rightClickPopover"
-        onClose={() => {
-          setRightClickPopoverOpen(false);
-        }}
-        anchorOrigin={{
-          vertical: 'center',
-          horizontal: 'center',
-        }}
-      >
-        Test
-      </Popover> */}
+      )}
+      {name === 'Move' && (
+        <NestedDropdown
+          //@ts-ignore
+          menuItemsData={menuItemsData}
+          MenuProps={{
+            elevation: 3,
+            onClick: (e) => {
+              setCurrentHoveredItemAnchor(e.currentTarget);
+            },
+            style: { width: '250px' },
+          }}
+          ButtonProps={{
+            variant: 'text',
+            endIcon: null,
+            style: {
+              width: '100%',
+              display: 'flex',
+              justifyContent: 'space-between',
+              padding: 12,
+            },
+          }}
+          onClick={() => console.log('Clicked')}
+        />
+      )}
+
+      <></>
     </>
   );
 
@@ -263,16 +416,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const popupItemContentForSubFolder: PopupItem[] = [
     {
-      name: 'Move',
-      icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
-      onClick: () => {
-        setMoveFolderModalOpen(true);
-        setRightClickPopoverOpen(false);
-      },
-      onListItemMoveHover: () => {},
-      onListItemMoveLeave: () => {},
-    },
-    {
       name: 'Create Channel',
       icon: <Icon name="globe" size={12} color="#808285" type="feather" />,
       onClick: () => {
@@ -288,6 +431,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         setRenameFolderModalOpen(true);
       },
     },
+
     {
       name: 'Delete Folder',
       icon: <Icon name="delete" size={12} color="#808285" type="antdesign" />,
@@ -295,6 +439,16 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         setRightClickPopoverOpen(false);
         setWarningModalOpen(true);
       },
+    },
+    {
+      name: 'Move',
+      icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+      onClick: () => {
+        setMoveFolderModalOpen(true);
+        setRightClickPopoverOpen(false);
+      },
+      onListItemMoveHover: () => {},
+      onListItemMoveLeave: () => {},
     },
   ];
 
@@ -350,7 +504,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       },
     },
     {
-      name: 'Move Channel',
+      name: 'Move',
       icon: (
         <img
           src={SHARED_SVGS.MoveChannelIcon}
@@ -363,6 +517,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       onClick: () => {
         setMoveChannelModalOpen(true);
         setRightClickPopoverOpen(false);
+        setIsMoveDropdownOpen(true);
       },
       onListItemMoveHover: () => {},
       onListItemMoveLeave: () => {},
@@ -410,7 +565,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       }}
     >
       {(!selectedFolderData?.isEmpty
-        ? popupItemContentForSubFolder.slice(0, 3)
+        ? popupItemContentForSubFolder
+            .slice(0, 2)
+            .concat(popupItemContentForSubFolder.slice(3))
         : popupItemContentForSubFolder
       ).map((item) =>
         createPopupItem({
@@ -500,13 +657,11 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     return (
       <>
         <ListItemButton
-          onMouseOver={() => {
-            console.log('im here');
+          onMouseOver={(e) => {
             isItemHovered = true;
           }}
-          onMouseLeave={() => {
+          onMouseLeave={(e) => {
             console.log('im here');
-
             isItemHovered = false;
           }}
           key={listItem.id}
@@ -772,11 +927,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         setModalOpen={setMoveFolderModalOpen}
         isSubFolder={false}
         selectedFolderData={selectedFolderData}
+        selectedMoveFolderId={selectedMoveFolderId}
       />
       <MoveChannelModal
         modalOpen={moveChannelModalOpen}
         setModalOpen={setMoveChannelModalOpen}
-        selectedFolderIdForCreateChannel={''}
+        selectedFolderIdForCreateChannel={selectedMoveFolderId}
         selectedChannelData={selectedChannelData}
       />
       {renameFolderModalOpen && (
