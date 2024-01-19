@@ -205,6 +205,13 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 }}
               >
                 {' '}
+                <Icon
+                  name="folder"
+                  style={{ marginRight: 10 }}
+                  size={14}
+                  color="#5995C7"
+                  type="ionicon"
+                />
                 {subfolder.name}{' '}
               </div>
             ),
@@ -231,6 +238,13 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             }}
           >
             {' '}
+            <Icon
+              name="megaphone"
+              size={12}
+              color="#5995C7"
+              type="foundation"
+              style={{ marginRight: 10 }}
+            />
             {folder.name}{' '}
           </div>
         ),
@@ -402,6 +416,15 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         setRenameFolderModalOpen(true);
       },
     },
+
+    {
+      name: 'Delete Folder',
+      icon: <Icon name="delete" size={12} color="#808285" type="antdesign" />,
+      onClick: () => {
+        setRightClickPopoverOpen(false);
+        setWarningModalOpen(true);
+      },
+    },
     {
       name: 'Move',
       icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
@@ -411,14 +434,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       },
       onListItemMoveHover: () => {},
       onListItemMoveLeave: () => {},
-    },
-    {
-      name: 'Delete Folder',
-      icon: <Icon name="delete" size={12} color="#808285" type="antdesign" />,
-      onClick: () => {
-        setRightClickPopoverOpen(false);
-        setWarningModalOpen(true);
-      },
     },
   ];
 
@@ -535,7 +550,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       }}
     >
       {(!selectedFolderData?.isEmpty
-        ? popupItemContentForSubFolder.slice(0, 3)
+        ? popupItemContentForSubFolder
+            .slice(0, 2)
+            .concat(popupItemContentForSubFolder.slice(3))
         : popupItemContentForSubFolder
       ).map((item) =>
         createPopupItem({
