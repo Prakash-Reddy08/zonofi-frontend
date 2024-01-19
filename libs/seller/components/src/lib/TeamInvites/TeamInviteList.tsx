@@ -12,6 +12,7 @@ import {
   fontConfig,
   CustomPopUp,
   Button,
+  AddActionModal,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
@@ -31,6 +32,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import WarningModal from '../Settings/warningModal';
+import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -183,11 +185,25 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [toastMessage, setToastMessage] = useState<ToastObj>();
   const userType = useGetLoggedInUserType();
   const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [openAddActionModal, setOpenAddActionModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
   const userId = useAppSelector(getUserData)?.id;
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  /* ... assigned customers to a team member related prps START ...*/
+  const [assignedCustomerToTeamMember, setAssignedCustomerToTeamMember] =
+    useState<{
+      teamMemberId: string;
+      name: string;
+      actionType: 'Remove' | 'Assign';
+    }>({
+      teamMemberId: '',
+      actionType: 'Remove',
+      name: '',
+    });
+  /* ... assigned customers to a team member related props END...*/
 
   React.useEffect(() => {
     if (toast) {
@@ -756,6 +772,18 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               {renderItems(item?.divisions, item, 'name', 12, 6)}
             </View>
           ),
+        customer: {
+          text: 'Assign',
+          value: item?.teamCustomers?.length,
+          onPress: () => {
+            setAssignedCustomerToTeamMember({
+              teamMemberId: item.id,
+              actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+              name: item.name,
+            });
+            setOpenAddActionModal(true);
+          },
+        },
         status: (
           <>
             <View style={{ minWidth: 140 }}>
@@ -832,6 +860,25 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             : updateTeamMember(ActionType.DELETE_USER, selectedTeamMember);
         }}
       />
+      <AddActionModal
+        isOpen={openAddActionModal}
+        onClose={() => setOpenAddActionModal(false)}
+        headerText={
+          assignedCustomerToTeamMember.actionType === 'Assign'
+            ? 'Assign customers'
+            : 'Remove customers'
+        }
+        subHeaderText={
+          assignedCustomerToTeamMember.actionType === 'Assign'
+            ? `to team member ${assignedCustomerToTeamMember.name}`
+            : `from team member ${assignedCustomerToTeamMember.name}`
+        }
+      >
+        <AssignCustomerToTeamMember
+          teamMemberId={assignedCustomerToTeamMember.teamMemberId}
+          actionType={assignedCustomerToTeamMember.actionType}
+        />
+      </AddActionModal>
     </>
   );
 };

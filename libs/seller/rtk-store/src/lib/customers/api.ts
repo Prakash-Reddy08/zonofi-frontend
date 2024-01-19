@@ -28,6 +28,8 @@ import {
   CustomerSummaryRequest,
   InActiveCustomerResponse,
   InActiveCustomerRequest,
+  AssignedMemberListRequest,
+  AssignTeamMemberOrCustomerRequest,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -419,6 +421,31 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getAssignedMembersList: builder.query<
+      // AssignedMemberListResponse,
+      any,
+      AssignedMemberListRequest
+    >({
+      query(arg) {
+        return {
+          url: `team/customers`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    assignTeamMemberOrCustomer: builder.mutation<
+      any,
+      AssignTeamMemberOrCustomerRequest
+    >({
+      query(arg) {
+        return {
+          url: 'team-member/customer',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -453,4 +480,6 @@ export const {
   useAddGroupsToCustomersMutation,
   useInActiveCustomerMutation,
   useAssignCustomerGroupsMutation,
+  useLazyGetAssignedMembersListQuery,
+  useAssignTeamMemberOrCustomerMutation,
 } = customersApi;

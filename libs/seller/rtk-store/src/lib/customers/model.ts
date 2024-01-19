@@ -374,6 +374,7 @@ export interface CustomerData {
   closingBalance?: number;
   orderCount: OrderCount;
   stateName?: string;
+  teamCustomers?: string[];
 }
 
 interface OrderCount {
@@ -748,4 +749,16 @@ export interface CustomerDetailsData {
   isActive: boolean;
   status: string;
   telephone: string;
+}
+
+export interface AssignedMemberListRequest {
+  workspaceId: string;
+  customerId?: string;
+  teamMemberId?: string;
+}
+
+export interface AssignTeamMemberOrCustomerRequest {
+  workspaceId: string;
+  customerId: string;
+  teamMemberId: string;
 }

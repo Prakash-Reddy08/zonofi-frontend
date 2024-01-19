@@ -21,6 +21,7 @@ import {
   AvatarNameStatus,
   Button,
   LoadingSpinner,
+  AddActionModal,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -43,6 +44,7 @@ import { Modal as RNModal } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { AssignTeamMemberToCustomer } from './assign-team-member-to-customer';
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -87,7 +89,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   isCfaReturnsToManualOrUploadReturnFlow,
   setOpenSelectionModal,
   setCreateReturnType,
-  onClickEdit
+  onClickEdit,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -100,7 +102,20 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
+  const [openAddActionModal, setOpenAddActionModal] = useState(false);
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
+  /* ... assigned team members to customer related props   START ...*/
+  const [assignedTeamMemberToCustomer, setAssignedTeamMemberToCustomer] =
+    useState<{
+      customerId: string;
+      actionType: 'Remove' | 'Assign';
+      name: string;
+    }>({
+      customerId: '',
+      actionType: 'Remove',
+      name: '',
+    });
+  /* ... assigned team members to customer related END...*/
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
 
@@ -388,6 +403,18 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         dlNumber: item.dlNumber,
         gstNumber: item.gstin,
         customerGroups: item.customerGroups,
+        teamMember: {
+          text: 'Assign',
+          value: item?.teamCustomers?.length,
+          onPress: () => {
+            setAssignedTeamMemberToCustomer({
+              customerId: item.id,
+              actionType: item?.teamCustomers?.length ? 'Assign' : 'Remove',
+              name: item.companyName,
+            });
+            setOpenAddActionModal(true);
+          },
+        },
         inCart: {
           title:
             // <Text
@@ -449,7 +476,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             });
             setOpenShareLinkModal(true);
           },
-          onClickEdit: onClickEdit
+          onClickEdit: onClickEdit,
         },
         cfaAction: [
           {
@@ -798,7 +825,26 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         onClickClose={() => setOpenShareLinkModal(false)}
         modalContent={shareLinkContent()}
       />
-      {selectedRows?.length && (
+      <AddActionModal
+        isOpen={openAddActionModal}
+        headerText={
+          assignedTeamMemberToCustomer.actionType === 'Assign'
+            ? 'Assign team members'
+            : 'Remove team members'
+        }
+        subHeaderText={
+          assignedTeamMemberToCustomer.actionType === 'Assign'
+            ? `to customer ${assignedTeamMemberToCustomer.name}`
+            : `from customer ${assignedTeamMemberToCustomer.name}`
+        }
+        onClose={() => setOpenAddActionModal(false)}
+      >
+        <AssignTeamMemberToCustomer
+          customerId={assignedTeamMemberToCustomer.customerId}
+          actionType={assignedTeamMemberToCustomer.actionType}
+        />
+      </AddActionModal>
+      {selectedRows?.length ? (
         <CustomFooter
           left={
             <Text
@@ -882,7 +928,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             </View>
           }
         />
-      )}
+      ) : null}
     </>
   );
 };

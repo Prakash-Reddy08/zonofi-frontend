@@ -22,6 +22,7 @@ import {
   NavigateLink,
   textInputValidate,
   Button,
+  AddAction,
 } from '@zonofi/shared';
 import {
   AddToCart,
@@ -524,6 +525,14 @@ export const useReactTableCell = (
             showDelete={value?.showDelete}
             //@ts-ignore
             alignment={alignment}
+          />
+        );
+      case 'addAction':
+        return (
+          <AddAction
+            text={value?.text}
+            value={value?.value}
+            onPress={value.onPress}
           />
         );
 

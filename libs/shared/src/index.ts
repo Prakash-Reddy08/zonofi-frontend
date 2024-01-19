@@ -84,3 +84,5 @@ export * from './lib/custom-footer/custom-footer';
 export * from './lib/action-toast-content/action-toast-content';
 export * from './lib/all-inclusive-drawer/all-inclusive-drawer';
 export * from './lib/warning-modal/warning-modal';
+export * from './lib/add-action/add-action';
+export * from './lib/add-action-modal/add-action-modal';
