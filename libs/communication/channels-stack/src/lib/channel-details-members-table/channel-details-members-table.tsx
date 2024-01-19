@@ -9,7 +9,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AddChannelMemberRequest,
   Channel,
-  addChannelMembers,
+  upsertChannel,
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -62,9 +62,9 @@ export const ChannelDetailsMembersTable: React.FC<
           ),
         };
         dispatch(
-          addChannelMembers({
-            channelId: channel.id,
-            members: updatedMembers,
+          upsertChannel({
+            ...channel,
+            channelMembers: updatedMembers,
           })
         );
         setOpenWarningModal(false);

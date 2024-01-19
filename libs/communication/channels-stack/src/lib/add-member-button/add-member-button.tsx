@@ -8,7 +8,7 @@ import {
   getWorkspaceId,
   useAddChannelMemberMutation,
   useAppSelector,
-  addChannelMembers,
+  upsertChannel,
   useRemoveChannelMemberMutation,
   getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
@@ -91,9 +91,9 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
       }
       addMember(memberId);
       dispatch(
-        addChannelMembers({
-          channelId: channel.id,
-          members: updateMembers,
+        upsertChannel({
+          ...channel,
+          channelMembers: updateMembers,
         })
       );
     } else {
@@ -112,9 +112,9 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
         };
         removeMember(memberId);
         dispatch(
-          addChannelMembers({
-            channelId: channel.id,
-            members: updatedMembers,
+          upsertChannel({
+            ...channel,
+            channelMembers: updatedMembers,
           })
         );
       }

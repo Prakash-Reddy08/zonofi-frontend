@@ -227,14 +227,6 @@ export const commsSlice = createSlice({
         }
       }
     },
-    addChannelMembers(
-      state,
-      action: PayloadAction<{ channelId: string; members: ChannelMembers }>
-    ) {
-      const { channelId, members } = action.payload;
-      const channel = state.channels?.[channelId];
-      channel.channelMembers = members;
-    },
     removeChannel(state, action: PayloadAction<string>) {
       const channelId = action.payload;
       const allChannels = Object.entries({ ...state.channels });
@@ -274,9 +266,9 @@ export const commsSlice = createSlice({
         const { id, customers, teamMembers } = action.payload;
         const payload = {
           ...action,
-          payload: { channelId: id, members: { customers, teamMembers } },
+          payload: { id, channelMembers: { customers, teamMembers } },
         };
-        commsSlice.caseReducers.addChannelMembers(state, payload);
+        commsSlice.caseReducers.upsertChannel(state, payload);
       }
     );
     builder.addMatcher(
@@ -318,7 +310,6 @@ export const commsSlice = createSlice({
 
 export const {
   updateCurrentChannel,
-  addChannelMembers,
   upsertChannel,
   updateFolders,
   updateActionToastData,
