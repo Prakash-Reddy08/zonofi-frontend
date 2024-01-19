@@ -76,10 +76,14 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     );
   };
 
-  const RemoveButton = ({ id }) => {
+  const RemoveButton = ({ id, isImage }) => {
     return (
       <COMMS_SVGS.XCircleIcon
-        className="pn-msg__media-edit__remove"
+        className={`pn-msg__media-edit__remove ${
+          isImage
+            ? 'pn-msg__media-edit__remove__image'
+            : 'pn-msg__media-edit__remove__document'
+        }`}
         onClick={() => setMediaIds((prev) => [...prev, id])}
       />
     );
@@ -167,7 +171,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 }}
               />
               {isEdit ? (
-                <RemoveButton id={_id} />
+                <RemoveButton id={_id} isImage={true} />
               ) : (
                 <DownloadButton url={cUrl} name={name} type={cntType} />
               )}
@@ -188,7 +192,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           ) : (
             <span
               className={`pn-msg__document  ${
-                isEdit ? 'pn-msg__media__edit' : ''
+                isEdit ? 'pn-msg__media-edit' : ''
               }`}
               onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
               onLoad={() => {
@@ -205,7 +209,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 </div>
               </div>
               {isEdit ? (
-                <RemoveButton id={_id} />
+                <RemoveButton id={_id} isImage={false} />
               ) : (
                 !cntType?.startsWith('image') && (
                   <DownloadButton url={cUrl} name={name} type={cntType} />
