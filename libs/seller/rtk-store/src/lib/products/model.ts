@@ -1,3 +1,5 @@
+import { Location } from "../cfa";
+
 export interface Products {
   total: number;
   startRecord: number;
@@ -47,7 +49,7 @@ export interface ProductFormDetails {
   grossWeight: string;
   netWeight: string;
   volume: string;
-  cfas?: Cfa[];
+  cfas?: Location[];
 }
 
 export interface CfaSummary {

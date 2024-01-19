@@ -1,7 +1,8 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveDrawer,
-  Environment,
+  AvatarName,
+  AvatarNameStatus,
   ErrorVariants,
   LoadingSpinner,
   Modal,
@@ -11,6 +12,8 @@ import {
   getConfigValue,
 } from '@zonofi/shared';
 import {
+  Cfa,
+  Location,
   Product,
   ProductFormDetails,
   ProductVariantList,
@@ -26,6 +29,8 @@ import {
 import { useDrawer } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { isEmpty } from 'lodash';
+import { Hoverable } from 'react-native-web-hover';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -99,6 +104,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     show: false,
     message: '',
   });
+  const [cfaSearchKey, setCfaSearchKey] = useState('');
   const onCfaSearch = (searchedKey: string) => {
     cfaSearchAPI({
       workspaceId: selectedPrincipal.sellerId,
@@ -106,20 +112,108 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
-  const renderCfas = useMemo(() => {
+  const renderSelectedCfas = useMemo(() => {
     return (
-      <div>
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          overflowY: 'auto',
+          padding: 20,
+        }}
+      >
         {productDetails?.cfas?.map((cfa) => {
           return (
             <div>
               {cfa?.supplierName}
-              <div>{cfa?.cfaCode}</div>
+              <div>{cfa?.fulfillmentLocationCode}</div>
             </div>
           );
         })}
       </div>
     );
   }, [productDetails?.cfas]);
+
+  const renderCfaSearch = () => {
+    return (
+      <div
+        style={{
+          height: 40,
+          borderBottomColor: '#00000029',
+          borderBottomWidth: 1,
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          position: 'relative',
+          paddingTop: 10,
+          paddingBottom: 10,
+          paddingLeft: 20,
+          paddingRight: 20,
+        }}
+      >
+        <input
+          type="text"
+          placeholder="Add atleast one CFA to this product"
+          onChange={(e) => {
+            console.log(e.target.value);
+            onCfaSearch(e.target.value);
+            setCfaSearchKey(e.target.value);
+          }}
+          style={{
+            width: '100%',
+            border: 'none',
+            fontSize: 15,
+            ...theme.fontConfig.regular,
+          }}
+        />
+        <Icon
+          type={'feather'}
+          name={'search'}
+          size={20}
+          style={{ marginRight: 10 }}
+          color={colors.gray.primary}
+        />
+        <div
+          style={{
+            display: isEmpty(cfaSearchKey) ? 'none' : 'block',
+            flex: 1,
+            position: 'absolute',
+            top: '100%',
+            border: '1px solid #C9CCD680',
+            borderRadius: 4,
+            boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
+            height: '35vh',
+            width: '90%',
+            backgroundColor: colors.white.color,
+            overflowY: 'auto',
+          }}
+        >
+          {cfaSearchAPIResponse?.isLoading ? (
+            <LoadingSpinner
+              size={'small'}
+              containerStyle={{ flex: 1, height: '100%' }}
+            />
+          ) : (
+            cfaSearchAPIResponse?.data?.cfas?.map((cfa) => {
+              return (
+                <div style={{ padding: 10 }} onClick={() => onSelectCfa(cfa)}>
+                  <AvatarNameStatus
+                    companyName={cfa?.supplierName}
+                    onClick={() => {}}
+                    profilePic={cfa?.supplierName}
+                    textOverflowLimit={40}
+                    status={cfa?.fulfillmentLocationCode}
+                    isHyperLink={false}
+                  />
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  };
 
   const onCloseAddProductDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -202,6 +296,23 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
+  const onSelectCfa = (cfa: Location) => {
+    setFormEdited(true);
+    setProductDetails((prevState) => {
+      if (prevState?.cfas) {
+        return {
+          ...prevState,
+          cfas: [...prevState?.cfas, cfa],
+        };
+      } else {
+        return {
+          ...prevState,
+          cfas: [cfa],
+        };
+      }
+    });
+  };
+
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
   const drawer = useDrawer({
@@ -217,62 +328,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     customSectionComponent: {
       cfa: (
         <>
-          <div
-            style={{
-              height: 50,
-              borderBottomColor: '#00000029',
-              borderBottomWidth: 1,
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingTop: 10,
-              paddingBottom: 10,
-              paddingLeft: 20,
-              paddingRight: 20,
-            }}
-          >
-            {/* <TextInput
-              style={{ width: '100%' }}
-              placeholder="Add atleast one CFA to this product"
-              placeholderTextColor={'#707D92'}
-              onChangeText={(txt) => {
-                console.log(txt);
-                onCfaSearch(txt);
-              }}
-            /> */}
-            <input
-              type="text"
-              placeholder="Add atleast one CFA to this product"
-              onChange={(e) => {
-                console.log(e.target.value);
-                onCfaSearch(e.target.value);
-              }}
-              style={{
-                width: '100%',
-                border: 'none',
-                fontSize: 15,
-                ...theme.fontConfig.regular,
-              }}
-            />
-            <Icon
-              type={'feather'}
-              name={'search'}
-              size={20}
-              style={{ marginRight: 10 }}
-              color={colors.gray.primary}
-            />
-          </div>
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              overflowY: 'auto',
-              padding: 20,
-            }}
-          >
-            {renderCfas}
-          </div>
+          {renderCfaSearch()}
+          {renderSelectedCfas}
         </>
       ),
     },
@@ -314,7 +371,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         grossWeight: details?.grossWeight?.toString(),
         netWeight: details?.netWeight?.toString(),
         volume: details?.volume?.toString(),
-        cfas: details?.cfas,
+        cfas: [], //details?.cfas,
       });
     }
   }, [productDetailsResponse]);
@@ -352,13 +409,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     }
   }, [createProductResponse]);
 
-  //   useEffect(() => {
-  //     if (cfaSearchAPIResponse?.isSuccess) {
-  //       console.log('cfaSearchAPIResponse?.data: ', cfaSearchAPIResponse?.data);
-  //     }
-  //   }, [cfaSearchAPIResponse]);
-
-  console.log('cfaSearchAPIResponse: ', cfaSearchAPIResponse);
+  console.log('productDetails: ', productDetails);
 
   return (
     <div>
