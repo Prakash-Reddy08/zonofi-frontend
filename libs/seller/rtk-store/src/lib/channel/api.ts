@@ -176,16 +176,16 @@ export const communicationApi = Api.injectEndpoints({
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
-  dispatch(
-    communicationApi.endpoints.getChannels.initiate({
-      ...request,
-      sellerWorkspaceId: request.body.sellerWorkspaceId,
-    })
-  );
-  const actionToastContentData = actionToastContent({
-    actionPerformed: 'moved',
-    entity: 'folder',
-  });
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: request.body.sellerWorkspaceId,
+            })
+          );
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'moved',
+            entity: 'folder',
+          });
           dispatch(
             commsSlice.actions.updateActionToastData({
               visibility: true,

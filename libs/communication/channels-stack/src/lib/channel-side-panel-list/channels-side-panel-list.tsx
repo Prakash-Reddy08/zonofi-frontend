@@ -984,6 +984,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               workspaceId,
               folderId: selectedFolderData.id,
               inviteId,
+              sellerWorkspaceId:
+                selectedPrincipal?.principalWorkspaceId || workspaceId,
             });
           },
         }}

@@ -46,9 +46,9 @@ export const ChannelDetailsMembersTable: React.FC<
   const channel = useAppSelector(getCurrentChannel);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [selectedMember, setSelectedMember] = useState<SelectedMember>({
-      type: '',
-      id: '',
-    });
+    type: '',
+    id: '',
+  });
 
   useEffect(() => {
     if (removeResponse?.isSuccess) {
@@ -84,10 +84,7 @@ export const ChannelDetailsMembersTable: React.FC<
       customerIds: [],
       memberIds: [],
       inviteId,
-      sellerWorkspaceId:
-        selectedPrincipal?.workspaceId === ''
-          ? workspaceId
-          : selectedPrincipal?.workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     };
     if (type === 'customers') {
       removeChannelMember({ ...payload, customerIds: [id] });

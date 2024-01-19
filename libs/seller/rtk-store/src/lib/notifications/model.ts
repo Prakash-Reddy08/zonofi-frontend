@@ -20,6 +20,8 @@ export interface NotificationsResponse {
 
 export interface UpdateNotificationsRequest {
     workspaceId: string;
+    sellerWorkspaceId:string
+
     NotificationPreferences: NotificationPreferences[]
 }
 
