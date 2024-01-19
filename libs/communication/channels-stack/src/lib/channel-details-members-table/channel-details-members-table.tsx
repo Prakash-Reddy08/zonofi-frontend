@@ -111,7 +111,7 @@ export const ChannelDetailsMembersTable: React.FC<
                 alt=""
                 style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
                 onClick={() => {
-                  setSelectedMember({ id: item?.inviteId, type: 'cutomers' });
+                  setSelectedMember({ id: item?.inviteId, type: 'customers' });
                   setOpenWarningModal(true);
                 }}
               />
