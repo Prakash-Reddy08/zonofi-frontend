@@ -39,7 +39,12 @@ export const communicationApi = Api.injectEndpoints({
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
-          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: '',
+            })
+          );
 
           const actionToastContentData = actionToastContent({
             actionPerformed: 'deleted',
@@ -85,7 +90,12 @@ export const communicationApi = Api.injectEndpoints({
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
-          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: '',
+            })
+          );
         });
         const actionToastContentData = actionToastContent({
           actionPerformed: 'moved',
@@ -108,7 +118,12 @@ export const communicationApi = Api.injectEndpoints({
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
-          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: '',
+            })
+          );
           const actionToastContentData = actionToastContent({
             actionPerformed: request.id ? 'renamed' : 'created',
             entity: 'channel',
@@ -172,15 +187,23 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getChannels: builder.query<ChannelListResponse, ChannelListRequest>({
       query: (payload) => {
-        const { workspaceId, inviteId, principalWorkspaceId } = payload;
-        const queryParams = [`inviteId=${inviteId}`];
+        const {
+          workspaceId,
+          inviteId,
+          principalWorkspaceId,
+          sellerWorkspaceId,
+        } = payload;
+        const queryParams = [
+          `inviteId=${inviteId}`,
+          `sellerWorkspaceId=${sellerWorkspaceId}`,
+        ];
 
         if (principalWorkspaceId) {
           queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
         }
 
         return {
-          url: `communication-v2/api/channels/${workspaceId}?${queryParams.join(
+          url: `hub/communication-v2/api/channels/${workspaceId}?${queryParams.join(
             '&'
           )}`,
           method: 'GET',
@@ -231,7 +254,12 @@ export const communicationApi = Api.injectEndpoints({
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
-          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: '',
+            })
+          );
         });
       },
     }),
