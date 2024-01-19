@@ -36,13 +36,14 @@ export const communicationApi = Api.injectEndpoints({
       query: (args) => ({
         url: `hub/communication-v2/api/channels/${args.workspaceId}?channelId=${args.channelId}`,
         method: 'DELETE',
+        body: args,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(
             communicationApi.endpoints.getChannels.initiate({
               ...request,
-              sellerWorkspaceId: '',
+              sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
 
@@ -64,6 +65,7 @@ export const communicationApi = Api.injectEndpoints({
       query: (args) => ({
         url: `hub/communication-v2/api/folder/${args.workspaceId}?folderId=${args.folderId}`,
         method: 'DELETE',
+        body: args,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
@@ -93,7 +95,7 @@ export const communicationApi = Api.injectEndpoints({
           dispatch(
             communicationApi.endpoints.getChannels.initiate({
               ...request,
-              sellerWorkspaceId: '',
+              sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
         });
@@ -121,7 +123,6 @@ export const communicationApi = Api.injectEndpoints({
           dispatch(
             communicationApi.endpoints.getChannels.initiate({
               ...request,
-              sellerWorkspaceId: '',
             })
           );
           const actionToastContentData = actionToastContent({
@@ -228,9 +229,9 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
       query: (payload) => {
-        const { workspaceId, channelId } = payload;
+        const { workspaceId, channelId, sellerWorkspaceId } = payload;
         return {
-          url: `hub/communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}`,
+          url: `hub/communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}&sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'GET',
         };
       },
@@ -257,7 +258,7 @@ export const communicationApi = Api.injectEndpoints({
           dispatch(
             communicationApi.endpoints.getChannels.initiate({
               ...request,
-              sellerWorkspaceId: '',
+              sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
         });

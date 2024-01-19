@@ -59,7 +59,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       getChannelDetails({
         workspaceId: workspaceId,
         channelId: channel?.id,
-        sellerWorkspaceId: selectedPrincipal.workspaceId ?? workspaceId,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       });
     }
   }, [channel?.id, open]);
@@ -219,7 +220,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           workspaceId,
           channelId: channel.id,
           inviteId: inviteId || '',
-          sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+          sellerWorkspaceId:
+            sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
         };
         if (loggedInUser === 'distributor') {
           payload = {
@@ -258,7 +260,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             workspaceId,
             channelId: channel.id,
             inviteId,
-            sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+            sellerWorkspaceId:
+              sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
           });
       },
       modalContent: (

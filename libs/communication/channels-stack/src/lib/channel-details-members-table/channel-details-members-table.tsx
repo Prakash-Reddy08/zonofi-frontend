@@ -84,7 +84,10 @@ export const ChannelDetailsMembersTable: React.FC<
       customerIds: [],
       memberIds: [],
       inviteId,
-      sellerWorkspaceId: selectedPrincipal?.workspaceId ?? workspaceId,
+      sellerWorkspaceId:
+        selectedPrincipal?.workspaceId === ''
+          ? workspaceId
+          : selectedPrincipal?.workspaceId,
     };
     if (type === 'customers') {
       removeChannelMember({ ...payload, customerIds: [id] });

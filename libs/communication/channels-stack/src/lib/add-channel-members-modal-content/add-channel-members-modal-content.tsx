@@ -333,13 +333,19 @@ export const AddChannelMembersModalContent = (
                   ? addChannelMember({
                       ...payload,
                       customerIds: selectedIds,
-                      sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+                      sellerWorkspaceId:
+                        sellerWorkspaceId === ''
+                          ? workspaceId
+                          : sellerWorkspaceId,
                     })
                   : selectedType === 'teamMembers' &&
                     addChannelMember({
                       ...payload,
                       memberIds: selectedIds,
-                      sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+                      sellerWorkspaceId:
+                        sellerWorkspaceId === ''
+                          ? workspaceId
+                          : sellerWorkspaceId,
                     });
               }}
               gradientColors={Object.values(theme.gradientButton)}

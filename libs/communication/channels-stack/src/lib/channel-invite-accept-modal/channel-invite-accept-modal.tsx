@@ -60,13 +60,15 @@ export const ChannelInviteAcceptModal = (
         inviteId,
         workspaceId,
         channelId,
-        sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       };
       if (loggedInUser === 'distributor') {
         payload = {
           ...payload,
           principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-          sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+          sellerWorkspaceId:
+            sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
         };
       }
       acceptInvite(payload);

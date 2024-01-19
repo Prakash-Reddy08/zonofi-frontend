@@ -71,12 +71,14 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
     const payload = {
       workspaceId: workspaceId,
       inviteId: inviteId ? inviteId : '',
-      sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+      sellerWorkspaceId:
+        sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
 
       body: {
         channelIds: [selectedChannelData.id],
         folderId: selectedFolder,
-        sellerWorkspaceId: sellerWorkspaceId ?? workspaceId,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       },
     };
     moveChannel(payload);
