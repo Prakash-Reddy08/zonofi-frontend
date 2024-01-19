@@ -294,8 +294,8 @@ export const setMessageDelivered = (
   const pnuuid = pubnub.getUUID();
   const msguuid = message.publisher || message.uuid;
   const isDelivered = message.actions?.['status']?.['delivered']
-    .map(({ uuid }) => uuid)
-    .includes(pnuuid);
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
   if (pnuuid !== msguuid && !isDelivered) {
     pubnub.addMessageAction({
       channel: message.channel,
@@ -313,8 +313,8 @@ export const setMessageSeen = (
   const pnuuid = pubnub.getUUID();
   const msguuid = message.publisher || message.uuid;
   const isSeen = message.actions?.['status']?.['seen']
-    .map(({ uuid }) => uuid)
-    .includes(pnuuid);
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
   if (pnuuid !== msguuid && !isSeen && currentChannel === message.channel) {
     pubnub.addMessageAction({
       channel: message.channel,
