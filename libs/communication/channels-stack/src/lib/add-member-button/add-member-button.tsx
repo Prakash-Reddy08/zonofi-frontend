@@ -51,7 +51,6 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     customerIds: [],
     memberIds: [],
     inviteId,
-    sellerWorkspaceId: '',
   };
 
   const onAddMember = () => {
