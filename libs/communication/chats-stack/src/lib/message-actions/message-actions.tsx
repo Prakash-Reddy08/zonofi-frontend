@@ -51,12 +51,13 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
         {/* <COMMS_SVGS.ShareIcon /> */}
         <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
-
-        <COMMS_SVGS.DeleteIcon
-          onClick={() => {
-            setOpenWarningModal(true);
-          }}
-        />
+        {isOwn && (
+          <COMMS_SVGS.DeleteIcon
+            onClick={() => {
+              setOpenWarningModal(true);
+            }}
+          />
+        )}
         {/* {reactionsPicker && message?.type !== 'welcome' ? (
             <div
               className="pn-msg__reactions-toggle"
@@ -74,15 +75,16 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           open={openWarningModal}
           heading={'Warning'}
           content={'Do you want to delete this message?'}
-          primaryButton={{
+          cancelButton={{
             text: 'Cancel',
             onPress: () => setOpenWarningModal(false),
           }}
           onClose={() => setOpenWarningModal(false)}
-          cancelButton={{
+          primaryButton={{
             text: 'Yes',
             onPress: onDeleteMessage,
           }}
+          primaryButtonColors={['#C93532']}
         />
       </div>
     ),

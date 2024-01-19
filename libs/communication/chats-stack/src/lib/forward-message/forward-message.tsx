@@ -68,17 +68,19 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
     [key: string]: {
       title: string;
       list: ChannelListItem[];
-      renderFunction: (
-        list: ChannelListItem[],
-        id: string[],
-        onPress: (id: string) => void
-      ) => React.ReactNode;
+      renderFunction: JSX.Element;
     };
   } = {
     channel: {
       title: 'Channels',
       list: channelsList,
-      renderFunction: ChannelList,
+      renderFunction: (
+        <ChannelList
+          list={channelsList}
+          selectedChannels={selectedIds}
+          onChannelPress={onItemPress}
+        />
+      ),
     },
     // thread: {
     //   title: 'Threads',
@@ -207,13 +209,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
             {`${_.startCase(_.camelCase(selectedOption))} Name`}
           </div>
           <div className="pn-forward__message__divider" />
-          {/* <div className="pn-forward__container__list"> */}
-          {OPTIONS[selectedOption].renderFunction(
-            OPTIONS[selectedOption].list,
-            selectedIds,
-            onItemPress
-          )}
-          {/* </div> */}
+          {OPTIONS[selectedOption].renderFunction}
         </div>
         <div
           className={`pn-forward__button ${
@@ -239,14 +235,23 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   );
 };
 
-const ChannelList = (
-  list: ChannelListItem[],
-  selectedChannels: string[],
-  onChannelPress: (id: string) => void
-) => {
+interface ChannelListProps {
+  list: ChannelListItem[];
+  selectedChannels: string[];
+  onChannelPress: (id: string) => void;
+}
+
+const ChannelList: React.FC<ChannelListProps> = ({
+  list,
+  selectedChannels,
+  onChannelPress,
+}) => {
+  const folders: string[] = [];
+
   const filterNestedList = (list: ChannelListItem[]) => {
     return list.filter((item) => {
       if (item.isFolder && item.child && item.child.length > 0) {
+        folders.push(item.id);
         item.child = filterNestedList(item.child);
       }
       return !item.isFolder || (item.child && item.child.length > 0);
@@ -254,15 +259,29 @@ const ChannelList = (
   };
 
   const filteredList = filterNestedList(list);
+  const [expanded, setExpanded] = useState<string[]>(folders);
+
+  const onFolderClick = (id: string) => {
+    if (expanded.includes(id)) {
+      setExpanded((prev) => prev.filter((x) => x !== id));
+    } else {
+      setExpanded((prev) => [...prev, id]);
+    }
+  };
 
   const renderListItem = (item: ChannelListItem) => {
-    const { id, isFolder, name, child = [], iconId } = item;
+    const { id, isFolder, name, child = [], iconId, isRoot } = item;
+    const isExpanded = expanded.includes(id);
 
     return (
       <div
         key={id}
-        className={`pn-forward__container__list__item${
-          isFolder ? 'pn-forward__container__list__folder' : ''
+        className={`pn-forward__container__list__item ${
+          isFolder
+            ? 'pn-forward__container__list__folder'
+            : isRoot
+            ? 'pn-forward__container__list__root-channel'
+            : ''
         }`}
       >
         <div style={{ position: 'absolute', left: 48 }}>
@@ -274,10 +293,17 @@ const ChannelList = (
             <COMMS_SVGS.CheckboxUnchecked onClick={() => onChannelPress(id)} />
           )}
         </div>
-        <div className="pn-forward__container__list__item">
+        <div
+          className="pn-forward__container__list__item"
+          onClick={() => {
+            if (isFolder) {
+              onFolderClick(id);
+            }
+          }}
+        >
           {isFolder ? (
             <Icon
-              name={'caretdown'}
+              name={isExpanded ? 'caretdown' : 'caretright'}
               style={{ marginRight: 8 }}
               size={12}
               color="#BFC0C2"
@@ -288,7 +314,13 @@ const ChannelList = (
           )}
           {name}
         </div>
-        {isFolder && ChannelList(child || [], selectedChannels, onChannelPress)}
+        {isFolder && isExpanded && (
+          <ChannelList
+            list={child || []}
+            selectedChannels={selectedChannels}
+            onChannelPress={onChannelPress}
+          />
+        )}
       </div>
     );
   };
