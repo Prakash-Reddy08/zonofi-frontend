@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { DrawerTab, SVGS, TabBarItem } from '@zonofi/commerce-design-system';
+import { DrawerTab, SVGS } from '@zonofi/commerce-design-system';
 import {
   DrawerConfigValues,
   DrawerKey,
@@ -8,7 +8,7 @@ import {
   DrawerSection,
   ThemeContext,
   DrawerInput,
-  CustomSvg,
+  LoadingSpinner,
 } from '@zonofi/shared';
 import {
   Checkbox,
@@ -45,8 +45,9 @@ interface useDrawerProps {
   dropdownOptions?: Record<any, any[]>;
   customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
   customSectionComponent?: Record<any, JSX.Element>;
-  handleRefreshClick?: Record<any, any>;
   refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
+  onOpenDropdown?: Record<any, any>;
+  drodownLoading?: Record<any, boolean>;
 }
 
 export const useDrawer = ({
@@ -59,8 +60,9 @@ export const useDrawer = ({
   dropdownOptions,
   customOptionsComponent,
   customSectionComponent,
-  handleRefreshClick,
   refreshIcon,
+  onOpenDropdown,
+  drodownLoading,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -82,6 +84,11 @@ export const useDrawer = ({
     );
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
+      console.log(
+        'formDetails[drawerInput?.name]: ',
+        formDetails[drawerInput?.name]
+      );
+
       switch (drawerInput?.inputType) {
         case 'textInput':
           return (
@@ -125,7 +132,10 @@ export const useDrawer = ({
                 id={drawerInput?.name}
                 key={index}
                 required={drawerInput?.required}
-                value={formDetails[drawerInput?.name]}
+                value={formDetails[drawerInput?.name]?.label}
+                onOpen={() =>
+                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                }
                 onChange={(e) =>
                   onChangeDropdown && onChangeDropdown(e, drawerInput?.name)
                 }
@@ -147,9 +157,9 @@ export const useDrawer = ({
                   refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
                     <InputAdornment position="end">
                       <IconButton
-                        onClick={
-                          handleRefreshClick &&
-                          handleRefreshClick[drawerInput?.name]
+                        onClick={() =>
+                          refreshIcon &&
+                          refreshIcon[drawerInput?.name]?.onClick()
                         }
                         edge="end"
                         style={{ marginRight: 12 }}
@@ -167,16 +177,21 @@ export const useDrawer = ({
                   )
                 }
               >
+                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                  <div style={{ flex: 1 }}>
+                    <LoadingSpinner size={'small'} />
+                  </div>
+                )}
                 {dropdownOptions &&
-                  dropdownOptions[drawerInput?.name]?.map((option) => (
-                    <MenuItem key={option} value={option}>
+                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
+                    <MenuItem key={index} value={index}>
                       {customOptionsComponent &&
                       customOptionsComponent[drawerInput?.name] ? (
                         customOptionsComponent[drawerInput?.name](option)
                       ) : (
                         <ListItemText
                           disableTypography
-                          primary={option}
+                          primary={option?.label}
                           sx={{ fontSize: 13, margin: 0 }}
                         />
                       )}
@@ -215,7 +230,10 @@ export const useDrawer = ({
                 name={drawerInput?.name}
                 id={drawerInput?.name}
                 key={index}
-                value={formDetails[drawerInput?.name]}
+                value={formDetails[drawerInput?.name]?.label}
+                onOpen={() =>
+                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                }
                 onChange={(e) =>
                   onChangeCheckboxDropdown &&
                   onChangeCheckboxDropdown(e, drawerInput?.name)
@@ -235,13 +253,43 @@ export const useDrawer = ({
                     },
                   },
                 }}
+                endAdornment={
+                  refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() =>
+                          refreshIcon &&
+                          refreshIcon[drawerInput?.name]?.onClick()
+                        }
+                        edge="end"
+                        style={{ marginRight: 12 }}
+                      >
+                        <Icon
+                          name="reload"
+                          type="simple-line-icon"
+                          size={18}
+                          color={colors.gray.primary}
+                        />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : (
+                    <></>
+                  )
+                }
               >
+                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                  <div style={{ flex: 1 }}>
+                    <LoadingSpinner size={'small'} />
+                  </div>
+                )}
                 {dropdownOptions &&
-                  dropdownOptions[drawerInput?.name]?.map((option) => (
-                    <MenuItem key={option} value={option}>
+                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
+                    <MenuItem key={index} value={index}>
                       <Checkbox
                         checked={
-                          formDetails[drawerInput?.name].indexOf(option) > -1
+                          formDetails[drawerInput?.name].indexOf(
+                            option?.value
+                          ) > -1
                         }
                         style={{
                           padding: 0,
@@ -255,7 +303,7 @@ export const useDrawer = ({
                       ) : (
                         <ListItemText
                           disableTypography
-                          primary={option}
+                          primary={option?.label}
                           sx={{ fontSize: 13 }}
                         />
                       )}

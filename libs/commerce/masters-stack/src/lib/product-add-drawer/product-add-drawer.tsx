@@ -20,10 +20,13 @@ import {
   dispatch,
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
+  getWorkspace,
   showToast,
   useAppSelector,
   useGetProductsListMutation,
   useLazyGetAllLocationsQuery,
+  useLazyGetDivisionsQuery,
+  useLazyGetHeadDivisionsQuery,
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
@@ -31,7 +34,12 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { Hoverable } from 'react-native-web-hover';
-import { Checkbox, ListItemText, MenuItem } from '@mui/material';
+import {
+  Checkbox,
+  ListItemText,
+  MenuItem,
+  SelectChangeEvent,
+} from '@mui/material';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -59,6 +67,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
+  const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const detailsInitialState = useMemo(() => {
@@ -71,12 +82,22 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       description: '',
       upc: '',
       hsn: '',
-      division: '',
+      headDivision: {
+        value: '',
+        label: '',
+      },
+      division: {
+        value: '',
+        label: '',
+      },
       collection: '',
       pts: '',
       ptr: '',
       mrp: '',
-      tax: '',
+      tax: {
+        value: '',
+        label: '',
+      },
       uom: '',
       packSize: '',
       boxQty: '',
@@ -100,6 +121,24 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   }, []);
   const [productDetails, setProductDetails] =
     useState<ProductFormDetails>(detailsInitialState);
+  const [headDivisionOptions, setHeadDivisionOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+  const [divisionOptions, setDivisionOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+  const [taxOptions, setTaxOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
   const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -152,6 +191,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           height: 35,
           borderBottomColor: '#00000029',
           borderBottomWidth: 1,
+          borderBottomStyle: 'solid',
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
@@ -296,6 +336,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       listPrice: 0,
       sales: Number(productDetails?.sales),
       minRemShelfLife: Number(productDetails?.shelfLife),
+      division: [],
       divisionCFACodes: productDetails?.cfas?.map((cfa) => {
         return {
           cfaCode: cfa?.fulfillmentLocationCode,
@@ -342,6 +383,19 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
+  const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
+    console.log('e: ', e);
+    //@ts-ignore
+    const selectedOption = dropdownOptions[name][e.target.value];
+    setFormEdited(true);
+    setProductDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: selectedOption,
+      };
+    });
+  };
+
   const onSelectCfa = (selectedCfa: Location) => {
     setFormEdited(true);
     setProductDetails((prevState) => {
@@ -366,9 +420,29 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
+  const onOpenHeadDivisionDropdown = () => {
+    listHeadDivisionAPI(selectedPrincipal.sellerId);
+  };
+
+  const onOpenDivisionDropdown = () => {
+    listDivisionAPI({
+      workspaceId: selectedPrincipal.sellerId,
+    });
+  };
+
+  const onOpenTaxDropdown = () => {
+    console.log('hello');
+  };
+
+  const dropdownOptions = {
+    headDivision: headDivisionOptions,
+    division: divisionOptions,
+    tax: taxOptions,
+  };
+
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
-  const drawer = useDrawer({
+  const { tabs } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: productDetails,
@@ -377,7 +451,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
     ],
-    dropdownOptions: {},
+    dropdownOptions: {
+      headDivision: headDivisionOptions,
+      division: divisionOptions,
+      tax: taxOptions,
+    },
+    onOpenDropdown: {
+      headDivision: onOpenHeadDivisionDropdown,
+      division: onOpenDivisionDropdown,
+      tax: onOpenTaxDropdown,
+    },
+    onChangeDropdown: onChangeDropdown,
     customSectionComponent: {
       cfa: (
         <>
@@ -389,8 +473,13 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     refreshIcon: {
       division: {
         enable: true,
-        onClick: () => {},
+        onClick: onOpenDivisionDropdown,
       },
+    },
+    drodownLoading: {
+      headDivision: listHeadDivisionAPIResponse?.isLoading,
+      division: listDivisionAPIResponse?.isLoading,
+      tax: false,
     },
   });
 
@@ -406,12 +495,22 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         description: details?.shortDescription ?? '',
         upc: details?.upcCode?.toString() ?? '',
         hsn: details?.hsnCode?.toString() ?? '',
-        division: '',
+        division: {
+          value: '',
+          label: details?.division && details?.division[0]?.name,
+        },
+        headDivision: {
+          value: '',
+          label: '',
+        },
         collection: '',
         pts: (details?.price / 100).toFixed(2),
         ptr: details?.PTR ? (details?.PTR / 100).toFixed(2) : '',
         mrp: (details?.MRP / 100).toFixed(2),
-        tax: details?.taxCategory?.name?.toString(),
+        tax: {
+          value: '',
+          label: details?.taxCategory?.name?.toString(),
+        },
         uom: details?.baseUom?.toString() ?? '',
         packSize: details?.packSize?.toString(),
         boxQty: '',
@@ -468,6 +567,28 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     }
   }, [createProductResponse]);
 
+  useEffect(() => {
+    if (listDivisionAPIResponse?.isSuccess) {
+      const divisionList = listDivisionAPIResponse?.data?.divisions?.map(
+        (division) => {
+          return { value: division?.id, label: division?.name };
+        }
+      );
+      setDivisionOptions(divisionList);
+    }
+  }, [listDivisionAPIResponse]);
+
+  useEffect(() => {
+    if (listHeadDivisionAPIResponse?.isSuccess) {
+      const headDivisionList = listHeadDivisionAPIResponse?.data?.map(
+        (division) => {
+          return { value: division?.id, label: division?.name };
+        }
+      );
+      setHeadDivisionOptions(headDivisionList);
+    }
+  }, [listHeadDivisionAPIResponse]);
+
   console.log('productDetails: ', productDetails);
 
   return (
@@ -480,9 +601,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         isError={false}
         btnIsLoading={createProductResponse?.isLoading}
         btnText={createProductResponse.isLoading ? 'Please Wait...' : 'Save'}
-        isBtnDisabled={false}
+        isBtnDisabled={!formEdited}
         onSubmit={onSave}
-        tabs={drawer.tabs}
+        tabs={tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}
         drawerName="Product"
