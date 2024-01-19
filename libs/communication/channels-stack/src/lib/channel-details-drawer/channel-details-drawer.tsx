@@ -59,6 +59,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       getChannelDetails({
         workspaceId: workspaceId,
         channelId: channel?.id,
+        sellerWorkspaceId: selectedPrincipal.workspaceId ?? workspaceId,
       });
     }
   }, [channel?.id, open]);

@@ -12,6 +12,7 @@ import {
   addChannelMembers,
   dispatch,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getUser,
   getUserData,
   getWorkspaceId,
@@ -39,13 +40,15 @@ export const ChannelDetailsMembersTable: React.FC<
     useRemoveChannelMemberMutation();
   const userId = useAppSelector(getUser).id;
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [selectedMember, setSelectedMember] = useState<SelectedMember>({
-    type: '',
-    id: '',
-  });
+      type: '',
+      id: '',
+    });
 
   useEffect(() => {
     if (removeResponse?.isSuccess) {
@@ -64,9 +67,9 @@ export const ChannelDetailsMembersTable: React.FC<
             members: updatedMembers,
           })
         );
-        setOpenWarningModal(false)
+        setOpenWarningModal(false);
       } else {
-        setOpenWarningModal(false)
+        setOpenWarningModal(false);
       }
     }
   }, [removeResponse]);
@@ -81,6 +84,7 @@ export const ChannelDetailsMembersTable: React.FC<
       customerIds: [],
       memberIds: [],
       inviteId,
+      sellerWorkspaceId: selectedPrincipal?.workspaceId ?? workspaceId,
     };
     if (type === 'customers') {
       removeChannelMember({ ...payload, customerIds: [id] });

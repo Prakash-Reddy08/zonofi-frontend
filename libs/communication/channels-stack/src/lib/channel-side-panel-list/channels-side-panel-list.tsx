@@ -620,6 +620,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       getChannelDetails({
         channelId,
         workspaceId,
+        sellerWorkspaceId: selectedPrincipal.workspaceId ?? workspaceId,
       });
     }
   };
@@ -863,6 +864,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     let payload: ChannelListRequest = {
       inviteId,
       workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.workspaceId ?? workspaceId,
     };
     dispatch(resetChannelAndFolderData());
     if (loggedInUser === 'distributor') {
@@ -870,6 +872,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         ...payload,
         principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
         inviteId: selectedPrincipal?.inviteId,
+        sellerWorkspaceId: selectedPrincipal?.workspaceId ?? workspaceId,
       };
     }
     getChannels(payload);
