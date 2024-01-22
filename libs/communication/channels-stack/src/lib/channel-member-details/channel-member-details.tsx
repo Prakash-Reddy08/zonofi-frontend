@@ -7,8 +7,10 @@ import {
 import {
   Channel,
   ListInputItemOptions,
+  dispatch,
   getConfigByTableKey,
   getSearchKey,
+  updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import ChannelDetailsMembersTable from '../channel-details-members-table/channel-details-members-table';
@@ -46,6 +48,13 @@ export default function ChannelMemberDetails(
     `${customers?.length || ''} Customers`,
     `${teamMembers?.length || ''} Team Members`,
   ];
+
+  React.useEffect(() => {
+    return () => {
+      dispatch(updateSearchKey(''));
+    };
+  }, []);
+
 
   React.useEffect(() => {
     if (searchTerm && searchTerm?.length > 1) {
