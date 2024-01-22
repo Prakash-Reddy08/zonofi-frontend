@@ -3,7 +3,7 @@ import { isEqual } from 'lodash';
 import type { MessageListProps } from './message-list';
 import {
   COMMS_SVGS,
-  setMessageSeen,
+  updateMessageStatus,
   useMessageListCore,
 } from '@zonofi/communication-components';
 import { Avatar } from '../avatar';
@@ -104,7 +104,7 @@ function Item({
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
 
-  setMessageSeen(pubnub, envelope, currentChannel);
+  updateMessageStatus(pubnub, envelope, currentChannel);
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>

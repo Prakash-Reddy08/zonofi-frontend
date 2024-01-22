@@ -7,7 +7,10 @@ import {
 import {
   Channel,
   ListInputItemOptions,
+  dispatch,
   getConfigByTableKey,
+  getSearchKey,
+  updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import ChannelDetailsMembersTable from '../channel-details-members-table/channel-details-members-table';
@@ -27,6 +30,8 @@ export default function ChannelMemberDetails(
 ) {
   const { channelData } = props;
   const [selectedType, setSelectedType] = React.useState<number>(0);
+  const searchTerm = useAppSelector(getSearchKey);
+  const [filteredData, setFilteredData] = React.useState<Channel>(channelData);
 
   const { theme } = React.useContext(ThemeContext);
 
@@ -43,6 +48,65 @@ export default function ChannelMemberDetails(
     `${customers?.length || ''} Customers`,
     `${teamMembers?.length || ''} Team Members`,
   ];
+
+  React.useEffect(() => {
+    return () => {
+      dispatch(updateSearchKey(''));
+    };
+  }, []);
+
+
+  React.useEffect(() => {
+    if (searchTerm && searchTerm?.length > 1) {
+      if (selectedType === 0) {
+        const filteredCustomers = customers
+          ? customers?.filter(
+              (x) =>
+                (x?.companyName &&
+                  x?.companyName
+                    .toLowerCase()
+                    .includes(searchTerm.toLowerCase().replace(' ', ''))) ||
+                (x?.distributorCode &&
+                  x?.distributorCode
+                    .toLowerCase()
+                    .includes(searchTerm.toLowerCase().replace(' ', '')))
+            )
+          : [];
+        const data = {
+          ...channelData,
+          channelMembers: {
+            teamMembers: teamMembers ?? [],
+            customers: filteredCustomers,
+          },
+        };
+        setFilteredData(data);
+      } else {
+        const filteredTeamMembers = teamMembers
+          ? teamMembers?.filter(
+              (x) =>
+                (x?.employeeName &&
+                  x?.employeeName
+                    .toLowerCase()
+                    .includes(searchTerm.toLowerCase().replace(' ', ''))) ||
+                (x?.mobile &&
+                  x?.mobile
+                    .toLowerCase()
+                    .includes(searchTerm.toLowerCase().replace(' ', '')))
+            )
+          : [];
+        const data = {
+          ...channelData,
+          channelMembers: {
+            teamMembers: filteredTeamMembers,
+            customers: customers ?? [],
+          },
+        };
+        setFilteredData(data);
+      }
+    } else {
+      setFilteredData(channelData);
+    }
+  }, [searchTerm]);
 
   return (
     <div
@@ -98,7 +162,12 @@ export default function ChannelMemberDetails(
               left={['other']}
               right={['search', 'filter', 'share', 'break', 'add-members']}
               iconSize={24}
-              search={{}}
+              search={{
+                placeholderText:
+                  selectedType === 0
+                    ? 'Search by Customer Name, Customer Code'
+                    : 'Search by Name, and Mobile Number',
+              }}
               filter={
                 selectedType === 0
                   ? {
@@ -130,8 +199,10 @@ export default function ChannelMemberDetails(
                       color: '#4481B4',
                     }),
                     cursor: 'pointer',
-                    marginBottom: -10,
-                    paddingBottom: 8,
+                    minHeight: 30,
+                    maxHeight: 30,
+                    marginTop: 5,
+                    marginBottom: -5,
                   }}
                   onClick={() => setSelectedType(index)}
                 >
@@ -152,7 +223,7 @@ export default function ChannelMemberDetails(
             <ChannelDetailsMembersTable
               //@ts-ignore
               columnConfig={selectedType === 0 ? customersConfig : teamConfig}
-              channelData={channelData}
+              channelData={filteredData}
               type={selectedType}
             />
           </div>
