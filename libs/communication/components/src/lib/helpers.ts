@@ -310,7 +310,7 @@ export const updateMessageStatus = async (
       });
     }
 
-    if (!isSeen && currentChannel === message.channel) {
+    if (isDelivered && !isSeen && currentChannel === message.channel) {
       await pubnub.addMessageAction({
         channel: message.channel,
         messageTimetoken: message.timetoken as string,
