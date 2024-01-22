@@ -307,6 +307,22 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const onSave = () => {
+    let divisionCFACodes: any[] = [];
+
+    if (productDetails?.cfas?.length) {
+      productDetails?.cfas?.map((cfa) => {
+        divisionCFACodes?.push({
+          cfaCode: cfa?.fulfillmentLocationCode,
+          divisionCode: productDetails?.division?.value,
+          isActive: cfa?.isActive,
+        });
+      });
+    } else {
+      divisionCFACodes?.push({
+        divisionCode: productDetails?.division?.value,
+      });
+    }
+
     let productVariant: ProductVariantList = {
       name: productDetails?.title,
       sku: productDetails?.sku,
@@ -336,14 +352,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       listPrice: 0,
       sales: Number(productDetails?.sales),
       minRemShelfLife: Number(productDetails?.shelfLife),
-      division: [],
-      divisionCFACodes: productDetails?.cfas?.map((cfa) => {
-        return {
-          cfaCode: cfa?.fulfillmentLocationCode,
-          divisionCode: '',
-          isActive: cfa?.isActive,
-        };
-      }),
+      divisionCFACodes: divisionCFACodes,
     };
     if (productDetails?.id !== 0) {
       productVariant = {
@@ -384,9 +393,20 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
-    console.log('e: ', e);
     //@ts-ignore
-    const selectedOption = dropdownOptions[name][e.target.value];
+    const selectedDropdownOptions = dropdownOptions[name];
+    let selectedOption = {
+      label: '',
+      value: '',
+    };
+
+    selectedDropdownOptions?.forEach(
+      (option: { value: string; label: string }) => {
+        if (option?.value === e.target.value) {
+          selectedOption = option;
+        }
+      }
+    );
     setFormEdited(true);
     setProductDetails((prevState) => {
       return {
@@ -486,6 +506,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   useEffect(() => {
     if (productDetailsResponse?.length) {
       const details = productDetailsResponse[0]?.productVariants[0];
+      setDivisionOptions([
+        {
+          value: details?.division?.[0]?.divisionCode ?? '',
+          label: details?.division?.[0]?.name ?? '',
+        },
+      ]);
       setProductDetails({
         id: details?.id,
         productId: details?.productId,
@@ -496,8 +522,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         upc: details?.upcCode?.toString() ?? '',
         hsn: details?.hsnCode?.toString() ?? '',
         division: {
-          value: '',
-          label: details?.division && details?.division[0]?.name,
+          value: details?.division?.[0]?.divisionCode ?? '',
+          label: details?.division?.[0]?.name ?? '',
         },
         headDivision: {
           value: '',
@@ -571,7 +597,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     if (listDivisionAPIResponse?.isSuccess) {
       const divisionList = listDivisionAPIResponse?.data?.divisions?.map(
         (division) => {
-          return { value: division?.id, label: division?.name };
+          return { value: division?.code, label: division?.name };
         }
       );
       setDivisionOptions(divisionList);

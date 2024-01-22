@@ -25,13 +25,22 @@ export interface ProductFormDetails {
   description: string;
   upc: string;
   hsn: string;
-  headDivision: any;
-  division: any;
+  headDivision: {
+    value: string;
+    label: string;
+  };
+  division: {
+    value: string;
+    label: string;
+  };
   collection: string;
   pts: string;
   ptr: string;
   mrp: string;
-  tax: any;
+  tax: {
+    value: string;
+    label: string;
+  };
   uom: string;
   packSize: string;
   boxQty: string;
@@ -244,7 +253,6 @@ export interface ProductVariantList {
   MRP?: number;
   upcCode?: null | string;
 
-  division: Divisions[];
   taxCategory?: ProductsTaxCategory;
   enabled?: boolean;
   price: number;
@@ -475,6 +483,7 @@ export interface Divisions {
   updatedDate: string;
   headDivisionId?: any;
   divisionId?: any;
+  divisionCode?: string;
 }
 
 export interface AddDivisionsToProductResponse {

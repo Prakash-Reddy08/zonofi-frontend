@@ -84,11 +84,6 @@ export const useDrawer = ({
     );
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      console.log(
-        'formDetails[drawerInput?.name]: ',
-        formDetails[drawerInput?.name]
-      );
-
       switch (drawerInput?.inputType) {
         case 'textInput':
           return (
@@ -132,7 +127,7 @@ export const useDrawer = ({
                 id={drawerInput?.name}
                 key={index}
                 required={drawerInput?.required}
-                value={formDetails[drawerInput?.name]?.label}
+                value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
                   onOpenDropdown && onOpenDropdown[drawerInput?.name]()
                 }
@@ -183,8 +178,8 @@ export const useDrawer = ({
                   </div>
                 )}
                 {dropdownOptions &&
-                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
-                    <MenuItem key={index} value={index}>
+                  dropdownOptions[drawerInput?.name]?.map((option) => (
+                    <MenuItem key={option?.value} value={option?.value}>
                       {customOptionsComponent &&
                       customOptionsComponent[drawerInput?.name] ? (
                         customOptionsComponent[drawerInput?.name](option)
@@ -230,7 +225,7 @@ export const useDrawer = ({
                 name={drawerInput?.name}
                 id={drawerInput?.name}
                 key={index}
-                value={formDetails[drawerInput?.name]?.label}
+                value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
                   onOpenDropdown && onOpenDropdown[drawerInput?.name]()
                 }
@@ -283,8 +278,8 @@ export const useDrawer = ({
                   </div>
                 )}
                 {dropdownOptions &&
-                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
-                    <MenuItem key={index} value={index}>
+                  dropdownOptions[drawerInput?.name]?.map((option) => (
+                    <MenuItem key={option?.value} value={option?.value}>
                       <Checkbox
                         checked={
                           formDetails[drawerInput?.name].indexOf(
