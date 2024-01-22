@@ -245,12 +245,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     users,
   };
 
-  return _.isEmpty(channel) ? (
-    <div className="pn-msg__empty">
-      Please select a Channel
-      <div ref={endRef} className="pn-msg-list__bottom-ref" />
-    </div>
-  ) : (
+  return (
     <div className={`pn-msg-list pn-msg-list--light`}>
       {unreadMessages > 0 && (
         <div className="pn-msg-list__unread" onClick={() => scrollToBottom()}>
@@ -265,27 +260,35 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ref={listRef}
       >
         <span ref={spinnerRef} className="pn-msg-list__spinner">
-          {!!props.fetchMessages && !paginationEnd && (
+          {!!props.fetchMessages && !_.isEmpty(channel) && !paginationEnd && (
             <COMMS_SVGS.SpinnerIcon />
           )}
         </span>
 
         <div className="pn-msg-list__spacer" />
 
-        {(!props.fetchMessages || !fetchingMessages) && (
-          <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+        {_.isEmpty(channel) ? (
+          <div className="pn-msg__empty">Please select a Channel</div>
+        ) : (
+          <>
+            {(!props.fetchMessages || !fetchingMessages) && (
+              <WelcomeMessage addCustomerModal={props.addCustomerModal} />
+            )}
+
+            {messages &&
+              messages.map((m) => (
+                <MessageListItem
+                  key={m.timetoken}
+                  envelope={m}
+                  {...messageItemProps}
+                />
+              ))}
+          </>
         )}
 
-        {messages &&
-          messages.map((m) => (
-            <MessageListItem
-              key={m.timetoken}
-              envelope={m}
-              {...messageItemProps}
-            />
-          ))}
-
-        <div ref={endRef} className="pn-msg-list__bottom-ref" />
+        <div className="pn-msg-list__bottom-ref">
+          <div ref={endRef}></div>
+        </div>
 
         {props.reactionsPicker && (
           <div

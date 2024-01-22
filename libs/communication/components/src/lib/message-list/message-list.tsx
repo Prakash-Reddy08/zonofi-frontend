@@ -11,6 +11,7 @@ import {
   isFilePayload,
   getMediaUrl,
   setMessageDelivered,
+  setMessageSeen,
 } from '../helpers';
 import { MessageType } from '@zonofi/shared';
 import {
@@ -180,7 +181,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
           //     });
           // }
           setMessageDelivered(pubnub, m);
-
+          setMessageSeen(pubnub, m, channel);
           return (m.message as MessagePayload).type !== MessageType.TEXT &&
             !m.actions?.['deleted']
             ? fetchFileUrl(m)
