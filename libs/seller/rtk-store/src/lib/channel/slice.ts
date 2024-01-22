@@ -31,6 +31,7 @@ export interface CommsState {
   inviteChannelData: InviteChannelData;
   channelListSearchQuery: string;
   tempFolderData: { [folderId: string]: StoredFolder };
+  isUnreadSwitchEnabled: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -39,6 +40,7 @@ export const initialCommsState: CommsState = {
   currentChannelId: '',
   channelListSearchQuery: '',
   tempFolderData: {},
+  isUnreadSwitchEnabled: false,
   inviteChannelData: {
     principalWorkspaceId: '',
     channelId: '',
@@ -57,6 +59,100 @@ export const commsSlice = createSlice({
   reducers: {
     updateCurrentChannel(state, action: PayloadAction<string>) {
       state.currentChannelId = action.payload;
+    },
+    updateChannelListForUnread(state, action: PayloadAction<boolean>) {
+      function searchByName(data: {
+        folders: Record<string, StoredFolder>;
+      }): Record<string, StoredFolder> {
+        const results: Record<string, StoredFolder> = {};
+
+        function searchItems(items: StoredFolder[], parentId?: string | null) {
+          for (const item of items) {
+            // If the item name matches or it's a channel and matches, include it
+            if (
+              item.channels &&
+              item.channels.some(
+                (channel) => state.channels[channel].unReadMessagesCount > 0
+              )
+            ) {
+              results[item.id] = {
+                ...item,
+                channels: item.channels?.filter(
+                  (channel) => state.channels[channel].unReadMessagesCount > 0
+                ),
+              };
+            }
+
+            // If the item has channels, check if any channel matches the query
+            if (item.channels && item.channels.length > 0) {
+              const matchingChannels = item.channels.filter(
+                (channel) => state.channels[channel].unReadMessagesCount > 0
+              );
+              if (matchingChannels.length > 0) {
+                results[item.id] = { ...item, channels: matchingChannels };
+              }
+            }
+
+            // If the item has subfolders, search for matches inside
+            if (item.subFolders && item.subFolders.length > 0) {
+              const isThisParentHasMatchingSubChannels = item.subFolders.some(
+                (subfolder) => {
+                  if (
+                    subfolder?.channels &&
+                    subfolder.channels.some(
+                      (channel) =>
+                        state.channels[channel].unReadMessagesCount > 0
+                    )
+                  ) {
+                    return true;
+                  }
+                  return false;
+                }
+              );
+              if (isThisParentHasMatchingSubChannels) {
+                results[item.id] = {
+                  ...item,
+                  subFolders: item.subFolders?.filter((subfolder) => {
+                    if (
+                      subfolder?.channels &&
+                      subfolder.channels.some(
+                        (channel) =>
+                          state.channels[channel].unReadMessagesCount > 0
+                      )
+                    ) {
+                      return true;
+                    }
+                    return false;
+                  }),
+                };
+              }
+            }
+
+            // Include parent folders in the results with parentId preserved
+            if (parentId && results[parentId]) {
+              results[item.id] = { ...item, parentId };
+            }
+          }
+        }
+
+        const foldersArray = Object.values(data.folders);
+        searchItems(foldersArray);
+
+        return results;
+      }
+
+      // Example usage:
+      const data: { folders: Record<string, StoredFolder> } = {
+        folders: state.tempFolderData,
+      };
+      const query = action.payload; // replace with your search query
+      const searchResults: Record<string, StoredFolder> = searchByName(data);
+      console.log(searchResults);
+      console.log(searchResults);
+      state.folders = searchResults;
+    },
+    resetUpdateChannelListForUnread(state) {
+      state.folders = state.tempFolderData;
     },
     updateChannelListSearchQuery(state, action: PayloadAction<string>) {
       function searchByName(
@@ -349,6 +445,8 @@ export const {
   updateInviteChannelData,
   updateChannelListSearchQuery,
   clearAllChannelData,
+  updateChannelListForUnread,
+  resetUpdateChannelListForUnread,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -388,3 +486,4 @@ export const getChannelListSearchQuery = createSelector(
   getCommsSliceState,
   (state) => state?.channelListSearchQuery
 );
+

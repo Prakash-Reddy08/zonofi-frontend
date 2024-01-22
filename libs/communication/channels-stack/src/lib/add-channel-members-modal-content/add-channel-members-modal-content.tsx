@@ -24,6 +24,7 @@ import {
   useLazyFilterTeamMembersListQuery,
   useLazyGetCustomerListSearchQuery,
   updateSearchKey,
+  updateSearchActive,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -198,6 +199,7 @@ export const AddChannelMembersModalContent = (
     return () => {
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
     };
   }, []);
 
@@ -352,6 +354,7 @@ export const AddChannelMembersModalContent = (
             }
             iconSize={27}
             search={{
+              
               placeholderText:
                 selectedType === 'customers'
                   ? 'Search by Customer Name, Customer Code, Mobile Number'
