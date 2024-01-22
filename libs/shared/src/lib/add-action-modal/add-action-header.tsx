@@ -3,8 +3,10 @@ import {
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
-  globalStyles
+  colors,
+  globalStyles,
 } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 interface AddActionHeaderProps {
   onClose: () => void;
@@ -18,7 +20,7 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
   subHeaderText,
 }) => {
   const { theme } = useContext(ThemeContext);
-
+  const goBack = () => {};
   return (
     <div
       style={{
@@ -34,15 +36,41 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
           ...globalStyles.flexRowAlCenterJcSpaceBetn,
         }}
       >
-        <div>
-          <div
-            style={{
-              ...theme.fontConfig.bold,
-              fontSize: 20,
-              color: theme.text.primary,
-            }}
-          >
-            {headerText}
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            gap: 8,
+            alignItems: 'center',
+          }}
+        >
+          {/* <div onClick={goBack}>
+            <Icon
+              name="chevron-back"
+              type="ionicon"
+              size={40}
+              color={theme.text.primary}
+            />
+          </div> */}
+          <div>
+            <div
+              style={{
+                ...theme.fontConfig.bold,
+                fontSize: 20,
+                color: theme.text.primary,
+              }}
+            >
+              {headerText}
+            </div>
+            <div
+              style={{
+                ...globalStyles.flex1,
+                ...theme.fontConfig.regular,
+                fontSize: 14,
+                color: theme.text.tertiary,
+              }}
+            >
+              {subHeaderText}
+            </div>
           </div>
         </div>
 
@@ -52,16 +80,6 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
             colors={{ fill: theme.closeIcon }}
           />
         </div>
-      </div>
-      <div
-        style={{
-          ...globalStyles.flex1,
-          ...theme.fontConfig.regular,
-          fontSize: 14,
-          color: theme.text.tertiary,
-        }}
-      >
-        {subHeaderText}
       </div>
     </div>
   );

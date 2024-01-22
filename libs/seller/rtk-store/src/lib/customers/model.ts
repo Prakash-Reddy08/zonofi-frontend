@@ -374,7 +374,16 @@ export interface CustomerData {
   closingBalance?: number;
   orderCount: OrderCount;
   stateName?: string;
-  teamCustomers?: string[];
+  teamCustomers?: AssignedTeamMember[];
+}
+
+export interface AssignedTeamMember {
+  id: string;
+  name: string;
+  customerId: string;
+  mobile: string;
+  userType: string;
+  roles: string[];
 }
 
 interface OrderCount {
@@ -403,6 +412,7 @@ export interface CustomerPartyAccount {
 export interface CustomerListRequest {
   includeWorkspaceMembers?: number;
   includeCustomerGroupAssignments?: number;
+  includeTeamCustomersMapping?: boolean;
   pageNo?: number;
   pageSize?: number;
   workspaceId: string;
@@ -755,11 +765,15 @@ export interface AssignedMemberListRequest {
   workspaceId: string;
   customerId?: string;
   teamMemberId?: string;
-  includeTeamCustomersMapping?: boolean;
 }
 
 export interface AssignTeamMemberOrCustomerRequest {
   workspaceId: string;
+  customerId: string;
+  teamMemberId: string;
+}
+
+export interface DeleteTeamMemberOrCustomerRequest {
   customerId: string;
   teamMemberId: string;
 }

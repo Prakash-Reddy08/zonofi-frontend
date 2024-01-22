@@ -57,6 +57,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
 import { Hoverable } from 'react-native-web-hover';
+import { isEmpty } from 'lodash';
 
 interface SortBy {
   sortBy: string;
@@ -212,6 +213,7 @@ const Customers: React.FC = () => {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
       pageNo: pageNo,
       pageSize: pageSize,
     };
@@ -674,14 +676,16 @@ const Customers: React.FC = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        {response?.isFetching ? (
+        {response?.isFetching && (
           <View style={{ height: '83vh' }}>
             <TableSkeleton
               // columnCount={Object?.keys(columnConfig)?.length}
               columnCount={5}
             />
           </View>
-        ) : response?.data?.customers?.length === 0 && !isEmptyView ? (
+        )}
+        {response?.data?.customers?.length === 0 &&
+          !isEmptyView &&
           response?.isSuccess && (
             <EmptyView
               image={PNGS.People}
@@ -690,15 +694,16 @@ const Customers: React.FC = () => {
               minHeight="84vh"
               action={{ text: 'Add Customer', function: () => {} }}
             />
-          )
-        ) : isEmptyView ? (
+          )}
+        {isEmpty(response?.data?.customers) && isEmptyView && (
           <EmptyView
             image={SVGS.NoSearchResults}
             header={'No Search Results Found.'}
             subHeader={' '}
             minHeight="84vh"
           />
-        ) : (
+        )}
+        {response?.data?.customers?.length > 0 && (
           <View style={{ zIndex: -1, flex: 1 }}>
             <CustomersData
               customersList={listData}

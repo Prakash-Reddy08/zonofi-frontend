@@ -37,6 +37,8 @@ import {
   useLazyGetShareInviteQuery,
   updateSearchKey,
   updateSearchActive,
+  TeamMember,
+  AssignedTeamMember,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -45,6 +47,8 @@ import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AssignTeamMemberToCustomer } from './assign-team-member-to-customer';
+import { isEmpty } from 'lodash';
+import { PreventRemoveContext } from '@react-navigation/native';
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -110,11 +114,20 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       customerId: string;
       actionType: 'Remove' | 'Assign';
       name: string;
+      memberList: AssignedTeamMember[];
     }>({
       customerId: '',
       actionType: 'Remove',
       name: '',
+      memberList: [],
     });
+
+  const toggleAssignedTeamMemberToCustomerAction = () => {
+    setAssignedTeamMemberToCustomer((prev) => ({
+      ...prev,
+      actionType: prev.actionType === 'Remove' ? 'Assign' : 'Remove',
+    }));
+  };
   /* ... assigned team members to customer related END...*/
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
@@ -409,8 +422,10 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           onPress: () => {
             setAssignedTeamMemberToCustomer({
               customerId: item.id,
-              actionType: item?.teamCustomers?.length ? 'Assign' : 'Remove',
+              actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
               name: item.companyName,
+              // @ts-ignore
+              memberList: item?.teamCustomers ?? [],
             });
             setOpenAddActionModal(true);
           },
@@ -794,6 +809,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   useEffect(() => {
     setSelectedRows([]);
+    if (!isEmpty(customersList) && assignedTeamMemberToCustomer.customerId) {
+      setAssignedTeamMemberToCustomer((prev) => ({
+        ...prev,
+        memberList:
+          customersList?.find((customer) => customer.id === prev.customerId)
+            ?.teamCustomers ?? [],
+      }));
+    }
   }, [customersList]);
 
   useEffect(() => {
@@ -842,6 +865,11 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         <AssignTeamMemberToCustomer
           customerId={assignedTeamMemberToCustomer.customerId}
           actionType={assignedTeamMemberToCustomer.actionType}
+          memberList={assignedTeamMemberToCustomer.memberList}
+          toggleAssignedTeamMemberToCustomerAction={
+            toggleAssignedTeamMemberToCustomerAction
+          }
+          handlePostAction={buildData}
         />
       </AddActionModal>
       {selectedRows?.length ? (

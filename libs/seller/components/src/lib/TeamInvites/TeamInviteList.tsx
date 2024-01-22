@@ -29,10 +29,12 @@ import {
   useUpdateTeamMemberInviteMutation,
   UserType,
   getUserData,
+  AssignedCustomer,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import WarningModal from '../Settings/warningModal';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
+import {  isEmpty } from 'lodash';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -169,6 +171,7 @@ export interface ToastObj {
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
+  fetchTeams,
 }) => {
   const [selectedTab, setSelectedTab] = useState(0);
   const currentTheme = useContext(ThemeContext);
@@ -198,12 +201,21 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
       teamMemberId: string;
       name: string;
       actionType: 'Remove' | 'Assign';
+      customerList: AssignedCustomer[];
     }>({
       teamMemberId: '',
       actionType: 'Remove',
       name: '',
+      customerList: [],
     });
   /* ... assigned customers to a team member related props END...*/
+
+  const toggleAssignedCustomerToMemberAction = () => {
+    setAssignedCustomerToTeamMember((prev) => ({
+      ...prev,
+      actionType: prev.actionType === 'Assign' ? 'Remove' : 'Assign',
+    }));
+  };
 
   React.useEffect(() => {
     if (toast) {
@@ -217,6 +229,20 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     </Text>
   );
 
+  React.useEffect(() => {
+    if (
+      !isEmpty(teamInvitesList) &&
+      assignedCustomerToTeamMember.teamMemberId
+    ) {
+      setAssignedCustomerToTeamMember((prev) => ({
+        ...prev,
+        customerList:
+          teamInvitesList.find(
+            (teamMember) => teamMember.id === prev.teamMemberId
+          )?.teamCustomers ?? [],
+      }));
+    }
+  }, [teamInvitesList]);
   React.useEffect(() => {
     setOpenWarningModal(false);
     if (
@@ -780,6 +806,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               teamMemberId: item.id,
               actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
               name: item.name,
+              customerList: item?.teamCustomers ?? [],
             });
             setOpenAddActionModal(true);
           },
@@ -875,8 +902,13 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         }
       >
         <AssignCustomerToTeamMember
+          assignedCustomerList={assignedCustomerToTeamMember.customerList}
           teamMemberId={assignedCustomerToTeamMember.teamMemberId}
           actionType={assignedCustomerToTeamMember.actionType}
+          toggleAssignedCustomerToMemberAction={
+            toggleAssignedCustomerToMemberAction
+          }
+          handlePostAction={fetchTeams}
         />
       </AddActionModal>
     </>

@@ -2,6 +2,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
+  useDeleteTeamMemberOrCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AssignAction,
@@ -20,7 +21,7 @@ interface AddMemberButtonProps {
   customerId: string;
   teamMemberId: string;
   fetchAllList: () => void;
-  fetchAssignedList: () => void;
+  handlePostAction: () => void;
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
@@ -29,7 +30,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   customerId,
   teamMemberId,
   fetchAllList,
-  fetchAssignedList,
+  handlePostAction,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -37,7 +38,11 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [assignTeamMemberOrCustomer, assignTeamMemberOrCustomerRes] =
     useAssignTeamMemberOrCustomerMutation();
-  const isLoading = assignTeamMemberOrCustomerRes.isLoading;
+  const [deleteTeamMemberOrCustomer, deleteTeamMemberOrCustomerRes] =
+    useDeleteTeamMemberOrCustomerMutation();
+  const isLoading =
+    assignTeamMemberOrCustomerRes.isLoading ||
+    deleteTeamMemberOrCustomerRes.isLoading;
   const onAddMember = () => {
     assignTeamMemberOrCustomer({
       workspaceId,
@@ -47,11 +52,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   };
 
   const onRemoveMember = () => {
-    if (type === AssignAction.TO_CUSTOMER) {
-      //   removeChannelMember({ ...payload, customerIds: [memberId] });
-    } else if (type === AssignAction.TO_TEAM_MEMBER) {
-      //   removeChannelMember({ ...payload, memberIds: [memberId] });
-    }
+    deleteTeamMemberOrCustomer({ teamMemberId, customerId });
   };
 
   const getAction = () => {
@@ -102,7 +103,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
               alt=""
               style={{ marginLeft: 12, height: 20, cursor: 'pointer' }}
               onClick={() => {
-                setOpenWarningModal(true);
+                onRemoveMember();
               }}
             />
           </span>
@@ -127,10 +128,15 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   };
 
   React.useEffect(() => {
-    if (assignTeamMemberOrCustomerRes.isSuccess) {
+    if (
+      assignTeamMemberOrCustomerRes.isSuccess ||
+      (deleteTeamMemberOrCustomerRes.isSuccess &&
+        deleteTeamMemberOrCustomerRes.data.deleted)
+    ) {
       fetchAllList();
+      handlePostAction();
     }
-  }, [assignTeamMemberOrCustomerRes]);
+  }, [assignTeamMemberOrCustomerRes, deleteTeamMemberOrCustomerRes]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'row' }}>

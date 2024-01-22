@@ -30,6 +30,7 @@ import {
   InActiveCustomerRequest,
   AssignedMemberListRequest,
   AssignTeamMemberOrCustomerRequest,
+  DeleteTeamMemberOrCustomerRequest,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -446,6 +447,18 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    deleteTeamMemberOrCustomer: builder.mutation<
+    any,
+    DeleteTeamMemberOrCustomerRequest
+  >({
+    query(arg) {
+      return {
+        url: 'team-member/customer',
+        method: 'Delete',
+        body: arg,
+      };
+    },
+  }),
   }),
 });
 
@@ -482,4 +495,5 @@ export const {
   useAssignCustomerGroupsMutation,
   useLazyGetAssignedMembersListQuery,
   useAssignTeamMemberOrCustomerMutation,
+  useDeleteTeamMemberOrCustomerMutation,
 } = customersApi;
