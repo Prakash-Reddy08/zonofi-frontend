@@ -1,3 +1,5 @@
+import { Location } from '../cfa';
+
 export interface Products {
   total: number;
   startRecord: number;
@@ -23,12 +25,13 @@ export interface ProductFormDetails {
   description: string;
   upc: string;
   hsn: string;
-  division: string;
+  headDivision: any;
+  division: any;
   collection: string;
   pts: string;
   ptr: string;
   mrp: string;
-  tax: string;
+  tax: any;
   uom: string;
   packSize: string;
   boxQty: string;
@@ -47,6 +50,7 @@ export interface ProductFormDetails {
   grossWeight: string;
   netWeight: string;
   volume: string;
+  cfas?: Location[];
 }
 
 export interface CfaSummary {
@@ -240,11 +244,11 @@ export interface ProductVariantList {
   MRP?: number;
   upcCode?: null | string;
 
+  division: Divisions[];
   taxCategory?: ProductsTaxCategory;
   enabled?: boolean;
   price: number;
   ZINS?: boolean;
-  division?: Divisions[];
   PTR?: number;
   collections?: string[];
   isSpecial?: string;
@@ -253,10 +257,15 @@ export interface ProductVariantList {
   promotions?: Promotion[];
   packingInfo?: any;
   minRemShelfLife?: number;
-  
+
   id?: number;
   productId?: number;
   productVariantId?: number;
+  divisionCFACodes?: {
+    cfaCode: string;
+    divisionCode: string;
+    isActive: boolean;
+  }[];
 }
 
 export interface FacetListObj {
