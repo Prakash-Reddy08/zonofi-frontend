@@ -2,7 +2,12 @@ import React from 'react';
 import { Route } from '../types';
 
 const SceneComponent = React.memo(
-  <T extends { component: React.ComponentType<any> }>({
+  <
+    T extends {
+      component: React.ComponentType<any>;
+      absoluteHeaderHeight?: number;
+    }
+  >({
     component,
     ...rest
   }: T) => {
@@ -13,7 +18,11 @@ const SceneComponent = React.memo(
 export const SceneMap = <T extends any>(scenes: {
   [key: string]: React.ComponentType<T>;
 }) => {
-  return (route: Route) => (
-    <SceneComponent key={route.key} component={scenes[route.key]} />
+  return (route: Route, absoluteHeaderHeight?: number) => (
+    <SceneComponent
+      key={route.key}
+      component={scenes[route.key]}
+      absoluteHeaderHeight={absoluteHeaderHeight}
+    />
   );
 };

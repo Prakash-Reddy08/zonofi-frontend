@@ -116,6 +116,9 @@ export const NotificationCard: React.FC<NotificationCard> = ({
       style={[
         globalStyles.p16,
         globalStyles.mT14,
+        globalStyles.mH16,
+        globalStyles.borderRd8,
+        globalStyles.shadowLight,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >

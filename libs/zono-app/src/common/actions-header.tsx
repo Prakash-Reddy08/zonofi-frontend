@@ -39,7 +39,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
               name="left"
               type="antdesign"
               size={ICON_SIZE}
-              color={colors['lightTheme'].textFive}
+              color={colors['lightTheme'].iconThree}
             />
           </TouchableOpacity>
         )}
@@ -60,7 +60,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
               type="feather"
               name="search"
               size={ICON_SIZE}
-              color={colors['lightTheme'].textFive}
+              color={colors['lightTheme'].iconSecondary}
               style={[globalStyles.mH12]}
             />
           </TouchableOpacity>
@@ -71,7 +71,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
               name="sliders"
               type="font-awesome"
               size={ICON_SIZE}
-              color={colors['lightTheme'].textFive}
+              color={colors['lightTheme'].iconSecondary}
               style={[globalStyles.mH12]}
             />
           </TouchableOpacity>
@@ -82,7 +82,7 @@ export const ActionsHeader: React.FC<ActionsHeaderProps> = ({
               name="download"
               type="feather"
               size={ICON_SIZE}
-              color={colors['lightTheme'].textFive}
+              color={colors['lightTheme'].iconSecondary}
               style={[globalStyles.mH12]}
             />
           </TouchableOpacity>

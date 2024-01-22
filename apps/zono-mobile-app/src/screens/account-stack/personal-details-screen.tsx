@@ -48,7 +48,15 @@ export const PersonalDetailsScreen: React.FC<
         title={Strings.PERSONAL_DETAILS}
         goBack={() => navigation.goBack()}
       />
-      <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
+      <View
+        style={[
+          globalStyles.mH16,
+          globalStyles.mT8,
+          globalStyles.borderRd8,
+          globalStyles.shadowLight,
+          { backgroundColor: colors['lightTheme'].white },
+        ]}
+      >
         {inputOptions.map((option, index) => (
           <InputField key={index} label={option.label} value={option.value} />
         ))}

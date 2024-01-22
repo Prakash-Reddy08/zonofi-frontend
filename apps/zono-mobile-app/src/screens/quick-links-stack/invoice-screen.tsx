@@ -85,16 +85,16 @@ export const InvoiceScreen: React.FC<
         >
           {Strings.DATE_RANGE_X.replace(
             'X',
-            `\n${moment(dateRange.startDate).format("D MMM'YY")}-${moment(
+            `\n${moment(dateRange.startDate).format('Dd MMMM')}-${moment(
               dateRange.endDate
-            ).format("D MMM'YY")}`
+            ).format('DD MMMM')}`
           )}
         </Text>
         <TouchableOpacity onPress={() => setOpenDateRange(true)}>
           <Text
             style={[
               globalStyles.poppinSemiBold14,
-              { color: colors['lightTheme'].brandiesBlue },
+              { color: colors['lightTheme'].textFour },
             ]}
           >
             {Strings.CHANGE_DATE}

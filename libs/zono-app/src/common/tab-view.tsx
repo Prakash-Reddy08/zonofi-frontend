@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   View,
   ViewStyle,
+  Animated as RNAnimated,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,10 +14,12 @@ import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
 import React from 'react';
 import { usePagerScrollHandler } from '../helpers';
-import { Route } from '../types';
+import { AppName, Route } from '../types';
 import { SceneView } from './scene-view';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-easy-icon';
+import UltimateConfig from 'react-native-ultimate-config';
+import { BlurView } from '@react-native-community/blur';
 
 interface TabViewProps {
   SceneList: Route[];
@@ -37,16 +40,19 @@ interface TabViewProps {
     textStyle?: StyleProp<TextStyle>;
   };
   onTabSliderChange?: <T>(arg: T) => void;
-  renderScene: (route: Route) => React.ReactNode;
+  renderScene: (route: Route, absoluteHeaderHeight?: number) => React.ReactNode;
   bottomInsets?: number;
   currScreenName: string;
   tabBarBackgroundColor?: string;
+  headerTransparentOnScroll?: RNAnimated.Value;
 }
 
 interface TabBarRefObject {
   getXCoordinates: () => number[];
   onTabTriggerAction: (index: number) => void;
 }
+const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
+
 const AnimatedPagerView = Animated.createAnimatedComponent(PagerView);
 export const TabView: React.FC<TabViewProps> = ({
   SceneList,
@@ -56,13 +62,16 @@ export const TabView: React.FC<TabViewProps> = ({
   bottomInsets = 0,
   currScreenName,
   tabBarBackgroundColor = colors['lightTheme'].header,
+  headerTransparentOnScroll,
 }) => {
   const scrollAnimatedSharedValue = useSharedValue(0);
+  const [height, setHeight] = React.useState(10);
   const navigation = useNavigation();
   const pagerRef = React.useRef<PagerView>();
   const tabBarRef = React.useRef<TabBarRefObject>();
   const scrollListener = useSharedValue(false);
   const texts = SceneList.map((val) => val.title);
+  const forceRender = new RNAnimated.Value(0);
   const handler = usePagerScrollHandler(
     {
       onPageScroll: (e: any) => {
@@ -105,51 +114,6 @@ export const TabView: React.FC<TabViewProps> = ({
         },
       ]}
     >
-      <View
-        style={[
-          { backgroundColor: tabBarBackgroundColor },
-          globalStyles.bottomBorderR12,
-          globalStyles.pT10,
-        ]}
-      >
-        <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-          {tabBarConfig?.showBack && (
-            <TouchableOpacity style={styles.back} onPress={goBack}>
-              <Icon
-                name="left"
-                type="antdesign"
-                size={25}
-                color={colors['lightTheme'].textFour}
-              />
-            </TouchableOpacity>
-          )}
-          <View style={[globalStyles.alignSelfCenter]}>
-            <TabBar
-              currScreenName={currScreenName}
-              ref={tabBarRef}
-              onTabSliderChange={(arg) => {
-                onTabSliderChange?.(arg);
-              }}
-              slider={scrollAnimatedSharedValue}
-              texts={texts}
-              containerStyle={tabBarConfig?.tabContainerStyle}
-              height={tabBarConfig?.height}
-              paddingHorizontal={tabBarConfig?.internalItemPaddingHorizontal}
-              safeMargins={tabBarConfig?.safeMargins}
-              slideBackgroundColor={tabBarConfig?.tabViewBackgroundColor}
-              slideTextColor={tabBarConfig?.tabViewTextColor}
-              sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
-              sliderTextColor={tabBarConfig?.tabSliderTextColor}
-              textStyle={tabBarConfig?.textStyle}
-              onTabSlidingIndex={(index) => {
-                pagerRef?.current?.setPage(index);
-              }}
-            />
-          </View>
-        </View>
-        <BelowTabBarComponent />
-      </View>
-      <AppliedFilterComponent />
       <AnimatedPagerView
         initialPage={0}
         onPageScroll={handler}
@@ -163,11 +127,91 @@ export const TabView: React.FC<TabViewProps> = ({
         {SceneList.map((route, i) => {
           return (
             <SceneView screenName={currScreenName} index={i} key={route.key}>
-              {() => renderScene(route)}
+              {() => renderScene(route, height, forceRender)}
             </SceneView>
           );
         })}
       </AnimatedPagerView>
+
+      <View
+        onLayout={(event) => {
+          if (event.nativeEvent.layout.height !== height) {
+            setHeight(event.nativeEvent.layout.height);
+          }
+        }}
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.width100,
+
+          {
+            backgroundColor: colors['lightTheme'].transparent,
+          },
+        ]}
+      >
+        <AnimatedBlurView
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              opacity: headerTransparentOnScroll.interpolate({
+                inputRange: [0, 10],
+                outputRange: [0, 1],
+              }),
+            },
+          ]}
+          blurType="light"
+          reducedTransparencyFallbackColor="black"
+        />
+        <View
+          style={[
+            {
+              backgroundColor:
+                UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? tabBarBackgroundColor
+                  : colors['lightTheme'].transparent,
+            },
+            globalStyles.bottomBorderR12,
+            globalStyles.pT20,
+          ]}
+        >
+          <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+            {tabBarConfig?.showBack && (
+              <TouchableOpacity style={styles.back} onPress={goBack}>
+                <Icon
+                  name="left"
+                  type="antdesign"
+                  size={25}
+                  color={colors['lightTheme'].textFour}
+                />
+              </TouchableOpacity>
+            )}
+            <View style={[globalStyles.alignSelfCenter]}>
+              <TabBar
+                currScreenName={currScreenName}
+                ref={tabBarRef}
+                onTabSliderChange={(arg) => {
+                  onTabSliderChange?.(arg);
+                }}
+                slider={scrollAnimatedSharedValue}
+                texts={texts}
+                containerStyle={tabBarConfig?.tabContainerStyle}
+                height={tabBarConfig?.height}
+                paddingHorizontal={tabBarConfig?.internalItemPaddingHorizontal}
+                safeMargins={tabBarConfig?.safeMargins}
+                slideBackgroundColor={tabBarConfig?.tabViewBackgroundColor}
+                slideTextColor={tabBarConfig?.tabViewTextColor}
+                sliderBackgroundColor={tabBarConfig?.tabSliderBackgroundColor}
+                sliderTextColor={tabBarConfig?.tabSliderTextColor}
+                textStyle={tabBarConfig?.textStyle}
+                onTabSlidingIndex={(index) => {
+                  pagerRef?.current?.setPage(index);
+                }}
+              />
+            </View>
+          </View>
+          <BelowTabBarComponent />
+        </View>
+        <AppliedFilterComponent />
+      </View>
     </SafeAreaView>
   );
 };

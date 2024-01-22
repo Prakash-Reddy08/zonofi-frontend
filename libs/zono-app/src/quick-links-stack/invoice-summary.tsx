@@ -39,7 +39,7 @@ export const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={[globalStyles.mR12]}
+      style={[globalStyles.mR12, { overflow: 'visible' }]}
     >
       <IconInfoBox
         Icon={<SVGS.TotalCredit />}

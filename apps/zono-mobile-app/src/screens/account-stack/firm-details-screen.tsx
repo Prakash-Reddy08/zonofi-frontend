@@ -82,7 +82,14 @@ export const FirmDetailsScreen: React.FC<
         >
           {Strings.FIRM_DETAILS}
         </Text>
-        <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
+        <View
+          style={[
+            { backgroundColor: colors['lightTheme'].white },
+            globalStyles.mH16,
+            globalStyles.borderRd8,
+            globalStyles.shadowLight,
+          ]}
+        >
           {firmDetails.map((option, index) => (
             <InputField key={index} label={option.label} value={option.value} />
           ))}
@@ -92,12 +99,21 @@ export const FirmDetailsScreen: React.FC<
             { color: colors['lightTheme'].charcoal },
             globalStyles.poppinSemiBold12,
             globalStyles.mH16,
-            globalStyles.mV6,
+            globalStyles.mB6,
+            globalStyles.mT20,
           ]}
         >
           {Strings.FIRM_LICENSE_DETAILS}
         </Text>
-        <View style={[{ backgroundColor: colors['lightTheme'].white }]}>
+        <View
+          style={[
+            { backgroundColor: colors['lightTheme'].white },
+            globalStyles.mH16,
+            globalStyles.mB10,
+            globalStyles.borderRd8,
+            globalStyles.shadowLight,
+          ]}
+        >
           {firmLicenseDetails.map((option) => (
             <InputField label={option.label} value={option.value} />
           ))}

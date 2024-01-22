@@ -399,7 +399,9 @@
   "ORDER_UPDATES": "Order Updates",
   "RETURNS_UPDATES": "Returns Updates",
   "ORDER_UPDATES_INFO": "Stay in the loop with seamless order updates, tailored to your preferences.",
+  "ORDER_UPDATES_INFO_ZONO": "Stay informed with real-time updates on your orders. Set up your notification preferences now!",
   "RETURNS_UPDATES_INFO": "Keep your returns hassle-free with real-time updates, set up your notification preferences.",
+  "RETURNS_UPDATES_INFO_ZONO": "Make your returns easy and stress-free by getting instant updates. Set up your notification preferences now!",
   "WEB": "Web",
   "APP": "App",
   "SMS": "SMS",
@@ -482,7 +484,7 @@
   "THREE_CLK_ORD_PLACEMENT": "3 Clicks Order Placement",
   "ZONO_T_N_C_LINK": "https://www.zonoapp.com/terms-of-use.html",
   "ZONO_PRIV_N_POL_LINK": "https://www.zonoapp.com/privacy-policy.html",
-  "COMMING_SOON": "Comming Soon",
+  "COMMING_SOON": "Coming Soon",
   "CHECKIN": "Check In",
   "YOU_SURE_CHECK_IN_X": "Are sure you want to check in at X."
 }

@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, RefreshControl } from 'react-native';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  Animated as RNAnimated,
+} from 'react-native';
 import { EmptyStateView } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';
@@ -23,9 +27,16 @@ import { useFocusEffect } from '@react-navigation/native';
 
 interface ProductsViewProps {
   navigation: any;
+  headerTransparentOnScroll?: RNAnimated.Value;
+  absoluteHeaderHeight?: number;
 }
 
-export const ProductsView: React.FC<ProductsViewProps> = ({ navigation }) => {
+const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
+export const ProductsView: React.FC<ProductsViewProps> = ({
+  navigation,
+  headerTransparentOnScroll,
+  absoluteHeaderHeight,
+}) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -133,11 +144,26 @@ export const ProductsView: React.FC<ProductsViewProps> = ({ navigation }) => {
   return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
-    <FlashList
+    <AnimatedFlashList
       data={productsList}
+      onScroll={RNAnimated.event(
+        [
+          {
+            nativeEvent: {
+              contentOffset: {
+                y: headerTransparentOnScroll,
+              },
+            },
+          },
+        ],
+        {
+          useNativeDriver: true,
+        }
+      )}
       estimatedItemSize={180}
       contentContainerStyle={{
         paddingHorizontal: 12,
+        paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
         paddingBottom: globalStyles.pB100.paddingBottom,
       }}
       showsVerticalScrollIndicator={false}

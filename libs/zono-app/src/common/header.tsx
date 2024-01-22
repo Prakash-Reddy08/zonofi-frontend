@@ -37,7 +37,9 @@ export const Header: React.FC<HeaderProps> = ({
         globalStyles.flexRowAlCenterJcFlexStart,
         {
           height: headerHeight,
-          backgroundColor: backgroundColor ?? colors['lightTheme'].header,
+          backgroundColor: backgroundColor
+            ? backgroundColor
+            : colors['lightTheme'].header,
           paddingTop: Platform.OS === 'ios' ? 15 : 0,
         },
       ]}
@@ -50,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
           name="left"
           type="antdesign"
           size={ICON_SIZE}
-          color={textColor ?? colors['lightTheme'].textFive}
+          color={colors['lightTheme'].iconThree}
         />
       </TouchableOpacity>
       <Text

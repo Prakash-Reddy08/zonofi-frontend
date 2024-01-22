@@ -118,7 +118,8 @@ export const HomeScreen: React.FC<
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mT24,
+        // globalStyles.mT24,
+        // globalStyles.mB24,
         { backgroundColor: colors['lightTheme'].homeScreen.header },
       ]}
     >
@@ -140,7 +141,9 @@ export const HomeScreen: React.FC<
             useNativeDriver: true,
           }
         )}
-        contentContainerStyle={{ marginTop: ACTUAL_HEIGHT * 0.15 }}
+        contentContainerStyle={{
+          marginTop: ACTUAL_HEIGHT * 0.15,
+        }}
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient
@@ -153,7 +156,7 @@ export const HomeScreen: React.FC<
             }
           }}
           locations={[0, 0.4]}
-          style={{ marginBottom: bottomInsets }}
+          style={{ marginBottom: bottomInsets + ACTUAL_HEIGHT * 0.15 }}
         >
           <View style={[globalStyles.mT12]}>
             <Text

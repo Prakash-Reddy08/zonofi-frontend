@@ -238,6 +238,9 @@ export const globalStyles = StyleSheet.create({
   mB40: {
     marginBottom: 40,
   },
+  mB50: {
+    marginBottom: 50,
+  },
   mB100: {
     marginBottom: 100,
   },
@@ -681,6 +684,11 @@ export const globalStyles = StyleSheet.create({
   borderSolidBottomWidth1: {
     borderStyle: 'solid',
     borderBottomWidth: 1,
+  },
+  borderSolidTopWidth1Grey: {
+    borderStyle: 'solid',
+    borderTopWidth: 1,
+    borderTopColor: '#F3F3F3',
   },
   /*  ---  Fonts --- */
   poppinRegular8: {

@@ -4,6 +4,7 @@ import {
   SafeAreaView,
   ScrollView,
   StatusBar,
+  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -23,6 +24,8 @@ import {
   uploadToS3,
   ACTUAL_WIDTH,
   AppName,
+  Header,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import React from 'react';
 import {
@@ -50,6 +53,8 @@ import {
   RESULTS,
 } from 'react-native-permissions';
 import UltimateConfig from 'react-native-ultimate-config';
+import { Animated } from 'react-native';
+import { BlurView } from '@react-native-community/blur';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -57,6 +62,7 @@ const pickerProps = {
   cropping: true,
   freeStyleCropEnabled: true,
 };
+const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
 
 export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   navigation,
@@ -70,6 +76,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   const [getUserProfile, userProfileResponse] = useLazyGetDocumentsQuery();
   const [fetchPresignedUrl] = useUploadWorkspaceDocumentsMutation();
   const uploadProfileModalRef = React.useRef<BottomSheetModal>(null);
+  const forceRender = new Animated.Value(0);
 
   React.useEffect(() => {
     fetchProfile();
@@ -376,7 +383,26 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         backgroundColor={colors['lightTheme'].header}
         barStyle="dark-content"
       />
-      <ScrollView contentContainerStyle={[globalStyles.flex1]}>
+      <Animated.ScrollView
+        onScroll={Animated.event(
+          [
+            {
+              nativeEvent: {
+                contentOffset: {
+                  y: forceRender,
+                },
+              },
+            },
+          ],
+          {
+            useNativeDriver: true,
+          }
+        )}
+        contentContainerStyle={[
+          globalStyles.flex1,
+          { marginTop: ACTUAL_HEIGHT * 0.1 },
+        ]}
+      >
         <View
           style={[
             globalStyles.flexColJcSpaceBetn,
@@ -384,7 +410,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
             globalStyles.mB30,
           ]}
         >
-          <View style={[globalStyles.alignItemsCenter, globalStyles.mB30]}>
+          <View style={[globalStyles.alignItemsCenter, globalStyles.mB50]}>
             <AvatarView
               onPress={onOpenUploadModal}
               profilePicUrl={profilePicUrl}
@@ -413,6 +439,10 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
           <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
             <PoweredBy
               containerStyle={[globalStyles.flexRowAlCenter, globalStyles.mL16]}
+              textStyle={[
+                globalStyles.poppinRegular12,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
             />
             <Text
               style={[
@@ -428,7 +458,35 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
             </Text>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <AnimatedBlurView
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            height: ACTUAL_HEIGHT * 0.1,
+            opacity: forceRender.interpolate({
+              inputRange: [0, 10],
+              outputRange: [0, 1],
+            }),
+          },
+        ]}
+        blurType="light"
+        reducedTransparencyFallbackColor="black"
+      />
+      <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
+        <Header
+          backgroundColor={
+            UltimateConfig.APP === AppName.PHARMCONNECT
+              ? colors['lightTheme'].white
+              : colors['lightTheme'].transparent
+          }
+          textColor={colors['lightTheme'].charcoal}
+          title={Strings.MY_ACC}
+          onPress={() => {
+            navigation.canGoBack() && navigation.goBack();
+          }}
+        />
+      </View>
       <UploadProfileModal
         ref={uploadProfileModalRef}
         onCameraOpen={onCameraOpen}

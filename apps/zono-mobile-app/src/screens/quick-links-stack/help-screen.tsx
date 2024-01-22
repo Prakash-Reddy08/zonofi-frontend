@@ -96,11 +96,11 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
     >
       <View
         style={[
-          globalStyles.flex1,
           globalStyles.m16,
           globalStyles.p16,
           globalStyles.borderRd6,
           { backgroundColor: colors['lightTheme'].secondary },
+          globalStyles.shadowGrey90Effect,
         ]}
       >
         <Text
@@ -126,6 +126,7 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
             globalStyles.flexWrap,
             globalStyles.gap6,
             globalStyles.mB6,
+            globalStyles.mT16,
           ]}
         >
           {cardData.map((cardProps) => (

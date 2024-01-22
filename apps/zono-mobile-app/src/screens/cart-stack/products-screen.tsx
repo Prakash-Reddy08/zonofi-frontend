@@ -1,6 +1,11 @@
 import React, { useCallback } from 'react';
 import { QuickLinksStackNavProps } from '../../navigation';
-import { Text, TouchableOpacity, View } from 'react-native';
+import {
+  Text,
+  TouchableOpacity,
+  View,
+  Animated as RNAnimated,
+} from 'react-native';
 import {
   ProductsView,
   Route,
@@ -42,9 +47,17 @@ export const ProductsScreen: React.FC<
 
   const productsScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
+  const forceRender = new RNAnimated.Value(0);
 
-  const FirstRoute = () => <ProductsView navigation={navigation} />;
-
+  const FirstRoute = (props) => {
+    return (
+      <ProductsView
+        navigation={navigation}
+        headerTransparentOnScroll={forceRender}
+        absoluteHeaderHeight={props?.absoluteHeaderHeight}
+      />
+    );
+  };
   const SecondRoute = () => <SchemesView navigation={navigation} />;
 
   const ThirdRoute = () => (
@@ -181,6 +194,7 @@ export const ProductsScreen: React.FC<
         currScreenName={ZONOAPPROUTES.PRODUCTS_SCREEN}
         SceneList={sceneList}
         renderScene={renderScene}
+        headerTransparentOnScroll={forceRender}
         tabBarConfig={{
           height: 32,
           safeMargins: 70,

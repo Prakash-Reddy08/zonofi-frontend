@@ -78,6 +78,9 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
           style={[
             globalStyles.mV12,
             globalStyles.p16,
+            globalStyles.mH16,
+            globalStyles.borderRd8,
+            globalStyles.shadowLight,
             globalStyles.flexColAlCenterJcCenter,
             { backgroundColor: colors['lightTheme'].white },
           ]}
@@ -102,6 +105,9 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
         <View
           style={[
             globalStyles.p16,
+            globalStyles.mH16,
+            globalStyles.borderRd8,
+            globalStyles.shadowLight,
             { backgroundColor: colors['lightTheme'].white },
           ]}
         >
@@ -114,11 +120,13 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
           >
             {Strings.LEGAL}
           </Text>
-          {legalOptions.map((option) => (
+          {legalOptions.map((option, index) => (
             <TouchableOpacity
               style={[
                 globalStyles.flexRowAlCenterJcSpaceBetn,
                 globalStyles.p16,
+                legalOptions.length - 1 === index &&
+                  globalStyles.borderSolidTopWidth1Grey,
               ]}
               onPress={option.onPress}
             >
@@ -142,15 +150,15 @@ export const AboutScreen: React.FC<AccountStackNavProps<'AboutScreen'>> = ({
       ) : (
         <View
           style={[
-            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.flexColAlCenterJcCenter,
             globalStyles.mB16,
             globalStyles.pH20,
           ]}
         >
-          <PoweredBy containerStyle={[globalStyles.flexColumnAlCenter]}/>
           <View style={[globalStyles.flexColAlCenterJcCenter]}>
             {allRightsReserved}
           </View>
+          <PoweredBy containerStyle={[globalStyles.flexColumnAlCenter]} />
         </View>
       )}
     </SafeAreaView>

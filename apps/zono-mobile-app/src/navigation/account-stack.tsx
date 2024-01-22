@@ -9,7 +9,13 @@ import {
   PersonalDetailsScreen,
   TermsAndPoliciesScreen,
 } from '../screens';
-import { AppName, Header, Strings, ZONOAPPROUTES, colors } from '@zonofi/zono-app';
+import {
+  AppName,
+  Header,
+  Strings,
+  ZONOAPPROUTES,
+  colors,
+} from '@zonofi/zono-app';
 import UltimateConfig from 'react-native-ultimate-config';
 
 const Stack = createNativeStackNavigator<AccountStackParamList>();
@@ -22,18 +28,21 @@ export const AccountStack: React.FC<AccountStackProps> = () => {
         name={ZONOAPPROUTES.ACCOUNT_SCREEN}
         component={AccountScreen}
         options={{
-          header: (props) => (
-            <Header
-              backgroundColor={UltimateConfig.APP === AppName.PHARMCONNECT ? colors['lightTheme'].white : colors['lightTheme'].lynxBlue}
-              textColor={UltimateConfig.APP === AppName.PHARMCONNECT ? colors['lightTheme'].charcoal: colors['lightTheme'].white}
-              title={Strings.MY_ACC}
-              onPress={() => {
-                const nav = props.navigation;
-                nav.canGoBack() && nav.goBack();
-              }}
-            />
-          ),
+          headerShown: false,
         }}
+        // options={{
+        //   header: (props) => (
+        //     <Header
+        //       backgroundColor={colors['lightTheme'].white}
+        //       textColor={colors['lightTheme'].charcoal}
+        //       title={Strings.MY_ACC}
+        //       onPress={() => {
+        //         const nav = props.navigation;
+        //         nav.canGoBack() && nav.goBack();
+        //       }}
+        //     />
+        //   ),
+        // }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.PERSONAL_DETAILS_SCREEN}
