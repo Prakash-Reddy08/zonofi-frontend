@@ -13,6 +13,7 @@ import {
   LeaveChannelRequest,
   DeleteChannelV2Request,
   AcceptChannelInviteRequest,
+  GetChannelNameRequest,
 } from './model';
 import { commsSlice } from './slice';
 
@@ -274,6 +275,16 @@ export const communicationApi = Api.injectEndpoints({
         });
       },
     }),
+    getChannelName: builder.mutation<void, GetChannelNameRequest>({
+      query: (arg) => {
+        const { channelId, ...params } = arg;
+        return {
+          url: `hub/communication-v2/api/channels/find/${channelId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
 });
 
@@ -291,4 +302,5 @@ export const {
   useLeaveChannelMutation,
   useMoveFolderMutation,
   useAcceptChannelInviteMutation,
+  useGetChannelNameMutation,
 } = communicationApi;

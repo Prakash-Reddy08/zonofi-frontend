@@ -1,5 +1,4 @@
 import React, { useContext } from 'react';
-import { DrawerTab, SVGS } from '@zonofi/commerce-design-system';
 import {
   DrawerConfigValues,
   DrawerKey,
@@ -8,6 +7,7 @@ import {
   DrawerSection,
   ThemeContext,
   DrawerInput,
+  DrawerTab,
   LoadingSpinner,
 } from '@zonofi/shared';
 import {
@@ -24,6 +24,7 @@ import {
   TextField,
 } from '@mui/material';
 import { isArray } from 'lodash';
+import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 
 interface useDrawerProps {

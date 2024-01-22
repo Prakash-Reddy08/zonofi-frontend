@@ -11,6 +11,7 @@ import {
 import Clipboard from '@react-native-clipboard/clipboard';
 import { actionToastContent } from '@zonofi/shared';
 import { ChannelType } from '@zonofi/shared';
+import { Emoji } from 'emoji-picker-react';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;
@@ -69,7 +70,10 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
         channel!
       </div>
       <div className="pn-msg-welcome__subText">
-        This is the very beginning of the {channel?.channelName} channel.
+        This is the very beginning of the &nbsp;
+        <Emoji unified={channel?.emojiId} />
+        &nbsp;
+        {channel?.channelName} channel.
         {hasActions && (
           <>
             {' '}

@@ -216,7 +216,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
             selectedIds.length === 0 ? 'pn-forward__button__disabled' : ''
           }`}
           onClick={() => {
-            Promise.all(selectedIds.map(forwardMessage));
+            selectedIds.map(forwardMessage);
             onClose();
           }}
         >

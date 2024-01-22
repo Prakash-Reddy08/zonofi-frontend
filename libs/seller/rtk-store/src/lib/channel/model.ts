@@ -97,6 +97,14 @@ export interface AcceptChannelInviteRequest {
   sellerWorkspaceId: string;
 }
 
+export interface GetChannelNameRequest {
+  workspaceId: string;
+  channelId: string;
+  // principalWorkspaceId?: string;
+  inviteId: string;
+  sellerWorkspaceId: string;
+}
+
 export interface ChannelDetails {
   id: string;
   createdAt: string;

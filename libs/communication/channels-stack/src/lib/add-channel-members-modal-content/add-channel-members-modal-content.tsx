@@ -23,6 +23,7 @@ import {
   useAppSelector,
   useLazyFilterTeamMembersListQuery,
   useLazyGetCustomerListSearchQuery,
+  updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -196,6 +197,7 @@ export const AddChannelMembersModalContent = (
   useEffect(() => {
     return () => {
       dispatch(clearAppliedFilter());
+      dispatch(updateSearchKey(''));
     };
   }, []);
 
