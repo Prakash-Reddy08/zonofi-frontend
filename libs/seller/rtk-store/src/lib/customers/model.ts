@@ -5,7 +5,10 @@ export interface CustomerFormDetails {
   email: string;
   address: string;
   pin: string;
-  state: string;
+  state: {
+    label: string;
+    value: string;
+  };
   city: string;
   gst: string;
   cst: string;
@@ -13,6 +16,7 @@ export interface CustomerFormDetails {
   dlExpiry: string;
   upDownCountry: string;
   teamMember: string;
+  id?: string;
 }
 
 export interface InviteIds {

@@ -5,6 +5,7 @@ import {
   CustomersData,
   CustomerDetailsDrawer,
   CfaSelectionModal,
+  CustomerAddDrawer,
 } from '@zonofi/commerce-masters-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
@@ -131,35 +132,6 @@ const Customers: React.FC = () => {
   }>({
     open: false,
     type: 'new',
-  });
-
-  const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
-
-  const detailsInitialState = useMemo(() => {
-    return {
-      name: '',
-      code: '',
-      mobile: '',
-      email: '',
-      address: '',
-      pin: '',
-      state: '',
-      city: '',
-      gst: '',
-      cst: '',
-      dlNumber: '',
-      dlExpiry: '',
-      upDownCountry: '',
-      teamMember: '',
-    };
-  }, []);
-
-  const [customerDetails, setCustomerDetails] =
-    useState<CustomerFormDetails>(detailsInitialState);
-  const [formEdited, setFormEdited] = useState(false);
-  const [errorModal, setErrorModal] = useState({
-    show: false,
-    message: '',
   });
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
@@ -526,45 +498,6 @@ const Customers: React.FC = () => {
     );
   };
 
-  const onCloseAddCustomerDrawer = (refreshList: boolean) => {
-    setIsOpenDrawer({
-      open: false,
-      type: 'new',
-    });
-    if (refreshList) {
-      // getProducts();
-    } else {
-      setCustomerDetails(detailsInitialState);
-    }
-  };
-
-  const onChange = (
-    e:
-      | React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
-      | SelectChangeEvent<string>,
-    name: string
-  ) => {
-    setFormEdited(true);
-    setCustomerDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: e.target.value,
-      };
-    });
-  };
-
-  const drawer = useDrawer({
-    drawerConfig,
-    onChange,
-    onChangeDropdown: onChange,
-    dropdownOptions: {
-      state: ['Telangana', 'Punjab', 'Gujrat'],
-    },
-    formDetails: customerDetails,
-  });
-
-  const onSave = () => {};
-
   const onClickEdit = (selectedCustomerId: number) => {
     setIsOpenDrawer({
       open: true,
@@ -577,31 +510,6 @@ const Customers: React.FC = () => {
       includeCFA: true,
     });
   };
-
-  useEffect(() => {
-    if (
-      getCustomerDetailsResponse?.isSuccess &&
-      getCustomerDetailsResponse?.data
-    ) {
-      const details = getCustomerDetailsResponse?.data;
-      setCustomerDetails({
-        name: details?.name,
-        code: details?.distributorCode,
-        mobile: details?.telephone,
-        email: details?.email,
-        address: details?.physicalAddress?.address1,
-        pin: details?.postalCode,
-        state: details?.stateDetails?.name,
-        city: details?.cityName,
-        gst: details?.gstin,
-        cst: details?.CSTNumber,
-        dlNumber: details?.dlNumber,
-        dlExpiry: details?.dlExpiry,
-        upDownCountry: '',
-        teamMember: '',
-      });
-    }
-  }, [getCustomerDetailsResponse]);
 
   return (
     <>
@@ -756,20 +664,14 @@ const Customers: React.FC = () => {
           setOpenSelectionModal(false);
         }}
       />
-      <AllInclusiveDrawer
-        open={isOpenDrawer?.open}
-        closeDrawer={onCloseAddCustomerDrawer}
-        type={isOpenDrawer?.type}
-        isLoading={getCustomerDetailsResponse?.isLoading}
-        isError={getCustomerDetailsResponse?.isError}
-        btnIsLoading={false}
-        btnText={false ? 'Please Wait...' : 'Save'}
-        isBtnDisabled={false}
-        onSubmit={onSave}
-        tabs={drawer.tabs}
-        formEdited={formEdited}
-        setFormEdited={setFormEdited}
-        drawerName="Customer"
+      <CustomerAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        getCustomers={() => {}}
+        customerDetailsResponse={getCustomerDetailsResponse?.data}
+        getCustomerDetailsResponseIsLoading={
+          getCustomerDetailsResponse?.isLoading
+        }
       />
     </>
   );

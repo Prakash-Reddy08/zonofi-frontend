@@ -42,7 +42,13 @@ interface useDrawerProps {
     e: SelectChangeEvent<string>,
     name: string
   ) => any;
-  dropdownOptions?: Record<any, any[]>;
+  dropdownOptions?: Record<
+    any,
+    {
+      value: string | any;
+      label: string;
+    }[]
+  >;
   customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
   customSectionComponent?: Record<any, JSX.Element>;
   refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
@@ -129,7 +135,9 @@ export const useDrawer = ({
                 required={drawerInput?.required}
                 value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
-                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                  onOpenDropdown &&
+                  onOpenDropdown[drawerInput?.name] &&
+                  onOpenDropdown[drawerInput?.name]()
                 }
                 onChange={(e) =>
                   onChangeDropdown && onChangeDropdown(e, drawerInput?.name)
@@ -227,7 +235,9 @@ export const useDrawer = ({
                 key={index}
                 value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
-                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                  onOpenDropdown &&
+                  onOpenDropdown[drawerInput?.name] &&
+                  onOpenDropdown[drawerInput?.name]()
                 }
                 onChange={(e) =>
                   onChangeCheckboxDropdown &&
