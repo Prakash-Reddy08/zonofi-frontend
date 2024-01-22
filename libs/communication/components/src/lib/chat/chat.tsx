@@ -10,7 +10,7 @@ import {
 import { usePubNub } from 'pubnub-react';
 import { RetryOptions, Themes, UserEntity } from '../types';
 import { cloneDeep, set as setDeep } from 'lodash';
-import { getMediaUrl, setMessageDelivered } from '../helpers';
+import { setMessageDelivered } from '../helpers';
 import {
   dispatch,
   getAllChannels,
@@ -29,6 +29,7 @@ import {
   UserData,
   addUserMetaData,
 } from '@zonofi/seller-rtk-store';
+import { getPresignedUrl } from '@zonofi/comms-helpers';
 
 export interface ChatProps {
   children?: ReactNode;
@@ -208,7 +209,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           // else {
           const { media } = msg || {};
           const filePromises = media?.map(async (file) => {
-            const presignedUrl = await getMediaUrl(
+            const presignedUrl = await getPresignedUrl(
               msg?._id,
               message?.channel,
               pubnub.getUUID(),

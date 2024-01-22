@@ -6,12 +6,7 @@ import {
   ProperFetchMessagesResponse,
   UserData,
 } from '../types';
-import {
-  usePrevious,
-  isFilePayload,
-  getMediaUrl,
-  setMessageDelivered,
-} from '../helpers';
+import { usePrevious, isFilePayload, setMessageDelivered } from '../helpers';
 import { MessageType } from '@zonofi/shared';
 import {
   MessageEnvelope,
@@ -26,6 +21,7 @@ import {
   updateMessagesByChannelId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { getPresignedUrl } from '@zonofi/comms-helpers';
 
 export interface MessageRendererProps {
   isOwn: boolean;
@@ -129,7 +125,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
           const { media } = message || {};
           try {
             const filePromises = media?.map(async (file) => {
-              const presignedUrl = await getMediaUrl(
+              const presignedUrl = await getPresignedUrl(
                 message?._id,
                 envelope?.channel,
                 pubnub.getUUID(),

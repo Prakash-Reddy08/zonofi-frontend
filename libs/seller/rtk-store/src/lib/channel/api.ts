@@ -14,6 +14,8 @@ import {
   DeleteChannelV2Request,
   AcceptChannelInviteRequest,
   GetChannelNameRequest,
+  RemoveChannelMemberRequest,
+  ChannelMedia,
 } from './model';
 import { commsSlice } from './slice';
 
@@ -26,7 +28,7 @@ export const communicationApi = Api.injectEndpoints({
         body: arg,
       }),
     }),
-    removeChannelMember: builder.mutation<void, AddChannelMemberRequest>({
+    removeChannelMember: builder.mutation<void, RemoveChannelMemberRequest>({
       query: (arg) => ({
         url: `hub/communication-v2/api/channel/member`,
         method: 'PUT',
@@ -285,6 +287,11 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getAllMedia: builder.query<ChannelMedia[], string>({
+      query(arg) {
+        return { url: `channels/media`, method: 'GET', param: { id: arg } };
+      },
+    }),
   }),
 });
 
@@ -303,4 +310,5 @@ export const {
   useMoveFolderMutation,
   useAcceptChannelInviteMutation,
   useGetChannelNameMutation,
+  useLazyGetAllMediaQuery,
 } = communicationApi;
