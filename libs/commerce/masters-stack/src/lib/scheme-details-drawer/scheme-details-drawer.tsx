@@ -1,9 +1,14 @@
-/* eslint-disable-next-line */
 import React, { useContext, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { View, Modal, Image } from 'react-native';
 import 'react-modern-drawer/dist/index.css';
-import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  LoadingSpinner,
+  ThemeContext,
+  DrawerTab,
+  TabNavigator,
+  TabBarItem,
+} from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -11,12 +16,7 @@ import {
   useLazyGetSchemeQuery,
   GetScheme,
 } from '@zonofi/seller-rtk-store';
-import {
-  DrawerTab,
-  SVGS,
-  TabNavigator,
-  TabBarItem,
-} from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import SchemeDrawerHeader from '../scheme-drawer-header/scheme-drawer-header';
 import SchemeDetails from '../scheme-details/scheme-details';
 import SchemeCfaList from '../scheme-cfa-list/scheme-cfa-list';

@@ -287,39 +287,35 @@ export const getMediaUrl = async (
   return presignedUrl as string;
 };
 
-export const setMessageDelivered = (
-  pubnub: Pubnub,
-  message: MessageEnvelope
-) => {
-  const pnuuid = pubnub.getUUID();
-  const msguuid = message.publisher || message.uuid;
-  const isDelivered = message.actions?.['status']?.['delivered']
-    ?.map(({ uuid }) => uuid)
-    ?.includes(pnuuid);
-  if (pnuuid !== msguuid && !isDelivered) {
-    pubnub.addMessageAction({
-      channel: message.channel,
-      messageTimetoken: message.timetoken as string,
-      action: { type: 'status', value: 'delivered' },
-    });
-  }
-};
-
-export const setMessageSeen = (
+export const updateMessageStatus = async (
   pubnub: Pubnub,
   message: MessageEnvelope,
   currentChannel: string
 ) => {
   const pnuuid = pubnub.getUUID();
   const msguuid = message.publisher || message.uuid;
+  const isDelivered = message.actions?.['status']?.['delivered']
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
   const isSeen = message.actions?.['status']?.['seen']
     ?.map(({ uuid }) => uuid)
     ?.includes(pnuuid);
-  if (pnuuid !== msguuid && !isSeen && currentChannel === message.channel) {
-    pubnub.addMessageAction({
-      channel: message.channel,
-      messageTimetoken: message.timetoken as string,
-      action: { type: 'status', value: 'seen' },
-    });
+
+  if (pnuuid !== msguuid) {
+    if (!isDelivered) {
+      await pubnub.addMessageAction({
+        channel: message.channel,
+        messageTimetoken: message.timetoken as string,
+        action: { type: 'status', value: 'delivered' },
+      });
+    }
+
+    if (!isSeen && currentChannel === message.channel) {
+      await pubnub.addMessageAction({
+        channel: message.channel,
+        messageTimetoken: message.timetoken as string,
+        action: { type: 'status', value: 'seen' },
+      });
+    }
   }
 };

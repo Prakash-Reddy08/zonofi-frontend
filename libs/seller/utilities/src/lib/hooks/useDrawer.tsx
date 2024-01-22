@@ -1,5 +1,4 @@
 import React, { useContext } from 'react';
-import { DrawerTab, SVGS, TabBarItem } from '@zonofi/commerce-design-system';
 import {
   DrawerConfigValues,
   DrawerKey,
@@ -8,7 +7,7 @@ import {
   DrawerSection,
   ThemeContext,
   DrawerInput,
-  CustomSvg,
+  DrawerTab,
 } from '@zonofi/shared';
 import {
   Checkbox,
@@ -22,6 +21,7 @@ import {
   TextField,
 } from '@mui/material';
 import { isArray } from 'lodash';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
