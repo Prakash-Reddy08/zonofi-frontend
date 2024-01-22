@@ -1,5 +1,4 @@
 import React, { useContext } from 'react';
-import { DrawerTab, SVGS } from '@zonofi/commerce-design-system';
 import {
   DrawerConfigValues,
   DrawerKey,
