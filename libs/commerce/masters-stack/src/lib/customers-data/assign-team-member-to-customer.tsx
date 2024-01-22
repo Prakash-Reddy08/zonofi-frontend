@@ -50,20 +50,11 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   handlePostAction,
 }) => {
   const { theme } = React.useContext(ThemeContext);
-  const [filteredMemberList, setFilteredMemberList] =
-    React.useState(memberList);
   // @ts-ignore
   const addActionTableConfig = useReactTableCell(teamMemberColumnConfig);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchTeamMembers, teamMembersResponse] =
     useLazyFilterTeamMembersListQuery();
-
-  const updateMemberList = (id: string) => {
-    setFilteredMemberList((prev) =>
-      // @ts-ignore
-      prev.filter((member) => member?.customerId === id)
-    );
-  };
 
   const getTeamMembers = () => {
     fetchTeamMembers({
@@ -184,7 +175,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   );
 
   const rightActions: HeaderFeatures[] =
-    actionType === 'Assign' ? ['search'] : ['other'];
+    actionType === 'Assign' ? [] : ['other'];
   const leftActions: HeaderFeatures[] =
     actionType === 'Assign' ? [] : ['heading'];
 
@@ -195,6 +186,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
         borderRadius: 4,
         borderColor: colors.chineseWhite.primary,
         borderWidth: 1,
+        borderTopWidth: actionType === 'Assign' ? 0 : 1,
       }}
     >
       <View style={{ paddingVertical: 6 }}>
