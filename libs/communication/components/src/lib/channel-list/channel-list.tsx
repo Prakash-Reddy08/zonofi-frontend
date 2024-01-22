@@ -1,7 +1,5 @@
 import { ReactNode } from 'react';
-import { useAtom } from 'jotai';
 import { ChannelEntity } from '../types';
-import { ThemeAtom } from '../state-atoms';
 import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export interface CommonChannelListProps {
@@ -30,7 +28,6 @@ export interface CommonChannelListProps {
  */
 export const useChannelListCore = (props: CommonChannelListProps) => {
   const currentChannel = useAppSelector(getCurrentChannelId);
-  const [theme] = useAtom(ThemeAtom);
 
   /*
   /* Helper functions
@@ -69,6 +66,5 @@ export const useChannelListCore = (props: CommonChannelListProps) => {
     channelSorter,
     isChannelActive,
     switchChannel,
-    theme,
   };
 };

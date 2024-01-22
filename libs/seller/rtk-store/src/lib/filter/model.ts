@@ -11,6 +11,7 @@ export enum ListInputItemOptions {
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
+  cities = 'Cities',
   groups = 'Groups',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
@@ -35,6 +36,8 @@ export enum ListInputItemOptions {
   modifiedQty = 'Modified Quantity',
   teamMemberType = 'Type',
   importSource = 'Import Source',
+  view = 'View',
+  alphabets = 'By Alphabets',
 }
 
 export enum StringInputItemOptions {

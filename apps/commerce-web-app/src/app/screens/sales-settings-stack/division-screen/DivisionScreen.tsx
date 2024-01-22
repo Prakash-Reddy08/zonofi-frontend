@@ -1,5 +1,6 @@
 import {
   AllInclusiveDrawer,
+  AvatarNameStatus,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -30,6 +31,7 @@ import {
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  DivisionAddDrawer,
   DivisionList,
   DivisionSearchCard,
 } from '@zonofi/commerce-masters-stack';
@@ -40,6 +42,7 @@ import {
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { SelectChangeEvent } from '@mui/material';
 
 export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
@@ -72,12 +75,9 @@ export const DivisionScreen: React.FC = () => {
     open: false,
     type: 'new',
   });
-  const headDivisionDrawerConfig = useAppSelector(
-    getConfigByDrawerKey('HeadDivisionDrawer')
-  );
-  const divisionDrawerConfig = useAppSelector(
-    getConfigByDrawerKey('DivisionDrawer')
-  );
+  const [selectedDivisionDetails, setSelectedDivisionDetails] =
+    useState<DivisionFormDetails>();
+
   const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
 
   const columnConfig = useMemo(() => {
@@ -88,49 +88,6 @@ export const DivisionScreen: React.FC = () => {
       return rest;
     }
   }, [isZonoDigital]);
-
-  const [headDivisionDetails, setHeadDivisionDetails] = useState<any>({
-    name: '',
-    code: '',
-    companyCode: '',
-  });
-  const [divisionDetails, setDivisionDetails] = useState<DivisionFormDetails>({
-    name: '',
-    code: '',
-    headDivision: '',
-  });
-
-  const [formEdited, setFormEdited] = useState(false);
-  const [errorModal, setErrorModal] = useState({
-    show: false,
-    message: '',
-  });
-
-  const onChangeHeadDivision = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string
-  ) => {
-    setFormEdited(true);
-    setHeadDivisionDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: e.target.value,
-      };
-    });
-  };
-
-  const onChangeDivision = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string
-  ) => {
-    setFormEdited(true);
-    setDivisionDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: e.target.value,
-      };
-    });
-  };
 
   const getData = (filter?: { stateId: any }) => {
     fetch({
@@ -347,47 +304,6 @@ export const DivisionScreen: React.FC = () => {
     );
   };
 
-  const headDivisiondrawer = useDrawer({
-    drawerConfig: headDivisionDrawerConfig,
-    onChange: onChangeHeadDivision,
-    formDetails: headDivisionDetails,
-    tabIcons: [
-      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
-      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
-    ],
-  });
-
-  const divisiondrawer = useDrawer({
-    drawerConfig: divisionDrawerConfig,
-    onChange: onChangeDivision,
-    formDetails: divisionDetails,
-    tabIcons: [
-      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
-      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
-    ],
-  });
-
-  const onCloseAddDivisionDrawer = (refreshList: boolean) => {
-    setIsOpenDrawer({
-      open: false,
-      type: 'new',
-    });
-    if (refreshList) {
-      // getProducts();
-    } else {
-      setDivisionDetails({
-        name: '',
-        code: '',
-        headDivision: '',
-      });
-      setHeadDivisionDetails({});
-    }
-  };
-
-  const drawerName = useMemo(() => {
-    return selectedTab === 0 ? 'Head Division' : 'Division';
-  }, [selectedTab]);
-
   const onClickEdit = (selectedDivisionId: string) => {
     setIsOpenDrawer({
       open: true,
@@ -397,7 +313,8 @@ export const DivisionScreen: React.FC = () => {
       (division) => division?.id === selectedDivisionId
     )[0];
 
-    setDivisionDetails({
+    setSelectedDivisionDetails({
+      id: selectedDivision?.id,
       name: selectedDivision?.name,
       code: selectedDivision?.code,
       headDivision: selectedDivision?.headDivision?.name,
@@ -501,20 +418,11 @@ export const DivisionScreen: React.FC = () => {
           )}
         </LinearGradientCard>
       </LinearGradientCard>
-      <AllInclusiveDrawer
-        open={isOpenDrawer?.open}
-        closeDrawer={onCloseAddDivisionDrawer}
-        type={isOpenDrawer?.type}
-        isLoading={false}
-        isError={false}
-        btnIsLoading={false}
-        btnText={false ? 'Please Wait...' : 'Save'}
-        isBtnDisabled={false}
-        onSubmit={() => {}}
-        tabs={selectedTab === 0 ? headDivisiondrawer.tabs : divisiondrawer.tabs}
-        formEdited={formEdited}
-        setFormEdited={setFormEdited}
-        drawerName={drawerName}
+      <DivisionAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        selectedTab={selectedTab}
+        selectedDivisionDetails={selectedDivisionDetails}
       />
     </>
   );

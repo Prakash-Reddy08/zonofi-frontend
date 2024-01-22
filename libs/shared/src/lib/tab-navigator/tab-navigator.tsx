@@ -64,23 +64,4 @@ export const TabNavigator: React.FC<TabNavigatorProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  selectedTab: {
-    ...fontConfig.default.semiBold,
-    fontSize: 14,
-    color: colors.crayolaGreen.color,
-  },
-  unselectedTab: {
-    ...fontConfig.default.regular,
-    fontSize: 14,
-    color: colors.manatee.color,
-  },
-  highLight: {
-    backgroundColor: colors.crayolaGreen.color,
-    height: 2,
-    marginVertical: 2,
-    borderRadius: 3,
-  },
-});
-
 export default TabNavigator;

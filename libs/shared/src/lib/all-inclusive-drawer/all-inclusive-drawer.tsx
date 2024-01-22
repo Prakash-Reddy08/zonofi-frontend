@@ -1,14 +1,13 @@
 import React, { useContext, useMemo, useState } from 'react';
 import { Drawer } from '@mui/material';
-import {
-  Button,
-  Modal as CustomModal,
-  LoadingSpinner,
-  ThemeContext,
-  colors,
-  WarningModal,
-} from '@zonofi/shared';
-import { SVGS, TabBarItem, TabNavigator } from '@zonofi/commerce-design-system';
+import { LoadingSpinner } from '../loading-spinner/loading-spinner';
+import { Button } from '../button/button';
+import { colors } from '../colors/colors';
+import { WarningModal } from '../warning-modal/warning-modal';
+import { Modal as CustomModal } from '../modal/modal';
+import { ThemeContext } from '../contexts/ThemeContext';
+import TabNavigator, { TabBarItem } from '../tab-navigator/tab-navigator';
+import { SHARED_SVGS } from '../assets';
 
 export interface AllInclusiveDrawerProps {
   open: boolean;
@@ -106,17 +105,19 @@ export const AllInclusiveDrawer = ({
         </span>
         {isHovered ? (
           <img
-            src={SVGS.HoverActive}
+            src={SHARED_SVGS.HoverActive}
             onMouseLeave={handlePressOut}
             onClick={() => onCloseDrawer()}
             style={{ cursor: 'pointer' }}
+            alt=""
           />
         ) : (
           <img
-            src={SVGS.Default}
+            src={SHARED_SVGS.Default}
             onMouseEnter={handlePressIn}
             onClick={() => onCloseDrawer()}
             style={{ cursor: 'pointer' }}
+            alt=""
           />
         )}
       </div>

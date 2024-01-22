@@ -76,14 +76,25 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
           : SHARED_SVGS.Neutral
         : SHARED_SVGS.CheckBoxDefault,
     handleCheckboxClick: () => {
-      if (selectedIds?.length === customersList?.length) {
-        setSelectedIds([]);
+      const customerFilterIds = customersList
+        ?.filter((item) => !channelMemberList?.includes(item?.id))
+        ?.map((y) => y.id);
+      const teamMemberFilterIds = teamMemberList
+        ?.filter((item) => !channelMemberList?.includes(item?.id))
+        ?.map((y) => y.id);
+
+      if (type === 'customers') {
+        if (selectedIds?.length === customerFilterIds?.length) {
+          setSelectedIds([]);
+        } else {
+          setSelectedIds(customerFilterIds);
+        }
       } else {
-        setSelectedIds(
-          type === 'customers'
-            ? customersList?.map((item) => item?.id)
-            : teamMemberList.map((item) => item?.id)
-        );
+        if (selectedIds?.length === teamMemberFilterIds?.length) {
+          setSelectedIds([]);
+        } else {
+          setSelectedIds(teamMemberFilterIds);
+        }
       }
     },
   };
@@ -102,6 +113,8 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     return (
       <CheckboxNavigate
         title={item?.name ?? '-'}
+        icon={true}
+        profilePic={item?.profilePic}
         image={
           <TouchableOpacity
             onPress={() => {
@@ -110,7 +123,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
                 : setSelectedIds([...selectedIds, item.id]);
             }}
             style={{
-              paddingRight: 20,
+              paddingRight: 10,
               paddingLeft: 5,
             }}
             disabled={channelMemberList?.includes(item?.id)}
@@ -151,6 +164,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
             <AddMemberButton
               memberId={item?.id}
               type="customers"
+              isDisabled={selectedIds?.includes(item?.id)}
               memberList={channelMemberList}
               addMember={addMember}
               removeMember={removeMember}
@@ -163,13 +177,13 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
         return {
           teamMemberName: renderCheckBoxNavigate(item),
           type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
-          customerCode: '',
-          city: item?.cityName,
-          state: '',
+          mobile: item?.mobile,
+          status: item?.isActive ? 'Active' : 'Inactive',
           added: (
             <AddMemberButton
               memberId={item?.id}
               type="teamMembers"
+              isDisabled={selectedIds?.includes(item?.id)}
               memberList={channelMemberList}
               addMember={addMember}
               removeMember={removeMember}

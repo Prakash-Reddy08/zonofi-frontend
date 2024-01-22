@@ -13,6 +13,7 @@ import {
   updateInviteChannelData,
   useAcceptChannelInviteMutation,
   useAppSelector,
+  useGetChannelNameMutation,
   //   useChannelInviteAcceptMutation,
 } from '@zonofi/seller-rtk-store';
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
@@ -34,36 +35,47 @@ export const ChannelInviteAcceptModal = (
   const loggedInUser = useGetLoggedInUserType();
 
   const [acceptInvite, acceptInviteResponse] = useAcceptChannelInviteMutation();
+  const [getChannelName, getChannelNameResponse] = useGetChannelNameMutation();
+
   const inviteId = useAppSelector(getUserData).inviteId || '';
 
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const inviteChannelData = useAppSelector(getInviteChannelData);
+  const sellerWorkspaceId =
+    selectedPrincipal.principalWorkspaceId || workspaceId;
 
   React.useEffect(() => {
     if (acceptInviteResponse.isSuccess) {
       dispatch(
         updateInviteChannelData({ ...inviteChannelData, modalOpen: false })
       );
+      props.setModalOpen(false);
     }
   }, [acceptInviteResponse]);
 
-  //   React.useEffect(() => {
-  //     setFolderName(props.selectedFolderData.name);
-  //   }, [props.selectedFolderData]);
-
+  React.useEffect(() => {
+    getChannelName({
+      channelId: inviteChannelData.channelId,
+      sellerWorkspaceId: sellerWorkspaceId,
+      workspaceId,
+      inviteId,
+    });
+  }, []);
   const handleAccept = () => {
     const { channelId } = inviteChannelData;
     let payload: AcceptChannelInviteRequest = {
       inviteId,
       workspaceId,
       channelId,
+      sellerWorkspaceId: sellerWorkspaceId,
     };
     if (loggedInUser === 'distributor') {
       payload = {
         ...payload,
         principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        sellerWorkspaceId: sellerWorkspaceId,
       };
     }
     acceptInvite(payload);
@@ -137,9 +149,13 @@ export const ChannelInviteAcceptModal = (
             color: 'black',
           }}
         >
-          Congratulations! You're invited to join [Channel Name] as a
-          distributor by [Principal's Name]. Click "Accept" to access the
-          channel. Welcome aboard!
+          Congratulations! You're invited to join a{' '}
+          {
+            //@ts-ignore
+            getChannelNameResponse?.data?.channelName
+          }{' '}
+          channel as a distributor by {selectedPrincipal.spaceName}. Click
+          "Accept" to access the channel. Welcome aboard!
         </div>
       </div>
     </div>

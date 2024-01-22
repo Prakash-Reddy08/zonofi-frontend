@@ -3,8 +3,19 @@ export interface AddChannelMemberRequest {
   workspaceId: string;
   channelId: string;
   customerIds: string[];
-  memberIds: string[];
+  members?: { id: string; role: string }[];
   inviteId: string | undefined;
+  sellerWorkspaceId: string;
+}
+
+export interface RemoveChannelMemberRequest {
+  userId: string;
+  workspaceId: string;
+  channelId: string;
+  customerIds: string[];
+  memberIds?: string[];
+  inviteId: string | undefined;
+  sellerWorkspaceId: string;
 }
 
 export interface CreateChannelRequest {
@@ -14,6 +25,7 @@ export interface CreateChannelRequest {
   emojiId?: string;
   folderId?: string;
   id?: string;
+  sellerWorkspaceId: string;
 }
 
 export interface Channel {
@@ -47,6 +59,7 @@ export interface ChannelListRequest {
   workspaceId: string;
   inviteId?: string;
   principalWorkspaceId?: string;
+  sellerWorkspaceId: string;
 }
 
 export interface ChannelListResponse {
@@ -83,6 +96,7 @@ export interface StoredFolder {
 export interface ChannelDetailsRequest {
   workspaceId: string;
   channelId: string;
+  sellerWorkspaceId: string;
 }
 
 export interface AcceptChannelInviteRequest {
@@ -90,6 +104,15 @@ export interface AcceptChannelInviteRequest {
   channelId: string;
   principalWorkspaceId?: string;
   inviteId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface GetChannelNameRequest {
+  workspaceId: string;
+  channelId: string;
+  // principalWorkspaceId?: string;
+  inviteId: string;
+  sellerWorkspaceId: string;
 }
 
 export interface ChannelDetails {
@@ -130,10 +153,13 @@ export interface ChannelTeamMember {
   employeeName?: string;
   cityName?: null | string;
   stateName?: null | string;
+  isActive?: boolean;
+  mobile?: string;
 }
 
 export interface MoveChannelRequest {
   workspaceId: string;
+  sellerWorkspaceId: string;
   body: {
     channelIds: string[];
     folderId: string;
@@ -145,10 +171,19 @@ export interface LeaveChannelRequest {
   channelId: string;
   inviteId: string;
   principalWorkspaceId?: string;
+  sellerWorkspaceId: string;
 }
 
 export interface DeleteChannelV2Request {
   workspaceId: string;
   channelId: string;
   inviteId: string;
+  sellerWorkspaceId: string;
+}
+
+export interface ChannelMedia {
+  messageId: string;
+  filename: string;
+  type: string;
+  url?: string;
 }

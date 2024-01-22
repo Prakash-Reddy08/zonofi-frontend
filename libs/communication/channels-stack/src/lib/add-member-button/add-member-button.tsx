@@ -8,14 +8,15 @@ import {
   getWorkspaceId,
   useAddChannelMemberMutation,
   useAppSelector,
-  addChannelMembers,
+  upsertChannel,
   useRemoveChannelMemberMutation,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
-import { ActivityIndicator, Text } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import WarningModal from '../warning-modal/warning-modal';
 
 interface AddMemberButtonProps {
@@ -24,6 +25,7 @@ interface AddMemberButtonProps {
   memberList: string[];
   addMember: (val: string) => void;
   removeMember: (val: string) => void;
+  isDisabled: boolean;
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
@@ -32,6 +34,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   memberList,
   addMember,
   removeMember,
+  isDisabled,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -43,21 +46,26 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const inviteId = useAppSelector(getUserData)?.inviteId;
   const channel = useAppSelector(getCurrentChannel);
   const [openWarningModal, setOpenWarningModal] = useState(false);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const payload: AddChannelMemberRequest = {
     channelId: channel.id,
     workspaceId: workspaceId,
     userId: userId,
     customerIds: [],
-    memberIds: [],
+    members: [],
     inviteId,
+    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
   };
 
   const onAddMember = () => {
     if (type === 'customers') {
       addChannelMember({ ...payload, customerIds: [memberId] });
     } else if (type === 'teamMembers') {
-      addChannelMember({ ...payload, memberIds: [memberId] });
+      addChannelMember({
+        ...payload,
+        members: [{ id: memberId, role: 'member' }],
+      });
     }
   };
 
@@ -86,11 +94,13 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
       }
       addMember(memberId);
       dispatch(
-        addChannelMembers({
-          channelId: channel.id,
-          members: updateMembers,
+        upsertChannel({
+          ...channel,
+          channelMembers: updateMembers,
         })
       );
+    } else {
+      setOpenWarningModal(false);
     }
   }, [addResponse]);
 
@@ -105,9 +115,9 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
         };
         removeMember(memberId);
         dispatch(
-          addChannelMembers({
-            channelId: channel.id,
-            members: updatedMembers,
+          upsertChannel({
+            ...channel,
+            channelMembers: updatedMembers,
           })
         );
       }
@@ -138,7 +148,11 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
           <img
             src={SHARED_SVGS.DeleteIcon}
             alt=""
-            style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
+            style={{
+              marginLeft: 12,
+              height: 16,
+              cursor: 'pointer',
+            }}
             onClick={() => {
               setOpenWarningModal(true);
             }}
@@ -149,16 +163,18 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
           style={{
             ...theme.fontConfig.semiBold,
             fontSize: 14,
-            color: '#4481B4',
-            cursor: 'pointer',
+            color: isDisabled ? '#808285' : '#4481B4',
+            cursor: !isDisabled ? 'pointer' : undefined,
           }}
-          onClick={onAddMember}
+          onClick={() => {
+            !isDisabled && onAddMember();
+          }}
         >
           <Icon
             type="antdesign"
             name="plus"
             size={14}
-            color="#4481B4"
+            color={isDisabled ? '#808285' : '#4481B4'}
             style={{ marginRight: 4 }}
           />
           Add
@@ -166,7 +182,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
       )}
       <WarningModal
         open={openWarningModal}
-        heading={''}
+        heading={'Warning'}
         content={'Do you want to remove this user?'}
         primaryButton={{
           text: 'Cancel',

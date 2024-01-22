@@ -3,7 +3,6 @@ import {
   colors,
   highlight,
   LinearGradientCard,
-  LoadingSpinner,
   ThemeContext,
   KeyboardItemMetaData,
   TableSkeleton,
@@ -11,10 +10,6 @@ import {
   getConfigValue,
   Environment,
   CustomSvg,
-  AllInclusiveDrawer,
-  ErrorVariants,
-  Modal,
-  WarningModal,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -37,14 +32,9 @@ import {
   Products,
   updateSearchActive,
   clearAppliedFilter,
-  getConfigByDrawerKey,
-  ProductFormDetails,
-  usePostProductDetailsMutation,
-  ProductVariantList,
-  showToast,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -55,15 +45,19 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
-  AddProductFormDrawer,
+  ProductAddDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
   UseTableConfigSelector,
-  useDrawer,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
+
+interface isOpenDrawerProps {
+  open: boolean;
+  type: 'edit' | 'details' | 'new';
+}
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -74,8 +68,6 @@ export const ProductsScreen: React.FC = () => {
 
   const [productDetailsAPI, productDetailsAPIResponse] =
     useGetProductsListMutation();
-  const [createProduct, createProductResponse] =
-    usePostProductDetailsMutation();
 
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -91,10 +83,7 @@ export const ProductsScreen: React.FC = () => {
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
-  const [isOpenDrawer, setIsOpenDrawer] = useState<{
-    open: boolean;
-    type: 'edit' | 'details' | 'new';
-  }>({
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
     open: false,
     type: 'new',
   });
@@ -114,49 +103,6 @@ export const ProductsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
-  const detailsInitialState = useMemo(() => {
-    return {
-      id: 0,
-      productId: 0,
-      productVariantId: 0,
-      title: '',
-      sku: '',
-      description: '',
-      upc: '',
-      hsn: '',
-      division: '',
-      collection: '',
-      pts: '',
-      ptr: '',
-      mrp: '',
-      tax: '',
-      uom: '',
-      packSize: '',
-      boxQty: '',
-      currentStock: '',
-      cfaInventory: '',
-      sales: '',
-      inventoryDays: '',
-      sortOrder: '',
-      minOrderQty: '',
-      maxOrderQty: '',
-      qtyMultiplier: '',
-      expiry: '',
-      conditions: '',
-      zins: false,
-      shelfLife: '',
-      grossWeight: '',
-      netWeight: '',
-      volume: '',
-    };
-  }, []);
-  const [productDetails, setProductDetails] =
-    useState<ProductFormDetails>(detailsInitialState);
-  const [formEdited, setFormEdited] = useState(false);
-  const [errorModal, setErrorModal] = useState({
-    show: false,
-    message: '',
-  });
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const tabs =
@@ -603,181 +549,12 @@ export const ProductsScreen: React.FC = () => {
     setSelectedId(0);
   };
 
-  const onCloseAddProductDrawer = (refreshList: boolean) => {
-    setIsOpenDrawer({
-      open: false,
-      type: 'new',
-    });
-    if (refreshList) {
-      getProducts();
-    } else {
-      setProductDetails(detailsInitialState);
-    }
-  };
-
-  const onSave = () => {
-    let productVariant: ProductVariantList = {
-      name: productDetails?.title,
-      sku: productDetails?.sku,
-      sortOrder: 0,
-      shortName: productDetails?.title,
-      shortDescription: productDetails?.description,
-      taxCategoryId: Number(productDetails?.tax),
-      ean: '',
-      hsnCode: productDetails?.hsn,
-      baseUom: productDetails?.uom,
-      packSize: Number(productDetails?.packSize),
-      minOrderQty: Number(productDetails?.minOrderQty),
-      maxOrderQty: Number(productDetails?.maxOrderQty),
-      qtyMultiplier: Number(productDetails?.qtyMultiplier),
-      grossWeight: Number(productDetails?.grossWeight),
-      netWeight: Number(productDetails?.netWeight),
-      volume: Number(productDetails?.volume),
-      warrentyInformation: '',
-      condition: '',
-      facets: [],
-      MRP: Number(productDetails?.mrp) * 100,
-      PTR: Number(productDetails?.ptr) * 100,
-      price: Number(productDetails?.pts) * 100,
-      upcCode: productDetails?.upc,
-      stock: Number(productDetails?.currentStock),
-      ZINS: productDetails?.zins,
-      listPrice: 0,
-      sales: Number(productDetails?.sales),
-      minRemShelfLife: Number(productDetails?.shelfLife),
-    };
-    if (productDetails?.id !== 0) {
-      productVariant = {
-        ...productVariant,
-        id: productDetails?.id,
-        productId: productDetails?.productId,
-        productVariantId: productDetails?.productVariantId,
-      };
-    }
-    createProduct({
-      workspaceId: selectedPrincipal?.sellerId,
-      body: {
-        parentSku: productDetails?.sku,
-        name: productDetails?.title,
-        productVariants: [productVariant],
-        customFields: {},
-        productAttributes: [
-          {
-            baseUom: productDetails?.uom ?? '0',
-            packSize: Number(productDetails?.packSize),
-          },
-        ],
-      },
-    });
-  };
-
-  const onChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string
-  ) => {
-    setFormEdited(true);
-    setProductDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: e.target.value,
-      };
-    });
-  };
-
-  const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
-
-  const drawer = useDrawer({
-    drawerConfig,
-    onChange,
-    formDetails: productDetails,
-    tabIcons: [
-      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
-      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
-    ],
-  });
-
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
       : ['search', 'filter', 'other', 'break', 'pagination'];
-
-  useEffect(() => {
-    if (productDetailsAPIResponse?.isSuccess) {
-      if (productDetailsAPIResponse?.data?.products?.length) {
-        const details =
-          productDetailsAPIResponse?.data?.products[0]?.productVariants[0];
-        setProductDetails({
-          id: details?.id,
-          productId: details?.productId,
-          productVariantId: details?.productVariantId,
-          title: details?.name,
-          sku: details?.sku,
-          description: details?.shortDescription ?? '',
-          upc: details?.upcCode?.toString() ?? '',
-          hsn: details?.hsnCode?.toString() ?? '',
-          division: '',
-          collection: '',
-          pts: (details?.price / 100).toFixed(2),
-          ptr: details?.PTR ? (details?.PTR / 100).toFixed(2) : '',
-          mrp: (details?.MRP / 100).toFixed(2),
-          tax: details?.taxCategory?.name?.toString(),
-          uom: details?.baseUom?.toString() ?? '',
-          packSize: details?.packSize?.toString(),
-          boxQty: '',
-          currentStock: details?.stock?.toString() ?? '',
-          cfaInventory: '',
-          sales: details?.sales?.toString() ?? '',
-          inventoryDays: '',
-          sortOrder: details?.sortOrder?.toString(),
-          minOrderQty: details?.minOrderQty?.toString(),
-          maxOrderQty: details?.maxOrderQty?.toString(),
-          qtyMultiplier: details?.qtyMultiplier?.toString(),
-          expiry: '',
-          conditions: details?.condition,
-          zins: false,
-          shelfLife: details?.minRemShelfLife?.toString() ?? '',
-          grossWeight: details?.grossWeight?.toString(),
-          netWeight: details?.netWeight?.toString(),
-          volume: details?.volume?.toString(),
-        });
-      }
-    }
-  }, [productDetailsAPIResponse]);
-
-  useEffect(() => {
-    if (createProductResponse?.isSuccess) {
-      if (createProductResponse?.data?.message === 'success') {
-        if (productDetails?.id) {
-          dispatch(
-            showToast({
-              message: 'Product details updated!',
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
-            })
-          );
-        } else {
-          dispatch(
-            showToast({
-              message: 'Product created successfully!',
-              type: ErrorVariants.SUCCESS,
-              canDisplay: true,
-              responseStatus: 'Success',
-            })
-          );
-        }
-        onCloseAddProductDrawer(true);
-        setFormEdited(false);
-      }
-    } else if (createProductResponse?.isError) {
-      setErrorModal({
-        show: true,
-        message: (createProductResponse?.error as any)?.data?.message,
-      });
-    }
-  }, [createProductResponse]);
 
   return (
     <>
@@ -993,67 +770,12 @@ export const ProductsScreen: React.FC = () => {
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
       />
-      {/* <AddProductFormDrawer
-        open={isOpenAddProduct}
-        closeDrawer={onCloseAddProductDrawer}
-        productId={selectedEditProduct}
-      /> */}
-      <AllInclusiveDrawer
-        open={isOpenDrawer?.open}
-        closeDrawer={onCloseAddProductDrawer}
-        type={isOpenDrawer?.type}
-        isLoading={productDetailsAPIResponse?.isLoading}
-        isError={false}
-        btnIsLoading={createProductResponse?.isLoading}
-        btnText={createProductResponse.isLoading ? 'Please Wait...' : 'Save'}
-        isBtnDisabled={false}
-        onSubmit={onSave}
-        tabs={drawer.tabs}
-        formEdited={formEdited}
-        setFormEdited={setFormEdited}
-        drawerName="Product"
-      />
-      <Modal
-        open={errorModal.show}
-        onClickClose={() =>
-          setErrorModal({
-            show: false,
-            message: '',
-          })
-        }
-        modalContent={
-          <WarningModal
-            title={
-              productDetails?.id
-                ? 'Product Update Failed!'
-                : 'Product Creation Failed!'
-            }
-            description={errorModal.message}
-            btnLeftText={'Discard'}
-            btnLeftOnClick={() => {
-              setErrorModal({
-                show: false,
-                message: '',
-              });
-              onCloseAddProductDrawer(false);
-              setFormEdited(false);
-            }}
-            btnRightText={'Continue Editing'}
-            btnRightOnClick={() =>
-              setErrorModal({
-                show: false,
-                message: '',
-              })
-            }
-          />
-        }
-        customModalStyle={{
-          width: '30%',
-          padding: '2%',
-        }}
-        customModalCloseButtonStyle={{
-          color: '#9295A5',
-        }}
+      <ProductAddDrawer
+        getProducts={getProducts}
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        productDetailsResponse={productDetailsAPIResponse?.data?.products}
+        productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
     </>
   );

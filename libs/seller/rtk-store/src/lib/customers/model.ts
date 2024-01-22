@@ -12,6 +12,7 @@ export interface CustomerFormDetails {
   dlNumber: string;
   dlExpiry: string;
   upDownCountry: string;
+  teamMember: string;
 }
 
 export interface InviteIds {

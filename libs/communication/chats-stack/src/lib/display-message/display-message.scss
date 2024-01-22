@@ -40,6 +40,10 @@
   --msg__document__name__fontSize: 14px;
   --msg__document__type__fontWeight: 400;
   --msg__document__type__fontSize: 12px;
+
+  --msg__media__remove__color: var(--chat--light__hover--1);
+  --msg__media__border--hover: 1px solid var(--chat--light__hover--1);
+  --msg__media__borderRadius: 4px;
 }
 
 .pn-msg {
@@ -104,6 +108,32 @@
     gap: var(--msg__media__gap);
   }
 
+  &__media-edit {
+    &:hover {
+      border: var(--msg__media__border--hover);
+      border-radius: var(--msg__media__borderRadius);
+      background: var(--chat--light__hover--2);
+    }
+
+    &__remove {
+      background: white;
+      border-radius: 16px;
+      color: var(--msg__media__remove__color);
+
+      &__image {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+      }
+
+      &__document {
+        position: relative;
+        top: -24px;
+        right: -24px;
+      }
+    }
+  }
+
   &__image-wrapper {
     position: relative;
     display: inline-block;
@@ -135,6 +165,7 @@
     flex-direction: row;
     align-items: center;
     cursor: pointer;
+    height: fit-content;
 
     &__icon {
       margin-right: 12px;

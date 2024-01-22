@@ -16,6 +16,7 @@ export interface IFolderNameInputProps {
   setChannelName: any;
   setCreateClicked: any;
   disableInput?: boolean;
+  isNameAlreadyExists?: boolean;
 }
 
 export const FolderNameInput = (props: IFolderNameInputProps) => {
@@ -46,7 +47,7 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
         }}
         disabled={props.disableInput || false}
         value={props.channelName}
-        label="Folder Name"
+        label="Name"
         style={{ width: '100%' }}
         onChange={(e) => {
           const maxLength = 24;
@@ -66,7 +67,7 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
       <div style={{ marginBottom: 8 }}>
         <FormControl
           style={{ width: '100%' }}
-          error={props.validationError}
+          error={props.validationError || props.isNameAlreadyExists}
           variant="outlined"
           required
           key={'folderNameInput2'}
@@ -79,9 +80,17 @@ export const FolderNameInput = (props: IFolderNameInputProps) => {
             }}
             htmlFor="outlined-adornment-password"
           >
-            Folder Name
+            Name
           </InputLabel>
           {StreamInput()}
+          {props.isNameAlreadyExists && (
+            <FormHelperText
+              sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}
+              error={props.isNameAlreadyExists}
+            >
+              Folder Name already exists
+            </FormHelperText>
+          )}
         </FormControl>
       </div>
     </div>

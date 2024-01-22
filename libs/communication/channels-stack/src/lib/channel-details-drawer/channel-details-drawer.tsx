@@ -26,7 +26,10 @@ import { ChannelMediaView } from '../channel-media-view/channel-media-view';
 import { Emoji } from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
 import { getChannelPath } from '@zonofi/comms-helpers';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
@@ -50,17 +53,20 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const [deleteChannnel, deleteChannelResponse] = useDeleteChannelV2Mutation();
   const [leaveChannel, leaveResponse] = useLeaveChannelMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId = selectedPrincipal.workspaceId;
   const loggedInUser = useGetLoggedInUserType();
   const folderList = useAppSelector(getAllFolders);
 
-  // React.useEffect(() => {
-  //   if (open) {
-  //     getChannelDetails({
-  //       workspaceId: workspaceId,
-  //       channelId: channel?.id,
-  //     });
-  //   }
-  // }, [channel?.id, open]);
+  React.useEffect(() => {
+    if (open) {
+      getChannelDetails({
+        workspaceId: workspaceId,
+        channelId: channel?.id,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+      });
+    }
+  }, [channel?.id, open]);
 
   React.useEffect(() => {
     if (deleteChannelResponse.isSuccess) {
@@ -75,6 +81,10 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       props.onClose();
     }
   }, [leaveResponse]);
+
+  const isUserPermittedToCreateChannel = useGetIsUserPermitted([
+    'channel_write',
+  ]);
 
   const DrawerLeft = () => {
     return (
@@ -136,19 +146,32 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             </div>
           ))}
         </div>
-        <div
-          style={{
-            marginTop: 8,
-            marginBottom: 8,
-            background: '#BFC0C2',
-            marginLeft: 0,
-            marginRight: 0,
-            width: '100%',
-            height: 1,
-          }}
-        />
         {Object.entries(actionsMap)
           .slice(channel?.type === 'customer' ? 1 : 0)
+          .filter(([key, { title, icon }]) => {
+            if (!isUserPermittedToCreateChannel && key === 'delete')
+              return false;
+            return true;
+          }).length > 0 && (
+          <div
+            style={{
+              marginTop: 8,
+              marginBottom: 8,
+              background: '#BFC0C2',
+              marginLeft: 0,
+              marginRight: 0,
+              width: '100%',
+              height: 1,
+            }}
+          />
+        )}
+        {Object.entries(actionsMap)
+          .slice(channel?.type === 'customer' ? 1 : 0)
+          .filter(([key, { title, icon }]) => {
+            if (!isUserPermittedToCreateChannel && key === 'delete')
+              return false;
+            return true;
+          })
           .map(([key, { title, icon }]) => (
             <div
               style={{
@@ -217,6 +240,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           workspaceId,
           channelId: channel.id,
           inviteId: inviteId || '',
+          sellerWorkspaceId:
+            sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
         };
         if (loggedInUser === 'distributor') {
           payload = {
@@ -255,6 +280,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             workspaceId,
             channelId: channel.id,
             inviteId,
+            sellerWorkspaceId:
+              sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
           });
       },
       modalContent: (
@@ -272,7 +299,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           </span>{' '}
           channel?
           <br />
-          This action cannot be undone.`
+          This action cannot be undone.
         </span>
       ),
     },
@@ -353,8 +380,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
         primaryButton={{
           text: actionsMap[warningModal.state].title,
           onPress: actionsMap[warningModal.state].onModalButton,
-          backgroundColor: '#C93532',
         }}
+        primaryButtonColors={['#C93532', '#C93532']}
       />
     </Drawer>
   );

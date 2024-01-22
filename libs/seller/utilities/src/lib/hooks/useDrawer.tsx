@@ -1,5 +1,4 @@
 import React, { useContext } from 'react';
-import { DrawerTab, SVGS, TabBarItem } from '@zonofi/commerce-design-system';
 import {
   DrawerConfigValues,
   DrawerKey,
@@ -8,16 +7,30 @@ import {
   DrawerSection,
   ThemeContext,
   DrawerInput,
-  CustomSvg,
+  DrawerTab,
+  LoadingSpinner,
 } from '@zonofi/shared';
-import { SelectChangeEvent, TextField } from '@mui/material';
+import {
+  Checkbox,
+  FormControl,
+  IconButton,
+  InputAdornment,
+  InputLabel,
+  ListItemText,
+  MenuItem,
+  OutlinedInput,
+  Select,
+  SelectChangeEvent,
+  TextField,
+} from '@mui/material';
+import { isArray } from 'lodash';
+import { SVGS } from '@zonofi/commerce-design-system';
+import Icon from 'react-native-easy-icon';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
   onChange: (
-    e:
-      | React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
-      | SelectChangeEvent<string>,
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
     name: string
   ) => any;
   formDetails: any;
@@ -25,13 +38,32 @@ interface useDrawerProps {
     icon: string;
     focused: string;
   }[];
+  onChangeDropdown?: (e: SelectChangeEvent<string>, name: string) => any;
+  onChangeCheckboxDropdown?: (
+    e: SelectChangeEvent<string>,
+    name: string
+  ) => any;
+  dropdownOptions?: Record<any, any[]>;
+  customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
+  customSectionComponent?: Record<any, JSX.Element>;
+  refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
+  onOpenDropdown?: Record<any, any>;
+  drodownLoading?: Record<any, boolean>;
 }
 
 export const useDrawer = ({
   drawerConfig,
   onChange,
+  onChangeDropdown,
+  onChangeCheckboxDropdown,
   formDetails,
   tabIcons,
+  dropdownOptions,
+  customOptionsComponent,
+  customSectionComponent,
+  refreshIcon,
+  onOpenDropdown,
+  drodownLoading,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -41,8 +73,23 @@ export const useDrawer = ({
     const tabDetails = drawerConfig[tabKey];
     const tabHeading = tabDetails?.tabName;
     const tabSections = tabDetails?.sections;
+    const customSection = (customSectionComponent &&
+      customSectionComponent[tabKey]) || (
+      <div
+        style={{
+          flex: 1,
+        }}
+      >
+        Default View
+      </div>
+    );
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
+      console.log(
+        'formDetails[drawerInput?.name]: ',
+        formDetails[drawerInput?.name]
+      );
+
       switch (drawerInput?.inputType) {
         case 'textInput':
           return (
@@ -54,6 +101,7 @@ export const useDrawer = ({
               name={drawerInput?.name}
               id={drawerInput?.name}
               key={index}
+              placeholder={drawerInput?.placeholder || ''}
               required={drawerInput?.required}
               onChange={(e) => onChange(e, drawerInput?.name)}
               value={formDetails[drawerInput?.name]}
@@ -67,24 +115,203 @@ export const useDrawer = ({
           );
         case 'dropdownInput':
           return (
-            <TextField
-              variant="outlined"
-              //   inputProps={{ style: { fontSize: 13 } }}
-              //   InputLabelProps={{ style: { fontSize: 13 } }}
-              //   label={drawerInput?.label}
-              //   name={drawerInput?.name}
-              //   id={drawerInput?.name}
-              //   key={index}
-              //   required={drawerInput?.required}
-              //   onChange={(e) => onChangeText(e, name)}
-              //   value={''}
-              //   style={{
-              //     flex: 1,
-              //     marginLeft: 5,
-              //     marginRight: 5,
-              //     fontFamily: theme.fontConfig.regular.fontFamily,
-              //   }}
-            />
+            <FormControl
+              style={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              required={drawerInput?.required}
+            >
+              <InputLabel id="select-label" style={{ fontSize: 13 }}>
+                {drawerInput?.label}
+              </InputLabel>
+              <Select
+                labelId="select-label"
+                name={drawerInput?.name}
+                id={drawerInput?.name}
+                key={index}
+                required={drawerInput?.required}
+                value={formDetails[drawerInput?.name]?.label}
+                onOpen={() =>
+                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                }
+                onChange={(e) =>
+                  onChangeDropdown && onChangeDropdown(e, drawerInput?.name)
+                }
+                input={
+                  <OutlinedInput
+                    label={drawerInput?.label}
+                    sx={{ fontSize: 13 }}
+                    placeholder={drawerInput?.placeholder || ''}
+                  />
+                }
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      fontSize: 13,
+                    },
+                  },
+                }}
+                endAdornment={
+                  refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() =>
+                          refreshIcon &&
+                          refreshIcon[drawerInput?.name]?.onClick()
+                        }
+                        edge="end"
+                        style={{ marginRight: 12 }}
+                      >
+                        <Icon
+                          name="reload"
+                          type="simple-line-icon"
+                          size={18}
+                          color={colors.gray.primary}
+                        />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : (
+                    <></>
+                  )
+                }
+              >
+                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                  <div style={{ flex: 1 }}>
+                    <LoadingSpinner size={'small'} />
+                  </div>
+                )}
+                {dropdownOptions &&
+                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
+                    <MenuItem key={index} value={index}>
+                      {customOptionsComponent &&
+                      customOptionsComponent[drawerInput?.name] ? (
+                        customOptionsComponent[drawerInput?.name](option)
+                      ) : (
+                        <ListItemText
+                          disableTypography
+                          primary={option?.label}
+                          sx={{ fontSize: 13, margin: 0 }}
+                        />
+                      )}
+                    </MenuItem>
+                  ))}
+                {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                  <MenuItem
+                    key={'new'}
+                    value={'new'}
+                    onClick={() => refreshIcon[drawerInput?.name]?.onClick()}
+                    sx={{ fontSize: 13, margin: 0 }}
+                  >
+                    + Add New {drawerInput?.label}
+                  </MenuItem>
+                ) : null}
+              </Select>
+            </FormControl>
+          );
+        case 'checkboxDropdownInput':
+          return (
+            <FormControl
+              style={{
+                flex: 1,
+                marginLeft: 5,
+                marginRight: 5,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+              }}
+              required={drawerInput?.required}
+            >
+              <InputLabel id="multiple-checkbox-label" style={{ fontSize: 13 }}>
+                {drawerInput?.label}
+              </InputLabel>
+              <Select
+                labelId="multiple-checkbox-label"
+                multiple
+                name={drawerInput?.name}
+                id={drawerInput?.name}
+                key={index}
+                value={formDetails[drawerInput?.name]?.label}
+                onOpen={() =>
+                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                }
+                onChange={(e) =>
+                  onChangeCheckboxDropdown &&
+                  onChangeCheckboxDropdown(e, drawerInput?.name)
+                }
+                input={
+                  <OutlinedInput
+                    label={drawerInput?.label}
+                    sx={{ fontSize: 13 }}
+                    placeholder={drawerInput?.placeholder || ''}
+                  />
+                }
+                renderValue={(selected) => selected.join(', ')}
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      fontSize: 13,
+                    },
+                  },
+                }}
+                endAdornment={
+                  refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() =>
+                          refreshIcon &&
+                          refreshIcon[drawerInput?.name]?.onClick()
+                        }
+                        edge="end"
+                        style={{ marginRight: 12 }}
+                      >
+                        <Icon
+                          name="reload"
+                          type="simple-line-icon"
+                          size={18}
+                          color={colors.gray.primary}
+                        />
+                      </IconButton>
+                    </InputAdornment>
+                  ) : (
+                    <></>
+                  )
+                }
+              >
+                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                  <div style={{ flex: 1 }}>
+                    <LoadingSpinner size={'small'} />
+                  </div>
+                )}
+                {dropdownOptions &&
+                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
+                    <MenuItem key={index} value={index}>
+                      <Checkbox
+                        checked={
+                          formDetails[drawerInput?.name].indexOf(
+                            option?.value
+                          ) > -1
+                        }
+                        style={{
+                          padding: 0,
+                          paddingRight: 6,
+                        }}
+                        size="small"
+                      />
+                      {customOptionsComponent &&
+                      customOptionsComponent[drawerInput?.name] ? (
+                        customOptionsComponent[drawerInput?.name](option)
+                      ) : (
+                        <ListItemText
+                          disableTypography
+                          primary={option?.label}
+                          sx={{ fontSize: 13 }}
+                        />
+                      )}
+                    </MenuItem>
+                  ))}
+              </Select>
+            </FormControl>
           );
         default:
           return null;
@@ -182,7 +409,7 @@ export const useDrawer = ({
           }
         />
       ),
-      tabView: drawerForm(tabSections),
+      tabView: isArray(tabSections) ? drawerForm(tabSections) : customSection,
     };
   });
 

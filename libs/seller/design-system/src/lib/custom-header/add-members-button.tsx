@@ -1,15 +1,18 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { AddMembersContent } from './custom-header';
+import { ThemeContext } from '@zonofi/shared';
 
 interface AddMembersButtonProps {
   addMembersContent: AddMembersContent | undefined;
 }
 
 const AddMembersButton: React.FC<AddMembersButtonProps> = (props) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
   const buttonStyle: React.CSSProperties = {
     color: '#4481B4',
     textAlign: 'right',
-    font: 'normal normal 600 14px/15px Segoe UI',
+    fontFamily: theme.fontConfig.medium.fontFamily,
     letterSpacing: '0px',
     opacity: 1,
     cursor: 'pointer',

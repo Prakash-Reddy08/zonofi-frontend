@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import {
   AppId,
   ChannelType,
@@ -6,11 +6,11 @@ import {
   downloadFile,
   openFileInNewTab,
 } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import './display-message.scss';
 import {
+  Media,
   MessageEnvelope,
-  MessagePayload,
   getAllChannels,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -20,6 +20,7 @@ import {
 } from '@zonofi/comms-channels-stack';
 import { TextInput } from '../text-input';
 import { usePubNub } from 'pubnub-react';
+import Parser from 'html-react-parser';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -27,6 +28,8 @@ interface DisplayMessageProps {
   envelope: MessageEnvelope;
   onCloseEdit?: () => void;
   channel: string;
+  scrollToBottom?: () => void;
+  scrolledBottom?: boolean;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -35,6 +38,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   envelope,
   onCloseEdit,
   channel,
+  scrollToBottom,
+  scrolledBottom,
 }) => {
   const pubnub = usePubNub();
   const actions = envelope.actions;
@@ -44,14 +49,22 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
-  const message = envelope.message as MessagePayload;
+  const message = envelope.message;
   const [text, setText] = useState(editedText || message?.text);
+  const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {});
 
-  const DownloadButton = ({ url, name }) => {
+  const [mediaIds, setMediaIds] = useState<string[]>(initialMediaIds);
+
+  const media = useMemo(
+    () => message?.media?.filter((f) => !mediaIds?.includes(f._id)),
+    [mediaIds, message?.media]
+  );
+
+  const DownloadButton = ({ url, name, type }) => {
     return (
       <div
         className={`pn-msg__downloadIcon ${
-          messageType === MessageType.IMAGE
+          messageType === MessageType.IMAGE || type?.startsWith('image')
             ? 'pn-msg__downloadIcon__image'
             : 'pn-msg__downloadIcon__document'
         }`}
@@ -65,17 +78,34 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     );
   };
 
-  const onEditMessage = async () => {
-    await pubnub.addMessageAction(
-      {
-        channel: envelope?.channel || '',
-        messageTimetoken: String(envelope?.timetoken),
-        action: { type: 'updated', value: text },
-      },
-      function (status, response) {
-        console.log(status, response);
-      }
+  const RemoveButton = ({ id, isImage }) => {
+    return (
+      <COMMS_SVGS.XCircleIcon
+        className={`pn-msg__media-edit__remove ${
+          isImage
+            ? 'pn-msg__media-edit__remove__image'
+            : 'pn-msg__media-edit__remove__document'
+        }`}
+        onClick={() => setMediaIds((prev) => [...prev, id])}
+      />
     );
+  };
+
+  const deleteMediaAction = async (mediaId: string) => {
+    await pubnub.addMessageAction({
+      channel: envelope?.channel || '',
+      messageTimetoken: String(envelope?.timetoken),
+      action: { type: 'deletedMedia', value: mediaId },
+    });
+  };
+
+  const onEditMessage = async () => {
+    await pubnub.addMessageAction({
+      channel: envelope?.channel || '',
+      messageTimetoken: String(envelope?.timetoken),
+      action: { type: 'updated', value: text },
+    });
+    await Promise.all(mediaIds.map(deleteMediaAction));
     onCloseEdit();
   };
 
@@ -95,6 +125,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           <COMMS_SVGS.CloseCross
             onClick={() => {
               setText(editedText || message?.text);
+              setMediaIds(initialMediaIds);
               onCloseEdit();
             }}
           />
@@ -105,37 +136,58 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const renderTextMessage = () => {
+    const links = extractLinks(text);
+    let messageText = text;
+    if (links) {
+      links.forEach(function (link) {
+        const anchorTag =
+          '<a href="' + link + '" target="_blank">' + link + '</a>';
+        messageText = messageText.replace(link, anchorTag);
+      });
+    }
+
     return isEdit
       ? renderEditMessage()
-      : text && <div className="pn-msg__bubble">{text}</div>;
+      : text && <div className="pn-msg__bubble">{Parser(messageText)}</div>;
   };
 
-  const renderImageMessages = () => {
+  const renderImageMessages = (file?: Media[]) => {
     // let files: Media[] = [];
     // if (localFiles?.[message?._id]) {
     //   files = localFiles?.[message?._id];
     // } else if (message?.media) {
     //   files = message?.media;
     // }
-    const files = message?.media || [];
+    const files = file || message?.media || [];
 
     return (
       <div className="pn-msg__media-wrapper">
         {files?.map((file) => {
-          const { cUrl, name } = file;
+          const { cUrl, name, cntType, _id } = file;
           return (
-            <div className="pn-msg__image-wrapper">
+            <div
+              className={`pn-msg__image-wrapper ${
+                isEdit ? 'pn-msg__media-edit' : ''
+              }`}
+            >
               <img
                 alt={name}
                 className={`pn-msg__image ${
-                  files.length === 1
+                  media?.length === 1
                     ? 'pn-msg__image__single'
                     : 'pn-msg__image__multiple'
                 }`}
                 src={cUrl}
-                onClick={() => openFileInNewTab(cUrl, name)}
+                onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
+                onLoad={() => {
+                  if (scrolledBottom) scrollToBottom();
+                }}
               />
-              <DownloadButton url={cUrl} name={name} />
+              {isEdit ? (
+                <RemoveButton id={_id} isImage={true} />
+              ) : (
+                <DownloadButton url={cUrl} name={name} type={cntType} />
+              )}
             </div>
           );
         })}
@@ -144,34 +196,43 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const renderFileMessage = () => {
-    if (message?.media) {
-      const { media } = message;
-      return (
-        <div className="pn-msg__media-wrapper">
-          {media?.map((file) => {
-            const { cUrl, name, cntType } = file;
-            return (
-              <span
-                className="pn-msg__document"
-                onClick={() => openFileInNewTab(cUrl, name)}
-              >
-                {cntType === 'application/pdf' && (
-                  <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
-                )}
-                <div>
-                  <div className="pn-msg__document__name">{name}</div>
-                  <div className="pn-msg__document__type">
-                    {name?.slice(name?.lastIndexOf('.') + 1)?.toUpperCase()}
-                  </div>
+    return (
+      <div className="pn-msg__media-wrapper">
+        {media?.map((file) => {
+          const { cUrl, name, cntType, _id } = file;
+          return cntType?.startsWith('image') ? (
+            renderImageMessages([file])
+          ) : (
+            <span
+              className={`pn-msg__document  ${
+                isEdit ? 'pn-msg__media-edit' : ''
+              }`}
+              onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
+              onLoad={() => {
+                if (scrolledBottom) scrollToBottom();
+              }}
+            >
+              {cntType === 'application/pdf' && (
+                <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
+              )}
+              <div>
+                <div className="pn-msg__document__name">{name}</div>
+                <div className="pn-msg__document__type">
+                  {name?.slice(name?.lastIndexOf('.') + 1)?.toUpperCase()}
                 </div>
-                <DownloadButton url={cUrl} name={name} />
-              </span>
-            );
-          })}
-        </div>
-      );
-    }
-    return null;
+              </div>
+              {isEdit ? (
+                <RemoveButton id={_id} isImage={false} />
+              ) : (
+                !cntType?.startsWith('image') && (
+                  <DownloadButton url={cUrl} name={name} type={cntType} />
+                )
+              )}
+            </span>
+          );
+        })}
+      </div>
+    );
   };
 
   switch (channelType) {

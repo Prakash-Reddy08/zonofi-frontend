@@ -54,6 +54,9 @@ import InviteLinkIcon from './svgs/invite-link-icon.svg';
 import MoveChannelIcon from './svgs/move-channel-icon.svg';
 import CheckBoxDefault from './svgs/DefaultCheck.svg';
 import Neutral from './svgs/Neutral.svg';
+import WarningSymbol from './svgs/warning.svg';
+import HoverActive from './svgs/HoverActive.svg';
+import Default from './svgs/Default.svg';
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -107,4 +110,7 @@ export const SHARED_SVGS = {
   ViewDetailsIcon: ViewDetailsIcon,
   MoveChannelIcon: MoveChannelIcon,
   InviteLinkIcon: InviteLinkIcon,
+  WarningSymbol,
+  HoverActive,
+  Default,
 };

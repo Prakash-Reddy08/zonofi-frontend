@@ -3,13 +3,19 @@ import { isEqual } from 'lodash';
 import type { MessageListProps } from './message-list';
 import {
   COMMS_SVGS,
+  setMessageSeen,
   useMessageListCore,
 } from '@zonofi/communication-components';
 import { Avatar } from '../avatar';
 import { MessageType } from '@zonofi/shared';
 import { MessageActions } from '../message-actions';
 import { DisplayMessage } from '../display-message';
-import { MessageEnvelope, MessagePayload } from '@zonofi/seller-rtk-store';
+import {
+  MessageEnvelope,
+  MessagePayload,
+  getCurrentChannelId,
+  store,
+} from '@zonofi/seller-rtk-store';
 import { MessageInfo } from '../message-info';
 
 export type ItemProps = Pick<
@@ -77,7 +83,6 @@ function Item({
   } = listProps;
 
   const [isEdit, setIsEdit] = useState(false);
-
   const actions = envelope.actions;
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
@@ -86,7 +91,7 @@ function Item({
   const message = envelope.message as MessagePayload;
   const isOwn = isOwnMessage(uuid);
   const user = message?.user;
-  const userName = envelope.message?.['userName'] || user?.fName;
+  const userName = user?.fName;
   // const file = isFilePayload(envelope.message) && envelope.message.file;
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
@@ -94,22 +99,12 @@ function Item({
   const reactions = envelope.actions?.['reaction'];
   const isForwarded = message?.type === MessageType.FORWARD;
   const forwardMessage = message?.data as MessageEnvelope;
-
+  const forwardMessageUser = forwardMessage?.message?.user;
+  const currentChannel = getCurrentChannelId(store.getState());
   const receivers = actions?.['status']?.['delivered']?.map((val) => val.uuid);
   const seen = actions?.['status']?.['seen']?.map((val) => val.uuid);
 
-  if (!(isOwn || seen?.includes(pubnub.getUUID()))) {
-    pubnub.addMessageAction(
-      {
-        channel: envelope.channel,
-        messageTimetoken: envelope.timetoken as string,
-        action: { type: 'status', value: 'seen' },
-      },
-      function (status, response) {
-        console.log(status, response);
-      }
-    );
-  }
+  setMessageSeen(pubnub, envelope, currentChannel);
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
@@ -148,7 +143,7 @@ function Item({
           {isForwarded && (
             <div className="pn-msg__content pn-msg__forwarded">
               <MessageInfo
-                userName={userName}
+                userName={forwardMessageUser?.fName}
                 timetoken={forwardMessage.timetoken as string}
                 channel={forwardMessage.channel}
               />
@@ -158,6 +153,8 @@ function Item({
                 isEdit={false}
                 envelope={forwardMessage}
                 onCloseEdit={() => setIsEdit(false)}
+                scrolledBottom={scrolledBottom}
+                scrollToBottom={scrollToBottom}
               />
             </div>
           )}
@@ -175,8 +172,8 @@ function Item({
                       (i) => i.uuid === pubnub.getUUID()
                     );
                     const userNames = instancesLimited.map((i) => {
-                      const user = users.find((u) => u.id === i.uuid);
-                      return user ? user.name : i.uuid;
+                      const user = users?.[i.uuid];
+                      return user ? user.fName : i.uuid;
                     });
                     const tooltipContent = `
                   ${userNames.join(', ')}
@@ -209,7 +206,6 @@ function Item({
             ) : null}
           </div>
         </div>
-
         <MessageActions
           envelope={envelope}
           isOwn={isOwn}
