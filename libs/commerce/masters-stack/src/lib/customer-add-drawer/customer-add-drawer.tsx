@@ -11,6 +11,8 @@ import {
   CustomerSearchResponse,
   getConfigByDrawerKey,
   useAppSelector,
+  useGetAllStatesQuery,
+  useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 
@@ -66,11 +68,18 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     show: false,
     message: '',
   });
-  const [stateOptions, setStateOptions] = useState([
-    { label: 'Telangana', value: 'TE' },
-    { label: 'Punjab', value: 'PJ' },
-    { label: 'Gujrat', value: 'GJ' },
-  ]);
+  const [stateOptions, setStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
+  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
+
+  const onOpenStatesDropdown = () => {
+    getStatesAPI();
+  };
 
   const onCloseAddCustomerDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -99,6 +108,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     });
   };
 
+  const dropdownOptions = {
+    state: stateOptions,
+  };
+
   const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
     //@ts-ignore
     const selectedDropdownOptions = dropdownOptions[name];
@@ -123,10 +136,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     });
   };
 
-  const dropdownOptions = {
-    stateOptions: stateOptions,
-  };
-
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
   const { tabs } = useDrawer({
@@ -134,14 +143,14 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     onChange,
     formDetails: customerDetails,
     dropdownOptions: {
-      state: dropdownOptions.stateOptions,
+      state: dropdownOptions?.state,
     },
     onOpenDropdown: {
-      state: () => {},
+      state: onOpenStatesDropdown,
     },
     onChangeDropdown: onChangeDropdown,
     drodownLoading: {
-      state: false,
+      state: getStatesAPIResponse?.isLoading,
     },
   });
 
@@ -177,6 +186,24 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       });
     }
   }, [customerDetailsResponse]);
+
+  useEffect(() => {
+    if (getStatesAPIResponse?.isSuccess) {
+      let list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesAPIResponse?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.stateCode,
+          });
+        }
+      });
+      setStateOptions(list);
+    }
+  }, [getStatesAPIResponse]);
 
   console.log('customerDetails: ', customerDetails);
 
