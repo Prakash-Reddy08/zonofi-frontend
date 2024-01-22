@@ -625,7 +625,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           }}
         >
           {(!selectedFolderData.isEmpty
-            ? popupItemContentForFolder
+            ? popupItemContentForFolder.filter(
+                (item) => item.name !== 'Delete Folder'
+              )
             : popupItemContentForFolder
           ).map((item) =>
             createPopupItem({
@@ -653,7 +655,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           }}
         >
           {(!selectedFolderData?.isEmpty
-            ? popupItemContentForSubFolder
+            ? popupItemContentForSubFolder.filter(
+                (item) => item.name !== 'Delete Folder'
+              )
             : popupItemContentForSubFolder
           ).map((item) =>
             createPopupItem({
@@ -954,25 +958,25 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         );
       };
 
-  React.useEffect(() => {
-    let payload: ChannelListRequest = {
-      inviteId,
-      workspaceId,
-      sellerWorkspaceId: workspaceId,
-    };
-    if (loggedInUser === 'distributor') {
-      payload = {
-        ...payload,
-        principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        inviteId: selectedPrincipal?.inviteId,
-        sellerWorkspaceId:
-          selectedPrincipal?.workspaceId === ''
-            ? workspaceId
-            : selectedPrincipal?.workspaceId,
-      };
-    }
-    getChannels(payload);
-  }, [selectedPrincipal]);
+      React.useEffect(() => {
+        let payload: ChannelListRequest = {
+          inviteId,
+          workspaceId,
+          sellerWorkspaceId: workspaceId,
+        };
+        if (loggedInUser === 'distributor') {
+          payload = {
+            ...payload,
+            principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+            inviteId: selectedPrincipal?.inviteId,
+            sellerWorkspaceId:
+              selectedPrincipal?.principalWorkspaceId === ''
+                ? workspaceId
+                : selectedPrincipal?.principalWorkspaceId ?? '',
+          };
+        }
+        getChannels(payload);
+      }, [selectedPrincipal]);
 
   React.useEffect(() => {
     if (
