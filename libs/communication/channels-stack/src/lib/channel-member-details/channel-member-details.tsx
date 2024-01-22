@@ -153,7 +153,12 @@ export default function ChannelMemberDetails(
               left={['other']}
               right={['search', 'filter', 'share', 'break', 'add-members']}
               iconSize={24}
-              search={{}}
+              search={{
+                placeholderText:
+                  selectedType === 0
+                    ? 'Search by Customer Name, Customer Code'
+                    : 'Search by Name, and Mobile Number',
+              }}
               filter={
                 selectedType === 0
                   ? {
@@ -188,7 +193,7 @@ export default function ChannelMemberDetails(
                     minHeight: 30,
                     maxHeight: 30,
                     marginTop: 5,
-                    marginBottom: -5 ,
+                    marginBottom: -5,
                   }}
                   onClick={() => setSelectedType(index)}
                 >
