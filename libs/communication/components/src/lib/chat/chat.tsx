@@ -330,7 +330,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
             ? setDeep(message, ['actions', type, value], newActions)
             : delete message.actions?.[type]?.[value];
         }
-        setMessages(messagesClone as any);
+        setMessages(messagesClone);
 
         if (onMessageActionProp) onMessageActionProp(action);
       } catch (e) {
