@@ -10,7 +10,7 @@ import {
   usePrevious,
   isFilePayload,
   getMediaUrl,
-  updateMessageStatus,
+  setMessageDelivered,
 } from '../helpers';
 import { MessageType } from '@zonofi/shared';
 import {
@@ -179,7 +179,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
           //         requestMissingUser(r.uuid);
           //     });
           // }
-          updateMessageStatus(pubnub, m, channel);
+          setMessageDelivered(pubnub, m);
           return (m.message as MessagePayload).type !== MessageType.TEXT &&
             !m.actions?.['deleted']
             ? fetchFileUrl(m)

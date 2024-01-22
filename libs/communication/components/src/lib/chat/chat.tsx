@@ -10,7 +10,7 @@ import {
 import { usePubNub } from 'pubnub-react';
 import { RetryOptions, Themes, UserEntity } from '../types';
 import { cloneDeep, set as setDeep } from 'lodash';
-import { getMediaUrl, updateMessageStatus } from '../helpers';
+import { getMediaUrl, setMessageDelivered } from '../helpers';
 import {
   dispatch,
   getAllChannels,
@@ -238,7 +238,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
             })
           );
         }
-        await updateMessageStatus(pubnub, message, selectedChannelId);
+        await setMessageDelivered(pubnub, message);
 
         if (onMessageProp) onMessageProp(message);
       } catch (e) {

@@ -10,12 +10,7 @@ import {
   updateMessageMedia,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  FileUploadOutput,
-  MessageType,
-  ResizeImages,
-  UploadToS3,
-} from '@zonofi/shared';
+import { FileUploadOutput, MessageType, UploadToS3 } from '@zonofi/shared';
 import { getMediaUrl } from '../helpers';
 import moment from 'moment';
 
