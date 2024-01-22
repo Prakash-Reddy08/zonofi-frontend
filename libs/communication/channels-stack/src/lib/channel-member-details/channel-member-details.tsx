@@ -10,6 +10,7 @@ import {
   dispatch,
   getConfigByTableKey,
   getSearchKey,
+  updateSearchActive,
   updateSearchKey,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -52,6 +53,7 @@ export default function ChannelMemberDetails(
   React.useEffect(() => {
     return () => {
       dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
     };
   }, []);
 
