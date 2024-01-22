@@ -1,4 +1,4 @@
-import { COMMS_SVGS } from '@zonofi/communication-components';
+import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import {
   AppId,
   ChannelType,
@@ -20,6 +20,7 @@ import {
 } from '@zonofi/comms-channels-stack';
 import { TextInput } from '../text-input';
 import { usePubNub } from 'pubnub-react';
+import Parser from 'html-react-parser';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -50,9 +51,10 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   ).shift() as string;
   const message = envelope.message;
   const [text, setText] = useState(editedText || message?.text);
-  const [mediaIds, setMediaIds] = useState<string[]>(
-    Object.keys(actions?.['deletedMedia'] || {})
-  );
+  const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {});
+
+  const [mediaIds, setMediaIds] = useState<string[]>(initialMediaIds);
+
   const media = useMemo(
     () => message?.media?.filter((f) => !mediaIds?.includes(f._id)),
     [mediaIds, message?.media]
@@ -123,6 +125,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
           <COMMS_SVGS.CloseCross
             onClick={() => {
               setText(editedText || message?.text);
+              setMediaIds(initialMediaIds);
               onCloseEdit();
             }}
           />
@@ -133,9 +136,19 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const renderTextMessage = () => {
+    const links = extractLinks(text);
+    let messageText = text;
+    if (links) {
+      links.forEach(function (link) {
+        const anchorTag =
+          '<a href="' + link + '" target="_blank">' + link + '</a>';
+        messageText = messageText.replace(link, anchorTag);
+      });
+    }
+
     return isEdit
       ? renderEditMessage()
-      : text && <div className="pn-msg__bubble">{text}</div>;
+      : text && <div className="pn-msg__bubble">{Parser(messageText)}</div>;
   };
 
   const renderImageMessages = (file?: Media[]) => {
@@ -145,11 +158,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     // } else if (message?.media) {
     //   files = message?.media;
     // }
-    // const files = file || message?.media || [];
+    const files = file || message?.media || [];
 
     return (
       <div className="pn-msg__media-wrapper">
-        {media?.map((file) => {
+        {files?.map((file) => {
           const { cUrl, name, cntType, _id } = file;
           return (
             <div

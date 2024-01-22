@@ -487,7 +487,7 @@ export const AddChannelMembersModalContent = (
                   workspaceId: workspaceId,
                   userId: userId,
                   customerIds: [],
-                  memberIds: [],
+                  members: [],
                   inviteId,
                   sellerWorkspaceId: '',
                 };
@@ -503,7 +503,7 @@ export const AddChannelMembersModalContent = (
                   : selectedType === 'teamMembers' &&
                     addChannelMember({
                       ...payload,
-                      memberIds: selectedIds,
+                      members: selectedIds.map(id => ({id:id, role:'member'})),
                       sellerWorkspaceId:
                         sellerWorkspaceId === ''
                           ? workspaceId

@@ -53,7 +53,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     workspaceId: workspaceId,
     userId: userId,
     customerIds: [],
-    memberIds: [],
+    members: [],
     inviteId,
     sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
   };
@@ -62,7 +62,10 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     if (type === 'customers') {
       addChannelMember({ ...payload, customerIds: [memberId] });
     } else if (type === 'teamMembers') {
-      addChannelMember({ ...payload, memberIds: [memberId] });
+      addChannelMember({
+        ...payload,
+        members: [{ id: memberId, role: 'member' }],
+      });
     }
   };
 

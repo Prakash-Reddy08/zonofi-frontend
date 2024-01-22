@@ -3,7 +3,17 @@ export interface AddChannelMemberRequest {
   workspaceId: string;
   channelId: string;
   customerIds: string[];
-  memberIds: string[];
+  members?: { id: string; role: string }[];
+  inviteId: string | undefined;
+  sellerWorkspaceId: string;
+}
+
+export interface RemoveChannelMemberRequest {
+  userId: string;
+  workspaceId: string;
+  channelId: string;
+  customerIds: string[];
+  memberIds?: string[];
   inviteId: string | undefined;
   sellerWorkspaceId: string;
 }
@@ -169,4 +179,11 @@ export interface DeleteChannelV2Request {
   channelId: string;
   inviteId: string;
   sellerWorkspaceId: string;
+}
+
+export interface ChannelMedia {
+  messageId: string;
+  filename: string;
+  type: string;
+  url?: string;
 }
