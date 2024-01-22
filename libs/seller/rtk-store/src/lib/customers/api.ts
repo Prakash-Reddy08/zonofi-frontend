@@ -28,6 +28,7 @@ import {
   CustomerSummaryRequest,
   InActiveCustomerResponse,
   InActiveCustomerRequest,
+  CreateCustomerRequest,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -419,6 +420,21 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    createCustomer: builder.mutation<
+      any,
+      {
+        body: CreateCustomerRequest;
+        workspaceId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `customers/create/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -453,4 +469,5 @@ export const {
   useAddGroupsToCustomersMutation,
   useInActiveCustomerMutation,
   useAssignCustomerGroupsMutation,
+  useCreateCustomerMutation,
 } = customersApi;

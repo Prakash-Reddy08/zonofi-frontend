@@ -17,6 +17,7 @@ export interface CustomerFormDetails {
   upDownCountry: string;
   teamMember: string;
   id?: string;
+  country?: string;
 }
 
 export interface InviteIds {
@@ -757,11 +758,11 @@ export interface CustomerDetailsData {
 
 export interface CreateCustomerRequest {
   phone: string;
-  phone2: string;
-  companyCode: string;
-  isActive: string;
+  phone2?: string;
+  companyCode?: string;
+  isActive?: string;
   customerDetails: CreateCustomerDetails;
-  cfa: CreateCustomerCfa[];
+  cfa?: CreateCustomerCfa[];
 }
 
 export interface CreateCustomerDetails {
@@ -771,10 +772,10 @@ export interface CreateCustomerDetails {
   gstin: string;
   dlNumber: string;
   dlExpiry: string;
-  distributorChannel: string;
+  distributorChannel?: string;
   grossCreditLimit?: number;
   creditLimitPeriod?: number;
-  shippingAddress: CreateCustomerShippingAddress;
+  shippingAddress?: CreateCustomerShippingAddress;
   distributorCode: string;
   name: string;
   companyName: string;
@@ -792,7 +793,7 @@ export interface CreateCustomerShippingAddress {
 
 export interface CreateCustomerPhysicalAddress {
   address1: string;
-  address2: string;
+  address2?: string;
 }
 
 export interface CreateCustomerCfa {

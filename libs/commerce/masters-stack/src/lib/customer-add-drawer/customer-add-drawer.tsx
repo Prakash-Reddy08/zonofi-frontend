@@ -10,8 +10,9 @@ import {
   CustomerFormDetails,
   CustomerSearchResponse,
   getConfigByDrawerKey,
+  getWorkspaceId,
   useAppSelector,
-  useGetAllStatesQuery,
+  useCreateCustomerMutation,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
@@ -76,7 +77,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   >([]);
 
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
+  const [createCustomerAPI, createCustomerAPIResponse] =
+    useCreateCustomerMutation();
 
+  const workspaceId = useAppSelector(getWorkspaceId);
   const onOpenStatesDropdown = () => {
     getStatesAPI();
   };
@@ -154,7 +158,33 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     },
   });
 
-  const onSave = () => {};
+  const onSave = () => {
+    createCustomerAPI({
+      workspaceId: workspaceId,
+      body: {
+        phone: customerDetails?.mobile,
+        customerDetails: {
+          telephone: customerDetails?.mobile,
+          email: customerDetails?.email,
+          CSTNumber: customerDetails?.cst,
+          gstin: customerDetails?.gst,
+          dlNumber: customerDetails?.dlNumber,
+          dlExpiry: customerDetails?.dlExpiry,
+          distributorCode: customerDetails?.code,
+          name: customerDetails?.name,
+          companyName: '',
+          physicalAddress: {
+            address1: customerDetails?.address,
+            address2: '',
+          },
+          postalCode: customerDetails?.pin,
+          stateCode: customerDetails?.state?.value,
+          countryCode: 'IN',
+          cityName: customerDetails?.city,
+        },
+      },
+    });
+  };
 
   useEffect(() => {
     if (customerDetailsResponse) {
