@@ -630,9 +630,9 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
                   );
                 loggedInUserType !== 'distributor' &&
                   navigate(
-                    CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+                    `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
                       messageData.orderId
-                    )
+                    )}` + `?customerId=${messageData.inviteId}`
                   );
               }}
               text={`View ${
@@ -640,8 +640,20 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
               } Details`}
             />
             {appId === AppId.order &&
+              loggedInUserType === 'distributor' &&
               orderType === OrderImportSourceEnum.UPLOAD && (
-                <Button onClick={() => {}} text="View PO Details" />
+                <Button
+                  onClick={() => {
+                    loggedInUserType === 'distributor' &&
+                      navigate(
+                        CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.method(
+                          messageData.poNumber,
+                          selectedPrincipalName
+                        )
+                      );
+                  }}
+                  text="View PO Details"
+                />
               )}
             {orderStatusText === 'BILLED' && (
               <Button

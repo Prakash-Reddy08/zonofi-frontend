@@ -1,11 +1,5 @@
+import { SVGS, DrawerHeader } from '@zonofi/commerce-design-system';
 import {
-  SVGS,
-  TabNavigator,
-  DrawerTab,
-  DrawerHeader,
-} from '@zonofi/commerce-design-system';
-import {
-  AssignRequest,
   CfaUpdateRequest,
   dispatch,
   getPrincipalWorkspaceDetails,
@@ -24,6 +18,8 @@ import {
   colors,
   ErrorVariants,
   fontConfig,
+  TabNavigator,
+  DrawerTab,
   Strings,
 } from '@zonofi/shared';
 import _ from 'lodash';
@@ -35,7 +31,7 @@ import { Divider } from 'react-native-paper';
 import CfaDetails from '../cfa-details/cfa-details';
 import CustomerList, { CustomerData } from '../customer-list/customer-list';
 import CustomerModal, { selected } from '../customer-modal/customer-modal';
-import SearchModal, { ListItem } from '../search-modal/search-modal';
+import SearchModal from '../search-modal/search-modal';
 
 import TeamMemberList, {
   TeamMemberData,

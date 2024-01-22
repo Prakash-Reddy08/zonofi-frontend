@@ -131,6 +131,8 @@ export interface OrderMessage {
   billingRefNumber: string;
   orderSaving: number;
   orderType: string;
+  inviteId: string;
+  poNumber: string;
 }
 
 export interface ClaimMessage {
