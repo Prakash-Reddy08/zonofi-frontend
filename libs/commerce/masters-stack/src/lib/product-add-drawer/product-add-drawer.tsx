@@ -204,6 +204,28 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   }, [productDetails?.cfas]);
 
   const renderCfaSearch = () => {
+    if (productDetails?.division?.value === '') {
+      return (
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <span
+            style={{
+              fontSize: 16,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            Select a Division First
+          </span>
+        </div>
+      );
+    }
     return (
       <div
         style={{
@@ -427,14 +449,25 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       }
     );
 
+    if (name === 'headDivision') {
+      setProductDetails((prevState) => {
+        return {
+          ...prevState,
+          division: {
+            label: '',
+            value: '',
+          },
+        };
+      });
+    }
+
     if (name === 'division') {
-      console.log('name: ', name);
       const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
         (division) => {
           return division?.code === selectedOption?.value;
         }
       )[0];
-      console.log('selectedDivision: ', selectedDivision);
+
       if (selectedDivision && selectedDivision?.headDivision) {
         //@ts-ignore
         setHeadDivisionOptions((prevState) => {
@@ -500,13 +533,16 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const onOpenDivisionDropdown = () => {
-    listDivisionAPI({
-      workspaceId: selectedPrincipal.sellerId,
-    });
-  };
-
-  const onOpenTaxDropdown = () => {
-    console.log('hello');
+    if (productDetails?.headDivision?.value) {
+      listDivisionAPI({
+        workspaceId: selectedPrincipal.sellerId,
+        headDivisionCode: productDetails?.headDivision?.value ?? '',
+      });
+    } else {
+      listDivisionAPI({
+        workspaceId: selectedPrincipal.sellerId,
+      });
+    }
   };
 
   const dropdownOptions = {
@@ -534,7 +570,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     onOpenDropdown: {
       headDivision: onOpenHeadDivisionDropdown,
       division: onOpenDivisionDropdown,
-      tax: onOpenTaxDropdown,
+      tax: () => {},
     },
     onChangeDropdown: onChangeDropdown,
     customSectionComponent: {
@@ -656,11 +692,13 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   useEffect(() => {
     if (listHeadDivisionAPIResponse?.isSuccess) {
       const headDivisionList = listHeadDivisionAPIResponse?.data?.map(
-        (division) => {
-          return { value: division?.id, label: division?.name };
+        (headDivision) => {
+          return { value: headDivision?.code, label: headDivision?.name };
         }
       );
-      setHeadDivisionOptions(headDivisionList);
+      setHeadDivisionOptions((prevState) => {
+        return headDivisionList;
+      });
     }
   }, [listHeadDivisionAPIResponse]);
 
