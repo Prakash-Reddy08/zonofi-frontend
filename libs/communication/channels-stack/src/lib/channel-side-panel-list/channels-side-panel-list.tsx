@@ -552,7 +552,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               alt="move"
             />
           ),
-          onClick: null,
+          onClick: () => {
+            setRightClickPopoverOpen(false);
+            props.openDetailsDrawer();
+          },
         },
         {
           name: 'Copy Invite Link',

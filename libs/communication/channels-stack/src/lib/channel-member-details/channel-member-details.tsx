@@ -106,7 +106,7 @@ export default function ChannelMemberDetails(
     } else {
       setFilteredData(channelData);
     }
-  }, [searchTerm]);
+  }, [searchTerm, channelData]);
 
   return (
     <div
