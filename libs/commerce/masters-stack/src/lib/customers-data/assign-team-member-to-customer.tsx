@@ -3,9 +3,11 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   AllInclusiveTable,
   AssignAction,
+  Avatar,
   LinearGradientCard,
   ThemeContext,
   colors,
+  titleTruncate,
 } from '@zonofi/shared';
 import {
   TeamMember,
@@ -20,6 +22,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { StyleSheet } from 'react-native';
 
 interface Props {
   actionType?: 'Remove' | 'Assign';
@@ -31,11 +34,11 @@ interface Props {
 const teamMemberColumnConfig = {
   member: {
     name: 'Members',
-    field: 'avatarNameStatus',
   },
   role: { name: 'Roles' },
   action: {
     name: '',
+    alignment: 'flex-end',
   },
 };
 
@@ -104,14 +107,59 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
         .filter((item) => item.inviteType !== 'teamowner')
         .map((item: TeamMember) => {
           return {
-            member: {
-              companyName: item.name,
-              profilePic: item.profilePic,
-              onClick: () => {},
-              textOverflowLimit: 40,
-              isHyperLink: false,
-            },
-            role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
+            member: (
+              <View style={styles.profileContainer}>
+                <Avatar
+                  title={item?.name}
+                  cfa={true}
+                  profileUrl={item?.profilePic}
+                  size={32}
+                />
+                <View style={[styles.flexColumn, { marginLeft: 4 }]}>
+                  <View style={styles.flexRow}>
+                    <View>
+                      <Text
+                        style={[
+                          styles.title,
+                          {
+                            color: theme.table.underline,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                            textDecorationLine: 'underline',
+                          },
+                        ]}
+                      >
+                        {titleTruncate(item?.name, 16) ?? 'NA'}
+                      </Text>
+                    </View>
+                  </View>
+                  <View style={styles.flexRow}>
+                    <Text
+                      style={[
+                        styles.text,
+                        {
+                          color: theme.enableEdit
+                            ? theme.text.primary
+                            : '#808285',
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      {`${
+                        item?.mobile
+                          ? `+${item?.mobile?.slice(1, 3)}${item?.mobile?.slice(
+                              3
+                            )} `
+                          : ''
+                      }${item?.userType ? ` | ${item?.userType}` : ''}`}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            ),
+            role:
+              item?.teamMemberRole?.map((x) => x?.title).join(', ') ||
+              // @ts-ignore
+              item?.roles?.join(','),
             action: (
               <AddMemberButton
                 type={AssignAction.TO_CUSTOMER}
@@ -227,3 +275,41 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
     </LinearGradientCard>
   );
 };
+
+const styles = StyleSheet.create({
+  profileContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: 185,
+  },
+  flexColumn: {
+    flexDirection: 'column',
+    justifyContent: 'flex-start',
+  },
+  flexRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
+  title: {
+    marginRight: 4,
+    fontSize: 16,
+  },
+  text: {
+    fontSize: 12,
+  },
+  statusContainer: {
+    width: 'auto',
+    backgroundColor: '#9399B0',
+    height: 16,
+    paddingHorizontal: 4,
+    borderRadius: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusText: {
+    color: '#fff',
+    fontSize: 12,
+  },
+});
