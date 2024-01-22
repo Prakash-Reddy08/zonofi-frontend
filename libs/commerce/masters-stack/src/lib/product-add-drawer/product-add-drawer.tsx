@@ -72,6 +72,31 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     useLazyGetHeadDivisionsQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const taxOptions = useMemo(() => {
+    return [
+      {
+        label: 'GST-28',
+        value: 'GST-28',
+      },
+      {
+        label: 'GST-12',
+        value: 'GST-12',
+      },
+      {
+        label: 'GST-5',
+        value: 'GST-5',
+      },
+      {
+        label: 'GST-18',
+        value: 'GST-18',
+      },
+      {
+        label: 'GST-0',
+        value: 'GST-0',
+      },
+    ];
+  }, []);
+
   const detailsInitialState = useMemo(() => {
     return {
       id: 0,
@@ -128,12 +153,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     }[]
   >([]);
   const [divisionOptions, setDivisionOptions] = useState<
-    {
-      value: string;
-      label: string;
-    }[]
-  >([]);
-  const [taxOptions, setTaxOptions] = useState<
     {
       value: string;
       label: string;
@@ -329,7 +348,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       sortOrder: 0,
       shortName: productDetails?.title,
       shortDescription: productDetails?.description,
-      taxCategoryId: Number(productDetails?.tax),
+      taxCategoryCode: productDetails?.tax?.value,
       ean: '',
       hsnCode: productDetails?.hsn,
       baseUom: productDetails?.uom,
@@ -352,7 +371,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       listPrice: 0,
       sales: Number(productDetails?.sales),
       minRemShelfLife: Number(productDetails?.shelfLife),
-      divisionCFACodes: divisionCFACodes,
     };
     if (productDetails?.id !== 0) {
       productVariant = {
@@ -368,6 +386,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         parentSku: productDetails?.sku,
         name: productDetails?.title,
         productVariants: [productVariant],
+        divisionCFACodes: divisionCFACodes,
         customFields: {},
         productAttributes: [
           {
@@ -407,6 +426,42 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         }
       }
     );
+
+    if (name === 'division') {
+      console.log('name: ', name);
+      const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
+        (division) => {
+          return division?.code === selectedOption?.value;
+        }
+      )[0];
+      console.log('selectedDivision: ', selectedDivision);
+      if (selectedDivision && selectedDivision?.headDivision) {
+        //@ts-ignore
+        setHeadDivisionOptions((prevState) => {
+          return [
+            ...prevState,
+            {
+              label: selectedDivision?.headDivision?.name,
+              value: selectedDivision?.headDivision?.code,
+            },
+          ];
+        });
+        setProductDetails((prevState) => {
+          return {
+            ...prevState,
+            headDivision: {
+              label:
+                selectedDivision?.headDivision?.name ??
+                prevState?.headDivision?.label,
+              value:
+                selectedDivision?.headDivision?.code ??
+                prevState?.headDivision?.value,
+            },
+          };
+        });
+      }
+    }
+
     setFormEdited(true);
     setProductDetails((prevState) => {
       return {
@@ -490,13 +545,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         </>
       ),
     },
-    refreshIcon: {
-      division: {
-        enable: true,
-        onClick: onOpenDivisionDropdown,
-      },
-    },
-    drodownLoading: {
+    dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
       tax: false,
@@ -534,8 +583,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         ptr: details?.PTR ? (details?.PTR / 100).toFixed(2) : '',
         mrp: (details?.MRP / 100).toFixed(2),
         tax: {
-          value: '',
-          label: details?.taxCategory?.name?.toString(),
+          value: details?.taxCategory?.name,
+          label: details?.taxCategory?.name,
         },
         uom: details?.baseUom?.toString() ?? '',
         packSize: details?.packSize?.toString(),

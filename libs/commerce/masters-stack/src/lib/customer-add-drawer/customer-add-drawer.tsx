@@ -149,7 +149,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       state: onOpenStatesDropdown,
     },
     onChangeDropdown: onChangeDropdown,
-    drodownLoading: {
+    dropdownLoading: {
       state: getStatesAPIResponse?.isLoading,
     },
   });

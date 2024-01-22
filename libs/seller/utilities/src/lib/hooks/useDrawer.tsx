@@ -54,7 +54,7 @@ interface useDrawerProps {
   customSectionComponent?: Record<any, JSX.Element>;
   refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
   onOpenDropdown?: Record<any, any>;
-  drodownLoading?: Record<any, boolean>;
+  dropdownLoading?: Record<any, boolean>;
 }
 
 export const useDrawer = ({
@@ -69,7 +69,7 @@ export const useDrawer = ({
   customSectionComponent,
   refreshIcon,
   onOpenDropdown,
-  drodownLoading,
+  dropdownLoading,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -181,7 +181,7 @@ export const useDrawer = ({
                   )
                 }
               >
-                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
                     <LoadingSpinner size={'small'} />
                   </div>
@@ -201,7 +201,7 @@ export const useDrawer = ({
                       )}
                     </MenuItem>
                   ))}
-                {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                {/* {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
                   <MenuItem
                     key={'new'}
                     value={'new'}
@@ -210,7 +210,7 @@ export const useDrawer = ({
                   >
                     + Add New {drawerInput?.label}
                   </MenuItem>
-                ) : null}
+                ) : null} */}
               </Select>
             </FormControl>
           );
@@ -283,7 +283,7 @@ export const useDrawer = ({
                   )
                 }
               >
-                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
                     <LoadingSpinner size={'small'} />
                   </div>

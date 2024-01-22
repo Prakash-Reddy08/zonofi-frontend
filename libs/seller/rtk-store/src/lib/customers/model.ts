@@ -754,3 +754,54 @@ export interface CustomerDetailsData {
   status: string;
   telephone: string;
 }
+
+export interface CreateCustomerRequest {
+  phone: string;
+  phone2: string;
+  companyCode: string;
+  isActive: string;
+  customerDetails: CreateCustomerDetails;
+  cfa: CreateCustomerCfa[];
+}
+
+export interface CreateCustomerDetails {
+  telephone: string;
+  email: string;
+  CSTNumber: string;
+  gstin: string;
+  dlNumber: string;
+  dlExpiry: string;
+  distributorChannel: string;
+  grossCreditLimit?: number;
+  creditLimitPeriod?: number;
+  shippingAddress: CreateCustomerShippingAddress;
+  distributorCode: string;
+  name: string;
+  companyName: string;
+  physicalAddress: CreateCustomerPhysicalAddress;
+  postalCode: string;
+  stateCode: string;
+  countryCode: string;
+  cityName: string;
+}
+
+export interface CreateCustomerShippingAddress {
+  shippingAddress1: string;
+  shippingAddress2: string;
+}
+
+export interface CreateCustomerPhysicalAddress {
+  address1: string;
+  address2: string;
+}
+
+export interface CreateCustomerCfa {
+  divisionCodes: CreateCustomerDivisionCode[];
+}
+
+export interface CreateCustomerDivisionCode {
+  code?: string;
+  isActive?: string;
+  cfaCode?: string;
+  salesOrg?: string;
+}

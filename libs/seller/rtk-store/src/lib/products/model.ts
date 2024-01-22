@@ -225,6 +225,11 @@ export interface CreateProductRequest {
   parentSku: string;
   name: string;
   productVariants: ProductVariantList[];
+  divisionCFACodes?: {
+    cfaCode: string;
+    divisionCode: string;
+    isActive: boolean;
+  }[];
   customFields: any;
   productAttributes: ProductAttribute[];
 }
@@ -236,7 +241,8 @@ export interface ProductVariantList {
   shortName: string;
   shortDescription: string;
   listPrice: number;
-  taxCategoryId: number;
+  taxCategoryId?: number;
+  taxCategoryCode?: string;
   ean: string;
   hsnCode: string;
   baseUom: string;
@@ -269,11 +275,6 @@ export interface ProductVariantList {
   id?: number;
   productId?: number;
   productVariantId?: number;
-  divisionCFACodes?: {
-    cfaCode: string;
-    divisionCode: string;
-    isActive: boolean;
-  }[];
 }
 
 export interface FacetListObj {
