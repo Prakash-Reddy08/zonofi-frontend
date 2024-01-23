@@ -155,6 +155,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
             emojiEnabled={true}
             initialText={text}
             onInputChange={(txt) => setText(txt)}
+            rows={1}
           />
           <div className="pn-forward__message__divider" />
           <div className="pn-forward__original">

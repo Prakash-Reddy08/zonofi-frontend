@@ -46,13 +46,14 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const currentChannel = useAppSelector(getAllChannels)?.[channel];
   const appId = currentChannel?.appId as AppId;
   const channelType = currentChannel?.type as ChannelType;
-  const editedText = (
-    Object.entries(actions?.['updated'] || {}).pop() || []
-  ).shift() as string;
   const message = envelope.message;
-  const [text, setText] = useState(editedText || message?.text);
   const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {});
+  const messageUpdated = actions?.['updated'] || {};
+  const editTimeToken = Object.values(messageUpdated)?.[0]?.[0].actionTimetoken;
+  const editedText = Object.keys(messageUpdated)?.[0];
+  const initialText = editedText || message?.text;
 
+  const [text, setText] = useState(initialText);
   const [mediaIds, setMediaIds] = useState<string[]>(initialMediaIds);
 
   const media = useMemo(
@@ -100,13 +101,28 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const onEditMessage = async () => {
-    await pubnub.addMessageAction({
-      channel: envelope?.channel || '',
-      messageTimetoken: String(envelope?.timetoken),
-      action: { type: 'updated', value: text },
-    });
-    await Promise.all(mediaIds.map(deleteMediaAction));
-    onCloseEdit();
+    try {
+      if (text !== initialText) {
+        if (editedText) {
+          await pubnub.removeMessageAction({
+            channel: envelope?.channel || '',
+            messageTimetoken: String(envelope?.timetoken),
+            actionTimetoken: String(editTimeToken),
+          });
+        }
+        await pubnub.addMessageAction({
+          channel: envelope?.channel || '',
+          messageTimetoken: String(envelope?.timetoken),
+          action: { type: 'updated', value: text },
+        });
+      }
+      if (mediaIds?.length !== initialMediaIds?.length) {
+        await Promise.all(mediaIds.map(deleteMediaAction));
+      }
+      onCloseEdit();
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const renderEditMessage = () => {
@@ -120,6 +136,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             onCloseEdit();
           }}
           initialText={text}
+          rows={Math.ceil(initialText?.length / 100) || 1}
         />
         <div className="pn-msg__bubble__edit__options">
           <COMMS_SVGS.CloseCross
@@ -158,7 +175,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     // } else if (message?.media) {
     //   files = message?.media;
     // }
-    const files = file || message?.media || [];
+    const files = file || media || [];
 
     return (
       <div className="pn-msg__media-wrapper">

@@ -301,7 +301,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getAllMedia: builder.query<ChannelMedia[], string>({
       query(arg) {
-        return { url: `channels/media`, method: 'GET', param: { id: arg } };
+        return { url: `channels/media`, method: 'GET', params: { id: arg } };
       },
     }),
   }),

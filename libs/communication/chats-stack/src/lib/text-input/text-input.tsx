@@ -20,6 +20,7 @@ interface TextInputProps {
   placeholder?: string;
   emojiEnabled?: boolean;
   actions?: (clear: () => void) => JSX.Element;
+  rows?: number;
 }
 
 export const TextInput: React.FC<TextInputProps> = ({
@@ -30,6 +31,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   placeholder = '',
   emojiEnabled = false,
   actions,
+  rows,
 }) => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(initialText);
@@ -91,7 +93,7 @@ export const TextInput: React.FC<TextInputProps> = ({
         onChange={handleInputChange}
         onKeyPress={handleKeyPress}
         ref={inputRef}
-        rows={1}
+        rows={rows}
         value={text}
       />
       {emojiEnabled && (
