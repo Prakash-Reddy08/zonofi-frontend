@@ -30,46 +30,64 @@ export const AddAction: React.FC<AddActionProps> = ({
   return value ? (
     <div
       onClick={onPress}
+      onMouseEnter={handlePressIn}
+      onMouseLeave={handlePressOut}
       style={{
         color: theme.secondary,
         ...theme.fontConfig.medium,
         fontSize: 14,
         textDecoration: 'underline',
         cursor: 'pointer',
+        backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
+        border: isHovered ? `1px solid ${theme.secondary}` : undefined,
+        padding: 8,
+        display: 'flex',
+        gap: '4px',
+        borderRadius: 4,
+        width: 'fit-content',
       }}
     >
       {value}
     </div>
   ) : (
     <div
-      onMouseEnter={handlePressIn}
-      onMouseLeave={handlePressOut}
       style={{
         display: 'flex',
-        gap: '4px',
         alignItems: 'center',
-        cursor: 'pointer',
-        // border: isHovered ? `1px solid ${theme.secondary}` : undefined,
       }}
       onClick={onPress}
     >
-      <Icon
-        type={'antdesign'}
-        name={'pluscircle'}
-        color={theme.secondary}
-        size={16}
-      />
-      <Text
-        style={[
-          {
-            color: theme.secondary,
-            ...theme.fontConfig.medium,
-            fontSize: 14,
-          },
-        ]}
+      <div
+        onMouseEnter={handlePressIn}
+        onMouseLeave={handlePressOut}
+        style={{
+          backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
+          border: isHovered ? `1px solid ${theme.secondary}` : undefined,
+          padding: 8,
+          display: 'flex',
+          gap: '4px',
+          cursor: 'pointer',
+          borderRadius: 4,
+        }}
       >
-        {text}
-      </Text>
+        <Icon
+          type={'antdesign'}
+          name={'pluscircle'}
+          color={theme.secondary}
+          size={16}
+        />
+        <Text
+          style={[
+            {
+              color: theme.secondary,
+              ...theme.fontConfig.medium,
+              fontSize: 14,
+            },
+          ]}
+        >
+          {text}
+        </Text>
+      </div>
     </div>
   );
 };

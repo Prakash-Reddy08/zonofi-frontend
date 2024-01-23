@@ -386,7 +386,7 @@ export const AssignCustomerToTeamMember: React.FC<
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
-                borderColor: isHovered ? theme.secondary : undefined,
+                borderColor: isHovered ? theme.secondary : 'transparent',
                 backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
                 borderWidth: 1,
                 borderRadius: 4,

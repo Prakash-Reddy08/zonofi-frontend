@@ -83,14 +83,8 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
   const data = React.useMemo(
     () =>
       (actionType === 'Remove' ? memberList : teamMembersResponse?.data) ?? [],
-    [actionType, teamMembersResponse]
+    [actionType, memberList, teamMembersResponse]
   );
-
-  useEffect(() => {
-    return () => {
-      console.log('component unMount ho rha h');
-    };
-  }, []);
 
   const getRowCellDataMap = useCallback(
     (teamInvitesList: TeamMember[]) =>
@@ -104,18 +98,17 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
                   title={item?.name}
                   cfa={true}
                   profileUrl={item?.profilePic}
-                  size={32}
+                  size={35}
                 />
-                <View style={[styles.flexColumn, { marginLeft: 4 }]}>
+                <View style={[styles.flexColumn, { marginLeft: 8 }]}>
                   <View style={styles.flexRow}>
                     <View>
                       <Text
                         style={[
                           styles.title,
                           {
-                            color: theme.table.underline,
+                            color: theme.text.primary,
                             fontFamily: theme.fontConfig.regular.fontFamily,
-                            textDecorationLine: 'underline',
                           },
                         ]}
                       >
@@ -223,14 +216,13 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
-                borderColor: isHovered ? theme.secondary : undefined,
+                borderColor: isHovered ? theme.secondary : 'transparent',
                 backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
                 borderWidth: 1,
                 borderRadius: 4,
-                borderStyle: isHovered ? 'solid' : 'hidden',
+                borderStyle: 'solid',
                 marginInline: 2,
                 padding: 8,
-                // @ts-ignore
                 gap: 2,
                 cursor: 'pointer',
               }}
@@ -272,7 +264,6 @@ const styles = StyleSheet.create({
   profileContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: 185,
   },
   flexColumn: {
     flexDirection: 'column',

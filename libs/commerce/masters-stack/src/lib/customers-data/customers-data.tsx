@@ -38,7 +38,7 @@ import {
   updateSearchKey,
   updateSearchActive,
   TeamMember,
-  AssignedTeamMember,
+  AssignedTeamMember as MemberList,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -56,6 +56,13 @@ interface SortBy {
 
 interface Row {
   original: CustomerData;
+}
+
+interface AssignedTeamMember {
+  customerId: string;
+  actionType: 'Remove' | 'Assign';
+  name: string;
+  memberList: MemberList[];
 }
 
 interface CustomerListProps {
@@ -76,6 +83,7 @@ interface CustomerListProps {
   setOpenSelectionModal?: (value: boolean) => void;
   setCreateReturnType?: (value: string) => void;
   onClickEdit?: (id: number) => any;
+  assignActionHandler?: (assignedTeamMember: AssignedTeamMember) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -94,6 +102,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   setOpenSelectionModal,
   setCreateReturnType,
   onClickEdit,
+  assignActionHandler,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -106,29 +115,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
-  const [openAddActionModal, setOpenAddActionModal] = useState(false);
   const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
-  /* ... assigned team members to customer related props   START ...*/
-  const [assignedTeamMemberToCustomer, setAssignedTeamMemberToCustomer] =
-    useState<{
-      customerId: string;
-      actionType: 'Remove' | 'Assign';
-      name: string;
-      memberList: AssignedTeamMember[];
-    }>({
-      customerId: '',
-      actionType: 'Remove',
-      name: '',
-      memberList: [],
-    });
-
-  const toggleAssignedTeamMemberToCustomerAction = () => {
-    setAssignedTeamMemberToCustomer((prev) => ({
-      ...prev,
-      actionType: prev.actionType === 'Remove' ? 'Assign' : 'Remove',
-    }));
-  };
-  /* ... assigned team members to customer related END...*/
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
 
@@ -420,14 +407,13 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           text: 'Assign',
           value: item?.teamCustomers?.length,
           onPress: () => {
-            setAssignedTeamMemberToCustomer({
-              customerId: item.id,
-              actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
-              name: item.companyName,
-              // @ts-ignore
-              memberList: item?.teamCustomers ?? [],
-            });
-            setOpenAddActionModal(true);
+            assignActionHandler &&
+              assignActionHandler({
+                customerId: item.id,
+                actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+                name: item.companyName,
+                memberList: item?.teamCustomers ?? [],
+              });
           },
         },
         inCart: {
@@ -809,14 +795,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   useEffect(() => {
     setSelectedRows([]);
-    if (!isEmpty(customersList) && assignedTeamMemberToCustomer.customerId) {
-      setAssignedTeamMemberToCustomer((prev) => ({
-        ...prev,
-        memberList:
-          customersList?.find((customer) => customer.id === prev.customerId)
-            ?.teamCustomers ?? [],
-      }));
-    }
   }, [customersList]);
 
   useEffect(() => {
@@ -848,30 +826,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         onClickClose={() => setOpenShareLinkModal(false)}
         modalContent={shareLinkContent()}
       />
-      <AddActionModal
-        isOpen={openAddActionModal}
-        headerText={
-          assignedTeamMemberToCustomer.actionType === 'Assign'
-            ? 'Assign team members'
-            : 'Remove team members'
-        }
-        subHeaderText={
-          assignedTeamMemberToCustomer.actionType === 'Assign'
-            ? `to customer ${assignedTeamMemberToCustomer.name}`
-            : `from customer ${assignedTeamMemberToCustomer.name}`
-        }
-        onClose={() => setOpenAddActionModal(false)}
-      >
-        <AssignTeamMemberToCustomer
-          customerId={assignedTeamMemberToCustomer.customerId}
-          actionType={assignedTeamMemberToCustomer.actionType}
-          memberList={assignedTeamMemberToCustomer.memberList}
-          toggleAssignedTeamMemberToCustomerAction={
-            toggleAssignedTeamMemberToCustomerAction
-          }
-          handlePostAction={buildData}
-        />
-      </AddActionModal>
       {selectedRows?.length ? (
         <CustomFooter
           left={
