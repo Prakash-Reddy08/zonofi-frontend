@@ -136,6 +136,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             onCloseEdit();
           }}
           initialText={text}
+          rows={Math.ceil(initialText?.length / 100) || 1}
         />
         <div className="pn-msg__bubble__edit__options">
           <COMMS_SVGS.CloseCross

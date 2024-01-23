@@ -2,7 +2,7 @@
   --preview__display: flex;
   --preview__flexDirection: row;
   --preview__alignItems: center;
-  --preview__margin: 12px;
+  --preview__margin: 16px;
   --preview__item__border: 1px solid var(--chat--light__color--3);
   --preview__item__border--hover: 1px solid var(--chat--light__hover--1);
   --preview__item__borderRadius: 4px;
@@ -20,8 +20,9 @@
   display: var(--preview__display);
   flex-direction: var(--preview__flexDirection);
   align-items: var(--preview__alignItems);
-  margin-top: var(--preview__margin);
-  overflow: scroll;
+  padding-top: var(--preview__margin);
+  overflow-x: auto;
+  overflow-y: hidden;
 
   &__item {
     display: var(--preview__display);

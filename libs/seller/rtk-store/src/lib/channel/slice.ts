@@ -65,9 +65,14 @@ export const commsSlice = createSlice({
         folders: Record<string, StoredFolder>;
       }): Record<string, StoredFolder> {
         const results: Record<string, StoredFolder> = {};
+        state.isUnreadSwitchEnabled = true;
 
         function searchItems(items: StoredFolder[], parentId?: string | null) {
           for (const item of items) {
+            // Check if the item name matches the query
+            // const unReadMessagesCountExist = item.name
+            //   .toLowerCase()
+            //   .includes(query.toLowerCase());
             // If the item name matches or it's a channel and matches, include it
             if (
               item.channels &&
@@ -153,6 +158,7 @@ export const commsSlice = createSlice({
     },
     resetUpdateChannelListForUnread(state) {
       state.folders = state.tempFolderData;
+      state.isUnreadSwitchEnabled = false;
     },
     updateChannelListSearchQuery(state, action: PayloadAction<string>) {
       function searchByName(
@@ -483,6 +489,11 @@ export const getInviteChannelData = createSelector(
 );
 
 export const getChannelListSearchQuery = createSelector(
+  getCommsSliceState,
+  (state) => state?.channelListSearchQuery
+);
+
+export const getIsUnreadSwitchEnabled = createSelector(
   getCommsSliceState,
   (state) => state?.channelListSearchQuery
 );

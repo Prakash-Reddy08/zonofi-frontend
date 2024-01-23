@@ -77,6 +77,9 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
       body: {
         channelIds: [selectedChannelData.id],
         folderId: selectedFolder,
+        inviteId: inviteId ? inviteId : '',
+        workspaceId: workspaceId,
+
         sellerWorkspaceId:
           sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       },

@@ -751,7 +751,8 @@ export type CommsCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
   | 'city'
-  | 'state'
+  // | 'role'
+  // | 'state'
   | 'added';
 export type CommsDetailsCustomersColumnKey =
   | 'customerName'
@@ -765,6 +766,7 @@ export type CommsTeamMembersColumnKey =
   | 'type'
   | 'mobile'
   | 'status'
+  | 'role'
   | 'added';
 
 export type CommsDetailsTeamMembersColumnKey =
@@ -772,6 +774,7 @@ export type CommsDetailsTeamMembersColumnKey =
   | 'type'
   | 'city'
   | 'state'
+  | 'role'
   // | 'mobile'
   // | 'status'
   | 'action';

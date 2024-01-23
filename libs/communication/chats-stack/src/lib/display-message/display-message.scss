@@ -48,8 +48,10 @@
 
 .pn-msg {
   &__wrapper {
-    display: 'flex';
-    flex-direction: 'column';
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
   }
 
   &__bubble {
@@ -86,7 +88,6 @@
         line-height: var(--msg__bubble__edit__lineHeight);
         margin: var(--msg__bubble__edit__margin);
         outline: var(--msg__bubble__edit__outline);
-        overflow: var(--msg__bubble__edit__overflow);
         resize: var(--msg__bubble__edit__resize);
         width: var(--msg__bubble__edit__width);
       }
