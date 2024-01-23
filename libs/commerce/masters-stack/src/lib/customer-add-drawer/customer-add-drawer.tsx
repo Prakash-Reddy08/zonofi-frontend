@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveDrawer,
+  ErrorVariants,
   Modal,
   ThemeContext,
   WarningModal,
@@ -9,13 +10,16 @@ import { SelectChangeEvent } from '@mui/material';
 import {
   CustomerFormDetails,
   CustomerSearchResponse,
+  dispatch,
   getConfigByDrawerKey,
   getWorkspaceId,
+  showToast,
   useAppSelector,
   useCreateCustomerMutation,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
+import dayjs from 'dayjs';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -43,6 +47,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const detailsInitialState = useMemo(() => {
     return {
       name: '',
+      companyName: '',
       code: '',
       mobile: '',
       email: '',
@@ -92,6 +97,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     });
     if (refreshList) {
       // Refresh List
+      getCustomers();
     } else {
       setCustomerDetails(detailsInitialState);
     }
@@ -104,12 +110,22 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     name: string
   ) => {
     setFormEdited(true);
-    setCustomerDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: e.target.value,
-      };
-    });
+    if (name === 'name') {
+      setCustomerDetails((prevState) => {
+        return {
+          ...prevState,
+          [name]: e.target.value,
+          companyName: e.target.value,
+        };
+      });
+    } else {
+      setCustomerDetails((prevState) => {
+        return {
+          ...prevState,
+          [name]: e.target.value,
+        };
+      });
+    }
   };
 
   const dropdownOptions = {
@@ -140,6 +156,16 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     });
   };
 
+  const onChangeDate = (e: any, name: string) => {
+    setFormEdited(true);
+    setCustomerDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e,
+      };
+    });
+  };
+
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
   const { tabs } = useDrawer({
@@ -153,6 +179,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       state: onOpenStatesDropdown,
     },
     onChangeDropdown: onChangeDropdown,
+    onChangeDate: onChangeDate,
     dropdownLoading: {
       state: getStatesAPIResponse?.isLoading,
     },
@@ -162,17 +189,20 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     createCustomerAPI({
       workspaceId: workspaceId,
       body: {
-        phone: customerDetails?.mobile,
+        senderWorkspaceId: workspaceId,
+        phone: '+91' + customerDetails?.mobile,
         customerDetails: {
-          telephone: customerDetails?.mobile,
+          name: customerDetails?.name,
+          companyName: customerDetails?.companyName,
+          telephone: '+91' + customerDetails?.mobile,
           email: customerDetails?.email,
           CSTNumber: customerDetails?.cst,
           gstin: customerDetails?.gst,
           dlNumber: customerDetails?.dlNumber,
-          dlExpiry: customerDetails?.dlExpiry,
+          dlExpiry: customerDetails?.dlExpiry
+            ? dayjs(customerDetails?.dlExpiry).format('YYYY-MM-DD')
+            : '',
           distributorCode: customerDetails?.code,
-          name: customerDetails?.name,
-          companyName: '',
           physicalAddress: {
             address1: customerDetails?.address,
             address2: '',
@@ -196,9 +226,11 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         },
       ]);
       setCustomerDetails({
+        id: details?.id,
         name: details?.name,
+        companyName: details?.name,
         code: details?.distributorCode,
-        mobile: details?.telephone,
+        mobile: details?.telephone?.substring(3),
         email: details?.email,
         address: details?.physicalAddress?.address1,
         pin: details?.postalCode,
@@ -235,6 +267,39 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     }
   }, [getStatesAPIResponse]);
 
+  useEffect(() => {
+    if (createCustomerAPIResponse?.isSuccess) {
+      if (createCustomerAPIResponse?.data?.status === 'created') {
+        if (customerDetails?.id) {
+          dispatch(
+            showToast({
+              message: 'Customer details updated!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        } else {
+          dispatch(
+            showToast({
+              message: 'Customer created successfully!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        }
+        onCloseAddCustomerDrawer(true);
+        setFormEdited(false);
+      }
+    } else if (createCustomerAPIResponse?.isError) {
+      setErrorModal({
+        show: true,
+        message: (createCustomerAPIResponse?.error as any)?.data?.message,
+      });
+    }
+  }, [createCustomerAPIResponse]);
+
   console.log('customerDetails: ', customerDetails);
 
   return (
@@ -245,8 +310,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         type={isOpenDrawer?.type}
         isLoading={getCustomerDetailsResponseIsLoading}
         isError={false}
-        btnIsLoading={false}
-        btnText={false ? 'Please Wait...' : 'Save'}
+        btnIsLoading={createCustomerAPIResponse?.isLoading}
+        btnText={
+          createCustomerAPIResponse?.isLoading ? 'Please Wait...' : 'Save'
+        }
         isBtnDisabled={false}
         onSubmit={onSave}
         tabs={tabs}
