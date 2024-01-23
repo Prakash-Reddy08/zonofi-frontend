@@ -495,6 +495,6 @@ export const getChannelListSearchQuery = createSelector(
 
 export const getIsUnreadSwitchEnabled = createSelector(
   getCommsSliceState,
-  (state) => state?.channelListSearchQuery
+  (state) => state?.isUnreadSwitchEnabled
 );
 
