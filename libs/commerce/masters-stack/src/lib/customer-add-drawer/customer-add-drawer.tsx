@@ -140,6 +140,16 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     });
   };
 
+  const onChangeDate = (e: any, name: string) => {
+    setFormEdited(true);
+    setCustomerDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e,
+      };
+    });
+  };
+
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
   const { tabs } = useDrawer({
@@ -153,6 +163,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       state: onOpenStatesDropdown,
     },
     onChangeDropdown: onChangeDropdown,
+    onChangeDate: onChangeDate,
     dropdownLoading: {
       state: getStatesAPIResponse?.isLoading,
     },
@@ -162,9 +173,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     createCustomerAPI({
       workspaceId: workspaceId,
       body: {
-        phone: customerDetails?.mobile,
+        senderWorkspaceId: workspaceId,
+        phone: '+91' + customerDetails?.mobile,
         customerDetails: {
-          telephone: customerDetails?.mobile,
+          telephone: '+91' + customerDetails?.mobile,
           email: customerDetails?.email,
           CSTNumber: customerDetails?.cst,
           gstin: customerDetails?.gst,

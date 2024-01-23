@@ -17,7 +17,8 @@ export interface ValidationResult {
 export type DrawerInputTypes =
   | 'textInput'
   | 'dropdownInput'
-  | 'checkboxDropdownInput';
+  | 'checkboxDropdownInput'
+  | 'datePicker';
 
 export interface DrawerInput {
   inputType: DrawerInputTypes;

@@ -26,6 +26,11 @@ import {
 import { isArray } from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
+import moment from 'moment';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
@@ -43,6 +48,7 @@ interface useDrawerProps {
     e: SelectChangeEvent<string>,
     name: string
   ) => any;
+  onChangeDate?: (e: any, name: string) => any;
   dropdownOptions?: Record<
     any,
     {
@@ -62,6 +68,7 @@ export const useDrawer = ({
   onChange,
   onChangeDropdown,
   onChangeCheckboxDropdown,
+  onChangeDate,
   formDetails,
   tabIcons,
   dropdownOptions,
@@ -317,6 +324,40 @@ export const useDrawer = ({
                   ))}
               </Select>
             </FormControl>
+          );
+        case 'datePicker':
+          return (
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label={drawerInput?.label}
+                key={index}
+                value={
+                  formDetails[drawerInput?.name]
+                    ? dayjs(formDetails[drawerInput?.name])
+                    : null
+                }
+                format="DD/MM/YYYY"
+                onChange={(e: any) => {
+                  console.log('e: ', e);
+                  onChangeDate && onChangeDate(e, drawerInput?.name);
+                }}
+                sx={{
+                  marginLeft: '5px',
+                  marginRight: '5px',
+                  fontSize: '13px',
+                  '.MuiFormControl-root': {
+                    fontSize: 13,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                  '& .MuiFormLabel-root': {
+                    fontSize: 13,
+                  },
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: 13,
+                  },
+                }}
+              />
+            </LocalizationProvider>
           );
         default:
           return null;

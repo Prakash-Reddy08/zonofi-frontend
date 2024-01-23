@@ -768,6 +768,7 @@ export interface CustomerDetailsData {
 }
 
 export interface CreateCustomerRequest {
+  senderWorkspaceId: string;
   phone: string;
   phone2?: string;
   companyCode?: string;

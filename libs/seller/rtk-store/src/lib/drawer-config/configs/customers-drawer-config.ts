@@ -127,7 +127,7 @@ export const CustomersDrawerConfig: Record<
                 required: false,
               },
               {
-                inputType: 'textInput',
+                inputType: 'datePicker',
                 name: 'dlExpiry',
                 label: 'DL Expiry Date',
                 required: false,
