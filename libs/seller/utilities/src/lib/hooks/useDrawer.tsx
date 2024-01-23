@@ -43,12 +43,18 @@ interface useDrawerProps {
     e: SelectChangeEvent<string>,
     name: string
   ) => any;
-  dropdownOptions?: Record<any, any[]>;
+  dropdownOptions?: Record<
+    any,
+    {
+      value: string | any;
+      label: string;
+    }[]
+  >;
   customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
   customSectionComponent?: Record<any, JSX.Element>;
   refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
   onOpenDropdown?: Record<any, any>;
-  drodownLoading?: Record<any, boolean>;
+  dropdownLoading?: Record<any, boolean>;
 }
 
 export const useDrawer = ({
@@ -63,7 +69,7 @@ export const useDrawer = ({
   customSectionComponent,
   refreshIcon,
   onOpenDropdown,
-  drodownLoading,
+  dropdownLoading,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -85,11 +91,6 @@ export const useDrawer = ({
     );
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      console.log(
-        'formDetails[drawerInput?.name]: ',
-        formDetails[drawerInput?.name]
-      );
-
       switch (drawerInput?.inputType) {
         case 'textInput':
           return (
@@ -133,9 +134,11 @@ export const useDrawer = ({
                 id={drawerInput?.name}
                 key={index}
                 required={drawerInput?.required}
-                value={formDetails[drawerInput?.name]?.label}
+                value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
-                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                  onOpenDropdown &&
+                  onOpenDropdown[drawerInput?.name] &&
+                  onOpenDropdown[drawerInput?.name]()
                 }
                 onChange={(e) =>
                   onChangeDropdown && onChangeDropdown(e, drawerInput?.name)
@@ -178,14 +181,14 @@ export const useDrawer = ({
                   )
                 }
               >
-                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
                     <LoadingSpinner size={'small'} />
                   </div>
                 )}
                 {dropdownOptions &&
-                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
-                    <MenuItem key={index} value={index}>
+                  dropdownOptions[drawerInput?.name]?.map((option) => (
+                    <MenuItem key={option?.value} value={option?.value}>
                       {customOptionsComponent &&
                       customOptionsComponent[drawerInput?.name] ? (
                         customOptionsComponent[drawerInput?.name](option)
@@ -198,7 +201,7 @@ export const useDrawer = ({
                       )}
                     </MenuItem>
                   ))}
-                {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                {/* {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
                   <MenuItem
                     key={'new'}
                     value={'new'}
@@ -207,7 +210,7 @@ export const useDrawer = ({
                   >
                     + Add New {drawerInput?.label}
                   </MenuItem>
-                ) : null}
+                ) : null} */}
               </Select>
             </FormControl>
           );
@@ -231,9 +234,11 @@ export const useDrawer = ({
                 name={drawerInput?.name}
                 id={drawerInput?.name}
                 key={index}
-                value={formDetails[drawerInput?.name]?.label}
+                value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
-                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                  onOpenDropdown &&
+                  onOpenDropdown[drawerInput?.name] &&
+                  onOpenDropdown[drawerInput?.name]()
                 }
                 onChange={(e) =>
                   onChangeCheckboxDropdown &&
@@ -278,14 +283,14 @@ export const useDrawer = ({
                   )
                 }
               >
-                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
                     <LoadingSpinner size={'small'} />
                   </div>
                 )}
                 {dropdownOptions &&
-                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
-                    <MenuItem key={index} value={index}>
+                  dropdownOptions[drawerInput?.name]?.map((option) => (
+                    <MenuItem key={option?.value} value={option?.value}>
                       <Checkbox
                         checked={
                           formDetails[drawerInput?.name].indexOf(

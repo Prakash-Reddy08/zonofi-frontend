@@ -28,6 +28,7 @@ import {
   CustomerSummaryRequest,
   InActiveCustomerResponse,
   InActiveCustomerRequest,
+  CreateCustomerRequest,
   AssignedMemberListRequest,
   AssignTeamMemberOrCustomerRequest,
   DeleteTeamMemberOrCustomerRequest,
@@ -422,6 +423,21 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    createCustomer: builder.mutation<
+      any,
+      {
+        body: CreateCustomerRequest;
+        workspaceId: string;
+      }
+    >({
+      query(args) {
+        return {
+          url: `customers/create/${args.workspaceId}`,
+          method: 'POST',
+          body: args.body,
+        };
+      },
+    }),
     getAssignedMembersList: builder.query<
       // AssignedMemberListResponse,
       any,
@@ -448,17 +464,17 @@ export const customersApi = Api.injectEndpoints({
       },
     }),
     deleteTeamMemberOrCustomer: builder.mutation<
-    any,
-    DeleteTeamMemberOrCustomerRequest
-  >({
-    query(arg) {
-      return {
-        url: 'team-member/customer',
-        method: 'Delete',
-        body: arg,
-      };
-    },
-  }),
+      any,
+      DeleteTeamMemberOrCustomerRequest
+    >({
+      query(arg) {
+        return {
+          url: 'team-member/customer',
+          method: 'Delete',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -493,6 +509,7 @@ export const {
   useAddGroupsToCustomersMutation,
   useInActiveCustomerMutation,
   useAssignCustomerGroupsMutation,
+  useCreateCustomerMutation,
   useLazyGetAssignedMembersListQuery,
   useAssignTeamMemberOrCustomerMutation,
   useDeleteTeamMemberOrCustomerMutation,

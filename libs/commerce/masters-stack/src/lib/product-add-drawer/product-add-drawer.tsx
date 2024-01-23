@@ -72,6 +72,31 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     useLazyGetHeadDivisionsQuery();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const taxOptions = useMemo(() => {
+    return [
+      {
+        label: 'GST-28',
+        value: 'GST-28',
+      },
+      {
+        label: 'GST-12',
+        value: 'GST-12',
+      },
+      {
+        label: 'GST-5',
+        value: 'GST-5',
+      },
+      {
+        label: 'GST-18',
+        value: 'GST-18',
+      },
+      {
+        label: 'GST-0',
+        value: 'GST-0',
+      },
+    ];
+  }, []);
+
   const detailsInitialState = useMemo(() => {
     return {
       id: 0,
@@ -133,12 +158,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       label: string;
     }[]
   >([]);
-  const [taxOptions, setTaxOptions] = useState<
-    {
-      value: string;
-      label: string;
-    }[]
-  >([]);
   const [formEdited, setFormEdited] = useState(false);
   const [errorModal, setErrorModal] = useState({
     show: false,
@@ -185,6 +204,28 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   }, [productDetails?.cfas]);
 
   const renderCfaSearch = () => {
+    if (productDetails?.division?.value === '') {
+      return (
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <span
+            style={{
+              fontSize: 16,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            Select a Division First
+          </span>
+        </div>
+      );
+    }
     return (
       <div
         style={{
@@ -307,13 +348,29 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const onSave = () => {
+    let divisionCFACodes: any[] = [];
+
+    if (productDetails?.cfas?.length) {
+      productDetails?.cfas?.map((cfa) => {
+        divisionCFACodes?.push({
+          cfaCode: cfa?.fulfillmentLocationCode,
+          divisionCode: productDetails?.division?.value,
+          isActive: cfa?.isActive,
+        });
+      });
+    } else {
+      divisionCFACodes?.push({
+        divisionCode: productDetails?.division?.value,
+      });
+    }
+
     let productVariant: ProductVariantList = {
       name: productDetails?.title,
       sku: productDetails?.sku,
       sortOrder: 0,
       shortName: productDetails?.title,
       shortDescription: productDetails?.description,
-      taxCategoryId: Number(productDetails?.tax),
+      taxCategoryCode: productDetails?.tax?.value,
       ean: '',
       hsnCode: productDetails?.hsn,
       baseUom: productDetails?.uom,
@@ -336,14 +393,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       listPrice: 0,
       sales: Number(productDetails?.sales),
       minRemShelfLife: Number(productDetails?.shelfLife),
-      division: [],
-      divisionCFACodes: productDetails?.cfas?.map((cfa) => {
-        return {
-          cfaCode: cfa?.fulfillmentLocationCode,
-          divisionCode: '',
-          isActive: cfa?.isActive,
-        };
-      }),
     };
     if (productDetails?.id !== 0) {
       productVariant = {
@@ -359,6 +408,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         parentSku: productDetails?.sku,
         name: productDetails?.title,
         productVariants: [productVariant],
+        divisionCFACodes: divisionCFACodes,
         customFields: {},
         productAttributes: [
           {
@@ -384,9 +434,67 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
-    console.log('e: ', e);
     //@ts-ignore
-    const selectedOption = dropdownOptions[name][e.target.value];
+    const selectedDropdownOptions = dropdownOptions[name];
+    let selectedOption = {
+      label: '',
+      value: '',
+    };
+
+    selectedDropdownOptions?.forEach(
+      (option: { value: string; label: string }) => {
+        if (option?.value === e.target.value) {
+          selectedOption = option;
+        }
+      }
+    );
+
+    if (name === 'headDivision') {
+      setProductDetails((prevState) => {
+        return {
+          ...prevState,
+          division: {
+            label: '',
+            value: '',
+          },
+        };
+      });
+    }
+
+    if (name === 'division') {
+      const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
+        (division) => {
+          return division?.code === selectedOption?.value;
+        }
+      )[0];
+
+      if (selectedDivision && selectedDivision?.headDivision) {
+        //@ts-ignore
+        setHeadDivisionOptions((prevState) => {
+          return [
+            ...prevState,
+            {
+              label: selectedDivision?.headDivision?.name,
+              value: selectedDivision?.headDivision?.code,
+            },
+          ];
+        });
+        setProductDetails((prevState) => {
+          return {
+            ...prevState,
+            headDivision: {
+              label:
+                selectedDivision?.headDivision?.name ??
+                prevState?.headDivision?.label,
+              value:
+                selectedDivision?.headDivision?.code ??
+                prevState?.headDivision?.value,
+            },
+          };
+        });
+      }
+    }
+
     setFormEdited(true);
     setProductDetails((prevState) => {
       return {
@@ -425,13 +533,16 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const onOpenDivisionDropdown = () => {
-    listDivisionAPI({
-      workspaceId: selectedPrincipal.sellerId,
-    });
-  };
-
-  const onOpenTaxDropdown = () => {
-    console.log('hello');
+    if (productDetails?.headDivision?.value) {
+      listDivisionAPI({
+        workspaceId: selectedPrincipal.sellerId,
+        headDivisionCode: productDetails?.headDivision?.value ?? '',
+      });
+    } else {
+      listDivisionAPI({
+        workspaceId: selectedPrincipal.sellerId,
+      });
+    }
   };
 
   const dropdownOptions = {
@@ -459,7 +570,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     onOpenDropdown: {
       headDivision: onOpenHeadDivisionDropdown,
       division: onOpenDivisionDropdown,
-      tax: onOpenTaxDropdown,
+      tax: () => {},
     },
     onChangeDropdown: onChangeDropdown,
     customSectionComponent: {
@@ -470,13 +581,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         </>
       ),
     },
-    refreshIcon: {
-      division: {
-        enable: true,
-        onClick: onOpenDivisionDropdown,
-      },
-    },
-    drodownLoading: {
+    dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
       tax: false,
@@ -486,6 +591,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   useEffect(() => {
     if (productDetailsResponse?.length) {
       const details = productDetailsResponse[0]?.productVariants[0];
+      setDivisionOptions([
+        {
+          value: details?.division?.[0]?.divisionCode ?? '',
+          label: details?.division?.[0]?.name ?? '',
+        },
+      ]);
       setProductDetails({
         id: details?.id,
         productId: details?.productId,
@@ -496,8 +607,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         upc: details?.upcCode?.toString() ?? '',
         hsn: details?.hsnCode?.toString() ?? '',
         division: {
-          value: '',
-          label: details?.division && details?.division[0]?.name,
+          value: details?.division?.[0]?.divisionCode ?? '',
+          label: details?.division?.[0]?.name ?? '',
         },
         headDivision: {
           value: '',
@@ -508,8 +619,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         ptr: details?.PTR ? (details?.PTR / 100).toFixed(2) : '',
         mrp: (details?.MRP / 100).toFixed(2),
         tax: {
-          value: '',
-          label: details?.taxCategory?.name?.toString(),
+          value: details?.taxCategory?.name,
+          label: details?.taxCategory?.name,
         },
         uom: details?.baseUom?.toString() ?? '',
         packSize: details?.packSize?.toString(),
@@ -571,7 +682,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     if (listDivisionAPIResponse?.isSuccess) {
       const divisionList = listDivisionAPIResponse?.data?.divisions?.map(
         (division) => {
-          return { value: division?.id, label: division?.name };
+          return { value: division?.code, label: division?.name };
         }
       );
       setDivisionOptions(divisionList);
@@ -581,11 +692,13 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   useEffect(() => {
     if (listHeadDivisionAPIResponse?.isSuccess) {
       const headDivisionList = listHeadDivisionAPIResponse?.data?.map(
-        (division) => {
-          return { value: division?.id, label: division?.name };
+        (headDivision) => {
+          return { value: headDivision?.code, label: headDivision?.name };
         }
       );
-      setHeadDivisionOptions(headDivisionList);
+      setHeadDivisionOptions((prevState) => {
+        return headDivisionList;
+      });
     }
   }, [listHeadDivisionAPIResponse]);
 
