@@ -8,6 +8,7 @@ import {
   DivisionTeamMember,
   Division,
   HeadDivision,
+  CreateHeadDivision,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 
@@ -147,6 +148,21 @@ export const divisionApi = Api.injectEndpoints({
         };
       },
     }),
+    createHeadDivision: builder.mutation<
+      any,
+      {
+        workspaceId: string;
+        body: CreateHeadDivision;
+      }
+    >({
+      query(args) {
+        return {
+          url: `headDivision/${args?.workspaceId}`,
+          method: 'POST',
+          body: args?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -159,4 +175,5 @@ export const {
   useAssignTeamMemberToDivisionMutation,
   useLazyGetFilterDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
+  useCreateHeadDivisionMutation,
 } = divisionApi;

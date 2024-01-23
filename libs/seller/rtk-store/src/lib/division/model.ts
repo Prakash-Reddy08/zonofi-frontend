@@ -44,14 +44,12 @@ export interface DivisionState {
 
 export interface CreateDivision {
   name: string;
-  isActive?: boolean;
   companyCode: string;
   code: string;
   stateCode?: string;
   headDivisionCode: string;
 
   id?: string;
-  isDefault?: boolean;
 }
 
 export interface DivisionCustomer {
@@ -130,4 +128,12 @@ export interface DivisionFormDetails {
     label: string;
     value: string;
   };
+}
+
+export interface CreateHeadDivision {
+  name: string;
+  companyCode: string;
+  code: string;
+
+  id?: string;
 }

@@ -9,6 +9,7 @@ import {
   getWorkspaceId,
   showToast,
   useAppSelector,
+  useCreateHeadDivisionMutation,
   useCreateOrUpdateDivisionMutation,
   useLazyGetHeadDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -59,6 +60,8 @@ export const DivisionAddDrawer: React.FC<any> = ({
     useCreateOrUpdateDivisionMutation();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
+  const [createHeadDivisionAPI, createHeadDivisionAPIResponse] =
+    useCreateHeadDivisionMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
@@ -211,10 +214,6 @@ export const DivisionAddDrawer: React.FC<any> = ({
     }
   };
 
-  const drawerName = useMemo(() => {
-    return selectedTab === 0 ? 'Head Division' : 'Division';
-  }, [selectedTab]);
-
   const onSubmitDivision = () => {
     createOrUpdateDivisionAPI({
       workspaceId: selectedPrincipal?.sellerId,
@@ -223,6 +222,17 @@ export const DivisionAddDrawer: React.FC<any> = ({
         companyCode: companyCode,
         code: divisionDetails?.code,
         headDivisionCode: divisionDetails?.headDivision?.value,
+      },
+    });
+  };
+
+  const onSubmitHeadDivision = () => {
+    createHeadDivisionAPI({
+      workspaceId: selectedPrincipal?.sellerId,
+      body: {
+        name: headDivisionDetails?.name,
+        code: headDivisionDetails?.code,
+        companyCode: companyCode,
       },
     });
   };
@@ -301,11 +311,11 @@ export const DivisionAddDrawer: React.FC<any> = ({
             : 'Save'
         }
         isBtnDisabled={false}
-        onSubmit={selectedTab === 0 ? () => {} : onSubmitDivision}
+        onSubmit={selectedTab === 0 ? onSubmitHeadDivision : onSubmitDivision}
         tabs={selectedTab === 0 ? headDivisiondrawer.tabs : divisiondrawer.tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}
-        drawerName={drawerName}
+        drawerName={selectedTab === 0 ? 'Head Division' : 'Division'}
       />
       <Modal
         open={errorModal.show}

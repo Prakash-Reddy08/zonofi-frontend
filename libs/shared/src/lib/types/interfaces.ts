@@ -324,6 +324,8 @@ export type DivisionColumnKey =
   | 'noOfCustomers'
   | 'action';
 
+export type HeadDivisionColumnKey = 'name' | 'code';
+
 export type CustomersColumnKey =
   | 'customerSelection'
   | 'customerName'
@@ -725,7 +727,8 @@ export type TableKey =
   | 'commsDetailsTeamMembers'
   | 'orderEditUpload'
   | 'bulkCustomerUpload'
-  | 'cfaAddProductToOrder';
+  | 'cfaAddProductToOrder'
+  | 'headDivisions';
 
 export type BankAccountColumnKey =
   | 'bankName'
