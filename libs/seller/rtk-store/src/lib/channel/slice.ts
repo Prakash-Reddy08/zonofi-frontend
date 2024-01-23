@@ -32,6 +32,7 @@ export interface CommsState {
   channelListSearchQuery: string;
   tempFolderData: { [folderId: string]: StoredFolder };
   isUnreadSwitchEnabled: boolean;
+  channelMemberRoleLoader: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -41,6 +42,7 @@ export const initialCommsState: CommsState = {
   channelListSearchQuery: '',
   tempFolderData: {},
   isUnreadSwitchEnabled: false,
+  channelMemberRoleLoader: false,
   inviteChannelData: {
     principalWorkspaceId: '',
     channelId: '',
@@ -339,6 +341,9 @@ export const commsSlice = createSlice({
     updateInviteChannelData(state, action: PayloadAction<InviteChannelData>) {
       state.inviteChannelData = action.payload;
     },
+    updateChannelMemberRoleLoader(state, action: PayloadAction<boolean>) {
+      state.channelMemberRoleLoader = action.payload;
+    },
     updateActionToastDataVisibility(state, action: PayloadAction<boolean>) {
       const tempData = state.actionToastData;
 
@@ -453,6 +458,7 @@ export const {
   clearAllChannelData,
   updateChannelListForUnread,
   resetUpdateChannelListForUnread,
+  updateChannelMemberRoleLoader,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -496,5 +502,10 @@ export const getChannelListSearchQuery = createSelector(
 export const getIsUnreadSwitchEnabled = createSelector(
   getCommsSliceState,
   (state) => state?.isUnreadSwitchEnabled
+);
+
+export const getChannelMemberRoleLoader = createSelector(
+  getCommsSliceState,
+  (state) => state?.channelMemberRoleLoader
 );
 

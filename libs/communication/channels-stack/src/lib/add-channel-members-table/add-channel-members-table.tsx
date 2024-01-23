@@ -3,14 +3,16 @@ import {
   CheckboxNavigate,
   ColumnConfig,
   ColumnKey,
+  LoadingSpinner,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AddChannelMemberRequest,
   CustomerData,
   TeamMember,
+  getChannelMemberRoleLoader,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUser,
@@ -18,11 +20,13 @@ import {
   getWorkspaceId,
   useAddChannelMemberMutation,
   useAppSelector,
+  useChangeChannelMemberRoleMutation,
 } from '@zonofi/seller-rtk-store';
 import { AddMemberButton } from '../add-member-button/add-member-button';
 import { TouchableOpacity, Image } from 'react-native';
 import { MenuItem, OutlinedInput, Select } from '@mui/material';
 import { style } from 'd3';
+import { Spinner } from 'react-bootstrap';
 
 /* eslint-disable-next-line */
 export interface AddChannelMembersTableProps {
@@ -49,7 +53,10 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
   handleNavigate,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
-  const [addChannelMember, addResponse] = useAddChannelMemberMutation();
+  const [idOfMemberToBeUpdated, setIdOfMemberToBeUpdated] = useState('');
+  const [changeChannelMemberRole, changeChannelMemberRoleResponse] =
+    useChangeChannelMemberRoleMutation();
+  const channelMemberRoleLoader = useAppSelector(getChannelMemberRoleLoader);
 
   const addMember = (id: string) => {
     setChannelMemberList((prev) => [...prev, id]);
@@ -161,7 +168,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
     );
   };
   const names = [
-    { name: 'Admin', value: 'adm' },
+    { name: 'Admin', value: 'admin' },
     { name: 'Member', value: 'member' },
   ];
 
@@ -181,7 +188,9 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
     };
 
-    addChannelMember({
+    setIdOfMemberToBeUpdated(memberId);
+
+    changeChannelMemberRole({
       ...addPayload,
       members: [{ id: memberId, role: roleSlug }],
     });
@@ -217,7 +226,21 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
           role: (
             <Select
               displayEmpty
-              value={item.userRole}
+              disabled={
+                channel.channelMembers?.teamMembers?.find(
+                  (tm) => tm.inviteId === item.id
+                )?.role !== null &&
+                !channel.channelMembers?.teamMembers?.find(
+                  (tm) => tm.inviteId === item.id
+                )?.role
+              }
+              value={
+                channel.channelMembers?.teamMembers?.find(
+                  (tm) => tm.inviteId === item.id
+                )?.role === 'ADMIN'
+                  ? 'admin'
+                  : 'member'
+              }
               onChange={(e) => {
                 handleChangeMemberRole(e.target.value, item.id);
               }}
@@ -231,9 +254,18 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
               placeholder="Role"
               inputProps={{ 'aria-label': 'Without label' }}
             >
-              {names.map((item) => (
-                <MenuItem key={item.name} value={item.value}>
-                  {item.name}
+              {names.map((roleOption) => (
+                <MenuItem key={roleOption.name} value={roleOption.value}>
+                  {// changeChannelMemberRoleResponse.isLoading ||
+                  channelMemberRoleLoader &&
+                  item.id === idOfMemberToBeUpdated ? (
+                    <>
+                      {' '}
+                      Updating <Spinner style={{ marginLeft: 4 }} />
+                    </>
+                  ) : (
+                    <>{roleOption.name}</>
+                  )}
                 </MenuItem>
               ))}
             </Select>

@@ -18,6 +18,7 @@ export interface ChannelListItem {
   isRoot: boolean;
   parentId?: string;
   unReadMessagesCount?: number;
+  role?: 'ADMIN' | 'MEMBER' | null;
 }
 
 export const useGetNestedChannelList = (): ChannelListItem[] => {
@@ -35,6 +36,7 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
       isRoot: _.isEmpty(chnl?.folderId),
       parentId: chnl?.folderId,
       unReadMessagesCount: chnl?.unReadMessagesCount ?? 0,
+      role: chnl?.role,
     };
   };
 
