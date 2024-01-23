@@ -130,6 +130,8 @@ export const ChannelDetailsMembersTable: React.FC<
             type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
             city: item?.cityName || '-',
             state: item?.stateName,
+            role: item.role === 'ADMIN' ? 'Admin' : 'Member',
+
             // mobile: item?.mobile,
             // status: item?.isActive ? 'Active' : 'Inactive',
             action: (

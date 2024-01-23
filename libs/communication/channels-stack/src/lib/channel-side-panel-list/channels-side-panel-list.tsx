@@ -79,6 +79,7 @@ interface Item {
   isRoot: boolean;
   parentId?: string;
   unReadMessagesCount?: number;
+  role?: 'ADMIN' | 'MEMBER' | null;
 }
 
 interface PopupItem {
@@ -875,8 +876,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                   className="addMembersIcon"
                 >
                   {currentChannelId === listItem.id &&
+                    listItem.role === 'ADMIN' &&
                     !listItem.isFolder &&
-                    loggedInUser === 'principal' && (
+                    ['principal', 'cfa'].includes(loggedInUser) && (
                       <Icon
                         onPress={() => props.addChannelMembersModalOpen(false)}
                         name="user-plus"
@@ -887,7 +889,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                     )}
                   {(currentChannelId === listItem.id ||
                     (listItem.isFolder && true)) &&
-                    isUserPermittedToCreateChannel && (
+                    listItem.role === 'ADMIN' && (
                       <Icon
                         onPress={(e) => {
                           handleItemClickForAnchor(e);

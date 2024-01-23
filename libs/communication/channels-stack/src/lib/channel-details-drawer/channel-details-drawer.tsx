@@ -150,8 +150,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
         {Object.entries(actionsMap)
           .slice(channel?.type === 'customer' ? 1 : 0)
           .filter(([key, { title, icon }]) => {
-            if (!isUserPermittedToCreateChannel && key === 'delete')
-              return false;
+            if (channel.role !== 'ADMIN' && key === 'delete') return false;
             return true;
           }).length > 0 && (
           <div
@@ -169,8 +168,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
         {Object.entries(actionsMap)
           .slice(channel?.type === 'customer' ? 1 : 0)
           .filter(([key, { title, icon }]) => {
-            if (!isUserPermittedToCreateChannel && key === 'delete')
-              return false;
+            if (channel.role !== 'ADMIN' && key === 'delete') return false;
             return true;
           })
           .map(([key, { title, icon }]) => (

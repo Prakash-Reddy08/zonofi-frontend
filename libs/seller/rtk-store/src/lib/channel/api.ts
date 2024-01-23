@@ -17,7 +17,7 @@ import {
   RemoveChannelMemberRequest,
   ChannelMedia,
 } from './model';
-import { commsSlice } from './slice';
+import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -25,13 +25,33 @@ export const communicationApi = Api.injectEndpoints({
       query: (arg) => ({
         url: `hub/communication-v2/api/channel/member`,
         method: 'POST',
-        body: arg,
+        body: { ...arg, random: Math.random() },
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(
             communicationApi.endpoints.getChannelDetails.initiate({
               ...request,
+              random: Math.random(),
+              sellerWorkspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
+      },
+    }),
+    changeChannelMemberRole: builder.mutation<void, AddChannelMemberRequest>({
+      query: (arg) => ({
+        url: `hub/communication-v2/api/channel/member`,
+        method: 'POST',
+        body: { ...arg, random: Math.random() },
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        dispatch(updateChannelMemberRoleLoader(true));
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannelDetails.initiate({
+              ...request,
+              random: Math.random(),
               sellerWorkspaceId: request.sellerWorkspaceId,
             })
           );
@@ -260,6 +280,11 @@ export const communicationApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(updateChannelMemberRoleLoader(false));
+        });
+      },
     }),
     leaveChannel: builder.mutation<void, LeaveChannelRequest>({
       query: (arg) => {
@@ -312,6 +337,7 @@ export const {
   useCreateChannelMutation,
   useLazyGetChannelsQuery,
   useLazyGetChannelDetailsQuery,
+  useChangeChannelMemberRoleMutation,
   useCreateFolderMutation,
   useLazyGetFoldersQuery,
   useDeleteChannelV2Mutation,
