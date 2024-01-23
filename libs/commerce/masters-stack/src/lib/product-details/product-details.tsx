@@ -1,12 +1,5 @@
 /* eslint-disable-next-line */
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  Text,
-  Image,
-  Switch,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
 import React, { useContext, useState } from 'react';
 import {
   colors,
@@ -17,6 +10,7 @@ import {
   CustomPopUp,
   Strings,
   WarningModal,
+  Switch
 } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
@@ -84,62 +78,58 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   };
   const data = [
     {
-      heading: 'Product Details',
+      heading: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Text
+            style={[
+              styles.heading,
+              {
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            Product Details
+          </Text>
+          {userType === 'cfa' && (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon
+                name={!productDetails?.isActiveForOrder ? 'locked' : 'unlocked'}
+                type="fontisto"
+                size={16}
+                color="#4E4E4E"
+                style={{ marginRight: 5 }}
+              />
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontSize: 16,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  marginRight: 5,
+                }}
+              >
+                {!productDetails?.isActiveForOrder ? 'Locked' : 'Unlocked'}
+              </Text>
+                <Switch
+                  isEnable={!productDetails?.isActiveForOrder}
+                  onChange={() => setShowWarningModal(true)}
+                />
+            </View>
+          )}
+        </View>
+      ),
       value: (
         <View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <DetailsItem
-              heading={'Product Title'}
-              value={productDetails?.title}
-            />
-            {userType === 'cfa' && (
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                <Icon
-                  name={
-                    !productDetails?.isActiveForOrder ? 'locked' : 'unlocked'
-                  }
-                  type="fontisto"
-                  size={16}
-                  color="#4E4E4E"
-                  style={{ marginRight: 4 }}
-                />
-                <Text
-                  style={{
-                    color: theme.text.primary,
-                    fontSize: 16,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    marginRight: 4,
-                  }}
-                >
-                  {!productDetails?.isActiveForOrder ? 'Locked' : 'Unlocked'}
-                </Text>
-                <Switch
-                  value={!productDetails?.isActiveForOrder}
-                  onValueChange={() => setShowWarningModal(true)}
-                  style={[
-                    styles.switch,
-                    {
-                      backgroundColor: !productDetails?.isActiveForOrder
-                        ? '#808285'
-                        : theme.selectedTab.color,
-                    },
-                  ]}
-                  trackColor={{
-                    false: '#808285',
-                    true: theme.selectedTab.color,
-                  }}
-                  thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
-                />
-              </View>
-            )}
-          </View>
-
+          <DetailsItem
+            heading={'Product Title'}
+            value={productDetails?.title}
+          />
           <DetailsItem
             heading={'Description'}
             value={productDetails?.description}
@@ -396,6 +386,10 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       </ScrollView>
       <WarningModal
         title={'Warning'}
+        show={showWarningModal}
+        onClickClose={() => {
+          setShowWarningModal(false);
+        }}
         description={renderDescription()}
         btnLeftText={'Cancel'}
         btnLeftOnClick={() => {
@@ -414,6 +408,10 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     flex: 1,
   },
+  heading: {
+    fontSize: 16,
+    paddingLeft: 10,
+  },
   margin: { marginVertical: 25 },
   row: {
     flexDirection: 'row',
@@ -431,6 +429,5 @@ const styles = StyleSheet.create({
     marginBottom: '2%',
     marginHorizontal: '2%',
   },
-  switch: { height: 24, borderRadius: 14 },
 });
 export default ProductDetails;
