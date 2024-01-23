@@ -49,6 +49,7 @@ const customersColumnConfig = {
   state: { name: 'State' },
   action: {
     name: '',
+    isComponent: true,
   },
 };
 
@@ -260,7 +261,9 @@ export const AssignCustomerToTeamMember: React.FC<
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 color: theme.text.primary,
               }}
-            >{`${item.customerCode} | Mobile: ${item.mobile} | City: ${item.cityName}`}</Text>
+            >{`${item?.customerCode ?? ''} | Mobile: ${
+              item?.mobile ?? ''
+            } | City: ${item?.cityName ?? ''}`}</Text>
           </View>
         }
       />
@@ -335,10 +338,9 @@ export const AssignCustomerToTeamMember: React.FC<
         borderRadius: 4,
         borderColor: colors.chineseWhite.primary,
         borderWidth: 1,
-        zIndex: -1,
       }}
     >
-      <View style={{ paddingVertical: 6, zIndex: -1 }}>
+      <View style={{ paddingVertical: 6 }}>
         <CustomHeader
           left={leftActions}
           right={rightActions}
@@ -390,7 +392,7 @@ export const AssignCustomerToTeamMember: React.FC<
                 backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
                 borderWidth: 1,
                 borderRadius: 4,
-                borderStyle: isHovered ? 'solid' : 'hidden',
+                borderStyle: 'solid',
                 marginInline: 2,
                 padding: 8,
                 gap: 2,
@@ -424,6 +426,10 @@ export const AssignCustomerToTeamMember: React.FC<
       </View>
       <AppliedSmartFilterView />
       <AllInclusiveTable
+        TableStyles={{
+          zIndex: -1,
+          position: 'relative',
+        }}
         data={getRowCellDataMap(data ?? [])}
         columns={addActionTableConfig}
       />
