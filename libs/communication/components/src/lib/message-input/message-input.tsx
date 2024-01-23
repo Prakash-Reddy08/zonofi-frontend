@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
 import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
-import { Media, MessagePayload } from '../types';
 import {
   dispatch,
   getCurrentChannelId,
   getTypingIndicatorTimeout,
   getUserData,
-  updateMessageMedia,
   useAppSelector,
+  Media,
+  MessagePayload,
+  upsertMessage,
 } from '@zonofi/seller-rtk-store';
 import { FileUploadOutput, MessageType, UploadToS3 } from '@zonofi/shared';
 import moment from 'moment';
@@ -96,10 +97,10 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       } as MessagePayload;
       setLoader(true);
 
+      const files: Media[] = [];
+      const localFiles: Media[] = [];
       if (file?.length) {
         try {
-          const files: Media[] = [];
-          const localFiles: Media[] = [];
           await Promise.all(
             file?.map(async (f) => {
               const { file } = f;
@@ -127,13 +128,19 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
               });
             })
           );
-          dispatch(updateMessageMedia({ msgId: messageId, files: localFiles }));
           message = { ...message, media: files };
         } catch (error) {
           console.error(error);
         }
       }
-
+      dispatch(
+        upsertMessage({
+          channel,
+          message: { ...message, media: localFiles },
+          timetoken: Date.now() + '0000',
+          publisher: userDetails.id,
+        })
+      );
       await pubnub.publish({ channel, message });
 
       if (typingIndicator) stopTypingIndicator();
