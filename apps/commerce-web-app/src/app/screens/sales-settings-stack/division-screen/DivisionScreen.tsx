@@ -462,6 +462,7 @@ export const DivisionScreen: React.FC = () => {
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         getDivisions={getData}
+        getHeadDivisions={getData}
         selectedTab={selectedTab}
         selectedDivisionDetails={selectedDivisionDetails}
       />

@@ -2,6 +2,7 @@ import { SelectChangeEvent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   DivisionFormDetails,
+  HeadDivisionFormDetails,
   dispatch,
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
@@ -31,6 +32,7 @@ interface DivisionAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: any) => any;
   getDivisions: () => any;
+  getHeadDivisions: () => any;
   selectedTab: number;
   selectedDivisionDetails: any;
 }
@@ -39,14 +41,15 @@ export const DivisionAddDrawer: React.FC<any> = ({
   isOpenDrawer,
   setIsOpenDrawer,
   getDivisions,
+  getHeadDivisions,
   selectedTab,
   selectedDivisionDetails,
 }: DivisionAddDrawerProps) => {
-  const [headDivisionDetails, setHeadDivisionDetails] = useState<any>({
-    name: '',
-    code: '',
-    companyCode: '',
-  });
+  const [headDivisionDetails, setHeadDivisionDetails] =
+    useState<HeadDivisionFormDetails>({
+      name: '',
+      code: '',
+    });
   const [divisionDetails, setDivisionDetails] = useState<DivisionFormDetails>({
     name: '',
     code: '',
@@ -200,7 +203,11 @@ export const DivisionAddDrawer: React.FC<any> = ({
       type: 'new',
     });
     if (refreshList) {
-      getDivisions();
+      if (selectedTab === 0) {
+        getHeadDivisions();
+      } else {
+        getDivisions();
+      }
     } else {
       setDivisionDetails({
         name: '',
@@ -210,7 +217,10 @@ export const DivisionAddDrawer: React.FC<any> = ({
           value: '',
         },
       });
-      setHeadDivisionDetails({});
+      setHeadDivisionDetails({
+        name: '',
+        code: '',
+      });
     }
   };
 
@@ -294,6 +304,40 @@ export const DivisionAddDrawer: React.FC<any> = ({
     }
   }, [createOrUpdateDivisionAPIResponse]);
 
+  useEffect(() => {
+    if (createHeadDivisionAPIResponse?.isSuccess) {
+      if ((createHeadDivisionAPIResponse?.data as any)?.status === 'created') {
+        // if (divisionDetails?.id) {
+        //   dispatch(
+        //     showToast({
+        //       message: 'Division details updated!',
+        //       type: ErrorVariants.SUCCESS,
+        //       canDisplay: true,
+        //       responseStatus: 'Success',
+        //     })
+        //   );
+        // } else {
+        dispatch(
+          showToast({
+            message: 'Head Division created successfully!',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+        // }
+        onCloseAddDivisionDrawer(true);
+        setFormEdited(false);
+      }
+    } else if (createHeadDivisionAPIResponse?.isError) {
+      setErrorModal({
+        show: true,
+        message: (createOrUpdateDivisionAPIResponse?.error as any)?.data
+          ?.message,
+      });
+    }
+  }, [createHeadDivisionAPIResponse]);
+
   console.log('divisionDetails: ', divisionDetails);
 
   return (
@@ -304,9 +348,14 @@ export const DivisionAddDrawer: React.FC<any> = ({
         type={isOpenDrawer?.type}
         isLoading={false}
         isError={false}
-        btnIsLoading={createOrUpdateDivisionAPIResponse?.isLoading}
+        btnIsLoading={
+          (createOrUpdateDivisionAPIResponse?.isLoading ||
+            createHeadDivisionAPIResponse?.isLoading) ??
+          false
+        }
         btnText={
-          createOrUpdateDivisionAPIResponse?.isLoading
+          createOrUpdateDivisionAPIResponse?.isLoading ||
+          createHeadDivisionAPIResponse?.isLoading
             ? 'Please Wait...'
             : 'Save'
         }

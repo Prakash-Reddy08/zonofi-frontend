@@ -129,6 +129,11 @@ export interface DivisionFormDetails {
     value: string;
   };
 }
+export interface HeadDivisionFormDetails {
+  id?: string;
+  name: string;
+  code: string;
+}
 
 export interface CreateHeadDivision {
   name: string;
