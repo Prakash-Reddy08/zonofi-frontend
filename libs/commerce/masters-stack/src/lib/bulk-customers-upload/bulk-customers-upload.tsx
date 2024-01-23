@@ -460,7 +460,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                           },
                         ]}
                       >
-                        {Strings.UPLOAD_CUSTOMER_FILE_TYPES}
+                        {Strings.UPLOAD_CSV_FILE_TYPES}
                       </Text>
                     </TouchableOpacity>
                   )}

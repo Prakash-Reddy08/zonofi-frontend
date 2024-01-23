@@ -78,7 +78,8 @@ export const ProductsBulkUploadScreen = () => {
   };
 
   const onSubmit = (data) => {
-    const schemeQunatity = Object.keys(data[0])?.includes('batchNo');
+    const schemeQunatity =
+      data?.length > 0 ? Object.keys(data?.[0])?.includes('batchNo') : false;
 
     const payload = {
       entity:
