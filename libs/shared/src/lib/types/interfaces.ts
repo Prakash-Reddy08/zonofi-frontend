@@ -14,6 +14,50 @@ export interface ValidationResult {
   success: boolean;
 }
 
+export type DrawerInputTypes =
+  | 'textInput'
+  | 'dropdownInput'
+  | 'checkboxDropdownInput';
+
+export interface DrawerInput {
+  inputType: DrawerInputTypes;
+  name: string;
+  required: boolean;
+  label: string;
+  placeholder?: string;
+}
+
+export interface DrawerBlock {
+  inputs: DrawerInput[];
+}
+
+export interface DrawerSection {
+  sectionName: string;
+  blocks: DrawerBlock[];
+}
+
+export interface DrawerConfigValues {
+  tabName: string;
+  sections?: DrawerSection[];
+}
+
+export type DrawerKey =
+  | ProductDrawerKey
+  | CustomerDrawerKey
+  | CFADrawerKey
+  | HeadDivisionDrawerKey
+  | DivisionDrawerKey;
+
+export type ProductDrawerKey = 'details' | 'inventory' | 'cfa';
+
+export type DivisionDrawerKey = 'details';
+
+export type CustomerDrawerKey = 'details';
+
+export type CFADrawerKey = 'details' | 'customers';
+
+export type HeadDivisionDrawerKey = 'details';
+
 export type ColumnKey =
   | TrackPOColumnKey
   | CustomerOrdersColumnKey
@@ -22,13 +66,18 @@ export type ColumnKey =
   | CustomerSchemesColumnKey
   | CFASchemesColumnKey
   | CustomersColumnKey
-  | OrderDetailsColumnKey
+  | OrderDetailsUploadColumnKey
+  | CfaOrderDetailsDefaultColumnKey
+  | PrincipalOrderDetailsDefaultColumnKey
+  | CustomerOrderDetailsDefaultColumnKey
   | CfaCustomersColumnKey
   | CustomerReturnDetailsColumnKey
   | CfaProductColumnKey
+  | CfaAddProductToOrderConfig
   | PrincipalProductColumnKey
   | CustomerProductColumnKey
-  | AssignedCustomersColumnKey;
+  | AssignedCustomersColumnKey
+  | OrderEditColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -139,6 +188,7 @@ export type PrincipalTeamInvitesColumnKey =
   | 'role'
   | 'divisionsCFALocation'
   | 'status'
+  | 'customer'
   | 'actions';
 
 export type SupportUserColumnKey =
@@ -272,9 +322,11 @@ export type DivisionColumnKey =
   | 'divisionCode'
   | 'headerDivisionName'
   | 'headerDivisionCode'
-  | 'noOfCustomers';
+  | 'noOfCustomers'
+  | 'action';
 
 export type CustomersColumnKey =
+  | 'customerSelection'
   | 'customerName'
   | 'status'
   | 'customerCode'
@@ -282,6 +334,7 @@ export type CustomersColumnKey =
   | 'numberOfDivisions'
   | 'dlNumber'
   | 'groups'
+  | 'teamMember'
   | 'action'
   | 'gstNumber';
 
@@ -294,6 +347,32 @@ export type CfaCustomersColumnKey =
   | 'gstNumber'
   | 'inCart';
 
+export type BulkCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'actionEdit'
+  | 'actionLocking'
+  | 'customerPhone'
+  | 'emailId'
+  | 'gstNumber'
+  | 'cstNumber'
+  | 'dlNumber'
+  | 'dlExpiry'
+  | 'distributorChannel'
+  | 'shippingAddress1'
+  | 'shippingAddress2'
+  | 'companyName'
+  | 'physicalAddress1'
+  | 'physicalAddress2'
+  | 'postalCode'
+  | 'stateCode'
+  | 'countryCode'
+  | 'cityName'
+  | 'mobileNumber'
+  | 'companyCode'
+  | 'alternativeMobile'
+  | 'cfa';
+
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
   | 'status'
@@ -302,9 +381,12 @@ export type CfaSelectCustomerColumnKey =
   | 'gstNumber'
   | 'placeOrder';
 
-export type OrderDetailsColumnKey =
+export type OrderDetailsUploadColumnKey =
+  | 'sequence'
   | 'skuCode'
+  | 'dtProductTitle'
   | 'productTitle'
+  | 'uploadedQty'
   | 'orderedQty'
   | 'pts'
   | 'orderedAmt'
@@ -331,6 +413,60 @@ export type OrderDetailsColumnKey =
   // | 'erpOrderNumber'
   | 'invoiceNumber'
   | 'CO';
+
+export type OrderEditUploadColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
+
+export type OrderEditColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'uploadedQty'
+  | 'multiMapping'
+  | 'pts'
+  | 'orderedAmt'
+  | 'actions';
+
+export type CfaOrderDetailsUploadColumnKey =
+  | OrderDetailsUploadColumnKey
+  | 'multiMapping';
+
+export type CustomerOrderDetailsDefaultColumnKey =
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'pts'
+  | 'orderedAmt'
+  | 'invoicedQty'
+  | 'invoicedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'bouncedOrderQuantity'
+  | 'bouncedOrderValue'
+  | 'scheme'
+  | 'division'
+  | 'headerDivision'
+  | 'actualNumberOfPlacedItems'
+  | 'actualValueOfPlacedItems'
+  | 'numberOfBouncedItems'
+  | 'valueOfBouncedItems'
+  | 'invoiceNumber'
+  | 'CO';
+
+export type CfaOrderDetailsDefaultColumnKey =
+  CustomerOrderDetailsDefaultColumnKey;
+
+export type PrincipalOrderDetailsDefaultColumnKey =
+  CustomerOrderDetailsDefaultColumnKey;
 
 export type UploadOrderDetailsColumnKey =
   | 'sequence'
@@ -389,6 +525,7 @@ export type CartColumnKey =
   | 'savings'
   | 'total'
   | 'packSize'
+  | 'uploadedQty'
   | 'moq'
   | 'action';
 
@@ -411,6 +548,7 @@ export type ProductsMappingColumnKey =
   | 'dtProductTitle'
   | 'pts'
   // | 'currentStock'
+  | 'uploadedQty'
   | 'orderedQty'
   | 'packSize'
   | 'status';
@@ -430,6 +568,18 @@ export type CfaProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type CfaAddProductToOrderConfig =
+  | 'skuCodeSelection'
+  | 'status'
+  | 'productTitle'
+  | 'pts'
+  | 'ptr'
+  | 'scheme'
+  | 'margin'
+  | 'taxCategory'
+  | 'packSize'
+  | 'addToOrder';
+
 export type PrincipalProductColumnKey =
   | 'skuCode'
   | 'status'
@@ -439,7 +589,8 @@ export type PrincipalProductColumnKey =
   | 'scheme'
   | 'margin'
   | 'taxCategory'
-  | 'packSize';
+  | 'packSize'
+  | 'action';
 
 export type RecommendedProductsColumnKey =
   | 'skuCodeAndProductTitle'
@@ -526,7 +677,11 @@ export type TableKey =
   | 'customerSchemes'
   | 'cfaSchemes'
   | 'customers'
-  | 'orderDetails'
+  | 'orderDetailsUpload'
+  | 'cfaOrderDetailsUpload'
+  | 'cfaOrderDetailsDefault'
+  | 'principalOrderDetailsDefault'
+  | 'customerOrderDetailsDefault'
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
@@ -564,6 +719,15 @@ export type TableKey =
   | 'supportUser'
   | 'assignedCustomers'
   | 'supportUserManageAccess'
+  | 'commsCustomers'
+  | 'commsTeamMembers'
+  | 'orderEdit'
+  | 'cfaAddProductToOrder'
+  | 'commsDetailsCustomers'
+  | 'commsDetailsTeamMembers'
+  | 'orderEditUpload'
+  | 'bulkCustomerUpload'
+  | 'cfaAddProductToOrder';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -590,6 +754,33 @@ export type SupportUserManageAccessColumnKey =
   | 'role'
   | 'cfaLocation'
   | 'expiryDate'
+export type CommsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'added';
+export type CommsDetailsCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'city'
+  | 'state'
+  | 'action';
+
+export type CommsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'mobile'
+  | 'status'
+  | 'added';
+
+export type CommsDetailsTeamMembersColumnKey =
+  | 'teamMemberName'
+  | 'type'
+  | 'city'
+  | 'state'
+  // | 'mobile'
+  // | 'status'
   | 'action';
 
 export interface ColumnConfig {
@@ -734,13 +925,24 @@ export interface FileUploadOutput {
   size: number;
 }
 
+interface CartButton {
+  background: string;
+  iconColor: string;
+  bubbleColor: string;
+  textColor: string;
+}
+
 export interface AppTheme {
   dark: Theme;
   light: Theme;
+  zonoDigital: {
+    light: Theme;
+  };
 }
 export enum CurrentTheme {
   light = 'light',
   dark = 'dark',
+  zonoDigital = 'zonoDigital',
 }
 
 export interface TagStyle {
@@ -762,9 +964,14 @@ export interface Theme {
     primary: string;
     secondary: string;
   };
+  background?: {
+    primary: string;
+    secondary: string;
+  };
   text: {
     primary: string;
     secondary: string;
+    tertiary: string;
   };
   dropDown: {
     background: string;
@@ -784,6 +991,10 @@ export interface Theme {
     background: string;
     foreground: string;
     background2: string;
+    right: {
+      iconColor: string;
+      hoverIconColor: string;
+    };
   };
   feed: {
     background: string;
@@ -1023,6 +1234,11 @@ export interface Theme {
       border: string;
     };
   };
+  cartButton: CartButton;
+  headerCartButton: CartButton;
+  selectedTab: {
+    color: string;
+  };
   fontConfig: {
     bold: Font;
     semiBold: Font;
@@ -1035,6 +1251,34 @@ export interface Theme {
     condensedRegular: Font;
     condensedSemiBold: Font;
     firaSansRegular: Font;
+    thin?: Font;
+    ultraThin?: Font;
+  };
+}
+
+export interface ZonoTheme {
+  background: {
+    primary: string;
+    secondary: string;
+  };
+  text: {
+    primary: string;
+    secondary: string;
+  };
+  cartButton: {
+    background: string;
+    iconColor: string;
+    bubbleColor: string;
+    textColor: string;
+  };
+  fontConfig: {
+    bold: Font;
+    medium: Font;
+    regular: Font;
+    italicRegular: Font;
+    light: Font;
+    thin: Font;
+    ultraThin: Font;
   };
 }
 

@@ -1,4 +1,4 @@
-import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
@@ -8,8 +8,14 @@ import {
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import { Button, colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import _ from 'lodash';
+import {
+  Button,
+  colors,
+  LoadingSpinner,
+  ThemeContext,
+  TabNavigator,
+  DrawerTab,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';

@@ -1,17 +1,26 @@
 import {
+  AllInclusiveDrawer,
+  AvatarNameStatus,
+  CustomPopUp,
+  CustomSvg,
+  Environment,
   LinearGradientCard,
   LoadingSpinner,
   TableSkeleton,
   ThemeContext,
+  colors,
+  getConfigValue,
   highlight,
 } from '@zonofi/shared';
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   Division,
+  DivisionFormDetails,
   getAppliedFilters,
+  getConfigByDrawerKey,
   getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
@@ -22,15 +31,18 @@ import {
   useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  DivisionAddDrawer,
   DivisionList,
   DivisionSearchCard,
 } from '@zonofi/commerce-masters-stack';
-import { View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
+import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { SelectChangeEvent } from '@mui/material';
 
 export const DivisionScreen: React.FC = () => {
   const [fetch, response] = useLazyGetDivisionsQuery();
@@ -39,9 +51,9 @@ export const DivisionScreen: React.FC = () => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const workspaceId = selectedPrincipal?.sellerId;
-  const cfaView = selectedPrincipal.isCfa;
 
   const [data, setData] = useState<Division[]>([]);
   const [pageNo, setPageNo] = useState(1);
@@ -51,9 +63,32 @@ export const DivisionScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('');
-  const coluumnConfig = useAppSelector(getConfigByTableKey('divisions'));
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const [selectedTab, setSelectedTab] = useState(1);
+  const tabs = isZonoDigital && ['Head Divisions', 'Divisions'];
+  const [isOpenDrawer, setIsOpenDrawer] = useState<{
+    open: boolean;
+    type: 'edit' | 'details' | 'new';
+  }>({
+    open: false,
+    type: 'new',
+  });
+  const [selectedDivisionDetails, setSelectedDivisionDetails] =
+    useState<DivisionFormDetails>();
+
+  const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
+
+  const columnConfig = useMemo(() => {
+    if (isZonoDigital) {
+      return divisionColumnConfig;
+    } else {
+      const { action, ...rest } = divisionColumnConfig;
+      return rest;
+    }
+  }, [isZonoDigital]);
+
   const getData = (filter?: { stateId: any }) => {
     fetch({
       workspaceId: workspaceId,
@@ -127,7 +162,6 @@ export const DivisionScreen: React.FC = () => {
     setPageNo(1);
   }, [searchTerm, Object.keys(appliedFilters)?.length]);
 
-
   useEffect(() => {
     const selectedFilters =
       appliedFilters?.listInputItem &&
@@ -165,87 +199,231 @@ export const DivisionScreen: React.FC = () => {
     );
   };
 
-  const headerRight: HeaderFeatures[] = cfaView
-    ? ['search', 'pagination']
-    : ['search', 'break', 'pagination'];
+  const CreateDropdown = (props: { name: string; label: string }) => {
+    return (
+      <CustomPopUp
+        icon={
+          <>
+            Add {props.label}&nbsp;
+            <CustomSvg
+              svg={SVGS.DropDown}
+              colors={{
+                fill: colors.steelBlue.color,
+              }}
+            />
+          </>
+        }
+        iconStyles={{
+          padding: 10,
+          marginHorizontal: 2,
+          marginVertical: 4,
+          fontFamily: theme.fontConfig.bold.fontFamily,
+          color: colors.steelBlue.color,
+          cursor: 'pointer',
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          borderRadius: 4,
+        }}
+        event="click"
+        arrow={false}
+        position={['bottom left', 'bottom right']}
+        content={
+          <View
+            style={{
+              backgroundColor: theme.dropDown.background,
+              borderWidth: 1,
+              borderColor: colors.chineseWhite.primary,
+              borderRadius: 6,
+              borderStyle: 'solid',
+            }}
+          >
+            <Pressable
+              onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+              style={[
+                {
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  alignItems: 'center',
+                  display: 'flex',
+                  flexDirection: 'row',
+                },
+              ]}
+            >
+              <CustomSvg
+                svg={SVGS.AddCircle}
+                colors={{
+                  fill: colors.steelBlue.color,
+                }}
+              />
+              <Text
+                style={[
+                  {
+                    paddingLeft: 8,
+                    fontSize: 16,
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Add {props.label}
+              </Text>
+            </Pressable>
+            {/* <Pressable onPress={() => {}} style={[]}>
+              <View
+                style={[
+                  {
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                  },
+                ]}
+              >
+                <CustomSvg
+                  svg={SVGS.UploadIcon}
+                  colors={{ fill: theme.text.primary }}
+                />
+                <Text
+                  style={[
+                    {
+                      paddingLeft: 8,
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Bulk Upload {label}
+                </Text>
+              </View>
+            </Pressable> */}
+          </View>
+        }
+      />
+    );
+  };
+
+  const onClickEdit = (selectedDivisionId: string) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    const selectedDivision = response?.data?.divisions?.filter(
+      (division) => division?.id === selectedDivisionId
+    )[0];
+
+    setSelectedDivisionDetails({
+      id: selectedDivision?.id,
+      name: selectedDivision?.name,
+      code: selectedDivision?.code,
+      headDivision: selectedDivision?.headDivision?.name,
+    });
+  };
 
   return (
-    <LinearGradientCard
-      colors={Object.values(theme.table.linearGradient)}
-      cardStyle={{
-        borderRadius: 4,
-        overflow: 'hidden',
-        flex: 1,
-        height: '100%',
-        margin: 8,
-      }}
-    >
-      <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
-        <CustomHeader
-          left={['heading']}
-          right={headerRight}
-          heading={{ text: 'Divisions' }}
-          pagination={{
-            startRecord: response?.data?.startRecord ?? 0,
-            endRecord: response?.data?.endRecord ?? 0,
-            totalRecords: response.data?.totalRecords ?? 0,
-            setPageNo: setPageNo,
-            pageNo: pageNo,
-            lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
-            setPageSize: onSelectPage,
-            pageSize: pageDetails,
-          }}
-          filter={{}}
-          search={{
-            handleKeyEnter: handleKeyEnter,
-            renderSearchCard: renderSearchCard,
-            searchData: searchResponse?.data?.divisions,
-            showSearchCard: showSearchCard,
-            placeholderText: 'Search by Division Name, Division Code ....',
-            isLoading: searchResponse?.isLoading,
-          }}
-          iconViewColor={theme.table.linearGradient.primary}
-        />
-        <AppliedSmartFilterView />
-      </View>
+    <>
       <LinearGradientCard
+        colors={Object.values(theme.table.linearGradient)}
         cardStyle={{
           borderRadius: 4,
-          zIndex: -1,
+          overflow: 'hidden',
           flex: 1,
+          height: '100%',
+          margin: 8,
         }}
       >
-        {response?.isLoading ? (
-          <TableSkeleton
-            // columnCount={Object?.keys(columnConfig)?.length}
-            columnCount={5}
-          />
-        ) : response?.data?.totalRecords > 0 ? (
-          <DivisionList
-            data={
-              isSearchShow
-                ? searchEnterResponse?.data?.divisions ?? []
-                : response?.data?.divisions ?? []
+        <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
+          <CustomHeader
+            left={isZonoDigital ? ['tabs'] : ['heading']}
+            right={['search', 'other', 'break', 'pagination']}
+            heading={{ text: 'Divisions' }}
+            pagination={{
+              startRecord: response?.data?.startRecord ?? 0,
+              endRecord: response?.data?.endRecord ?? 0,
+              totalRecords: response.data?.totalRecords ?? 0,
+              setPageNo: setPageNo,
+              pageNo: pageNo,
+              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              setPageSize: onSelectPage,
+              pageSize: pageDetails,
+            }}
+            filter={{}}
+            tabs={{
+              setSelectedTab: setSelectedTab,
+              selectedTab: selectedTab,
+              tabContent: tabs,
+            }}
+            search={{
+              handleKeyEnter: handleKeyEnter,
+              renderSearchCard: renderSearchCard,
+              searchData: searchResponse?.data?.divisions,
+              showSearchCard: showSearchCard,
+              placeholderText: 'Search by Division Name, Division Code ....',
+              isLoading: searchResponse?.isLoading,
+            }}
+            iconViewColor={theme.table.linearGradient.primary}
+            extraJSXElements={
+              isZonoDigital && loggedInUserType === 'principal'
+                ? selectedTab === 0
+                  ? [
+                      <CreateDropdown
+                        name={'headDivision'}
+                        label={'Head Division'}
+                      />,
+                    ]
+                  : [<CreateDropdown name="division" label="Division" />]
+                : []
             }
-            setSortBy={setSortBy}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-            sortBy={sortBy}
-            isLoading={
-              isSearchShow
-                ? searchEnterResponse?.isLoading
-                : response?.isLoading
-            }
-            columnConfig={coluumnConfig}
           />
-        ) : (
-          <EmptyView
-            image={SVGS.NoCFA}
-            header={'No Divisions Available.'}
-            subHeader={''}
-          />
-        )}
+          <AppliedSmartFilterView />
+        </View>
+        <LinearGradientCard
+          cardStyle={{
+            borderRadius: 4,
+            zIndex: -1,
+            flex: 1,
+          }}
+        >
+          {response?.isLoading ? (
+            <View style={{ height: '83vh' }}>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            </View>
+          ) : selectedTab === 0 ? (
+            <></>
+          ) : response?.data?.totalRecords > 0 ? (
+            <DivisionList
+              data={
+                isSearchShow
+                  ? searchEnterResponse?.data?.divisions ?? []
+                  : response?.data?.divisions ?? []
+              }
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              sortBy={sortBy}
+              columnConfig={columnConfig}
+              onClickEdit={onClickEdit}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoCFA}
+              header={'No Divisions Available.'}
+              subHeader={''}
+              minHeight="83vh"
+            />
+          )}
+        </LinearGradientCard>
       </LinearGradientCard>
-    </LinearGradientCard>
+      <DivisionAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        selectedTab={selectedTab}
+        selectedDivisionDetails={selectedDivisionDetails}
+      />
+    </>
   );
 };

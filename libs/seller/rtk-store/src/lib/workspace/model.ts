@@ -1,4 +1,4 @@
-import { Channel } from '../channels';
+import { OldChannel } from '../channels';
 
 export interface Workspace {
   id: string;
@@ -16,7 +16,7 @@ export interface Workspace {
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;
   workspaceMembers: WorkspaceMember[];
-  channels: Channel[];
+  channels: OldChannel[];
   client: Client[];
   principal: Principal[];
   role: string;
@@ -24,6 +24,7 @@ export interface Workspace {
   isSeller: boolean | null;
   isInZonoMoney?: boolean;
   isPaymentInvoicesAvailable?: boolean;
+  code: string;
 }
 
 export interface Address {
@@ -119,7 +120,7 @@ export interface Principal {
   address: string;
   createdDate: string;
   updatedDate: string;
-  channels: Channel[];
+  channels: OldChannel[];
   inviteId: string;
   dlNumber: string;
   dlExpiry: string;
@@ -176,4 +177,4 @@ export interface DocumentResponse {
   subType: string;
 }
 
-export type DocumentRequest = UploadWorkspaceDocumentRequest
+export type DocumentRequest = UploadWorkspaceDocumentRequest;

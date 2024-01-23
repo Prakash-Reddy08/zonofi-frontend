@@ -7,6 +7,9 @@ import {
 import {
   Button,
   colors,
+  CustomSvg,
+  Environment,
+  getConfigValue,
   getSelectedFilterIds,
   highlight,
   KeyboardItemMetaData,
@@ -32,8 +35,11 @@ import {
   getActiveManualPOOrderLines,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { View, StyleSheet, Text } from 'react-native';
-import { UseTableConfigSelector } from '@zonofi/seller-utilities';
+import { View, StyleSheet, Text, Pressable } from 'react-native';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 import {
   AppliedSmartFilterView,
@@ -64,6 +70,8 @@ export const SchemesScreen: React.FC = () => {
   const [toast, setToast] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [schemesData, setSchemesData] = useState([]);
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const userType = useGetLoggedInUserType();
 
   // Redux Selector
   const tokenValue = useAppSelector(getToken);
@@ -208,8 +216,8 @@ export const SchemesScreen: React.FC = () => {
   };
 
   useEffect(() => {
-   setPageNo(1)
-  },[Object.keys(appliedFilters)?.length && appliedFilters])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(
     () => {
@@ -389,7 +397,7 @@ export const SchemesScreen: React.FC = () => {
 
   const headerRight: HeaderFeatures[] = cfaView
     ? ['search', 'filter', 'calendar', 'pagination']
-    : ['search', 'filter', 'calendar', 'break', 'pagination'];
+    : ['search', 'filter', 'calendar', 'other', 'break', 'pagination'];
 
   return (
     <>
@@ -447,6 +455,37 @@ export const SchemesScreen: React.FC = () => {
               placeholderText: 'Search by SKU Code, Title',
               searchKeyboardHandler: true,
             }}
+            extraJSXElements={
+              isZonoDigital && userType === 'principal' && false
+                ? [
+                    <Pressable
+                      // onPress={() => setIsOpenAddScheme(true)}
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Scheme
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
             iconViewColor={theme.table.linearGradient.primary}
           />
           <AppliedSmartFilterView />
@@ -459,10 +498,12 @@ export const SchemesScreen: React.FC = () => {
           }}
         >
           {response?.isUninitialized || response?.isLoading ? (
-            <TableSkeleton
-              // columnCount={Object?.keys(columnConfig)?.length}
-              columnCount={5}
-            />
+            <View style={{ height: '82vh' }}>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            </View>
           ) : hasPromotions && !_.isEmpty(schemesData) ? (
             <SchemesList
               schemes={schemesData}
@@ -483,6 +524,7 @@ export const SchemesScreen: React.FC = () => {
               image={SVGS.NoSchemeIcon}
               header={'No schemes available.'}
               subHeader={''}
+              minHeight="85vh"
             />
           )}
         </LinearGradientCard>

@@ -298,9 +298,11 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
             onPress={uploadFile}
             gradientColors={Object.values(theme.gradientButton)}
             plainColor={theme.disabledButton.background}
+            style={styles.button}
             textStyle={[
               theme.fontConfig.bold,
               {
+                alignSelf: 'center',
                 color:
                   fileUploaded && _.isEmpty(error)
                     ? colors.white.color
@@ -337,11 +339,15 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     flex: 1,
     textAlign: 'center',
+    minHeight: '89vh',
   },
   contentMain: {
     width: '40%',
     height: '100%',
     alignSelf: 'center',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    minHeight: '80vh',
   },
   contentSectionOne: {
     // flex: 1,
@@ -352,7 +358,8 @@ const styles = StyleSheet.create({
     fontSize: 30,
   },
   contentSectionTwo: {
-    flex: 1,
+    // flex: 1,
+    height: '62.5%',
     textAlign: 'left',
   },
   fileBox: {
@@ -365,9 +372,12 @@ const styles = StyleSheet.create({
     cursor: 'pointer',
   },
   button: {
-    padding: 15,
-    borderRadius: 6,
-    backgroundColor: '#DFE0E0',
+    marginBottom: 10,
+    minHeight: 54,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'column',
+    borderRadius: 8
   },
   nextStep: {
     color: '#9295A5',

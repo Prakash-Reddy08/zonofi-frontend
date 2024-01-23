@@ -3,13 +3,15 @@ import {
   colors,
   highlight,
   LinearGradientCard,
-  LoadingSpinner,
   ThemeContext,
   KeyboardItemMetaData,
   TableSkeleton,
   ComingSoon,
+  getConfigValue,
+  Environment,
+  CustomSvg,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
   dispatch,
@@ -32,7 +34,7 @@ import {
   clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -43,6 +45,7 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
+  ProductAddDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -50,7 +53,11 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
-import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
+
+interface isOpenDrawerProps {
+  open: boolean;
+  type: 'edit' | 'details' | 'new';
+}
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -58,6 +65,10 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+
+  const [productDetailsAPI, productDetailsAPIResponse] =
+    useGetProductsListMutation();
+
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const location = useLocation();
@@ -71,7 +82,11 @@ export const ProductsScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [isOpen, setIsOpen] = React.useState(false);
+  const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
+    open: false,
+    type: 'new',
+  });
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -88,8 +103,22 @@ export const ProductsScreen: React.FC = () => {
   const [selectedTab, setSelectedTab] = useState(
     location.state?.selectedTab ?? 0
   );
-  const tabs = userType !== 'distributor' ? ['All'] : ['All', 'Recommended'];
-  const columnConfig = UseTableConfigSelector('Products');
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
+  const tabs =
+    userType !== 'distributor' || isZonoDigital
+      ? ['All']
+      : ['All', 'Recommended'];
+  const productsConfig = UseTableConfigSelector('Products');
+
+  const columnConfig = useMemo(() => {
+    if (!isZonoDigital && userType === 'principal') {
+      const { action, ...rest } = productsConfig;
+      return rest;
+    } else {
+      return productsConfig;
+    }
+  }, [isZonoDigital]);
 
   //Recommended Products Variables
   const [endRecordRecProducts, setEndRecordRecProducts] = useState(0);
@@ -139,7 +168,6 @@ export const ProductsScreen: React.FC = () => {
       filter?.stockFilter === '' &&
       composition === '';
     if (checkNewFilters) {
-      console.log(selectedPrincipal, 'selectedPrincipal', 'data testing');
       salesView
         ? fetchProducts({
             workspaceId: selectedPrincipal?.sellerId,
@@ -329,7 +357,7 @@ export const ProductsScreen: React.FC = () => {
         includeCFAs: true,
       },
     };
-    if (eventType === 'searchTerm' && searchKey?.length > 2) {
+    if (eventType === 'searchTerm') {
       productSearch(params);
     } else {
       fetchProducts(params);
@@ -337,8 +365,8 @@ export const ProductsScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    setPageNo(1)
-  },[Object.keys(appliedFilters)?.length && appliedFilters])
+    setPageNo(1);
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
@@ -461,6 +489,8 @@ export const ProductsScreen: React.FC = () => {
     }
   }, [location.state]);
 
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
+
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -480,7 +510,7 @@ export const ProductsScreen: React.FC = () => {
         ]}
         setSelectedId={setSelectedId}
         selectedId={item?.productVariants[0]?.id}
-        setIsOpen={setIsOpen}
+        setIsOpen={setIsOpenDeatilsDrawer}
         data={item?.productVariants[0]}
         enableDivider={true}
         keyboardItemMetaData={keyboardItemMetaData}
@@ -488,13 +518,34 @@ export const ProductsScreen: React.FC = () => {
     );
   };
 
+  const onClickEdit = (selectedProductId: number) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    productDetailsAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      body: {
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        productVariantId: selectedProductId,
+      },
+      params: {
+        pageNo: 1,
+        pageSize: 10,
+        customerId: selectedPrincipal?.inviteId,
+      },
+    });
+  };
+
   const onOpenDrawer = (id: number) => {
-    setIsOpen(true);
+    setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
   };
 
   const onCloseDrawer = () => {
-    setIsOpen(false);
+    setIsOpenDeatilsDrawer(false);
     setSelectedId(0);
   };
 
@@ -503,7 +554,7 @@ export const ProductsScreen: React.FC = () => {
       ? ['search']
       : cfaView
       ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'break', 'pagination'];
+      : ['search', 'filter', 'other', 'break', 'pagination'];
 
   return (
     <>
@@ -576,6 +627,42 @@ export const ProductsScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             iconViewColor={theme.table.linearGradient.primary}
+            extraJSXElements={
+              isZonoDigital && userType === 'principal'
+                ? [
+                    <Pressable
+                      onPress={() =>
+                        setIsOpenDrawer({
+                          open: true,
+                          type: 'new',
+                        })
+                      }
+                      style={{
+                        flexDirection: 'row',
+                        paddingHorizontal: 15,
+                        paddingVertical: 10,
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SVGS.AddCircle}
+                        colors={{
+                          fill: colors.steelBlue.color,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          color: colors.steelBlue.color,
+                          fontSize: 16,
+                          marginLeft: 5,
+                          ...theme.fontConfig.bold,
+                        }}
+                      >
+                        Add Product
+                      </Text>
+                    </Pressable>,
+                  ]
+                : []
+            }
           />
           <AppliedSmartFilterView />
         </View>
@@ -588,10 +675,12 @@ export const ProductsScreen: React.FC = () => {
         >
           {selectedTab === 0 ? (
             productsResponse?.isUninitialized || productsResponse?.isLoading ? (
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
+              <View style={{ height: '83vh' }}>
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
+                />
+              </View>
             ) : productsData?.length > 0 &&
               productsResponse?.data?.total > 0 ? (
               <ProductsList
@@ -605,9 +694,11 @@ export const ProductsScreen: React.FC = () => {
                 sortDirection={sortDirection}
                 setSortDirection={setSortDirection}
                 columnConfig={columnConfig}
+                onClickEdit={onClickEdit}
               />
             ) : filterEmpty ? (
               <EmptyView
+                minHeight={'85.5vh'}
                 image={SVGS.NoProducts}
                 header={'No products available.'}
                 subHeader={
@@ -616,6 +707,7 @@ export const ProductsScreen: React.FC = () => {
               />
             ) : (
               <EmptyView
+                minHeight="85.5vh"
                 image={SVGS.NoProducts}
                 header={'No filtered products available.'}
                 subHeader={
@@ -623,16 +715,17 @@ export const ProductsScreen: React.FC = () => {
                 }
               />
             )
-          ) : (
+          ) : isProdEnv ? (
             <ComingSoon featureName="Recommended order" />
-            // <RecommendedProducts
-            //   pageNo={recPageNo}
-            //   pageSize={recPageSize}
-            //   setEndRecord={setEndRecordRecProducts}
-            //   setStartRecord={setStartRecordRecProducts}
-            //   setTotalRecord={setTotalRecordsRecProducts}
-            //   onOpenDrawer={onOpenDrawer}
-            // />
+          ) : (
+            <RecommendedProducts
+              pageNo={recPageNo}
+              pageSize={recPageSize}
+              setEndRecord={setEndRecordRecProducts}
+              setStartRecord={setStartRecordRecProducts}
+              setTotalRecord={setTotalRecordsRecProducts}
+              onOpenDrawer={onOpenDrawer}
+            />
           )}
         </LinearGradientCard>
         {selectedTab === 0 && toast && (
@@ -672,10 +765,17 @@ export const ProductsScreen: React.FC = () => {
         )}
       </LinearGradientCard>
       <ProductDetailsDrawer
-        open={isOpen}
+        open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
+      />
+      <ProductAddDrawer
+        getProducts={getProducts}
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        productDetailsResponse={productDetailsAPIResponse?.data?.products}
+        productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
     </>
   );

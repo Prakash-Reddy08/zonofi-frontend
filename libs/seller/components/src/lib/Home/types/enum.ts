@@ -60,7 +60,7 @@ export enum OrderVariants {
   BILLED = 'billed',
   WAITING = 'waiting',
   SUBMITTED = 'Submitted',
-  APPROVED = 'Approved',
+  APPROVED = 'Acknowledged',
 }
 export enum OrderStatus {
   CREATED = 'Created',

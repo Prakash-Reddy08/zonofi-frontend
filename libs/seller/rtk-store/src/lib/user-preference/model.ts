@@ -35,6 +35,25 @@ export enum FilterType {
   SELECT_DATE = 'Select Date',
 }
 
+export enum DocumentSubType {
+  GST = 'gst_doc',
+  DRUG_LICENSE = 'drug_license',
+  SAMPLE_ORDER = 'sample_order',
+  SAMPLE_RETURN_ORDER = 'sample_return_order',
+  SAMPLE_PRODUCT_MAPPING = 'sample_product_mapping',
+  SAMPLE_STOCK_INVENTORY = 'sample_stock_inventory',
+}
+
+export enum DocumentMimeTypes {
+  PDF = 'application/pdf',
+  JPEG = 'image/jpeg',
+  PNG = 'image/png',
+  XLS = 'application/vnd.ms-excel',
+  XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  CSV = 'text/csv',
+  TXT = 'text/plain',
+}
+
 export interface SelectedPreferences {
   activeTab: string;
 }

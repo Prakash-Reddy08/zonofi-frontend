@@ -5,7 +5,6 @@ import {
   Navigate,
   useLocation,
   matchRoutes,
-  Outlet,
   useNavigate,
 } from 'react-router-dom';
 import {
@@ -29,6 +28,7 @@ import {
   getUserData,
   getUserPermissions,
   getUserRoles,
+  updateInviteChannelData,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useAppSelector,
@@ -58,6 +58,7 @@ import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
+import { PushNotificationPopUp } from '@zonofi/seller-components';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -122,6 +123,55 @@ const AppNavigator: React.FC = () => {
     location
   );
 
+  if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
+    const searchParams = new URLSearchParams(location.search);
+    const channelId = searchParams.get('channelId');
+    const principalWorkspaceId = searchParams.get('principalWorkspaceId');
+
+    dispatch(
+      updateInviteChannelData({
+        channelId,
+        principalWorkspaceId,
+        modalOpen: true,
+      })
+    );
+    navigate(ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path);
+    if (loggedInUserType === 'distributor') {
+      const foundPrincipal = linkedWorkSpaces?.find((item) => {
+        return item?.principalWorkspaceId === principalWorkspaceId;
+      });
+      if (foundPrincipal) {
+        if (
+          selectedPrincipalAccount.spaceName === '' ||
+          selectedPrincipalAccount.spaceName !== foundPrincipal?.spaceName
+        ) {
+          dispatch(
+            updateSelectedPrincipal({
+              customerName: foundPrincipal.spaceName,
+              id: foundPrincipal.id,
+              inviteId: foundPrincipal.inviteId,
+              principalWorkspaceId: foundPrincipal.principalWorkspaceId,
+              spaceName: foundPrincipal.spaceName,
+              workspaceId: foundPrincipal.clientWorkspaceId,
+              referenceNumber: 0,
+            })
+          );
+          dispatch(
+            updatePrincipalWorkspaceDetails({
+              sellerId: foundPrincipal.principalWorkspaceId,
+              customerId: foundPrincipal.clientWorkspaceId,
+              type: '',
+              inviteId: foundPrincipal.inviteId,
+              id: foundPrincipal.id,
+              isCfa: false,
+              spaceName: foundPrincipal.spaceName,
+            })
+          );
+        }
+      }
+    }
+  }
+
   if (shouldCommerceAppBeRendered) {
     if (loggedInUserType === 'distributor') {
       const url = location.pathname;
@@ -131,7 +181,7 @@ const AppNavigator: React.FC = () => {
       if (principalIndex !== -1 && principalIndex < urlParts.length - 1) {
         const name = urlParts[principalIndex + 1];
         const foundPrincipal = linkedWorkSpaces?.find((item) => {
-          return item?.spaceName === name;
+          return item?.spaceName?.split(' ').join('-') === name;
         });
         if (foundPrincipal) {
           if (
@@ -266,7 +316,7 @@ const AppNavigator: React.FC = () => {
 
   return (
     <>
-      <FavIcon connectedPOD={connectedPOD.pod} />
+      <FavIcon />
       {shouldCommerceAppBeRendered ? (
         <BaseLayout
           header={shouldHeaderBeRendered && !shouldSettingsHeaderBeRendered}
@@ -283,10 +333,9 @@ const AppNavigator: React.FC = () => {
           }
           component={<CommerceWebApp />}
         />
-      ) : // : shouldCommunicationAppBeRendered ? (
-      //   <BaseLayout header={false} component={<CommunicationWebAppScreen />} />
-      // )
-      shouldSupportAppBeRendered ? (
+      ) : shouldCommunicationAppBeRendered ? (
+        <BaseLayout header={true} component={<CommunicationWebAppScreen />} />
+      ) : shouldSupportAppBeRendered ? (
         <BaseLayout header={true} component={<SupportWebApp />} />
       ) : shouldSuperAdminAppBeRendered ? (
         <BaseLayout header={true} component={<SuperAdminWebApp />} />
@@ -475,6 +524,7 @@ const AppNavigator: React.FC = () => {
         </Routes>
       )}
       <OrdersCart />
+      <PushNotificationPopUp />
     </>
   );
 };
@@ -542,7 +592,7 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
         'products',
         'returns',
         'invoices',
-        'workspace-config'
+        'workspace-config',
       ].includes(location.pathname.split('/').slice(-1)[0])
     ) {
       matching = true;

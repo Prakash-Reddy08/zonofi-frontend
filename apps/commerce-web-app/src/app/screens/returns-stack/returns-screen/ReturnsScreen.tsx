@@ -17,6 +17,8 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   TableSkeleton,
   ComingSoon,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -62,7 +64,7 @@ export const ReturnsScreen: React.FC = () => {
   //Constant Variables
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -256,7 +258,7 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
-  const btnsDropDownList = [
+  const allBtnsDropDownList = [
     {
       buttonName: 'Manual Returns',
       filePath: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.path,
@@ -269,6 +271,9 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
+  const btnsDropDownList = isPharmConnect
+    ? allBtnsDropDownList
+    : [allBtnsDropDownList[0]];
   // const sortByDocumentDate = (returnOrders: ReturnOrder[]) => {
   //   return cloneDeep(returnOrders).sort(
   //     (a, b) => Date.parse(b.documentDate) - Date.parse(a.documentDate)
@@ -490,9 +495,11 @@ export const ReturnsScreen: React.FC = () => {
     dispatch(updateSelectedCategory({ id: '', name: '' }));
   }, []);
 
+  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
-      {!cfaView ? (
+      {!cfaView && !isProdEnv ? (
         <SummaryCardHeader heading={'Returns'} cards={cards} />
       ) : (
         <View
@@ -500,8 +507,7 @@ export const ReturnsScreen: React.FC = () => {
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
-            // marginVertical: 10,
-            marginVertical: '3vh',
+            marginVertical: isProdEnv ? '3vh' : 10,
           }}
         >
           <Text
@@ -514,7 +520,7 @@ export const ReturnsScreen: React.FC = () => {
           >
             Returns
           </Text>
-          {isUserPermitted && (
+          {!isProdEnv && isUserPermitted && (
             <CommonHeaderButtonDropdown
               title="Create Return"
               data={btnsDropDownList}
@@ -531,101 +537,113 @@ export const ReturnsScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        {/* <ComingSoon featureName="Returns" /> */}
-        <View style={{ paddingHorizontal: 20 }}>
-          <CustomHeader
-            left={principalView ? [] : ['tabs']}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
-            filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.importSources,
-                ListInputItemOptions.returnStatus,
-              ],
-              stringInputItemOptions: [],
-            }}
-            heading={{ text: 'Returns' }}
-            pagination={{
-              startRecord: response?.data?.startRecord ?? 0,
-              endRecord: response?.data?.endRecord ?? 0,
-              totalRecords: response?.data?.totalRecords ?? 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(response?.data?.totalRecords / pageSize ?? 0),
-              pageSize: pageSize,
-              setPageSize: onSelectPage,
-            }}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-            }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: setDateSelectionRange,
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            extraJSXElements={
-              !cfaView &&
-              selectedPrincipal.type === 'P' &&
-              isUserPermittedToCreateReturn
-                ? [
-                    <CommonHeaderButtonDropdown
-                      title="Create Return"
-                      data={btnsDropDownList}
-                      navigatePage={navigatePage}
-                      isCfa={false}
-                    />,
-                  ]
-                : undefined
-            }
-            search={{
-              renderSearchCard: renderReturnSearchCard,
-              searchData: searchReturns?.returnOrders,
-              handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
-              placeholderText:
-                'Search by Return Order Number, Debit Note and Return CO Number',
-            }}
-          />
-          <AppliedSmartFilterView />
-        </View>
-        <View style={{ zIndex: -1, flex: 1 }}>
-          {isLoading ? (
-            <TableSkeleton columnCount={5} />
-          ) : !_.isEmpty(allReturns?.returnOrders) ? (
-            <ReturnsAllList
-              data={allReturns?.returnOrders}
-              setSortBy={setSortBy}
-              sortDirection={sortDirection}
-              setSortDirection={setSortDirection}
-              columnConfig={
-                selectedTab === 1 ? returnsDraftConfig : returnsAllColumnConfig
-              }
-              handleNavigate={handleNavigate}
-            />
-          ) : (
-            <EmptyView
-              image={SVGS.NoProducts}
-              header={
-                isSearchShow
-                  ? 'No matching Returns for the applied filter.'
-                  : !filterEmpty
-                  ? 'You are yet to submit any returns, to file returns please click on return order.'
-                  : 'No matching returns for the applied filter.'
-              }
-              subHeader={''}
-            />
-          )}
-        </View>
+        {isProdEnv ? (
+          <ComingSoon featureName="Returns" />
+        ) : (
+          <>
+            <View style={{ paddingHorizontal: 20 }}>
+              <CustomHeader
+                left={principalView ? [] : ['tabs']}
+                right={[
+                  'search',
+                  'filter',
+                  'columns',
+                  'calendar',
+                  'other',
+                  'pagination',
+                ]}
+                filter={{
+                  listInputItemOptions: [
+                    ListInputItemOptions.cfa,
+                    ListInputItemOptions.importSources,
+                    ListInputItemOptions.returnStatus,
+                  ],
+                  stringInputItemOptions: [],
+                }}
+                heading={{ text: 'Returns' }}
+                pagination={{
+                  startRecord: response?.data?.startRecord ?? 0,
+                  endRecord: response?.data?.endRecord ?? 0,
+                  totalRecords: response?.data?.totalRecords ?? 0,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(
+                    response?.data?.totalRecords / pageSize ?? 0
+                  ),
+                  pageSize: pageSize,
+                  setPageSize: onSelectPage,
+                }}
+                tabs={{
+                  setSelectedTab: setSelectedTab,
+                  selectedTab: selectedTab,
+                  tabContent: tabs,
+                }}
+                calendar={{
+                  dateSelectionRange: dateSelectionRange,
+                  setDateSelectionRange: setDateSelectionRange,
+                  open: openCalender,
+                  setOpen: setOpenCalender,
+                }}
+                extraJSXElements={
+                  !cfaView &&
+                  selectedPrincipal.type === 'P' &&
+                  isUserPermittedToCreateReturn
+                    ? [
+                        <CommonHeaderButtonDropdown
+                          title="Create Return"
+                          data={btnsDropDownList}
+                          navigatePage={navigatePage}
+                          isCfa={false}
+                        />,
+                      ]
+                    : undefined
+                }
+                search={{
+                  renderSearchCard: renderReturnSearchCard,
+                  searchData: searchReturns?.returnOrders,
+                  handleKeyEnter: handleKeyEnter,
+                  showSearchCard: showSearchCard,
+                  placeholderText:
+                    'Search by Return Order Number, Debit Note and Return CO Number',
+                }}
+              />
+              <AppliedSmartFilterView />
+            </View>
+            <View style={{ zIndex: -1, flex: 1 }}>
+              {isLoading ? (
+                <View style={{ height: '72vh' }}>
+                  <TableSkeleton columnCount={5} />
+                </View>
+              ) : !_.isEmpty(allReturns?.returnOrders) ? (
+                <ReturnsAllList
+                  data={allReturns?.returnOrders}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  columnConfig={
+                    selectedTab === 1
+                      ? returnsDraftConfig
+                      : returnsAllColumnConfig
+                  }
+                  handleNavigate={handleNavigate}
+                />
+              ) : (
+                <EmptyView
+                  image={SVGS.NoProducts}
+                  minHeight={'75vh'}
+                  header={
+                    isSearchShow
+                      ? 'No matching Returns for the applied filter.'
+                      : !filterEmpty
+                      ? 'You are yet to submit any returns, to file returns please click on return order.'
+                      : 'No matching returns for the applied filter.'
+                  }
+                  subHeader={''}
+                />
+              )}
+            </View>
+          </>
+        )}
       </LinearGradientCard>
       <CfaSelectionModal
         open={openSelectionModal}

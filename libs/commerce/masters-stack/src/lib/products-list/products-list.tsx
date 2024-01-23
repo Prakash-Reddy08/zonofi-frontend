@@ -24,6 +24,7 @@ import {
   getSearchActive,
   dispatch,
   updateSearchActive,
+  EditLineData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -36,6 +37,8 @@ import {
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
+import Popup from 'reactjs-popup';
+import { Hoverable } from 'react-native-web-hover';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -48,6 +51,14 @@ export interface ProductsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
+  orderData?: EditLineData[];
+  setOrderData?: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
+  editOrder?: boolean;
+  onClickEdit?: (id: number) => any;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -61,6 +72,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   selectedRows,
   setSelectedRows,
   columnConfig,
+  orderData,
+  setOrderData,
+  editOrder = false,
+  onClickEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -205,6 +220,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           (x: POLineData) => Number(x?.productVariantId) === product?.id
         )?.quantity || 0;
 
+      const productInOrder = orderData?.find(
+        (line) => line?.productVariantId === product?.id
+      );
       const promotion = product.promotions && product.promotions[0];
 
       let allOffers = [
@@ -231,7 +249,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             <ProtectedTouchableOpacity
               permissions={['order_write']}
               onPress={() => {
-                if (productInACart === 0) {
+                if (editOrder) {
+                  if (!productInOrder) {
+                    if (selectedIds?.includes(product?.id)) {
+                      setSelectedIds(
+                        selectedIds.filter((x) => x !== product?.id)
+                      );
+                      setSelectedRows(
+                        selectedRows.filter((x) => x?.id !== product?.id)
+                      );
+                    } else {
+                      setSelectedIds([...selectedIds, product?.id]);
+                      setSelectedRows([...selectedRows, product]);
+                    }
+                  }
+                } else if (productInACart === 0) {
                   if (selectedIds?.includes(product?.id)) {
                     setSelectedIds(
                       selectedIds.filter((x) => x !== product?.id)
@@ -252,12 +284,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             >
               <Image
                 source={{
-                  uri:
-                    productInACart === 0
+                  uri: editOrder
+                    ? !productInOrder
                       ? selectedIds?.includes(product?.id)
                         ? SVGS.Checked
                         : SVGS.DefaultCheck
-                      : SVGS.DefaultCheck,
+                      : SVGS.DefaultCheck
+                    : productInACart === 0
+                    ? selectedIds?.includes(product?.id)
+                      ? SVGS.Checked
+                      : SVGS.DefaultCheck
+                    : SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -483,6 +520,85 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           defaultMOQ:
             product?.minOrderQty ?? product?.promotions?.[0]?.minQtyASC,
         },
+        addToOrder: {
+          product: product,
+          productInOrder: productInOrder,
+          setOrderData: setOrderData,
+        },
+        action: (
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            <Popup
+              trigger={
+                <span
+                  style={{
+                    color: '#9295a5',
+                    fontSize: 24,
+                    cursor: 'pointer',
+                  }}
+                >
+                  &#8942;
+                </span>
+              }
+              position={['bottom right']}
+              on={['click']}
+              closeOnDocumentClick
+              nested
+            >
+              <View style={styles.popupContainer}>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() => onClickEdit && onClickEdit(product?.id)}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                      >
+                        Edit
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() => {}}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                      >
+                        Disable
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+              </View>
+            </Popup>
+          </View>
+        ),
       };
     });
   };
@@ -495,16 +611,34 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           : SVGS.Neutral
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
-      const temp = data
-        ?.filter((x: any) => x?.productInCart === 0 && x?.id)
-        ?.map((x: any) => x?.id);
-      const tempRow = data?.filter((x: any) => x?.productInCart === 0 && x?.id);
-      if (selectedIds?.length !== 0) {
-        setSelectedIds([]);
-        setSelectedRows([]);
+      if (editOrder) {
+        const temp = data
+          ?.filter((x: ProductVariants) => !x?.productInOrder && x?.id)
+          ?.map((x: any) => x?.id);
+        const tempRow = data?.filter(
+          (x: ProductVariants) => !x?.productInOrder && x?.id
+        );
+        if (selectedIds?.length !== 0) {
+          setSelectedIds([]);
+          setSelectedRows([]);
+        } else {
+          setSelectedIds(temp);
+          setSelectedRows(tempRow);
+        }
       } else {
-        setSelectedIds(temp);
-        setSelectedRows(tempRow);
+        const temp = data
+          ?.filter((x: ProductVariants) => x?.productInCart === 0 && x?.id)
+          ?.map((x: any) => x?.id);
+        const tempRow = data?.filter(
+          (x: ProductVariants) => x?.productInCart === 0 && x?.id
+        );
+        if (selectedIds?.length !== 0) {
+          setSelectedIds([]);
+          setSelectedRows([]);
+        } else {
+          setSelectedIds(temp);
+          setSelectedRows(tempRow);
+        }
       }
     },
   };
@@ -551,9 +685,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
       wrapperClassName="fixActionColumn"
+      maxHeight={'85.5vh'}
     />
   );
-};;
+};
 const styles = StyleSheet.create({
   ptsWrapper: {
     display: 'flex',
@@ -577,6 +712,23 @@ const styles = StyleSheet.create({
   },
   marginWrapper: {
     color: '#24118A',
+  },
+  paddingRow: {
+    paddingLeft: 8,
+    paddingVertical: 6,
+    paddingRight: 12,
+  },
+  popupContainer: {
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.29,
+    shadowRadius: 12,
+    shadowOffset: { height: 4, width: 0 },
+    backgroundColor: colors.white.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+    paddingVertical: 6,
+    minWidth: 100,
   },
 });
 export default ProductsList;

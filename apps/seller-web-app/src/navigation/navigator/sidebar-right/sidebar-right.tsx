@@ -18,6 +18,8 @@ import {
   ALL_ROUTES,
   colors,
   CustomSvg,
+  Environment,
+  getConfigValue,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -33,6 +35,7 @@ import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-sele
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
 import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
 import { DtTourSidebarRightRefs } from '../base-layout/base-layout-new';
+import { PoweredBy } from '@zonofi/seller-design-system';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -40,6 +43,7 @@ interface SideBarRightProps {
 
 export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
   const location = useLocation();
@@ -153,8 +157,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                 <CustomSvg
                   colors={
                     isHighlighted
-                      ? { fill: colors.royalOrange.color }
-                      : { fill: theme.primary }
+                      ? { fill: theme.sideBar.right.hoverIconColor }
+                      : { fill: theme.sideBar.right.iconColor }
                   }
                   width={24}
                   height={24}
@@ -163,8 +167,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                 <Text
                   style={{
                     color: isHighlighted
-                      ? colors.royalOrange.color
-                      : theme.opacity.primary,
+                      ? theme.sideBar.right.hoverIconColor
+                      : theme.sideBar.right.iconColor,
                     textAlign: 'center',
                     fontSize: 12,
                     ...theme.fontConfig.semiBold,
@@ -191,11 +195,14 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     };
 
     const isPrincipalsSelected = selectedSidebarKey === 'principals';
+    const isShowPrincipalDropDown =
+      selectedSidebarKey === 'principals' ||
+      (loggedInUser === 'distributor' && selectedSidebarKey === 'home');
 
     return sideBarList?.map((prop, key) => {
       return (
         <>
-          {isPrincipalsSelected && key === 0 && (
+          {isShowPrincipalDropDown && key === 0 && (
             <PrincipalSelectionDropDownButton
               dt_tour_ref={tourRefs.dt_principal_selection}
             />
@@ -225,7 +232,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
         {renderAppSideBar()}
       </ScrollView>
 
-      <img src={SHARED_SVGS.brandLogoWhite} style={{ width: 55 }} />
+      <PoweredBy />
     </View>
   );
 };

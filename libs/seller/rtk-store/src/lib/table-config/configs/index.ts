@@ -1,8 +1,5 @@
 export * from './track-po-config';
-export * from './customer-config';
-export * from './order-details-config';
-export * from './cfa-customer-config';
-export * from './cfa-select-customer-config';
+export * from './order-details-config-upload';
 export * from './cart-config';
 export * from './track-po-details-config';
 export * from './customer';
@@ -23,3 +20,5 @@ export * from './principal/schemes-cfa-config';
 export * from './support-user-config';
 export * from './assigned-customers-config';
 export * from './support-user-manage-access-config';
+export * from './comms';
+export * from './bulk-customer-upload-config';

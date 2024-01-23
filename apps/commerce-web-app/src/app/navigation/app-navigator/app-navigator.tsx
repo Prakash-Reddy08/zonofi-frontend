@@ -31,6 +31,7 @@ import {
   CustomersGroupsScreen,
   DivisionScreen,
   PaymentDetailsScreen,
+  CustomersBulkUploadScreen,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -76,13 +77,6 @@ export const AppNavigator = () => {
     <>
       <Routes>
         <Route
-          path={CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.path}
-          element={permissionWrapper(
-            CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.permissions,
-            PoOrderDetailsScreen
-          )}
-        />
-        <Route
           path={CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.path}
           element={permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions,
@@ -90,13 +84,25 @@ export const AppNavigator = () => {
           )}
         />
       </Routes>
+
+      {useRoutes(
+        [
+          CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.path,
+          CFA_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS,
+        ].map((path) => ({
+          path,
+          element: permissionWrapper(
+            CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.permissions,
+            PoOrderDetailsScreen
+          ),
+        }))
+      )}
+
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_LIST,
           CUSTOMER_COMMERCE_APP_ROUTES.LEDGERS_LIST.path,
-          // CFA_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMERS_LIST,
-          // PRINCIPAL_COMMERCE_APP_ROUTES.LEDGERS_CUSTOMER_LIST,
         ].map((path) => ({
           path,
           element: permissionWrapper(
@@ -369,6 +375,12 @@ export const AppNavigator = () => {
             ),
           })
         )
+      )}
+      {useRoutes(
+        [CFA_COMMERCE_APP_ROUTES.CUSTOMER_BULK_FILE_UPLOAD].map((path) => ({
+          path,
+          element: permissionWrapper([], CustomersBulkUploadScreen),
+        }))
       )}
     </>
   );

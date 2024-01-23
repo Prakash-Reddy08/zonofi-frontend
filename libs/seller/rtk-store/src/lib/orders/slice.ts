@@ -16,6 +16,7 @@ import {
   cartSummary,
   AddItemToActiveOrderRequest,
   PoOrderDetailsResponse,
+  MappingEventData,
 } from './model';
 import _ from 'lodash';
 
@@ -227,6 +228,7 @@ export const ordersSlice = createSlice({
               taxAmount: '',
               discount: '',
               total: '',
+              customerId: '',
               totalWithTax: 0,
               proratedPrice: '',
               status: '',
@@ -278,6 +280,7 @@ export const ordersSlice = createSlice({
             unitPrice: x?.unitPrice ?? 0,
             CFA: x.cfa,
             quantity: x.quantity,
+            uploadedQty: x?.uploadedQty,
             divisionId: x.divisionId,
             orderId: x.orderId ?? 0,
             product: {
@@ -304,6 +307,67 @@ export const ordersSlice = createSlice({
       }
 
       state.activePOOrder = activeOrder;
+    },
+    updatePOFileLineByEvent(
+      state,
+      action: PayloadAction<{
+        mappingEventData: MappingEventData;
+        poFileIndex: number;
+        poFileLineIndex: number;
+      }>
+    ) {
+      const eventData = action.payload?.mappingEventData;
+      const matchingFileIndex = action.payload?.poFileIndex;
+      const matchingLineIndex = action.payload?.poFileLineIndex;
+
+      const activePOOrders: PoListOrderResponse = JSON.parse(
+        JSON.stringify(state.activePOOrder)
+      );
+
+      if (
+        activePOOrders?.files &&
+        activePOOrders?.files[matchingFileIndex]?.lines
+      ) {
+        const oldLines = activePOOrders.files[matchingFileIndex].lines;
+        if (oldLines) {
+          let updatedLineData: POLineData = oldLines[matchingLineIndex];
+          updatedLineData = {
+            ...updatedLineData,
+            divisionName: eventData?.divisionName,
+            status: eventData?.status,
+            orderLineId: eventData?.orderLineId,
+            productVariantId: eventData?.productVariantId,
+            quantity: eventData?.quantity,
+            errorMessage: eventData?.errorMessage,
+            taxCategory: eventData?.taxCategory,
+            promotionId: eventData?.promotionId,
+            unitPrice: eventData?.orderLine?.unitPrice,
+            discountedUnitPrice: eventData?.orderLine?.discountedUnitPrice,
+            linePriceWithTax: eventData?.orderLine?.linePriceWithTax?.toString(),
+            linePrice: eventData?.orderLine?.linePrice?.toString(),
+            proratedLinePriceWithTax: eventData?.orderLine?.proratedLinePriceWithTax?.toString(),
+            proratedLinePrice: eventData?.orderLine?.proratedLinePrice?.toString(),
+            discountedLinePrice: eventData?.orderLine?.discountedLinePrice?.toString(),
+            discountedLinePriceWithTax: eventData?.orderLine?.discountedLinePriceWithTax?.toString(),
+            CFAId: eventData?.orderLine?.CFAId,
+            CFA: eventData?.orderLine?.CFA,
+            orderId: eventData?.orderLine?.orderId,
+            product: {
+              name: '',
+              description: eventData?.distributorProductName,
+              sku: eventData?.principalErpSku,
+              MOQ: eventData?.moq,
+              packSize: eventData?.packSize,
+              productVariantId: eventData?.productVariantId,
+            },
+          };
+          const updatedPOLines: POLineData[] = [...oldLines];
+          updatedPOLines[matchingLineIndex] = updatedLineData;
+          activePOOrders.files[matchingFileIndex].lines = updatedPOLines;
+        }
+      }
+
+      state.activePOOrder = activePOOrders;
     },
   },
   extraReducers: (builder) => {
@@ -369,6 +433,7 @@ export const {
   updatePOFileLine,
   updatePOFile,
   updateCartSummary,
+  updatePOFileLineByEvent,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>

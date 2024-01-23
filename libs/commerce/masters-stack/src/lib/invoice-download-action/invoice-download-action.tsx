@@ -61,7 +61,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
   const [downloadType, setDownloadType] = useState<DownloadType>(
-    DownloadType.IL
+    DownloadType.AIOCD
   );
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [downloadInvoice, downloadInvoiceResponse] =
@@ -129,28 +129,28 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const renderOptions = () => (
     <>
       <View style={{ marginLeft: -7, width: '100%' }}>
-        <CheckListItem
-          listItem={{
-            id: DownloadType.IL,
-            value: 'CSV',
-            fontSize: 13,
-          }}
-          onPress={() => {
-            setDownloadType(DownloadType.IL);
-          }}
-          selectedIds={[downloadType]}
-          showCheckIcon={true}
-        />
-      </View>
-      <View style={{ marginLeft: -7, width: '100%' }}>
-        <CheckListItem
+        {/* <CheckListItem
           listItem={{
             id: DownloadType.AIOCD,
-            value: 'AIOCD',
+            value: 'AIOCD Format (CSV)',
             fontSize: 13,
           }}
           onPress={() => {
             setDownloadType(DownloadType.AIOCD);
+          }}
+          selectedIds={[downloadType]}
+          showCheckIcon={true}
+        /> */}
+      </View>
+      <View style={{ marginLeft: -2, width: '100%' }}>
+        <CheckListItem
+          listItem={{
+            id: DownloadType.AIOCD,
+            value: 'Universal CSV Invoice',
+            fontSize: 13,
+          }}
+          onPress={() => {
+            setDownloadType(DownloadType.IL);
           }}
           selectedIds={[downloadType]}
           showCheckIcon={true}
@@ -182,35 +182,12 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       }
       right={
         <View
-          style={{ flexDirection: 'row', alignItems: 'center', minWidth: 300 }}
+          style={{ flexDirection: 'row', alignItems: 'center', minWidth: 460 }}
         >
-          <CheckListItem
-            listItem={{
-              id: DownloadType.IL,
-              value: 'CSV',
-              fontSize: 13,
-              icon: (
-                <Image
-                  source={{
-                    uri:
-                      downloadType === DownloadType.IL
-                        ? SVGS.Checked
-                        : SVGS.CheckBox,
-                  }}
-                  style={styles.checkBox}
-                />
-              ),
-            }}
-            showCheckIcon={false}
-            onPress={() => {
-              setDownloadType(DownloadType.IL);
-            }}
-            selectedIds={[downloadType]}
-          />
-          <CheckListItem
+          {/* <CheckListItem
             listItem={{
               id: DownloadType.AIOCD,
-              value: 'AIOCD',
+              value: 'AIOCD Format (CSV)',
               fontSize: 13,
               icon: (
                 <Image
@@ -227,6 +204,29 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
             showCheckIcon={false}
             onPress={() => {
               setDownloadType(DownloadType.AIOCD);
+            }}
+            selectedIds={[downloadType]}
+          /> */}
+          <CheckListItem
+            listItem={{
+              id: DownloadType.AIOCD,
+              value: 'Universal CSV Invoice',
+              fontSize: 13,
+              icon: (
+                <Image
+                  source={{
+                    uri:
+                      downloadType === DownloadType.IL
+                        ? SVGS.Checked
+                        : SVGS.CheckBox,
+                  }}
+                  style={styles.checkBox}
+                />
+              ),
+            }}
+            showCheckIcon={false}
+            onPress={() => {
+              setDownloadType(DownloadType.IL);
             }}
             selectedIds={[downloadType]}
           />
@@ -308,7 +308,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
         onOpen={() => setHighlight(true)}
         onClose={() => setHighlight(false)}
         content={
-          <View style={{ backgroundColor: theme.primary, padding: 10 }}>
+          <View style={{ backgroundColor: theme.primary, padding: 10, width: 170 }}>
             {fromDetails ? (
               <>
                 <Text
@@ -356,7 +356,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                   style={{
                     fontFamily: theme.fontConfig.semiBold.fontFamily,
                     fontSize: 16,
-                    textAlign: 'center',
+                    textAlign: 'left',
                     paddingBottom: 10,
                   }}
                 >
@@ -376,6 +376,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                     padding: 6,
                     borderRadius: 4,
                     width: 132,
+                    alignSelf: 'center',
                   }}
                   textStyle={[
                     {

@@ -114,8 +114,9 @@ export const filtersApi = Api.injectEndpoints({
       query: (args) => ({
         url: `teams/list/${
           args.workspaceId
-        }?includeCustomerGroups=${true}&includePendingInvites=${true}&includeInactive=${true}`,
+        }?includeCustomerGroups=${true}`,
         method: 'GET',
+        params: args
       }),
       providesTags: ['TeamInvites'],
     }),
@@ -243,12 +244,12 @@ export const filtersApi = Api.injectEndpoints({
               response?.data?.customers,
               'customerId',
               'customerName',
-              ListInputItemOptions.cfaCustomers
+              ListInputItemOptions.customers
             )?.filter((x: any) => x.value);
             dispatch(
               addListInputItems({
                 inputItems: customerInputItems,
-                key: ListInputItemOptions.cfaCustomers,
+                key: ListInputItemOptions.customers,
               })
             );
 

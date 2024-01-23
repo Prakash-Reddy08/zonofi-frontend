@@ -15,14 +15,15 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPER_ADMIN_ROUTES,
   USERS_LIST,
+  ALL_ROUTES,
 } from '@zonofi/shared';
-import Icon from 'react-native-easy-icon';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { LogoutMenu } from '../Home/DistributorHome/LogoutMenu';
 import { HelpMenu } from '../HelpMenu';
 import { FeedsButton } from '../Feeds';
+import Icon from 'react-native-easy-icon';
 
 const sidebarKeyDisplayTextMap = {
   principals: '',
@@ -36,6 +37,7 @@ const sidebarKeyDisplayTextMapForSuperAdmin = {
   [SUPER_ADMIN_ROUTES?.ROLES_LIST]: 'Roles & Access',
   [USERS_LIST?.USERS]: 'Platform Support Users',
 };
+
 export const AppHeader = ({
   selectedSidebarKey,
   toggleKeyboardShortcutsModal = () => {},
@@ -80,6 +82,9 @@ export const AppHeader = ({
     }
     if (loggedInUserType === 'super-admin') {
       displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
+    }
+    if (location.pathname === ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path) {
+      displayText = 'Messages';
     }
     if (location?.state?.headerText) {
       displayText = location.state.headerText;
@@ -144,6 +149,7 @@ export const AppHeader = ({
             paddingHorizontal: 12,
             paddingVertical: 8,
             alignItems: 'center',
+            maxWidth: '110vw',
             justifyContent: 'space-between',
           },
           { backgroundColor: theme.header.primary },
@@ -165,6 +171,7 @@ export const AppHeader = ({
                 />
                 <View style={{ marginTop: 2 }}>
                   <CartButton
+                    isHeader={true}
                     navigateToUploadOrderFilePath={() =>
                       navigate(
                         CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(

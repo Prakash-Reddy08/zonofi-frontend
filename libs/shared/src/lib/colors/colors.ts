@@ -98,7 +98,17 @@ export const colors = {
     color: '#808080',
     primary: '#808285',
     opacity10: '#8082851A',
+    opacity20: '#80828533',
     opacity80: '#808285CC',
+  },
+  slateGray: {
+    color: '#6F7D92',
+  },
+  lightSlateGrey: {
+    color: '#EEEFF2',
+  },
+  darkSlateGrey: {
+    color: '#616F81',
   },
   arsenic: {
     primary: '#3E454A',
@@ -204,7 +214,7 @@ export const colors = {
   yellow: { color: '#A39B36' },
   mediumJungleGreen: { color: '#1e3334' },
   blackCoffee: { color: '#36282e', primary: '#24252ee3' },
-  raisinBlack: { color: '#202027', primary: '#1E1F27' },
+  raisinBlack: { color: '#202027', primary: '#1E1F27', secondary: '#1D1D22' },
   darkCharcoal: {
     color: '#2D2D34',
     opacity67: '#2D2D34AB',
@@ -252,6 +262,10 @@ export const colors = {
   darkJungleGreen: { color: '#1b1c24' },
   cadetBlue: { color: '#A7AEBC', primary: '#ADB0C3' },
   darkBlueLinearGradient: { firstColor: '#4481B4', secondColor: '#22415A' },
+  zonoDigitalBlueLinearGradient: {
+    firstColor: '#34A7E8',
+    secondColor: '#77C4F0',
+  },
   lavenderGray: { color: '#BDC2CE' },
   budGreen: { color: '#7FBB5C' },
   persianRed: { color: '#C93532', opacity10: '#C935321A' },
@@ -299,7 +313,7 @@ export const colors = {
     opacity20: '#49299933',
   },
   lightGoldenrodYellow: {
-    color: '#FDF7D6',
+    color: '#F5EFCF',
   },
   metallicSunburst: {
     color: '#9C8743',
@@ -328,5 +342,51 @@ export const colors = {
   hollyHock: { color: '#853071', opacity20: '#85307150' },
   allMadeUp: { color: '#eed3e8' },
   darkSilver: { color: '#707070', opacity20: '#70707033' },
-  pianoBlack: { color: '#1D1D22' },
+  zonoDigitalBlue: { color: '#34A7E8' },
+  zonoDigitalRed: { color: '#E83535' },
+  zonoDigitalGreen: {
+    color: '#3FC227',
+  },
+  electricViolet: {
+    color: '#8135E8',
+  },
+  blackCrow: {
+    color: '#132C45',
+  },
+  paleLavenderPink: {
+    color: '#EED3E9',
+  },
+  roseQuartz: {
+    color: '#F1D5D6',
+  },
+  powderBlue: {
+    color: '#DEF0FC',
+  },
+  paleGreen: {
+    color: '#DEE8CA',
+  },
+  periwinkle: {
+    color: '#DBD1F5'
+  },
+  lightCyan: {
+    color: '#DBF5F5',
+  },
+  lightSteelBlue: {
+    color: '#DCE2E9',
+  },
+  darkOliveGreen: {
+    color: '#A38E4E',
+  },
+  maroon: {
+    color: '#862E29',
+  },
+  navyBlue: {
+    color: '#24118A',
+  },
+  mediumTeal: {
+    color: '#65A49E',
+  },
+  gunmetalGray: {
+    color: '#5D5E60',
+  }
 };

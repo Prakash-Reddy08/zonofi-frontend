@@ -13,6 +13,7 @@ export enum ListInputItemOptions {
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
+  cities = 'Cities',
   groups = 'Groups',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
@@ -33,6 +34,12 @@ export enum ListInputItemOptions {
   returnType = 'Return Type',
   returnLineStatus = 'Return Line Status',
   ledgerTransactionType = 'Transaction Type',
+  multiMapping = 'Multi Mapping',
+  modifiedQty = 'Modified Quantity',
+  teamMemberType = 'Type',
+  importSource = 'Import Source',
+  view = 'View',
+  alphabets = 'By Alphabets',
 }
 
 export enum StringInputItemOptions {
@@ -241,6 +248,16 @@ export interface TeamMember {
   cfas: Cfas[];
   divisions: Division_[];
   assignedCustomers?: string;
+  teamCustomers?: AssignedCustomer[];
+}
+
+export interface AssignedCustomer {
+  customerCode: string;
+  id: string;
+  name: string;
+  phone: string;
+  state: string;
+  teamMemberId: string;
 }
 
 interface CustomerGroup {
@@ -373,6 +390,9 @@ export interface TranslationsResponseData {
 
 export interface TeamMembersRequest {
   workspaceId: string;
+  includePendingInvites: boolean;
+  includeInactive: boolean;
+  includeTeamCustomersMapping?: boolean;
 }
 
 export interface OrderFilterRequest {
@@ -387,16 +407,18 @@ export interface OrderFilterRequest {
   includeCustomer?: boolean;
   includeStatus?: boolean;
   includeCFA?: boolean;
+  includeTeamCustomersMapping?: boolean;
   includeDivision?: boolean;
   searchKeyword?: string;
   startDate: string;
   endDate: string;
   filterModel?: {
     divisionIds?: string[];
-    headDivisionIds?:  string[],
+    headDivisionIds?: string[];
     cfaIds?: string[];
     status?: string[];
     customerIds?: string[];
+    importSource?: string;
   };
   skip?: number;
 }
@@ -416,7 +438,7 @@ export interface OrderFilterResponse {
   headDivisions: {
     headDivisionId: string;
     headDivisionName: string;
-  }
+  };
   customers: {
     customerId: string;
     customerName: string;

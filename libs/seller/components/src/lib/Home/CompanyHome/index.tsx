@@ -10,7 +10,12 @@ import {
   TopSellingItems,
 } from '../../Dashboards';
 import { TopHeader } from '../DistributorHome/TopHeader';
-import { getLinkedWorkspaces, getPrincipalWorkspaceDetails, getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getLinkedWorkspaces,
+  getPrincipalWorkspaceDetails,
+  getWorkspace,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 const mockDataProducts = [
   {
@@ -157,62 +162,72 @@ export const CompanyHome: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const linkedWorkspace = useAppSelector(getLinkedWorkspaces)?.find(
     (x) => x.id === selectedPrincipal?.id
-  )
+  );
   const companyName = ['principal', 'cfa'].includes(loggedInUserType)
-  ? workspaceData?.spaceName
-  : linkedWorkspace?.spaceName;
+    ? workspaceData?.spaceName
+    : linkedWorkspace?.spaceName;
 
   return (
-    <LinearGradient
-      colors={Object.values(theme.linearGradient)}
-      start={{ y: 0.0, x: 0.0 }}
-      end={{ y: 1.0, x: 0.0 }}
-      style={{
-        flex: 1,
+      <LinearGradient
+        colors={Object.values(theme.linearGradient)}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
+        style={{
+          flex: 1,
+        maxHeight: '100vh',  
         paddingHorizontal: 15,
         paddingVertical: 8,
-      }}
-    >
-      <TopHeader scrollPosition={scrollPosition} />
-      <Animated.ScrollView
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
-          { useNativeDriver: false }
-        )}
-        contentInsetAdjustmentBehavior="automatic"
+        }}
       >
-        <ConsolidatedDataStrip />
-        <View>
-          <Text
-            style={[
-              theme.fontConfig.bold,
-              { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
-            ]}
-          >
-            Metrics
-          </Text>
-          <View style={styles.gap20}>
-            <View style={[{ flexDirection: 'row' }, styles.gap20]}>
-              <SalesReportChart />
-              <OTIFChart companyName={companyName} distributorId={undefined} />
+        <TopHeader scrollPosition={scrollPosition} />
+        <Animated.ScrollView
+          onScroll={Animated.event(
+            [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+            { useNativeDriver: false }
+          )}
+          contentInsetAdjustmentBehavior="automatic"
+        >
+          <ConsolidatedDataStrip />
+          <View>
+            <Text
+              style={[
+                theme.fontConfig.bold,
+                { color: theme.text.primary, fontSize: 16, marginVertical: 16 },
+              ]}
+            >
+              Metrics
+            </Text>
+            <View style={styles.gap20}>
+              <View
+                style={[
+                  {
+                    display: 'flex',
+                    flexDirection: 'row',
+                    maxWidth: '110vw',
+                    justifyContent: 'flex-start',
+                    flexWrap: 'wrap',
+                  },
+                  styles.gap20,
+                ]}
+              >
+                <SalesReportChart minWidth={420} />
+                <OTIFChart companyName={companyName} minWidth={420} />
+                <TopSellingItems
+                  headerText="Top 5 Moving Products"
+                  data={mockDataProducts}
+                  columnConfig={productcolumnConfig}
+                />
+                <TopSellingItems
+                  headerText="Top 5 Schemes"
+                  data={mockDataSchemes}
+                  columnConfig={schemeColumnConfig}
+                />
+              </View>
+              <DistributorReturnsChart scrollPosition={scrollPosition} />
             </View>
-            <View style={[{ flexDirection: 'row' }, styles.gap20]}>
-              <TopSellingItems
-                headerText="Top 5 Moving Products"
-                data={mockDataProducts}
-                columnConfig={productcolumnConfig}
-              />
-              <TopSellingItems
-                headerText="Top 5 Schemes"
-                data={mockDataSchemes}
-                columnConfig={schemeColumnConfig}
-              />
-            </View>
-            <DistributorReturnsChart scrollPosition={scrollPosition} />
           </View>
-        </View>
-      </Animated.ScrollView>
-    </LinearGradient>
+        </Animated.ScrollView>
+      </LinearGradient>
   );
 };
 

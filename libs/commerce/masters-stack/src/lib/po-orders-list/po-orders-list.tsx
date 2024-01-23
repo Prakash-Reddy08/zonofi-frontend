@@ -12,10 +12,10 @@ import {
   ColumnConfig,
   getFormattedAmount,
   ThemeContext,
+  OrderStatusTags
 } from '@zonofi/shared';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import DownloadButton from '../download-button/download-button';
 import { downloadPOorder } from './download-po-order';
@@ -28,7 +28,7 @@ export interface PoOrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (value: string) => void;
+  handleNavigate: (id: string, customerId: string) => void;
 }
 
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
@@ -92,7 +92,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onPress={() => handleNavigate(item.id)}
+              onPress={() => handleNavigate(item.id, item?.customerId)}
             >
               {itemNumber}
             </Text>
@@ -154,6 +154,8 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       wrapperClassName="fixActionColumn"
       columns={columns}
       data={getRowCellDataMap(data ?? [])}
+      minHeight={'76vh'}
+      maxHeight={'76vh'}
     />
   );
 };

@@ -1,9 +1,7 @@
 import {
-  Channel,
+  OldChannel,
   getUserData,
-  addEvent,
   store,
-  Event,
   updateLastMessageTimeToken,
   workspaceApi,
   updateMessagesWithoutChannelID,
@@ -40,7 +38,7 @@ import {
 } from '../types';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
-import { MessageType } from '@zonofi/shared';
+import { MessageTypeEnum } from '@zonofi/shared';
 import { useFCMService } from './useFCMService';
 
 export const usePubNubService = () => {
@@ -81,7 +79,6 @@ export const usePubNubService = () => {
     timeToken: number
   ) => {
     try {
-      console.log(message?.pn_gcm?.data?.messageType, 'PUBNUB_RESPONSE 2');
       await dispatch(updateLastMessageTimeToken(timeToken));
 
       return realTimeMessagesStack[message?.pn_gcm?.data?.messageType](
@@ -213,7 +210,7 @@ export const usePubNubService = () => {
   };
 
   const getHistoryMessages = async (
-    channel: Channel,
+    channel: OldChannel,
     payload: PubnubPayloadHistory,
     updateHistoryStates: (response: any) => void
   ) => {
@@ -312,7 +309,7 @@ export const usePubNubService = () => {
           },
           eventDate: moment().toDate().toDateString(),
           eventId: uuidv4(),
-          messageType: MessageType.TEXT_MESSAGE,
+          messageType: MessageTypeEnum.TEXT_MESSAGE,
           addInfo: {
             channelId: entity.cId,
             type: entity.type,
@@ -368,14 +365,14 @@ export const usePubNubService = () => {
   const realTimeMessagesStack: {
     [K: string]: (message: PubNubMessage, timeToken: number) => void;
   } = {
-    [MessageType.TEXT_MESSAGE]: processTextMessages,
-    [MessageType.TEXT]: processTextMessages,
-    [MessageType.TIMELINE]: processTimeLineMessages,
-    [MessageType.CHANNEL_MEMBER_CREATED]: processChannelMemberCreated,
-    [MessageType.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,
-    [MessageType.CHANNEL_MEMBER_UPDATED]: processChannelMemberUpdated,
-    [MessageType.WORK_SPACE_INVITE_SENT]: processWorkspaceInvite,
-    [MessageType.WORK_SPACE_MEMBER_REMOVED]: processWorkspaceMemberRemoved,
+    [MessageTypeEnum.TEXT_MESSAGE]: processTextMessages,
+    [MessageTypeEnum.TEXT]: processTextMessages,
+    [MessageTypeEnum.TIMELINE]: processTimeLineMessages,
+    [MessageTypeEnum.CHANNEL_MEMBER_CREATED]: processChannelMemberCreated,
+    [MessageTypeEnum.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,
+    [MessageTypeEnum.CHANNEL_MEMBER_UPDATED]: processChannelMemberUpdated,
+    [MessageTypeEnum.WORK_SPACE_INVITE_SENT]: processWorkspaceInvite,
+    [MessageTypeEnum.WORK_SPACE_MEMBER_REMOVED]: processWorkspaceMemberRemoved,
   };
 
   return {

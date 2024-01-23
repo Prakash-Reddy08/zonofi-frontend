@@ -9,9 +9,9 @@ import {
   CustomPopUp,
   titleTruncate,
   colors,
+  OrderStatusTags
 } from '@zonofi/shared';
 import { View } from 'react-native';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
@@ -166,6 +166,8 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
       />
     </View>
   );

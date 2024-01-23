@@ -1,11 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  // useIsFocused,
-  // useLinkTo,
-  // useNavigation,
-} from '@react-navigation/native';
+import // useIsFocused,
+// useLinkTo,
+// useNavigation,
+'@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -13,7 +12,7 @@ import {
   dispatch,
   store,
   getAllTokens,
-  getAllChannels,
+  getAllChannelsSelector,
   logOut,
   getWorkspaceId,
   getSelectedPrincipalAccount,
@@ -28,7 +27,6 @@ import { createUUID } from '@zonofi/seller-utilities';
 import { useNavigate } from 'react-router-dom';
 
 const APPS_ENDPOINT = getConfigValue('APPS_ENDPOINT');
-
 
 const ClaimsAppWebView = (props) => {
   // const linkTo = useLinkTo();
@@ -50,7 +48,7 @@ const ClaimsAppWebView = (props) => {
 
   const inviteId = selectedPrincipal?.inviteId;
 
-  const channel = getAllChannels()?.find(
+  const channel = getAllChannelsSelector()?.find(
     (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'CLMAPP01'
   );
   const accessToken = getToken(store.getState());
@@ -69,10 +67,9 @@ const ClaimsAppWebView = (props) => {
   }, [selectedPrincipal]);
 
   useEffect(() => {
-   
-      const uuid = createUUID();
-      setTimeStamp(uuid);
-   
+    const uuid = createUUID();
+    setTimeStamp(uuid);
+
     return () => setTimeStamp('');
   }, []);
 
@@ -156,7 +153,7 @@ const ClaimsAppWebView = (props) => {
       buildLocalStorage(data?.modeType);
     }
     if (data?.isRegistered) {
-      navigate(`/admin/settings?isRegistered=${data?.isRegistered}`)
+      navigate(`/admin/settings?isRegistered=${data?.isRegistered}`);
       // linkTo(`/admin/settings?isRegistered=${data?.isRegistered}`);
     }
     if (data.hideHeader) {
@@ -204,7 +201,7 @@ const ClaimsAppWebView = (props) => {
       </View>
     </View>
   );
-  return  renderWebView();
+  return renderWebView();
 };
 
 export default ClaimsAppWebView;

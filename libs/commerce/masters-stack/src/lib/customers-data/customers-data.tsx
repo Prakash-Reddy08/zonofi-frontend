@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import {
   TouchableOpacity,
   View,
@@ -18,6 +18,10 @@ import {
   ColumnConfig,
   colors,
   CustomSvg,
+  AvatarNameStatus,
+  Button,
+  LoadingSpinner,
+  AddActionModal,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -33,12 +37,18 @@ import {
   useLazyGetShareInviteQuery,
   updateSearchKey,
   updateSearchActive,
+  TeamMember,
+  AssignedTeamMember as MemberList,
 } from '@zonofi/seller-rtk-store';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Modal as RNModal } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { AssignTeamMemberToCustomer } from './assign-team-member-to-customer';
+import { isEmpty } from 'lodash';
+import { PreventRemoveContext } from '@react-navigation/native';
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -48,17 +58,22 @@ interface Row {
   original: CustomerData;
 }
 
+interface AssignedTeamMember {
+  customerId: string;
+  actionType: 'Remove' | 'Assign';
+  name: string;
+  memberList: MemberList[];
+}
+
 interface CustomerListProps {
   customersList?: CustomerData[];
   buildData: (data?: SortBy) => Promise<void>;
   pageNo: number;
-  columns?: any;
   navigate: (path?: string) => void;
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  setColumnConfig: (key: ColumnKey, value: boolean) => void;
   showPlaceOrderColumn?: boolean;
   isCfaOrdersToManualOrderFlow?: boolean;
   isLedgerFlow?: boolean;
@@ -67,13 +82,18 @@ interface CustomerListProps {
   isCfaReturnsToManualOrUploadReturnFlow?: boolean;
   setOpenSelectionModal?: (value: boolean) => void;
   setCreateReturnType?: (value: string) => void;
+  onClickEdit?: (id: number) => any;
+  assignActionHandler?: (assignedTeamMember: AssignedTeamMember) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
   customersList,
   buildData,
   pageNo,
-  columns,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
   isCfaOrdersToManualOrderFlow,
   isLedgerFlow,
   setIsCustomerDetailsDrawerOpen,
@@ -81,24 +101,23 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   isCfaReturnsToManualOrUploadReturnFlow,
   setOpenSelectionModal,
   setCreateReturnType,
+  onClickEdit,
+  assignActionHandler,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
+  const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
+    useInviteViaEmailMutation();
+  const [bulkinviteViaSMS, bulkinviteViaSMSResponse] =
+    useInviteViaEmailMutation();
 
   const [shareInvite, shareInviteResponse] = useLazyGetShareInviteQuery();
   const [inviteSuccessModal, setInviteSuccessModal] = useState(false);
   const [data, setData] = useState<CustomerData>();
   const [editGroupModal, setEditGroupModal] = useState(false);
   const [openShareLinkModal, setOpenShareLinkModal] = useState(false);
+  const [selectedRows, setSelectedRows] = useState<CustomerData[]>([]);
   const [fetchCustomerStatus, customerStatusRes] =
     useInActiveCustomerMutation();
-  React.useEffect(() => {
-    if (inviteResponse?.data?.success) {
-      setInviteSuccessModal(true);
-      setTimeout(() => {
-        buildData();
-      }, 2500);
-    }
-  }, [inviteResponse?.data]);
 
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -183,12 +202,6 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  React.useEffect(() => {
-    if (customerStatusRes?.data?.success) {
-      buildData();
-    }
-  }, [customerStatusRes]);
-
   const renderAddTeamModal = () => {
     return (
       <Modal
@@ -251,110 +264,66 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const renderModal = () => {
     return (
-      <Modal
-        animationType="fade"
-        transparent
-        visible={inviteSuccessModal}
-        onRequestClose={() => {
-          setInviteSuccessModal(false);
+      <RNModal
+        open={inviteSuccessModal}
+        onClickClose={() => setInviteSuccessModal(false)}
+        customModalStyle={{
+          width: '28%',
+          padding: '2%',
+          borderRadius: 15,
         }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            bottom: 0,
-            right: 0,
-            background: 'rgba(0, 0, 0, 0.6)',
-            backdropFilter: 'blur(8px)',
-          }}
-        />
-        <View
-          style={{
-            width: 586,
-            height: 669,
-            margin: 'auto',
-            borderRadius: 22,
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            backgroundColor: theme.enableEdit
-              ? theme.drawer.background
-              : theme.primary,
-          }}
-        >
-          <View
-            style={{
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginTop: '90px',
-            }}
-          >
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+        modalContent={
+          <>
             <View
               style={{
-                width: 120,
-                height: 120,
-                borderRadius: 60,
-                alignItems: 'center',
                 justifyContent: 'center',
-                marginBottom: 10,
-                backgroundColor: '',
+                marginHorizontal: 'auto',
+                alignItems: 'center',
+                backgroundColor: theme.enableEdit
+                  ? theme.drawer.background
+                  : theme.primary,
               }}
             >
-              <Icon
-                type="feather"
-                name="check"
-                size={80}
+              <Image
+                source={{ uri: SVGS.AcceptTick }}
                 style={{
-                  color: theme.text.primary,
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  height: 100,
+                  width: 100,
+                  marginTop: 25,
+                  marginBottom: 15,
                 }}
               />
-            </View>
-            <Text
-              style={{
-                fontSize: 12,
-                fontWeight: '500',
-                color: theme.text.primary,
-                lineHeight: 30,
-              }}
-            >
-              {'Invite sent successfully!'}
-            </Text>
-          </View>
-          <TouchableOpacity
-            onPress={() => {
-              setInviteSuccessModal(false);
-            }}
-          >
-            <LinearGradient
-              colors={['#4481B4', '#22415A']}
-              style={{
-                width: 350,
-                height: 56,
-                borderRadius: 6,
-                marginHorizontal: 15,
-                marginVertical: 25,
-                justifyContent: 'center',
-                alignItems: 'center',
-                flexDirection: 'row',
-              }}
-            >
               <Text
-                style={{
-                  fontSize: 12,
-                  color: '#fff',
-                  textAlign: 'center',
-                }}
+                style={[
+                  {
+                    marginTop: 10,
+                    marginBottom: 45,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
               >
-                Dismiss
+                Invite sent successfully
               </Text>
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
-      </Modal>
+            </View>
+            <Button
+              variant={'gradient'}
+              text={'Done'}
+              onPress={() => setInviteSuccessModal(false)}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  color: colors.white.color,
+                },
+              ]}
+            />
+          </>
+        }
+      />
     );
   };
 
@@ -362,7 +331,58 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
+      const notInvited = item?.status === 'N';
       return {
+        customerSelection: {
+          title: (
+            <AvatarNameStatus
+              companyName={item.companyName}
+              profilePic={item.profilePic}
+              status={item.status}
+              onClick={() => {
+                setSelectedId && setSelectedId(item?.id);
+                setIsCustomerDetailsDrawerOpen &&
+                  setIsCustomerDetailsDrawerOpen(true);
+              }}
+              textOverflowLimit={40}
+            />
+          ),
+          image: (
+            <TouchableOpacity
+              onPress={() => {
+                if (notInvited) {
+                  if (selectedRows?.includes(item)) {
+                    setSelectedRows(
+                      selectedRows?.filter((x) => x?.id !== item?.id)
+                    );
+                  } else {
+                    setSelectedRows([...selectedRows, item]);
+                  }
+                }
+              }}
+              style={{
+                paddingRight: 20,
+                paddingLeft: 5,
+              }}
+              disabled={!notInvited}
+            >
+              <Image
+                source={{
+                  uri: selectedRows?.includes(item)
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
+                }}
+                style={[
+                  {
+                    height: 15,
+                    width: 15,
+                  },
+                  !notInvited && { backgroundColor: 'rgba(0,0,0,0.1)' },
+                ]}
+              />
+            </TouchableOpacity>
+          ),
+        },
         customerName: {
           companyName: item.companyName,
           profilePic: item.profilePic,
@@ -383,6 +403,19 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         dlNumber: item.dlNumber,
         gstNumber: item.gstin,
         customerGroups: item.customerGroups,
+        teamMember: {
+          text: 'Assign',
+          value: item?.teamCustomers?.length,
+          onPress: () => {
+            assignActionHandler &&
+              assignActionHandler({
+                customerId: item.id,
+                actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+                name: item.companyName,
+                memberList: item?.teamCustomers ?? [],
+              });
+          },
+        },
         inCart: {
           title:
             // <Text
@@ -444,6 +477,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             });
             setOpenShareLinkModal(true);
           },
+          onClickEdit: onClickEdit,
         },
         cfaAction: [
           {
@@ -703,6 +737,81 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
+  const checkboxData = {
+    checkboxIcon:
+      selectedRows?.length === customersList?.length
+        ? SVGS.Checked
+        : selectedRows?.length > 0
+        ? SVGS.Neutral
+        : SVGS.DefaultCheck,
+    handleCheckboxClick: () => {
+      if (selectedRows?.length > 0) {
+        setSelectedRows([]);
+      } else {
+        setSelectedRows(customersList?.filter((x) => x?.status === 'N') || []);
+      }
+    },
+  };
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    () => {},
+    checkboxData
+  );
+
+  const inviteAll = (type: string) => {
+    const allRequests = selectedRows?.map(async (item) => {
+      if (type === 'EMAIL') {
+        const response = await bulkinviteViaEmail({
+          inviteId: item?.id,
+          senderWorkspaceId: item?.senderWorkspaceId,
+          reInviteType: type,
+        }).unwrap();
+        console.log('response: ', response);
+        return response;
+      } else {
+        const response = await bulkinviteViaSMS({
+          inviteId: item?.id,
+          senderWorkspaceId: item?.senderWorkspaceId,
+          reInviteType: type,
+        }).unwrap();
+        console.log('response: ', response);
+        return response;
+      }
+    });
+
+    Promise.all(allRequests).then((res) => {
+      setSelectedRows([]);
+      setInviteSuccessModal(true);
+      setTimeout(() => {
+        buildData();
+      }, 2000);
+    });
+  };
+
+  useEffect(() => {
+    setSelectedRows([]);
+  }, [customersList]);
+
+  useEffect(() => {
+    if (customerStatusRes?.data?.success) {
+      buildData();
+    }
+  }, [customerStatusRes]);
+
+  useEffect(() => {
+    if (inviteResponse?.data?.success) {
+      setInviteSuccessModal(true);
+      setTimeout(() => {
+        buildData();
+      }, 2500);
+    }
+  }, [inviteResponse?.data]);
+
   return (
     <>
       <AllInclusiveTable
@@ -717,6 +826,91 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         onClickClose={() => setOpenShareLinkModal(false)}
         modalContent={shareLinkContent()}
       />
+      {selectedRows?.length ? (
+        <CustomFooter
+          left={
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              }}
+            >{`${selectedRows.length} Customers Selected`}</Text>
+          }
+          right={
+            <View
+              style={{
+                flexDirection: 'row',
+              }}
+            >
+              <Button
+                variant={
+                  !bulkinviteViaEmailResponse?.isLoading ? 'gradient' : 'plain'
+                }
+                plainColor={colors.chineseWhite.primary}
+                gradientColors={Object.values(theme.gradientButton)}
+                text={
+                  bulkinviteViaEmailResponse?.isLoading
+                    ? 'Please wait...'
+                    : 'Invite with Email'
+                }
+                onPress={() => inviteAll('EMAIL')}
+                textStyle={[
+                  styles.buttonText,
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
+                ]}
+                style={[
+                  styles.button,
+                  {
+                    marginRight: 10,
+                  },
+                ]}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+                isLoading={false}
+                disabled={bulkinviteViaEmailResponse?.isLoading}
+              />
+              <Button
+                variant={
+                  !bulkinviteViaSMSResponse?.isLoading ? 'gradient' : 'plain'
+                }
+                plainColor={colors.chineseWhite.primary}
+                gradientColors={Object.values(theme.gradientButton)}
+                text={
+                  bulkinviteViaSMSResponse?.isLoading
+                    ? 'Please wait...'
+                    : 'Invite with SMS'
+                }
+                onPress={() => inviteAll('SMS')}
+                textStyle={[
+                  styles.buttonText,
+                  { fontFamily: theme.fontConfig.semiBold.fontFamily },
+                ]}
+                style={styles.button}
+                icon={
+                  <Icon
+                    type={'font-awesome'}
+                    name={'arrow-circle-right'}
+                    color={'white'}
+                    size={16}
+                    style={{ marginLeft: 8, marginTop: 3 }}
+                  />
+                }
+                isLoading={bulkinviteViaSMSResponse?.isLoading}
+                disabled={bulkinviteViaSMSResponse?.isLoading}
+              />
+            </View>
+          }
+        />
+      ) : null}
     </>
   );
 };
@@ -752,5 +946,15 @@ const styles = StyleSheet.create({
   dataInput: {
     marginRight: 10,
     borderColor: 'transparent',
+  },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    paddingHorizontal: 15,
+  },
+  buttonText: {
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
   },
 });

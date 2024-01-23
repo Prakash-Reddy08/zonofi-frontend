@@ -12,7 +12,7 @@ export enum ChannelAccessType {
   Private = 'PVT',
   Public = 'ALL',
 }
-export enum MessageType {
+export enum MessageTypeEnum {
   TIMELINE = 'TMLN',
   TEXT_MESSAGE = '',
   CHANNEL_MEMBER_CREATED = 'CLMC',
@@ -313,6 +313,7 @@ export enum Environment {
   SELLERQA = 'QA',
   SELLERPROD = 'production',
   PHARM_CONNECT = 'PHARM_CONNECT',
+  ZONO_DIGITAL = 'zono-digital',
 }
 
 export enum OrderStatusEnum {
@@ -498,4 +499,36 @@ export enum ReturnOrderLineStatusEnum {
 export enum ModalType {
   NATIVE = 'Native',
   MUI = 'Mui',
+}
+
+export enum MessageType {
+  TEXT = 'text',
+  FILE = 'file',
+  IMAGE = 'image',
+  FORWARD = 'forward',
+}
+
+export enum AppId {
+  order = 'ORDAPP01',
+  claim = 'CLMAPP01',
+  ledger = 'LERAPP01',
+  product = 'PRODUCTAPP',
+  scheme = 'SCHEMEAPP',
+}
+
+export enum ChannelType {
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  APP = 'app',
+}
+
+export enum ChannelDetailsTabs {
+  ABOUT = 'about',
+  MEDIA = 'media',
+  MEMBERS = 'members',
+}
+
+export enum AssignAction {
+  TO_CUSTOMER = 'AssignTeamMemberToCustomer',
+  TO_TEAM_MEMBER = 'AssignCustomerToTeamMember',
 }

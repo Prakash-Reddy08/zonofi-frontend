@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Table } from 'react-bootstrap';
 import {
   flexRender,
@@ -66,6 +66,20 @@ const getStylesForExpdableRow = ({
 };
 
 export const AllInclusiveTable = (props: any) => {
+  const [zoomLevel, setZoomLevel] = useState(100);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const newZoomLevel = (window.innerWidth / window.screen.width) * 100;
+      setZoomLevel(newZoomLevel);
+    };
+    handleResize(); // Initial calculation
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
   const {
     columns,
     data,
@@ -78,6 +92,8 @@ export const AllInclusiveTable = (props: any) => {
     isFixed,
     customStyles,
     TableStyles,
+    minHeight = '80vh',
+    maxHeight = '85vh',
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -152,6 +168,9 @@ export const AllInclusiveTable = (props: any) => {
     return null;
   };
 
+  const zoomLevelStyles =
+    zoomLevel < 79 ? { maxWidth: '110vw', maxHeight, minHeight } : {};
+
   return (
     <div
       style={{
@@ -159,6 +178,7 @@ export const AllInclusiveTable = (props: any) => {
         width: isExpandable ? '96%' : '100%',
         marginLeft: isExpandable && '2%',
         overflow: 'auto',
+        ...zoomLevelStyles,
       }}
       className={wrapperClassName}
       ref={containerRef}
@@ -169,7 +189,7 @@ export const AllInclusiveTable = (props: any) => {
           borderSpacing: 0,
           width: '100%',
           borderCollapse: 'collapse',
-          ...TableStyles
+          ...TableStyles,
         }}
       >
         <thead
@@ -189,8 +209,12 @@ export const AllInclusiveTable = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: 12,
                     paddingRight: 20,
-                    borderTop:  customStyles?.borderTop  ?? `2px solid ${theme.table.highlight}`,
-                    borderBottom: customStyles?.borderBottom ?? `2px solid ${theme.table.highlight}`,
+                    borderTop:
+                      customStyles?.borderTop ??
+                      `2px solid ${theme.table.highlight}`,
+                    borderBottom:
+                      customStyles?.borderBottom ??
+                      `2px solid ${theme.table.highlight}`,
                     minWidth: 100,
                     backgroundColor: theme.dropDown.background,
                   }}

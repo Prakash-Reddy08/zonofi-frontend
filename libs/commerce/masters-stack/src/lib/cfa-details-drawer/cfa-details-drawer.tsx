@@ -1,29 +1,18 @@
-import {
-  SVGS,
-  TabNavigator,
-  DrawerTab,
-  DrawerHeader,
-} from '@zonofi/commerce-design-system';
+import { SVGS, DrawerHeader } from '@zonofi/commerce-design-system';
 import {
   CfaUpdateRequest,
   CfaCustomerData,
-  dispatch,
   getPrincipalWorkspaceDetails,
-  showToast,
   useAppSelector,
-  useAssignCustomerToCfaAndDivisionMutation,
-  useAssignTeamMemberToCfaMutation,
-  useCreateCfaMutation,
   useLazyGetCfaAndDivisionCustomersQuery,
-  useLazyGetCfaTeamMembersQuery,
   useLazyGetLocationDetailsByIdQuery,
-  useUpdateCfaMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
-  ErrorVariants,
   fontConfig,
   ThemeContext,
+  TabNavigator,
+  DrawerTab,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
@@ -66,8 +55,8 @@ const emptyState: CfaUpdateRequest = {
   },
   numberOfCustomers: 0,
   numberOfDivisions: 0,
-  email:'',
-  phone:'',
+  email: '',
+  phone: '',
 };
 
 export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
@@ -132,8 +121,8 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         },
         numberOfCustomers: response?.data?.cfa?.numberOfCustomers ?? 0,
         numberOfDivisions: response?.data?.cfa?.numberOfDivisions ?? 0,
-        email:response?.data?.cfa?.email ?? '-',
-        phone:response?.data?.cfa?.phone ?? '-'
+        email: response?.data?.cfa?.email ?? '-',
+        phone: response?.data?.cfa?.phone ?? '-',
       });
     }
   }, [response]);
