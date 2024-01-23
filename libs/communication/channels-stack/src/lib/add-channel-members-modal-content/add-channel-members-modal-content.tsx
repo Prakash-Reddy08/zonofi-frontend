@@ -354,7 +354,6 @@ export const AddChannelMembersModalContent = (
             }
             iconSize={27}
             search={{
-              
               placeholderText:
                 selectedType === 'customers'
                   ? 'Search by Customer Name, Customer Code, Mobile Number'
@@ -503,7 +502,10 @@ export const AddChannelMembersModalContent = (
                   : selectedType === 'teamMembers' &&
                     addChannelMember({
                       ...payload,
-                      members: selectedIds.map(id => ({id:id, role:'member'})),
+                      members: selectedIds.map((id) => ({
+                        id: id,
+                        role: 'member',
+                      })),
                       sellerWorkspaceId:
                         sellerWorkspaceId === ''
                           ? workspaceId
