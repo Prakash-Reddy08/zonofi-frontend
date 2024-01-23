@@ -95,6 +95,10 @@ export const msgSlice = createSlice({
         }
       }
     },
+    clearAllMessageData(state) {
+      state.messages = {};
+      state.msgPagination = {};
+    },
   },
 });
 
@@ -105,6 +109,7 @@ export const {
   updateTypingIndicator,
   addUserMetaData,
   upsertMessage,
+  clearAllMessageData,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
