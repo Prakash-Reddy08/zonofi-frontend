@@ -382,6 +382,7 @@ export interface InvoiceLine {
   name: string;
   skuCode: string;
   PTR: number;
+  expiryDate: string;
   PTS: number;
   MRP: number;
   batchCode: string;

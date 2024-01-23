@@ -180,7 +180,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     return (
       <div className="pn-msg__media-wrapper">
         {files?.map((file) => {
-          const { cUrl, name, cntType, _id } = file;
+          const { cUrl, name, cntType, _id, path } = file;
           return (
             <div
               className={`pn-msg__image-wrapper ${
@@ -194,8 +194,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                     ? 'pn-msg__image__single'
                     : 'pn-msg__image__multiple'
                 }`}
-                src={cUrl}
-                onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
+                src={path || cUrl}
+                onClick={() => !isEdit && openFileInNewTab(path || cUrl, name)}
                 onLoad={() => {
                   if (scrolledBottom) scrollToBottom();
                 }}
@@ -203,7 +203,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
               {isEdit ? (
                 <RemoveButton id={_id} isImage={true} />
               ) : (
-                <DownloadButton url={cUrl} name={name} type={cntType} />
+                <DownloadButton url={path || cUrl} name={name} type={cntType} />
               )}
             </div>
           );
@@ -216,7 +216,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     return (
       <div className="pn-msg__media-wrapper">
         {media?.map((file) => {
-          const { cUrl, name, cntType, _id } = file;
+          const { cUrl, name, cntType, _id, path } = file;
           return cntType?.startsWith('image') ? (
             renderImageMessages([file])
           ) : (
@@ -224,7 +224,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
               className={`pn-msg__document  ${
                 isEdit ? 'pn-msg__media-edit' : ''
               }`}
-              onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
+              onClick={() => !isEdit && openFileInNewTab(path || cUrl, name)}
               onLoad={() => {
                 if (scrolledBottom) scrollToBottom();
               }}
@@ -242,7 +242,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 <RemoveButton id={_id} isImage={false} />
               ) : (
                 !cntType?.startsWith('image') && (
-                  <DownloadButton url={cUrl} name={name} type={cntType} />
+                  <DownloadButton
+                    url={path || cUrl}
+                    name={name}
+                    type={cntType}
+                  />
                 )
               )}
             </span>
