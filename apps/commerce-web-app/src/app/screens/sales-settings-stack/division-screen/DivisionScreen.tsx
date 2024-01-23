@@ -317,7 +317,10 @@ export const DivisionScreen: React.FC = () => {
       id: selectedDivision?.id,
       name: selectedDivision?.name,
       code: selectedDivision?.code,
-      headDivision: selectedDivision?.headDivision?.name,
+      headDivision: {
+        label: selectedDivision?.headDivision?.name,
+        value: selectedDivision?.headDivision?.code,
+      },
     });
   };
 
@@ -421,6 +424,7 @@ export const DivisionScreen: React.FC = () => {
       <DivisionAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
+        getDivisions={getData}
         selectedTab={selectedTab}
         selectedDivisionDetails={selectedDivisionDetails}
       />

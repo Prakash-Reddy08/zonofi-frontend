@@ -2,14 +2,23 @@ import { SelectChangeEvent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   DivisionFormDetails,
+  dispatch,
   getConfigByDrawerKey,
+  getPrincipalWorkspaceDetails,
   getWorkspace,
   getWorkspaceId,
+  showToast,
   useAppSelector,
   useCreateOrUpdateDivisionMutation,
+  useLazyGetHeadDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
-import { AllInclusiveDrawer, Modal, WarningModal } from '@zonofi/shared';
+import {
+  AllInclusiveDrawer,
+  ErrorVariants,
+  Modal,
+  WarningModal,
+} from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 
 interface isOpenDrawerProps {
@@ -20,6 +29,7 @@ interface isOpenDrawerProps {
 interface DivisionAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: any) => any;
+  getDivisions: () => any;
   selectedTab: number;
   selectedDivisionDetails: any;
 }
@@ -27,6 +37,7 @@ interface DivisionAddDrawerProps {
 export const DivisionAddDrawer: React.FC<any> = ({
   isOpenDrawer,
   setIsOpenDrawer,
+  getDivisions,
   selectedTab,
   selectedDivisionDetails,
 }: DivisionAddDrawerProps) => {
@@ -38,11 +49,18 @@ export const DivisionAddDrawer: React.FC<any> = ({
   const [divisionDetails, setDivisionDetails] = useState<DivisionFormDetails>({
     name: '',
     code: '',
-    headDivision: '',
+    headDivision: {
+      label: '',
+      value: '',
+    },
   });
 
   const [createOrUpdateDivisionAPI, createOrUpdateDivisionAPIResponse] =
     useCreateOrUpdateDivisionMutation();
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const headDivisionDrawerConfig = useAppSelector(
     getConfigByDrawerKey('HeadDivisionDrawer')
@@ -57,6 +75,16 @@ export const DivisionAddDrawer: React.FC<any> = ({
     show: false,
     message: '',
   });
+  const [headDivisionOptions, setHeadDivisionOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
+  const onOpenHeadDivisionDropdown = () => {
+    listHeadDivisionAPI(selectedPrincipal.sellerId);
+  };
 
   const onChangeHeadDivision = (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
@@ -96,10 +124,39 @@ export const DivisionAddDrawer: React.FC<any> = ({
     ],
   });
 
+  const dropdownOptions = {
+    headDivision: headDivisionOptions,
+  };
+
+  const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
+    //@ts-ignore
+    const selectedDropdownOptions = dropdownOptions[name];
+    let selectedOption = {
+      label: '',
+      value: '',
+    };
+
+    selectedDropdownOptions?.forEach(
+      (option: { value: string; label: string }) => {
+        if (option?.value === e.target.value) {
+          selectedOption = option;
+        }
+      }
+    );
+
+    setFormEdited(true);
+    setDivisionDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: selectedOption,
+      };
+    });
+  };
+
   const divisiondrawer = useDrawer({
     drawerConfig: divisionDrawerConfig,
     onChange: onChangeDivision,
-    onChangeDropdown: onChangeDivision,
+    onChangeDropdown: onChangeDropdown,
     onChangeCheckboxDropdown: onChangeDivision,
     formDetails: divisionDetails,
     tabIcons: [
@@ -107,7 +164,13 @@ export const DivisionAddDrawer: React.FC<any> = ({
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
     ],
     dropdownOptions: {
-      headDivision: [{ label: 'Cross Div Pharma', value: '' }],
+      headDivision: headDivisionOptions,
+    },
+    onOpenDropdown: {
+      headDivision: onOpenHeadDivisionDropdown,
+    },
+    dropdownLoading: {
+      headDivision: listHeadDivisionAPIResponse?.isLoading,
     },
     customOptionsComponent: {
       // headDivision: (option) => (
@@ -128,20 +191,21 @@ export const DivisionAddDrawer: React.FC<any> = ({
     },
   });
 
-  console.log('divisionDetails: ', divisionDetails);
-
   const onCloseAddDivisionDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
       open: false,
       type: 'new',
     });
     if (refreshList) {
-      // getDivisions();
+      getDivisions();
     } else {
       setDivisionDetails({
         name: '',
         code: '',
-        headDivision: '',
+        headDivision: {
+          label: '',
+          value: '',
+        },
       });
       setHeadDivisionDetails({});
     }
@@ -153,10 +217,13 @@ export const DivisionAddDrawer: React.FC<any> = ({
 
   const onSubmitDivision = () => {
     createOrUpdateDivisionAPI({
-      code: divisionDetails?.code,
-      headDivisionCode: divisionDetails?.headDivision,
-      name: divisionDetails?.name,
-      companyCode: companyCode,
+      workspaceId: selectedPrincipal?.sellerId,
+      body: {
+        name: divisionDetails?.name,
+        companyCode: companyCode,
+        code: divisionDetails?.code,
+        headDivisionCode: divisionDetails?.headDivision?.value,
+      },
     });
   };
 
@@ -169,30 +236,45 @@ export const DivisionAddDrawer: React.FC<any> = ({
   }, [selectedDivisionDetails]);
 
   useEffect(() => {
+    if (listHeadDivisionAPIResponse?.isSuccess) {
+      const headDivisionList = listHeadDivisionAPIResponse?.data?.map(
+        (headDivision) => {
+          return { value: headDivision?.code, label: headDivision?.name };
+        }
+      );
+      setHeadDivisionOptions((prevState) => {
+        return headDivisionList;
+      });
+    }
+  }, [listHeadDivisionAPIResponse]);
+
+  useEffect(() => {
     if (createOrUpdateDivisionAPIResponse?.isSuccess) {
-      //   if (createOrUpdateDivisionAPIResponse?.data?.message === 'success') {
-      //     if (divisionDetails?.id) {
-      //       dispatch(
-      //         showToast({
-      //           message: 'Division details updated!',
-      //           type: ErrorVariants.SUCCESS,
-      //           canDisplay: true,
-      //           responseStatus: 'Success',
-      //         })
-      //       );
-      //     } else {
-      //       dispatch(
-      //         showToast({
-      //           message: 'Division created successfully!',
-      //           type: ErrorVariants.SUCCESS,
-      //           canDisplay: true,
-      //           responseStatus: 'Success',
-      //         })
-      //       );
-      //     }
-      //     onCloseAddDivisionDrawer(true);
-      //     setFormEdited(false);
-      //   }
+      if (
+        (createOrUpdateDivisionAPIResponse?.data as any)?.status === 'created'
+      ) {
+        if (divisionDetails?.id) {
+          dispatch(
+            showToast({
+              message: 'Division details updated!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        } else {
+          dispatch(
+            showToast({
+              message: 'Division created successfully!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        }
+        onCloseAddDivisionDrawer(true);
+        setFormEdited(false);
+      }
     } else if (createOrUpdateDivisionAPIResponse?.isError) {
       setErrorModal({
         show: true,
@@ -202,6 +284,8 @@ export const DivisionAddDrawer: React.FC<any> = ({
     }
   }, [createOrUpdateDivisionAPIResponse]);
 
+  console.log('divisionDetails: ', divisionDetails);
+
   return (
     <>
       <AllInclusiveDrawer
@@ -210,8 +294,12 @@ export const DivisionAddDrawer: React.FC<any> = ({
         type={isOpenDrawer?.type}
         isLoading={false}
         isError={false}
-        btnIsLoading={false}
-        btnText={false ? 'Please Wait...' : 'Save'}
+        btnIsLoading={createOrUpdateDivisionAPIResponse?.isLoading}
+        btnText={
+          createOrUpdateDivisionAPIResponse?.isLoading
+            ? 'Please Wait...'
+            : 'Save'
+        }
         isBtnDisabled={false}
         onSubmit={selectedTab === 0 ? () => {} : onSubmitDivision}
         tabs={selectedTab === 0 ? headDivisiondrawer.tabs : divisiondrawer.tabs}

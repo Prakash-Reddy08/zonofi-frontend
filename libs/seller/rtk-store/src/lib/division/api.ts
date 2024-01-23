@@ -102,11 +102,14 @@ export const divisionApi = Api.injectEndpoints({
         };
       },
     }),
-    createOrUpdateDivision: builder.mutation<Division, CreateDivision>({
+    createOrUpdateDivision: builder.mutation<
+      Division,
+      { workspaceId: string; body: CreateDivision }
+    >({
       query(arg) {
         return {
-          url: `division`,
-          body: arg,
+          url: `division/` + arg?.workspaceId,
+          body: arg?.body,
           method: 'POST',
         };
       },
