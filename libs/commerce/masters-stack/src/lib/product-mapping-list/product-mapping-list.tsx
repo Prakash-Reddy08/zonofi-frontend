@@ -8,6 +8,9 @@ import {
   AllInclusiveTable,
   getFormattedAmount,
   SHARED_SVGS,
+  TogglePopUp,
+  Strings,
+  getConfigValue,
 } from '@zonofi/shared';
 import { TouchableOpacity } from 'react-native';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -32,6 +35,8 @@ import {
   useCreateTicketForUnmappedMutation,
   useUpdateActiveOrderItemMutation,
   useDeletePoFileMutation,
+  getToken,
+  MappingEventResponse,
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
@@ -40,6 +45,7 @@ import {
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 /* eslint-disable-next-line */
 export interface ProductMappingListProps {
@@ -89,6 +95,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     useCreateTicketForUnmappedMutation();
   const [ticketCreated, setTicketCreated] = useState(false);
   const cfaView = useGetLoggedInUserType() === 'cfa';
+  const accessToken = useAppSelector(getToken);
 
   const mappedProducts = useMemo(
     () => mappedResponse?.filter((product) => product.isMapped),
@@ -185,7 +192,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           : '-',
         pts: item?.isMapped
           ? item?.pts !== 0
-            ? `\u20B9 ${item?.pts}`
+            ? `${Number(item?.pts).toFixed(2)}`
             : '-'
           : '-',
         currentStock: item?.isMapped
@@ -193,7 +200,43 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             ? item?.currentStock
             : '-'
           : '-',
-        orderedQty: item?.isMapped ? item?.unitQuantity : item?.quantity || '-',
+        uploadedQty: item?.quantity || '-',
+        orderedQty: item?.isMapped ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              marginRight: item?.quantity !== item?.unitQuantity ? -15 : 0,
+            }}
+          >
+            <Text>{item?.unitQuantity || '-'}</Text>
+            {item?.quantity !== item?.unitQuantity && (
+              <TogglePopUp
+                heading={Strings.ORDER_QUANTITY_MODIFIED}
+                value={`System automatically adjusted the quantity from ${
+                  item?.quantity
+                    ? item?.quantity > 0
+                      ? item?.quantity
+                      : '-'
+                    : '-'
+                } to ${
+                  item?.unitQuantity
+                } as the product failed to meet the minimum order quantity.`}
+                color={'#ca3530'}
+                headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
+                contentStyles={{
+                  fontSize: 15,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                  width: 240,
+                  marginTop: 8,
+                }}
+              />
+            )}
+          </View>
+        ) : (
+          '-'
+        ),
         packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item, index),
       };
@@ -331,11 +374,11 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           principalProductName: selectedProduct?.name ?? '',
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
-          unitQuantity: manualMappingResponse.unitQuantity,
+          unitQuantity: manualMappingResponse?.unitQuantity,
           packSize: selectedProduct?.packSize.toString() ?? '',
           packing: manualMappingResponse?.packing ?? '0',
           //@ts-ignore
-          quantity: manualMappingResponse.quantity,
+          quantity: activeMappingRowData?.quantity,
         };
       } else {
         return x;
@@ -640,6 +683,18 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           (a, b) => Number(b.sequence) - Number(a.sequence)
         );
       }
+    } else if (sortBy === 'orderedQty') {
+      const orderedQty = filteredData?.filter(
+        (x: MappingData) => x?.quantity !== x?.unitQuantity
+      );
+      const uploadedQty = filteredData?.filter(
+        (x: MappingData) => x?.quantity === x?.unitQuantity
+      );
+      if (sortDirection === 'ASC') {
+        sortedData = [...uploadedQty, ...orderedQty];
+      } else {
+        sortedData = [...orderedQty, ...uploadedQty];
+      }
     }
     return sortedData;
   };
@@ -747,6 +802,95 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
     }
   }, [deleteProductsResponse]);
 
+  useEffect(() => {
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      console.log('establishing connection');
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') + 'communication/listen',
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+              console.log('event.data: ', event?.data);
+              if (!event?.data?.length) {
+                return;
+              }
+              const eventData: MappingEventResponse = JSON.parse(event?.data);
+              console.log(eventData?.data);
+              if (eventData && eventData?.data?.length) {
+                const modifiedResponse = [...mappedResponse];
+                eventData?.data?.forEach((obj) => {
+                  const indexToUpdate = mappedResponse?.findIndex(
+                    (x) => x.id === obj?.id
+                  );
+                  if (indexToUpdate !== -1) {
+                    modifiedResponse[indexToUpdate] = {
+                      ...modifiedResponse[indexToUpdate],
+                      isMapped: true,
+                      productVariantId: obj?.productVariantId,
+                      pts: Number(obj?.pts) / 100,
+                      principalErpSku: obj?.principalErpSku ?? '',
+                      principalProductName: obj?.principalProductName ?? '',
+                      minQty: obj?.minQty ?? 0,
+                      currentStock: obj?.currentStock ?? 'NA',
+                      unitQuantity: obj?.unitQuantity,
+                      packSize: obj?.packing?.toString() ?? '',
+                      packing: obj?.packing ?? '0',
+                      quantity: obj?.quantity,
+                    };
+                  }
+                });
+                setMappedResponse(modifiedResponse);
+              }
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        fetchData();
+      }
+    };
+    fetchData();
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, [mappedResponse]);
+
   return (
     <>
       <CustomHeader
@@ -815,6 +959,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           columns={columnsSet}
           data={getRowCellDataMap(sorter(sortBy, sortDirection, filteredData))}
           wrapperClassName="fixActionColumn"
+          minHeight={'77vh'}
+          maxHeight={'77vh'}
         />
       </View>
       <Modal
