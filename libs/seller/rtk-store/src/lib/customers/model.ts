@@ -1,5 +1,6 @@
 export interface CustomerFormDetails {
   name: string;
+  companyName: string;
   code: string;
   mobile: string;
   email: string;

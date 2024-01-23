@@ -30,7 +30,6 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
-import moment from 'moment';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
@@ -354,6 +353,11 @@ export const useDrawer = ({
                   },
                   '& .MuiOutlinedInput-root': {
                     fontSize: 13,
+                  },
+                }}
+                slotProps={{
+                  textField: {
+                    required: true,
                   },
                 }}
               />

@@ -744,7 +744,7 @@ const Customers: React.FC = () => {
       <CustomerAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
-        getCustomers={() => {}}
+        getCustomers={buildData}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         getCustomerDetailsResponseIsLoading={
           getCustomerDetailsResponse?.isLoading
