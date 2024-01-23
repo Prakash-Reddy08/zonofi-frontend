@@ -522,3 +522,8 @@ export enum ChannelDetailsTabs {
   MEDIA = 'media',
   MEMBERS = 'members',
 }
+
+export enum AssignAction {
+   TO_CUSTOMER = 'AssignTeamMemberToCustomer',
+   TO_TEAM_MEMBER = 'AssignCustomerToTeamMember'
+}

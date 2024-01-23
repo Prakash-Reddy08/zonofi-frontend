@@ -39,6 +39,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
       workspaceId,
       includeInactive: true,
       includePendingInvites: true,
+      includeTeamCustomersMapping: true,
     });
   };
 

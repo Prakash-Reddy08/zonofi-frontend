@@ -10,14 +10,9 @@ import {
   updateMessageMedia,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  FileUploadOutput,
-  MessageType,
-  ResizeImages,
-  UploadToS3,
-} from '@zonofi/shared';
-import { getMediaUrl } from '../helpers';
+import { FileUploadOutput, MessageType, UploadToS3 } from '@zonofi/shared';
 import moment from 'moment';
+import { getPresignedUrl } from '@zonofi/comms-helpers';
 
 export interface CommonMessageInputProps {
   /** Option to set a placeholder message to display in the text window. */
@@ -114,7 +109,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
                 cntType: file.type,
               };
 
-              const presignedUrl = await getMediaUrl(
+              const presignedUrl = await getPresignedUrl(
                 message?._id,
                 channel,
                 pubnub.getUUID(),

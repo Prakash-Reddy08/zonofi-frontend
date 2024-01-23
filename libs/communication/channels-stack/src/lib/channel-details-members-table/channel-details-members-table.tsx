@@ -7,7 +7,6 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AddChannelMemberRequest,
   Channel,
   upsertChannel,
   dispatch,
@@ -18,6 +17,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useRemoveChannelMemberMutation,
+  RemoveChannelMemberRequest,
 } from '@zonofi/seller-rtk-store';
 import WarningModal from '../warning-modal/warning-modal';
 
@@ -77,7 +77,7 @@ export const ChannelDetailsMembersTable: React.FC<
   const { customers, teamMembers } = channelData?.channelMembers || {};
 
   const removeMember = (type: string, id: string) => {
-    const payload: AddChannelMemberRequest = {
+    const payload: RemoveChannelMemberRequest = {
       channelId: channel.id,
       workspaceId: workspaceId,
       userId: userId,

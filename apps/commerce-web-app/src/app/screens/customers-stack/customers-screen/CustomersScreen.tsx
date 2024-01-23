@@ -43,8 +43,10 @@ import {
   getConfigByDrawerKey,
   useLazySearchCustomerQuery,
   CustomerFormDetails,
+  AssignedTeamMember as MemberList,
 } from '@zonofi/seller-rtk-store';
 import {
+  AddActionModal,
   AllInclusiveDrawer,
   CustomPopUp,
   CustomSvg,
@@ -58,11 +60,20 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
 import { Hoverable } from 'react-native-web-hover';
+import { isEmpty } from 'lodash';
 import { SelectChangeEvent } from '@mui/material';
+import { AssignTeamMemberToCustomer } from '@zonofi/commerce-masters-stack';
 
 interface SortBy {
   sortBy: string;
   sortDirection: string;
+}
+
+interface AssignedTeamMember {
+  customerId: string;
+  actionType: 'Remove' | 'Assign';
+  name: string;
+  memberList: MemberList[];
 }
 
 const Customers: React.FC = () => {
@@ -136,6 +147,34 @@ const Customers: React.FC = () => {
 
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
+  /* ... assigned team members to customer related props   START ...*/
+  const [openAddActionModal, setOpenAddActionModal] = React.useState(false);
+  const [assignedTeamMembers, setAssignedTeamMembers] =
+    useState<AssignedTeamMember>({
+      customerId: '',
+      actionType: 'Remove',
+      name: '',
+      memberList: [],
+    });
+
+  const onPressAssignAction = (assignedMember: AssignedTeamMember) => {
+    setAssignedTeamMembers({
+      customerId: assignedMember.customerId,
+      actionType: assignedMember.actionType,
+      name: assignedMember.name,
+      memberList: assignedMember.memberList,
+    });
+
+    setOpenAddActionModal(true);
+  };
+
+  const toggleAssignedTeamMemberAction = () => {
+    setAssignedTeamMembers((prev) => ({
+      ...prev,
+      actionType: prev.actionType === 'Remove' ? 'Assign' : 'Remove',
+    }));
+  };
+  /* ... assigned team members to customer related END...*/
   const getCustDivisions = () => {
     divisionFetch({
       workspaceId: workspaceId,
@@ -167,6 +206,18 @@ const Customers: React.FC = () => {
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false);
+      if (
+        !isEmpty(response.data?.customers) &&
+        assignedTeamMembers.customerId
+      ) {
+        setAssignedTeamMembers((prev) => ({
+          ...prev,
+          memberList:
+            response.data?.customers?.find(
+              (customer) => customer.id === prev.customerId
+            )?.teamCustomers ?? [],
+        }));
+      }
     }
   }, [response]);
 
@@ -186,6 +237,7 @@ const Customers: React.FC = () => {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
       pageNo: pageNo,
       pageSize: pageSize,
     };
@@ -639,10 +691,35 @@ const Customers: React.FC = () => {
               setOpenSelectionModal={setOpenSelectionModal}
               setCreateReturnType={setCreateReturnType}
               onClickEdit={isZonoDigital ? onClickEdit : undefined}
+              assignActionHandler={onPressAssignAction}
             />
           </View>
         )}
       </LinearGradient>
+      <AddActionModal
+        isOpen={openAddActionModal}
+        headerText={
+          assignedTeamMembers.actionType === 'Assign'
+            ? 'Assign team members'
+            : 'Remove team members'
+        }
+        subHeaderText={
+          assignedTeamMembers.actionType === 'Assign'
+            ? `to customer ${assignedTeamMembers.name}`
+            : `from customer ${assignedTeamMembers.name}`
+        }
+        onClose={() => setOpenAddActionModal(false)}
+      >
+        <AssignTeamMemberToCustomer
+          customerId={assignedTeamMembers.customerId}
+          actionType={assignedTeamMembers.actionType}
+          memberList={assignedTeamMembers.memberList}
+          toggleAssignedTeamMemberToCustomerAction={
+            toggleAssignedTeamMemberAction
+          }
+          handlePostAction={buildData}
+        />
+      </AddActionModal>
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
