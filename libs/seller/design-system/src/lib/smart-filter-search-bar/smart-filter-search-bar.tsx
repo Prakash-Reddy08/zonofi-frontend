@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext } from 'react';
 import {
   View,
   TextInput,
@@ -24,7 +24,6 @@ export const SmartFilterSearchBar: React.FC<SearchBarProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const textInputRef = useRef(null) as any;
   return (
     <View
       style={[
@@ -37,7 +36,6 @@ export const SmartFilterSearchBar: React.FC<SearchBarProps> = ({
       ]}
     >
       <TextInput
-        ref={textInputRef}
         defaultValue={defaultValue}
         placeholder={placeholder}
         placeholderTextColor={colors.manatee.color}
@@ -50,11 +48,6 @@ export const SmartFilterSearchBar: React.FC<SearchBarProps> = ({
             fontFamily: theme.fontConfig.regular.fontFamily,
           },
         ]}
-        onBlur={() => {
-          if (textInputRef.current) {
-            textInputRef.current.focus();
-          }
-        }}
         onChangeText={(text) => {
           if (textInputValidate(text).success) {
             setSearchTerm(text);

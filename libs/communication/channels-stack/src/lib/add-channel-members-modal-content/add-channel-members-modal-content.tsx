@@ -376,7 +376,7 @@ export const AddChannelMembersModalContent = (
             }
             pagination={{
               startRecord: isCustomPagination
-                ? 0
+                ? 1
                 : customersResponse?.data?.startRecord ?? 0,
               endRecord: isCustomPagination
                 ? filteredCustomersList?.length
