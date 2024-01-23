@@ -25,13 +25,22 @@ export interface ProductFormDetails {
   description: string;
   upc: string;
   hsn: string;
-  headDivision: any;
-  division: any;
+  headDivision: {
+    value: string;
+    label: string;
+  };
+  division: {
+    value: string;
+    label: string;
+  };
   collection: string;
   pts: string;
   ptr: string;
   mrp: string;
-  tax: any;
+  tax: {
+    value: string;
+    label: string;
+  };
   uom: string;
   packSize: string;
   boxQty: string;
@@ -216,6 +225,11 @@ export interface CreateProductRequest {
   parentSku: string;
   name: string;
   productVariants: ProductVariantList[];
+  divisionCFACodes?: {
+    cfaCode: string;
+    divisionCode: string;
+    isActive: boolean;
+  }[];
   customFields: any;
   productAttributes: ProductAttribute[];
 }
@@ -227,7 +241,8 @@ export interface ProductVariantList {
   shortName: string;
   shortDescription: string;
   listPrice: number;
-  taxCategoryId: number;
+  taxCategoryId?: number;
+  taxCategoryCode?: string;
   ean: string;
   hsnCode: string;
   baseUom: string;
@@ -244,7 +259,6 @@ export interface ProductVariantList {
   MRP?: number;
   upcCode?: null | string;
 
-  division: Divisions[];
   taxCategory?: ProductsTaxCategory;
   enabled?: boolean;
   price: number;
@@ -261,11 +275,6 @@ export interface ProductVariantList {
   id?: number;
   productId?: number;
   productVariantId?: number;
-  divisionCFACodes?: {
-    cfaCode: string;
-    divisionCode: string;
-    isActive: boolean;
-  }[];
 }
 
 export interface FacetListObj {
@@ -475,6 +484,7 @@ export interface Divisions {
   updatedDate: string;
   headDivisionId?: any;
   divisionId?: any;
+  divisionCode?: string;
 }
 
 export interface AddDivisionsToProductResponse {

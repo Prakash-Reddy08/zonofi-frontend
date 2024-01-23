@@ -107,7 +107,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
     ],
     dropdownOptions: {
-      headDivision: ['Cross Div Pharma', 'Common Division CHC'],
+      headDivision: [{ label: 'Cross Div Pharma', value: '' }],
     },
     customOptionsComponent: {
       // headDivision: (option) => (

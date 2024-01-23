@@ -23,6 +23,7 @@ export const divisionApi = Api.injectEndpoints({
         pageSize?: number;
         sortDirection?: string;
         sortBy?: string;
+        headDivisionCode?: string;
       }
     >({
       query(arg) {

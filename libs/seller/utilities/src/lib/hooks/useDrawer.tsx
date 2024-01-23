@@ -26,6 +26,10 @@ import {
 import { isArray } from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
@@ -43,12 +47,19 @@ interface useDrawerProps {
     e: SelectChangeEvent<string>,
     name: string
   ) => any;
-  dropdownOptions?: Record<any, any[]>;
+  onChangeDate?: (e: any, name: string) => any;
+  dropdownOptions?: Record<
+    any,
+    {
+      value: string | any;
+      label: string;
+    }[]
+  >;
   customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
   customSectionComponent?: Record<any, JSX.Element>;
   refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
   onOpenDropdown?: Record<any, any>;
-  drodownLoading?: Record<any, boolean>;
+  dropdownLoading?: Record<any, boolean>;
 }
 
 export const useDrawer = ({
@@ -56,6 +67,7 @@ export const useDrawer = ({
   onChange,
   onChangeDropdown,
   onChangeCheckboxDropdown,
+  onChangeDate,
   formDetails,
   tabIcons,
   dropdownOptions,
@@ -63,7 +75,7 @@ export const useDrawer = ({
   customSectionComponent,
   refreshIcon,
   onOpenDropdown,
-  drodownLoading,
+  dropdownLoading,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -85,11 +97,6 @@ export const useDrawer = ({
     );
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
-      console.log(
-        'formDetails[drawerInput?.name]: ',
-        formDetails[drawerInput?.name]
-      );
-
       switch (drawerInput?.inputType) {
         case 'textInput':
           return (
@@ -133,9 +140,11 @@ export const useDrawer = ({
                 id={drawerInput?.name}
                 key={index}
                 required={drawerInput?.required}
-                value={formDetails[drawerInput?.name]?.label}
+                value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
-                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                  onOpenDropdown &&
+                  onOpenDropdown[drawerInput?.name] &&
+                  onOpenDropdown[drawerInput?.name]()
                 }
                 onChange={(e) =>
                   onChangeDropdown && onChangeDropdown(e, drawerInput?.name)
@@ -178,14 +187,14 @@ export const useDrawer = ({
                   )
                 }
               >
-                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
                     <LoadingSpinner size={'small'} />
                   </div>
                 )}
                 {dropdownOptions &&
-                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
-                    <MenuItem key={index} value={index}>
+                  dropdownOptions[drawerInput?.name]?.map((option) => (
+                    <MenuItem key={option?.value} value={option?.value}>
                       {customOptionsComponent &&
                       customOptionsComponent[drawerInput?.name] ? (
                         customOptionsComponent[drawerInput?.name](option)
@@ -198,7 +207,7 @@ export const useDrawer = ({
                       )}
                     </MenuItem>
                   ))}
-                {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
+                {/* {refreshIcon && refreshIcon[drawerInput?.name]?.enable ? (
                   <MenuItem
                     key={'new'}
                     value={'new'}
@@ -207,7 +216,7 @@ export const useDrawer = ({
                   >
                     + Add New {drawerInput?.label}
                   </MenuItem>
-                ) : null}
+                ) : null} */}
               </Select>
             </FormControl>
           );
@@ -231,9 +240,11 @@ export const useDrawer = ({
                 name={drawerInput?.name}
                 id={drawerInput?.name}
                 key={index}
-                value={formDetails[drawerInput?.name]?.label}
+                value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
-                  onOpenDropdown && onOpenDropdown[drawerInput?.name]()
+                  onOpenDropdown &&
+                  onOpenDropdown[drawerInput?.name] &&
+                  onOpenDropdown[drawerInput?.name]()
                 }
                 onChange={(e) =>
                   onChangeCheckboxDropdown &&
@@ -278,14 +289,14 @@ export const useDrawer = ({
                   )
                 }
               >
-                {drodownLoading && drodownLoading[drawerInput?.name] && (
+                {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
                     <LoadingSpinner size={'small'} />
                   </div>
                 )}
                 {dropdownOptions &&
-                  dropdownOptions[drawerInput?.name]?.map((option, index) => (
-                    <MenuItem key={index} value={index}>
+                  dropdownOptions[drawerInput?.name]?.map((option) => (
+                    <MenuItem key={option?.value} value={option?.value}>
                       <Checkbox
                         checked={
                           formDetails[drawerInput?.name].indexOf(
@@ -312,6 +323,45 @@ export const useDrawer = ({
                   ))}
               </Select>
             </FormControl>
+          );
+        case 'datePicker':
+          return (
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label={drawerInput?.label}
+                key={index}
+                value={
+                  formDetails[drawerInput?.name]
+                    ? dayjs(formDetails[drawerInput?.name])
+                    : null
+                }
+                format="DD/MM/YYYY"
+                onChange={(e: any) => {
+                  console.log('e: ', e);
+                  onChangeDate && onChangeDate(e, drawerInput?.name);
+                }}
+                sx={{
+                  marginLeft: '5px',
+                  marginRight: '5px',
+                  fontSize: '13px',
+                  '.MuiFormControl-root': {
+                    fontSize: 13,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                  '& .MuiFormLabel-root': {
+                    fontSize: 13,
+                  },
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: 13,
+                  },
+                }}
+                slotProps={{
+                  textField: {
+                    required: true,
+                  },
+                }}
+              />
+            </LocalizationProvider>
           );
         default:
           return null;

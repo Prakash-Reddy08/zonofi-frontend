@@ -16,6 +16,7 @@ const appTheme: AppTheme = {
     text: {
       primary: colors.white.primaryColor,
       secondary: colors.white.primaryColor,
+      tertiary: colors.gray.primary,
     },
     dropDown: {
       background: colors.gunMetal.teritiary,
@@ -448,6 +449,7 @@ const appTheme: AppTheme = {
     text: {
       primary: colors.eerieBlack.teritiary,
       secondary: colors.indigo.color,
+      tertiary: colors.gray.primary,
     },
 
     dropDown: {
@@ -885,6 +887,11 @@ const appTheme: AppTheme = {
         primary: colors.brightGray.color,
         secondary: colors.brightGray.color,
       },
+      text: {
+        primary: colors.eerieBlack.teritiary,
+        secondary: colors.indigo.color,
+        tertiary: colors.gray.primary,
+      },
       dropDown: {
         background: colors.white.color,
         primary: colors.antiFlashWhite.color,
@@ -1252,10 +1259,6 @@ const appTheme: AppTheme = {
       background: {
         primary: colors.white.color,
         secondary: colors.steelBlue.color,
-      },
-      text: {
-        primary: colors.eerieBlack.teritiary,
-        secondary: colors.indigo.color,
       },
       cartButton: {
         background: colors.lightSlateGrey.color,
