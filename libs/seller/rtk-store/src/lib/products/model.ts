@@ -164,6 +164,7 @@ export interface ProductVariants {
   productInOrder: boolean;
   margin: any;
   minRemShelfLife?: number;
+  isActiveForOrder: boolean;
 }
 
 export interface Promotion {
@@ -434,6 +435,7 @@ export interface ProductDetailsInputData {
   sales?: number;
   packingInfo?: any;
   minRemShelfLife?: number;
+  isActiveForOrder?: boolean;
 }
 
 export interface facetDataObj {

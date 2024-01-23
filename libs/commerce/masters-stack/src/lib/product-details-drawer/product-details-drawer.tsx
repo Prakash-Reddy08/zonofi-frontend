@@ -52,6 +52,7 @@ const emptyState = {
   collections: [],
   MRP: '',
   packingInfo: '',
+  isActiveForOrder: true,
 };
 
 export interface ProductDetailsDrawerProps {
@@ -191,6 +192,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         stock: data?.stock,
         ZINS: data?.ZINS,
         minRemShelfLife: data?.minRemShelfLife ?? 0,
+        isActiveForOrder: data?.isActiveForOrder ?? true
       });
     }
   }, [submitResponse?.data?.products]);
@@ -230,6 +232,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <ProductDetails
           productDetails={productDetails}
           enableIcon={enableIcon}
+          lockProduct={() => {}}
         />
       ),
     },

@@ -1,5 +1,12 @@
 /* eslint-disable-next-line */
-import { View, StyleSheet, ScrollView, Text, Image } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  ScrollView,
+  Text,
+  Image,
+  Switch,
+} from 'react-native';
 import React, { useContext, useState } from 'react';
 import {
   colors,
@@ -9,25 +16,36 @@ import {
   getFormattedAmount,
   CustomPopUp,
   Strings,
+  WarningModal,
 } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
+  lockProduct?: () => void | undefined;
 }
 
 export const ProductDetails: React.FC<ProductDetailsProps> = ({
   productDetails,
   enableIcon,
+  lockProduct,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [info, setInfo] = useState(false);
-  console.log(productDetails?.MRP, 'productDetailsDivision');
+  const [showWarningModal, setShowWarningModal] = useState(false);
+
+  const userType = useGetLoggedInUserType();
+
+  const renderDescription = () =>
+    `Are you sure you want to ${
+      !productDetails?.isActiveForOrder ? 'Unlock' : 'Lock'
+    } this product?`;
+
   const getTag = (text: string, icon?: string, type?: boolean) => {
     return (
       <View
@@ -69,10 +87,59 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
       heading: 'Product Details',
       value: (
         <View>
-          <DetailsItem
-            heading={'Product Title'}
-            value={productDetails?.title}
-          />
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <DetailsItem
+              heading={'Product Title'}
+              value={productDetails?.title}
+            />
+            {userType === 'cfa' && (
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Icon
+                  name={
+                    !productDetails?.isActiveForOrder ? 'locked' : 'unlocked'
+                  }
+                  type="fontisto"
+                  size={16}
+                  color="#4E4E4E"
+                  style={{ marginRight: 4 }}
+                />
+                <Text
+                  style={{
+                    color: theme.text.primary,
+                    fontSize: 16,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    marginRight: 4,
+                  }}
+                >
+                  {!productDetails?.isActiveForOrder ? 'Locked' : 'Unlocked'}
+                </Text>
+                <Switch
+                  value={!productDetails?.isActiveForOrder}
+                  onValueChange={() => setShowWarningModal(true)}
+                  style={[
+                    styles.switch,
+                    {
+                      backgroundColor: !productDetails?.isActiveForOrder
+                        ? '#808285'
+                        : theme.selectedTab.color,
+                    },
+                  ]}
+                  trackColor={{
+                    false: '#808285',
+                    true: theme.selectedTab.color,
+                  }}
+                  thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
+                />
+              </View>
+            )}
+          </View>
+
           <DetailsItem
             heading={'Description'}
             value={productDetails?.description}
@@ -317,15 +384,27 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     },
   ];
   return (
-    <ScrollView style={styles.container}>
-      {data.map((item) => (
-        <ProductDetailsSection
-          heading={item.heading}
-          value={item.value}
-          divider={item.divider}
-        />
-      ))}
-    </ScrollView>
+    <>
+      <ScrollView style={styles.container}>
+        {data.map((item) => (
+          <ProductDetailsSection
+            heading={item.heading}
+            value={item.value}
+            divider={item.divider}
+          />
+        ))}
+      </ScrollView>
+      <WarningModal
+        title={'Warning'}
+        description={renderDescription()}
+        btnLeftText={'Cancel'}
+        btnLeftOnClick={() => {
+          setShowWarningModal(false);
+        }}
+        btnRightText={!productDetails?.isActiveForOrder ? 'Unlock' : 'Lock'}
+        btnRightOnClick={() => lockProduct && lockProduct()}
+      />
+    </>
   );
 };
 
@@ -352,5 +431,6 @@ const styles = StyleSheet.create({
     marginBottom: '2%',
     marginHorizontal: '2%',
   },
+  switch: { height: 24, borderRadius: 14 },
 });
 export default ProductDetails;

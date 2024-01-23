@@ -514,6 +514,7 @@ export const ProductsScreen: React.FC = () => {
         data={item?.productVariants[0]}
         enableDivider={true}
         keyboardItemMetaData={keyboardItemMetaData}
+        isActiveForOrder={item?.isActiveForOrder}
       />
     );
   };

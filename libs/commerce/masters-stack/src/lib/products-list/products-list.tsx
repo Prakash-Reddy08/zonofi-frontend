@@ -39,6 +39,7 @@ import {
 } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
+import Icon from 'react-native-easy-icon';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -184,6 +185,27 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     });
   }, []);
 
+  const getProductTitle = (name: string, isActiveForOrder: boolean) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <p
+        style={{
+          fontSize: 16,
+          color: theme.text.primary,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          padding: 0,
+          margin: 0,
+          marginBottom: 3,
+          marginRight: 5,
+        }}
+      >
+        {name}
+      </p>
+      {isActiveForOrder === false && (
+        <Icon name="locked" type="fontisto" size={16} color="#D8534E" style={{marginBottom: 3}} />
+      )}
+    </View>
+  );
+
   const getTag = (text: string, image: string, index: number) => {
     return (
       <Tag
@@ -311,36 +333,18 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
             product?.name?.length < 30 ? (
-              product?.name
+              getProductTitle(product?.name, product?.isActiveForOrder)
             ) : (
               <CustomPopUp
-                icon={
-                  <p
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      padding: 0,
-                      margin: 0,
-                      marginBottom: 3,
-                    }}
-                  >
-                    {titleTruncate(product.name ?? '-', 20)}
-                  </p>
-                }
+                icon={getProductTitle(
+                  titleTruncate(product.name ?? '-', 20),
+                  product?.isActiveForOrder
+                )}
                 arrow={true}
                 color={'#9399B0'}
                 event={'hover'}
                 content={
-                  <span
-                    style={{
-                      color: colors.white.color,
-                      fontSize: 16,
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    {product.name}
-                  </span>
+                  getProductTitle(product?.name, product?.isActiveForOrder)
                 }
                 padding={'10px'}
                 border={{
