@@ -8,13 +8,21 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useEffect } from 'react';
 import {
+  AddChannelMemberRequest,
   CustomerData,
   TeamMember,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getUser,
+  getUserData,
+  getWorkspaceId,
+  useAddChannelMemberMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { AddMemberButton } from '../add-member-button/add-member-button';
 import { TouchableOpacity, Image } from 'react-native';
+import { MenuItem, OutlinedInput, Select } from '@mui/material';
+import { style } from 'd3';
 
 /* eslint-disable-next-line */
 export interface AddChannelMembersTableProps {
@@ -41,6 +49,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
   handleNavigate,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
+  const [addChannelMember, addResponse] = useAddChannelMemberMutation();
 
   const addMember = (id: string) => {
     setChannelMemberList((prev) => [...prev, id]);
@@ -151,6 +160,32 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
       />
     );
   };
+  const names = [
+    { name: 'Admin', value: 'adm' },
+    { name: 'Member', value: 'member' },
+  ];
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const userId = useAppSelector(getUser).id;
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const handleChangeMemberRole = (roleSlug: string, memberId: string) => {
+    const addPayload: AddChannelMemberRequest = {
+      channelId: channel.id,
+      workspaceId: workspaceId,
+      userId: userId,
+      customerIds: [],
+      members: [],
+      inviteId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    };
+
+    addChannelMember({
+      ...addPayload,
+      members: [{ id: memberId, role: roleSlug }],
+    });
+  };
 
   const getRowCellDataMap = () => {
     if (type === 'customers') {
@@ -179,6 +214,30 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
           type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
           mobile: item?.mobile,
           status: item?.isActive ? 'Active' : 'Inactive',
+          role: (
+            <Select
+              displayEmpty
+              value={item.userRole}
+              onChange={(e) => {
+                handleChangeMemberRole(e.target.value, item.id);
+              }}
+              SelectDisplayProps={{
+                style: {
+                  width: '150px',
+                  backgroundColor: '#F7F7F7',
+                  padding: '6px 8px 6px 8px',
+                },
+              }}
+              placeholder="Role"
+              inputProps={{ 'aria-label': 'Without label' }}
+            >
+              {names.map((item) => (
+                <MenuItem key={item.name} value={item.value}>
+                  {item.name}
+                </MenuItem>
+              ))}
+            </Select>
+          ),
           added: (
             <AddMemberButton
               memberId={item?.id}
