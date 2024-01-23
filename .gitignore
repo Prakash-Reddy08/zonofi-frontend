@@ -156,3 +156,8 @@ apps/zono-mobile-app-e2e/artifacts
 ## Nested node_modules
 
 node_modules/
+
+.nx/cache
+apps/zono-mobile-app/android/.idea
+apps/zono-mobile-app/ios/Podfile.lock
+apps/zono-mobile-app/ios/rnuc.xcconfig

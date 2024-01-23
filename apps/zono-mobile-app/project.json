@@ -35,7 +35,7 @@
     "run-ios-qa": {
       "executor": "@nx/react-native:run-ios",
       "options": {
-        "mode": "Pharmconnect2Qa"
+        "scheme": "Pharmconnect2Qa"
       },
       "dependsOn": ["ensure-symlink", "sync-deps", "pod-install"]
     },
