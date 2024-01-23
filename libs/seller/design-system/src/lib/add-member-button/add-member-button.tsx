@@ -141,30 +141,19 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'row' }}>
       {isLoading ? <ActivityIndicator color={theme.secondary} /> : getAction()}
-      <Modal
-        open={openWarningModal}
+      <WarningModal
+        show={openWarningModal}
         onClickClose={() => setOpenWarningModal(false)}
-        modalContent={
-          <WarningModal
-            title={'Warning!'}
-            description={`are you sure you want to ${actionType.toLocaleLowerCase()} this ${
-              type === AssignAction.TO_CUSTOMER ? 'customer' : 'team member'
-            } from the list`}
-            btnLeftText={'Discard'}
-            btnLeftOnClick={() => setOpenWarningModal(false)}
-            btnRightText={actionType}
-            btnRightOnClick={() => {
-              onRemoveMember();
-              setOpenWarningModal(false);
-            }}
-          />
-        }
-        customModalStyle={{
-          width: '30%',
-          padding: '2%',
-        }}
-        customModalCloseButtonStyle={{
-          color: '#9295A5',
+        title={'Warning!'}
+        description={`are you sure you want to ${actionType.toLocaleLowerCase()} this ${
+          type === AssignAction.TO_CUSTOMER ? 'customer' : 'team member'
+        } from the list`}
+        btnLeftText={'Discard'}
+        btnLeftOnClick={() => setOpenWarningModal(false)}
+        btnRightText={actionType}
+        btnRightOnClick={() => {
+          onRemoveMember();
+          setOpenWarningModal(false);
         }}
       />
     </div>

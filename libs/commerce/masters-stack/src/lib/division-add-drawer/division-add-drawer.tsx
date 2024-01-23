@@ -366,47 +366,36 @@ export const DivisionAddDrawer: React.FC<any> = ({
         setFormEdited={setFormEdited}
         drawerName={selectedTab === 0 ? 'Head Division' : 'Division'}
       />
-      <Modal
-        open={errorModal.show}
+      <WarningModal
+        show={errorModal.show}
         onClickClose={() =>
           setErrorModal({
             show: false,
             message: '',
           })
         }
-        modalContent={
-          <WarningModal
-            title={
-              divisionDetails?.id
-                ? 'Division Update Failed!'
-                : 'Division Creation Failed!'
-            }
-            description={errorModal.message}
-            btnLeftText={'Discard'}
-            btnLeftOnClick={() => {
-              setErrorModal({
-                show: false,
-                message: '',
-              });
-              onCloseAddDivisionDrawer(false);
-              setFormEdited(false);
-            }}
-            btnRightText={'Continue Editing'}
-            btnRightOnClick={() =>
-              setErrorModal({
-                show: false,
-                message: '',
-              })
-            }
-          />
+        title={
+          divisionDetails?.id
+            ? 'Division Update Failed!'
+            : 'Division Creation Failed!'
         }
-        customModalStyle={{
-          width: '30%',
-          padding: '2%',
+        description={errorModal.message}
+        btnLeftText={'Discard'}
+        btnLeftOnClick={() => {
+          setErrorModal({
+            show: false,
+            message: '',
+          });
+          onCloseAddDivisionDrawer(false);
+          setFormEdited(false);
         }}
-        customModalCloseButtonStyle={{
-          color: '#9295A5',
-        }}
+        btnRightText={'Continue Editing'}
+        btnRightOnClick={() =>
+          setErrorModal({
+            show: false,
+            message: '',
+          })
+        }
       />
     </>
   );

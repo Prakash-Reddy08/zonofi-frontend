@@ -321,47 +321,36 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         setFormEdited={setFormEdited}
         drawerName="Customer"
       />
-      <Modal
-        open={errorModal.show}
+      <WarningModal
+        show={errorModal.show}
         onClickClose={() =>
           setErrorModal({
             show: false,
             message: '',
           })
         }
-        modalContent={
-          <WarningModal
-            title={
-              customerDetails?.id
-                ? 'Customer Update Failed!'
-                : 'Customer Creation Failed!'
-            }
-            description={errorModal.message}
-            btnLeftText={'Discard'}
-            btnLeftOnClick={() => {
-              setErrorModal({
-                show: false,
-                message: '',
-              });
-              onCloseAddCustomerDrawer(false);
-              setFormEdited(false);
-            }}
-            btnRightText={'Continue Editing'}
-            btnRightOnClick={() =>
-              setErrorModal({
-                show: false,
-                message: '',
-              })
-            }
-          />
+        title={
+          customerDetails?.id
+            ? 'Customer Update Failed!'
+            : 'Customer Creation Failed!'
         }
-        customModalStyle={{
-          width: '30%',
-          padding: '2%',
+        description={errorModal.message}
+        btnLeftText={'Discard'}
+        btnLeftOnClick={() => {
+          setErrorModal({
+            show: false,
+            message: '',
+          });
+          onCloseAddCustomerDrawer(false);
+          setFormEdited(false);
         }}
-        customModalCloseButtonStyle={{
-          color: '#9295A5',
-        }}
+        btnRightText={'Continue Editing'}
+        btnRightOnClick={() =>
+          setErrorModal({
+            show: false,
+            message: '',
+          })
+        }
       />
     </div>
   );
