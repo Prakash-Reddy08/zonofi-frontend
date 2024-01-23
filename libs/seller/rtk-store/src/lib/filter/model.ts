@@ -246,6 +246,16 @@ export interface TeamMember {
   cfas: Cfas[];
   divisions: Division_[];
   assignedCustomers?: string;
+  teamCustomers?: AssignedCustomer[];
+}
+
+export interface AssignedCustomer {
+  customerCode: string;
+  id: string;
+  name: string;
+  phone: string;
+  state: string;
+  teamMemberId: string;
 }
 
 interface CustomerGroup {
@@ -379,7 +389,8 @@ export interface TranslationsResponseData {
 export interface TeamMembersRequest {
   workspaceId: string;
   includePendingInvites: boolean;
-  includeInactive : boolean;
+  includeInactive: boolean;
+  includeTeamCustomersMapping?: boolean;
 }
 
 export interface OrderFilterRequest {
@@ -394,6 +405,7 @@ export interface OrderFilterRequest {
   includeCustomer?: boolean;
   includeStatus?: boolean;
   includeCFA?: boolean;
+  includeTeamCustomersMapping?: boolean;
   includeDivision?: boolean;
   searchKeyword?: string;
   startDate: string;

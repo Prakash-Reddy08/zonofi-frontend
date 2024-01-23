@@ -66,6 +66,7 @@ export * from './lib/product-details-drawer/product-details-drawer';
 export * from './lib/products-list/products-list';
 export * from './lib/principal-selection';
 export * from './lib/customers-data/customers-data';
+export * from './lib/customers-data/assign-team-member-to-customer';
 export * from './lib/scheme-details-section/scheme-details-section';
 export * from './lib/scheme-details-item/scheme-details-item';
 export * from './lib/scheme-cfa-list/scheme-cfa-list';
