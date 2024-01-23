@@ -208,6 +208,7 @@ export interface UpdateProps {
 }
 
 export interface CfaFormDetails {
+  id?: string;
   name: string;
   code: string;
   phone: string;
