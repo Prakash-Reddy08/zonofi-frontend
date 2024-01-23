@@ -34,11 +34,13 @@ interface Props {
 const teamMemberColumnConfig = {
   member: {
     name: 'Members',
+    isComponent: true,
   },
   role: { name: 'Roles' },
   action: {
     name: '',
     alignment: 'flex-end',
+    isComponent: true,
   },
 };
 
