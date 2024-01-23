@@ -2,14 +2,25 @@ import { SelectChangeEvent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   DivisionFormDetails,
+  HeadDivisionFormDetails,
+  dispatch,
   getConfigByDrawerKey,
+  getPrincipalWorkspaceDetails,
   getWorkspace,
   getWorkspaceId,
+  showToast,
   useAppSelector,
+  useCreateHeadDivisionMutation,
   useCreateOrUpdateDivisionMutation,
+  useLazyGetHeadDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
-import { AllInclusiveDrawer, Modal, WarningModal } from '@zonofi/shared';
+import {
+  AllInclusiveDrawer,
+  ErrorVariants,
+  Modal,
+  WarningModal,
+} from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 
 interface isOpenDrawerProps {
@@ -20,6 +31,8 @@ interface isOpenDrawerProps {
 interface DivisionAddDrawerProps {
   isOpenDrawer: isOpenDrawerProps;
   setIsOpenDrawer: (val: any) => any;
+  getDivisions: () => any;
+  getHeadDivisions: () => any;
   selectedTab: number;
   selectedDivisionDetails: any;
 }
@@ -27,22 +40,33 @@ interface DivisionAddDrawerProps {
 export const DivisionAddDrawer: React.FC<any> = ({
   isOpenDrawer,
   setIsOpenDrawer,
+  getDivisions,
+  getHeadDivisions,
   selectedTab,
   selectedDivisionDetails,
 }: DivisionAddDrawerProps) => {
-  const [headDivisionDetails, setHeadDivisionDetails] = useState<any>({
-    name: '',
-    code: '',
-    companyCode: '',
-  });
+  const [headDivisionDetails, setHeadDivisionDetails] =
+    useState<HeadDivisionFormDetails>({
+      name: '',
+      code: '',
+    });
   const [divisionDetails, setDivisionDetails] = useState<DivisionFormDetails>({
     name: '',
     code: '',
-    headDivision: '',
+    headDivision: {
+      label: '',
+      value: '',
+    },
   });
 
   const [createOrUpdateDivisionAPI, createOrUpdateDivisionAPIResponse] =
     useCreateOrUpdateDivisionMutation();
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
+  const [createHeadDivisionAPI, createHeadDivisionAPIResponse] =
+    useCreateHeadDivisionMutation();
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const headDivisionDrawerConfig = useAppSelector(
     getConfigByDrawerKey('HeadDivisionDrawer')
@@ -57,6 +81,16 @@ export const DivisionAddDrawer: React.FC<any> = ({
     show: false,
     message: '',
   });
+  const [headDivisionOptions, setHeadDivisionOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
+  const onOpenHeadDivisionDropdown = () => {
+    listHeadDivisionAPI(selectedPrincipal.sellerId);
+  };
 
   const onChangeHeadDivision = (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
@@ -96,10 +130,39 @@ export const DivisionAddDrawer: React.FC<any> = ({
     ],
   });
 
+  const dropdownOptions = {
+    headDivision: headDivisionOptions,
+  };
+
+  const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
+    //@ts-ignore
+    const selectedDropdownOptions = dropdownOptions[name];
+    let selectedOption = {
+      label: '',
+      value: '',
+    };
+
+    selectedDropdownOptions?.forEach(
+      (option: { value: string; label: string }) => {
+        if (option?.value === e.target.value) {
+          selectedOption = option;
+        }
+      }
+    );
+
+    setFormEdited(true);
+    setDivisionDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: selectedOption,
+      };
+    });
+  };
+
   const divisiondrawer = useDrawer({
     drawerConfig: divisionDrawerConfig,
     onChange: onChangeDivision,
-    onChangeDropdown: onChangeDivision,
+    onChangeDropdown: onChangeDropdown,
     onChangeCheckboxDropdown: onChangeDivision,
     formDetails: divisionDetails,
     tabIcons: [
@@ -107,7 +170,13 @@ export const DivisionAddDrawer: React.FC<any> = ({
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
     ],
     dropdownOptions: {
-      headDivision: [{ label: 'Cross Div Pharma', value: '' }],
+      headDivision: headDivisionOptions,
+    },
+    onOpenDropdown: {
+      headDivision: onOpenHeadDivisionDropdown,
+    },
+    dropdownLoading: {
+      headDivision: listHeadDivisionAPIResponse?.isLoading,
     },
     customOptionsComponent: {
       // headDivision: (option) => (
@@ -128,35 +197,53 @@ export const DivisionAddDrawer: React.FC<any> = ({
     },
   });
 
-  console.log('divisionDetails: ', divisionDetails);
-
   const onCloseAddDivisionDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
       open: false,
       type: 'new',
     });
     if (refreshList) {
-      // getDivisions();
+      if (selectedTab === 0) {
+        getHeadDivisions();
+      } else {
+        getDivisions();
+      }
     } else {
       setDivisionDetails({
         name: '',
         code: '',
-        headDivision: '',
+        headDivision: {
+          label: '',
+          value: '',
+        },
       });
-      setHeadDivisionDetails({});
+      setHeadDivisionDetails({
+        name: '',
+        code: '',
+      });
     }
   };
 
-  const drawerName = useMemo(() => {
-    return selectedTab === 0 ? 'Head Division' : 'Division';
-  }, [selectedTab]);
-
   const onSubmitDivision = () => {
     createOrUpdateDivisionAPI({
-      code: divisionDetails?.code,
-      headDivisionCode: divisionDetails?.headDivision,
-      name: divisionDetails?.name,
-      companyCode: companyCode,
+      workspaceId: selectedPrincipal?.sellerId,
+      body: {
+        name: divisionDetails?.name,
+        companyCode: companyCode,
+        code: divisionDetails?.code,
+        headDivisionCode: divisionDetails?.headDivision?.value,
+      },
+    });
+  };
+
+  const onSubmitHeadDivision = () => {
+    createHeadDivisionAPI({
+      workspaceId: selectedPrincipal?.sellerId,
+      body: {
+        name: headDivisionDetails?.name,
+        code: headDivisionDetails?.code,
+        companyCode: companyCode,
+      },
     });
   };
 
@@ -169,30 +256,45 @@ export const DivisionAddDrawer: React.FC<any> = ({
   }, [selectedDivisionDetails]);
 
   useEffect(() => {
+    if (listHeadDivisionAPIResponse?.isSuccess) {
+      const headDivisionList = listHeadDivisionAPIResponse?.data?.map(
+        (headDivision) => {
+          return { value: headDivision?.code, label: headDivision?.name };
+        }
+      );
+      setHeadDivisionOptions((prevState) => {
+        return headDivisionList;
+      });
+    }
+  }, [listHeadDivisionAPIResponse]);
+
+  useEffect(() => {
     if (createOrUpdateDivisionAPIResponse?.isSuccess) {
-      //   if (createOrUpdateDivisionAPIResponse?.data?.message === 'success') {
-      //     if (divisionDetails?.id) {
-      //       dispatch(
-      //         showToast({
-      //           message: 'Division details updated!',
-      //           type: ErrorVariants.SUCCESS,
-      //           canDisplay: true,
-      //           responseStatus: 'Success',
-      //         })
-      //       );
-      //     } else {
-      //       dispatch(
-      //         showToast({
-      //           message: 'Division created successfully!',
-      //           type: ErrorVariants.SUCCESS,
-      //           canDisplay: true,
-      //           responseStatus: 'Success',
-      //         })
-      //       );
-      //     }
-      //     onCloseAddDivisionDrawer(true);
-      //     setFormEdited(false);
-      //   }
+      if (
+        (createOrUpdateDivisionAPIResponse?.data as any)?.status === 'created'
+      ) {
+        if (divisionDetails?.id) {
+          dispatch(
+            showToast({
+              message: 'Division details updated!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        } else {
+          dispatch(
+            showToast({
+              message: 'Division created successfully!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        }
+        onCloseAddDivisionDrawer(true);
+        setFormEdited(false);
+      }
     } else if (createOrUpdateDivisionAPIResponse?.isError) {
       setErrorModal({
         show: true,
@@ -202,6 +304,42 @@ export const DivisionAddDrawer: React.FC<any> = ({
     }
   }, [createOrUpdateDivisionAPIResponse]);
 
+  useEffect(() => {
+    if (createHeadDivisionAPIResponse?.isSuccess) {
+      if ((createHeadDivisionAPIResponse?.data as any)?.status === 'created') {
+        // if (divisionDetails?.id) {
+        //   dispatch(
+        //     showToast({
+        //       message: 'Division details updated!',
+        //       type: ErrorVariants.SUCCESS,
+        //       canDisplay: true,
+        //       responseStatus: 'Success',
+        //     })
+        //   );
+        // } else {
+        dispatch(
+          showToast({
+            message: 'Head Division created successfully!',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+        // }
+        onCloseAddDivisionDrawer(true);
+        setFormEdited(false);
+      }
+    } else if (createHeadDivisionAPIResponse?.isError) {
+      setErrorModal({
+        show: true,
+        message: (createOrUpdateDivisionAPIResponse?.error as any)?.data
+          ?.message,
+      });
+    }
+  }, [createHeadDivisionAPIResponse]);
+
+  console.log('divisionDetails: ', divisionDetails);
+
   return (
     <>
       <AllInclusiveDrawer
@@ -210,56 +348,54 @@ export const DivisionAddDrawer: React.FC<any> = ({
         type={isOpenDrawer?.type}
         isLoading={false}
         isError={false}
-        btnIsLoading={false}
-        btnText={false ? 'Please Wait...' : 'Save'}
+        btnIsLoading={
+          (createOrUpdateDivisionAPIResponse?.isLoading ||
+            createHeadDivisionAPIResponse?.isLoading) ??
+          false
+        }
+        btnText={
+          createOrUpdateDivisionAPIResponse?.isLoading ||
+          createHeadDivisionAPIResponse?.isLoading
+            ? 'Please Wait...'
+            : 'Save'
+        }
         isBtnDisabled={false}
-        onSubmit={selectedTab === 0 ? () => {} : onSubmitDivision}
+        onSubmit={selectedTab === 0 ? onSubmitHeadDivision : onSubmitDivision}
         tabs={selectedTab === 0 ? headDivisiondrawer.tabs : divisiondrawer.tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}
-        drawerName={drawerName}
+        drawerName={selectedTab === 0 ? 'Head Division' : 'Division'}
       />
-      <Modal
-        open={errorModal.show}
+      <WarningModal
+        show={errorModal.show}
         onClickClose={() =>
           setErrorModal({
             show: false,
             message: '',
           })
         }
-        modalContent={
-          <WarningModal
-            title={
-              divisionDetails?.id
-                ? 'Division Update Failed!'
-                : 'Division Creation Failed!'
-            }
-            description={errorModal.message}
-            btnLeftText={'Discard'}
-            btnLeftOnClick={() => {
-              setErrorModal({
-                show: false,
-                message: '',
-              });
-              onCloseAddDivisionDrawer(false);
-              setFormEdited(false);
-            }}
-            btnRightText={'Continue Editing'}
-            btnRightOnClick={() =>
-              setErrorModal({
-                show: false,
-                message: '',
-              })
-            }
-          />
+        title={
+          divisionDetails?.id
+            ? 'Division Update Failed!'
+            : 'Division Creation Failed!'
         }
-        customModalStyle={{
-          width: '30%',
-          padding: '2%',
+        description={errorModal.message}
+        btnLeftText={'Discard'}
+        btnLeftOnClick={() => {
+          setErrorModal({
+            show: false,
+            message: '',
+          });
+          onCloseAddDivisionDrawer(false);
+          setFormEdited(false);
         }}
-        customModalCloseButtonStyle={{
-          color: '#9295A5',
-        }}
+        btnRightText={'Continue Editing'}
+        btnRightOnClick={() =>
+          setErrorModal({
+            show: false,
+            message: '',
+          })
+        }
       />
     </>
   );
