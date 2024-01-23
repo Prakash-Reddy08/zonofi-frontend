@@ -1,5 +1,6 @@
 export interface CustomerFormDetails {
   name: string;
+  companyName: string;
   code: string;
   mobile: string;
   email: string;
@@ -768,6 +769,7 @@ export interface CustomerDetailsData {
 }
 
 export interface CreateCustomerRequest {
+  senderWorkspaceId: string;
   phone: string;
   phone2?: string;
   companyCode?: string;

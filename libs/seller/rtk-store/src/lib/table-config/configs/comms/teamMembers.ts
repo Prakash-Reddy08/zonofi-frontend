@@ -12,5 +12,7 @@ export const commsTeamMembersConfig: Record<
   type: { name: 'Type' },
   mobile: { name: 'Mobile' },
   status: { name: 'Status' },
+  role: { name: 'Role In Channel', isComponent: true },
+
   added: { name: '' },
 };

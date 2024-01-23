@@ -53,7 +53,8 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const [deleteChannnel, deleteChannelResponse] = useDeleteChannelV2Mutation();
   const [leaveChannel, leaveResponse] = useLeaveChannelMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const sellerWorkspaceId = selectedPrincipal.workspaceId;
+ const sellerWorkspaceId =
+   selectedPrincipal.principalWorkspaceId || workspaceId;
   const loggedInUser = useGetLoggedInUserType();
   const folderList = useAppSelector(getAllFolders);
 
@@ -240,13 +241,14 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           workspaceId,
           channelId: channel.id,
           inviteId: inviteId || '',
-          sellerWorkspaceId:
-            sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+          sellerWorkspaceId,
         };
         if (loggedInUser === 'distributor') {
           payload = {
             ...payload,
             principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+            sellerWorkspaceId: sellerWorkspaceId,
+
             inviteId: selectedPrincipal?.inviteId || '',
           };
         }

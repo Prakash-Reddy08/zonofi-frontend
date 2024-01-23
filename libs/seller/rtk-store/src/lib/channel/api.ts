@@ -27,6 +27,16 @@ export const communicationApi = Api.injectEndpoints({
         method: 'POST',
         body: arg,
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannelDetails.initiate({
+              ...request,
+              sellerWorkspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
+      },
     }),
     removeChannelMember: builder.mutation<void, RemoveChannelMemberRequest>({
       query: (arg) => ({
@@ -99,6 +109,8 @@ export const communicationApi = Api.injectEndpoints({
             communicationApi.endpoints.getChannels.initiate({
               ...request,
               sellerWorkspaceId: request.sellerWorkspaceId,
+              // added so that communication api gets triggered everytime you move a channel.
+              random: Math.random(),
             })
           );
         });
@@ -289,7 +301,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getAllMedia: builder.query<ChannelMedia[], string>({
       query(arg) {
-        return { url: `channels/media`, method: 'GET', param: { id: arg } };
+        return { url: `channels/media`, method: 'GET', params: { id: arg } };
       },
     }),
   }),

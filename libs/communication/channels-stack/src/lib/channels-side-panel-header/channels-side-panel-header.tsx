@@ -4,8 +4,10 @@ import { styled } from '@mui/material/styles';
 import { FormControlLabel, Switch } from '@mui/material';
 import {
   dispatch,
+  getIsUnreadSwitchEnabled,
   resetUpdateChannelListForUnread,
   updateChannelListForUnread,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 export interface IChannelsSidePanelHeaderProps {
@@ -16,8 +18,7 @@ export const ChannelsSidePanelHeader = (
   props: IChannelsSidePanelHeaderProps
 ) => {
   const { theme } = React.useContext(ThemeContext);
-  const [isUnreadSwitchEnabled, setIsUnreadSwitchEnabled] =
-    React.useState(false);
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
   const Android12Switch = styled(Switch)(
     ({ theme, value = { isUnreadSwitchEnabled } }) => ({
@@ -102,7 +103,6 @@ export const ChannelsSidePanelHeader = (
               } else {
                 dispatch(resetUpdateChannelListForUnread());
               }
-              setIsUnreadSwitchEnabled(!isUnreadSwitchEnabled);
             }}
           />
           {/* <Switch

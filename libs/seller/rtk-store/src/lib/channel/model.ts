@@ -60,6 +60,7 @@ export interface ChannelListRequest {
   inviteId?: string;
   principalWorkspaceId?: string;
   sellerWorkspaceId: string;
+  random?: number;
 }
 
 export interface ChannelListResponse {

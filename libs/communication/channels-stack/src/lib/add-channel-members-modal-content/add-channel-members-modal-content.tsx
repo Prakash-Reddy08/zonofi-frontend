@@ -386,7 +386,7 @@ export const AddChannelMembersModalContent = (
               setPageNo: setPageNo,
               pageNo: pageNo,
               lastPage: Math.ceil(
-                customersResponse?.data?.totalCount ?? 20 / pageSize
+                (customersResponse?.data?.totalCount ?? 20) / pageSize
               ),
               pageSize: pageSize,
               setPageSize: onSelectPage,
