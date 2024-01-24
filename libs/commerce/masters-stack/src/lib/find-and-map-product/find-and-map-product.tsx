@@ -24,8 +24,10 @@ import {
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
+  useGetTrackPODetailsMutation,
   useManualProductMappingMutation,
   useUpdateActiveOrderItemMutation,
+  useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { Modal } from 'react-bootstrap';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
@@ -65,9 +67,13 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
+  const [updatePOFile, updatePOFileResponse] = useUpdatePoFileMutation();
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
   const [selectedId, setSelectedId] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+
+  const [fetchPOFileDetails] =
+  useGetTrackPODetailsMutation();
 
   const [open, setOpen] = useState(false);
   const ref = useRef(undefined) as any;
@@ -121,23 +127,44 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
     )?.productVariants[0];
 
     if (currentSelectedProduct) {
-      manualMapping({
-        inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
-        body: {
-          workspaceId: selectedPrincipal.sellerId,
-          POLines: [
-            {
-              POFileId: mappingData?.poFileId,
-              POLineId: mappingData?.id,
-              distributorErpSku: mappingData?.distributorErpSku,
-              distributorProductName: mappingData?.distributorProductName,
-              principleProductName: currentSelectedProduct?.name,
-              productVariantId: currentSelectedProduct?.productVariantId,
-              principalErpSku: currentSelectedProduct?.sku,
-            },
-          ],
-        },
-      });
+      const commonParams = {
+        productVariantId: currentSelectedProduct?.productVariantId,
+        distributorProductName: mappingData?.distributorProductName,
+        principleProductName: currentSelectedProduct?.name,
+        distributorErpSku: mappingData?.distributorErpSku,
+        principalErpSku: currentSelectedProduct?.sku,
+      };
+      if (fromCart && isMapped) {
+        updatePOFile({
+          inviteId: selectedPrincipal.sellerId,
+          body: {
+            poFileId: mappingData?.poFileId,
+            lines: [
+              {
+                ...commonParams,
+                quantity: mappingData?.quantity ?? 0,
+                poFileLineId: mappingData?.id ?? '',
+                orderId: mappingData?.orderId,
+              },
+            ],
+            customerId: selectedCustomer?.id || selectedPrincipal.inviteId,
+          },
+        });
+      } else {
+        manualMapping({
+          inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
+          body: {
+            workspaceId: selectedPrincipal.sellerId,
+            POLines: [
+              {
+                POFileId: mappingData?.poFileId,
+                POLineId: mappingData?.id,
+                ...commonParams,
+              },
+            ],
+          },
+        });
+      }
       setSelectedProduct(currentSelectedProduct);
     }
   };
@@ -210,6 +237,43 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       );
     }
   }, [manualMappingResponse]);
+
+  useEffect(() => {
+    if (updatePOFileResponse.isSuccess) {
+      fetchPOFileDetails({
+        workspaceId: selectedPrincipal.sellerId,
+        body: {
+          pofileId: mappingData?.poFileId ?? '',
+          includeInCartItemsOnly: true,
+          includePromotion: true,
+        },
+      });
+      setOpen(false);
+    } else if (
+      updatePOFileResponse?.isError &&
+      (updatePOFileResponse?.error as any)?.status
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `Not Re-Mapped: Status Code: ${
+            (updatePOFileResponse?.error as any)?.status
+          }`,
+          responseStatus: 'FAILED',
+          type: ErrorVariants.DANGER,
+        })
+      );
+    } else if (updatePOFileResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `Not Re-Mapped`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [updatePOFileResponse]);
 
   return (
     <>

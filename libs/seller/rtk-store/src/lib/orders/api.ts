@@ -41,7 +41,9 @@ import {
   SuggestedProducts,
   OrderLogsRequest,
   OrderLogsResponse,
-  OrderLogsTypes
+  OrderLogsTypes,
+  UpdatePoFileRequest,
+  UpdatePoFileResponse,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
@@ -282,6 +284,19 @@ export const ordersApi = Api.injectEndpoints({
       }),
       providesTags: ['ActiveOrder'],
     }),
+    updatePoFile: builder.mutation<UpdatePoFileResponse,
+    {
+      inviteId: string;
+      body: UpdatePoFileRequest;
+    } >({
+      query: (args) => {
+        return {
+          url: `commerce-v2/poFile/${args.inviteId}`,
+          method: 'PUT',
+          body: args.body,
+        };
+    },
+  }),
     deletePoFile: builder.mutation<DeletePoFileResponse, DeletePoFileRequest>({
       query: (args) => {
         const { workspaceId, poFileImportSource, ...otherParams } = args;
@@ -861,4 +876,5 @@ export const {
   useUpdateOrderByCfaMutation,
   useSuggestedMappingProductsMutation,
   useGetOrdersLogsMutation,
+  useUpdatePoFileMutation,
 } = ordersApi;
