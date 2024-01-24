@@ -170,7 +170,6 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
         if (selectedItems.includes(item)) {
           setSelectedItems(selectedItems.filter((x) => x.id !== item.id));
         } else {
-          console.log('itemmmmmmmmmmm', item);
           setSelectedItems([...selectedItems, item]);
         }
       } else {

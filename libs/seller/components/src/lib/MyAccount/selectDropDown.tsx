@@ -144,17 +144,17 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
                   },
                   labelStyles,
                   isFieldActive || !_.isEmpty(options)
-                  ? {
-                    ...fontConfig.default.segoeBold,
-                      fontSize: 12,
-                      backgroundColor: colors.white.color,
-                      color: colors.black.opacity80
-                    }
-                  : {
-                    ...fontConfig.default.segoeRegular,
-                     fontSize: 14,
-                      backgroundColor: colors.transparent.color,
-                    },
+                    ? {
+                        ...fontConfig.default.segoeBold,
+                        fontSize: 12,
+                        backgroundColor: colors.white.color,
+                        color: colors.black.opacity80,
+                      }
+                    : {
+                        ...fontConfig.default.segoeRegular,
+                        fontSize: 14,
+                        backgroundColor: colors.transparent.color,
+                      },
                 ]}
               >
                 {title}
@@ -166,7 +166,7 @@ export const SelectDropDown: React.FC<selectDropDownProps> = ({
                       flexDirection: 'row',
                       alignItems: 'center',
                       width: 173,
-                      marginBottom: 15
+                      marginBottom: 15,
                     },
                     multiSelectStyle,
                   ]}

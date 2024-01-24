@@ -1,5 +1,9 @@
 import { Alert, AlertTitle } from '@mui/material';
-import { MessageModal, UploadHeader } from '@zonofi/commerce-masters-stack';
+import {
+  BulkCustomerEdit,
+  MessageModal,
+  UploadHeader,
+} from '@zonofi/commerce-masters-stack';
 import {
   dispatch,
   getWorkspace,
@@ -78,29 +82,28 @@ export const ProductsBulkUploadScreen = () => {
   };
 
   const onSubmit = (data) => {
-    const schemeQunatity =
-      data?.length > 0 ? Object.keys(data?.[0])?.includes('batchNo') : false;
-
-    const payload = {
-      entity:
-        screen === 'Products'
-          ? 'PRODUCT_MASTER'
-          : screen === 'Head Divisions'
-          ? 'HEADER_DIVISION_MASTER'
-          : screen === 'Divisions'
-          ? 'DIVISION_MASTER'
-          : screen === 'Schemes' && schemeQunatity
-          ? 'SCHEME_QUANTITY_MASTER'
-          : screen === 'Schemes'
-          ? 'SCHEME_PERCENTAGE_MASTER'
-          : screen === 'Cfas'
-          ? 'CFA_MASTER'
-          : 'CUSTOMER_MASTER',
-      records: data?.length > 0 ? data : [],
-      companyCode: companyName,
-      workspaceId: workspaceDetails?.businessDetails?.id,
-    };
-    postProducts(payload);
+    // const schemeQunatity =
+    //   data?.length > 0 ? Object.keys(data?.[0])?.includes('batchNo') : false;
+    // const payload = {
+    //   entity:
+    //     screen === 'Products'
+    //       ? 'PRODUCT_MASTER'
+    //       : screen === 'Head Divisions'
+    //       ? 'HEADER_DIVISION_MASTER'
+    //       : screen === 'Divisions'
+    //       ? 'DIVISION_MASTER'
+    //       : screen === 'Schemes' && schemeQunatity
+    //       ? 'SCHEME_QUANTITY_MASTER'
+    //       : screen === 'Schemes'
+    //       ? 'SCHEME_PERCENTAGE_MASTER'
+    //       : screen === 'Cfas'
+    //       ? 'CFA_MASTER'
+    //       : 'CUSTOMER_MASTER',
+    //   records: data?.length > 0 ? data : [],
+    //   companyCode: companyName,
+    //   workspaceId: workspaceDetails?.businessDetails?.id,
+    // };
+    // postProducts(payload);
   };
 
   useEffect(() => {
@@ -119,14 +122,18 @@ export const ProductsBulkUploadScreen = () => {
         redirectToMapping={redirectToMapping}
       />
       <View style={{ marginHorizontal: 10 }}>
-        {
+        {convertedData?.length === 0 ? (
           <BulkUpload
             convertedData={convertedData}
             setParsedData={setParsedData}
             screen={screen}
             onSubmit={onSubmit}
           />
-        }
+        ) : screen === 'Customers' ? (
+          <BulkCustomerEdit convertedData={convertedData} />
+        ) : (
+          <View>s</View>
+        )}
       </View>
       <MessageModal
         singleButton={true}

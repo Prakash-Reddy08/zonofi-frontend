@@ -30,7 +30,7 @@ import {
 } from '@zonofi/shared';
 
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import {SelectDropDown} from '../MyAccount/selectDropDown' ;
+import { SelectDropDown } from '../MyAccount/selectDropDown';
 import FloatingTextInput from '../FloatingTextInput';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -192,15 +192,15 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
   const hasTwoAlphabets = (inputString) => {
     let alphabetCount = 0;
     for (let i = 0; i < inputString.length; i++) {
-        if (/[a-zA-Z]/.test(inputString[i])) {
-            alphabetCount++;
-            if (alphabetCount >= 2) {
-                return true;
-            }
+      if (/[a-zA-Z]/.test(inputString[i])) {
+        alphabetCount++;
+        if (alphabetCount >= 2) {
+          return true;
         }
+      }
     }
     return false;
-}
+  };
 
   const handleEmailValidation = () => {
     if (validateEmail(teamDetails.emailAdress)) {
@@ -218,7 +218,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         flexDirection: 'column',
         alignItems: 'center',
         marginTop: 8,
-        marginLeft: 20
+        marginLeft: 20,
       }}
     >
       <Icon
@@ -640,14 +640,13 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
                   marginTop: 20,
                   marginRight: 18,
                   paddingLeft: 13,
-
                   borderColor: isEdit ? theme.input.border : 'transparent',
                 },
               ]}
               multiSelectStyle={{ width: '94%' }}
               disabled={!isEdit}
               labelStyles={{
-               marginLeft: -3,
+                marginLeft: -3,
                 color: isEdit ? theme.input.placeHolder : '#808285',
               }}
               dropDownContainerStyles={[styles.dropDownContainerStyles]}
@@ -805,4 +804,3 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 });
-

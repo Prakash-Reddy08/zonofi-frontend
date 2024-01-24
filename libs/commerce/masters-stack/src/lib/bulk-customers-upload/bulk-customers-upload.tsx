@@ -484,11 +484,9 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                     onPress={() => {
                       if (screen) {
                         onSubmit && onSubmit(fileData);
+                        setParsedData(fileData);
                         cancelUpload();
                       }
-                      // else {
-                      //   setParsedData(fileData);
-                      // }
                     }}
                     outerStyle={{ width: '80%' }}
                     gradientColors={Object.values(theme.gradientButton)}

@@ -140,7 +140,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
 
   const [newValue, setNewValue] = useState<any>();
 
-  const [roleDropDownShown, setRoleDropDownShown] = useState(false);
+  const [cfaDropDownShown, setCFADropDownShown] = useState(false);
 
   const [selectedOptions, setSelectedOptions] = useState([]);
 
@@ -153,6 +153,8 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
 
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [searchData, setSearchData] = useState([]);
+
+  const [selectedCfas, setSelectedCfas] = useState({ cfas: [] });
 
   const [isSearchShow, setIsSearchShow] = useState(false);
   const textStyle: TextStyle = {
@@ -512,61 +514,65 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
     type: string,
     nestingField: string
   ) => {
+    const cfaOptions = [
+      { id: '2017', mainText: '2017' },
+      { id: '2018', mainText: '2018' },
+    ];
     return (
-      <SelectDropDown
-        // enableSearch
-        title={'Select CFA'}
-        containerStyle={{
-          flex: 1,
-          paddingRight: 6,
-          paddingVertical: 6,
-          width: 200,
-        }}
-        textStyle={{
-          borderRadius: 6,
-          fontSize: 14,
-        }}
-        crossColor={'#000000'}
-        optionList={item?.cfa?.length > 0 ? getOptions(item) : []}
-        arrowSize={12}
-        multiSelect={true}
-        inputHeight={30}
-        onSelect={(value: any) => {
-          // setFieldEdit(`${field}${item?.gstin}`);
-          // setCurrentEdit(
-          //   type === 'nonest'
-          //     ? {
-          //         ...currentEdit,
-          //         [field]: item?.cfa?.map((i: any) => {
-          //           if (i?.cfaCode === value) {
-          //             return {
-          //               ...i,
-          //               selected: true,
-          //             };
-          //           }
-          //         }),
-          //       }
-          //     : type === 'innested'
-          //     ? {
-          //         ...currentEdit,
-          //         customerDetails: {
-          //           ...currentEdit?.customerDetails,
-          //           [nestingField]: {
-          //             ...currentEdit?.customerDetails[nestingField],
-          //             [field]: value,
-          //           },
-          //         },
-          //       }
-          //     : {
-          //         ...currentEdit,
-          //         customerDetails: {
-          //           ...currentEdit?.customerDetails,
-          //           [field]: value,
-          //         },
-          //       }
-          // );
-        }}
-      />
+      // <SelectDropDown
+      //   // enableSearch
+      //   title={'Select CFA'}
+      //   containerStyle={{
+      //     flex: 1,
+      //     paddingRight: 6,
+      //     paddingVertical: 6,
+      //     width: 200,
+      //   }}
+      //   textStyle={{
+      //     borderRadius: 6,
+      //     fontSize: 14,
+      //   }}
+      //   crossColor={'#000000'}
+      //   optionList={item?.cfa?.length > 0 ? getOptions(item) : []}
+      //   arrowSize={12}
+      //   multiSelect={true}
+      //   inputHeight={30}
+      //   onSelect={(value: any) => {
+      //     // setFieldEdit(`${field}${item?.gstin}`);
+      //     // setCurrentEdit(
+      //     //   type === 'nonest'
+      //     //     ? {
+      //     //         ...currentEdit,
+      //     //         [field]: item?.cfa?.map((i: any) => {
+      //     //           if (i?.cfaCode === value) {
+      //     //             return {
+      //     //               ...i,
+      //     //               selected: true,
+      //     //             };
+      //     //           }
+      //     //         }),
+      //     //       }
+      //     //     : type === 'innested'
+      //     //     ? {
+      //     //         ...currentEdit,
+      //     //         customerDetails: {
+      //     //           ...currentEdit?.customerDetails,
+      //     //           [nestingField]: {
+      //     //             ...currentEdit?.customerDetails[nestingField],
+      //     //             [field]: value,
+      //     //           },
+      //     //         },
+      //     //       }
+      //     //     : {
+      //     //         ...currentEdit,
+      //     //         customerDetails: {
+      //     //           ...currentEdit?.customerDetails,
+      //     //           [field]: value,
+      //     //         },
+      //     //       }
+      //     // );
+      //   }}
+      // />
       // <SelectDropDown
       //   data={getOptions(item)}
       //   title=""
@@ -597,6 +603,61 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
       //   }}
       //   onOpen={() => {}}
       // />
+      <SelectDropDown
+        backgroundColor={'#F1EFE6'}
+        title={''}
+        optionList={getOptions(item)}
+        inlineView={true}
+        onSelect={(id: any) => {
+          setFieldEdit(`${field}${item?.gstin}`);
+
+          const cfas = currentEdit?.cfa?.map((i: any) => i?.cfaCode || i?.id);
+          let newCfas = [];
+          if (cfas?.includes(id)) {
+            newCfas = getOptions(currentEdit)?.filter((i: any) => i?.id !== id);
+          } else if (!cfas?.includes(id)) {
+            newCfas = getOptions(currentEdit);
+            newCfas.push({ id: id, mainText: id });
+          }
+
+          setCurrentEdit(
+            type === 'nonest'
+              ? {
+                  ...currentEdit,
+                  [field]: newCfas,
+                }
+              : type === 'innested'
+              ? {
+                  ...currentEdit,
+                  customerDetails: {
+                    ...currentEdit?.customerDetails,
+                    [nestingField]: {
+                      ...currentEdit?.customerDetails[nestingField],
+                      [field]: value,
+                    },
+                  },
+                }
+              : {
+                  ...currentEdit,
+                  customerDetails: {
+                    ...currentEdit?.customerDetails,
+                    [field]: value,
+                  },
+                }
+          );
+        }}
+        multiSelect={true}
+        inputHeight={38}
+        initialValue={
+          currentEdit?.cfa
+            ? currentEdit?.cfa?.map((i: any) => ({
+                id: i?.cfaCode,
+                mainText: i?.cfaCode,
+              }))
+            : null
+        }
+        crossColor={'grey'}
+      />
     );
   };
 
@@ -1029,7 +1090,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
           countryCode: i?.customerDetails?.countryCode,
           cityName: i?.customerDetails?.cityName,
         },
-        cfa: i?.cfa?.filter((i: any) => i?.selected === true),
+        cfa: i?.cfa,
       };
     });
 
