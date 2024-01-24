@@ -82,7 +82,7 @@ export const DivisionScreen: React.FC = () => {
     type: 'new',
   });
   const [selectedDivisionDetails, setSelectedDivisionDetails] =
-    useState<DivisionFormDetails>();
+    useState<Division>();
 
   const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
   const headDivisionColumnConfig = useAppSelector(
@@ -331,15 +331,7 @@ export const DivisionScreen: React.FC = () => {
       (division) => division?.id === selectedDivisionId
     )[0];
 
-    setSelectedDivisionDetails({
-      id: selectedDivision?.id,
-      name: selectedDivision?.name,
-      code: selectedDivision?.code,
-      headDivision: {
-        label: selectedDivision?.headDivision?.name,
-        value: selectedDivision?.headDivision?.code,
-      },
-    });
+    setSelectedDivisionDetails(selectedDivision);
   };
 
   return (
@@ -425,6 +417,7 @@ export const DivisionScreen: React.FC = () => {
               <HeadDivisionList
                 data={listHeadDivisionAPIResponse?.data}
                 columnConfig={columnConfig}
+                onClickEdit={onClickEdit}
               />
             ) : (
               <EmptyView

@@ -1,6 +1,7 @@
 import { SelectChangeEvent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  Division,
   DivisionFormDetails,
   HeadDivisionFormDetails,
   dispatch,
@@ -34,7 +35,7 @@ interface DivisionAddDrawerProps {
   getDivisions: () => any;
   getHeadDivisions: () => any;
   selectedTab: number;
-  selectedDivisionDetails: any;
+  selectedDivisionDetails: Division;
 }
 
 export const DivisionAddDrawer: React.FC<any> = ({
@@ -178,23 +179,6 @@ export const DivisionAddDrawer: React.FC<any> = ({
     dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
     },
-    customOptionsComponent: {
-      // headDivision: (option) => (
-      //   <AvatarNameStatus
-      //     companyName={option}
-      //     profilePic={undefined}
-      //     status={undefined}
-      //     onClick={() => {}}
-      //     isHyperLink={false}
-      //     textOverflowLimit={40}
-      //     rootStyle={{
-      //       display: 'flex',
-      //       flexDirection: 'row',
-      //       alignItems: 'center',
-      //     }}
-      //   />
-      // ),
-    },
   });
 
   const onCloseAddDivisionDrawer = (refreshList: boolean) => {
@@ -249,8 +233,20 @@ export const DivisionAddDrawer: React.FC<any> = ({
 
   useEffect(() => {
     if (selectedDivisionDetails) {
+      setHeadDivisionOptions([
+        {
+          label: selectedDivisionDetails?.headDivision?.name ?? '',
+          value: selectedDivisionDetails?.headDivision?.code ?? '',
+        },
+      ]);
       setDivisionDetails({
-        ...selectedDivisionDetails,
+        id: selectedDivisionDetails?.id,
+        name: selectedDivisionDetails?.name,
+        code: selectedDivisionDetails?.code,
+        headDivision: {
+          label: selectedDivisionDetails?.headDivision?.name ?? '',
+          value: selectedDivisionDetails?.headDivision?.code ?? '',
+        },
       });
     }
   }, [selectedDivisionDetails]);
@@ -271,7 +267,9 @@ export const DivisionAddDrawer: React.FC<any> = ({
   useEffect(() => {
     if (createOrUpdateDivisionAPIResponse?.isSuccess) {
       if (
-        (createOrUpdateDivisionAPIResponse?.data as any)?.status === 'created'
+        (createOrUpdateDivisionAPIResponse?.data as any)?.status ===
+          'created' ||
+        (createOrUpdateDivisionAPIResponse?.data as any)?.status === 'updated'
       ) {
         if (divisionDetails?.id) {
           dispatch(
