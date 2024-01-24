@@ -11,7 +11,12 @@ import {
   MessagePayload,
   upsertMessage,
 } from '@zonofi/seller-rtk-store';
-import { FileUploadOutput, MessageType, UploadToS3 } from '@zonofi/shared';
+import {
+  FileUploadOutput,
+  MessageType,
+  ResizeImages,
+  UploadToS3,
+} from '@zonofi/shared';
 import moment from 'moment';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
 
@@ -104,6 +109,10 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           await Promise.all(
             file?.map(async (f) => {
               const { file } = f;
+              if (file.type.startsWith('image')) {
+                const resizedPics: any = await ResizeImages([f]);
+                f.uri = resizedPics[0].path;
+              }
               const fileId = uuid.v4() as string;
               const fileInfo = {
                 name: file.name,
