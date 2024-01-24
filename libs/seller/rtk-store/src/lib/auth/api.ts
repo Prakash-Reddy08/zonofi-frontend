@@ -55,7 +55,12 @@ export const userApi = Api.injectEndpoints({
         };
       },
     }),
-    getMappedWorkspacesForSupportUser: build.mutation<any, any>({
+    getMappedWorkspacesForSupportUser: build.mutation<
+      any,
+      {
+        supportUserId: string;
+      }
+    >({
       query(arg) {
         return {
           url: `admin/user/${arg.supportUserId}`,
@@ -90,51 +95,6 @@ export const userApi = Api.injectEndpoints({
           body: VerifyOTPRequest,
           method: 'POST',
         };
-      },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled
-          .then((response) => {
-            console.log('this is verify otp response', response);
-            if (response?.data?.token) {
-              console.log('coming inside: ', response?.data?.token);
-              if (response?.data?.role === 'support') {
-                dispatch(
-                  userApi.endpoints.getMappedWorkspacesForSupportUser.initiate({
-                    supportUserId: response?.data?.id,
-                  })
-                );
-              }
-              if (!['support', 'admin'].includes(response?.data?.role)) {
-                dispatch(
-                  userApi.endpoints.getUserPermissions.initiate({
-                    roleSlugs: response?.data?.workspaceRoles || [],
-                  })
-                );
-              }
-
-              !_.isEmpty(response?.data?.workspaceRoles) &&
-                dispatch(updateUserRoles(response?.data?.workspaceRoles));
-              dispatch(updateLoginTime(moment().valueOf()));
-              // setTimeout(() => {
-              //   if (!_.isEmpty(response?.data?.workspaceRoles)) {
-              //     dispatch(
-              //       userApi.endpoints.getUserPermissions.initiate({
-              //         roleSlugs: response?.data?.workspaceRoles || [],
-              //       })
-              //     );
-              //   } else {
-              //     dispatch(
-              //       userApi.endpoints.getUserPermissions.initiate({
-              //         roleSlugs: response?.data?.workspaceRoles || [],
-              //       })
-              //     );
-              //   }
-              // }, 0);
-            }
-          })
-          .catch((x) => {
-            console.error(x);
-          });
       },
     }),
     addMfaChannel: build.mutation<AddMFAChannelResponse, AddMFAChannelRequest>({

@@ -186,21 +186,21 @@ const AppNavigator: React.FC = () => {
     }
   }, []);
 
-  useEffect(() => {
-    if (
-      token &&
-      !_.isEmpty(token) &&
-      (userData?.isEmailVerified || userData?.isVerified) &&
-      !['support', 'super-admin'].includes(loggedInUserType)
-    ) {
-      dispatch(
-        userApi.endpoints.getUserPermissions.initiate({
-          roleSlugs: userRoles || [],
-        })
-      );
-      // dispatch(getUserPermissions({ roleSlugs: userRoles || [] }));
-    }
-  }, [token, userRoles]);
+  // useEffect(() => {
+  //   if (
+  //     token &&
+  //     !_.isEmpty(token) &&
+  //     (userData?.isEmailVerified || userData?.isVerified) &&
+  //     !['support', 'super-admin'].includes(loggedInUserType)
+  //   ) {
+  //     dispatch(
+  //       userApi.endpoints.getUserPermissions.initiate({
+  //         roleSlugs: userRoles || [],
+  //       })
+  //     );
+  //     // dispatch(getUserPermissions({ roleSlugs: userRoles || [] }));
+  //   }
+  // }, [token, userRoles]);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
 
   useEffect(() => {
