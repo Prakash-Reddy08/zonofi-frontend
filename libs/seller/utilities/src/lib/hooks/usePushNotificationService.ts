@@ -40,7 +40,7 @@ interface CustomData {
 }
 
 export const usePushNotificationService = () => {
-  const getClientToken = (messaging: Messaging) => {
+  const getClientToken = async (messaging: Messaging) => {
     return getToken(messaging, {
       vapidKey: getConfigValue('FIREBASE_VAPID_KEY'),
     })
@@ -58,6 +58,12 @@ export const usePushNotificationService = () => {
       .catch((err) => {
         console.log('An error occurred while retrieving token. ', err);
         // catch error while creating client token
+        getToken(messaging, {
+          vapidKey: getConfigValue('FIREBASE_VAPID_KEY'),
+        }).then((retryToken) => {
+          console.log('current token for client: ', retryToken);
+          return retryToken;
+        });
         return null;
       });
   };

@@ -67,9 +67,9 @@ export const HomeLayout = () => {
   };
 
   const onAllow = () => {
+    setShowRequestPopUp(false);
     Notification.requestPermission().then((permission) => {
       if (permission === 'granted') {
-        setShowRequestPopUp(false);
         updateToken();
       }
     });

@@ -1,4 +1,4 @@
-import { Button, Strings, ThemeContext } from '@zonofi/shared';
+import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Modal } from 'react-bootstrap';
 
@@ -19,45 +19,72 @@ const NotificationPermissionPopUp: React.FC<
       onHide={onDeny}
       style={{
         position: 'fixed',
-        bottom: 10,
-        left: 10,
+        bottom: 15,
+        left: 15,
         borderRadius: 6,
         boxShadow: '0px 0px 10px #00000040',
         zIndex: 9999,
         backgroundColor: '#fff',
         padding: 20,
         width: 500,
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
-      <Modal.Body
+      <p
         style={{
-          paddingTop: 10,
-          paddingBottom: 10,
+          fontSize: 15,
+          color: colors.grey.tertiary,
           ...theme.fontConfig.regular,
         }}
       >
         {Strings.NOTIFICATION_PERMISSION_REQUEST}
-      </Modal.Body>
-      <Modal.Footer
+      </p>
+      <div
         style={{
           display: 'flex',
           flexDirection: 'row',
+          justifyContent: 'flex-end',
         }}
       >
+        <button
+          style={{
+            borderRadius: 10,
+            borderWidth: 0,
+            padding: 0,
+            backgroundColor: colors.grey.color,
+          }}
+          onClick={onDeny}
+        >
+          <span
+            style={{
+              paddingLeft: 15,
+              paddingRight: 15,
+              color: colors.grey.primary,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            Deny
+          </span>
+        </button>
         <Button
           text="Allow"
           variant="gradient"
           textStyle={{
-            padding: 10,
             color: '#fff',
+            paddingHorizontal: 15,
             ...theme.fontConfig.regular,
+          }}
+          outerStyle={{
+            marginLeft: 10,
+          }}
+          style={{
+            paddingVertical: 10,
+            borderRadius: 10,
           }}
           onPress={onAllow}
         />
-        <button style={{}} onClick={onDeny}>
-          <span style={{}}>Deny</span>
-        </button>
-      </Modal.Footer>
+      </div>
     </Modal>
   );
 };
