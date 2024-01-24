@@ -41,7 +41,7 @@ const LazyLoadedZonoDigitalHome = lazy(() =>
 );
 export const HomeLayout = () => {
   const userType = useGetLoggedInUserType();
-  const connectedPOD = useGetConnectedPOD();
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const pushNotificationToken = useAppSelector(getPushNotificationToken);
   const userData = useAppSelector(getUserData);
@@ -76,11 +76,7 @@ export const HomeLayout = () => {
   };
 
   useEffect(() => {
-    if (
-      connectedPOD.pod === 'pharmConnect' &&
-      isAuthenticated &&
-      pushNotificationToken === ''
-    ) {
+    if (isZonoDigital && isAuthenticated && pushNotificationToken === '') {
       if (Notification.permission === 'default') {
         setShowRequestPopUp(true);
         // Notification.requestPermission().then(async (permission) => {
