@@ -48,6 +48,7 @@ export interface Channel {
   channelMembers?: ChannelMembers;
   lastMessageTimeToken: number;
   unReadMessagesCount: number;
+  role: 'ADMIN' | 'MEMBER' | null;
 }
 
 export interface ChannelMembers {
@@ -60,6 +61,7 @@ export interface ChannelListRequest {
   inviteId?: string;
   principalWorkspaceId?: string;
   sellerWorkspaceId: string;
+  random?: number;
 }
 
 export interface ChannelListResponse {
@@ -97,6 +99,7 @@ export interface ChannelDetailsRequest {
   workspaceId: string;
   channelId: string;
   sellerWorkspaceId: string;
+  random?: number;
 }
 
 export interface AcceptChannelInviteRequest {
@@ -155,6 +158,7 @@ export interface ChannelTeamMember {
   stateName?: null | string;
   isActive?: boolean;
   mobile?: string;
+  role?: 'MEMBER' | 'ADMIN' | null;
 }
 
 export interface MoveChannelRequest {

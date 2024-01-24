@@ -4,6 +4,7 @@ import {
   getAllChannels,
   getAllFolders,
   getChannelListSearchQuery,
+  getIsUnreadSwitchEnabled,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -17,12 +18,14 @@ export interface ChannelListItem {
   isRoot: boolean;
   parentId?: string;
   unReadMessagesCount?: number;
+  role?: 'ADMIN' | 'MEMBER' | null;
 }
 
 export const useGetNestedChannelList = (): ChannelListItem[] => {
   const channelData = useAppSelector(getAllChannels);
   const folderData = useAppSelector(getAllFolders);
   const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
   const convertChannelToListItem = (chnl: Channel): ChannelListItem => {
     return {
@@ -33,6 +36,7 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
       isRoot: _.isEmpty(chnl?.folderId),
       parentId: chnl?.folderId,
       unReadMessagesCount: chnl?.unReadMessagesCount ?? 0,
+      role: chnl?.role,
     };
   };
 
@@ -61,6 +65,14 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
           ?.toLowerCase()
           ?.includes(channelListSearchQuery.toLowerCase())
     )
+    .filter((thisChannel) => {
+      if (isUnreadSwitchEnabled && thisChannel.unReadMessagesCount > 0) {
+        return true;
+      } else if (!isUnreadSwitchEnabled) {
+        return true;
+      }
+      return false;
+    })
     .map(convertChannelToListItem);
 
   const nestedChannels: ChannelListItem[] = Object.values(folderData)

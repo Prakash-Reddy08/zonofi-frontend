@@ -474,7 +474,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.view,
                 inputItems: [
-                  { id: 'notAdded', value: 'Not Added', selected: false, eitherOr: true },
+                  {
+                    id: 'notAdded',
+                    value: 'Not Added',
+                    selected: false,
+                    eitherOr: true,
+                  },
                   {
                     id: 'alreadyAdded',
                     value: 'Already Added',
@@ -598,7 +603,6 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                       }
                       containerStyles={{ width: '100%' }}
                       setSearchTerm={(value) => {
-                        console.log('value47', value)
                         dispatch(
                           updateListSearchInputItem({
                             searchTerm: value,
@@ -859,7 +863,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         }}
         open={open}
         contentStyle={{
-          zIndex: 1500,
+          zIndex: 150000,
           boxShadow: '0px 2px 4px #00000014',
         }}
       >

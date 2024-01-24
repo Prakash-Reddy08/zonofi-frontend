@@ -3,6 +3,7 @@ import { ThemeContext, globalStyles } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import {
   Channel,
@@ -57,7 +58,6 @@ export default function ChannelMemberDetails(
     };
   }, []);
 
-
   React.useEffect(() => {
     if (searchTerm && searchTerm?.length > 1) {
       if (selectedType === 0) {
@@ -110,6 +110,16 @@ export default function ChannelMemberDetails(
     }
   }, [searchTerm, channelData]);
 
+  const customHeaderRightList: HeaderFeatures[] = [
+    'search',
+    'filter',
+    'share',
+    'break',
+  ];
+
+  if (channelData.role === 'ADMIN') {
+    customHeaderRightList.push('add-members');
+  }
   return (
     <div
       style={{
@@ -162,7 +172,7 @@ export default function ChannelMemberDetails(
           >
             <CustomHeader
               left={['other']}
-              right={['search', 'filter', 'share', 'break', 'add-members']}
+              right={customHeaderRightList}
               iconSize={24}
               search={{
                 placeholderText:

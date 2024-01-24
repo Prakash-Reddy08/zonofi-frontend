@@ -84,45 +84,55 @@ export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
     input.addEventListener('change', () => {
       const finalData: FileUploadOutput[] = [];
       if (input.files) {
-        const files = input.files || [];
-        for (let index = 0; index < files.length; index++) {
-          // eslint-disable-next-line no-undef
-          const reader = new FileReader();
-          reader.onerror = () => {
-            reject(
-              new Error(
-                'Failed to read the selected media because the operation failed.'
-              )
-            );
-          };
-          reader.onload = function ({ target }) {
-            if (!_.isNull(target)) {
-              const uri = target.result;
-              const targetFile = files[index];
-              finalData[index] = {
-                uri,
-                name: targetFile.name,
-                file: targetFile,
-                lastModified: targetFile.lastModified,
-                size: targetFile.size,
-              };
-              if (index === files.length - 1) {
-                resolve({
-                  type: 'success',
-                  output: finalData,
-                });
+        const files = Array.from(input.files); // Convert FileList to array
+
+        const processFile = (index: number) => {
+          if (index < files.length) {
+            const reader = new FileReader();
+
+            reader.onerror = (error) => {
+              console.error('Error reading file:', error);
+              reject(
+                new Error(
+                  'Failed to read the selected media because the operation failed.'
+                )
+              );
+            };
+
+            reader.onload = ({ target }) => {
+              if (target) {
+                const uri = target.result as string;
+                const targetFile = files[index];
+
+                finalData[index] = {
+                  uri,
+                  name: targetFile.name,
+                  file: targetFile,
+                  lastModified: targetFile.lastModified,
+                  size: targetFile.size,
+                };
+
+                processFile(index + 1);
               }
-            }
-          };
-          reader.readAsDataURL(files[index]);
-        }
+            };
+
+            reader.readAsDataURL(files[index]);
+          } else {
+            resolve({
+              type: 'success',
+              output: finalData,
+            });
+            document.body.removeChild(input);
+          }
+        };
+
+        processFile(0);
       } else {
         resolve({ type: 'cancel' });
+        document.body.removeChild(input);
       }
-
-      document.body.removeChild(input);
     });
-    // eslint-disable-next-line no-undef
+
     const event = new MouseEvent('click');
     input.dispatchEvent(event);
   });

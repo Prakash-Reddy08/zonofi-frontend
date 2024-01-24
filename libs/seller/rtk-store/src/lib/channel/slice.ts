@@ -32,6 +32,7 @@ export interface CommsState {
   channelListSearchQuery: string;
   tempFolderData: { [folderId: string]: StoredFolder };
   isUnreadSwitchEnabled: boolean;
+  channelMemberRoleLoader: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -41,6 +42,7 @@ export const initialCommsState: CommsState = {
   channelListSearchQuery: '',
   tempFolderData: {},
   isUnreadSwitchEnabled: false,
+  channelMemberRoleLoader: false,
   inviteChannelData: {
     principalWorkspaceId: '',
     channelId: '',
@@ -65,9 +67,14 @@ export const commsSlice = createSlice({
         folders: Record<string, StoredFolder>;
       }): Record<string, StoredFolder> {
         const results: Record<string, StoredFolder> = {};
+        state.isUnreadSwitchEnabled = true;
 
         function searchItems(items: StoredFolder[], parentId?: string | null) {
           for (const item of items) {
+            // Check if the item name matches the query
+            // const unReadMessagesCountExist = item.name
+            //   .toLowerCase()
+            //   .includes(query.toLowerCase());
             // If the item name matches or it's a channel and matches, include it
             if (
               item.channels &&
@@ -153,6 +160,7 @@ export const commsSlice = createSlice({
     },
     resetUpdateChannelListForUnread(state) {
       state.folders = state.tempFolderData;
+      state.isUnreadSwitchEnabled = false;
     },
     updateChannelListSearchQuery(state, action: PayloadAction<string>) {
       function searchByName(
@@ -333,6 +341,9 @@ export const commsSlice = createSlice({
     updateInviteChannelData(state, action: PayloadAction<InviteChannelData>) {
       state.inviteChannelData = action.payload;
     },
+    updateChannelMemberRoleLoader(state, action: PayloadAction<boolean>) {
+      state.channelMemberRoleLoader = action.payload;
+    },
     updateActionToastDataVisibility(state, action: PayloadAction<boolean>) {
       const tempData = state.actionToastData;
 
@@ -447,6 +458,7 @@ export const {
   clearAllChannelData,
   updateChannelListForUnread,
   resetUpdateChannelListForUnread,
+  updateChannelMemberRoleLoader,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -485,5 +497,15 @@ export const getInviteChannelData = createSelector(
 export const getChannelListSearchQuery = createSelector(
   getCommsSliceState,
   (state) => state?.channelListSearchQuery
+);
+
+export const getIsUnreadSwitchEnabled = createSelector(
+  getCommsSliceState,
+  (state) => state?.isUnreadSwitchEnabled
+);
+
+export const getChannelMemberRoleLoader = createSelector(
+  getCommsSliceState,
+  (state) => state?.channelMemberRoleLoader
 );
 

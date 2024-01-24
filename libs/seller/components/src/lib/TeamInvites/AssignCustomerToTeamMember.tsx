@@ -49,7 +49,7 @@ const customersColumnConfig = {
   state: { name: 'State' },
   action: {
     name: '',
-    isComponent: true,
+    field: 'component',
   },
 };
 
@@ -425,14 +425,18 @@ export const AssignCustomerToTeamMember: React.FC<
         />
       </View>
       <AppliedSmartFilterView />
-      <AllInclusiveTable
-        TableStyles={{
+      <div
+        style={{
+          height: 'auto',
+          overflowY: 'auto',
           zIndex: -1,
-          position: 'relative',
         }}
-        data={getRowCellDataMap(data ?? [])}
-        columns={addActionTableConfig}
-      />
+      >
+        <AllInclusiveTable
+          data={getRowCellDataMap(data ?? [])}
+          columns={addActionTableConfig}
+        />
+      </div>
     </LinearGradientCard>
   );
 };

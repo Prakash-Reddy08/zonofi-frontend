@@ -154,8 +154,10 @@ export const ChannelInviteAcceptModal = (
             //@ts-ignore
             getChannelNameResponse?.data?.channelName
           }{' '}
-          channel as a distributor by {selectedPrincipal.spaceName}. Click
-          "Accept" to access the channel. Welcome aboard!
+          channel{' '}
+          {loggedInUser === 'distributor' &&
+            `as a distributor by ` + `${selectedPrincipal.spaceName}`}
+          . Click "Accept" to access the channel. Welcome aboard!
         </div>
       </div>
     </div>

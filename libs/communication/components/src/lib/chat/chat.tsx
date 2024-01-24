@@ -16,9 +16,7 @@ import {
   getAllChannels,
   getAllMessages,
   getCurrentChannelId,
-  getMessageMedia,
   getUserData,
-  updateMessages,
   upsertChannel,
   useAppSelector,
   MessageEnvelope,
@@ -28,6 +26,7 @@ import {
   getAllUsersMetaData,
   UserData,
   addUserMetaData,
+  upsertMessage,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
 
@@ -125,12 +124,11 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const pubnub = usePubNub();
   const userData = useAppSelector(getUserData);
   const messages = useAppSelector(getAllMessages);
-  const setMessages = (messages: { [channel: string]: MessageEnvelope[] }) => {
-    dispatch(updateMessages(messages));
+  const setMessages = (message: MessageEnvelope) => {
+    dispatch(upsertMessage(message));
   };
   const allChannels = useAppSelector(getAllChannels);
   const selectedChannelId = useAppSelector(getCurrentChannelId);
-  const messageMedia = useAppSelector(getMessageMedia);
   const typingIndicators = useAppSelector(getTypingIndicators);
   const setTypingIndicator = useCallback(
     (indicators: { [chnlId: string]: { [userId: string]: string | null } }) => {
@@ -225,10 +223,10 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
         message.message = msg;
         if (!usersMeta?.[message.publisher] && message.message.user)
           requestMissingUser(message.message.user);
-        const messagesClone = cloneDeep(messages) || {};
-        messagesClone[message.channel] = messagesClone[message.channel] || [];
-        messagesClone[message.channel].push(message);
-        setMessages(messagesClone);
+        // const messagesClone = cloneDeep(messages) || {};
+        // messagesClone[message.channel] = messagesClone[message.channel] || [];
+        // messagesClone[message.channel].push(message);
+        setMessages(message);
 
         const currentChannel = allChannels?.[message.channel];
         if (currentChannel?.id !== selectedChannelId) {
@@ -331,7 +329,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
             ? setDeep(message, ['actions', type, value], newActions)
             : delete message.actions?.[type]?.[value];
         }
-        setMessages(messagesClone);
+        setMessages(message);
 
         if (onMessageActionProp) onMessageActionProp(action);
       } catch (e) {
@@ -354,7 +352,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
         messagesClone[newMessage.channel] =
           messagesClone[newMessage.channel] || [];
         // messagesClone[newMessage.channel].push(newMessage);
-        setMessages(messagesClone);
+        // setMessages(messagesClone);
         if (onFileProp) onFileProp(event);
       } catch (e) {
         onErrorProp(e as Error);

@@ -11,6 +11,7 @@ import {
   upsertChannel,
   useRemoveChannelMemberMutation,
   getSelectedPrincipalAccount,
+  RemoveChannelMemberRequest,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect, useState } from 'react';
@@ -48,7 +49,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const payload: AddChannelMemberRequest = {
+  const addPayload: AddChannelMemberRequest = {
     channelId: channel.id,
     workspaceId: workspaceId,
     userId: userId,
@@ -58,12 +59,22 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
     sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
   };
 
+  const removePayload: RemoveChannelMemberRequest = {
+    channelId: channel.id,
+    workspaceId: workspaceId,
+    userId: userId,
+    customerIds: [],
+    memberIds: [],
+    inviteId,
+    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+  };
+
   const onAddMember = () => {
     if (type === 'customers') {
-      addChannelMember({ ...payload, customerIds: [memberId] });
+      addChannelMember({ ...addPayload, customerIds: [memberId] });
     } else if (type === 'teamMembers') {
       addChannelMember({
-        ...payload,
+        ...addPayload,
         members: [{ id: memberId, role: 'member' }],
       });
     }
@@ -71,9 +82,9 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
 
   const onRemoveMember = () => {
     if (type === 'customers') {
-      removeChannelMember({ ...payload, customerIds: [memberId] });
+      removeChannelMember({ ...removePayload, customerIds: [memberId] });
     } else if (type === 'teamMembers') {
-      removeChannelMember({ ...payload, memberIds: [memberId] });
+      removeChannelMember({ ...removePayload, memberIds: [memberId] });
     }
   };
 

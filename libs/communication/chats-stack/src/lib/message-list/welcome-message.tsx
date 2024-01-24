@@ -27,11 +27,6 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
 
   const actions = [
     {
-      icon: <COMMS_SVGS.AddCustomer />,
-      text: 'Add Customers',
-      onPress: addCustomerModal,
-    },
-    {
       icon: <COMMS_SVGS.LinkIcon />,
       text: 'Copy Invite Link',
       onPress: () => {
@@ -53,6 +48,14 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
       },
     },
   ];
+
+  if (channel.role === 'ADMIN') {
+    actions.unshift({
+      icon: <COMMS_SVGS.AddCustomer />,
+      text: 'Add Customers',
+      onPress: addCustomerModal,
+    });
+  }
 
   return (
     <div className="pn-msg-welcome">

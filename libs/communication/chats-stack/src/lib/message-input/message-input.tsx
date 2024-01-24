@@ -165,6 +165,7 @@ export const MessageInput: FC<MessageInputProps> = (
           onEnterPress={sendMessage}
           initialText={text}
           emojiEnabled={true}
+          rows={1}
           actions={(clearInput) => (
             <>
               <MessageOptionsMenu handleFileChange={handleFileChange} />
