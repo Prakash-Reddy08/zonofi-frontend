@@ -83,6 +83,8 @@ export const DivisionScreen: React.FC = () => {
   });
   const [selectedDivisionDetails, setSelectedDivisionDetails] =
     useState<Division>();
+  const [selectedHeadDivisionDetails, setSelectedHeadDivisionDetails] =
+    useState<HeadDivision>();
 
   const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
   const headDivisionColumnConfig = useAppSelector(
@@ -327,11 +329,25 @@ export const DivisionScreen: React.FC = () => {
       open: true,
       type: 'edit',
     });
-    const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
-      (division) => division?.id === selectedDivisionId
-    )[0];
 
-    setSelectedDivisionDetails(selectedDivision);
+    if (selectedTab === 0) {
+      const selectedHeadDivision = listHeadDivisionAPIResponse?.data?.filter(
+        (division) => division?.id === selectedDivisionId
+      )[0];
+
+      setSelectedHeadDivisionDetails(selectedHeadDivision);
+    } else {
+      const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
+        (division) => division?.id === selectedDivisionId
+      )[0];
+
+      setSelectedDivisionDetails(selectedDivision);
+    }
+  };
+
+  const resetSelected = () => {
+    setSelectedDivisionDetails(undefined);
+    setSelectedHeadDivisionDetails(undefined);
   };
 
   return (
@@ -458,6 +474,8 @@ export const DivisionScreen: React.FC = () => {
         getHeadDivisions={getData}
         selectedTab={selectedTab}
         selectedDivisionDetails={selectedDivisionDetails}
+        selectedHeadDivisionDetails={selectedHeadDivisionDetails}
+        resetSelected={resetSelected}
       />
     </>
   );

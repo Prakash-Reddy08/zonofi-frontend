@@ -3,12 +3,12 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   Division,
   DivisionFormDetails,
+  HeadDivision,
   HeadDivisionFormDetails,
   dispatch,
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
   getWorkspace,
-  getWorkspaceId,
   showToast,
   useAppSelector,
   useCreateHeadDivisionMutation,
@@ -19,10 +19,9 @@ import { useDrawer } from '@zonofi/seller-utilities';
 import {
   AllInclusiveDrawer,
   ErrorVariants,
-  Modal,
   WarningModal,
 } from '@zonofi/shared';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -36,22 +35,27 @@ interface DivisionAddDrawerProps {
   getHeadDivisions: () => any;
   selectedTab: number;
   selectedDivisionDetails: Division;
+  selectedHeadDivisionDetails: HeadDivision;
+  resetSelected: () => any;
 }
 
-export const DivisionAddDrawer: React.FC<any> = ({
+export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   isOpenDrawer,
   setIsOpenDrawer,
   getDivisions,
   getHeadDivisions,
   selectedTab,
   selectedDivisionDetails,
+  selectedHeadDivisionDetails,
+  resetSelected,
 }: DivisionAddDrawerProps) => {
-  const [headDivisionDetails, setHeadDivisionDetails] =
+  const [activeHeadDivision, setActiveHeadDivision] =
     useState<HeadDivisionFormDetails>({
       name: '',
       code: '',
     });
-  const [divisionDetails, setDivisionDetails] = useState<DivisionFormDetails>({
+
+  const [activeDivision, setActiveDivision] = useState<DivisionFormDetails>({
     name: '',
     code: '',
     headDivision: {
@@ -98,7 +102,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
     name: string
   ) => {
     setFormEdited(true);
-    setHeadDivisionDetails((prevState: any) => {
+    setActiveHeadDivision((prevState: any) => {
       return {
         ...prevState,
         [name]: e.target.value,
@@ -113,7 +117,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
     name: string
   ) => {
     setFormEdited(true);
-    setDivisionDetails((prevState) => {
+    setActiveDivision((prevState) => {
       return {
         ...prevState,
         [name]: e.target.value,
@@ -124,7 +128,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
   const headDivisiondrawer = useDrawer({
     drawerConfig: headDivisionDrawerConfig,
     onChange: onChangeHeadDivision,
-    formDetails: headDivisionDetails,
+    formDetails: activeHeadDivision,
     tabIcons: [
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
@@ -152,7 +156,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
     );
 
     setFormEdited(true);
-    setDivisionDetails((prevState) => {
+    setActiveDivision((prevState) => {
       return {
         ...prevState,
         [name]: selectedOption,
@@ -165,7 +169,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
     onChange: onChangeDivision,
     onChangeDropdown: onChangeDropdown,
     onChangeCheckboxDropdown: onChangeDivision,
-    formDetails: divisionDetails,
+    formDetails: activeDivision,
     tabIcons: [
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
@@ -186,6 +190,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
       open: false,
       type: 'new',
     });
+    resetSelected();
     if (refreshList) {
       if (selectedTab === 0) {
         getHeadDivisions();
@@ -193,7 +198,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
         getDivisions();
       }
     } else {
-      setDivisionDetails({
+      setActiveDivision({
         name: '',
         code: '',
         headDivision: {
@@ -201,7 +206,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
           value: '',
         },
       });
-      setHeadDivisionDetails({
+      setActiveHeadDivision({
         name: '',
         code: '',
       });
@@ -212,10 +217,10 @@ export const DivisionAddDrawer: React.FC<any> = ({
     createOrUpdateDivisionAPI({
       workspaceId: selectedPrincipal?.sellerId,
       body: {
-        name: divisionDetails?.name,
+        name: activeDivision?.name,
         companyCode: companyCode,
-        code: divisionDetails?.code,
-        headDivisionCode: divisionDetails?.headDivision?.value,
+        code: activeDivision?.code,
+        headDivisionCode: activeDivision?.headDivision?.value,
       },
     });
   };
@@ -224,8 +229,8 @@ export const DivisionAddDrawer: React.FC<any> = ({
     createHeadDivisionAPI({
       workspaceId: selectedPrincipal?.sellerId,
       body: {
-        name: headDivisionDetails?.name,
-        code: headDivisionDetails?.code,
+        name: activeHeadDivision?.name,
+        code: activeHeadDivision?.code,
         companyCode: companyCode,
       },
     });
@@ -239,7 +244,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
           value: selectedDivisionDetails?.headDivision?.code ?? '',
         },
       ]);
-      setDivisionDetails({
+      setActiveDivision({
         id: selectedDivisionDetails?.id,
         name: selectedDivisionDetails?.name,
         code: selectedDivisionDetails?.code,
@@ -250,6 +255,16 @@ export const DivisionAddDrawer: React.FC<any> = ({
       });
     }
   }, [selectedDivisionDetails]);
+
+  useEffect(() => {
+    if (selectedHeadDivisionDetails) {
+      setActiveHeadDivision({
+        id: selectedHeadDivisionDetails?.id,
+        name: selectedHeadDivisionDetails?.name,
+        code: selectedHeadDivisionDetails?.code,
+      });
+    }
+  }, [selectedHeadDivisionDetails]);
 
   useEffect(() => {
     if (listHeadDivisionAPIResponse?.isSuccess) {
@@ -271,7 +286,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
           'created' ||
         (createOrUpdateDivisionAPIResponse?.data as any)?.status === 'updated'
       ) {
-        if (divisionDetails?.id) {
+        if (activeDivision?.id) {
           dispatch(
             showToast({
               message: 'Division details updated!',
@@ -304,26 +319,29 @@ export const DivisionAddDrawer: React.FC<any> = ({
 
   useEffect(() => {
     if (createHeadDivisionAPIResponse?.isSuccess) {
-      if ((createHeadDivisionAPIResponse?.data as any)?.status === 'created') {
-        // if (divisionDetails?.id) {
-        //   dispatch(
-        //     showToast({
-        //       message: 'Division details updated!',
-        //       type: ErrorVariants.SUCCESS,
-        //       canDisplay: true,
-        //       responseStatus: 'Success',
-        //     })
-        //   );
-        // } else {
-        dispatch(
-          showToast({
-            message: 'Head Division created successfully!',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
-        // }
+      if (
+        (createHeadDivisionAPIResponse?.data as any)?.status === 'created' ||
+        (createHeadDivisionAPIResponse?.data as any)?.status === 'updated'
+      ) {
+        if (activeHeadDivision?.id) {
+          dispatch(
+            showToast({
+              message: 'Header Division details updated!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        } else {
+          dispatch(
+            showToast({
+              message: 'Header Division created successfully!',
+              type: ErrorVariants.SUCCESS,
+              canDisplay: true,
+              responseStatus: 'Success',
+            })
+          );
+        }
         onCloseAddDivisionDrawer(true);
         setFormEdited(false);
       }
@@ -335,8 +353,6 @@ export const DivisionAddDrawer: React.FC<any> = ({
       });
     }
   }, [createHeadDivisionAPIResponse]);
-
-  console.log('divisionDetails: ', divisionDetails);
 
   return (
     <>
@@ -373,7 +389,7 @@ export const DivisionAddDrawer: React.FC<any> = ({
           })
         }
         title={
-          divisionDetails?.id
+          activeDivision?.id
             ? 'Division Update Failed!'
             : 'Division Creation Failed!'
         }
