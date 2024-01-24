@@ -1,47 +1,77 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './message-actions.scss';
-import { COMMS_SVGS, MessagePayload } from '@zonofi/communication-components';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  MessageEnvelope,
   getCurrentChannel,
-  getCurrentChannelId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ForwardMessage } from '../forward-message';
+import { usePubNub } from 'pubnub-react';
+import { ChannelType } from '@zonofi/shared';
+import { WarningModal } from '@zonofi/comms-channels-stack';
+import { Tooltip } from '@mui/material';
 
 interface MessageActionsProps {
-  message: MessagePayload;
+  envelope: MessageEnvelope;
   isOwn: boolean;
-  onDeleteMessage?: () => void;
   onEditMessage?: () => void;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
-  message,
+  envelope,
   isOwn,
-  onDeleteMessage,
   onEditMessage,
 }) => {
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const pubnub = usePubNub();
+  const { message } = envelope;
   const handleCopy = async (text: string) => {
     navigator.clipboard.writeText(text);
   };
-  const channelId = useAppSelector(getCurrentChannelId);
-  const channel = useAppSelector(() => getCurrentChannel(channelId));
+  const onDeleteMessage = () =>
+    pubnub.addMessageAction({
+      channel: envelope.channel,
+      messageTimetoken: envelope.timetoken as string,
+      action: { type: 'deleted', value: '.' },
+    });
 
-  switch (channel?.type) {
-    case 'principal':
-      return (
-        <div className="pn-msg__actions">
+  const channel = useAppSelector(getCurrentChannel);
+  const [openForwardModal, setOpenForwardModal] = useState(false);
+
+  const actions: { [key in ChannelType]: JSX.Element } = {
+    principal: (
+      <div className="pn-msg__actions">
+        <Tooltip title={'Copy Message'}>
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
-        </div>
-      );
-    case 'customer':
-      return (
-        <div className="pn-msg__actions">
-          {isOwn && <COMMS_SVGS.EditIcon onClick={onEditMessage} />}
+        </Tooltip>
+        {/* <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} /> */}
+      </div>
+    ),
+    customer: (
+      <div className="pn-msg__actions">
+        {isOwn && (
+          <Tooltip title={'Edit Message'}>
+            <COMMS_SVGS.EditIcon onClick={onEditMessage} />
+          </Tooltip>
+        )}
+        <Tooltip title={'Copy Message'}>
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
-          {/* <COMMS_SVGS.ShareIcon />
-          <COMMS_SVGS.ReplyArrow /> */}
-          <COMMS_SVGS.DeleteIcon onClick={onDeleteMessage} />
-          {/* {reactionsPicker && message?.type !== 'welcome' ? (
+        </Tooltip>
+        {/* <COMMS_SVGS.ShareIcon /> */}
+        <Tooltip title={'Forward Message'}>
+          <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
+        </Tooltip>
+        {isOwn && (
+          <Tooltip title={'Delete Message'}>
+            <COMMS_SVGS.DeleteIcon
+              onClick={() => {
+                setOpenWarningModal(true);
+              }}
+            />
+          </Tooltip>
+        )}
+        {/* {reactionsPicker && message?.type !== 'welcome' ? (
             <div
               className="pn-msg__reactions-toggle"
               title="Add a reaction"
@@ -54,10 +84,34 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
               <COMMS_SVGS.EmojiIcon />
             </div>
           ) : null} */}
-        </div>
-      );
+        <WarningModal
+          open={openWarningModal}
+          heading={'Warning'}
+          content={'Do you want to delete this message?'}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setOpenWarningModal(false),
+          }}
+          onClose={() => setOpenWarningModal(false)}
+          primaryButton={{
+            text: 'Yes',
+            onPress: onDeleteMessage,
+          }}
+          primaryButtonColors={['#C93532', '#C93532']}
+        />
+      </div>
+    ),
+    app: null,
+  };
 
-    default:
-      return null;
-  }
+  return (
+    <>
+      {actions[channel?.type]}
+      <ForwardMessage
+        openModal={openForwardModal}
+        onClose={() => setOpenForwardModal(false)}
+        envelope={envelope}
+      />
+    </>
+  );
 };

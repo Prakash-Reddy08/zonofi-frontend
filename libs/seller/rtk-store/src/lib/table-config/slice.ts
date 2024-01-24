@@ -57,6 +57,8 @@ import {
   commsDetailsCustomerConfig,
   commsDetailsTeamMembersConfig,
   orderEditUploadConfig,
+  bulkCustomerUploadConfig,
+  headDivisionConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -122,6 +124,8 @@ export const initialTableConfigState: TableConfig = {
     commsDetailsCustomers: commsDetailsCustomerConfig,
     commsDetailsTeamMembers: commsDetailsTeamMembersConfig,
     orderEditUpload: orderEditUploadConfig,
+    bulkCustomerUpload: bulkCustomerUploadConfig,
+    headDivisions: headDivisionConfig
   },
 };
 

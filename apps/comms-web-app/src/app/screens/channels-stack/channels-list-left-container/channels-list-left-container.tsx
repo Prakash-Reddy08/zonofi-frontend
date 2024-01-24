@@ -10,6 +10,10 @@ import { ThemeContext, globalStyles } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import './styles.scss';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 export interface IChannelsListLeftContainerProps {
   addChannelMembersModalOpen: (val: boolean) => void;
@@ -23,18 +27,18 @@ export const ChannelsListLeftContainer = (
   const [createModalOpen, setCreateModalOpen] = React.useState(false);
   const [createChannelModalOpen, setCreateChannelModalOpen] =
     React.useState(false);
-
+    const isUserPermittedToCreateChannel = useGetIsUserPermitted([
+      'channel_write',
+    ]);
   const [createFolderModalOpen, setCreateFolderModalOpen] =
     React.useState(false);
   const [createSubFolderModalOpen, setCreateSubFolderModalOpen] =
     React.useState(false);
+  const loggedInUserType = useGetLoggedInUserType();
   const [
     selectedFolderIdForCreateChannel,
     setSelectedFolderIdForCreateChannel,
   ] = React.useState('');
-
-  const [anchorEl, setAnchorEl] = React.useState<HTMLDivElement | null>(null);
-  const popupRef = React.useRef();
 
   const createPopupItem = (name, icon, onClick) => (
     <div
@@ -171,7 +175,7 @@ export const ChannelsListLeftContainer = (
         setCreateSubFolderModalOpen={setCreateSubFolderModalOpen}
         addChannelMembersModalOpen={props.addChannelMembersModalOpen}
       />
-      <CreateButton />
+      {isUserPermittedToCreateChannel && <CreateButton />}
       {createFolderModalOpen && (
         <CreateFolderModal
           createModalOpen={createFolderModalOpen}

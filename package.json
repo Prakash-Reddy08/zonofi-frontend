@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.54",
+  "version": "0.0.55",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -170,13 +170,12 @@
     "gzip-cli": "^1.2.0",
     "history": "^5.3.0",
     "html-react-parser": "^4.0.0",
-    "jotai": "^2.6.0",
-    "jotai-devtools": "^0.7.1",
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
     "lodash-webpack-plugin": "^0.11.6",
     "moment": "^2.29.4",
     "moment-timezone": "^0.5.38",
+    "mui-nested-menu": "^3.2.2",
     "npm-check-updates": "^16.3.16",
     "nx": "15.0.10",
     "prop-types": "^15.8.1",

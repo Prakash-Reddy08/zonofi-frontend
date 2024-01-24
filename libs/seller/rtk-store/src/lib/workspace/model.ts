@@ -24,6 +24,7 @@ export interface Workspace {
   isSeller: boolean | null;
   isInZonoMoney?: boolean;
   isPaymentInvoicesAvailable?: boolean;
+  code: string;
 }
 
 export interface Address {

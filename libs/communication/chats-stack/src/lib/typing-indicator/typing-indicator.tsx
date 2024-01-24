@@ -4,6 +4,7 @@ import {
   useTypingIndicatorCore,
 } from '@zonofi/communication-components';
 import './typing-indicator.scss';
+import { getAllUsersMetaData, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export type TypingIndicatorProps = CommonTypingIndicatorProps;
 
@@ -16,23 +17,28 @@ export type TypingIndicatorProps = CommonTypingIndicatorProps;
 export const TypingIndicator: FC<TypingIndicatorProps> = (
   props: TypingIndicatorProps
 ) => {
-  const { activeUUIDs, getIndicationString, theme, users } =
-    useTypingIndicatorCore(props);
+  const { activeUUIDs, getIndicationString } = useTypingIndicatorCore(props);
+
+  const users = useAppSelector(getAllUsersMetaData);
 
   const renderUserBubble = (uuid) => {
-    const user = users.find((u) => u.id === uuid);
+    const user = users?.[uuid];
 
     return (
       <div className="pn-msg" key={uuid}>
         <div className="pn-msg__avatar">
-          {user?.profileUrl && <img src={user.profileUrl} alt="User avatar" />}
-          {!user?.profileUrl && <div className="pn-msg__avatar-placeholder" />}
+          {user?.avatar?.contentUrl && (
+            <img src={user?.avatar?.contentUrl} alt="User avatar" />
+          )}
+          {!user?.avatar?.contentUrl && (
+            <div className="pn-msg__avatar-placeholder" />
+          )}
         </div>
 
         <div className="pn-msg__main">
           <div className="pn-msg__title">
             <span className="pn-msg__author">
-              {user?.name || 'Unknown User'}
+              {user?.fName || 'Unknown User'}
             </span>
           </div>
           <div className="pn-msg__bubble">
@@ -48,7 +54,7 @@ export const TypingIndicator: FC<TypingIndicatorProps> = (
   return (
     <>
       {!props.showAsMessage && !!activeUUIDs.length && (
-        <div className={`pn-typing-indicator pn-typing-indicator--${theme}`}>
+        <div className={`pn-typing-indicator pn-typing-indicator--light`}>
           {getIndicationString()}&nbsp;
         </div>
       )}

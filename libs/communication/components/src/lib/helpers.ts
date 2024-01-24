@@ -1,7 +1,10 @@
 import { useRef, useEffect } from 'react';
-import { FilePayload, Media, MessageFile, MessagePayload } from './types';
-import { mediaApi } from '@zonofi/seller-rtk-store';
-
+import {
+  mediaApi,
+  Media,
+  MessagePayload,
+  MessageEnvelope,
+} from '@zonofi/seller-rtk-store';
 import {
   channelsApi,
   dispatch,
@@ -14,8 +17,6 @@ import {
   getThreadsSorted,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
-import { usePubNub } from 'pubnub-react';
-
 
 export const getNameInitials = (name: string): string => {
   if (!name || !name.length) return '';
@@ -58,7 +59,7 @@ export const updateHistoryUnreadMessageCounts = async (
           if (el.updated) {
             channelTimeTokensArray.push(
               el.custom.lastReadTimetoken ??
-              Number(el.custom.lastMessageTimetoken)
+                Number(el.custom.lastMessageTimetoken)
             );
           }
         });
@@ -231,8 +232,6 @@ const updatePubnubCountsInStore = async (recordsPubnubCount: any) => {
   });
 };
 
-
-
 export const getPredefinedColor = (uuid: string): string => {
   if (!uuid || !uuid.length) return;
   const colors = [
@@ -261,31 +260,57 @@ export const usePrevious = <T>(value: T): T => {
   return ref.current;
 };
 
-export function isFilePayload(
-  message: MessagePayload | FilePayload
-): message is FilePayload {
+export function isFilePayload(message: MessagePayload): boolean {
   return (message as MessagePayload)?.media?.length !== 0;
 }
 
-export const getMediaUrl = async (
-  messageId: string,
-  channelId: string,
-  userId: string,
-  media: Media,
-  method: 'get' | 'put'
+export const setMessageDelivered = (
+  pubnub: Pubnub,
+  message: MessageEnvelope
 ) => {
-  const signedUrl: any = await dispatch(
-    mediaApi.endpoints.getSignUrl.initiate({
-      fileName: `/${media.name}`,
-      type: media.cntType,
-      contentType: media.cntType,
-      destination: 'channels',
-      method,
-      channelId,
-      messageId,
-      userId,
-    })
-  );
-  const { presignedUrl } = signedUrl?.data || {};
-  return presignedUrl as string;
+  const pnuuid = pubnub.getUUID();
+  const msguuid = message.publisher || message.uuid;
+  const isDelivered = message.actions?.['status']?.['delivered']
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
+  if (pnuuid !== msguuid && !isDelivered) {
+    pubnub.addMessageAction({
+      channel: message.channel,
+      messageTimetoken: message.timetoken as string,
+      action: { type: 'status', value: 'delivered' },
+    });
+  }
+};
+
+export const setMessageSeen = async (
+  pubnub: Pubnub,
+  message: MessageEnvelope,
+  currentChannel: string
+) => {
+  const pnuuid = pubnub.getUUID();
+  const msguuid = message.publisher || message.uuid;
+  const isDelivered = message.actions?.['status']?.['delivered']
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
+
+  const isSeen = message.actions?.['status']?.['seen']
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
+  if (
+    pnuuid !== msguuid &&
+    isDelivered &&
+    !isSeen &&
+    currentChannel === message.channel
+  ) {
+    pubnub.addMessageAction({
+      channel: message.channel,
+      messageTimetoken: message.timetoken as string,
+      action: { type: 'status', value: 'seen' },
+    });
+  }
+};
+
+export const extractLinks = (text: string) => {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  return text.match(urlRegex) || [];
 };

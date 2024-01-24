@@ -13,6 +13,7 @@ import {
   View,
   Text,
   StyleSheet,
+  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TextInput } from 'react-native';
@@ -124,14 +125,20 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
           </Text>
         </View>
       </View>
-      <View
+      <ScrollView
+        // horizontal
+        showsVerticalScrollIndicator={true}
+        showsHorizontalScrollIndicator={true}
+        scrollEnabled
         style={[
           styles.emptyBox,
           {
             top: isVisible ? '100%' : 'initial',
             bottom: isVisible ? 'initial' : '100%',
             minHeight: !_.isEmpty(text) ? '30vh' : 0,
+            minWidth: 550,
             padding: !_.isEmpty(text) ? 10 : 0,
+            maxHeight: hp(33),
             backgroundColor: theme.enableEdit
               ? theme.table.card
               : colors.white.color,
@@ -161,7 +168,7 @@ export const SearchBarPopUp: React.FC<SearchBarPopUpProps> = ({
             subHeader={' '}
           />
         )}
-      </View>
+      </ScrollView>
     </>
   );
 };

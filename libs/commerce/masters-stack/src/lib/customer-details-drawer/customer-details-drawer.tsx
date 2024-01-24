@@ -1,5 +1,4 @@
-/* eslint-disable-next-line */
-import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -11,8 +10,9 @@ import {
   CustomerListStatusTag,
   LoadingSpinner,
   ThemeContext,
+  DrawerTab,
+  TabNavigator,
 } from '@zonofi/shared';
-import _ from 'lodash';
 import React, { useContext, useEffect, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';

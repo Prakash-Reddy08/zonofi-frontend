@@ -500,6 +500,7 @@ export enum MessageType {
   TEXT = 'text',
   FILE = 'file',
   IMAGE = 'image',
+  FORWARD = 'forward',
 }
 
 export enum AppId {
@@ -520,4 +521,9 @@ export enum ChannelDetailsTabs {
   ABOUT = 'about',
   MEDIA = 'media',
   MEMBERS = 'members',
+}
+
+export enum AssignAction {
+   TO_CUSTOMER = 'AssignTeamMemberToCustomer',
+   TO_TEAM_MEMBER = 'AssignCustomerToTeamMember'
 }

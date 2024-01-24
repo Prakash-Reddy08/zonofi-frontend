@@ -2,6 +2,8 @@ import ArrowDown from './pngs/arrowDown.png';
 import ArrowUp from './pngs/arrowUp.png';
 import ManKind from './pngs/mankind.png';
 import People from './pngs/people.png';
+import Upload from './pngs/upload.png';
+import Upload2X from './pngs/Upload2x.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
@@ -242,4 +244,6 @@ export const PNGS = {
   ArrowUp: ArrowUp,
   ManKind: ManKind,
   People: People,
+  Upload: Upload,
+  Upload2X: Upload2X,
 };

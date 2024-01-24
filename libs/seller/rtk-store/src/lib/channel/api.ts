@@ -1,3 +1,4 @@
+import { actionToastContent } from '@zonofi/shared';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -9,88 +10,252 @@ import {
   ChannelDetails,
   Folder,
   MoveChannelRequest,
+  LeaveChannelRequest,
+  DeleteChannelV2Request,
+  AcceptChannelInviteRequest,
+  GetChannelNameRequest,
+  RemoveChannelMemberRequest,
+  ChannelMedia,
 } from './model';
+import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     addChannelMember: builder.mutation<void, AddChannelMemberRequest>({
       query: (arg) => ({
-        url: `communication-v2/api/channel/member`,
+        url: `hub/communication-v2/api/channel/member`,
         method: 'POST',
-        body: arg,
-      }),
-    }),
-    deleteChannelV2: builder.mutation<void, any>({
-      query: (args) => ({
-        url: `communication-v2/api/channels/${args.workspaceId}?channelId=${args.channelId}`,
-        method: 'DELETE',
+        body: { ...arg, random: Math.random() },
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
-          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(
+            communicationApi.endpoints.getChannelDetails.initiate({
+              ...request,
+              random: Math.random(),
+              sellerWorkspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
+      },
+    }),
+    changeChannelMemberRole: builder.mutation<void, AddChannelMemberRequest>({
+      query: (arg) => ({
+        url: `hub/communication-v2/api/channel/member`,
+        method: 'POST',
+        body: { ...arg, random: Math.random() },
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        dispatch(updateChannelMemberRoleLoader(true));
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannelDetails.initiate({
+              ...request,
+              random: Math.random(),
+              sellerWorkspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
+      },
+    }),
+    removeChannelMember: builder.mutation<void, RemoveChannelMemberRequest>({
+      query: (arg) => ({
+        url: `hub/communication-v2/api/channel/member`,
+        method: 'PUT',
+        body: arg,
+      }),
+    }),
+    deleteChannelV2: builder.mutation<void, DeleteChannelV2Request>({
+      query: (args) => ({
+        url: `hub/communication-v2/api/channels/${args.workspaceId}?channelId=${args.channelId}`,
+        method: 'DELETE',
+        body: args,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: request.sellerWorkspaceId,
+            })
+          );
+
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'deleted',
+            entity: 'channel',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
     deleteFolderV2: builder.mutation<void, any>({
       query: (args) => ({
-        url: `communication-v2/api/folder/${args.workspaceId}?folderId=${args.folderId}`,
+        url: `hub/communication-v2/api/folder/${args.workspaceId}?folderId=${args.folderId}`,
         method: 'DELETE',
+        body: args,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
           dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'deleted',
+            entity: 'folder',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
     moveChannel: builder.mutation<void, MoveChannelRequest>({
       query: (args) => ({
-        url: `communication-v2/api/channels/move/${args.workspaceId}`,
-        method: 'POST',
-        body: args.body,
-      }),
-    }),
-    createChannel: builder.mutation<Channel, CreateChannelRequest>({
-      query: (arg) => ({
-        url: `communication-v2/api/channels`,
-        method: 'POST',
-        body: arg,
-      }),
-    }),
-    createFolder: builder.mutation<Folder, any>({
-      query: (args) => ({
-        url: `communication-v2/api/folder/${args.workspaceId}`,
+        url: `hub/communication-v2/api/channels/move/${args.workspaceId}`,
         method: 'POST',
         body: args.body,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled.then(() => {
-          dispatch(communicationApi.endpoints.getChannels.initiate(request));
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: request.sellerWorkspaceId,
+              // added so that communication api gets triggered everytime you move a channel.
+              random: Math.random(),
+            })
+          );
+        });
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'moved',
+          entity: 'channel',
+        });
+        dispatch(
+          commsSlice.actions.updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+          })
+        );
+      },
+    }),
+    createChannel: builder.mutation<Channel, CreateChannelRequest>({
+      query: (arg) => ({
+        url: `hub/communication-v2/api/channels`,
+        method: 'POST',
+        body: arg,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+            })
+          );
+          const actionToastContentData = actionToastContent({
+            actionPerformed: request.id ? 'renamed' : 'created',
+            entity: 'channel',
+          });
+          request.id &&
+            dispatch(
+              commsSlice.actions.updateActionToastData({
+                visibility: true,
+                title: actionToastContentData.title,
+                description: actionToastContentData.description,
+              })
+            );
+        });
+      },
+    }),
+    createFolder: builder.mutation<Folder, any>({
+      query: (args) => ({
+        url: `hub/communication-v2/api/folder/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: request.body.sellerWorkspaceId,
+            })
+          );
+          const actionToastContentData = actionToastContent({
+            actionPerformed: request.body.id ? 'renamed' : 'created',
+            entity: 'folder',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
+        });
+      },
+    }),
+    moveFolder: builder.mutation<Folder, any>({
+      query: (args) => ({
+        url: `hub/communication-v2/api/folder/move/${args.workspaceId}`,
+        method: 'POST',
+        body: args.body,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: request.body.sellerWorkspaceId,
+            })
+          );
+          const actionToastContentData = actionToastContent({
+            actionPerformed: 'moved',
+            entity: 'folder',
+          });
+          dispatch(
+            commsSlice.actions.updateActionToastData({
+              visibility: true,
+              title: actionToastContentData.title,
+              description: actionToastContentData.description,
+            })
+          );
         });
       },
     }),
     getChannels: builder.query<ChannelListResponse, ChannelListRequest>({
       query: (payload) => {
-        const { workspaceId, inviteId, principalWorkspaceId } = payload;
-        const queryParams = [`inviteId=${inviteId}`];
+        const {
+          workspaceId,
+          inviteId,
+          principalWorkspaceId,
+          sellerWorkspaceId,
+        } = payload;
+        const queryParams = [
+          `inviteId=${inviteId}`,
+          `sellerWorkspaceId=${sellerWorkspaceId}`,
+        ];
 
         if (principalWorkspaceId) {
           queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
         }
 
         return {
-          url: `communication-v2/api/channels/${workspaceId}?${queryParams.join(
+          url: `hub/communication-v2/api/channels/${workspaceId}?${queryParams.join(
             '&'
           )}`,
           method: 'GET',
         };
       },
-      async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then(() => {
-          dispatch(communicationApi.endpoints.getFolders.initiate(request));
-        });
-      },
     }),
-
     getFolders: builder.query<Folder[], ChannelListRequest>({
       query: (payload) => {
         const { workspaceId, inviteId, principalWorkspaceId } = payload;
@@ -100,7 +265,7 @@ export const communicationApi = Api.injectEndpoints({
           queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
         }
         return {
-          url: `communication-v2/api/folder/${workspaceId}?${queryParams.join(
+          url: `hub/communication-v2/api/folder/${workspaceId}?${queryParams.join(
             '&'
           )}`,
           method: 'GET',
@@ -109,11 +274,59 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
       query: (payload) => {
-        const { workspaceId, channelId } = payload;
+        const { workspaceId, channelId, sellerWorkspaceId } = payload;
         return {
-          url: `communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}`,
+          url: `hub/communication-v2/api/channel/member?workspaceId=${workspaceId}&id=${channelId}&sellerWorkspaceId=${sellerWorkspaceId}`,
           method: 'GET',
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(updateChannelMemberRoleLoader(false));
+        });
+      },
+    }),
+    leaveChannel: builder.mutation<void, LeaveChannelRequest>({
+      query: (arg) => {
+        const { channelId, ...params } = arg;
+        return {
+          url: `hub/communication-v2/api/channels/leave/${channelId}`,
+          method: 'GET',
+          params: params,
+          responseHandler: (response) => response.text(),
+        };
+      },
+    }),
+    acceptChannelInvite: builder.mutation<any, AcceptChannelInviteRequest>({
+      query: (payload) => ({
+        url: `hub/communication-v2/api/channels/invite`,
+        method: 'POST',
+        body: payload,
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannels.initiate({
+              ...request,
+              sellerWorkspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
+      },
+    }),
+    getChannelName: builder.mutation<void, GetChannelNameRequest>({
+      query: (arg) => {
+        const { channelId, ...params } = arg;
+        return {
+          url: `hub/communication-v2/api/channels/find/${channelId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getAllMedia: builder.query<ChannelMedia[], string>({
+      query(arg) {
+        return { url: `channels/media`, method: 'GET', params: { id: arg } };
       },
     }),
   }),
@@ -124,9 +337,16 @@ export const {
   useCreateChannelMutation,
   useLazyGetChannelsQuery,
   useLazyGetChannelDetailsQuery,
+  useChangeChannelMemberRoleMutation,
   useCreateFolderMutation,
   useLazyGetFoldersQuery,
   useDeleteChannelV2Mutation,
   useMoveChannelMutation,
   useDeleteFolderV2Mutation,
+  useRemoveChannelMemberMutation,
+  useLeaveChannelMutation,
+  useMoveFolderMutation,
+  useAcceptChannelInviteMutation,
+  useGetChannelNameMutation,
+  useLazyGetAllMediaQuery,
 } = communicationApi;

@@ -1,2 +1,2 @@
-export * from './lib/communication-helpers';
-export * from './use-outer-click/use-outer-click';
+export * from './lib/functions';
+export * from './lib/hooks';

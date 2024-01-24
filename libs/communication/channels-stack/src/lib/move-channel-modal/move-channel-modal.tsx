@@ -12,6 +12,7 @@ import {
   getWorkspace,
   useAppSelector,
   useMoveChannelMutation,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { ChannelNameInput } from '../channel-name-input/channel-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
@@ -50,6 +51,9 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
   const workspaceId = useAppSelector(getWorkspace).id;
 
   const validationError = !channelName && createClicked;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const sellerWorkspaceId = selectedPrincipal.workspaceId;
 
   React.useEffect(() => {
     if (selectedFolderIdForCreateChannel) {
@@ -67,9 +71,17 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
     const payload = {
       workspaceId: workspaceId,
       inviteId: inviteId ? inviteId : '',
+      sellerWorkspaceId:
+        sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+
       body: {
         channelIds: [selectedChannelData.id],
         folderId: selectedFolder,
+        inviteId: inviteId ? inviteId : '',
+        workspaceId: workspaceId,
+
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       },
     };
     moveChannel(payload);
@@ -79,8 +91,8 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
     if (moveChannelResponse.isSuccess) {
       setModalOpen(false);
       const channel = allChannels[selectedChannelData.id];
-      channel.folderId = selectedFolder;
-      dispatch(upsertChannel(channel));
+
+      dispatch(upsertChannel({ ...channel, folderId: selectedFolder }));
     }
   }, [moveChannelResponse]);
 

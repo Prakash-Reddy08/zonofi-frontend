@@ -46,7 +46,6 @@
   --msg-input__textarea__color: var(--chat--light__color--1);
   --msg-input__textarea__fontFamily: var(--chat__fontFamily);
   --msg-input__textarea__fontSize: 14px;
-  --msg-input__textarea__height: 46px;
   --msg-input__textarea__lineHeight: 28px;
   --msg-input__textarea__outline: none;
   --msg-input__textarea__padding: 0px 8px;
@@ -94,7 +93,6 @@
     line-height: var(--msg-input__textarea__lineHeight);
     margin: var(--msg-input__textarea__margin);
     outline: var(--msg-input__textarea__outline);
-    overflow: var(--msg-input__textarea__overflow);
     padding: var(--msg-input__textarea__padding);
     resize: var(--msg-input__textarea__resize);
     width: var(--msg-input__textarea__width);
@@ -122,42 +120,6 @@
     &--active {
       color: var(--msg-input__send--active__color);
     }
-  }
-
-  &__file-preview-container {
-    margin: var(--msg-input__file-preview-container__margin);
-    color: var(--msg__preview__color);
-    font-size: var(--msg__preview__fontSize);
-  }
-
-  &__emoji-picker {
-    bottom: var(--msg-input__emoji-picker__bottom);
-    left: var(--msg-input__emoji-picker__left);
-    right: var(--msg-input__emoji-picker__right);
-    position: absolute;
-  }
-
-  &__icons {
-    align-items: center;
-    display: flex;
-
-    button {
-      background: var(--msg-input__icon__background);
-      border: var(--msg-input__icon__border);
-      color: var(--msg-input__icon__color);
-      cursor: pointer;
-      font-size: var(--msg-input__icon__fontSize);
-      margin: var(--msg-input__icon__margin);
-      padding: var(--msg-input__icon__padding);
-    }
-  }
-
-  &__fileLabel {
-    cursor: pointer;
-  }
-
-  &__fileInput {
-    display: none;
   }
 }
 

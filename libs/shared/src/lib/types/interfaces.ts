@@ -14,6 +14,51 @@ export interface ValidationResult {
   success: boolean;
 }
 
+export type DrawerInputTypes =
+  | 'textInput'
+  | 'dropdownInput'
+  | 'checkboxDropdownInput'
+  | 'datePicker';
+
+export interface DrawerInput {
+  inputType: DrawerInputTypes;
+  name: string;
+  required: boolean;
+  label: string;
+  placeholder?: string;
+}
+
+export interface DrawerBlock {
+  inputs: DrawerInput[];
+}
+
+export interface DrawerSection {
+  sectionName: string;
+  blocks: DrawerBlock[];
+}
+
+export interface DrawerConfigValues {
+  tabName: string;
+  sections?: DrawerSection[];
+}
+
+export type DrawerKey =
+  | ProductDrawerKey
+  | CustomerDrawerKey
+  | CFADrawerKey
+  | HeadDivisionDrawerKey
+  | DivisionDrawerKey;
+
+export type ProductDrawerKey = 'details' | 'inventory' | 'cfa';
+
+export type DivisionDrawerKey = 'details';
+
+export type CustomerDrawerKey = 'details';
+
+export type CFADrawerKey = 'details' | 'customers';
+
+export type HeadDivisionDrawerKey = 'details';
+
 export type ColumnKey =
   | TrackPOColumnKey
   | CustomerOrdersColumnKey
@@ -144,6 +189,7 @@ export type PrincipalTeamInvitesColumnKey =
   | 'role'
   | 'divisionsCFALocation'
   | 'status'
+  | 'customer'
   | 'actions';
 
 export type SupportUserColumnKey =
@@ -275,7 +321,10 @@ export type DivisionColumnKey =
   | 'divisionCode'
   | 'headerDivisionName'
   | 'headerDivisionCode'
-  | 'noOfCustomers';
+  | 'noOfCustomers'
+  | 'action';
+
+export type HeadDivisionColumnKey = 'name' | 'code';
 
 export type CustomersColumnKey =
   | 'customerSelection'
@@ -286,6 +335,7 @@ export type CustomersColumnKey =
   | 'numberOfDivisions'
   | 'dlNumber'
   | 'groups'
+  | 'teamMember'
   | 'action'
   | 'gstNumber';
 
@@ -297,6 +347,32 @@ export type CfaCustomersColumnKey =
   | 'cfaAction'
   | 'gstNumber'
   | 'inCart';
+
+export type BulkCustomersColumnKey =
+  | 'customerName'
+  | 'customerCode'
+  | 'actionEdit'
+  | 'actionLocking'
+  | 'customerPhone'
+  | 'emailId'
+  | 'gstNumber'
+  | 'cstNumber'
+  | 'dlNumber'
+  | 'dlExpiry'
+  | 'distributorChannel'
+  | 'shippingAddress1'
+  | 'shippingAddress2'
+  | 'companyName'
+  | 'physicalAddress1'
+  | 'physicalAddress2'
+  | 'postalCode'
+  | 'stateCode'
+  | 'countryCode'
+  | 'cityName'
+  | 'mobileNumber'
+  | 'companyCode'
+  | 'alternativeMobile'
+  | 'cfa';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
@@ -650,7 +726,9 @@ export type TableKey =
   | 'commsDetailsCustomers'
   | 'commsDetailsTeamMembers'
   | 'orderEditUpload'
-  | 'cfaAddProductToOrder';
+  | 'bulkCustomerUpload'
+  | 'cfaAddProductToOrder'
+  | 'headDivisions';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -676,28 +754,33 @@ export type CommsCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
   | 'city'
-  | 'state'
+  // | 'role'
+  // | 'state'
   | 'added';
 export type CommsDetailsCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
   | 'city'
   | 'state'
-  | 'added';
+  | 'action';
 
 export type CommsTeamMembersColumnKey =
   | 'teamMemberName'
   | 'type'
-  | 'customerCode'
-  | 'city'
-  | 'state'
+  | 'mobile'
+  | 'status'
+  | 'role'
   | 'added';
 
 export type CommsDetailsTeamMembersColumnKey =
   | 'teamMemberName'
+  | 'type'
   | 'city'
   | 'state'
-  | 'added';
+  | 'role'
+  // | 'mobile'
+  // | 'status'
+  | 'action';
 
 export interface ColumnConfig {
   name: string;
@@ -887,6 +970,7 @@ export interface Theme {
   text: {
     primary: string;
     secondary: string;
+    tertiary: string;
   };
   dropDown: {
     background: string;

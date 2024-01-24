@@ -1,6 +1,9 @@
 import { TouchableOpacity, View, Text } from 'react-native';
 import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
+import Popup from 'reactjs-popup';
+import { titleTruncate } from '../helpers';
+import { Avatar } from '@zonofi/shared';
 
 interface CheckboxNavigateProps {
   title: string;
@@ -8,6 +11,9 @@ interface CheckboxNavigateProps {
   navigate?: () => void;
   isHyperLink?: boolean;
   alignment?: 'center' | 'flex-end' | 'flex-start';
+  textOverflowLimit?: number;
+  icon?: boolean;
+  profilePic?: string;
 }
 
 interface NavigateProps {
@@ -23,6 +29,9 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
   navigate,
   isHyperLink,
   alignment,
+  textOverflowLimit,
+  icon,
+  profilePic,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -34,24 +43,80 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
       }}
     >
       {image}
-      <Text
-        onPress={() => {
-          navigate && navigate();
-        }}
-        style={{
-          ...(isHyperLink
-            ? {
-                color: theme.table.underline,
+      {icon && (
+        <View style={{ marginRight: 10 }}>
+          <Avatar title={title} profileUrl={profilePic} size={32} cfa={true} />
+        </View>
+      )}
+      {title?.length < (textOverflowLimit ?? 12) ? (
+        <span
+          onClick={() => navigate && navigate()}
+          style={{
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            whiteSpace: 'nowrap',
+            cursor: 'pointer',
+            textDecoration: isHyperLink === false ? 'none' : 'underline',
+            color: isHyperLink === false ? '#000000' : theme.table.underline,
+          }}
+          id="generic-table-cell-text"
+        >
+          {title}
+        </span>
+      ) : (
+        <Popup
+          trigger={
+            <span
+              style={{
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                textDecorationLine: 'underline',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                textOverflow: 'ellipsis',
+                textDecoration: 'underline',
+                color: theme.table.underline,
                 cursor: 'pointer',
-              }
-            : {}),
-        }}
-        nativeID="generic-table-cell-text"
-      >
-        {title}
-      </Text>
+              }}
+              onClick={() => navigate && navigate()}
+              id="generic-table-cell-text"
+            >
+              {titleTruncate(title ?? '-', textOverflowLimit ?? 12)}
+            </span>
+          }
+          arrowStyle={{ color: 'transparent' }}
+          on={['hover', 'focus']}
+        >
+          <TouchableOpacity
+            style={{
+              width: '100%',
+              backgroundColor: theme?.menu?.background,
+              padding: 10,
+              borderRadius: 5,
+              elevation: 3,
+              shadowColor: '#00000029',
+              shadowOffset: {
+                width: 0,
+                height: 3,
+              },
+              shadowOpacity: 0.6,
+              shadowRadius: 6,
+            }}
+            onPress={() => navigate && navigate()}
+          >
+            <span
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                textOverflow: 'ellipsis',
+                textDecoration: 'underline',
+                color: theme.table.underline,
+              }}
+              id="generic-table-cell-text"
+            >
+              {title}
+            </span>
+          </TouchableOpacity>
+        </Popup>
+      )}
     </View>
   );
 };

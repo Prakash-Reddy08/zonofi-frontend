@@ -106,7 +106,7 @@ export const channelsApi = Api.injectEndpoints({
         return parseChangeAccessTypeData(arg?.accessType, arg.id);
       },
     }),
-    removeChannelMember: builder.mutation<
+    removeChannelMemberOld: builder.mutation<
       OldChannel | undefined,
       { userId: string; channelId: string }
     >({
@@ -121,7 +121,7 @@ export const channelsApi = Api.injectEndpoints({
         return parseRemoveChannelMemberData(arg?.channelId, arg.userId);
       },
     }),
-    leaveChannel: builder.mutation<
+    leaveChannelOld: builder.mutation<
       OldChannel,
       { userId: string; channelId: string }
     >({
@@ -183,8 +183,8 @@ export const channelsApi = Api.injectEndpoints({
 export const {
   useCreateCustomerChannelMutation,
   useLazyGetChannelMembersQuery,
-  useLeaveChannelMutation,
-  useRemoveChannelMemberMutation,
+  useLeaveChannelOldMutation,
+  useRemoveChannelMemberOldMutation,
   useEditChannelMutation,
   useChangeAccessTypeMutation,
   usePublishMessageToChannelHierarchyMutation,

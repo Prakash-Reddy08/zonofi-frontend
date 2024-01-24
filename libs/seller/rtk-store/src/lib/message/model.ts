@@ -1,3 +1,5 @@
+import { MessageType, OrderStatusEnum } from '@zonofi/shared';
+
 export interface MessageEnvelope {
   channel?: string;
   message: MessagePayload;
@@ -39,7 +41,7 @@ export interface MessagePayload {
   rFor?: string;
   _id: string;
   media?: Media[];
-  data?: OrderMessage | ClaimMessage | DownloadMessage;
+  data?: OrderMessage | ClaimMessage | DownloadMessage | MessageEnvelope;
   /**
    *  Created At.
    */
@@ -71,12 +73,6 @@ export interface MessagePayload {
    */
   sSts?: string;
   system?: boolean;
-}
-
-export enum MessageType {
-  TEXT = 'text',
-  FILE = 'file',
-  IMAGE = 'image',
 }
 
 export interface Media {
@@ -119,8 +115,8 @@ export interface Media {
 }
 
 export interface OrderMessage {
-  status: string;
-  totalWithTax: string;
+  status: OrderStatusEnum;
+  totalWithTax: number;
   refOrderNumber: string;
   suggestedOrderNumber: string;
   principalWorkspaceId: string;
@@ -133,6 +129,10 @@ export interface OrderMessage {
   erpOrderNumber: string;
   orderDate: string;
   billingRefNumber: string;
+  orderSaving: number;
+  orderType: string;
+  inviteId: string;
+  poNumber: string;
 }
 
 export interface ClaimMessage {

@@ -313,7 +313,7 @@ export const colors = {
     opacity20: '#49299933',
   },
   lightGoldenrodYellow: {
-    color: '#FDF7D6',
+    color: '#F5EFCF',
   },
   metallicSunburst: {
     color: '#9C8743',
@@ -353,4 +353,40 @@ export const colors = {
   blackCrow: {
     color: '#132C45',
   },
+  paleLavenderPink: {
+    color: '#EED3E9',
+  },
+  roseQuartz: {
+    color: '#F1D5D6',
+  },
+  powderBlue: {
+    color: '#DEF0FC',
+  },
+  paleGreen: {
+    color: '#DEE8CA',
+  },
+  periwinkle: {
+    color: '#DBD1F5'
+  },
+  lightCyan: {
+    color: '#DBF5F5',
+  },
+  lightSteelBlue: {
+    color: '#DCE2E9',
+  },
+  darkOliveGreen: {
+    color: '#A38E4E',
+  },
+  maroon: {
+    color: '#862E29',
+  },
+  navyBlue: {
+    color: '#24118A',
+  },
+  mediumTeal: {
+    color: '#65A49E',
+  },
+  gunmetalGray: {
+    color: '#5D5E60',
+  }
 };

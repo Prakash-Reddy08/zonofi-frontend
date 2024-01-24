@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { LinearGradientCard, ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -12,6 +12,7 @@ export enum MultiToastType {
 }
 export interface MultiToastProps {
   toastsInfoList: ToastsInfoList[];
+  closeAfterTimeout?: boolean;
 }
 export interface ToastsInfoList {
   open: boolean;
@@ -25,7 +26,10 @@ export interface ToastsInfoList {
   extraComponents?: any;
 }
 
-export const MultiToast = ({ toastsInfoList }: MultiToastProps) => {
+export const MultiToast = (
+  { toastsInfoList }: MultiToastProps,
+  closeAfterTimeout: boolean
+) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -43,6 +47,17 @@ export const MultiToast = ({ toastsInfoList }: MultiToastProps) => {
         return '#6BBE4D';
     }
   };
+
+  useEffect(() => {
+    if (closeAfterTimeout) {
+      const myTimeoutFunction = () => {
+        toastsInfoList.map((toastInfo) => toastInfo.onClose());
+      };
+
+      // Set the timeout for 3 seconds
+      setTimeout(myTimeoutFunction, 2000);
+    }
+  }, [closeAfterTimeout]);
 
   return (
     <View style={styles.root}>

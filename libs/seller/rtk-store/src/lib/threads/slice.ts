@@ -86,7 +86,7 @@ export const threadsSlice = createSlice({
       }
     );
     builder.addMatcher(
-      channelsApi.endpoints.removeChannelMember.matchFulfilled,
+      channelsApi.endpoints.removeChannelMemberOld.matchFulfilled,
       (state, action) => {
         if (action.payload?.channelType === 'TH') {
           threadsSlice.caseReducers.updateThread(
@@ -97,7 +97,7 @@ export const threadsSlice = createSlice({
       }
     );
     builder.addMatcher(
-      channelsApi.endpoints.leaveChannel.matchFulfilled,
+      channelsApi.endpoints.leaveChannelOld.matchFulfilled,
       (state, action) => {
         if (action.payload?.channelType === 'TH') {
           threadsSlice.caseReducers.updateThread(

@@ -1,11 +1,18 @@
 import * as React from 'react';
-import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
+import {
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select,
+} from '@mui/material';
 import { ThemeContext } from '@zonofi/shared';
 
 export interface IMoveToFolderProps {
   selectedFolder: string;
   setSelectedFolder: any;
   folderListData: Array<any>;
+  validationError?: boolean;
 }
 
 export const MoveToFolder = (props: IMoveToFolderProps) => {
@@ -51,6 +58,14 @@ export const MoveToFolder = (props: IMoveToFolderProps) => {
             Move To Folder
           </InputLabel>
           {StreamInput()}
+          {props.validationError && (
+            <FormHelperText
+              sx={{ ...theme.fontConfig.regular, fontSize: 16, marginLeft: 0 }}
+              error={props.validationError}
+            >
+              Please Select Parent Folder to continue
+            </FormHelperText>
+          )}
         </FormControl>
       </div>
     </div>

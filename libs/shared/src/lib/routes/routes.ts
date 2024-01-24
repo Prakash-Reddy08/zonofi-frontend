@@ -335,6 +335,14 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   INVOICES_LIST_CFA: '/admin/invoices',
+  CHANNEL_INVITE_ACCEPT: {
+    path: '/channels/invite',
+    // method: (id: string, inviteId: string, principalName: string) =>
+    //   `/admin/principal/${principalName
+    //     .split(' ')
+    //     .join('-')}/invoices/details?id=${id}&inviteId=${inviteId}`,
+    // permissions: ['invoice_read'],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -454,6 +462,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/workspace-config',
     permissions: ['settings_write'],
   },
+
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };
 

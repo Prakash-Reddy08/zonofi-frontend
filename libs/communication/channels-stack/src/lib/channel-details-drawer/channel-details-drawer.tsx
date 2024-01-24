@@ -4,61 +4,90 @@ import {
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
+  colors,
 } from '@zonofi/shared';
 import * as React from 'react';
 import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-details';
 import ChannelMemberDetails from '../channel-member-details/channel-member-details';
 import {
-  dispatch,
+  LeaveChannelRequest,
+  getAllFolders,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
-  updateCurrentChannel,
   useAppSelector,
   useDeleteChannelV2Mutation,
   useLazyGetChannelDetailsQuery,
+  useLeaveChannelMutation,
 } from '@zonofi/seller-rtk-store';
 import WarningModal from '../warning-modal/warning-modal';
 import { ChannelMediaView } from '../channel-media-view/channel-media-view';
+import { Emoji } from 'emoji-picker-react';
+import Icon from 'react-native-easy-icon';
+import { getChannelPath } from '@zonofi/comms-helpers';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 
 export interface IChannelDetailDrawerProps {
   open: boolean;
   onClose: () => void;
   selectedTab: ChannelDetailsTabs;
   setSelectedTab: (val: ChannelDetailsTabs) => void;
+  onOpenAddChannelMembers: (val: string) => void;
 }
 
 export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const { onClose, open, selectedTab, setSelectedTab } = props;
   const { theme } = React.useContext(ThemeContext);
-  const [warningModalOpen, setWarningModalOpen] = React.useState(false);
-
+  const [warningModal, setWarningModal] = React.useState<{
+    open: boolean;
+    state: string;
+  }>({ open: false, state: 'delete' });
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const channel = useAppSelector(getCurrentChannel);
-  const currentChannelName = channel?.channelName;
-
   const workspaceId = useAppSelector(getWorkspaceId);
   const inviteId = useAppSelector(getUserData).inviteId;
   const [deleteChannnel, deleteChannelResponse] = useDeleteChannelV2Mutation();
+  const [leaveChannel, leaveResponse] = useLeaveChannelMutation();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+ const sellerWorkspaceId =
+   selectedPrincipal.principalWorkspaceId || workspaceId;
+  const loggedInUser = useGetLoggedInUserType();
+  const folderList = useAppSelector(getAllFolders);
 
   React.useEffect(() => {
     if (open) {
       getChannelDetails({
         workspaceId: workspaceId,
         channelId: channel?.id,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       });
     }
   }, [channel?.id, open]);
 
   React.useEffect(() => {
     if (deleteChannelResponse.isSuccess) {
-      dispatch(updateCurrentChannel(''));
-      setWarningModalOpen(false);
+      setWarningModal((prev) => ({ ...prev, open: false }));
       props.onClose();
     }
   }, [deleteChannelResponse]);
 
-  const channelDetailsDrawerLeftHeader = () => {
+  React.useEffect(() => {
+    if (leaveResponse.isSuccess) {
+      setWarningModal((prev) => ({ ...prev, open: false }));
+      props.onClose();
+    }
+  }, [leaveResponse]);
+
+  const isUserPermittedToCreateChannel = useGetIsUserPermitted([
+    'channel_write',
+  ]);
+
+  const DrawerLeft = () => {
     return (
       <div
         style={{
@@ -66,121 +95,101 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
           alignItems: 'flex-start',
           flexDirection: 'column',
           justifyContent: 'start',
-          width: '100%',
+          marginLeft: 12,
+          marginRight: 12,
         }}
       >
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-
             ...theme.fontConfig.bold,
             fontSize: 16,
+            paddingLeft: 12,
+            paddingRight: 12,
           }}
         >
-          {currentChannelName}
-        </div>{' '}
+          <Emoji unified={channel?.emojiId} size={18} />
+          {channel?.channelName}
+        </div>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-start',
-            ...theme.fontConfig.bold,
+            ...theme.fontConfig.regular,
             fontSize: 12,
             color: '#808285',
+            paddingLeft: 12,
+            paddingRight: 12,
           }}
         >
-          {' '}
-          Updates / Divisions
-        </div>{' '}
-      </div>
-    );
-  };
-
-  const channelDetailsDrawerLeftBody = () => {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          flexDirection: 'column',
-          justifyContent: 'start',
-          width: '100%',
-          marginTop: 16,
-        }}
-      >
-        {Object.entries(contentMap).map(([key, { title }]) => (
+          {getChannelPath(folderList, channel?.folderId || '').join(' / ')}
+        </div>
+        <div style={{ marginTop: 16, marginBottom: 16, width: '100%' }}>
+          {Object.entries(contentMap).map(([key, { title }]) => (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                ...theme.fontConfig.semiBold,
+                fontSize: 14,
+                color: selectedTab === key ? 'black' : '#808285',
+                backgroundColor:
+                  selectedTab === key ? '#E0F2FF' : 'transparent',
+                borderRadius: 4,
+                cursor: 'pointer',
+                padding: 12,
+              }}
+              onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
+            >
+              {title}
+            </div>
+          ))}
+        </div>
+        {Object.entries(actionsMap)
+          .slice(channel?.type === 'customer' ? 1 : 0)
+          .filter(([key, { title, icon }]) => {
+            if (channel.role !== 'ADMIN' && key === 'delete') return false;
+            return true;
+          }).length > 0 && (
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              ...theme.fontConfig.semiBold,
-              fontSize: 14,
-              color: selectedTab === key ? 'black' : '#808285',
-              backgroundColor: selectedTab === key ? '#E0F2FF' : 'transparent',
-              padding: 12,
-              width: '85%',
-              borderRadius: 4,
-              cursor: 'pointer',
-            }}
-            onClick={() => setSelectedTab(key as ChannelDetailsTabs)}
-          >
-            {title}
-          </div>
-        ))}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
-            width: '85%',
-            height: '100%',
-            cursor: 'pointer',
-          }}
-        >
-          <hr
-            style={{
-              marginTop: 16,
-              color: '#DFE0E021',
+              marginTop: 8,
+              marginBottom: 8,
+              background: '#BFC0C2',
               marginLeft: 0,
               marginRight: 0,
               width: '100%',
+              height: 1,
             }}
-          ></hr>
-        </div>
-      </div>
-    );
-  };
-
-  const deleteChannelButton = () => {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          flexDirection: 'column',
-          justifyContent: 'start',
-          width: '100%',
-          marginTop: 16,
-          paddingLeft: 12,
-          cursor: 'pointer',
-        }}
-        onClick={() => setWarningModalOpen(true)}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
-            fontSize: 14,
-            color: '#808285',
-            ...theme.fontConfig.semiBold,
-          }}
-        >
-          {' '}
-          Delete Channel
-        </div>{' '}
+          />
+        )}
+        {Object.entries(actionsMap)
+          .slice(channel?.type === 'customer' ? 1 : 0)
+          .filter(([key, { title, icon }]) => {
+            if (channel.role !== 'ADMIN' && key === 'delete') return false;
+            return true;
+          })
+          .map(([key, { title, icon }]) => (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                ...theme.fontConfig.semiBold,
+                fontSize: 14,
+                color: '#808285',
+                cursor: 'pointer',
+                padding: 12,
+                justifyContent: 'space-between',
+                width: '90%',
+              }}
+              onClick={() => setWarningModal({ open: true, state: key })}
+            >
+              {title}
+              {icon}
+            </div>
+          ))}
       </div>
     );
   };
@@ -192,7 +201,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       title: 'About',
       component: (
         <ChannelNameAndDetails
-          currentChannelName={currentChannelName}
+          currentChannelName={channel?.channelName}
           disableInput={true}
         />
       ),
@@ -203,7 +212,96 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
     },
     [ChannelDetailsTabs.MEMBERS]: {
       title: 'Members',
-      component: <ChannelMemberDetails channelData={channel} />,
+      component: (
+        <ChannelMemberDetails
+          onOpenAddChannelMembers={props.onOpenAddChannelMembers}
+          channelData={channel}
+        />
+      ),
+    },
+  };
+
+  const actionsMap: {
+    [key: string]: {
+      title: string;
+      icon: JSX.Element;
+      onModalButton: () => void;
+      modalContent: JSX.Element;
+    };
+  } = {
+    leave: {
+      title: 'Leave Channel',
+      icon: (
+        <Icon type="material" name="exit-to-app" color="#808285" size={20} />
+      ),
+      onModalButton: () => {
+        let payload: LeaveChannelRequest = {
+          workspaceId,
+          channelId: channel.id,
+          inviteId: inviteId || '',
+          sellerWorkspaceId,
+        };
+        if (loggedInUser === 'distributor') {
+          payload = {
+            ...payload,
+            principalWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+            sellerWorkspaceId: sellerWorkspaceId,
+
+            inviteId: selectedPrincipal?.inviteId || '',
+          };
+        }
+        leaveChannel(payload);
+      },
+      modalContent: (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 16,
+            color: colors.gray.primary,
+            paddingTop: 12,
+          }}
+        >
+          Are you sure, you want to leave{' '}
+          <span style={{ color: '#1D1D22', ...theme.fontConfig.semiBold }}>
+            {channel?.channelName}
+          </span>{' '}
+          channel?
+          <br />
+          This action cannot be undone.
+        </span>
+      ),
+    },
+    delete: {
+      title: 'Delete Channel',
+      icon: <img src={SHARED_SVGS.DeleteIcon} alt="" height={20} />,
+      onModalButton: () => {
+        inviteId &&
+          deleteChannnel({
+            workspaceId,
+            channelId: channel.id,
+            inviteId,
+            sellerWorkspaceId:
+              sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+          });
+      },
+      modalContent: (
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 16,
+            color: colors.gray.primary,
+            paddingTop: 12,
+          }}
+        >
+          Are you sure, you want to delete{' '}
+          <span style={{ color: '#1D1D22', ...theme.fontConfig.semiBold }}>
+            {channel?.channelName}
+          </span>{' '}
+          channel?
+          <br />
+          This action cannot be undone.
+        </span>
+      ),
     },
   };
 
@@ -239,9 +337,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
               width: '50%',
             }}
           >
-            {channelDetailsDrawerLeftHeader()}
-            {channelDetailsDrawerLeftBody()}
-            {deleteChannelButton()}
+            <DrawerLeft />
           </div>
         </div>
         <div
@@ -269,31 +365,23 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
         </div>
       </div>
       <WarningModal
-        open={warningModalOpen}
+        open={warningModal.open}
         onClose={() => {
-          setWarningModalOpen(false);
+          setWarningModal((prev) => ({ ...prev, open: false }));
         }}
-        heading="Delete Channel"
-        content={
-          'Are you sure, you want to delete Skin Care channel? This action cannot be undone.'
-        }
+        heading={actionsMap[warningModal.state].title}
+        content={actionsMap[warningModal.state].modalContent}
         cancelButton={{
           text: 'Cancel',
           onPress: () => {
-            setWarningModalOpen(false);
+            setWarningModal((prev) => ({ ...prev, open: false }));
           },
         }}
         primaryButton={{
-          text: 'Delete Channel',
-          onPress: () => {
-            deleteChannnel({
-              workspaceId,
-              channelId: channel.id,
-              inviteId,
-            });
-          },
-          backgroundColor: '#C93532',
+          text: actionsMap[warningModal.state].title,
+          onPress: actionsMap[warningModal.state].onModalButton,
         }}
+        primaryButtonColors={['#C93532', '#C93532']}
       />
     </Drawer>
   );

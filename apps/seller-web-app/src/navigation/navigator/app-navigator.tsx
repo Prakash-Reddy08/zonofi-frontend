@@ -28,6 +28,7 @@ import {
   getUserData,
   getUserPermissions,
   getUserRoles,
+  updateInviteChannelData,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
   useAppSelector,
@@ -121,6 +122,55 @@ const AppNavigator: React.FC = () => {
     loggedInUserType,
     location
   );
+
+  if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
+    const searchParams = new URLSearchParams(location.search);
+    const channelId = searchParams.get('channelId');
+    const principalWorkspaceId = searchParams.get('principalWorkspaceId');
+
+    dispatch(
+      updateInviteChannelData({
+        channelId,
+        principalWorkspaceId,
+        modalOpen: true,
+      })
+    );
+    navigate(ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path);
+    if (loggedInUserType === 'distributor') {
+      const foundPrincipal = linkedWorkSpaces?.find((item) => {
+        return item?.principalWorkspaceId === principalWorkspaceId;
+      });
+      if (foundPrincipal) {
+        if (
+          selectedPrincipalAccount.spaceName === '' ||
+          selectedPrincipalAccount.spaceName !== foundPrincipal?.spaceName
+        ) {
+          dispatch(
+            updateSelectedPrincipal({
+              customerName: foundPrincipal.spaceName,
+              id: foundPrincipal.id,
+              inviteId: foundPrincipal.inviteId,
+              principalWorkspaceId: foundPrincipal.principalWorkspaceId,
+              spaceName: foundPrincipal.spaceName,
+              workspaceId: foundPrincipal.clientWorkspaceId,
+              referenceNumber: 0,
+            })
+          );
+          dispatch(
+            updatePrincipalWorkspaceDetails({
+              sellerId: foundPrincipal.principalWorkspaceId,
+              customerId: foundPrincipal.clientWorkspaceId,
+              type: '',
+              inviteId: foundPrincipal.inviteId,
+              id: foundPrincipal.id,
+              isCfa: false,
+              spaceName: foundPrincipal.spaceName,
+            })
+          );
+        }
+      }
+    }
+  }
 
   if (shouldCommerceAppBeRendered) {
     if (loggedInUserType === 'distributor') {

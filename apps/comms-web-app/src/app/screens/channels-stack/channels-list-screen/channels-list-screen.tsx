@@ -10,22 +10,35 @@ import { Conversation } from '../../conversation/conversation';
 import {
   AddChannelMembers,
   ChannelDetailsDrawer,
+  ChannelInviteAcceptModal,
 } from '@zonofi/comms-channels-stack';
+import { MultiToast, MultiToastType } from '@zonofi/seller-design-system';
+import {
+  dispatch,
+  getActionToastData,
+  updateActionToastDataVisibility,
+  useAppSelector,
+  getInviteChannelData,
+  updateInviteChannelData,
+} from '@zonofi/seller-rtk-store';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const [openModal, setOpenModal] = useState(false);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
-
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
 
   const [isNewChannel, setIsNewChannel] = useState(false);
+  const [tabSelection, setTabSelection] = useState('');
 
   const openChannelDetails = (selectedTab: ChannelDetailsTabs) => {
     setDetailsDrawerState(true);
     setDetailsDrawerSelectedTab(selectedTab);
   };
+
+  const actionToastData = useAppSelector(getActionToastData);
+  const inviteChannelData = useAppSelector(getInviteChannelData);
 
   return (
     <ListingPageBaseLayout
@@ -50,9 +63,9 @@ export const ChannelsListScreen: React.FC = () => {
             ...globalStyles.flex1,
             ...globalStyles.mB8,
             ...globalStyles.height100,
-              minHeight: '86.5vh',
-              overflow: 'auto',
-              maxWidth: '110vw',
+            minHeight: '86.5vh',
+            overflow: 'auto',
+            maxWidth: '110vw',
           }}
         >
           <div
@@ -61,9 +74,9 @@ export const ChannelsListScreen: React.FC = () => {
               ...globalStyles.height100,
               ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
-                ...globalStyles.flexColJcSpaceBetn,
+              ...globalStyles.flexColJcSpaceBetn,
               borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
-                minHeight: '86.5vh'
+              minHeight: '86.5vh',
             }}
           >
             <ChannelsListLeftContainer
@@ -77,13 +90,11 @@ export const ChannelsListScreen: React.FC = () => {
           <div
             style={{
               width: '88%',
+              overflow: 'hidden',
               ...globalStyles.displayFlex,
               ...globalStyles.alignSelfStretch,
               ...globalStyles.flex1,
-              ...globalStyles.displayFlex,
               ...globalStyles.flexColumn,
-                minHeight: '86.5vh',
-                maxHeight: '86.5vh',
             }}
           >
             <Conversation
@@ -98,15 +109,49 @@ export const ChannelsListScreen: React.FC = () => {
         onClose={() => {
           setOpenModal(false);
           setIsNewChannel(false);
+          setTabSelection('');
         }}
         isNewChannel={isNewChannel}
+        tabSelection={tabSelection}
       />
       <ChannelDetailsDrawer
-        open={detailsDrawerState}
+        open={detailsDrawerState && !openModal}
         selectedTab={detailsDrawerSelectedTab}
         setSelectedTab={setDetailsDrawerSelectedTab}
         onClose={() => setDetailsDrawerState(false)}
+        onOpenAddChannelMembers={(val: string) => {
+          setTabSelection(val);
+          setOpenModal(true);
+        }}
       />
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: MultiToastType.SUCCESS,
+              onButtonClick: () => {},
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
+      {inviteChannelData?.modalOpen && (
+        <ChannelInviteAcceptModal
+          setModalOpen={() => {
+            dispatch(
+              updateInviteChannelData({
+                ...inviteChannelData,
+                modalOpen: false,
+              })
+            );
+          }}
+          modalOpen={inviteChannelData.modalOpen}
+        />
+      )}
     </ListingPageBaseLayout>
   );
 };

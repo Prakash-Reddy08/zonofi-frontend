@@ -1,3 +1,5 @@
+import { Location } from '../cfa';
+
 export interface Products {
   total: number;
   startRecord: number;
@@ -12,6 +14,52 @@ export interface Products {
   status?: string;
   statusCode?: number;
   input?: Input;
+}
+
+export interface ProductFormDetails {
+  id?: number;
+  productId?: number;
+  productVariantId?: number;
+  title: string;
+  sku: string;
+  description: string;
+  upc: string;
+  hsn: string;
+  headDivision: {
+    value: string;
+    label: string;
+  };
+  division: {
+    value: string;
+    label: string;
+  };
+  collection: string;
+  pts: string;
+  ptr: string;
+  mrp: string;
+  tax: {
+    value: string;
+    label: string;
+  };
+  uom: string;
+  packSize: string;
+  boxQty: string;
+  currentStock: string;
+  cfaInventory: string;
+  sales: string;
+  inventoryDays: string;
+  sortOrder: string;
+  minOrderQty: string;
+  maxOrderQty: string;
+  qtyMultiplier: string;
+  expiry: string;
+  conditions: string;
+  zins: boolean;
+  shelfLife: string;
+  grossWeight: string;
+  netWeight: string;
+  volume: string;
+  cfas?: Location[];
 }
 
 export interface CfaSummary {
@@ -177,6 +225,11 @@ export interface CreateProductRequest {
   parentSku: string;
   name: string;
   productVariants: ProductVariantList[];
+  divisionCFACodes?: {
+    cfaCode: string;
+    divisionCode: string;
+    isActive: boolean;
+  }[];
   customFields: any;
   productAttributes: ProductAttribute[];
 }
@@ -188,7 +241,8 @@ export interface ProductVariantList {
   shortName: string;
   shortDescription: string;
   listPrice: number;
-  taxCategoryId: number;
+  taxCategoryId?: number;
+  taxCategoryCode?: string;
   ean: string;
   hsnCode: string;
   baseUom: string;
@@ -209,7 +263,6 @@ export interface ProductVariantList {
   enabled?: boolean;
   price: number;
   ZINS?: boolean;
-  division?: Divisions[];
   PTR?: number;
   collections?: string[];
   isSpecial?: string;
@@ -218,7 +271,7 @@ export interface ProductVariantList {
   promotions?: Promotion[];
   packingInfo?: any;
   minRemShelfLife?: number;
-  
+
   id?: number;
   productId?: number;
   productVariantId?: number;
@@ -431,6 +484,7 @@ export interface Divisions {
   updatedDate: string;
   headDivisionId?: any;
   divisionId?: any;
+  divisionCode?: string;
 }
 
 export interface AddDivisionsToProductResponse {

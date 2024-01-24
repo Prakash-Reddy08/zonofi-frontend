@@ -1,6 +1,9 @@
 import React from 'react';
 import {
   AppId,
+  CFA_COMMERCE_APP_ROUTES,
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
   OrderImportSourceEnum,
   OrderStatusEnum,
   SHARED_SVGS,
@@ -15,20 +18,18 @@ import {
 } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
+import {
+  OrderMessage,
+  getNavigateFunctions,
+  getPrincipalWorkspaceDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
-interface OrderMessage {
-  cfa: string;
-  importSource: string;
-  orderDate: string;
-  orderId: string;
-  orderedBy: string;
-  skuCount: number;
-  status: string;
-}
-
-interface OrderMessageProps {
-  data?: OrderMessage;
+interface OrderMessageCardProps {
   appId: AppId;
+  messageData: OrderMessage;
 }
 
 interface OrderTypeConfig {
@@ -39,22 +40,20 @@ interface OrderTypeConfig {
   };
 }
 
-export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
+interface OrderMessageHeaderTextType {
+  [key: string]: {
+    text: string;
+  };
+}
+
+export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
+  appId,
+  messageData,
+}) => {
   const category = appId === AppId.order ? 'Order' : 'Returns';
-  const submittedStateMesssage = `${
-    appId === AppId.order ? 'Order' : 'Return Order'
-  } has been successfully submitted and is awaiting for the approval.`;
-  const waitingForCNFMessage =
-    'A new order has been sumbitted  and  is awaiting approval.';
-  const acknowledgedByCFA =
-    'Your latest order has been acknowledged by your CFA';
-  const confirmedMessage =
-    'Your order is confirmed. Preparing for billing and dispatch';
-  const billedMessage = 'Invoice generated against your billed order.';
-  const message =
-    appId === AppId.order
-      ? `Order has been successfully placed and is awaiting for the CFA Acknowledgment.`
-      : `Return Order has been successfully submitted and is awaiting for CFA Acknowledgment.`;
+
+  const navigate = useNavigate();
+  const loggedInUserType = useGetLoggedInUserType();
   const { theme } = React.useContext(ThemeContext);
 
   const orderTypeConfig: OrderTypeConfig = {
@@ -80,14 +79,30 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
     },
   };
 
-  const orderType = data?.importSource ?? OrderImportSourceEnum.UPLOAD;
+  const orderMessageHeaderText: OrderMessageHeaderTextType = {
+    [OrderStatusEnum.SUBMITTED_BY_CUSTOMER]: {
+      text: `${
+        appId === AppId.order ? 'Order' : 'Return Order'
+      } has been successfully submitted and is awaiting for the approval.`,
+    },
+    [OrderStatusEnum.APPROVED]: {
+      text: 'Your latest order has been acknowledged by your CFA',
+    },
+    [OrderStatusEnum.CONFIRMED]: {
+      text: 'Your order is confirmed. Preparing for billing and dispatch',
+    },
+    [OrderStatusEnum.BILLED]: {
+      text: 'Invoice generated against your billed order.',
+    },
+  };
+
+  const orderType = messageData?.orderType || 'manual';
   const config = orderTypeConfig[orderType];
 
-  const orderStatusStyles = getOrderStatusTagStyle(
-    OrderStatusEnum.APPROVED,
-    theme
-  );
-  const orderStatusText = getOrderStatusText(OrderStatusEnum.APPROVED, theme);
+  const orderStatusStyles = getOrderStatusTagStyle(messageData?.status, theme);
+  const orderStatusText = getOrderStatusText(messageData?.status, theme);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const selectedPrincipalName = selectedPrincipal.spaceName;
 
   const manualOrderSubmittedSection = [
     {
@@ -118,40 +133,41 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
       value: getFormattedAmount(1234),
     },
   ];
+  console.log(messageData);
 
   // email & dterp order same
   const uploadSubmittedSection = [
     {
       name: 'Order Number',
       icon: '',
-      value: 'sunpc-2369',
+      value: messageData?.refOrderNumber || '-',
       onClick: () => {},
       isLink: true,
     },
     {
       name: 'PO Number',
       icon: '',
-      value: '4321',
+      value: '-',
     },
     {
       name: 'SKU Count',
       icon: '',
-      value: '40',
+      value: messageData?.itemCount || '-',
     },
     {
       name: 'Ordered by',
       icon: '',
-      value: 'Aditya Tahasildar',
+      value: '-',
     },
     {
       name: 'Net Order value',
       icon: '',
-      value: getFormattedAmount(3240),
+      value: getFormattedAmount(messageData?.totalWithTax),
     },
     {
       name: 'Order Savings',
       icon: '',
-      value: getFormattedAmount(1234),
+      value: getFormattedAmount(messageData?.orderSaving),
     },
   ];
 
@@ -224,7 +240,8 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
     {
       name: 'Order Number',
       icon: '',
-      value: 'sunpc-2369',
+      //@ts-ignore
+      value: messageData?.addInfo?.refOrderNumber,
       onClick: () => {},
       isLink: true,
     },
@@ -333,7 +350,7 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
     },
   ];
 
-  const Button = ({ isInvoice = false, text = 'View Details' }) => {
+  const Button = ({ isInvoice = false, text = 'View Details', onClick }) => {
     const [isHover, setIsHover] = React.useState(false);
 
     return (
@@ -360,6 +377,7 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
         }}
         onMouseEnter={() => setIsHover(true)}
         onMouseLeave={() => setIsHover(false)}
+        onClick={onClick}
       >
         <div
           style={{
@@ -419,10 +437,7 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
             marginRight: 10,
           }}
         >
-          <Emoji
-            unified={'1f4e6'}
-            size={50}
-          />
+          <Emoji unified={'1f4e6'} size={50} />
         </div>
         <div
           style={{
@@ -439,7 +454,7 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
               color: colors.zonoWhite.color,
             }}
           >
-            {submittedStateMesssage}
+            {orderMessageHeaderText[messageData?.status]?.text}
           </div>
           <div
             style={{
@@ -476,9 +491,9 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
               </span>
             </div>
             <Tag
-              label={config.label}
-              style={config.theme}
-              iconLeft={<img src={config.svg} alt="order icon" />}
+              label={config?.label}
+              style={config?.theme}
+              iconLeft={<img src={config?.svg} alt="order icon" />}
             />
           </div>
         </div>
@@ -605,16 +620,47 @@ export const OrderMessage: React.FC<OrderMessageProps> = ({ data, appId }) => {
             }}
           >
             <Button
+              onClick={() => {
+                loggedInUserType === 'distributor' &&
+                  navigate(
+                    CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+                      messageData.orderId,
+                      selectedPrincipalName
+                    )
+                  );
+                loggedInUserType !== 'distributor' &&
+                  navigate(
+                    `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+                      messageData.orderId
+                    )}` + `?customerId=${messageData.inviteId}`
+                  );
+              }}
               text={`View ${
                 appId === AppId.order ? 'Order' : 'Return Order'
               } Details`}
             />
             {appId === AppId.order &&
+              loggedInUserType === 'distributor' &&
               orderType === OrderImportSourceEnum.UPLOAD && (
-                <Button text="View PO Details" />
+                <Button
+                  onClick={() => {
+                    loggedInUserType === 'distributor' &&
+                      navigate(
+                        CUSTOMER_COMMERCE_APP_ROUTES.TRACK_PO_VIEW_DETAILS.method(
+                          messageData.poNumber,
+                          selectedPrincipalName
+                        )
+                      );
+                  }}
+                  text="View PO Details"
+                />
               )}
             {orderStatusText === 'BILLED' && (
-              <Button isInvoice={true} text="View Invoice Details" />
+              <Button
+                onClick={() => {}}
+                isInvoice={true}
+                text="View Invoice Details"
+              />
             )}
           </div>
         </section>

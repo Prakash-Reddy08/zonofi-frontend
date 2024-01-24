@@ -3,7 +3,6 @@ import {
   colors,
   highlight,
   LinearGradientCard,
-  LoadingSpinner,
   ThemeContext,
   KeyboardItemMetaData,
   TableSkeleton,
@@ -35,7 +34,7 @@ import {
   clearAppliedFilter,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -46,7 +45,7 @@ import {
   ProductDetailsDrawer,
   ProductSearchCard,
   RecommendedProducts,
-  AddProductFormDrawer,
+  ProductAddDrawer,
 } from '@zonofi/commerce-masters-stack';
 import Icon from 'react-native-easy-icon';
 import {
@@ -54,7 +53,11 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
-import { PaymentsHelpSection } from 'libs/seller/components/src/lib/DayBook/PaymentHelpSection/PaymentsHelpSection';
+
+interface isOpenDrawerProps {
+  open: boolean;
+  type: 'edit' | 'details' | 'new';
+}
 
 export const ProductsScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -62,6 +65,10 @@ export const ProductsScreen: React.FC = () => {
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
+
+  const [productDetailsAPI, productDetailsAPIResponse] =
+    useGetProductsListMutation();
+
   const pagination = useAppSelector(getPaginationKey);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const location = useLocation();
@@ -75,9 +82,11 @@ export const ProductsScreen: React.FC = () => {
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
   const [showSearchCard, setShowSearchCard] = useState(true);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isOpenAddProduct, setIsOpenAddProduct] = useState(false);
-  const [selectedEditProduct, setSelectedEditProduct] = useState<number>(-1);
+  const [isOpenDeatilsDrawer, setIsOpenDeatilsDrawer] = useState(false);
+  const [isOpenDrawer, setIsOpenDrawer] = useState<isOpenDrawerProps>({
+    open: false,
+    type: 'new',
+  });
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -501,7 +510,7 @@ export const ProductsScreen: React.FC = () => {
         ]}
         setSelectedId={setSelectedId}
         selectedId={item?.productVariants[0]?.id}
-        setIsOpen={setIsOpen}
+        setIsOpen={setIsOpenDeatilsDrawer}
         data={item?.productVariants[0]}
         enableDivider={true}
         keyboardItemMetaData={keyboardItemMetaData}
@@ -510,26 +519,34 @@ export const ProductsScreen: React.FC = () => {
   };
 
   const onClickEdit = (selectedProductId: number) => {
-    setSelectedEditProduct(selectedProductId);
-    setIsOpenAddProduct(true);
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    productDetailsAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      body: {
+        includeFacets: true,
+        includeDivisions: true,
+        includeCfas: true,
+        productVariantId: selectedProductId,
+      },
+      params: {
+        pageNo: 1,
+        pageSize: 10,
+        customerId: selectedPrincipal?.inviteId,
+      },
+    });
   };
 
   const onOpenDrawer = (id: number) => {
-    setIsOpen(true);
+    setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
   };
 
   const onCloseDrawer = () => {
-    setIsOpen(false);
+    setIsOpenDeatilsDrawer(false);
     setSelectedId(0);
-  };
-
-  const onCloseAddProductDrawer = (refreshList: boolean) => {
-    setSelectedEditProduct(-1);
-    setIsOpenAddProduct(false);
-    if (refreshList) {
-      getProducts();
-    }
   };
 
   const headerRight: HeaderFeatures[] =
@@ -614,7 +631,12 @@ export const ProductsScreen: React.FC = () => {
               isZonoDigital && userType === 'principal'
                 ? [
                     <Pressable
-                      onPress={() => setIsOpenAddProduct(true)}
+                      onPress={() =>
+                        setIsOpenDrawer({
+                          open: true,
+                          type: 'new',
+                        })
+                      }
                       style={{
                         flexDirection: 'row',
                         paddingHorizontal: 15,
@@ -743,15 +765,17 @@ export const ProductsScreen: React.FC = () => {
         )}
       </LinearGradientCard>
       <ProductDetailsDrawer
-        open={isOpen}
+        open={isOpenDeatilsDrawer}
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
       />
-      <AddProductFormDrawer
-        open={isOpenAddProduct}
-        closeDrawer={onCloseAddProductDrawer}
-        productId={selectedEditProduct}
+      <ProductAddDrawer
+        getProducts={getProducts}
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        productDetailsResponse={productDetailsAPIResponse?.data?.products}
+        productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
     </>
   );

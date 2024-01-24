@@ -27,22 +27,33 @@ export const MessagePreview: React.FC<MessagePreviewProps> = ({
     case MessageType.FILE:
       return (
         <div className="pn-preview">
-          {files?.map((file, index) => (
-            <span className="pn-preview__item pn-preview-document">
-              {file.file.type === 'application/pdf' && (
-                <COMMS_SVGS.PdfIcon className="pn-preview-document__icon" />
-              )}
-              <div>
-                <div className="pn-preview-document__name">{file.name}</div>
-                <div className="pn-preview-document__type">
-                  {file.name
-                    .slice(file.name.lastIndexOf('.') + 1)
-                    ?.toUpperCase()}
+          {files?.map((file, index) =>
+            file.file.type?.startsWith('image') ? (
+              <span className="pn-preview__item pn-preview-image">
+                <img
+                  className="pn-preview-image"
+                  src={file.uri as string}
+                  alt={file.name}
+                />
+                {removeItem(index)}
+              </span>
+            ) : (
+              <span className="pn-preview__item pn-preview-document">
+                {file.file.type === 'application/pdf' && (
+                  <COMMS_SVGS.PdfIcon className="pn-preview-document__icon" />
+                )}
+                <div>
+                  <div className="pn-preview-document__name">{file.name}</div>
+                  <div className="pn-preview-document__type">
+                    {file.name
+                      .slice(file.name.lastIndexOf('.') + 1)
+                      ?.toUpperCase()}
+                  </div>
                 </div>
-              </div>
-              {removeItem(index)}
-            </span>
-          ))}
+                {removeItem(index)}
+              </span>
+            )
+          )}
         </div>
       );
 
@@ -50,11 +61,11 @@ export const MessagePreview: React.FC<MessagePreviewProps> = ({
       return (
         <div className="pn-preview">
           {files?.map((file, index) => (
-            <span className="pn-preview__item">
+            <span className="pn-preview__item pn-preview-image">
               <img
                 className="pn-preview-image"
                 src={file.uri as string}
-                alt=""
+                alt={file.name}
               />
               {removeItem(index)}
             </span>

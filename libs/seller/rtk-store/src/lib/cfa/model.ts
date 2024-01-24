@@ -206,3 +206,17 @@ export interface UpdateProps {
   id: string;
   cfaCode: string;
 }
+
+export interface CfaFormDetails {
+  name: string;
+  code: string;
+  phone: string;
+  email: string;
+  address: string;
+  pin: string;
+  city: string;
+  state: string;
+  country: string;
+  divisions: string;
+  customers: string;
+}

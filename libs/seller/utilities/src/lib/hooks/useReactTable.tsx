@@ -22,6 +22,7 @@ import {
   NavigateLink,
   textInputValidate,
   Button,
+  AddAction,
 } from '@zonofi/shared';
 import {
   AddToCart,
@@ -352,6 +353,7 @@ export const useReactTableCell = (
             shareLinkHandler={value.shareLinkHandler}
             setData={value.setData}
             alignment={alignment || 'flex-end'}
+            onClickEdit={value.onClickEdit}
           />
         );
       case 'customerGroups':
@@ -367,6 +369,8 @@ export const useReactTableCell = (
             onClick={value.onClick}
             textStyle={value?.textStyle}
             textOverflowLimit={value?.textOverflowLimit}
+            isHyperLink={value?.isHyperLink}
+            swapIcon={value?.swapIcon}
           />
         );
       case 'avatarName':
@@ -521,6 +525,14 @@ export const useReactTableCell = (
             showDelete={value?.showDelete}
             //@ts-ignore
             alignment={alignment}
+          />
+        );
+      case 'addAction':
+        return (
+          <AddAction
+            text={value?.text}
+            value={value?.value}
+            onPress={value.onPress}
           />
         );
 
