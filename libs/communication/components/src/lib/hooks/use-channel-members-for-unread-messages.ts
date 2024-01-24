@@ -20,7 +20,7 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
   const nextPageTokenRef = useRef<string | undefined>(undefined);
   const allChannelsRef = useRef(Object.keys(useAppSelector(getAllChannels)));
 
-  const fetchAllChannelsMetadata = useCallback(async () => {
+  const fetchAllMemberShips = useCallback(async () => {
     let hasNextPage = true;
     while (hasNextPage) {
       try {
@@ -67,6 +67,50 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
     }
   }, [uuidRef]);
 
+  const fetchAllChannelMetadata = async () => {
+    const allChannelIds = Object.keys(channelMetadata); // Assuming 'channelMetadata' is defined
+    const limit = 100;
+
+    try {
+      for (let i = 0; i < allChannelIds.length; i += limit) {
+        const subsetChannelIds = allChannelIds.slice(i, i + limit);
+        // const filter = subsetChannelIds.map(channelId => `id == '${channelId}'`).join(' || ');
+        const filter = `custom.message == '${"Gopal"}'`;
+
+
+        let nextPageToken: string | undefined;
+        let prevPageToken: string | undefined = null;
+
+        do {
+          const response = await pubnub.objects.getAllChannelMetadata({
+            limit,
+            page: nextPageToken ? { next: nextPageToken } : undefined,
+            include: { customFields: true },
+            filter: filter,
+            sort: {
+              custom: {
+                latestMessageTimeToken: 'desc'
+              }
+            }
+          });
+
+          const channels = response.data;
+
+          if ((nextPageToken === prevPageToken && nextPageToken !== undefined)) {
+            break;
+          }
+
+          prevPageToken = nextPageToken;
+          nextPageToken = response.next;
+
+        } while (nextPageToken !== undefined);
+
+      }
+    } catch (error) {
+      console.error('Error fetching channel metadata:', error);
+    }
+  };
+
   const fetchUnreadMessages = useCallback(async () => {
     const currentChannelMetadata = Object.fromEntries(
       Object.entries(channelMetadata)
@@ -85,9 +129,10 @@ export const useChannelMembersAndUnreadMessages = (pubnub: Pubnub) => {
   }, [channelMetadata, allChannelsRef]);
 
   useEffect(() => {
-    fetchAllChannelsMetadata();
+    fetchAllMemberShips();
     fetchUnreadMessages();
-  }, [fetchAllChannelsMetadata, fetchUnreadMessages]);
+    fetchAllChannelMetadata();
+  }, [fetchAllMemberShips, fetchUnreadMessages]);
 
   return { channelMetadata, unreadMessages };
 };
