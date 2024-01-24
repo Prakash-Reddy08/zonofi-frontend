@@ -176,9 +176,7 @@ export const ChannelsListLeftContainer = (
         addChannelMembersModalOpen={props.addChannelMembersModalOpen}
       />
       {isUserPermittedToCreateChannel &&
-        ['principal', 'distributor'].includes(loggedInUserType) && (
-          <CreateButton />
-        )}
+        ['principal', 'cfa'].includes(loggedInUserType) && <CreateButton />}
       {createFolderModalOpen && (
         <CreateFolderModal
           createModalOpen={createFolderModalOpen}
