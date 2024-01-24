@@ -117,7 +117,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         });
       }
       if (mediaIds?.length !== initialMediaIds?.length) {
-        await Promise.all(mediaIds.map(deleteMediaAction));
+        await Promise.all(
+          mediaIds
+            .filter((x) => !initialMediaIds.includes(x))
+            .map(deleteMediaAction)
+        );
       }
       onCloseEdit();
     } catch (e) {
