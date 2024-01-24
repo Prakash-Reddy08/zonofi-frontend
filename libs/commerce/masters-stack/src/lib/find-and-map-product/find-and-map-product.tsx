@@ -7,10 +7,10 @@ import {
   highlight,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
-import { SearchBarPopUp } from '@zonofi/commerce-design-system';
+import { SVGS, SearchBarPopUp } from '@zonofi/commerce-design-system';
 import {
   MappingData,
   MappingResponseRecord,
@@ -223,25 +223,34 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
             }}
             style={styles.flexRow}
           >
-            <Text
-              style={{
-                color: colors.steelBlue.color,
-                ...theme.fontConfig.medium,
-                textAlign: 'right',
-              }}
-              nativeID={'find-product-text'}
-            >
-              {isMapped ? 'Re-Map' : 'Find Product'}
-            </Text>
-            <Icon
-              type="font-awesome5"
-              name="arrow-circle-right"
-              size={12}
-              style={{
-                marginLeft: 6,
-              }}
-              color={colors.steelBlue.color}
-            />
+            {fromCart && isMapped ? (
+              <Image
+                source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
+                style={{ marginLeft: 10 }}
+              />
+            ) : (
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  ...theme.fontConfig.medium,
+                  textAlign: 'right',
+                }}
+                nativeID={'find-product-text'}
+              >
+                {isMapped ? 'Re-Map' : 'Find Product'}
+              </Text>
+            )}
+            {!isMapped && (
+              <Icon
+                type="font-awesome5"
+                name="arrow-circle-right"
+                size={12}
+                style={{
+                  marginLeft: 6,
+                }}
+                color={colors.steelBlue.color}
+              />
+            )}
           </TouchableOpacity>
           {mappingData?.mappingErrorMessage &&
           !_.isEmpty(mappingData?.mappingErrorMessage) &&
