@@ -191,7 +191,10 @@ export default function ChannelMemberDetails(
                   : undefined
               }
               addMembersContent={{
-                entity: selectedType === 0 ? 'Customers' : 'Team',
+                entity:
+                  selectedType === 0
+                    ? 'Add/Modify Customers'
+                    : 'Add/Modify Team',
                 onClick: () => {
                   props.onOpenAddChannelMembers(
                     selectedType === 0 ? 'customers' : 'teamMembers'

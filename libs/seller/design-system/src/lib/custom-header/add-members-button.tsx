@@ -23,7 +23,7 @@ const AddMembersButton: React.FC<AddMembersButtonProps> = (props) => {
       onClick={() => props?.addMembersContent?.onClick()}
       style={buttonStyle}
     >
-      + Add {props?.addMembersContent?.entity}
+      + {props?.addMembersContent?.entity}
     </span>
   );
 };
