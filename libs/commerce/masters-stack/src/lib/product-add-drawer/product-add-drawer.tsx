@@ -586,6 +586,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       division: listDivisionAPIResponse?.isLoading,
       tax: false,
     },
+    disabledInputs: {
+      title: productDetails?.id ? true : false,
+      sku: productDetails?.id ? true : false,
+    },
   });
 
   useEffect(() => {

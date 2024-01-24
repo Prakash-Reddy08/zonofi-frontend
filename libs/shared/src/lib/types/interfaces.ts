@@ -324,7 +324,7 @@ export type DivisionColumnKey =
   | 'noOfCustomers'
   | 'action';
 
-export type HeadDivisionColumnKey = 'name' | 'code';
+export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
   | 'customerSelection'
@@ -335,7 +335,7 @@ export type CustomersColumnKey =
   | 'numberOfDivisions'
   | 'dlNumber'
   | 'groups'
-  // | 'teamMember'
+  | 'teamMember'
   | 'action'
   | 'gstNumber';
 
