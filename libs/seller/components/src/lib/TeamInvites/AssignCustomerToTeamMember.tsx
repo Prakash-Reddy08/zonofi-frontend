@@ -293,7 +293,7 @@ export const AssignCustomerToTeamMember: React.FC<
           isHyperLink: false,
         },
         customerId: item?.customerCode ?? '',
-        phone: item?.phone ?? '',
+        phone: item?.phone ? item.phone.slice(1) : '',
         // @ts-ignore
         state: item?.stateName ?? item?.state ?? '',
         action: (
