@@ -232,12 +232,12 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   ];
 
   const onSave = () => {
-    if (!_.isEmpty(locationId)) {
-      update(details);
-    } else {
-      create({ ...details, workspaceId: workspaceId });
-    }
-    setEditable(false);
+  //   if (!_.isEmpty(locationId)) {
+  //     update(details);
+  //   } else {
+  //     create({ ...details, workspaceId: workspaceId });
+  //   }
+  //   setEditable(false);
   };
 
   useEffect(() => {

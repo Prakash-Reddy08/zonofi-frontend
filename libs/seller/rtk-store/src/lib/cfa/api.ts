@@ -94,7 +94,9 @@ export const cfaApi = Api.injectEndpoints({
               id: x.id,
               value: x.supplierName,
               selected: false,
-              eitherOr: !_.isUndefined(request?.eitherOr) ? request?.eitherOr : true,
+              eitherOr: !_.isUndefined(request?.eitherOr)
+                ? request?.eitherOr
+                : true,
             };
           });
           dispatch(
@@ -130,12 +132,15 @@ export const cfaApi = Api.injectEndpoints({
         };
       },
     }),
-    createCfa: builder.mutation<LocationDetails, CfaUpdateRequest>({
-      query(arg) {
+    createCfa: builder.mutation<
+      LocationDetails,
+      { workspaceId: string; body: CfaUpdateRequest }
+    >({
+      query(args) {
         return {
-          url: 'fulfillment-locations',
+          url: 'fulfillment-locations/' + args.workspaceId,
           method: 'POST',
-          body: arg,
+          body: args.body,
         };
       },
     }),
