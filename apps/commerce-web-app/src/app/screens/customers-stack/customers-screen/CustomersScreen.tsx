@@ -48,6 +48,7 @@ import {
 import {
   AddActionModal,
   AllInclusiveDrawer,
+  Avatar,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -161,7 +162,7 @@ const Customers: React.FC = () => {
     setAssignedTeamMembers({
       customerId: assignedMember.customerId,
       actionType: assignedMember.actionType,
-      name: assignedMember.name,
+      name: assignedMember?.name ?? '',
       memberList: assignedMember.memberList,
     });
 
@@ -563,6 +564,26 @@ const Customers: React.FC = () => {
     });
   };
 
+  const AddActionSubHeader = () => {
+    const firstText =
+      assignedTeamMembers.actionType === 'Assign'
+        ? 'to team member'
+        : 'from team member';
+    const textStyle = {
+      ...theme.fontConfig.regular,
+      fontSize: 14,
+      color: theme.text.tertiary,
+    };
+
+    return (
+      <div style={styles.addActionSubHeaderContainer}>
+        <div style={textStyle}>{firstText}</div>
+        <Avatar size={24} cfa={true} title={assignedTeamMembers.name} />
+        <div style={textStyle}>{assignedTeamMembers.name}</div>
+      </div>
+    );
+  };
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -703,11 +724,7 @@ const Customers: React.FC = () => {
             ? 'Assign team members'
             : 'Remove team members'
         }
-        subHeaderText={
-          assignedTeamMembers.actionType === 'Assign'
-            ? `to customer ${assignedTeamMembers.name}`
-            : `from customer ${assignedTeamMembers.name}`
-        }
+        subHeader={<AddActionSubHeader />}
         onClose={() => setOpenAddActionModal(false)}
       >
         <AssignTeamMemberToCustomer
@@ -765,6 +782,11 @@ const styles = StyleSheet.create({
   listText: {
     paddingLeft: 8,
     fontSize: 16,
+  },
+  addActionSubHeaderContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
   },
 });
 
