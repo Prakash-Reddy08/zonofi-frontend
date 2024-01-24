@@ -426,7 +426,7 @@ export const CfaScreen: React.FC = () => {
       <CfaAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
-        getCfas={() => {}}
+        getCfas={getData}
         cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
         getCfaResponseIsLoading={cfaDetailsAPIResponse?.isLoading}
       />

@@ -76,7 +76,7 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
           {
             inputs: [
               {
-                inputType: 'textInput',
+                inputType: 'dropdownInput',
                 label: 'State',
                 name: 'state',
                 required: true,

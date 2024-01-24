@@ -7,11 +7,13 @@ export interface CfaUpdateRequest {
   businessPan: string;
   postalCode: string;
   stateId: string;
+  workspaceId: string;
   country: string;
   cityId?: string;
   phone?: string;
   state?: State;
   city?: City;
+  cityName?: string;
   isActive?: boolean;
   numberOfCustomers?: number;
   numberOfDivisions?: number;
@@ -122,6 +124,7 @@ export interface LocationDetails {
   numberOfCustomers?: number;
   numberOfDivisions?: number;
   email: string;
+  cityName?: string;
 }
 
 export interface State {
