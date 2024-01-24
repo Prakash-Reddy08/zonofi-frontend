@@ -1,6 +1,7 @@
 import React from 'react';
 import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
 import { Avatar } from '@zonofi/comms-channels-stack';
+import moment from 'moment';
 
 interface IThreadsTab {
   name: string;
@@ -68,7 +69,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
           }}
         >
           <div style={styles.textBlack}>{name}</div>
-          <div style={styles.text}>11:36 AM</div>
+          <div style={styles.text}>{moment(new Date()).format('hh:mm A')}</div>
         </div>
 
         <div style={{ ...globalStyles.flexColumn }}>
@@ -77,8 +78,6 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({
           </div>
           <div style={{ ...styles.text, fontSize: 12 }}>
             Please feel free to let me know if you have any query
-            sdl;fkajfa;ldsfja aflds;fjasfd;lajsdf; al;dfsjasdf;lasdjf;
-            asfdl;jasfdl;askjdf;l la;sdfjasdf;lajksdf;
           </div>
         </div>
       </div>
