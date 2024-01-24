@@ -4,7 +4,6 @@ import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { WarningModal } from '../warning-modal/warning-modal';
-import { Modal as CustomModal } from '../modal/modal';
 import { ThemeContext } from '../contexts/ThemeContext';
 import TabNavigator, { TabBarItem } from '../tab-navigator/tab-navigator';
 import { SHARED_SVGS } from '../assets';
@@ -163,31 +162,20 @@ export const AllInclusiveDrawer = ({
           />
         </>
       )}
-      <CustomModal
-        open={showWarningModal}
+      <WarningModal
+        show={showWarningModal}
         onClickClose={() => setShowWarningModal(false)}
-        modalContent={
-          <WarningModal
-            description={
-              'The changes made will be discarded if you close. Do you still want to close it?'
-            }
-            btnLeftText={'Discard'}
-            btnLeftOnClick={() => {
-              setShowWarningModal(false);
-              setFormEdited(false);
-              closeDrawer(false);
-            }}
-            btnRightText={'Continue Editing'}
-            btnRightOnClick={() => setShowWarningModal(false)}
-          />
+        description={
+          'The changes made will be discarded if you close. Do you still want to close it?'
         }
-        customModalStyle={{
-          width: '30%',
-          padding: '2%',
+        btnLeftText={'Discard'}
+        btnLeftOnClick={() => {
+          setShowWarningModal(false);
+          setFormEdited(false);
+          closeDrawer(false);
         }}
-        customModalCloseButtonStyle={{
-          color: '#9295A5',
-        }}
+        btnRightText={'Continue Editing'}
+        btnRightOnClick={() => setShowWarningModal(false)}
       />
     </Drawer>
   );

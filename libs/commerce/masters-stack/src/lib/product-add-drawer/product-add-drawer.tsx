@@ -721,47 +721,36 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         setFormEdited={setFormEdited}
         drawerName="Product"
       />
-      <Modal
-        open={errorModal.show}
+      <WarningModal
+        show={errorModal.show}
         onClickClose={() =>
           setErrorModal({
             show: false,
             message: '',
           })
         }
-        modalContent={
-          <WarningModal
-            title={
-              productDetails?.id
-                ? 'Product Update Failed!'
-                : 'Product Creation Failed!'
-            }
-            description={errorModal.message}
-            btnLeftText={'Discard'}
-            btnLeftOnClick={() => {
-              setErrorModal({
-                show: false,
-                message: '',
-              });
-              onCloseAddProductDrawer(false);
-              setFormEdited(false);
-            }}
-            btnRightText={'Continue Editing'}
-            btnRightOnClick={() =>
-              setErrorModal({
-                show: false,
-                message: '',
-              })
-            }
-          />
+        title={
+          productDetails?.id
+            ? 'Product Update Failed!'
+            : 'Product Creation Failed!'
         }
-        customModalStyle={{
-          width: '30%',
-          padding: '2%',
+        description={errorModal.message}
+        btnLeftText={'Discard'}
+        btnLeftOnClick={() => {
+          setErrorModal({
+            show: false,
+            message: '',
+          });
+          onCloseAddProductDrawer(false);
+          setFormEdited(false);
         }}
-        customModalCloseButtonStyle={{
-          color: '#9295A5',
-        }}
+        btnRightText={'Continue Editing'}
+        btnRightOnClick={() =>
+          setErrorModal({
+            show: false,
+            message: '',
+          })
+        }
       />
     </div>
   );
