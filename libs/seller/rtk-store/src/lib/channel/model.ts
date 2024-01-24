@@ -186,8 +186,7 @@ export interface DeleteChannelV2Request {
 }
 
 export interface ChannelMedia {
-  messageId: string;
   filename: string;
   type: string;
-  url?: string;
+  file: string;
 }
