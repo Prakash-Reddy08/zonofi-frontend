@@ -605,7 +605,10 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
 function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
   let matching = false;
 
-  if (location.pathname.split('/').includes('communication')) {
+  if (
+    location.pathname.split('/').includes('communication') ||
+    location.pathname.split('/').includes('thread')
+  ) {
     matching = true;
   }
 

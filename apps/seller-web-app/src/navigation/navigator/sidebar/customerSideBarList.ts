@@ -17,6 +17,13 @@ export const customerSideBarList = (connectedPOD: string) => [
     disable: false,
   },
   {
+    path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
+    name: 'Threads',
+    icon: SVGS.ThreadsIcon,
+    sideHighlightPathKey: ALL_ROUTES.THREAD_BASE_ROUTE.path,
+    disable: false,
+  },
+  {
     path: ALL_ROUTES.SELECT_PRINCIPAL_PAGE.path,
     name: 'Principal',
     icon: SVGS.PrincipalTabIcon,

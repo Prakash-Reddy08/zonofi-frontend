@@ -76,6 +76,12 @@ const mapValueForCFAAndHome: SidebarRightItem[] = [
     permissions: [],
     icon: SHARED_SVGS.channelsSideBarIcon,
   },
+  {
+    path: ALL_ROUTES.THREAD_BASE_ROUTE.path,
+    displayText: 'Threads',
+    permissions: [],
+    icon: SHARED_SVGS.threadsSideBarIcon,
+  },
 ];
 
 export const sidebarRightCFAMap: SidebarRightMap = {
