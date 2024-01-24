@@ -33,10 +33,10 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
     name: 'Groups',
     field: 'customerGroups',
   },
-  teamMember: {
-    name: 'Team Member',
-    field: 'addAction'
-  },
+  // teamMember: {
+  //   name: 'Team Member',
+  //   field: 'addAction'
+  // },
   action: {
     name: '',
     field: 'customerListActions',

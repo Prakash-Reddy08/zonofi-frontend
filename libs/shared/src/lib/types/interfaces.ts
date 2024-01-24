@@ -335,7 +335,7 @@ export type CustomersColumnKey =
   | 'numberOfDivisions'
   | 'dlNumber'
   | 'groups'
-  | 'teamMember'
+  // | 'teamMember'
   | 'action'
   | 'gstNumber';
 

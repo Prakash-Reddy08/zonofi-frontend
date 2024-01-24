@@ -141,21 +141,29 @@ function Item({
             />
           </div>
           {isForwarded && (
-            <div className="pn-msg__content pn-msg__forwarded">
-              <MessageInfo
-                userName={forwardMessageUser?.fName}
-                timetoken={forwardMessage.timetoken as string}
-                channel={forwardMessage.channel}
+            <div className="pn-msg__forwarded">
+              <Avatar
+                size="mini"
+                id={forwardMessageUser?.id}
+                title={forwardMessageUser?.fName}
+                imgUrl={forwardMessageUser?.avatar?.contentUrl}
               />
-              <DisplayMessage
-                messageType={forwardMessage?.message?.type as MessageType}
-                channel={forwardMessage.channel}
-                isEdit={false}
-                envelope={forwardMessage}
-                onCloseEdit={() => setIsEdit(false)}
-                scrolledBottom={scrolledBottom}
-                scrollToBottom={scrollToBottom}
-              />
+              <div className="pn-msg__content">
+                <MessageInfo
+                  userName={forwardMessageUser?.fName}
+                  timetoken={forwardMessage.timetoken as string}
+                  channel={forwardMessage.channel}
+                />
+                <DisplayMessage
+                  messageType={forwardMessage?.message?.type as MessageType}
+                  channel={forwardMessage.channel}
+                  isEdit={false}
+                  envelope={forwardMessage}
+                  onCloseEdit={() => setIsEdit(false)}
+                  scrolledBottom={scrolledBottom}
+                  scrollToBottom={scrollToBottom}
+                />
+              </div>
             </div>
           )}
           <div className="pn-msg__extras">
