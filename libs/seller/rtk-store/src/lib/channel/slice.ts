@@ -117,8 +117,16 @@ export const commsSlice = createSlice({
                 }
               );
               if (isThisParentHasMatchingSubChannels) {
+
+                 const matchingChannels =
+                   item.channels &&
+                   item.channels.filter(
+                     (channel) =>
+                       state.channels[channel].unReadMessagesCount > 0
+                   );
                 results[item.id] = {
                   ...item,
+                  channels: matchingChannels,
                   subFolders: item.subFolders?.filter((subfolder) => {
                     if (
                       subfolder?.channels &&
@@ -236,8 +244,16 @@ export const commsSlice = createSlice({
                 }
               );
               if (isThisParentHasMatchingSubChannels) {
+                 const matchingChannels =
+                   item.channels &&
+                   item.channels.filter((channel) =>
+                     state.channels[channel].channelName
+                       .toLowerCase()
+                       .includes(query.toLowerCase())
+                   );
                 results[item.id] = {
                   ...item,
+                  channels: matchingChannels,
                   subFolders: item.subFolders?.filter((subfolder) => {
                     if (
                       subfolder?.channels &&
