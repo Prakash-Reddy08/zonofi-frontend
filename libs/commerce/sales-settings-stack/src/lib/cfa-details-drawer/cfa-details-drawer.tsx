@@ -54,7 +54,7 @@ const emptyState: CfaUpdateRequest = {
   stateId: '',
   supplierName: '',
   country: '',
-  workspaceId: '',
+  // workspaceId: '',
 };
 
 export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
@@ -129,7 +129,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         stateId: response.data.cfa.stateId,
         supplierName: response.data.cfa.supplierName,
         country: response.data.cfa.country,
-        workspaceId: response.data.cfa.workspaceId,
+        // workspaceId: response.data.cfa.workspaceId,
       });
     }
   }, [response]);
@@ -232,12 +232,12 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
   ];
 
   const onSave = () => {
-    if (!_.isEmpty(locationId)) {
-      update(details);
-    } else {
-      create({ ...details, workspaceId: workspaceId });
-    }
-    setEditable(false);
+  //   if (!_.isEmpty(locationId)) {
+  //     update(details);
+  //   } else {
+  //     create({ ...details, workspaceId: workspaceId });
+  //   }
+  //   setEditable(false);
   };
 
   useEffect(() => {

@@ -39,7 +39,7 @@ const emptyState: CfaUpdateRequest = {
   stateId: '',
   supplierName: '',
   country: '',
-  workspaceId: '',
+  // workspaceId: '',
   city: {
     id: '',
     cityCode: '',
@@ -105,7 +105,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         stateId: response?.data?.cfa?.stateId,
         supplierName: response?.data?.cfa?.supplierName,
         country: response?.data?.cfa?.country,
-        workspaceId: response?.data?.cfa?.workspaceId,
+        // workspaceId: response?.data?.cfa?.workspaceId,
         city: {
           id: response?.data?.cfa?.city?.id ?? '',
           cityCode: response?.data?.cfa?.city?.cityCode ?? '',

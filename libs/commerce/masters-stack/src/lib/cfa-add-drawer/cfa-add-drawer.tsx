@@ -4,7 +4,9 @@ import {
   CustomerFormDetails,
   LocationDetails,
   getConfigByDrawerKey,
+  getPrincipalWorkspaceDetails,
   useAppSelector,
+  useCreateCfaMutation,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { AllInclusiveDrawer, ThemeContext, WarningModal } from '@zonofi/shared';
@@ -34,6 +36,8 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   const { theme } = currentTheme;
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CFADrawer'));
+  const [createCfaAPI, createCfaAPIResponse] = useCreateCfaMutation();
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const detailsInitialState = useMemo(() => {
     return {
@@ -44,10 +48,15 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       address: '',
       pin: '',
       city: '',
-      state: '',
+      state: {
+        label: '',
+        value: '',
+      },
       country: '',
       divisions: '',
       customers: '',
+      businessPan: '',
+      gstNumber: '',
     };
   }, []);
 
@@ -94,7 +103,21 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     ],
   });
 
-  const onSave = () => {};
+  const onSave = () => {
+    createCfaAPI({
+      workspaceId: selectedPrincipal?.sellerId,
+      body: {
+        supplierName: cfaDetails?.name,
+        fulfillmentLocationCode: cfaDetails?.code,
+        fulfillmentAddress: cfaDetails?.address,
+        GSTNumber: cfaDetails?.gstNumber,
+        businessPan: cfaDetails?.businessPan,
+        postalCode: cfaDetails?.pin,
+        stateId: cfaDetails?.state?.value,
+        country: cfaDetails?.country,
+      },
+    });
+  };
 
   useEffect(() => {
     if (cfaResponse) {
@@ -106,10 +129,16 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         address: cfaResponse?.fulfillmentAddress,
         pin: cfaResponse?.postalCode,
         city: cfaResponse?.city?.name,
-        state: cfaResponse?.state?.name,
+        state: {
+          label: cfaResponse?.state?.name ?? '',
+          value: cfaResponse?.state?.stateCode ?? '',
+        },
         country: cfaResponse?.country,
         divisions: cfaResponse?.numberOfDivisions?.toString() ?? '',
         customers: cfaResponse?.numberOfCustomers?.toString() ?? '',
+        businessPan: cfaResponse?.businessPan,
+        gstNumber: cfaResponse?.businessPan,
+        id: cfaResponse?.id,
       });
     }
   }, [cfaResponse]);
@@ -120,10 +149,10 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddCfaDrawer}
         type={isOpenDrawer?.type}
-        isLoading={false}
+        isLoading={getCfaResponseIsLoading}
         isError={false}
-        btnIsLoading={false}
-        btnText={false ? 'Please Wait...' : 'Save'}
+        btnIsLoading={createCfaAPIResponse?.isLoading}
+        btnText={createCfaAPIResponse?.isLoading ? 'Please Wait...' : 'Save'}
         isBtnDisabled={false}
         onSubmit={onSave}
         tabs={tabs}
