@@ -3,6 +3,7 @@ import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import {
   dispatch,
+  getCurrentChannel,
   getCurrentChannelId,
   getTypingIndicatorTimeout,
   getUserData,
@@ -64,6 +65,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
   const [loader, setLoader] = useState(false);
   const channel = useAppSelector(getCurrentChannelId);
+  const selectedChannel = useAppSelector(getCurrentChannel);
   const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
 
   /*
@@ -72,6 +74,9 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const isValidInputText = () => {
     return !!text.trim().length || !!file?.length;
   };
+
+
+
 
   /*
   /* Commands
@@ -152,6 +157,8 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       );
       await pubnub.publish({ channel, message });
 
+      await updateLatestMessageInChannelMetaData(channel, text);
+
       if (typingIndicator) stopTypingIndicator();
       clearInput();
     } catch (e) {
@@ -160,6 +167,38 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
       setLoader(false);
     }
   };
+
+  const updateLatestMessageInChannelMetaData = async (channelId: string, message: string) => {
+    try {
+
+      const response = await pubnub.objects.getChannelMetadata({ channel: channelId });
+
+      const currentMetadata = response.data;
+
+      currentMetadata.custom = currentMetadata.custom || {};
+      currentMetadata.custom['latestMessage'] = message;
+      currentMetadata.custom['latestMessageTimeToken'] = Date.now() + '0000';
+
+      await pubnub.objects.setChannelMetadata({
+        channel: channelId,
+        data: currentMetadata
+      });
+
+    } catch (error) {
+
+      pubnub.objects.setChannelMetadata({
+        channel: selectedChannel?.id,
+        data: {
+          name: selectedChannel?.channelName,
+          description: selectedChannel.description,
+          custom: {
+            latestMessage: message,
+            latestMessageTimeToken: Date.now() + '0000',
+          }
+        }
+      })
+    }
+  }
 
   const startTypingIndicator = async () => {
     if (typingIndicatorSent) return;
