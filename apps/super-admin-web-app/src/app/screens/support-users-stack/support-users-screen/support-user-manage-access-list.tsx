@@ -262,7 +262,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
             fontFamily: theme.fontConfig.bold.fontFamily,
             fontWeight: 'bold',
             fontSize: 24,
-            color: colors.pianoBlack.color,
+            color: colors.raisinBlack.secondary,
             marginBottom: 2,
           }}
         >
