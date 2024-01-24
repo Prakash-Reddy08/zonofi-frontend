@@ -8,7 +8,7 @@ interface AddActionModalProps {
   isOpen: boolean;
   onClose: () => void;
   headerText: string;
-  subHeaderText: string;
+  subHeader: string | React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -16,7 +16,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
   isOpen,
   onClose,
   headerText,
-  subHeaderText,
+  subHeader,
   children,
 }) => {
   const { theme } = React.useContext(ThemeContext);
@@ -47,7 +47,7 @@ export const AddActionModal: React.FC<AddActionModalProps> = ({
         >
           <AddActionHeader
             headerText={headerText}
-            subHeaderText={subHeaderText}
+            subHeader={subHeader}
             onClose={onClose}
           />
           {children}

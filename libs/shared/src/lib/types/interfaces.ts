@@ -55,7 +55,7 @@ export type DivisionDrawerKey = 'details';
 
 export type CustomerDrawerKey = 'details';
 
-export type CFADrawerKey = 'details' | 'customers';
+export type CFADrawerKey = 'details';
 
 export type HeadDivisionDrawerKey = 'details';
 

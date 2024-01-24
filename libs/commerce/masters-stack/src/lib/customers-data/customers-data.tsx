@@ -21,7 +21,6 @@ import {
   AvatarNameStatus,
   Button,
   LoadingSpinner,
-  AddActionModal,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';

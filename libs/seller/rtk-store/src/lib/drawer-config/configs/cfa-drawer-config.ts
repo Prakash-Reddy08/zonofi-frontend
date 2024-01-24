@@ -76,7 +76,7 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
           {
             inputs: [
               {
-                inputType: 'textInput',
+                inputType: 'dropdownInput',
                 label: 'State',
                 name: 'state',
                 required: true,
@@ -91,36 +91,15 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
           },
         ],
       },
-      {
-        sectionName: 'Division & Customers',
-        blocks: [
-          {
-            inputs: [
-              {
-                inputType: 'textInput',
-                name: 'divisions',
-                label: 'No. Of Divisions',
-                required: true,
-              },
-              {
-                inputType: 'textInput',
-                name: 'customers',
-                label: 'No. Of Customers',
-                required: true,
-              },
-            ],
-          },
-        ],
-      },
     ],
   },
-  customers: {
-    tabName: 'Customers',
-    sections: [
-      {
-        sectionName: '',
-        blocks: [],
-      },
-    ],
-  },
+  // customers: {
+  //   tabName: 'Customers',
+  //   sections: [
+  //     {
+  //       sectionName: '',
+  //       blocks: [],
+  //     },
+  //   ],
+  // },
 };
