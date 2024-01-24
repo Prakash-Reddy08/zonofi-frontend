@@ -130,7 +130,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   };
   const allChannels = useAppSelector(getAllChannels);
   const selectedChannelId = useAppSelector(getCurrentChannelId);
-  const messageMedia = useAppSelector(getMessageMedia);
   const typingIndicators = useAppSelector(getTypingIndicators);
   const setTypingIndicator = useCallback(
     (indicators: { [chnlId: string]: { [userId: string]: string | null } }) => {
