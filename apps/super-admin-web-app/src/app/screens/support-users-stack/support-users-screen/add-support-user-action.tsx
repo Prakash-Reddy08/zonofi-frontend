@@ -73,7 +73,7 @@ export const AddSupportUserAction: React.FC = () => {
       fontFamily: theme.fontConfig.semiBold.fontFamily,
       fontWeight: '800',
       fontSize: 16,
-      color: colors.pianoBlack.color,
+      color: colors.raisinBlack.secondary,
     },
     detailsInfo: {
       fontFamily: theme.fontConfig.regular.fontFamily,

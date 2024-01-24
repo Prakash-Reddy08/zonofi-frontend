@@ -39,7 +39,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
     actionMenuText: {
       fontFamily: theme.fontConfig.regular.fontFamily,
       fontSize: 14,
-      color: colors.pianoBlack.color,
+      color: colors.raisinBlack.secondary,
       paddingRight: '30px',
     },
   };
