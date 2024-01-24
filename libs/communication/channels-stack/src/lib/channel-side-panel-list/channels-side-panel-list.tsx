@@ -889,7 +889,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                     )}
                   {(currentChannelId === listItem.id ||
                     (listItem.isFolder && true)) &&
-                    listItem.role === 'ADMIN' && (
+                    (listItem.role === 'ADMIN' ||
+                      (listItem.isFolder &&
+                        isUserPermittedToCreateChannel)) && (
                       <Icon
                         onPress={(e) => {
                           handleItemClickForAnchor(e);
