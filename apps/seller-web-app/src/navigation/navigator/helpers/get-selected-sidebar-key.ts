@@ -32,7 +32,8 @@ export const useGetSelectedSidebarKey = () => {
   }
   if (
     loggedInUser === 'distributor' &&
-    location.pathname === ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path
+    (location.pathname === ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path ||
+      location.pathname === ALL_ROUTES.THREAD_BASE_ROUTE.path)
   ) {
     return 'principals';
   }
