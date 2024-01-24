@@ -177,6 +177,11 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         cityName: cfaDetails?.city,
         phone: cfaDetails?.phone ?? '',
         email: cfaDetails?.email ?? '',
+        state: {
+          name: cfaDetails?.state?.label,
+          stateCode: cfaDetails?.state?.value,
+          gstStatecode: cfaDetails?.state?.value,
+        },
       },
     });
   };

@@ -128,10 +128,10 @@ export interface LocationDetails {
 }
 
 export interface State {
-  id: string;
+  id?: string;
   name: string;
   stateCode: null | string;
-  isoCode: null | string;
+  isoCode?: null | string;
   gstStatecode: string;
   createdDate?: string | null;
   updatedDate?: string;
