@@ -80,6 +80,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [openLock, setOpenLock] = useState({
+    open: false,
+    id: 0,
+  });
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -184,18 +188,20 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       };
     });
   }, []);
-
-  const renderLock = () => (
+  const renderLock = (id: number) => (
     <CustomPopUp
       icon={
         <Icon
           name="locked"
           type="fontisto"
           size={16}
-          color="#D8534E"
+          color={openLock?.open && openLock?.id === id ? '#4481B4' : '#D8534E'}
           style={{ marginBottom: 3 }}
         />
       }
+      open={openLock?.open && openLock?.id === id}
+      onOpen={() => setOpenLock({ open: true, id })}
+      onClose={() => setOpenLock({ open: false, id: 0 })}
       arrow={true}
       color={'#9399B0'}
       event={'hover'}
@@ -217,12 +223,21 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     />
   );
 
-  const getProductTitle = (name: string, isActiveForOrder: boolean) => (
+  const getProductTitle = (
+    name: string,
+    isActiveForOrder: boolean,
+    id: number
+  ) => (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <p
         style={{
           fontSize: 16,
-          color: theme.text.primary,
+          color:
+            loggedInUserType === 'cfa'
+              ? isActiveForOrder
+                ? theme.text.primary
+                : '#808285'
+              : theme.text.primary,
           fontFamily: theme.fontConfig.regular.fontFamily,
           padding: 0,
           margin: 0,
@@ -232,7 +247,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       >
         {name}
       </p>
-      {isActiveForOrder === false && renderLock()}
+      {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
     </View>
   );
 
@@ -292,6 +307,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       const disc = Number(product?.promotions[0]?.discount);
       //@ts-ignore
       const discType = product?.promotions[0]?.promotionType;
+      const cfaId = product?.cfas ? product?.cfas[0]?.cfaId : '';
       return {
         id: product.id,
         skuCode: product.sku,
@@ -363,7 +379,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
             product?.name?.length < 30 ? (
-              getProductTitle(product?.name, product?.isActiveForOrder)
+              getProductTitle(
+                product?.name,
+                product?.isActiveForOrderCfaIds?.includes(cfaId),
+                product?.id
+              )
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <CustomPopUp
@@ -371,7 +391,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     <p
                       style={{
                         fontSize: 16,
-                        color: theme.text.primary,
+                        color:
+                          loggedInUserType === 'cfa'
+                            ? product?.isActiveForOrderCfaIds?.includes(cfaId)
+                              ? theme.text.primary
+                              : '#808285'
+                            : theme.text.primary,
                         fontFamily: theme.fontConfig.regular.fontFamily,
                         padding: 0,
                         margin: 0,
@@ -401,7 +426,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     borderRadius: 3,
                   }}
                 />
-                {product?.isActiveForOrder === false && renderLock()}
+                {!product?.isActiveForOrderCfaIds?.includes(cfaId) &&
+                  loggedInUserType === 'cfa' &&
+                  renderLock(product?.id)}
               </View>
             )
           ) : (

@@ -65,7 +65,7 @@ export interface ProductDetailsDrawerProps {
   includeSku?: boolean;
   showAddToCart?: boolean;
   selectedSku?: string;
-  fetchProducts?: () => void
+  fetchProducts?: () => void;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -75,7 +75,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   includeSku = false,
   showAddToCart = true,
   selectedSku,
-  fetchProducts
+  fetchProducts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -92,19 +92,23 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [updateProductLock, productLockResponse] =
     useUpdateProductLockByCfaMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [isActiveOrder, setIsActiveOrder] = useState(true)
+  const [isActiveOrder, setIsActiveOrder] = useState(true);
 
   useEffect(() => {
     if (productLockResponse?.isSuccess) {
-      setIsActiveOrder(!isActiveOrder)
-      fetchProducts && fetchProducts()
+      setIsActiveOrder(!isActiveOrder);
+      setTimeout(() => {
+        fetchProducts && fetchProducts();
+      },1000)
     }
   }, [productLockResponse]);
+  const locationId = productDetails?.cfa ? productDetails?.cfa[0]?.cfaId : '';
 
   useEffect(() => {
-    setIsActiveOrder(productDetails?.isActiveForOrder ?? true)
-    console.log('hey')
-  },[productDetails])
+    setIsActiveOrder(
+      productDetails?.isActiveForOrderCfaIds?.includes(locationId) ?? true
+    );
+  }, [productDetails]);
 
   const orderLines = useAppSelector(getActivePOOrderLines);
 
@@ -213,7 +217,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         stock: data?.stock,
         ZINS: data?.ZINS,
         minRemShelfLife: data?.minRemShelfLife ?? 0,
-        isActiveForOrder: data?.isActiveForOrder ?? true,
+        isActiveForOrderCfaIds: data?.isActiveForOrderCfaIds ?? [],
       });
     }
   }, [submitResponse?.data?.products]);
@@ -263,7 +267,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
                     ? productDetails?.cfa[0]?.cfaId
                     : '',
                   productVariantId: selectedId?.toString(),
-                  isActiveForOrder: isActiveOrder,
+                  isActiveForOrder: !isActiveOrder,
                 },
               });
           }}
