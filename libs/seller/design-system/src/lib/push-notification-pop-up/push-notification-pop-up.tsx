@@ -54,9 +54,8 @@ export const ToastContent: React.FC<any> = ({
   inviteId,
 }: triggerToastProps) => {
   const loggedInUserType = useGetLoggedInUserType();
-  const selectedPrincipalName = useAppSelector(
-    getSelectedPrincipalAccount
-  ).spaceName;
+  const selectedPrincipalName =
+    useAppSelector(getSelectedPrincipalAccount).spaceName ?? '';
   return (
     <View
       style={{

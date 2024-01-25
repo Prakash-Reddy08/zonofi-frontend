@@ -1,12 +1,10 @@
-import {
-  colors,
-  Environment,
-  fontConfig,
-  getConfigValue,
-  ThemeContext,
-} from '@zonofi/shared';
+
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { getConfigValue } from '../helpers';
+import { Environment } from '../types';
+import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface DrawerTabProps {

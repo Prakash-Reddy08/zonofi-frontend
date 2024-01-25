@@ -1,6 +1,6 @@
-import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 /* eslint-disable-next-line */
 export interface TabNavigatorProps {
