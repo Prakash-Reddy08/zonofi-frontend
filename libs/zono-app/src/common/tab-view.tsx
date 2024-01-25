@@ -8,7 +8,10 @@ import {
   Animated as RNAnimated,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import { TabBar } from './tab-bar';
 import PagerView from 'react-native-pager-view';
@@ -35,6 +38,7 @@ interface TabViewProps {
     tabItemInternalPadding?: number;
     internalItemPaddingHorizontal?: number;
     belowTabBarComponent?: () => React.ReactNode;
+    aboveTabBarComponent?: () => React.ReactNode;
     appliedFilterComponent?: () => React.ReactNode;
     showBack?: boolean;
     textStyle?: StyleProp<TextStyle>;
@@ -71,7 +75,8 @@ export const TabView: React.FC<TabViewProps> = ({
   const tabBarRef = React.useRef<TabBarRefObject>();
   const scrollListener = useSharedValue(false);
   const texts = SceneList.map((val) => val.title);
-  const forceRender = new RNAnimated.Value(0);
+  const { top } = useSafeAreaInsets();
+  console.log(top, 'TOP');
   const handler = usePagerScrollHandler(
     {
       onPageScroll: (e: any) => {
@@ -95,6 +100,9 @@ export const TabView: React.FC<TabViewProps> = ({
 
   const BelowTabBarComponent = React.memo(() =>
     tabBarConfig?.belowTabBarComponent?.()
+  );
+  const AboveTabBarComponent = React.memo(() =>
+    tabBarConfig?.aboveTabBarComponent?.()
   );
 
   const AppliedFilterComponent = React.memo(() =>
@@ -127,7 +135,7 @@ export const TabView: React.FC<TabViewProps> = ({
         {SceneList.map((route, i) => {
           return (
             <SceneView screenName={currScreenName} index={i} key={route.key}>
-              {() => renderScene(route, height, forceRender)}
+              {() => renderScene(route, height)}
             </SceneView>
           );
         })}
@@ -142,25 +150,27 @@ export const TabView: React.FC<TabViewProps> = ({
         style={[
           globalStyles.posAbsolute,
           globalStyles.width100,
-
           {
             backgroundColor: colors['lightTheme'].transparent,
+            top: top,
           },
         ]}
       >
-        <AnimatedBlurView
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              opacity: headerTransparentOnScroll.interpolate({
-                inputRange: [0, 10],
-                outputRange: [0, 1],
-              }),
-            },
-          ]}
-          blurType="light"
-          reducedTransparencyFallbackColor="black"
-        />
+        {headerTransparentOnScroll && (
+          <AnimatedBlurView
+            style={[
+              StyleSheet.absoluteFill,
+              {
+                opacity: headerTransparentOnScroll.interpolate({
+                  inputRange: [0, 20],
+                  outputRange: [0, 1],
+                }),
+              },
+            ]}
+            blurType="light"
+            reducedTransparencyFallbackColor="black"
+          />
+        )}
         <View
           style={[
             {
@@ -170,9 +180,9 @@ export const TabView: React.FC<TabViewProps> = ({
                   : colors['lightTheme'].transparent,
             },
             globalStyles.bottomBorderR12,
-            globalStyles.pT20,
           ]}
         >
+          <AboveTabBarComponent />
           <View style={[globalStyles.flexRowAlCenterJcCenter]}>
             {tabBarConfig?.showBack && (
               <TouchableOpacity style={styles.back} onPress={goBack}>

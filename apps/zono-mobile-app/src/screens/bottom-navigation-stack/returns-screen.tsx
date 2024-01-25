@@ -6,6 +6,8 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Animated as RNAnimated,
+  StyleSheet,
 } from 'react-native';
 import {
   ActionsHeader,
@@ -29,7 +31,11 @@ import {
   globalStyles,
   usePagination,
 } from '@zonofi/zono-app';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import Icon from 'react-native-easy-icon';
 import { FlatList } from 'react-native';
 import {
@@ -51,14 +57,22 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import UltimateConfig from 'react-native-ultimate-config';
+import { getDefaultHeaderHeight } from '@react-navigation/elements';
+import { BlurView } from '@react-native-community/blur';
 
 const ICON_SIZE = 28;
 const COMING_SOON = true;
+const RNAnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
+const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
+
 export const ReturnsScreen: React.FC<
   BottomNavigationStackNavProps<'ReturnsScreen'>
 > = ({ navigation, route }) => {
   const [refreshing, setRefreshing] = React.useState(false);
+  const [headerHeight, setHeaderHeight] = React.useState(0);
+  const insets = useSafeAreaInsets();
 
+  const headerTransparentOnScroll = new RNAnimated.Value(0);
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -239,13 +253,98 @@ export const ReturnsScreen: React.FC<
         },
       ]}
     >
+      {pageNo === 1 && config.loading ? (
+        <ActivityIndicator
+          size={'large'}
+          color={colors['lightTheme'].grey75Opacity}
+          style={globalStyles.height100}
+        />
+      ) : (
+        <RNAnimatedFlashList
+          data={list}
+          estimatedItemSize={180}
+          onScroll={RNAnimated.event(
+            [
+              {
+                nativeEvent: {
+                  contentOffset: {
+                    y: headerTransparentOnScroll,
+                  },
+                },
+              },
+            ],
+            {
+              useNativeDriver: true,
+            }
+          )}
+          contentContainerStyle={{
+            paddingHorizontal: 12,
+            paddingTop: headerHeight,
+          }}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => (
+            <LatestReturnCard
+              isLatest={false}
+              item={item}
+              key={item.id}
+              containerStyles={[globalStyles.mV6, globalStyles.pV12]}
+              onPress={(id) => {
+                dispatch(clearAppliedFilter());
+                // @ts-ignore
+                navigation.navigate(ZONOAPPROUTES.RETURNS_STACK, {
+                  screen: ZONOAPPROUTES.RETURN_DETAILS_SCREEN,
+                  params: { id: id },
+                });
+              }}
+              onDownloadPress={() => onDownloadPress(item)}
+            />
+          )}
+          onEndReachedThreshold={0.001}
+          onEndReached={handleEndReached}
+          ListEmptyComponent={() => (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={"Sorry! We coundn't find any returns"}
+            />
+          )}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        />
+      )}
       <View
+        onLayout={(event) => {
+          if (event.nativeEvent.layout.height !== headerHeight) {
+            setHeaderHeight(event.nativeEvent.layout.height);
+          }
+        }}
         style={[
-          { backgroundColor: colors['lightTheme'].header },
+          {
+            backgroundColor:
+              UltimateConfig.APP === AppName.PHARMCONNECT
+                ? colors['lightTheme'].header
+                : colors['lightTheme'].transparent,
+          },
           globalStyles.bottomBorderR12,
           globalStyles.pH12,
+          globalStyles.posAbsolute,
+          globalStyles.width100,
+          { top: insets.top },
         ]}
       >
+        <AnimatedBlurView
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              opacity: headerTransparentOnScroll.interpolate({
+                inputRange: [0, 20],
+                outputRange: [0, 1],
+              }),
+            },
+          ]}
+          blurType="light"
+          reducedTransparencyFallbackColor="black"
+        />
         <View
           style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT12]}
         >
@@ -272,6 +371,7 @@ export const ReturnsScreen: React.FC<
             globalStyles.flexRowAlCenter,
             globalStyles.mV12,
             globalStyles.mR12,
+            globalStyles.shadowGrey90Effect,
           ]}
         >
           <SearchBar
@@ -290,48 +390,6 @@ export const ReturnsScreen: React.FC<
           handlePresentModalPress();
         }}
       />
-
-      {pageNo === 1 && config.loading ? (
-        <ActivityIndicator
-          size={'large'}
-          color={colors['lightTheme'].grey75Opacity}
-          style={globalStyles.height100}
-        />
-      ) : (
-        <FlashList
-          data={list}
-          estimatedItemSize={180}
-          contentContainerStyle={{ paddingHorizontal: 12 }}
-          showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => (
-            <LatestReturnCard
-              isLatest={false}
-              item={item}
-              key={item.id}
-              onPress={(id) => {
-                dispatch(clearAppliedFilter());
-                // @ts-ignore
-                navigation.navigate(ZONOAPPROUTES.RETURNS_STACK, {
-                  screen: ZONOAPPROUTES.RETURN_DETAILS_SCREEN,
-                  params: { id: id },
-                });
-              }}
-              onDownloadPress={() => onDownloadPress(item)}
-            />
-          )}
-          onEndReachedThreshold={0.001}
-          onEndReached={handleEndReached}
-          ListEmptyComponent={() => (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText={"Sorry! We coundn't find any returns"}
-            />
-          )}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-        />
-      )}
       <RNSmartFilter
         ref={bottomSheetModalRef}
         listInputItemOptions={[

@@ -39,14 +39,21 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Animated as RNAnimated,
+  StyleSheet,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import Icon from 'react-native-easy-icon';
+import { getDefaultHeaderHeight } from '@react-navigation/elements';
+import { BlurView } from '@react-native-community/blur';
 
 const SLIDER_MARGIN = 50;
 const SLIDER_HEIGHT = 32;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
-
+const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 export const OrdersScreen: React.FC<
   BottomNavigationStackNavProps<'OrdersScreen'>
 > = ({ navigation, route }) => {
@@ -69,7 +76,12 @@ export const OrdersScreen: React.FC<
   });
 
   const [openDateRange, setOpenDateRange] = useState(false);
+
   const { top } = useSafeAreaInsets();
+  // const frame = useSafeAreaFrame();
+  // const headerHeight = getDefaultHeaderHeight(frame, false, top);
+  const [headerHeight, setHeaderHeight] = React.useState(0);
+  const headerTransparentOnScroll = new RNAnimated.Value(0);
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -180,68 +192,102 @@ export const OrdersScreen: React.FC<
             { backgroundColor: colors['lightTheme'].background },
           ]}
         >
-          <View
-            style={{
-              height: top,
-              backgroundColor: colors['lightTheme'].header,
-            }}
+          <OrdersView
+            paddingTop={headerHeight + top}
+            navigate={navigateToOrderDetails}
+            dateRange={dateRange}
+            headerTransparentOnScroll={headerTransparentOnScroll}
           />
           <View
+            onLayout={(event) => {
+              if (event.nativeEvent.layout.height !== headerHeight) {
+                setHeaderHeight(event.nativeEvent.layout.height);
+              }
+            }}
             style={[
-              { backgroundColor: colors['lightTheme'].header },
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.pH20,
-              globalStyles.pV20,
+              { backgroundColor: colors['lightTheme'].transparent },
+              { flexDirection: 'column', justifyContent: 'space-between' },
+              globalStyles.pV16,
               globalStyles.bottomBorderR12,
+              globalStyles.posAbsolute,
+              globalStyles.width100,
+
+              { top: top },
             ]}
           >
-            <Text
+            <AnimatedBlurView
               style={[
-                globalStyles.poppinSemiBold18,
-                globalStyles.mL12,
-                { color: colors['lightTheme'].textFive },
+                StyleSheet.absoluteFill,
+                {
+                  opacity: headerTransparentOnScroll.interpolate({
+                    inputRange: [0, 20],
+                    outputRange: [0, 1],
+                  }),
+                },
+              ]}
+              blurType="light"
+              reducedTransparencyFallbackColor="black"
+            />
+            <View
+              style={[
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.pH20,
               ]}
             >
-              {Strings.ORDERS}
-            </Text>
+              <Text
+                style={[
+                  globalStyles.poppinSemiBold18,
+                  globalStyles.mL12,
+                  { color: colors['lightTheme'].textFive },
+                ]}
+              >
+                {Strings.ORDERS}
+              </Text>
 
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <TouchableOpacity
-                onPress={() => {
-                  ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
-                }}
-              >
-                <Icon
-                  name="search1"
-                  type="antdesign"
-                  size={25}
-                  color={colors['lightTheme'].textFive}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={() => {
-                  setOpenDateRange(true);
-                }}
-              >
-                <Icon
-                  name="calendar"
-                  type="antdesign"
-                  size={25}
-                  color={colors['lightTheme'].textFive}
-                  style={[globalStyles.mH16]}
-                />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={handlePresentModalPress}>
-                <Icon
-                  name="sliders"
-                  type="font-awesome"
-                  size={25}
-                  color={colors['lightTheme'].textFive}
-                />
-              </TouchableOpacity>
+              <View style={[globalStyles.flexRowAlCenter]}>
+                <TouchableOpacity
+                  onPress={() => {
+                    ordersScreenSearchFilterBottomSheetModalRef?.current?.present();
+                  }}
+                >
+                  <Icon
+                    name="search1"
+                    type="antdesign"
+                    size={25}
+                    color={colors['lightTheme'].textFive}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setOpenDateRange(true);
+                  }}
+                >
+                  <Icon
+                    name="calendar"
+                    type="antdesign"
+                    size={25}
+                    color={colors['lightTheme'].textFive}
+                    style={[globalStyles.mH16]}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={handlePresentModalPress}>
+                  <Icon
+                    name="sliders"
+                    type="font-awesome"
+                    size={25}
+                    color={colors['lightTheme'].textFive}
+                  />
+                </TouchableOpacity>
+              </View>
             </View>
+
+            <AppliedFilters
+              openFilters={() => {
+                handlePresentModalPress();
+              }}
+              initialSortValue={InitialSortValues.initialOrderSort}
+            />
           </View>
-          <OrdersView navigate={navigateToOrderDetails} dateRange={dateRange} />
         </View>
       )}
       <OrdersScreenSearchModal

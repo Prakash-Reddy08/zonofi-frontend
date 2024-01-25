@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, StyleProp, ViewStyle } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
@@ -13,6 +13,7 @@ interface ThreeVerticalSectionsCardProps {
   onPress?: () => void;
   disabled?: boolean;
   border?: boolean;
+  containerStyles?: StyleProp<ViewStyle>;
 }
 
 export const ThreeVerticalSectionsCard: React.FC<
@@ -24,6 +25,7 @@ export const ThreeVerticalSectionsCard: React.FC<
   onPress,
   disabled = false,
   border = false,
+  containerStyles,
 }) => {
   return (
     <Pressable
@@ -34,6 +36,7 @@ export const ThreeVerticalSectionsCard: React.FC<
         globalStyles.pV16,
         globalStyles.mV8,
         globalStyles.borderRd8,
+        containerStyles,
         {
           backgroundColor: colors['lightTheme'].secondary,
         },

@@ -49,6 +49,8 @@ const common = {
   charcoal: '#393E55',
   deepSaffron: '#FBAA2F',
   davysGrey: '#595959',
+  davysGrey50Opacity: 'rgba(89, 89, 89, 0.5)',
+  davysGrey20Opacity: 'rgba(89, 89, 89, 0.2)',
   lavenderBlue: '#CED8FF',
   persianBlue: '#183FCD',
   mistyRose: '#FFE4E4',
@@ -133,7 +135,7 @@ const zonoDigitalColors = {
   textSecondary: '#808285',
   textTertiary: '#FFFFFF',
   textFour: '#34A7E8',
-  textFive: '#231F20',
+  textFive: '#595959',
   textSix: '#34A7E8',
   homeScreenHeaderText: '#231F20',
   darkBlueGradient: {

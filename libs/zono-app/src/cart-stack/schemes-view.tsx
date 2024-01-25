@@ -1,5 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  Animated as RNAnimated,
+} from 'react-native';
 import { EmptyStateView } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { globalStyles } from '../styles';
@@ -21,9 +26,15 @@ import { useFocusEffect } from '@react-navigation/native';
 
 interface SchemesViewProps {
   navigation: any;
+  absoluteHeaderHeight?: number;
+  headerTransparentOnScroll?: RNAnimated.Value;
 }
 
-export const SchemesView: React.FC<SchemesViewProps> = ({ navigation }) => {
+export const SchemesView: React.FC<SchemesViewProps> = ({
+  navigation,
+  absoluteHeaderHeight,
+  headerTransparentOnScroll,
+}) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(() => {
@@ -112,11 +123,26 @@ export const SchemesView: React.FC<SchemesViewProps> = ({ navigation }) => {
   return config.loading ? (
     <ActivityIndicator size={'large'} style={{ flex: 1 }} />
   ) : (
-    <FlatList
+    <RNAnimated.FlatList
       data={schemesList}
       style={[globalStyles.mH12]}
+      onScroll={RNAnimated.event(
+        [
+          {
+            nativeEvent: {
+              contentOffset: {
+                y: headerTransparentOnScroll,
+              },
+            },
+          },
+        ],
+        {
+          useNativeDriver: true,
+        }
+      )}
       contentContainerStyle={{
         paddingBottom: globalStyles.pB100.paddingBottom,
+        paddingTop: absoluteHeaderHeight ? absoluteHeaderHeight : 0,
       }}
       showsVerticalScrollIndicator={false}
       renderItem={({ item }) => (

@@ -5,11 +5,12 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { ProductVariants } from '@zonofi/seller-rtk-store';
+import UltimateConfig from 'react-native-ultimate-config';
 import { AddToCart, NewTag } from '../common';
 import { PromotionTag } from '../cart-stack';
 import { getFormattedAmount } from '../helpers';
 import React from 'react';
-import { AddToCartVariant } from '../types';
+import { AddToCartVariant, AppName } from '../types';
 import _ from 'lodash';
 
 interface ProductsInfoCardProps {
@@ -22,7 +23,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
 }) => {
   return (
     <ThreeVerticalSectionsCard
+      border={true}
       onPress={() => onPress(item?.id)}
+      containerStyles={[globalStyles.pV12, globalStyles.mV4]}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
           <View style={[globalStyles.flexRowAlCenter, globalStyles.mB3]}>
@@ -141,7 +144,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {Strings.PTS}
+              {UltimateConfig.APP === AppName.PHARMCONNECT
+                ? Strings.PTS
+                : Strings.PRICE}
             </Text>
             <Text
               style={[

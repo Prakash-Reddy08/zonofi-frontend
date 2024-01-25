@@ -58,7 +58,13 @@ export const ProductsScreen: React.FC<
       />
     );
   };
-  const SecondRoute = () => <SchemesView navigation={navigation} />;
+  const SecondRoute = (props) => (
+    <SchemesView
+      navigation={navigation}
+      absoluteHeaderHeight={props?.absoluteHeaderHeight}
+      headerTransparentOnScroll={forceRender}
+    />
+  );
 
   const ThirdRoute = () => (
     <View
@@ -81,58 +87,53 @@ export const ProductsScreen: React.FC<
 
     return (
       tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] !== 2 && (
-        <View>
-          <View
-            style={[
-              globalStyles.flexRowAlCenter,
-              globalStyles.pV12,
-              { borderBottomRightRadius: 12, borderBottomLeftRadius: 12 },
-            ]}
+        <View
+          style={[
+            globalStyles.flexRowAlCenter,
+            globalStyles.pV12,
+            globalStyles.mH12,
+            globalStyles.mB12,
+            globalStyles.shadowGrey90Effect,
+            globalStyles.borderRd8,
+            { backgroundColor: colors['lightTheme'].secondary },
+          ]}
+        >
+          <TouchableOpacity
+            style={[globalStyles.flex1, globalStyles.flexRowAlCenter]}
+            onPress={() => {
+              productsScreenSearchFilterBottomSheetModalRef?.current?.present();
+            }}
           >
-            <TouchableOpacity
+            <Icon
+              type="evilicon"
+              name="search"
+              size={25}
+              style={[globalStyles.mH12]}
+            />
+            <Text
               style={[
-                globalStyles.flex1,
-                globalStyles.flexRowAlCenter,
-                globalStyles.pV12,
-                globalStyles.mL12,
-                globalStyles.borderRd8,
-                { backgroundColor: colors['lightTheme'].secondary },
+                globalStyles.poppinMedium14,
+                { color: colors['lightTheme'].grey },
               ]}
-              onPress={() => {
-                productsScreenSearchFilterBottomSheetModalRef?.current?.present();
-              }}
             >
-              <Icon
-                type="evilicon"
-                name="search"
-                size={25}
-                style={[globalStyles.mH12]}
-              />
-              <Text
-                style={[
-                  globalStyles.poppinMedium14,
-                  { color: colors['lightTheme'].grey },
-                ]}
-              >
-                {tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] === 1
-                  ? Strings.SEARCH_SCHEMES
-                  : Strings.SEARCH_PRODUCTS}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handlePresentModalPress}>
-              <Icon
-                name="sliders"
-                type="font-awesome"
-                size={25}
-                color={
-                  UltimateConfig.APP === AppName.PHARMCONNECT
-                    ? colors['lightTheme'].secondary
-                    : colors['lightTheme'].grey
-                }
-                style={[globalStyles.mH12]}
-              />
-            </TouchableOpacity>
-          </View>
+              {tabBarConfig[ZONOAPPROUTES.PRODUCTS_SCREEN] === 1
+                ? Strings.SEARCH_SCHEMES
+                : Strings.SEARCH_PRODUCTS}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handlePresentModalPress}>
+            <Icon
+              name="sliders"
+              type="font-awesome"
+              size={25}
+              color={
+                UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? colors['lightTheme'].secondary
+                  : colors['lightTheme'].grey
+              }
+              style={[globalStyles.mH12]}
+            />
+          </TouchableOpacity>
         </View>
       )
     );

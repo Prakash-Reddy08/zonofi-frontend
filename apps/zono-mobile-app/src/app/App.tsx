@@ -25,6 +25,8 @@ import SpInAppUpdates, {
 } from 'sp-react-native-in-app-updates';
 import Config from 'react-native-ultimate-config';
 import UltimateConfig from 'react-native-ultimate-config';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const theme = {
   ...DefaultTheme,
@@ -145,23 +147,25 @@ const App = () => {
   return (
     <Provider store={store}>
       <GestureHandlerRootView style={[globalStyles.flex1]}>
-        {UltimateConfig.APP === AppName.SALES_REP ? (
-          <ThemeProvider theme={theme}>
-            <RootNavigator />
-          </ThemeProvider>
-        ) : (
-          <CopilotProvider
-            svgMaskPath={getSvgMaskPath}
-            tooltipComponent={TooltipComponent}
-            stepNumberComponent={StepNumberComponent}
-            tooltipStyle={globalStyles.tooltip}
-            androidStatusBarVisible={Platform.OS === 'android'}
-          >
+        <SafeAreaProvider>
+          {UltimateConfig.APP === AppName.SALES_REP ? (
             <ThemeProvider theme={theme}>
               <RootNavigator />
             </ThemeProvider>
-          </CopilotProvider>
-        )}
+          ) : (
+            <CopilotProvider
+              svgMaskPath={getSvgMaskPath}
+              tooltipComponent={TooltipComponent}
+              stepNumberComponent={StepNumberComponent}
+              tooltipStyle={globalStyles.tooltip}
+              androidStatusBarVisible={Platform.OS === 'android'}
+            >
+              <ThemeProvider theme={theme}>
+                <RootNavigator />
+              </ThemeProvider>
+            </CopilotProvider>
+          )}
+        </SafeAreaProvider>
       </GestureHandlerRootView>
     </Provider>
   );

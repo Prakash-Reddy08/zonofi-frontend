@@ -19,6 +19,7 @@ import {
   getSchemeStatusConfig,
   getSchemeStartEndDates,
   AddToCartVariant,
+  AppName,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import {
@@ -31,6 +32,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
+import UltimateConfig from 'react-native-ultimate-config';
 
 export const SchemeDetailsScreen: React.FC<
   QuickLinksStackNavProps<'SchemeDetailsScreen'>
@@ -176,7 +178,11 @@ export const SchemeDetailsScreen: React.FC<
           <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
             <HeaderWithInfo
               amount={Number(schemeDetails?.pts) / 100}
-              firstSub={Strings.PTS}
+              firstSub={
+                UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? Strings.PTS
+                  : Strings.PRICE
+              }
               secondSub={'18% GST is applicable'}
             />
             <HeaderWithInfo

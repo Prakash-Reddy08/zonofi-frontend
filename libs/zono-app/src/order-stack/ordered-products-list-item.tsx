@@ -12,7 +12,8 @@ import {
 import React, { useEffect } from 'react';
 import { PromotionItem, PromotionTag } from '../cart-stack';
 import { Divider } from 'react-native-paper';
-import { OrderVariants } from '../types';
+import { AppName, OrderVariants } from '../types';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface OrderedProductsListItemProps {
   code: string;
@@ -220,7 +221,9 @@ export const OrderedProductsListItem: React.FC<
                   { color: colors['lightTheme'].grey },
                 ]}
               >
-                {Strings.PTS}
+                {UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? Strings.PTS
+                  : Strings.PRICE}
               </Text>
               <Text
                 style={[

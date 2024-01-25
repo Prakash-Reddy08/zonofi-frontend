@@ -60,16 +60,19 @@ export const QuickLinksStack: React.FC<QuickLinkStackProps> = () => {
         name={ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN}
         component={ProductDetailsScreen}
         options={{
-          header: (props) => (
-            <Header
-              title={Strings.PRODUCT_DETAILS}
-              onPress={() => {
-                const nav = props.navigation;
-                nav.canGoBack() && nav.goBack();
-              }}
-            />
-          ),
+          headerShown: false,
         }}
+        // options={{
+        //   header: (props) => (
+        //     <Header
+        //       title={Strings.PRODUCT_DETAILS}
+        //       onPress={() => {
+        //         const nav = props.navigation;
+        //         nav.canGoBack() && nav.goBack();
+        //       }}
+        //     />
+        //   ),
+        // }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.SCHEME_DETAILS_SCREEN}

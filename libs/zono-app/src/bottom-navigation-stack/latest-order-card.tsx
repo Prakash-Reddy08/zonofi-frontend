@@ -1,5 +1,12 @@
 import React from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleProp,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { HeaderWithSub } from './header-with-sub';
@@ -26,6 +33,7 @@ interface LatestOrderCardProps {
   isLoading?: boolean;
   onDownloadPress?: () => void;
   showShadow?: boolean;
+  containerStyles?: StyleProp<ViewStyle>;
 }
 
 const ICON_SIZE = 15;
@@ -37,6 +45,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
   isLoading = false,
   onDownloadPress,
   showShadow = true,
+  containerStyles = [],
 }) => {
   const importSource = getImportSource(
     orderItem?.poFile?.importSource,
@@ -59,6 +68,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
     </View>
   ) : (
     <ThreeVerticalSectionsCard
+      containerStyles={containerStyles}
       border={showShadow || isLatest}
       onPress={() => onPress(orderItem?.id)}
       firstSection={

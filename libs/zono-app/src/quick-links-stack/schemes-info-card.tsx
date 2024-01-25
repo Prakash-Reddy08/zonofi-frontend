@@ -5,7 +5,8 @@ import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
 import { Scheme } from '@zonofi/seller-rtk-store';
-import { SchemeTypes } from '../types';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName, SchemeTypes } from '../types';
 import { getSchemeStartEndDates, getSchemeStatusConfig } from '../helpers';
 import { AddToCart, Tag } from '../common';
 import moment from 'moment';
@@ -55,6 +56,7 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
   };
   return (
     <ThreeVerticalSectionsCard
+      border={true}
       onPress={() => onPress(schemeItem?.id)}
       firstSection={
         <View style={[globalStyles.flexColumn]}>
@@ -165,7 +167,9 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {Strings.PTS}
+              {UltimateConfig.APP === AppName.PHARMCONNECT
+                ? Strings.PTS
+                : Strings.PRICE}
             </Text>
             <Text
               style={[

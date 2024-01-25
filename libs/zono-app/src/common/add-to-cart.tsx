@@ -22,12 +22,14 @@ import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import {
+  AppName,
   CartAction,
   ErrorVariants,
   ImportSourceEnum,
   InputKeyboardType,
 } from '../types';
 import { GradientButton } from './gradient-button';
+import UltimateConfig from 'react-native-ultimate-config';
 
 enum AddToCartVariant {
   CART = 'cart',
@@ -246,13 +248,22 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           globalStyles.borderRd3,
           globalStyles.alignItemsCenter,
           styles(variant).deleteIcon,
-          { backgroundColor: colors['lightTheme'].mistyRose },
+          {
+            backgroundColor:
+              UltimateConfig.APP === AppName.PHARMCONNECT
+                ? colors['lightTheme'].mistyRose
+                : colors['lightTheme'].davysGrey20Opacity,
+          },
         ]}
       >
         <Icon
           type="feather"
           name="trash-2"
-          color={colors['lightTheme'].cherryRed}
+          color={
+            UltimateConfig.APP === AppName.PHARMCONNECT
+              ? colors['lightTheme'].cherryRed
+              : colors['lightTheme'].davysGrey
+          }
           size={22}
         />
       </TouchableOpacity>
@@ -416,7 +427,9 @@ const styles = (variant: AddToCartVariant) =>
         : globalStyles.mL12,
     addToCartButton:
       variant === AddToCartVariant.DETAILS
-        ? { ...globalStyles.pV12, ...globalStyles.borderRd8 }
+        ? UltimateConfig.APP === AppName.PHARMCONNECT
+          ? { ...globalStyles.pV12, ...globalStyles.borderRd8 }
+          : { ...globalStyles.pV12, ...globalStyles.borderRd50 }
         : { ...globalStyles.pV6, ...globalStyles.borderRd16 },
     addToCartText:
       variant === AddToCartVariant.DETAILS

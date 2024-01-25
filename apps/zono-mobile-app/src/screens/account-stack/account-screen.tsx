@@ -77,6 +77,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   const [fetchPresignedUrl] = useUploadWorkspaceDocumentsMutation();
   const uploadProfileModalRef = React.useRef<BottomSheetModal>(null);
   const forceRender = new Animated.Value(0);
+  const [headerHeight, setHeaderHeight] = React.useState(0);
 
   React.useEffect(() => {
     fetchProfile();
@@ -400,7 +401,7 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
         )}
         contentContainerStyle={[
           globalStyles.flex1,
-          { marginTop: ACTUAL_HEIGHT * 0.1 },
+          { marginTop: headerHeight },
         ]}
       >
         <View
@@ -459,21 +460,28 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
           </View>
         </View>
       </Animated.ScrollView>
-      <AnimatedBlurView
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            height: ACTUAL_HEIGHT * 0.1,
-            opacity: forceRender.interpolate({
-              inputRange: [0, 10],
-              outputRange: [0, 1],
-            }),
-          },
-        ]}
-        blurType="light"
-        reducedTransparencyFallbackColor="black"
-      />
-      <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
+
+      <View
+        onLayout={(event) => {
+          if (headerHeight !== event.nativeEvent.layout.height) {
+            setHeaderHeight(event.nativeEvent.layout.height);
+          }
+        }}
+        style={[globalStyles.posAbsolute, globalStyles.width100]}
+      >
+        <AnimatedBlurView
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              opacity: forceRender.interpolate({
+                inputRange: [0, 10],
+                outputRange: [0, 1],
+              }),
+            },
+          ]}
+          blurType="light"
+          reducedTransparencyFallbackColor="black"
+        />
         <Header
           backgroundColor={
             UltimateConfig.APP === AppName.PHARMCONNECT

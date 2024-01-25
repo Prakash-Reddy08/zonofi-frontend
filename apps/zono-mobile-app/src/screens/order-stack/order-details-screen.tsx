@@ -4,6 +4,8 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Animated as RNAnimated,
+  StyleSheet,
 } from 'react-native';
 import { OrderStackNavProps } from '../../navigation';
 import {
@@ -21,6 +23,7 @@ import {
   OrderDetailsModalGroupRefObject,
   OrderVariants,
   ZONOAPPROUTES,
+  Header,
 } from '@zonofi/zono-app';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -36,7 +39,14 @@ import {
   useGetOrderDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
+import { getDefaultHeaderHeight } from '@react-navigation/elements';
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import { BlurView } from '@react-native-community/blur';
 
+const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 export const OrderDetailsScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
 > = ({ route, navigation }) => {
@@ -45,6 +55,8 @@ export const OrderDetailsScreen: React.FC<
   // ref
   const orderDetailsModalGroupRef =
     React.useRef<OrderDetailsModalGroupRefObject>();
+
+  const headerTransparentOnScroll = new RNAnimated.Value(0);
 
   // callbacks
   const handlePresentModalPress = React.useCallback(() => {
@@ -124,18 +136,41 @@ export const OrderDetailsScreen: React.FC<
     }, [])
   );
 
+  const frame = useSafeAreaFrame();
+  const { top } = useSafeAreaInsets();
+  const headerHeight = getDefaultHeaderHeight(frame, false, top);
+
   return (
     <React.Fragment>
       <StatusBar
         backgroundColor={colors['lightTheme'].header}
         barStyle="dark-content"
       />
+
       <AppliedFilters openFilters={showFilterModal} />
-      <ScrollView
+      <RNAnimated.ScrollView
         style={[
           globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].background },
+          {
+            backgroundColor: colors['lightTheme'].background,
+            overflow: 'visible',
+          },
         ]}
+        onScroll={RNAnimated.event(
+          [
+            {
+              nativeEvent: {
+                contentOffset: {
+                  y: headerTransparentOnScroll,
+                },
+              },
+            },
+          ],
+          {
+            useNativeDriver: true,
+          }
+        )}
+        contentContainerStyle={{ paddingTop: headerHeight + 10 }}
       >
         <OrderInformationDetailsCard
           summary={response?.data}
@@ -154,8 +189,8 @@ export const OrderDetailsScreen: React.FC<
           style={[
             globalStyles.borderRd8,
             globalStyles.mH12,
-            globalStyles.pV16,
-            globalStyles.mV12,
+            globalStyles.pV12,
+            globalStyles.mV6,
             globalStyles.shadowGrey90Effect,
             { backgroundColor: colors['lightTheme'].secondary },
           ]}
@@ -224,7 +259,30 @@ export const OrderDetailsScreen: React.FC<
             ))}
           </View>
         </View>
-      </ScrollView>
+      </RNAnimated.ScrollView>
+      <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
+        <AnimatedBlurView
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              opacity: headerTransparentOnScroll.interpolate({
+                inputRange: [0, 20],
+                outputRange: [0, 1],
+              }),
+            },
+          ]}
+          blurType="light"
+          reducedTransparencyFallbackColor="black"
+        />
+        <Header
+          title={Strings.ORDER_DETAILS}
+          backgroundColor={colors['lightTheme'].transparent}
+          onPress={() => {
+            navigation.canGoBack() && navigation.goBack();
+            dispatch(clearAppliedFilter());
+          }}
+        />
+      </View>
       <OrderDetailsModalGroup
         ref={orderDetailsModalGroupRef}
         variant="order"

@@ -52,13 +52,14 @@ export const SearchView = <T,>({
           globalStyles.flex1,
           globalStyles.mT8,
           globalStyles.borderRd8,
-          globalStyles.pH12,
+          // globalStyles.pH12,
         ]}
       >
         {searchedKey === '' ? (
           <Text
             style={[
               globalStyles.poppinMedium10,
+              globalStyles.pH12,
               { color: colors['lightTheme'].grey },
             ]}
           >
@@ -71,6 +72,7 @@ export const SearchView = <T,>({
                 globalStyles.poppinMedium12,
                 globalStyles.textAlignCenter,
                 globalStyles.mV4,
+                globalStyles.pH12,
                 { color: colors['lightTheme'].grey },
               ]}
             >
@@ -87,6 +89,8 @@ export const SearchView = <T,>({
             estimatedItemSize={60}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => <RecentSearchItem item={item} />}
+            style={{ overflow: 'visible' }}
+            contentContainerStyle={{ paddingHorizontal: 12 }}
           />
         ) : isLoading ? (
           <ActivityIndicator
@@ -104,6 +108,8 @@ export const SearchView = <T,>({
               <Divider style={[globalStyles.divider]} />
             )}
             ListEmptyComponent={<SearchEmptyView />}
+            style={{ overflow: 'visible' }}
+            contentContainerStyle={{ paddingHorizontal: 12 }}
           />
         )}
       </View>

@@ -12,7 +12,11 @@ import {
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { getSelectedFilterIds, usePagination } from '../helpers';
-import { ActivityIndicator, RefreshControl } from 'react-native';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  Animated as RNAnimated,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { LatestOrderCard } from './latest-order-card';
 import _ from 'lodash';
@@ -26,11 +30,15 @@ import { Strings } from '../constants';
 interface OrdersViewProps {
   navigate: (id: number) => void;
   dateRange: any;
+  paddingTop?: number;
+  headerTransparentOnScroll?: RNAnimated.Value;
 }
-
+const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
 export const OrdersView: React.FC<OrdersViewProps> = ({
   navigate,
   dateRange,
+  paddingTop = 0,
+  headerTransparentOnScroll,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -167,6 +175,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         onPress={navigate}
         isLatest={false}
         onDownloadPress={() => onOrderDownload(item)}
+        containerStyles={[globalStyles.pV12, globalStyles.mV4]}
       />
     );
   }, []);
@@ -179,27 +188,71 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     />
   ) : (
     <React.Fragment>
-      <FlashList
-        data={ordersData}
-        estimatedItemSize={200}
-        contentContainerStyle={{ paddingHorizontal: 12 }}
-        showsVerticalScrollIndicator={false}
-        renderItem={renderItem}
-        onEndReached={handleEndReached}
-        onEndReachedThreshold={0.2}
-        ListEmptyComponent={() =>
-          !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
-          _.isEmpty(ordersResponse?.data?.order) && (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText={Strings.NO_ORDERS_FOUND}
-            />
-          )
-        }
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      />
+      {headerTransparentOnScroll ? (
+        <AnimatedFlashList
+          data={ordersData}
+          estimatedItemSize={200}
+          contentContainerStyle={{
+            paddingHorizontal: 12,
+            paddingTop: paddingTop,
+          }}
+          onScroll={RNAnimated.event(
+            [
+              {
+                nativeEvent: {
+                  contentOffset: {
+                    y: headerTransparentOnScroll,
+                  },
+                },
+              },
+            ],
+            {
+              useNativeDriver: true,
+            }
+          )}
+          showsVerticalScrollIndicator={false}
+          renderItem={renderItem}
+          onEndReached={handleEndReached}
+          onEndReachedThreshold={0.2}
+          ListEmptyComponent={() =>
+            !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
+            _.isEmpty(ordersResponse?.data?.order) && (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.NO_ORDERS_FOUND}
+              />
+            )
+          }
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        />
+      ) : (
+        <FlashList
+          data={ordersData}
+          estimatedItemSize={200}
+          contentContainerStyle={{
+            paddingHorizontal: 12,
+            paddingTop: paddingTop,
+          }}
+          showsVerticalScrollIndicator={false}
+          renderItem={renderItem}
+          onEndReached={handleEndReached}
+          onEndReachedThreshold={0.2}
+          ListEmptyComponent={() =>
+            !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
+            _.isEmpty(ordersResponse?.data?.order) && (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.NO_ORDERS_FOUND}
+              />
+            )
+          }
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+        />
+      )}
       <InvoiceDownloadModal
         ref={downloadInvoiceModalRef}
         invoices={selectedOrder?.invoices}

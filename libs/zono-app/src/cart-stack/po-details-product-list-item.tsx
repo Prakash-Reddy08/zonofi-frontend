@@ -14,6 +14,8 @@ import { PromotionItem, PromotionTag } from '.';
 import { DetailsItem } from '../common';
 import { CartActionButton } from './cart-action-button';
 import { Divider } from 'react-native-paper';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface PoDetailsProductListItemProps {
   code: string | number;
@@ -114,7 +116,11 @@ export const PoDetailsProductListItem: React.FC<
               <View style={[globalStyles.mT2]}>
                 <DetailsItem
                   bulletedItem={true}
-                  header={`${Strings.PTS}: `}
+                  header={`${
+                    UltimateConfig.APP === AppName.PHARMCONNECT
+                      ? Strings.PTS
+                      : Strings.PRICE
+                  }: `}
                   headerColor={colors['lightTheme'].textSecondary}
                   value={`${getFormattedAmount(pts)}`}
                   valueStyle={globalStyles.poppinMedium10}

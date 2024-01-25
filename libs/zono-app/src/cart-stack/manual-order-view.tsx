@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { RefreshControl, ScrollView, Text } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { View } from 'react-native';
+import { View, Animated as RNAnimated } from 'react-native';
 import {
   POLineData,
   dispatch,
@@ -21,10 +21,14 @@ import UltimateConfig from 'react-native-ultimate-config';
 
 interface ManualOrderViewProps {
   onDeletePress: (val: POLineData[]) => void;
+  headerTransparentOnScroll?: RNAnimated.Value;
+  paddingTop?: number;
 }
 
 export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
   onDeletePress,
+  headerTransparentOnScroll,
+  paddingTop = 0,
 }) => {
   const cartData = useAppSelector(getActivePoOrderFiles);
   const [refreshing, setRefreshing] = React.useState(false);
@@ -55,7 +59,66 @@ export const ManualOrderView: React.FC<ManualOrderViewProps> = ({
     dispatch(updateSelectedPos(uniqPoIds));
   }, [manualOrders]);
 
-  return (
+  return headerTransparentOnScroll ? (
+    <RNAnimated.ScrollView
+      nestedScrollEnabled={true}
+      style={[globalStyles.mH12, globalStyles.mB100]}
+      contentContainerStyle={{ paddingTop: paddingTop }}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+      onScroll={RNAnimated.event(
+        [
+          {
+            nativeEvent: {
+              contentOffset: {
+                y: headerTransparentOnScroll,
+              },
+            },
+          },
+        ],
+        {
+          useNativeDriver: true,
+        }
+      )}
+    >
+      <View
+        style={[
+          globalStyles.borderRd8,
+          { backgroundColor: colors['lightTheme'].secondary },
+        ]}
+      >
+        {UltimateConfig.APP === AppName.PHARMCONNECT && (
+          <View style={[globalStyles.p12]}>
+            <Text
+              style={[
+                globalStyles.poppinBold16,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+            >
+              {Strings.MANUAL_ORDER}
+            </Text>
+          </View>
+        )}
+        {_.isEmpty(manualOrders) ? (
+          <EmptyStateView
+            headerText={
+              UltimateConfig.APP === AppName.PHARMCONNECT
+                ? Strings.EMPTY_MANUAL_CART
+                : Strings.EMPTY_CART
+            }
+            icon={<SVGS.EmptyCart />}
+            subHeaderText={Strings.SEARCH_AND_ADD_TO_CART}
+          />
+        ) : (
+          <ManualPOView
+            manualOrder={manualOrders}
+            onDeletePress={onDeletePress}
+          />
+        )}
+      </View>
+    </RNAnimated.ScrollView>
+  ) : (
     <ScrollView
       nestedScrollEnabled={true}
       style={[globalStyles.mH12, globalStyles.mT10, globalStyles.mB100]}

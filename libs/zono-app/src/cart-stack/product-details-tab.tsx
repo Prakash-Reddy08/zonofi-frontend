@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -14,26 +14,51 @@ import { SchemesListItem } from './schemes-list-item';
 import { PromotionTag } from './promotion-tag';
 import { DetailsAccordian } from './details-accordian';
 import { ExpandableText, NewTag } from '../common';
+import { AppName } from '../types';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface ProductDetailsTabProps {
   productDetails?: ProductVariants;
+  absoluteHeaderHeight?: number;
+  headerTransparentOnScroll?: RNAnimated.Value;
 }
 
 export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
   productDetails,
+  absoluteHeaderHeight = 0,
+  headerTransparentOnScroll,
 }) => {
   const facet = productDetails?.facets?.length
     ? productDetails?.facets[0]
     : undefined;
 
   return (
-    <ScrollView style={[globalStyles.mH12]}>
+    <RNAnimated.ScrollView
+      style={[globalStyles.mH12, { overflow: 'visible' }]}
+      contentContainerStyle={{ paddingTop: absoluteHeaderHeight }}
+      showsVerticalScrollIndicator={false}
+      onScroll={RNAnimated.event(
+        [
+          {
+            nativeEvent: {
+              contentOffset: {
+                y: headerTransparentOnScroll,
+              },
+            },
+          },
+        ],
+        {
+          useNativeDriver: true,
+        }
+      )}
+    >
       <View
         style={[
           globalStyles.flexColumn,
           globalStyles.pH12,
-          globalStyles.pV16,
+          globalStyles.pV12,
           globalStyles.borderRd8,
+          globalStyles.shadowGrey90Effect,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
@@ -74,10 +99,16 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         {!_.isEmpty(productDetails?.shortDescription) && (
           <ExpandableText text={productDetails?.shortDescription} />
         )}
-        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+        <View
+          style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pR20]}
+        >
           <HeaderWithInfo
             amount={productDetails?.price / 100}
-            firstSub={Strings.PTS}
+            firstSub={
+              UltimateConfig.APP === AppName.PHARMCONNECT
+                ? Strings.PTS
+                : Strings.PRICE
+            }
             secondSub={Strings.X_GST_APPLICABLE.replace(
               'X',
               productDetails?.taxCategory.name?.includes('-')
@@ -110,7 +141,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         style={[
           globalStyles.p12,
           globalStyles.borderRd8,
-          globalStyles.mT12,
+          globalStyles.mT6,
+          globalStyles.shadowGrey90Effect,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
@@ -123,7 +155,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           {Strings.PROD_IDF_PRICN}
         </Text>
         <View
-          style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.mT16]}
+          style={[globalStyles.flexRow, globalStyles.flex1, globalStyles.mV16]}
         >
           <View
             style={[globalStyles.flexColumnAlFlexStart, globalStyles.flex1]}
@@ -217,7 +249,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
         <View
           style={[
             globalStyles.borderRd8,
-            globalStyles.mT12,
+            globalStyles.mT6,
+            globalStyles.shadowGrey90Effect,
             { backgroundColor: colors['lightTheme'].secondary },
           ]}
         >
@@ -268,7 +301,8 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
       <View
         style={[
           globalStyles.borderRd8,
-          globalStyles.mT12,
+          globalStyles.mT6,
+          globalStyles.shadowGrey90Effect,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
@@ -325,6 +359,6 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
           ]}
         />
       )}
-    </ScrollView>
+    </RNAnimated.ScrollView>
   );
 };

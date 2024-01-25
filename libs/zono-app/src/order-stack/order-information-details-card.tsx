@@ -31,9 +31,9 @@ export const OrderInformationDetailsCard: React.FC<
       style={[
         globalStyles.borderRd8,
         globalStyles.mH12,
-        globalStyles.pV16,
+        globalStyles.pV12,
         globalStyles.pH12,
-        globalStyles.mV12,
+        globalStyles.mV6,
         { backgroundColor: colors['lightTheme'].secondary },
         globalStyles.shadowGrey90Effect,
       ]}

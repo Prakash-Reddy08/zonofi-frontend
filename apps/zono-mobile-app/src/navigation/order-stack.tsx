@@ -15,17 +15,20 @@ export const OrderStack: React.FC<OrderStackProps> = () => {
         name={ZONOAPPROUTES.ORDER_DETAILS_SCREEN}
         component={OrderDetailsScreen}
         options={{
-          header: (props) => (
-            <Header
-              title={Strings.ORDER_DETAILS}
-              onPress={() => {
-                const nav = props.navigation;
-                nav.canGoBack() && nav.goBack();
-                dispatch(clearAppliedFilter());
-              }}
-            />
-          ),
+          headerShown: false,
         }}
+        // options={{
+        //   header: (props) => (
+        //     <Header
+        //       title={Strings.ORDER_DETAILS}
+        //       onPress={() => {
+        //         const nav = props.navigation;
+        //         nav.canGoBack() && nav.goBack();
+        //         dispatch(clearAppliedFilter());
+        //       }}
+        //     />
+        //   ),
+        // }}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.TRACKPO_DETAILS_SCREEN}

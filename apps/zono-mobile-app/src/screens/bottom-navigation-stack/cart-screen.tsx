@@ -27,18 +27,39 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import Config from 'react-native-ultimate-config';
 import _ from 'lodash';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StatusBar, Text, TouchableOpacity, View } from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import {
+  StatusBar,
+  Text,
+  TouchableOpacity,
+  View,
+  Animated as RNAnimated,
+  StyleSheet,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { BlurView } from '@react-native-community/blur';
+import UltimateConfig from 'react-native-ultimate-config';
+import { getDefaultHeaderHeight } from '@react-navigation/elements';
 
 const SAFE_MARGINS = 24;
-
+const AnimatedBlurView = RNAnimated.createAnimatedComponent(BlurView);
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   navigation,
   route,
 }) => {
   const [fetchCart] = useLazyListCartQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
+  const frame = useSafeAreaFrame();
+  const insets = useSafeAreaInsets();
+
+  const headerHeight =
+    getDefaultHeaderHeight(frame, false, insets.top) + insets.top;
+
+  const headerTransparentOnScroll = new RNAnimated.Value(0);
 
   const getCartList = () => {
     if (
@@ -148,47 +169,72 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
             },
           ]}
         >
-          <StatusBar
+          <ManualOrderView
+            paddingTop={headerHeight - insets.top}
+            onDeletePress={onDeletePress}
+            headerTransparentOnScroll={headerTransparentOnScroll}
+          />
+          {/* <StatusBar
             backgroundColor={colors['lightTheme'].header}
             barStyle="dark-content"
-          />
-          <View
-            style={[
-              { backgroundColor: colors['lightTheme'].header },
-              globalStyles.flexRowAlCenterJcSpaceBetn,
-              globalStyles.pH20,
-              globalStyles.pV20,
-              globalStyles.bottomBorderR12,
-            ]}
-          >
-            <View style={[globalStyles.flexRowAlCenter]}>
-              <Text
-                style={[
-                  globalStyles.poppinSemiBold18,
-                  globalStyles.mL12,
-                  {
-                    color: colors['lightTheme'].textFive,
-                  },
-                ]}
-              >
-                {Strings.CART}
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              onPress={() => {
-                cartScreenModalGroupRef?.current?.showSearchModal();
-              }}
+          /> */}
+          <View style={[globalStyles.posAbsolute, globalStyles.width100]}>
+            <AnimatedBlurView
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  opacity: headerTransparentOnScroll.interpolate({
+                    inputRange: [0, 20],
+                    outputRange: [0, 1],
+                  }),
+                },
+              ]}
+              blurType="light"
+              reducedTransparencyFallbackColor="black"
+            />
+            <View
+              style={[
+                {
+                  backgroundColor:
+                    UltimateConfig.APP === AppName.PHARMCONNECT
+                      ? colors['lightTheme'].header
+                      : colors['lightTheme'].transparent,
+                  height: headerHeight,
+                },
+                globalStyles.flexRowAlCenterJcSpaceBetn,
+                globalStyles.pH20,
+                // globalStyles.pV20,
+                globalStyles.bottomBorderR12,
+              ]}
             >
-              <Icon
-                name="search1"
-                type="antdesign"
-                size={25}
-                color={colors['lightTheme'].textFive}
-              />
-            </TouchableOpacity>
+              <View style={[globalStyles.flexRowAlCenter]}>
+                <Text
+                  style={[
+                    globalStyles.poppinSemiBold18,
+                    globalStyles.mL12,
+                    {
+                      color: colors['lightTheme'].textFive,
+                    },
+                  ]}
+                >
+                  {Strings.CART_PO_DETAILS}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                onPress={() => {
+                  cartScreenModalGroupRef?.current?.showSearchModal();
+                }}
+              >
+                <Icon
+                  name="search1"
+                  type="antdesign"
+                  size={25}
+                  color={colors['lightTheme'].textFive}
+                />
+              </TouchableOpacity>
+            </View>
           </View>
-          <ManualOrderView onDeletePress={onDeletePress} />
         </SafeAreaView>
       )}
       <CartScreenModalGroup

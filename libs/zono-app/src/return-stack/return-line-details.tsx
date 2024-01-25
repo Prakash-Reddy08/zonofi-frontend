@@ -3,7 +3,8 @@ import { DetailsItemList } from '../common';
 import { Strings } from '../constants';
 import { getFormattedAmount } from '../helpers';
 import moment from 'moment';
-import { AllReturnTypes, CategoryEnum } from '../types';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AllReturnTypes, AppName, CategoryEnum } from '../types';
 import { colors } from '../styles';
 import _ from 'lodash';
 
@@ -27,7 +28,13 @@ export const ReturnLineDetails: React.FC<ReturnLineDetailsProps> = ({
   invoiceNumber,
 }) => {
   const detailsLine1 = [
-    { header: Strings.PTS, value: getFormattedAmount(isMapped ? pts : 0) },
+    {
+      header:
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? Strings.PTS
+          : Strings.PRICE,
+      value: getFormattedAmount(isMapped ? pts : 0),
+    },
     { header: Strings.RETURN_QTY, value: quantity.toString() },
     {
       header: Strings.EXPIRY_DATE,

@@ -1,5 +1,12 @@
 import React from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  StyleProp,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../constants';
@@ -26,6 +33,7 @@ interface LatestReturnCardProps {
   onLatestPress?: () => void;
   isLoading?: boolean;
   onDownloadPress?: () => void;
+  containerStyles?: StyleProp<ViewStyle>;
 }
 
 const ICON_SIZE = 15;
@@ -37,6 +45,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   onLatestPress,
   isLoading,
   onDownloadPress,
+  containerStyles = [],
 }) => {
   const importSource = getImportSource(item?.importSource, FileTypeEnum.RETURN);
   const showDownload =
@@ -49,6 +58,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
         globalStyles.pV16,
         globalStyles.mV12,
         globalStyles.borderRd8,
+        containerStyles,
         {
           backgroundColor: colors['lightTheme'].tertiary,
         },
@@ -59,6 +69,7 @@ export const LatestReturnCard: React.FC<LatestReturnCardProps> = ({
   ) : (
     <ThreeVerticalSectionsCard
       // border={isLatest}
+      containerStyles={containerStyles}
       border={true}
       onPress={() => {
         !_.isUndefined(onPress) && onPress(item?.id);

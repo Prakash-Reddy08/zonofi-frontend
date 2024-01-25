@@ -68,7 +68,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH16,
-          globalStyles.pB10,
+          globalStyles.pB20,
           { width: ACTUAL_WIDTH },
         ]}
       >
@@ -203,7 +203,9 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({ onPress }) => {
       onPress={onPress}
       text={Strings.CHECK_OUT}
       containerStyle={[
-        globalStyles.pV20,
+        UltimateConfig.APP === AppName.PHARMCONNECT
+          ? globalStyles.pV20
+          : globalStyles.pV12,
         globalStyles.mL4,
         UltimateConfig.APP === AppName.PHARMCONNECT
           ? globalStyles.borderRd8

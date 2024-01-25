@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, Animated as RNAnimated } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Text } from 'react-native';
 import { Strings } from '../constants';
@@ -9,18 +9,41 @@ import { ZinsTooltipContent } from './zins-tooltip-content';
 
 interface ProductOtherDetailsTabProps {
   productDetails?: ProductVariants;
+  absoluteHeaderHeight?: number;
+  headerTransparentOnScroll?: RNAnimated.Value;
 }
 
 export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
   productDetails,
+  absoluteHeaderHeight = 0,
+  headerTransparentOnScroll,
 }) => {
   return (
-    <ScrollView style={[globalStyles.mH12]}>
+    <RNAnimated.ScrollView
+      style={[globalStyles.mH12, { overflow: 'visible' }]}
+      contentContainerStyle={{ paddingTop: absoluteHeaderHeight }}
+      showsVerticalScrollIndicator={false}
+      onScroll={RNAnimated.event(
+        [
+          {
+            nativeEvent: {
+              contentOffset: {
+                y: headerTransparentOnScroll,
+              },
+            },
+          },
+        ],
+        {
+          useNativeDriver: true,
+        }
+      )}
+    >
       <View
         style={[
           globalStyles.p12,
           globalStyles.borderRd8,
-          globalStyles.mT12,
+          globalStyles.shadowGrey90Effect,
+          globalStyles.mT6,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
@@ -69,7 +92,8 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
         style={[
           globalStyles.p12,
           globalStyles.borderRd8,
-          globalStyles.mT12,
+          globalStyles.shadowGrey90Effect,
+          globalStyles.mT6,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
@@ -155,7 +179,8 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
       <View
         style={[
           globalStyles.borderRd8,
-          globalStyles.mT12,
+          globalStyles.shadowGrey90Effect,
+          globalStyles.mT6,
           { backgroundColor: colors['lightTheme'].secondary },
         ]}
       >
@@ -199,6 +224,6 @@ export const ProductOtherDetailsTab: React.FC<ProductOtherDetailsTabProps> = ({
           />
         </View>
       </View>
-    </ScrollView>
+    </RNAnimated.ScrollView>
   );
 };

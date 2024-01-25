@@ -19,9 +19,10 @@ import {
   SortField,
   SortFilters,
 } from '../constants';
-import { ListInputItem, StringInputItem } from '../types';
+import { AppName, ListInputItem, StringInputItem } from '../types';
 import { isInitialSort } from '../helpers';
 import { TouchableOpacity } from 'react-native-gesture-handler';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface FilterChipProps {
   filterText: string;
@@ -93,7 +94,10 @@ export const AppliedFilters: React.FC<AppliedFiltersProps> = ({
     <View
       style={[
         {
-          backgroundColor: colors['lightTheme'].white,
+          backgroundColor:
+            UltimateConfig.APP === AppName.PHARMCONNECT
+              ? colors['lightTheme'].white
+              : colors['lightTheme'].transparent,
         },
         globalStyles.flexRow,
         globalStyles.bottomBorderR8,
