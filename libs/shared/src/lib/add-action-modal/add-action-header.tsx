@@ -1,12 +1,9 @@
 import React, { useContext } from 'react';
-import {
-  CustomSvg,
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-  globalStyles,
-} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '../contexts/ThemeContext';
+import CustomSvg from '../custom-svg/custom-svg';
+import { SHARED_SVGS } from '../assets';
+import { globalStyles } from '../styles/global-style';
 
 interface AddActionHeaderProps {
   onClose: () => void;

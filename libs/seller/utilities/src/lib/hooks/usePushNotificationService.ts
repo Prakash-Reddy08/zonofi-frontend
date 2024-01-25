@@ -5,7 +5,7 @@ import {
   onMessage,
 } from 'firebase/messaging';
 import { getConfigValue } from '@zonofi/shared';
-import { triggerToast } from '@zonofi/seller-components';
+import { triggerToast } from '@zonofi/seller-design-system';
 
 interface CustomMessagePayload {
   from: string;
