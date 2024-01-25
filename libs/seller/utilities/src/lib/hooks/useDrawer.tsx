@@ -62,6 +62,7 @@ interface useDrawerProps {
   refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
   onOpenDropdown?: Record<any, any>;
   dropdownLoading?: Record<any, boolean>;
+  disabledInputs?: Record<any, boolean>;
 }
 
 export const useDrawer = ({
@@ -78,6 +79,7 @@ export const useDrawer = ({
   refreshIcon,
   onOpenDropdown,
   dropdownLoading,
+  disabledInputs,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -114,6 +116,7 @@ export const useDrawer = ({
               required={drawerInput?.required}
               onChange={(e) => onChange(e, drawerInput?.name)}
               value={formDetails[drawerInput?.name]}
+              disabled={disabledInputs && disabledInputs[drawerInput?.name]}
               style={{
                 flex: 1,
                 marginLeft: 5,

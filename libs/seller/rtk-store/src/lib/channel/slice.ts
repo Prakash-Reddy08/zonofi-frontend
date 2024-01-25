@@ -69,78 +69,56 @@ export const commsSlice = createSlice({
         const results: Record<string, StoredFolder> = {};
         state.isUnreadSwitchEnabled = true;
 
-        function searchItems(items: StoredFolder[], parentId?: string | null) {
-          for (const item of items) {
-            // Check if the item name matches the query
-            // const unReadMessagesCountExist = item.name
-            //   .toLowerCase()
-            //   .includes(query.toLowerCase());
-            // If the item name matches or it's a channel and matches, include it
-            if (
-              item.channels &&
-              item.channels.some(
-                (channel) => state.channels[channel].unReadMessagesCount > 0
-              )
-            ) {
-              results[item.id] = {
-                ...item,
-                channels: item.channels?.filter(
-                  (channel) => state.channels[channel].unReadMessagesCount > 0
-                ),
-              };
-            }
+        
 
-            // If the item has channels, check if any channel matches the query
-            if (item.channels && item.channels.length > 0) {
-              const matchingChannels = item.channels.filter(
-                (channel) => state.channels[channel].unReadMessagesCount > 0
+      function searchItems(
+        rootFolders: StoredFolder[],
+        parentId?: string | null
+      ) {
+        for (const rootFolder of rootFolders) {
+          const updatedSubFolders: StoredFolder[] = [];
+          // Subfolder case
+          if (rootFolder.subFolders) {
+            for (const subfolder of rootFolder.subFolders) {
+              //If subfolder name doesnt match. find if any of the channel inside matches only then push filtered channels
+              const subChannelMatches = subfolder.channels?.filter(
+                (chnl) => state.channels[chnl].unReadMessagesCount > 0
               );
-              if (matchingChannels.length > 0) {
-                results[item.id] = { ...item, channels: matchingChannels };
+              if (subChannelMatches && subChannelMatches?.length > 0) {
+                updatedSubFolders.push({
+                  ...subfolder,
+                  channels: subChannelMatches,
+                });
               }
-            }
-
-            // If the item has subfolders, search for matches inside
-            if (item.subFolders && item.subFolders.length > 0) {
-              const isThisParentHasMatchingSubChannels = item.subFolders.some(
-                (subfolder) => {
-                  if (
-                    subfolder?.channels &&
-                    subfolder.channels.some(
-                      (channel) =>
-                        state.channels[channel].unReadMessagesCount > 0
-                    )
-                  ) {
-                    return true;
-                  }
-                  return false;
-                }
-              );
-              if (isThisParentHasMatchingSubChannels) {
-                results[item.id] = {
-                  ...item,
-                  subFolders: item.subFolders?.filter((subfolder) => {
-                    if (
-                      subfolder?.channels &&
-                      subfolder.channels.some(
-                        (channel) =>
-                          state.channels[channel].unReadMessagesCount > 0
-                      )
-                    ) {
-                      return true;
-                    }
-                    return false;
-                  }),
-                };
-              }
-            }
-
-            // Include parent folders in the results with parentId preserved
-            if (parentId && results[parentId]) {
-              results[item.id] = { ...item, parentId };
             }
           }
+
+          const updatedSubChannels: string[] = [];
+
+          if (rootFolder.channels) {
+            for (const channel of rootFolder.channels) {
+              const channelNameMatches =
+                state.channels[channel].unReadMessagesCount > 0;
+
+              if (channelNameMatches) {
+                updatedSubChannels.push(channel);
+              }
+            }
+          }
+          if (updatedSubChannels.length > 0 || updatedSubFolders.length > 0) {
+            results[rootFolder.id] = {
+              ...rootFolder,
+              channels: updatedSubChannels,
+              subFolders: updatedSubFolders,
+            };
+          }
+
+          // Include parent folders in the results with parentId preserved
+          if (parentId && results[parentId]) {
+            results[rootFolder.id] = { ...rootFolder, parentId };
+          }
         }
+      }
 
         const foldersArray = Object.values(data.folders);
         searchItems(foldersArray);
@@ -169,95 +147,76 @@ export const commsSlice = createSlice({
       ): Record<string, StoredFolder> {
         const results: Record<string, StoredFolder> = {};
 
-        function searchItems(items: StoredFolder[], parentId?: string | null) {
-          for (const item of items) {
+        function searchItems(
+          rootFolders: StoredFolder[],
+          parentId?: string | null
+        ) {
+          for (const rootFolder of rootFolders) {
             // Check if the item name matches the query
-            const itemNameMatches = item.name
+            const itemNameMatches = rootFolder.name
               .toLowerCase()
               .includes(query.toLowerCase());
 
-            // If the item name matches or it's a channel and matches, include it
-            if (
-              itemNameMatches ||
-              (item.channels &&
-                item.channels.some((channel) =>
-                  state.channels[channel].channelName
+            // If root folder name matches, return entire folder , dont perform any additional query
+            if (itemNameMatches) {
+              results[rootFolder.id] = rootFolder;
+            } else {
+              const updatedSubFolders: StoredFolder[] = [];
+              // Subfolder case
+              if (rootFolder.subFolders) {
+                for (const subfolder of rootFolder.subFolders) {
+                  const subFolderNameMatches = subfolder.name
                     .toLowerCase()
-                    .includes(query.toLowerCase())
-                ))
-            ) {
-              results[item.id] = {
-                ...item,
-                channels: item.channels?.filter((channel) =>
-                  state.channels[channel].channelName
-                    .toLowerCase()
-                    .includes(query.toLowerCase())
-                ),
-              };
-            }
+                    .includes(query.toLowerCase());
 
-            // If the item has channels, check if any channel matches the query
-            if (item.channels && item.channels.length > 0) {
-              const matchingChannels = item.channels.filter((channel) =>
-                state.channels[channel].channelName
-                  .toLowerCase()
-                  .includes(query.toLowerCase())
-              );
-              if (matchingChannels.length > 0) {
-                results[item.id] = { ...item, channels: matchingChannels };
-              }
-            }
-
-            // If the item has sub folders, check if any subfolder matches the query
-            if (item.subFolders && item.subFolders.length > 0) {
-              const matchingSubfolders = item.subFolders.filter((subfolder) =>
-                subfolder.name.toLowerCase().includes(query.toLowerCase())
-              );
-              if (matchingSubfolders.length > 0) {
-                results[item.id] = { ...item, subFolders: matchingSubfolders };
-              }
-            }
-
-            // If the item has subfolders, search for matches inside
-            if (item.subFolders && item.subFolders.length > 0) {
-              const isThisParentHasMatchingSubChannels = item.subFolders.some(
-                (subfolder) => {
-                  if (
-                    subfolder?.channels &&
-                    subfolder.channels.some((channel) =>
-                      state.channels[channel].channelName
-                        .toLowerCase()
-                        .includes(query.toLowerCase())
-                    )
-                  ) {
-                    return true;
-                  }
-                  return false;
-                }
-              );
-              if (isThisParentHasMatchingSubChannels) {
-                results[item.id] = {
-                  ...item,
-                  subFolders: item.subFolders?.filter((subfolder) => {
-                    if (
-                      subfolder?.channels &&
-                      subfolder.channels.some((channel) =>
-                        state.channels[channel].channelName
+                  if (subFolderNameMatches) {
+                    updatedSubFolders.push(subfolder);
+                  } else {
+                    //If subfolder name doesnt match. find if any of the channel inside matches only then push filtered channels
+                    const subChannelMatches = subfolder.channels?.filter(
+                      (chnl) =>
+                        state.channels[chnl].channelName
                           .toLowerCase()
                           .includes(query.toLowerCase())
-                      )
-                    ) {
-                      return true;
+                    );
+                    if (subChannelMatches && subChannelMatches?.length > 0) {
+                      updatedSubFolders.push({
+                        ...subfolder,
+                        channels: subChannelMatches,
+                      });
                     }
-                    return false;
-                  }),
+                  }
+                }
+              }
+
+              const updatedSubChannels: string[] = [];
+
+              if (rootFolder.channels) {
+                for (const channel of rootFolder.channels) {
+                  const channelNameMatches = state.channels[channel].channelName
+                    .toLowerCase()
+                    .includes(query.toLowerCase());
+
+                  if (channelNameMatches) {
+                    updatedSubChannels.push(channel);
+                  }
+                }
+              }
+              if (
+                updatedSubChannels.length > 0 ||
+                updatedSubFolders.length > 0
+              ) {
+                results[rootFolder.id] = {
+                  ...rootFolder,
+                  channels: updatedSubChannels,
+                  subFolders: updatedSubFolders,
                 };
               }
             }
 
             // Include parent folders in the results with parentId preserved
             if (parentId && results[parentId]) {
-              results[item.id] = { ...item, parentId };
+              results[rootFolder.id] = { ...rootFolder, parentId };
             }
           }
         }

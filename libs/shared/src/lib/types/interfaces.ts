@@ -55,7 +55,7 @@ export type DivisionDrawerKey = 'details';
 
 export type CustomerDrawerKey = 'details';
 
-export type CFADrawerKey = 'details' | 'customers';
+export type CFADrawerKey = 'details';
 
 export type HeadDivisionDrawerKey = 'details';
 
@@ -324,7 +324,7 @@ export type DivisionColumnKey =
   | 'noOfCustomers'
   | 'action';
 
-export type HeadDivisionColumnKey = 'name' | 'code';
+export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
   | 'customerSelection'

@@ -15,7 +15,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'title',
-                label: 'Product Title',
+                label: 'Product Name',
                 required: false,
                 placeholder: 'Enter product name',
               },
@@ -48,7 +48,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'upc',
-                label: 'UPC',
+                label: 'UPC Code',
                 required: false,
                 placeholder: 'Ex: DR394883F',
               },
@@ -66,7 +66,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'dropdownInput',
                 name: 'headDivision',
-                label: 'Head Division',
+                label: 'Header Division',
                 required: false,
                 placeholder: 'Select',
               },
@@ -93,14 +93,14 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'pts',
-                label: 'PTS',
+                label: 'Buyer Price',
                 required: false,
                 placeholder: '0.00',
               },
               {
                 inputType: 'textInput',
                 name: 'ptr',
-                label: 'PTR',
+                label: 'PTR (Price to Retailer)',
                 required: false,
                 placeholder: '0.00',
               },
@@ -111,7 +111,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'mrp',
-                label: 'MRP',
+                label: 'MRP (Maximum Retail Price)',
                 required: false,
                 placeholder: '0.00',
               },
@@ -220,7 +220,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'minOrderQty',
-                label: 'Min Order Qty',
+                label: 'Minimum Order Quantity',
                 required: false,
                 placeholder: 'Ex: 10',
               },
@@ -231,14 +231,14 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'maxOrderQty',
-                label: 'Max Order Qty',
+                label: 'Maximum Order Quantity',
                 required: false,
                 placeholder: 'Ex: 100',
               },
               {
                 inputType: 'textInput',
                 name: 'qtyMultiplier',
-                label: 'Qty Multiplier',
+                label: 'Quantity Multiplier',
                 required: false,
                 placeholder: 'Ex: 2',
               },
@@ -255,10 +255,9 @@ export const ProductsDrawerConfig: Record<
               },
               {
                 inputType: 'textInput',
-                name: 'conditions',
-                label: 'Conditions',
+                name: 'shelfLife',
+                label: 'Shelf Life',
                 required: false,
-                placeholder: 'Enter few conditions',
               },
             ],
           },
@@ -266,9 +265,10 @@ export const ProductsDrawerConfig: Record<
             inputs: [
               {
                 inputType: 'textInput',
-                name: 'shelfLife',
-                label: 'Shelf Life',
+                name: 'conditions',
+                label: 'Conditions',
                 required: false,
+                placeholder: 'Enter few conditions',
               },
             ],
           },

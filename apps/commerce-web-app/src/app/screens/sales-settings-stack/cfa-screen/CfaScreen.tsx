@@ -1,24 +1,20 @@
 import {
-  AllInclusiveDrawer,
   CustomPopUp,
   CustomSvg,
   Environment,
   LinearGradientCard,
-  LoadingSpinner,
   TableSkeleton,
   ThemeContext,
   colors,
   getConfigValue,
   highlight,
 } from '@zonofi/shared';
-import React, { useState, useEffect, useContext, useMemo } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
-  CfaFormDetails,
   dispatch,
   getAppliedFilters,
-  getConfigByDrawerKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -33,6 +29,7 @@ import {
 import { Pressable, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
+  CfaAddDrawer,
   CfaDetailsDrawer,
   CfaList,
   CfaSearchCard,
@@ -69,32 +66,6 @@ export const CfaScreen: React.FC = () => {
   }>({
     open: false,
     type: 'new',
-  });
-
-  const drawerConfig = useAppSelector(getConfigByDrawerKey('CFADrawer'));
-
-  const detailsInitialState = useMemo(() => {
-    return {
-      name: '',
-      code: '',
-      phone: '',
-      email: '',
-      address: '',
-      pin: '',
-      city: '',
-      state: '',
-      country: '',
-      divisions: '',
-      customers: '',
-    };
-  }, []);
-
-  const [cfaDetails, setCfaDetails] =
-    useState<CfaFormDetails>(detailsInitialState);
-  const [formEdited, setFormEdited] = useState(false);
-  const [errorModal, setErrorModal] = useState({
-    show: false,
-    message: '',
   });
 
   const onSelectPage = (pageSize: number) => {
@@ -376,49 +347,6 @@ export const CfaScreen: React.FC = () => {
     );
   };
 
-  const onCloseAddCfaDrawer = (refreshList: boolean) => {
-    setIsOpenDrawer({
-      open: false,
-      type: 'new',
-    });
-    if (refreshList) {
-      // getProducts();
-    } else {
-      setCfaDetails(detailsInitialState);
-    }
-  };
-
-  const onChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string
-  ) => {
-    setFormEdited(true);
-    setCfaDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: e.target.value,
-      };
-    });
-  };
-
-  const drawer = useDrawer({
-    drawerConfig,
-    onChange,
-    formDetails: cfaDetails,
-    tabIcons: [
-      {
-        icon: SVGS.Details,
-        focused: isPharmconnect ? SVGS.DetailsGreen : SVGS.DetailsBlue,
-      },
-      {
-        icon: SVGS.OtherInfo,
-        focused: isPharmconnect ? SVGS.OtherInfoGreen : SVGS.OtherInfoBlue,
-      },
-    ],
-  });
-
-  const onSave = () => {};
-
   const onClickEdit = (selectedCFAId: string) => {
     setIsOpenDrawer({
       open: true,
@@ -426,25 +354,6 @@ export const CfaScreen: React.FC = () => {
     });
     cfaDetailsAPI(selectedCFAId);
   };
-
-  useEffect(() => {
-    if (cfaDetailsAPIResponse?.isSuccess && cfaDetailsAPIResponse?.data?.cfa) {
-      const details = cfaDetailsAPIResponse?.data?.cfa;
-      setCfaDetails({
-        name: details?.supplierName,
-        code: details?.fulfillmentLocationCode,
-        phone: details?.phone,
-        email: details?.email,
-        address: details?.fulfillmentAddress,
-        pin: details?.postalCode,
-        city: details?.city?.name,
-        state: details?.state?.name,
-        country: details?.country,
-        divisions: details?.numberOfDivisions?.toString(),
-        customers: details?.numberOfCustomers?.toString(),
-      });
-    }
-  }, [cfaDetailsAPIResponse]);
 
   return (
     <LinearGradient
@@ -538,20 +447,12 @@ export const CfaScreen: React.FC = () => {
         onClose={onCloseDrawer}
         locationId={selectedId}
       />
-      <AllInclusiveDrawer
-        open={isOpenDrawer?.open}
-        closeDrawer={onCloseAddCfaDrawer}
-        type={isOpenDrawer?.type}
-        isLoading={cfaDetailsAPIResponse?.isLoading}
-        isError={cfaDetailsAPIResponse?.isError}
-        btnIsLoading={false}
-        btnText={false ? 'Please Wait...' : 'Save'}
-        isBtnDisabled={false}
-        onSubmit={onSave}
-        tabs={drawer.tabs}
-        formEdited={formEdited}
-        setFormEdited={setFormEdited}
-        drawerName="CFA"
+      <CfaAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        getCfas={getData}
+        cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
+        getCfaResponseIsLoading={cfaDetailsAPIResponse?.isLoading}
       />
     </LinearGradient>
   );

@@ -41,7 +41,9 @@ import {
   SuggestedProducts,
   OrderLogsRequest,
   OrderLogsResponse,
-  OrderLogsTypes
+  OrderLogsTypes,
+  UpdatePoFileRequest,
+  UpdatePoFileResponse,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
@@ -281,6 +283,51 @@ export const ordersApi = Api.injectEndpoints({
         method: 'GET',
       }),
       providesTags: ['ActiveOrder'],
+    }),
+    updatePoFile: builder.mutation<
+      UpdatePoFileResponse,
+      {
+        inviteId: string;
+        body: UpdatePoFileRequest;
+      }
+    >({
+      query: (args) => {
+        return {
+          url: `commerce-v2/poFile/${args.inviteId}`,
+          method: 'PUT',
+          body: args.body,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then(() => {
+            dispatch(
+              ordersApi.endpoints.getTrackPODetails.initiate({
+                workspaceId: request.body.workpsaceId ?? '',
+                body: {
+                  pofileId: request.body.poFileId ?? '',
+                  includeInCartItemsOnly: true,
+                  includePromotion: true,
+                },
+              })
+            )
+              .unwrap()
+              .then((response) => {
+                if (response) {
+                  dispatch(updatePOFile({ response }));
+                }
+              });
+            dispatch(
+              ordersApi.endpoints.cartSummary.initiate({
+                sellerWorkspaceId: request.body.workpsaceId,
+                customerId: request.body.customerId,
+              })
+            );
+          })
+          .catch((x) => {
+            console.error(x);
+          });
+      },
     }),
     deletePoFile: builder.mutation<DeletePoFileResponse, DeletePoFileRequest>({
       query: (args) => {
@@ -783,7 +830,7 @@ export const ordersApi = Api.injectEndpoints({
                   sku: x.updatedFields?.productDetails?.sku,
                   oldProductName: x.updatedFields?.oldProductDetails?.name,
                   oldSku: x.updatedFields?.oldProductDetails?.sku,
-                }
+                };
               } else {
                 return {
                   ...x,
@@ -791,7 +838,7 @@ export const ordersApi = Api.injectEndpoints({
                   productName:
                     obj.productDetails?.name ?? obj?.productDetails ?? '-',
                   sku: obj?.productDetails?.sku ?? '-',
-                }
+                };
               }
             });
             return { ...obj, data: data };
@@ -861,4 +908,5 @@ export const {
   useUpdateOrderByCfaMutation,
   useSuggestedMappingProductsMutation,
   useGetOrdersLogsMutation,
+  useUpdatePoFileMutation,
 } = ordersApi;

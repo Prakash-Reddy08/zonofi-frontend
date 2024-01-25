@@ -770,7 +770,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               }}
               sx={itemStyle}
               onContextMenu={(e) => {
-                if (isUserPermittedToCreateChannel) {
+                if (
+                  isUserPermittedToCreateChannel &&
+                  ['principal', 'cfa'].includes(loggedInUser)
+                ) {
                   handleItemClickForAnchor(e);
                   setRightClickPopoverOpen(true);
                   if (listItem.isFolder) {
@@ -889,7 +892,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                     )}
                   {(currentChannelId === listItem.id ||
                     (listItem.isFolder && true)) &&
-                    listItem.role === 'ADMIN' && (
+                    (listItem.role === 'ADMIN' ||
+                      (listItem.isFolder &&
+                        isUserPermittedToCreateChannel)) && (
                       <Icon
                         onPress={(e) => {
                           handleItemClickForAnchor(e);

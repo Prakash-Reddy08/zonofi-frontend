@@ -11,13 +11,13 @@ import Icon from 'react-native-easy-icon';
 interface AddActionHeaderProps {
   onClose: () => void;
   headerText?: string;
-  subHeaderText?: string;
+  subHeader?: string | React.ReactNode;
 }
 
 export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
   onClose,
   headerText,
-  subHeaderText,
+  subHeader,
 }) => {
   const { theme } = useContext(ThemeContext);
   const goBack = () => {};
@@ -69,7 +69,7 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
                 color: theme.text.tertiary,
               }}
             >
-              {subHeaderText}
+              {subHeader}
             </div>
           </div>
         </div>
