@@ -8,6 +8,7 @@ import {
 } from '@zonofi/shared';
 import { SelectChangeEvent } from '@mui/material';
 import {
+  CreateCustomerRequest,
   CustomerFormDetails,
   CustomerSearchResponse,
   dispatch,
@@ -46,6 +47,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const detailsInitialState = useMemo(() => {
     return {
+      id: '',
       name: '',
       companyName: '',
       code: '',
@@ -186,33 +188,43 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   });
 
   const onSave = () => {
+    let newCustomer: CreateCustomerRequest = {
+      senderWorkspaceId: workspaceId,
+      phone: '+91' + customerDetails?.mobile,
+      customerDetails: {
+        name: customerDetails?.name,
+        companyName: customerDetails?.companyName,
+        telephone: '+91' + customerDetails?.mobile,
+        email: customerDetails?.email,
+        CSTNumber: customerDetails?.cst,
+        gstin: customerDetails?.gst,
+        dlNumber: customerDetails?.dlNumber,
+        dlExpiry: customerDetails?.dlExpiry
+          ? dayjs(customerDetails?.dlExpiry).format('YYYY-MM-DD')
+          : '',
+        distributorCode: customerDetails?.code,
+        physicalAddress: {
+          address1: customerDetails?.address,
+          address2: '',
+        },
+        postalCode: customerDetails?.pin,
+        stateCode: customerDetails?.state?.value,
+        countryCode: 'IN',
+        cityName: customerDetails?.city,
+      },
+    };
+    if (customerDetails?.id !== '') {
+      newCustomer = {
+        ...newCustomer,
+        customerDetails: {
+          ...newCustomer?.customerDetails,
+          id: customerDetails?.id,
+        },
+      };
+    }
     createCustomerAPI({
       workspaceId: workspaceId,
-      body: {
-        senderWorkspaceId: workspaceId,
-        phone: '+91' + customerDetails?.mobile,
-        customerDetails: {
-          name: customerDetails?.name,
-          companyName: customerDetails?.companyName,
-          telephone: '+91' + customerDetails?.mobile,
-          email: customerDetails?.email,
-          CSTNumber: customerDetails?.cst,
-          gstin: customerDetails?.gst,
-          dlNumber: customerDetails?.dlNumber,
-          dlExpiry: customerDetails?.dlExpiry
-            ? dayjs(customerDetails?.dlExpiry).format('YYYY-MM-DD')
-            : '',
-          distributorCode: customerDetails?.code,
-          physicalAddress: {
-            address1: customerDetails?.address,
-            address2: '',
-          },
-          postalCode: customerDetails?.pin,
-          stateCode: customerDetails?.state?.value,
-          countryCode: 'IN',
-          cityName: customerDetails?.city,
-        },
-      },
+      body: newCustomer,
     });
   };
 

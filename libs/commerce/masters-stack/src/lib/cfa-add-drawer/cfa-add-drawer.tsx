@@ -3,6 +3,7 @@ import { SelectChangeEvent } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CfaFormDetails,
+  CfaUpdateRequest,
   LocationDetails,
   dispatch,
   getConfigByDrawerKey,
@@ -162,27 +163,31 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   });
 
   const onSave = () => {
+    let newCfa: CfaUpdateRequest = {
+      supplierName: cfaDetails?.name,
+      fulfillmentLocationCode: cfaDetails?.code,
+      fulfillmentAddress: cfaDetails?.address,
+      GSTNumber: cfaDetails?.gstNumber,
+      businessPan: cfaDetails?.businessPan,
+      postalCode: cfaDetails?.pin,
+      stateCode: cfaDetails?.state?.value,
+      country: cfaDetails?.country,
+      workspaceId: workspaceId,
+      cityName: cfaDetails?.city,
+      phone: cfaDetails?.phone ?? '',
+      email: cfaDetails?.email ?? '',
+    };
+
+    if (cfaDetails?.id !== '') {
+      newCfa = {
+        id: cfaDetails?.id,
+        ...newCfa,
+      };
+    }
+
     createCfaAPI({
       workspaceId: workspaceId,
-      body: {
-        supplierName: cfaDetails?.name,
-        fulfillmentLocationCode: cfaDetails?.code,
-        fulfillmentAddress: cfaDetails?.address,
-        GSTNumber: cfaDetails?.gstNumber,
-        businessPan: cfaDetails?.businessPan,
-        postalCode: cfaDetails?.pin,
-        stateId: cfaDetails?.state?.value,
-        country: cfaDetails?.country,
-        workspaceId: workspaceId,
-        cityName: cfaDetails?.city,
-        phone: cfaDetails?.phone ?? '',
-        email: cfaDetails?.email ?? '',
-        state: {
-          name: cfaDetails?.state?.label,
-          stateCode: cfaDetails?.state?.value,
-          gstStatecode: cfaDetails?.state?.value,
-        },
-      },
+      body: newCfa,
     });
   };
 
