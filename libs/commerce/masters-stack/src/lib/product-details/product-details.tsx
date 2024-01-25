@@ -9,25 +9,39 @@ import {
   getFormattedAmount,
   CustomPopUp,
   Strings,
+  WarningModal,
+  Switch,
 } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
+  lockProduct?: () => void | undefined;
+  isActiveForOrder: boolean
 }
 
 export const ProductDetails: React.FC<ProductDetailsProps> = ({
   productDetails,
   enableIcon,
+  lockProduct,
+  isActiveForOrder
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [info, setInfo] = useState(false);
-  console.log(productDetails?.MRP, 'productDetailsDivision');
+  const [showWarningModal, setShowWarningModal] = useState(false);
+
+  const userType = useGetLoggedInUserType();
+
+  const renderDescription = () =>
+    `Are you sure you want to ${
+      !isActiveForOrder ? 'Unlock' : 'Lock'
+    } this product?`;
+
   const getTag = (text: string, icon?: string, type?: boolean) => {
     return (
       <View
@@ -66,7 +80,53 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   };
   const data = [
     {
-      heading: 'Product Details',
+      heading: (
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Text
+            style={[
+              styles.heading,
+              {
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                color: theme.text.primary,
+              },
+            ]}
+          >
+            Product Details
+          </Text>
+          {userType === 'cfa' && (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon
+                name={'locked'}
+                type="fontisto"
+                size={16}
+                color="#4E4E4E"
+                style={{ marginRight: 5 }}
+              />
+              <Text
+                style={{
+                  color: theme.text.primary,
+                  fontSize: 16,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  marginRight: 5,
+                }}
+              >
+                Lock For Order
+              </Text>
+              <Switch
+                isEnable={!isActiveForOrder}
+                onChange={() => setShowWarningModal(true)}
+                switchContainerStyles={{marginTop: 2.5}}
+              />
+            </View>
+          )}
+        </View>
+      ),
       value: (
         <View>
           <DetailsItem
@@ -317,15 +377,34 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
     },
   ];
   return (
-    <ScrollView style={styles.container}>
-      {data.map((item) => (
-        <ProductDetailsSection
-          heading={item.heading}
-          value={item.value}
-          divider={item.divider}
-        />
-      ))}
-    </ScrollView>
+    <>
+      <ScrollView style={styles.container}>
+        {data.map((item) => (
+          <ProductDetailsSection
+            heading={item.heading}
+            value={item.value}
+            divider={item.divider}
+          />
+        ))}
+      </ScrollView>
+      <WarningModal
+        title={'Warning'}
+        show={showWarningModal}
+        onClickClose={() => {
+          setShowWarningModal(false);
+        }}
+        description={renderDescription()}
+        btnLeftText={'Cancel'}
+        btnLeftOnClick={() => {
+          setShowWarningModal(false);
+        }}
+        btnRightText={!isActiveForOrder ? 'Unlock' : 'Lock'}
+        btnRightOnClick={() => { 
+          lockProduct && lockProduct()
+          setShowWarningModal(false);
+        }}
+      />
+    </>
   );
 };
 
@@ -334,6 +413,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 20,
     flex: 1,
+  },
+  heading: {
+    fontSize: 16,
+    paddingLeft: 10,
   },
   margin: { marginVertical: 25 },
   row: {

@@ -514,6 +514,7 @@ export const ProductsScreen: React.FC = () => {
         data={item?.productVariants[0]}
         enableDivider={true}
         keyboardItemMetaData={keyboardItemMetaData}
+        isActiveForOrder={item?.isActiveForOrder}
       />
     );
   };
@@ -780,6 +781,7 @@ export const ProductsScreen: React.FC = () => {
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
+        fetchProducts={getProducts}
       />
       <ProductAddDrawer
         getProducts={getProducts}

@@ -7,6 +7,8 @@ import {
   useAppSelector,
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
+  useUpdateProductLockByCfaMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -25,6 +27,7 @@ import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
 import { AddToCart } from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 const emptyState = {
   title: '',
@@ -54,6 +57,7 @@ const emptyState = {
   collections: [],
   MRP: '',
   packingInfo: '',
+  isActiveForOrder: true,
 };
 
 export interface ProductDetailsDrawerProps {
@@ -63,6 +67,7 @@ export interface ProductDetailsDrawerProps {
   includeSku?: boolean;
   showAddToCart?: boolean;
   selectedSku?: string;
+  fetchProducts?: () => void;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -72,6 +77,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   includeSku = false,
   showAddToCart = true,
   selectedSku,
+  fetchProducts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -85,6 +91,26 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
+  const [updateProductLock, productLockResponse] =
+    useUpdateProductLockByCfaMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [isActiveOrder, setIsActiveOrder] = useState(true);
+
+  useEffect(() => {
+    if (productLockResponse?.isSuccess) {
+      setIsActiveOrder(!isActiveOrder);
+      setTimeout(() => {
+        fetchProducts && fetchProducts();
+      },1000)
+    }
+  }, [productLockResponse]);
+  const locationId = productDetails?.cfa ? productDetails?.cfa[0]?.cfaId : '';
+
+  useEffect(() => {
+    setIsActiveOrder(
+      productDetails?.isActiveForOrderCfaIds?.includes(locationId) ?? true
+    );
+  }, [productDetails]);
 
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
@@ -195,6 +221,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         stock: data?.stock,
         ZINS: data?.ZINS,
         minRemShelfLife: data?.minRemShelfLife ?? 0,
+        isActiveForOrderCfaIds: data?.isActiveForOrderCfaIds ?? [],
       });
     }
   }, [submitResponse?.data?.products]);
@@ -242,6 +269,20 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <ProductDetails
           productDetails={productDetails}
           enableIcon={enableIcon}
+          isActiveForOrder={isActiveOrder}
+          lockProduct={() => {
+            selectedId &&
+              updateProductLock({
+                workspaceId: workspaceId,
+                body: {
+                  cfaId: productDetails?.cfa
+                    ? productDetails?.cfa[0]?.cfaId
+                    : '',
+                  productVariantId: selectedId?.toString(),
+                  isActiveForOrder: !isActiveOrder,
+                },
+              });
+          }}
         />
       ),
     },
