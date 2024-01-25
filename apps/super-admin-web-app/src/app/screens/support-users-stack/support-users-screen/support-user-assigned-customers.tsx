@@ -25,7 +25,6 @@ import {
   AssignedCustomersColumnKey,
   SelectDropDown,
   LoadingSpinner,
-  WarningModal,
 } from '@zonofi/shared';
 import dayjs from 'dayjs';
 import Icon from 'react-native-easy-icon';
@@ -35,6 +34,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import WarningModal from 'libs/seller/components/src/lib/Settings/warningModal';
 
 import Popup from 'reactjs-popup';
 import {

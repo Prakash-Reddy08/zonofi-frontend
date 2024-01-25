@@ -19,7 +19,10 @@ interface CreateSupportUser {
   emailAdress: string;
 }
 
-export const AddSupportUserAction: React.FC = () => {
+interface Props {
+  getSupportList: () => void;
+}
+export const AddSupportUserAction: React.FC<Props> = ({ getSupportList }) => {
   const { theme } = useContext(ThemeContext);
   const [createUser, createUserResponse] = useAddSupportUserMutation();
   const initialUserDetails = {
@@ -254,6 +257,7 @@ export const AddSupportUserAction: React.FC = () => {
   React.useEffect(() => {
     if (createUserResponse.isSuccess) {
       setShowInviteDetails(true);
+      getSupportList();
     }
     if (createUserResponse.isSuccess || createUserResponse.isError) {
       setUserInputError(initialUserInputError);

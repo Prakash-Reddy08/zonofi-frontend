@@ -12,7 +12,6 @@ import {
   fontConfig,
   CustomPopUp,
   Button,
-  WarningModal,
   AddActionModal,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -35,6 +34,7 @@ import {
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import {  isEmpty } from 'lodash';
+import WarningModal from '../Settings/warningModal';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];

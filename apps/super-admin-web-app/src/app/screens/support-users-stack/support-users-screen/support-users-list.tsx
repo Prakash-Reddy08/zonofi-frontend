@@ -60,14 +60,7 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
   ];
 
   const onNavigate = (user: MappedWorskpaceForSupportResponse) => {
-    const mappedWorkspaces: Record<string, WorkspaceRoleEntry> =
-      user.workspaceRoles.reduce((selectedWorkspacesObj, currentWorkSpace) => {
-        selectedWorkspacesObj[currentWorkSpace.workspace.id] = currentWorkSpace;
-
-        return selectedWorkspacesObj;
-      }, {});
-
-    dispatch(updateSelectedSupportUser({ user, mappedWorkspaces }));
+    dispatch(updateSelectedSupportUser(user));
     navigation(USERS_LIST.MANAGE_ACCESS, {
       state: {
         headerText: user.firstName,
@@ -78,8 +71,8 @@ export const NewSupportUserList: React.FC<NewSupportUserList> = ({
   const getRowCellDataMap = (userList: MappedWorskpaceForSupportResponse[]) => {
     return userList.map((user: MappedWorskpaceForSupportResponse) => ({
       user: {
-        companyName: user.firstName,
-        profilePic: user.profilePic,
+        companyName: user?.firstName ?? '',
+        profilePic: user?.profilePic ?? '',
         textStyle: { color: theme.text.primary },
       },
       mobile: user?.mobile ? `+91 ${user.mobile.slice(3)}` : '-',

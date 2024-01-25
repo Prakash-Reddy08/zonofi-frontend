@@ -23,6 +23,6 @@ export const supportUserConfig: Record<SupportUserColumnKey, ColumnConfig> = {
     name: '',
     alignment: 'flex-end',
     flexDirection: 'row',
-    isComponent: true,
+    field: 'component',
   },
 };

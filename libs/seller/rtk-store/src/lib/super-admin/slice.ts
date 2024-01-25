@@ -8,21 +8,15 @@ import { RootState } from '../root';
 import { superAdminApi } from './api';
 
 export const SUPER_ADMIN_FEATURE_KEY = 'supeAdmin';
-export interface SelectedSupportUser {
-  user: MappedWorskpaceForSupportResponse | null;
-  mappedWorkspaces: Record<string, WorkspaceRoleEntry>;
-}
+
 export interface SuperAdminState {
   rolesList: GetWorkspaceRolesResponse;
-  selectedSupportUser: SelectedSupportUser;
+  selectedSupportUser: MappedWorskpaceForSupportResponse | null;
 }
 
 export const initialSuperAdminState: SuperAdminState = {
   rolesList: { roles: [] },
-  selectedSupportUser: {
-    user: null,
-    mappedWorkspaces: {},
-  },
+  selectedSupportUser: null,
 };
 
 export const superAdminSlice = createSlice({
@@ -43,7 +37,7 @@ export const superAdminSlice = createSlice({
     },
     updateSelectedSupportUser(
       state,
-      action: PayloadAction<SelectedSupportUser>
+      action: PayloadAction<MappedWorskpaceForSupportResponse>
     ) {
       state.selectedSupportUser = action.payload;
     },

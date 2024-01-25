@@ -7,6 +7,7 @@ import {
   colors,
   highlight,
   Modal as CustomModal,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
 import {
@@ -165,7 +166,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
                 height: 100,
                 width: 100,

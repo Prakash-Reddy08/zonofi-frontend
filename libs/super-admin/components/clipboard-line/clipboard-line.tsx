@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { Z_SVGS } from '../../../seller/design-system/src';
-import { ThemeContext, colors } from '../../../shared/src';
+import { ThemeContext, colors } from '@zonofi/shared';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 interface ClipBoardLine {
   header: string;
@@ -29,7 +29,7 @@ export const ClipBoardLine: React.FC<ClipBoardLine> = ({ header, text }) => {
       <div style={{ display: 'flex', flexDirection: 'row' }}>
         <div
           style={{
-            color: colors.pianoBlack.color,
+            color: colors.raisinBlack.secondary,
             fontFamily: theme.fontConfig.regular.fontFamily,
             fontWeight: '400',
             fontSize: 16,

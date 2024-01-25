@@ -25,7 +25,12 @@ export const SupportUsers: React.FC = () => {
   const [supportUserList, setSupportUserList] = React.useState<
     MappedWorskpaceForSupportResponse[]
   >([]);
-  const getSupportListData = () => {
+
+  const getSupportList = () => {
+    fetchsupportList('');
+  };
+
+  const filterSupportListData = () => {
     return Object.values(supportListResponse.data ?? {})?.filter(
       (user) => user.role === 'support'
     );
@@ -37,7 +42,7 @@ export const SupportUsers: React.FC = () => {
 
   React.useEffect(() => {
     if (supportListResponse.isSuccess) {
-      setSupportUserList(getSupportListData);
+      setSupportUserList(filterSupportListData());
     }
   }, [supportListResponse]);
 
@@ -56,7 +61,7 @@ export const SupportUsers: React.FC = () => {
         )
       );
     } else if (searchTerm?.length === 0) {
-      setSupportUserList(getSupportListData());
+      setSupportUserList(filterSupportListData());
     }
   }, [searchTerm]);
 
@@ -80,7 +85,9 @@ export const SupportUsers: React.FC = () => {
             placeholderText: 'Search by user, mobile number and email Id',
             searchKeyboardHandler: false,
           }}
-          extraJSXElements={[<AddSupportUserAction />]}
+          extraJSXElements={[
+            <AddSupportUserAction getSupportList={getSupportList} />,
+          ]}
         />
       </div>
       {supportListResponse?.isUninitialized ||
@@ -89,6 +96,7 @@ export const SupportUsers: React.FC = () => {
       ) : (
         <NewSupportUserList
           userList={supportUserList}
+          // @ts-ignore
           columnConfig={columnConfig}
         />
       )}

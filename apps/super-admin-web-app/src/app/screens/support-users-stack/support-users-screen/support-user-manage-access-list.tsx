@@ -10,7 +10,6 @@ import {
   ModalType,
   SelectDropDown,
   ThemeContext,
-  WarningModal,
   colors,
 } from '@zonofi/shared';
 import { SHARED_SVGS as SVGS } from '@zonofi/shared';
@@ -20,7 +19,11 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
 import {
   CustomerWorkspace,
+  MappedWorskpaceForSupportResponse,
+  WorkspaceRoleEntry,
+  dispatch,
   getSelectedSupportUser,
+  updateSelectedSupportUser,
   useAddSupportUserMutation,
   useAppSelector,
   useDeleteCustomerMutation,
@@ -29,6 +32,7 @@ import {
 import moment from 'moment';
 import { useLocation } from 'react-router-dom';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
+import WarningModal from 'libs/seller/components/src/lib/Settings/warningModal';
 
 const initialRoleList = [
   { id: 'cfa', mainText: 'CFA' },
@@ -78,7 +82,9 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
 
   const { theme } = useContext(ThemeContext);
   const [isOpenModal, setIsOpenModal] = React.useState(false);
-  const selectedSupportUser = useAppSelector(getSelectedSupportUser);
+  const selectedSupportUser: MappedWorskpaceForSupportResponse = useAppSelector(
+    getSelectedSupportUser
+  );
   const [showWarningModal, setShowWarningModal] = React.useState(false);
   const [deleteCustomer, deletedCustomerResponse] = useDeleteCustomerMutation();
   const [createUser, createUserResponse] = useAddSupportUserMutation();
@@ -121,19 +127,19 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   }, [CFAResponse]);
 
   const onUpdateUser = () => {
-    const existingWorkspacesRole = Object.values(
-      selectedSupportUser.mappedWorkspaces
-    ).map((item) => ({
-      workspaceId: item.workspace.id,
-      roles: [item.workspaceRole.slug],
-      userType: item.userType,
-      cfaId: item.cfaId,
-      startDate: item.startDate,
-      endDate: item.endDate,
-    }));
+    const existingWorkspacesRole = selectedSupportUser?.workspaceRoles.map(
+      (item) => ({
+        workspaceId: item.workspace.id,
+        roles: [item.workspaceRole.slug],
+        userType: item.userType,
+        cfaId: item.cfaId,
+        startDate: item.startDate,
+        endDate: item.endDate,
+      })
+    );
 
     const newWorkspaceRole = {
-      workspaceId: selectedWorkspace.id,
+      workspaceId: selectedWorkspace?.id,
       roles: [accessDetails.role],
       userType: accessDetails.role === 'cfa' ? 'CFA' : 'Member',
       cfaId: accessDetails.cfaLocationId,
@@ -145,7 +151,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       existingWorkspacesRole.push(newWorkspaceRole);
     } else {
       const foundIndex = existingWorkspacesRole.findIndex(
-        (item) => item.workspaceId === selectedWorkspace.id
+        (item) => item.workspaceId === selectedWorkspace?.id
       );
       if (foundIndex !== -1) {
         existingWorkspacesRole[foundIndex] = newWorkspaceRole;
@@ -153,11 +159,11 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
     }
 
     const body = {
-      userId: selectedSupportUser.user?.id,
-      firstName: selectedSupportUser.user?.firstName,
-      mobile: selectedSupportUser.user?.mobile,
+      userId: selectedSupportUser?.id,
+      firstName: selectedSupportUser?.firstName,
+      mobile: selectedSupportUser?.mobile,
       role: 'support',
-      email: selectedSupportUser.user?.email,
+      email: selectedSupportUser?.email,
       workspaceRoles: existingWorkspacesRole,
     };
 
@@ -173,20 +179,20 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       setRoleList(initialRoleList.filter((role) => role.id !== 'cfa'));
     }
 
+    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles.find(
+      (item) => item.workspace.id === customerWorkspace.id
+    );
+
     setAccessDetails({
       actionType: ActionType.EDIT_ACCESS,
       customerName: customerWorkspace.spaceName,
-      role: selectedSupportUser.mappedWorkspaces[customerWorkspace.id]
-        ?.workspaceRole?.slug,
+      role: foundWorkSpaceRoleEntry.workspaceRole?.slug,
       userType:
-        selectedSupportUser.mappedWorkspaces[customerWorkspace.id]
-          ?.workspaceRole.title === 'CFA'
+        foundWorkSpaceRoleEntry?.workspaceRole.title === 'CFA'
           ? 'CFA'
           : 'Member',
-      cfaLocationId:
-        selectedSupportUser.mappedWorkspaces[customerWorkspace.id]?.cfaId ?? '',
-      expiryDate:
-        selectedSupportUser.mappedWorkspaces[customerWorkspace.id]?.endDate,
+      cfaLocationId: foundWorkSpaceRoleEntry?.cfaId ?? '',
+      expiryDate: foundWorkSpaceRoleEntry?.endDate,
     });
     setSelectedWorkspace(customerWorkspace);
     setIsOpenModal(true);
@@ -246,6 +252,9 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   );
 
   const inputFieldForm = () => {
+    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles.find(
+      (item) => item.workspace.id === selectedWorkspace?.id
+    );
     return (
       <div
         style={{
@@ -296,16 +305,9 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
             <DatePicker
               label={'Expiry Date*'}
               value={
-                isEmpty(
-                  selectedSupportUser.mappedWorkspaces[selectedWorkspace?.id]
-                    ?.endDate
-                )
+                isEmpty(foundWorkSpaceRoleEntry?.endDate)
                   ? null
-                  : dayjs(
-                      selectedSupportUser.mappedWorkspaces[
-                        selectedWorkspace?.id
-                      ]?.endDate
-                    )
+                  : dayjs(foundWorkSpaceRoleEntry?.endDate)
               }
               minDate={dayjs(new Date())}
               onChange={(expiryDate) =>
@@ -374,9 +376,12 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
   }: {
     customerWorkspace: CustomerWorkspace;
   }) => {
+    const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles.find(
+      (item) => item.workspace.id === customerWorkspace?.id
+    );
     return (
       <div style={{ display: 'flex', gap: 40, alignItems: 'center' }}>
-        {selectedSupportUser.mappedWorkspaces[customerWorkspace?.id] ? (
+        {foundWorkSpaceRoleEntry ? (
           <>
             <img
               src={SVGS.CreateIcon}
@@ -395,25 +400,27 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
             />
           </>
         ) : (
-          <div style={{ height: '32px' }}></div>
+          <div style={{ height: '55px' }}></div>
         )}
       </div>
     );
   };
   const getRowCellDataMap = (accessList: CustomerWorkspace[]) => {
     return accessList.map((accessItem: CustomerWorkspace) => {
-      const foundWorkSpace =
-        selectedSupportUser.mappedWorkspaces[accessItem.id];
+      const foundWorkSpaceRoleEntry = selectedSupportUser?.workspaceRoles.find(
+        (item) => item.workspace.id === accessItem.id
+      );
       return {
         access: {
           companyName: accessItem?.spaceName,
           textStyle: { color: theme.text.primary },
         },
         role: {
-          title: foundWorkSpace?.workspaceRole?.title ?? '+ Add Access',
-          isHyperLink: !foundWorkSpace,
+          title:
+            foundWorkSpaceRoleEntry?.workspaceRole?.title ?? '+ Add Access',
+          isHyperLink: !foundWorkSpaceRoleEntry,
           navigate: () => {
-            if (!foundWorkSpace) {
+            if (!foundWorkSpaceRoleEntry) {
               //  customer is principal or cfa
               if (!accessItem.isBuyer && accessItem.isSeller) {
                 setRoleList(initialRoleList);
@@ -437,9 +444,9 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
             }
           },
         },
-        cfaLocation: foundWorkSpace?.workspace?.location ?? '',
-        expiryDate: foundWorkSpace?.endDate
-          ? moment(foundWorkSpace?.endDate).format('DD/MM/YYYY')
+        cfaLocation: foundWorkSpaceRoleEntry?.workspace?.location ?? '',
+        expiryDate: foundWorkSpaceRoleEntry?.endDate
+          ? moment(foundWorkSpaceRoleEntry?.endDate).format('DD/MM/YYYY')
           : '',
         action: <ActionComponent customerWorkspace={accessItem} />,
       };
@@ -462,6 +469,14 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
 
   React.useEffect(() => {
     if (deletedCustomerResponse.isSuccess) {
+      const filteredWorkSpaceRoles = selectedSupportUser?.workspaceRoles.filter(
+        (item) => item.workspace.id !== selectedWorkspace?.id
+      );
+
+      const updatedSupportUser = { ...selectedSupportUser };
+      updatedSupportUser.workspaceRoles = filteredWorkSpaceRoles;
+      dispatch(updateSelectedSupportUser(updatedSupportUser));
+
       setToastState({
         isOpen: true,
         title: 'Access Successful Removed',
@@ -482,6 +497,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
 
   React.useEffect(() => {
     if (createUserResponse.isSuccess) {
+      dispatch(updateSelectedSupportUser(createUserResponse.data));
       const titleMessage =
         accessDetails.actionType === ActionType.ADD_ACCESS
           ? 'Access Successfully Added'
@@ -537,7 +553,9 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
         onClose={() => setShowWarningModal(false)}
         deleteHandler={() => {
           deleteCustomer({
-            id: selectedSupportUser.mappedWorkspaces[selectedWorkspace?.id].id,
+            id: selectedSupportUser?.workspaceRoles.find(
+              (item) => item.workspace.id === selectedWorkspace?.id
+            )?.id,
           });
           setShowWarningModal(false);
         }}

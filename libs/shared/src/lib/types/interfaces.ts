@@ -754,6 +754,7 @@ export type SupportUserManageAccessColumnKey =
   | 'role'
   | 'cfaLocation'
   | 'expiryDate'
+  | 'action';
 export type CommsCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
