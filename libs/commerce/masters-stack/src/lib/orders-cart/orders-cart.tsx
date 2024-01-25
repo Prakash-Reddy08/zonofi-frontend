@@ -315,10 +315,7 @@ export const OrdersCart: React.FC = () => {
                         minOrderQty: line?.product?.MOQ,
                         packSize: line?.product?.packSize,
                         modeOfOrder: line?.modeOfOrder,
-                        quantity:
-                          line?.status === OrderStatusEnum.MAPPED
-                            ? 0
-                            : line?.quantity,
+                        quantity: line?.quantity,
                         uploadedQty: line.uploadedQty,
                         orderId: line?.orderId,
                       }}
@@ -398,10 +395,7 @@ export const OrdersCart: React.FC = () => {
                     packSize: line?.product?.packSize,
                     modeOfOrder: line?.modeOfOrder,
                     uploadedQty: line?.uploadedQty,
-                    quantity:
-                      line?.status === OrderStatusEnum.MAPPED
-                        ? 0
-                        : line?.quantity,
+                    quantity: line?.quantity,
                     orderId: line?.orderId,
                   }}
                   fromCart={true}

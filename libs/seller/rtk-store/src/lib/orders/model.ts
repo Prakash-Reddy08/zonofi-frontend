@@ -1861,6 +1861,7 @@ export interface UpdatePoFileRequest {
   poFileId?: string;
   lines: UpdatePoFileLine[];
   customerId: string;
+  workpsaceId: string;
 }
 
 export interface UpdatePoFileResponse {

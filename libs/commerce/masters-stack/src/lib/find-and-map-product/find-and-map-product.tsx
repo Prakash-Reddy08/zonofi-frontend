@@ -67,13 +67,11 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
-  const [updatePOFile, updatePOFileResponse] = useUpdatePoFileMutation();
+  const [updatePOFileLine, updatePOFileResponse] = useUpdatePoFileMutation();
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
   const [selectedId, setSelectedId] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
-  const [fetchPOFileDetails] =
-  useGetTrackPODetailsMutation();
 
   const [open, setOpen] = useState(false);
   const ref = useRef(undefined) as any;
@@ -134,20 +132,25 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
         distributorErpSku: mappingData?.distributorErpSku,
         principalErpSku: currentSelectedProduct?.sku,
       };
+      const qty = mappingData?.quantity ?? 0;
+      const systemModifiedQty =
+        qty + (qty % currentSelectedProduct?.minOrderQty);
+
       if (fromCart && isMapped) {
-        updatePOFile({
+        updatePOFileLine({
           inviteId: selectedPrincipal.sellerId,
           body: {
             poFileId: mappingData?.poFileId,
             lines: [
               {
                 ...commonParams,
-                quantity: mappingData?.quantity ?? 0,
+                quantity: systemModifiedQty,
                 poFileLineId: mappingData?.id ?? '',
                 orderId: mappingData?.orderId,
               },
             ],
             customerId: selectedCustomer?.id || selectedPrincipal.inviteId,
+            workpsaceId: selectedPrincipal.sellerId,
           },
         });
       } else {
@@ -240,14 +243,6 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
 
   useEffect(() => {
     if (updatePOFileResponse.isSuccess) {
-      fetchPOFileDetails({
-        workspaceId: selectedPrincipal.sellerId,
-        body: {
-          pofileId: mappingData?.poFileId ?? '',
-          includeInCartItemsOnly: true,
-          includePromotion: true,
-        },
-      });
       setOpen(false);
     } else if (
       updatePOFileResponse?.isError &&
@@ -263,6 +258,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           type: ErrorVariants.DANGER,
         })
       );
+      setOpen(false);
     } else if (updatePOFileResponse?.isError) {
       dispatch(
         showToast({
@@ -272,6 +268,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
           type: ErrorVariants.WARNING,
         })
       );
+      setOpen(false);
     }
   }, [updatePOFileResponse]);
 
