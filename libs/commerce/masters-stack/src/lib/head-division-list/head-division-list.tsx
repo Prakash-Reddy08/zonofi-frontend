@@ -6,8 +6,10 @@ import {
   ColumnConfig,
   ColumnKey,
   CustomSvg,
+  Environment,
   ThemeContext,
   colors,
+  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
@@ -33,6 +35,8 @@ export const HeadDivisionList: React.FC<HeadDivisionListProps> = ({
     '',
     () => {}
   );
+
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getRowCellDataMap = (data: HeadDivision[]) => {
     return data.map((headDivision, index) => {
@@ -65,7 +69,9 @@ export const HeadDivisionList: React.FC<HeadDivisionListProps> = ({
                 <CustomSvg
                   svg={SVGS.CreateIcon}
                   colors={{
-                    fill: colors.steelBlue.color,
+                    fill: isPharmConnect
+                      ? colors.steelBlue.color
+                      : theme.secondary,
                   }}
                 />
                 <Text
@@ -73,7 +79,9 @@ export const HeadDivisionList: React.FC<HeadDivisionListProps> = ({
                     {
                       fontSize: 16,
                       marginLeft: 5,
-                      color: colors.steelBlue.color,
+                      color: isPharmConnect
+                        ? colors.steelBlue.color
+                        : theme.secondary,
                       ...theme.fontConfig.regular,
                     },
                   ]}

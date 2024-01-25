@@ -126,6 +126,7 @@ import DetailsBlue from './svgs/detailsBlue.svg';
 import OtherInfoBlue from './svgs/otherInfoBlue.svg';
 import CFAblue from './svgs/CFAblue.svg';
 import InventoryGreen from './svgs/InventoryGreen.svg';
+import SmallDropdown from './svgs/smallDropdown.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -249,6 +250,7 @@ export const SVGS = {
   OtherInfoBlue: OtherInfoBlue,
   CFAblue: CFAblue,
   InventoryGreen: InventoryGreen,
+  SmallDropdown: SmallDropdown,
 };
 
 export const PNGS = {

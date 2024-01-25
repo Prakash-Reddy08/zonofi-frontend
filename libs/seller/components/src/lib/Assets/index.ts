@@ -138,6 +138,7 @@ import SettingsIcon from './svgs/settingsIcon.svg';
 import DivisionsIcon from './svgs/divisionsIcon.svg';
 import ConfigureIcon from './svgs/ConfigureIcon.svg';
 import HierarchyIcon from './svgs/HierarchyIcon.svg';
+import CheckboxskyBlue from './svgs/checkboxskyblue.svg';
 import SchemesIcon from './svgs/SchemesIcon.svg';
 import CustomersSideBarIcon from './svgs/CustomersSideBarIcon.svg';
 import ReportsSideBarIcon from './svgs/ReportsSideBarIcon.svg';
@@ -346,4 +347,5 @@ export const SVGS = {
   CreditNote: CreditNote,
   Discount: Discount,
   Hierarchy: Hierarchy,
+  CheckboxskyBlue: CheckboxskyBlue,
 };
