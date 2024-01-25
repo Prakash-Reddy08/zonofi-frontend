@@ -148,6 +148,23 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     [pubnub]
   );
 
+  const updateMessage = async (m: MessageEnvelope) => {
+    if (m?.actions?.['deleted']) return m;
+    const { message } = m;
+    const { type } = message;
+    if (type === MessageType.TEXT) return m;
+    if ([MessageType.IMAGE, MessageType.FILE].includes(type))
+      return fetchFileUrl(m);
+    if (type === MessageType.FORWARD)
+      return {
+        ...m,
+        message: {
+          ...message,
+          data: await updateMessage(message.data as MessageEnvelope),
+        },
+      };
+  };
+
   const fetchHistory = useCallback(async () => {
     if (!props.fetchMessages || paginationEnd) return;
     setFetchingMessages(true);
@@ -176,10 +193,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
           //     });
           // }
           setMessageDelivered(pubnub, m);
-          return (m.message as MessagePayload).type !== MessageType.TEXT &&
-            !m.actions?.['deleted']
-            ? fetchFileUrl(m)
-            : m;
+          return updateMessage(m);
         }) as MessageEnvelope[]
       );
       const allMessages = [...messages, ...newMessages].sort(
