@@ -15,8 +15,7 @@ import {
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
 import { selectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
-import { select } from 'd3';
-import { truncate } from 'lodash';
+
 
 export interface ICreateFolderModalProps {
   createModalOpen: boolean;
