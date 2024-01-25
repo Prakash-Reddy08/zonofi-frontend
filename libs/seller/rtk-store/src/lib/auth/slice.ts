@@ -50,6 +50,7 @@ export const initialUserAuthState: UserAuthState = {
     refreshToken: '',
     isVerified: false,
     integrationToken: '',
+    userProfile: '',
     loggedInOnBehalfData: {
       supportUserToken: '',
       supportUserRefereshToken: '',
@@ -242,6 +243,9 @@ export const userSlice = createSlice({
         },
       };
     },
+    updateUserProfile(state, action: PayloadAction<string>) {
+      state.userData = { ...state.userData, userProfile: action.payload };
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -327,6 +331,7 @@ export const {
   storeSupportUserTokens,
   switchUserDataToSupperUserData,
   updatePushNotificationToken,
+  updateUserProfile,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
