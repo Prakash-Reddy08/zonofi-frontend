@@ -244,7 +244,7 @@ export const DivisionScreen: React.FC = () => {
             >
               + Add {props.label}&nbsp;
               <CustomSvg
-                svg={SVGS.DropDown}
+                svg={SVGS.SmallDropdown}
                 colors={{
                   fill: '#2C9AD9',
                 }}

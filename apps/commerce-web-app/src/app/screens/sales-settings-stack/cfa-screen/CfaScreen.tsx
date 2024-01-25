@@ -248,7 +248,7 @@ export const CfaScreen: React.FC = () => {
               >
                 + Add CFA&nbsp;
                 <CustomSvg
-                  svg={SVGS.DropDown}
+                  svg={SVGS.SmallDropdown}
                   colors={{
                     fill: '#2C9AD9',
                   }}

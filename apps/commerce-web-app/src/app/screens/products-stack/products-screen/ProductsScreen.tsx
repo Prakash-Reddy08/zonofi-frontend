@@ -662,9 +662,9 @@ export const ProductsScreen: React.FC = () => {
                             fontWeight: theme.fontConfig.semiBold.fontWeight,
                           }}
                         >
-                          + Add Products &nbsp;
+                          + Add Products&nbsp;
                           <CustomSvg
-                            svg={SVGS.DropDown}
+                            svg={SVGS.SmallDropdown}
                             colors={{
                               fill: '#2C9AD9',
                             }}
