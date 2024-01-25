@@ -7,6 +7,8 @@ import {
   useAppSelector,
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
+  useUpdateProductLockByCfaMutation,
+  getWorkspaceId
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -84,6 +86,9 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
+  const [updateProductLock, productLockResponse] =
+    useUpdateProductLockByCfaMutation();
+    const workspaceId = useAppSelector(getWorkspaceId);
 
   const orderLines = useAppSelector(getActivePOOrderLines);
 
@@ -192,7 +197,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         stock: data?.stock,
         ZINS: data?.ZINS,
         minRemShelfLife: data?.minRemShelfLife ?? 0,
-        isActiveForOrder: data?.isActiveForOrder ?? true
+        isActiveForOrder: data?.isActiveForOrder ?? true,
       });
     }
   }, [submitResponse?.data?.products]);
@@ -232,7 +237,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <ProductDetails
           productDetails={productDetails}
           enableIcon={enableIcon}
-          lockProduct={() => {}}
+          lockProduct={() => {
+            selectedId &&
+              updateProductLock({
+                workspaceId: workspaceId,
+                body: {
+                  cfaId: '02654898-ca14-43df-b11b-29c12353f4b0',
+                  productVariantId: selectedId?.toString(),
+                  isActiveForOrder: true,
+                },
+              });
+          }}
         />
       ),
     },

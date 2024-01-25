@@ -18,6 +18,7 @@ import {
   RecommendedProductsBody,
   UpdateRecommendedProductRequest,
   RecommendedProducts,
+  ProductLockRequest
 } from './model';
 import { getQueryParams } from '@zonofi/shared';
 
@@ -217,6 +218,20 @@ export const productsApi = Api.injectEndpoints({
         body: args.body,
       }),
     }),
+
+    updateProductLockByCfa: builder.mutation<
+    string,
+    {
+      workspaceId: string;
+      body: ProductLockRequest;
+    }
+  >({
+    query: (args) => ({
+      url: `commerce-v2/productVariant/cfa/edit/${args.workspaceId}`,
+      method: 'POST',
+      body: args.body,
+    }),
+  }),
   }),
 });
 
@@ -229,4 +244,5 @@ export const {
   useGetCfaProductsListMutation,
   useRecommendedProductsMutation,
   useUpdateRecommendedProductMutation,
+  useUpdateProductLockByCfaMutation,
 } = productsApi;

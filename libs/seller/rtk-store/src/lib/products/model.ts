@@ -589,3 +589,8 @@ export interface UpdateRecommendedProductRequest {
     sales: number;
   };
 }
+export interface ProductLockRequest {
+  cfaId: string;
+  productVariantId: string;
+  isActiveForOrder: boolean;
+}
