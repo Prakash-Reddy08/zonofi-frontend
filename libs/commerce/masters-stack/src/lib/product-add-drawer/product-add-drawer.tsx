@@ -172,38 +172,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const renderSelectedCfas = useMemo(() => {
-    return (
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          overflowY: 'auto',
-          padding: 20,
-        }}
-      >
-        {productDetails?.cfas?.map((cfa) => {
-          return (
-            <AvatarNameStatus
-              companyName={cfa?.supplierName}
-              onClick={() => {}}
-              profilePic={cfa?.supplierName}
-              textOverflowLimit={40}
-              status={cfa?.fulfillmentLocationCode}
-              isHyperLink={false}
-              rootStyle={{
-                marginTop: 10,
-                marginBottom: 10,
-                display: 'flex',
-              }}
-            />
-          );
-        })}
-      </div>
-    );
-  }, [productDetails?.cfas]);
-
-  const renderCfaSearch = () => {
     if (productDetails?.division?.value === '') {
       return (
         <div
@@ -225,6 +193,41 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           </span>
         </div>
       );
+    }
+    return (
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          overflowY: 'auto',
+          padding: 20,
+        }}
+      >
+        {productDetails?.cfas?.map((cfa) => {
+          return (
+            <AvatarNameStatus
+              companyName={cfa?.supplierName}
+              onClick={() => {}}
+              profilePic={''}
+              textOverflowLimit={40}
+              status={cfa?.fulfillmentLocationCode}
+              isHyperLink={false}
+              rootStyle={{
+                marginTop: 10,
+                marginBottom: 10,
+                display: 'flex',
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  }, [productDetails?.cfas, productDetails?.division, productDetails]);
+
+  const renderCfaSearch = () => {
+    if (productDetails?.division?.value === '') {
+      return null;
     }
     return (
       <div
@@ -321,7 +324,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                   <AvatarNameStatus
                     companyName={cfa?.supplierName}
                     onClick={() => {}}
-                    profilePic={cfa?.supplierName}
+                    profilePic={''}
                     textOverflowLimit={40}
                     status={cfa?.fulfillmentLocationCode}
                     isHyperLink={false}
@@ -351,7 +354,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     let divisionCFACodes: any[] = [];
 
     if (productDetails?.cfas?.length) {
-      productDetails?.cfas?.map((cfa) => {
+      productDetails?.cfas?.forEach((cfa) => {
         divisionCFACodes?.push({
           cfaCode: cfa?.fulfillmentLocationCode,
           divisionCode: productDetails?.division?.value,
