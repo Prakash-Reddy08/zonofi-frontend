@@ -202,9 +202,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
       try {
         const msg = message?.message as MessagePayload;
         if (msg?.media?.length) {
-          // if (messageMedia?.[msg._id]?.length)
-          //   msg.media = messageMedia[msg._id];
-          // else {
           const { media } = msg || {};
           const filePromises = media?.map(async (file) => {
             const presignedUrl = await getPresignedUrl(
@@ -218,14 +215,10 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           });
           const allFiles = await Promise.all(filePromises);
           msg.media = allFiles;
-          // }
         }
         message.message = msg;
         if (!usersMeta?.[message.publisher] && message.message.user)
           requestMissingUser(message.message.user);
-        // const messagesClone = cloneDeep(messages) || {};
-        // messagesClone[message.channel] = messagesClone[message.channel] || [];
-        // messagesClone[message.channel].push(message);
         setMessages(message);
 
         const currentChannel = allChannels?.[message.channel];

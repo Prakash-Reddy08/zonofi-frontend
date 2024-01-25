@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import './forward-message.scss';
 import {
+  Media,
   MessageEnvelope,
   MessagePayload,
   getUserData,
@@ -103,6 +104,14 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   };
 
   const forwardMessage = async (channel: string) => {
+    const env = { ...envelope };
+    if (message.media.length) {
+      const updatedMedia: Media[] = env.message.media.map((x) => ({
+        ...x,
+        path: undefined,
+      }));
+      env.message = { ...message, media: updatedMedia };
+    }
     const msg = {
       _id: uuid.v4() as string,
       text,
@@ -120,7 +129,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
       },
       chnType: 'M',
       _v: 2,
-      data: envelope,
+      data: env,
     } as MessagePayload;
 
     await pubnub.publish({ channel, message: msg });
