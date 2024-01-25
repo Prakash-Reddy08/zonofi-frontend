@@ -151,6 +151,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   const updateMessage = async (m: MessageEnvelope) => {
     if (m?.actions?.['deleted']) return m;
     const { message } = m;
+    if (!message.type) return m;
     const { type } = message;
     if (type === MessageType.TEXT) return m;
     if ([MessageType.IMAGE, MessageType.FILE].includes(type))
