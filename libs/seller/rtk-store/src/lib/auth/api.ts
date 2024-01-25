@@ -210,15 +210,6 @@ export const userApi = Api.injectEndpoints({
           });
       },
     }),
-    userSendOtp: build.mutation<SendOTPResponse, UserSendOtpRequest>({
-      query(arg) {
-        return {
-          url: 'change/sendOtp',
-          method: 'POST',
-          body: arg,
-        };
-      },
-    }),
     userSubscription: build.query<
       UserSubscriptionResponse[],
       UserSubscriptionRequest
@@ -261,7 +252,6 @@ export const {
   useLoginOnBehalfMutation,
   useUpdateUserMutation,
   useRegenerateTokenMutation,
-  useUserSendOtpMutation,
   useLogoutMutation,
   useLazyUserSubscriptionQuery,
   useGetUserPermissionsMutation,

@@ -179,28 +179,13 @@ const AppNavigator: React.FC = () => {
     determineShouldSettingsHeaderBeRendered(location, loggedInUserType);
 
   useUpdateNavigateMethodsInStore();
-  const userRoles = useAppSelector(getUserRoles);
+
   useEffect(() => {
     if (location.pathname === '/') {
       navigate(ALL_ROUTES.HOME_PAGE.path);
     }
   }, []);
 
-  // useEffect(() => {
-  //   if (
-  //     token &&
-  //     !_.isEmpty(token) &&
-  //     (userData?.isEmailVerified || userData?.isVerified) &&
-  //     !['support', 'super-admin'].includes(loggedInUserType)
-  //   ) {
-  //     dispatch(
-  //       userApi.endpoints.getUserPermissions.initiate({
-  //         roleSlugs: userRoles || [],
-  //       })
-  //     );
-  //     // dispatch(getUserPermissions({ roleSlugs: userRoles || [] }));
-  //   }
-  // }, [token, userRoles]);
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
 
   useEffect(() => {

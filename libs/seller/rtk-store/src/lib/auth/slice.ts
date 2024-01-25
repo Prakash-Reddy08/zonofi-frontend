@@ -271,12 +271,6 @@ export const userSlice = createSlice({
       (state, action) => userSlice.caseReducers.onRefreshToken(state, action)
     );
     builder.addMatcher(
-      userApi.endpoints.userSendOtp.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onUserSendOTPSuccess(state, action);
-      }
-    );
-    builder.addMatcher(
       userApi.endpoints.getUserPermissions.matchFulfilled,
       (state, action) => {
         userSlice.caseReducers.updateUserPermissions(state, action);

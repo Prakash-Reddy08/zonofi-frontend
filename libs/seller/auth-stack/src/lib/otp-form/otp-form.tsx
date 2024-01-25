@@ -35,7 +35,6 @@ import {
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
-  useUserSendOtpMutation,
   useVerifyOTPMutation,
   useLazyGetTeamInviteQuery,
   TeamInvite,
@@ -94,7 +93,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
-  const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
@@ -203,13 +201,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   const resendOTPInput = () => {
     isMobile
-      ? customerMobile
-        ? resendOtp({ authChannel: 'mobile', mobile: `091${value}` })
-        : sendUserOtp({
-            authChannel: 'mobile',
-            mobile: `091${value}`,
-            userId: userId,
-          })
+      ? resendOtp({ authChannel: 'mobile', mobile: `091${value}` })
       : resendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setError('');
@@ -243,13 +235,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       //@ts-ignore
       if (resendOTPResponse?.error?.status === 404) {
         isMobile
-          ? customerMobile
-            ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
-            : sendUserOtp({
-                authChannel: 'mobile',
-                mobile: `091${value}`,
-                userId: userId,
-              })
+          ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
           : sendOtp({ authChannel: 'email', email: value });
       } else {
         //@ts-ignore
@@ -257,8 +243,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       }
     }
     // handleOTPResponse(resendOTPResponse);
-    // handleOTPResponse(sendUserOTPResponse);
-  }, [resendOTPResponse, sendUserOTPResponse]);
+  }, [resendOTPResponse]);
 
   useEffect(() => {
     if (sendOTPResponse.isSuccess && sendOTPResponse?.data) {
