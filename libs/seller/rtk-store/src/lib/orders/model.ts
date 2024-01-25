@@ -1364,6 +1364,7 @@ export interface MappingData {
   offer_free?: string;
   status?: string;
   packing?: string;
+  orderId?: number;
 }
 
 export interface DeletePoFileRequest {
@@ -1818,7 +1819,6 @@ export interface OrderLogsData {
   updatedBy: string;
 }
 
-
 export interface OrderLogsResponse {
   orderId: number;
   orderLineId: number;
@@ -1845,4 +1845,26 @@ export interface Audit {
   sequence: number;
   sku: string;
   updatedBy: string;
+}
+
+interface UpdatePoFileLine {
+  quantity: number;
+  poFileLineId?: string;
+  orderId?: number;
+  productVariantId: number;
+  distributorProductName?: string;
+  principleProductName: string;
+  distributorErpSku?: string;
+  principalErpSku: string;
+}
+export interface UpdatePoFileRequest {
+  poFileId?: string;
+  lines: UpdatePoFileLine[];
+  customerId: string;
+  workpsaceId: string;
+}
+
+export interface UpdatePoFileResponse {
+  message: string,
+  errorsResponse: string[]
 }
