@@ -42,6 +42,7 @@ export interface User {
   isOtpValid?: boolean;
   authChannel?: string;
   mfaAuthChannel?: string;
+  userProfile?: string;
   loggedInOnBehalfData: {
     isLoggedInOnBehalf: boolean;
     supportUserToken: string;

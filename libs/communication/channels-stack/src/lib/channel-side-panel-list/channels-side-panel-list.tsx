@@ -770,7 +770,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               }}
               sx={itemStyle}
               onContextMenu={(e) => {
-                if (isUserPermittedToCreateChannel) {
+                if (
+                  isUserPermittedToCreateChannel &&
+                  ['principal', 'cfa'].includes(loggedInUser)
+                ) {
                   handleItemClickForAnchor(e);
                   setRightClickPopoverOpen(true);
                   if (listItem.isFolder) {

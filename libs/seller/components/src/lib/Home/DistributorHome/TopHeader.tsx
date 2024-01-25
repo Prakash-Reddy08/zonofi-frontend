@@ -44,7 +44,7 @@ export const TopHeader: React.FC<Props> = ({
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
   const companyName = ['principal', 'cfa'].includes(loggedInUserType)
-    ? workspaceDetails?.businessDetails?.legalName
+    ? workspaceDetails?.businessDetails?.companyName
     : workspaceDetails?.spaceName;
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const welcomeText = isPharmConnect
@@ -130,9 +130,11 @@ export const TopHeader: React.FC<Props> = ({
               letterSpacing: 0.48,
             }}
           >
-            {`${scrollValue === 0 ? `Hello, ` : ''}${_.startCase(
-              _.camelCase(companyName)
-            )}`}
+            {`${scrollValue === 0 ? `Hello, ` : ''}${
+              companyName?.includes('.')
+                ? companyName
+                : _.startCase(_.camelCase(companyName))
+            }`}
           </Animated.Text>
           {scrollValue === 0 && (
             <Animated.Text

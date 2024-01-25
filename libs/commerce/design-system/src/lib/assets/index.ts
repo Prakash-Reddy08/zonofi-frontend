@@ -120,6 +120,12 @@ import DownloadBlue from './svgs/downloadBlue.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
 import Replace from './svgs/replace.svg';
 import TimeLine from './svgs/timeline.svg';
+import Inventory from './svgs/inventory.svg';
+import InventoryBlue from './svgs/inventoryBlue.svg';
+import DetailsBlue from './svgs/detailsBlue.svg';
+import OtherInfoBlue from './svgs/otherInfoBlue.svg';
+import CFAblue from './svgs/CFAblue.svg';
+import InventoryGreen from './svgs/InventoryGreen.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -237,6 +243,12 @@ export const SVGS = {
   DTERPLarge: DTERPLarge,
   ReplaceIcon: Replace,
   TimeLine: TimeLine,
+  Inventory: Inventory,
+  InventoryBlue: InventoryBlue,
+  DetailsBlue: DetailsBlue,
+  OtherInfoBlue: OtherInfoBlue,
+  CFAblue: CFAblue,
+  InventoryGreen: InventoryGreen,
 };
 
 export const PNGS = {
