@@ -1,4 +1,10 @@
-import { colors, fontConfig, ThemeContext } from '@zonofi/shared';
+import {
+  colors,
+  Environment,
+  fontConfig,
+  getConfigValue,
+  ThemeContext,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, View } from 'react-native';
 
@@ -9,7 +15,6 @@ export interface DrawerTabProps {
   text: string;
   width?: number;
   marginLeft?: number;
-
 }
 
 export const DrawerTab: React.FC<DrawerTabProps> = ({
@@ -17,10 +22,13 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
   icon,
   text,
   width,
-  marginLeft
+  marginLeft,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   return (
     <View
       style={{
@@ -31,15 +39,19 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         // borderBottomColor: focused
         //   ? theme.status.success
         //   : colors.transparent.color,
-        borderBottomColor: focused ? '#6BBE4D' : colors.transparent.color,
+        borderBottomColor: focused
+          ? isPharmConnect
+            ? '#6BBE4D'
+            : theme.secondary
+          : colors.transparent.color,
         paddingVertical: 15,
         paddingHorizontal: 4,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        minWidth : width ? width + 38 : 'none',
-        maxWidth : width ? width + 38 : 'none',
-        marginLeft
+        minWidth: width ? width + 38 : 'none',
+        maxWidth: width ? width + 38 : 'none',
+        marginLeft,
       }}
     >
       {icon}
@@ -47,9 +59,13 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         style={{
           fontFamily: theme.fontConfig.bold.fontFamily,
           fontSize: 14,
-          color: focused ? theme.status.success : theme.text.primary,
+          color: focused
+            ? isPharmConnect
+              ? theme.status.success
+              : theme.secondary
+            : theme.text.primary,
           marginLeft: 5,
-          minWidth : width ?? 'none',
+          minWidth: width ?? 'none',
         }}
       >
         {text}

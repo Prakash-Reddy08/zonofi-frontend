@@ -3,6 +3,7 @@ import {
   AllInclusiveDrawer,
   AvatarName,
   AvatarNameStatus,
+  Environment,
   ErrorVariants,
   LoadingSpinner,
   Modal,
@@ -553,14 +554,25 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   const { tabs } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: productDetails,
     tabIcons: [
-      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
-      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
-      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+      {
+        icon: SVGS.Details,
+        focused: isPharmConnect ? SVGS.DetailsGreen : SVGS.DetailsBlue,
+      },
+      {
+        icon: SVGS.Inventory,
+        focused: isPharmConnect ? SVGS.InventoryGreen : SVGS.InventoryBlue,
+      },
+      {
+        icon: SVGS.CFA,
+        focused: isPharmConnect ? SVGS.CFAGreen : SVGS.CFAblue,
+      },
     ],
     dropdownOptions: {
       headDivision: headDivisionOptions,

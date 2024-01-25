@@ -22,7 +22,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
   action,
   icon,
   headerStyle = {},
-  minHeight = '83vh'
+  minHeight = '83vh',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -68,6 +68,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
               ...theme.fontConfig.semiBold,
               color: theme.text.primary,
               fontSize: 16,
+              marginBottom: 5,
               ...headerStyle,
             }}
           >
@@ -79,6 +80,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
                 ...theme.fontConfig.regular,
                 color: theme.filter.text,
                 fontSize: 12,
+                marginBottom: 5,
               }}
             >
               {subHeader}

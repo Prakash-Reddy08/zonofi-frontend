@@ -643,22 +643,33 @@ export const ProductsScreen: React.FC = () => {
                         paddingVertical: 10,
                       }}
                     >
-                      <CustomSvg
-                        svg={SVGS.AddCircle}
-                        colors={{
-                          fill: colors.steelBlue.color,
-                        }}
-                      />
-                      <Text
+                      <View
                         style={{
-                          color: colors.steelBlue.color,
-                          fontSize: 16,
-                          marginLeft: 5,
-                          ...theme.fontConfig.bold,
+                          backgroundColor: '#E8F4FA',
+                          borderWidth: 2,
+                          borderColor: '#2C9AD9',
+                          borderRadius: 4,
+                          borderStyle: 'solid',
+                          padding: 8,
                         }}
                       >
-                        Add Product
-                      </Text>
+                        <Text
+                          style={{
+                            color: '#2C9AD9',
+                            fontSize: 15,
+                            fontFamily: theme.fontConfig.bold.fontFamily,
+                            fontWeight: theme.fontConfig.semiBold.fontWeight,
+                          }}
+                        >
+                          + Add Products &nbsp;
+                          <CustomSvg
+                            svg={SVGS.DropDown}
+                            colors={{
+                              fill: '#2C9AD9',
+                            }}
+                          />
+                        </Text>
+                      </View>
                     </Pressable>,
                   ]
                 : []

@@ -317,8 +317,8 @@ export const MiniCart: React.FC<MiniCartProps> = ({
               getSearch={(text) => setSearchKey(text)}
             />
           </View>
-          {/* {isPharmConnect && (
-            <> */}
+          {isPharmConnect && (
+            <>
               <Divider style={[styles.divider, styles.zIndexNeg]} />
               <View style={styles.zIndexNeg}>
                 <CartTabs
@@ -329,8 +329,8 @@ export const MiniCart: React.FC<MiniCartProps> = ({
                   onChangeTab={onChangeTab}
                 />
               </View>
-            {/* </>
-          )} */}
+            </>
+          )}
           <Divider style={[styles.divider, styles.zIndexNeg]} />
         </View>
         <ScrollView
