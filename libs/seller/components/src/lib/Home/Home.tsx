@@ -45,7 +45,13 @@ import {
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
-import { Strings, ThemeContext, colors } from '@zonofi/shared';
+import {
+  Environment,
+  Strings,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 import DistributorDashboard from './DistributorDashboard/DistributorDashboard';
 import ReactPlayer from 'react-player';
 import Joyride, { Step } from 'react-joyride';
@@ -77,6 +83,22 @@ const Home = () => {
     TeamInvite[] | PrincipalInvite[]
   >([]);
   const isCfa = useAppSelector(getUserData).inviteUserType === 'CFA';
+
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  const [activeStep, setActiveStep] = useState(0);
+
+  const handleJoyrideCallback = (data) => {
+    const { status, index } = data;
+
+    if (status === 'finished' || status === 'skipped') {
+      // Tour is finished or skipped, reset active step
+      setActiveStep(0);
+    } else {
+      // Update the active step
+      setActiveStep(index);
+    }
+  };
 
   const renderTooltipContent = (title: string, description: string) => {
     return (
@@ -138,7 +160,9 @@ const Home = () => {
                 textAlign: 'left',
               }}
             >
-              {Strings.TOUR_INTRO_TITLE}
+              {isPharmConnect
+                ? Strings.TOUR_INTRO_TITLE
+                : Strings.TOUR_INTRO_ZONO_DIGITAL_TITLE}
             </Text>
           </View>
         ),
@@ -148,7 +172,8 @@ const Home = () => {
             <Text
               style={{
                 fontFamily: theme.fontConfig.medium.fontFamily,
-                color: colors.white.color,
+                color: colors.acidGreen.color,
+                backgroundColor: '#33A7E8',
               }}
             >
               Let's Go!
@@ -383,12 +408,18 @@ const Home = () => {
               zIndex: 50000,
               primaryColor: '#22415A',
             },
+            buttonNext: {
+              backgroundColor: theme.secondary,
+            },
+            spotlight:
+              activeStep === 1
+                ? {
+                    padding: '12px 0 12px 0',
+                    marginTop: -12,
+                  }
+                : {},
           }}
-          // callback={(data) => {
-          //   if (data.action === 'reset') {
-          //     dispatch(updateRunTour(false));
-          //   }
-          // }}
+          callback={handleJoyrideCallback}
         />
       ) : null}
       <View style={styles.container}>
@@ -457,7 +488,7 @@ const Home = () => {
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                     }}
                   >
-                   Principal Ledger
+                    Principal Ledger
                   </Text>
                 </View>
                 <View style={styles.ledger}>
@@ -483,8 +514,8 @@ const Home = () => {
                     latestOrderResponse={
                       // connectedPOD.pod === 'pharmConnect'
                       //   ? response
-                      //   : 
-                        latestOrderResponse
+                      //   :
+                      latestOrderResponse
                     }
                     workspaceId={workspace.id}
                     selectedPrincipal={selectedLinkedWorkSpace}

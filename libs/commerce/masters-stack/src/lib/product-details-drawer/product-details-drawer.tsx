@@ -15,6 +15,8 @@ import {
   ThemeContext,
   TabNavigator,
   DrawerTab,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Drawer from 'react-modern-drawer';
@@ -83,6 +85,8 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
+
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const orderLines = useAppSelector(getActivePOOrderLines);
 
@@ -222,7 +226,15 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           focused={focus}
           text="Details"
           icon={
-            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+            focus ? (
+              isPharmConnect ? (
+                <img src={SVGS.DetailsGreen} />
+              ) : (
+                <img src={SVGS.DetailsBlue} />
+              )
+            ) : (
+              <img src={SVGS.Details} />
+            )
           }
         />
       ),
@@ -240,7 +252,11 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           text="Other Info"
           icon={
             focus ? (
-              <img src={SVGS.OtherInfoGreen} />
+              isPharmConnect ? (
+                <img src={SVGS.OtherInfoGreen} />
+              ) : (
+                <img src={SVGS.OtherInfoBlue} />
+              )
             ) : (
               <img src={SVGS.OtherInfo} />
             )
@@ -259,7 +275,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <DrawerTab
           focused={focus}
           text="CFAs"
-          icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
+          icon={
+            focus ? (
+              isPharmConnect ? (
+                <img src={SVGS.CFAGreen} />
+              ) : (
+                <img src={SVGS.CFAblue} />
+              )
+            ) : (
+              <img src={SVGS.CFA} />
+            )
+          }
         />
       ),
       tabView: (

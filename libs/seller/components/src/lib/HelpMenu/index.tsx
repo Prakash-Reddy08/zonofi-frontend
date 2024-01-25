@@ -78,7 +78,9 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
           >
             Contact us:
           </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}
+          >
             <Text
               style={{
                 color: theme.text.primary,

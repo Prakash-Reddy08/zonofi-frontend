@@ -7,26 +7,22 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-
 export interface Buttons {
-  buttonName: string,
-  filePath: string,
-  svg: string,
+  buttonName: string;
+  filePath: string;
+  svg: string;
 }
 
 export interface CommonHeaderButtonDropdown {
   isCfa?: boolean;
-  data?: Buttons[],
-  title: string,
-  navigatePage: (item: any) => void,
+  data?: Buttons[];
+  title: string;
+  navigatePage: (item: any) => void;
 }
 
-export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = ({
-  data,
-  title,
-  isCfa = false,
-  navigatePage
-}) => {
+export const CommonHeaderButtonDropdown: React.FC<
+  CommonHeaderButtonDropdown
+> = ({ data, title, isCfa = false, navigatePage }) => {
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
 
@@ -35,19 +31,39 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
   const onSelectItem = (item: Buttons) => {
     setHeaderOpened(false);
     navigatePage(item);
-  }
+  };
 
   return (
     <CustomPopUp
       icon={
         <>
-          {title} &nbsp;
-          <CustomSvg
-            svg={SVGS.DropDown}
-            colors={{
-              fill: isCfa ? colors.white.color : colors.steelBlue.color,
+          <View
+            style={{
+              backgroundColor: '#E8F4FA',
+              borderWidth: 2,
+              borderColor: '#2C9AD9',
+              borderRadius: 4,
+              borderStyle: 'solid',
+              padding: 8,
             }}
-          />
+          >
+            <Text
+              style={{
+                color: '#2C9AD9',
+                fontSize: 15,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontWeight: theme.fontConfig.semiBold.fontWeight,
+              }}
+            >
+              {title}&nbsp;&nbsp;
+              <CustomSvg
+                svg={SVGS.DropDown}
+                colors={{
+                  fill: '#2C9AD9',
+                }}
+              />
+            </Text>
+          </View>
         </>
       }
       iconStyles={{
@@ -63,8 +79,8 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
         backgroundColor: isCfa
           ? colors.steelBlue.color
           : headerOpened
-            ? theme.dropDown.primary
-            : 'inherit',
+          ? theme.dropDown.primary
+          : 'inherit',
         borderRadius: 4,
       }}
       event="click"
@@ -83,27 +99,28 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
             borderStyle: 'solid',
           }}
         >
-          {data && data?.map((item) => (
-            <Pressable onPress={() => onSelectItem(item)} style={[]}>
-              <View style={[styles.listItem]}>
-                <CustomSvg
-                  svg={item.svg}
-                  colors={{ fill: theme.text.primary }}
-                />
-                <Text
-                  style={[
-                    styles.listText,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
-                >
-                  {item.buttonName}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
+          {data &&
+            data?.map((item) => (
+              <Pressable onPress={() => onSelectItem(item)} style={[]}>
+                <View style={[styles.listItem]}>
+                  <CustomSvg
+                    svg={item.svg}
+                    colors={{ fill: theme.text.primary }}
+                  />
+                  <Text
+                    style={[
+                      styles.listText,
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    {item.buttonName}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
         </View>
       }
     />
