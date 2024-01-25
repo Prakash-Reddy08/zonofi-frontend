@@ -10,7 +10,7 @@ import {
   CustomPopUp,
   Strings,
   WarningModal,
-  Switch
+  Switch,
 } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
@@ -22,12 +22,14 @@ export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
   lockProduct?: () => void | undefined;
+  isActiveForOrder: boolean
 }
 
 export const ProductDetails: React.FC<ProductDetailsProps> = ({
   productDetails,
   enableIcon,
   lockProduct,
+  isActiveForOrder
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -37,7 +39,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
 
   const renderDescription = () =>
     `Are you sure you want to ${
-      !productDetails?.isActiveForOrder ? 'Unlock' : 'Lock'
+      !isActiveForOrder ? 'Unlock' : 'Lock'
     } this product?`;
 
   const getTag = (text: string, icon?: string, type?: boolean) => {
@@ -100,7 +102,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           {userType === 'cfa' && (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Icon
-                name={!productDetails?.isActiveForOrder ? 'locked' : 'unlocked'}
+                name={'locked'}
                 type="fontisto"
                 size={16}
                 color="#4E4E4E"
@@ -110,16 +112,17 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
                 style={{
                   color: theme.text.primary,
                   fontSize: 16,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
                   marginRight: 5,
                 }}
               >
-                {!productDetails?.isActiveForOrder ? 'Locked' : 'Unlocked'}
+                Lock For Order
               </Text>
-                <Switch
-                  isEnable={!productDetails?.isActiveForOrder}
-                  onChange={() => setShowWarningModal(true)}
-                />
+              <Switch
+                isEnable={!isActiveForOrder}
+                onChange={() => setShowWarningModal(true)}
+                switchContainerStyles={{marginTop: 2.5}}
+              />
             </View>
           )}
         </View>
@@ -395,8 +398,11 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
         btnLeftOnClick={() => {
           setShowWarningModal(false);
         }}
-        btnRightText={!productDetails?.isActiveForOrder ? 'Unlock' : 'Lock'}
-        btnRightOnClick={() => lockProduct && lockProduct()}
+        btnRightText={!isActiveForOrder ? 'Unlock' : 'Lock'}
+        btnRightOnClick={() => { 
+          lockProduct && lockProduct()
+          setShowWarningModal(false);
+        }}
       />
     </>
   );

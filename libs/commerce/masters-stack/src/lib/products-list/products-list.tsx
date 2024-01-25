@@ -185,6 +185,38 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     });
   }, []);
 
+  const renderLock = () => (
+    <CustomPopUp
+      icon={
+        <Icon
+          name="locked"
+          type="fontisto"
+          size={16}
+          color="#D8534E"
+          style={{ marginBottom: 3 }}
+        />
+      }
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      content={
+        <Text
+          style={{
+            color: '#fff',
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+        >
+          Locked for Order
+        </Text>
+      }
+      padding={'10px'}
+      border={{
+        borderRadius: 3,
+      }}
+    />
+  );
+
   const getProductTitle = (name: string, isActiveForOrder: boolean) => (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <p
@@ -200,9 +232,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       >
         {name}
       </p>
-      {isActiveForOrder === false && (
-        <Icon name="locked" type="fontisto" size={16} color="#D8534E" style={{marginBottom: 3}} />
-      )}
+      {isActiveForOrder === false && renderLock()}
     </View>
   );
 
@@ -335,22 +365,44 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             product?.name?.length < 30 ? (
               getProductTitle(product?.name, product?.isActiveForOrder)
             ) : (
-              <CustomPopUp
-                icon={getProductTitle(
-                  titleTruncate(product.name ?? '-', 20),
-                  product?.isActiveForOrder
-                )}
-                arrow={true}
-                color={'#9399B0'}
-                event={'hover'}
-                content={
-                  getProductTitle(product?.name, product?.isActiveForOrder)
-                }
-                padding={'10px'}
-                border={{
-                  borderRadius: 3,
-                }}
-              />
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <CustomPopUp
+                  icon={
+                    <p
+                      style={{
+                        fontSize: 16,
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        padding: 0,
+                        margin: 0,
+                        marginBottom: 3,
+                        marginRight: 5,
+                      }}
+                    >
+                      {titleTruncate(product.name ?? '-', 20)}
+                    </p>
+                  }
+                  arrow={true}
+                  color={'#9399B0'}
+                  event={'hover'}
+                  content={
+                    <Text
+                      style={{
+                        color: '#fff',
+                        fontSize: 16,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      }}
+                    >
+                      {product?.name}
+                    </Text>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+                {product?.isActiveForOrder === false && renderLock()}
+              </View>
             )
           ) : (
             '-'

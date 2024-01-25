@@ -770,6 +770,7 @@ export const ProductsScreen: React.FC = () => {
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
+        fetchProducts={() => getProductSearch('')}
       />
       <ProductAddDrawer
         getProducts={getProducts}

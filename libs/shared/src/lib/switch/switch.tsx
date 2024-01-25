@@ -24,9 +24,9 @@ export const Switch: React.FC<SwitchProps> = ({
           backgroundColor: isEnable
             ? colors.steelBlue.color
             : colors.gray.primary,
-          height: 24,
-          width: 48,
-          borderRadius: 18,
+          height: 21,
+          width: 41,
+          borderRadius: 16,
         },
         switchContainerStyles,
       ]}
@@ -40,9 +40,9 @@ export const Switch: React.FC<SwitchProps> = ({
               ? colors.steelBlue.color
               : colors.gray.primary,
             marginLeft: isEnable ? 5 : 2,
-            height: 20,
-            maxWidth: 48,
-            borderRadius: 18,
+            height: 17,
+            maxWidth: 41,
+            borderRadius: 16,
             marginTop: 1.8,
           },
           switchTrackStyles,

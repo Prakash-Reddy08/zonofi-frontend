@@ -8,7 +8,7 @@ import {
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
   useUpdateProductLockByCfaMutation,
-  getWorkspaceId
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -25,6 +25,7 @@ import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
 import { AddToCart } from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 const emptyState = {
   title: '',
@@ -64,6 +65,7 @@ export interface ProductDetailsDrawerProps {
   includeSku?: boolean;
   showAddToCart?: boolean;
   selectedSku?: string;
+  fetchProducts?: () => void
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -73,6 +75,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   includeSku = false,
   showAddToCart = true,
   selectedSku,
+  fetchProducts
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -88,7 +91,20 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
   const [updateProductLock, productLockResponse] =
     useUpdateProductLockByCfaMutation();
-    const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [isActiveOrder, setIsActiveOrder] = useState(true)
+
+  useEffect(() => {
+    if (productLockResponse?.isSuccess) {
+      setIsActiveOrder(!isActiveOrder)
+      fetchProducts && fetchProducts()
+    }
+  }, [productLockResponse]);
+
+  useEffect(() => {
+    setIsActiveOrder(productDetails?.isActiveForOrder ?? true)
+    console.log('hey')
+  },[productDetails])
 
   const orderLines = useAppSelector(getActivePOOrderLines);
 
@@ -237,14 +253,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <ProductDetails
           productDetails={productDetails}
           enableIcon={enableIcon}
+          isActiveForOrder={isActiveOrder}
           lockProduct={() => {
             selectedId &&
               updateProductLock({
                 workspaceId: workspaceId,
                 body: {
-                  cfaId: '02654898-ca14-43df-b11b-29c12353f4b0',
+                  cfaId: productDetails?.cfa
+                    ? productDetails?.cfa[0]?.cfaId
+                    : '',
                   productVariantId: selectedId?.toString(),
-                  isActiveForOrder: true,
+                  isActiveForOrder: isActiveOrder,
                 },
               });
           }}

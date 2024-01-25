@@ -524,6 +524,7 @@ export interface Cfa {
   email: string;
   cfaCode?: string;
   minOrderQty: number;
+  cfaId: string;
 }
 
 export interface CfaState {
