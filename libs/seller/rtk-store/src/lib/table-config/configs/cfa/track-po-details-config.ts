@@ -1,7 +1,7 @@
-import { ColumnConfig, TrackPODetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFATrackPODetailsColumnKey } from '@zonofi/shared';
 
-export const trackPODetailsConfig: Record<
-  TrackPODetailsColumnKey,
+export const cfaTrackPODetailsConfig: Record<
+  CFATrackPODetailsColumnKey,
   ColumnConfig
 > = {
   sequence: {

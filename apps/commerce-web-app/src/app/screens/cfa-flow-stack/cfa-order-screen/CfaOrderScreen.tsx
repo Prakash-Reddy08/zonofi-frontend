@@ -87,7 +87,7 @@ export const CfaOrderScreen: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
+  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('cfaTrackPO'));
   const ordersColumnConfig = UseTableConfigSelector('Orders');
   const [filterEmptyPO, setFilterEmptyPO] = useState(false);
 
@@ -604,7 +604,7 @@ export const CfaOrderScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: selectedTab === 2 ? 'trackPO' : 'cfaOrders',
+                    key: selectedTab === 2 ? 'cfaTrackPO' : 'cfaOrders',
                     toggleColumn: val.key,
                   })
                 );

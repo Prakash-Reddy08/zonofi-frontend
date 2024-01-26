@@ -49,7 +49,7 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { UseTableConfigSelector, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Linking, View } from 'react-native';
 
 export const PoOrderDetailsScreen: React.FC = () => {
@@ -69,8 +69,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('sequence');
+  const columnConfig  = UseTableConfigSelector('TrackPODetails');
 
-  const columnConfig = useAppSelector(getConfigByTableKey('trackPODetails'));
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
 
   const [fetch, response] = useGetTrackPODetailsMutation();
@@ -80,6 +80,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [filteredData, setFilteredData] = useState<POLines[]>([]);
   const [filterEmpty, setFilterEmpty] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
+  const columnKey = loggedInUserType === 'cfa' ? 'cfaTrackPODetails' : 'customerTrackPODetails'
   const poFileId =
     loggedInUserType === 'cfa'
       ? location?.pathname?.split('/')[4]
@@ -349,7 +350,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: 'trackPODetails',
+                    key: columnKey,
                     toggleColumn: val.key,
                   })
                 );
