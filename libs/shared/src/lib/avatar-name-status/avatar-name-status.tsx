@@ -127,7 +127,7 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
               textDecoration:
                 props.isHyperLink === false ? 'none' : 'underline',
               color:
-                props.isHyperLink === false ? '#000000' : theme.table.underline,
+                props.isHyperLink === false ? theme.text.primary : theme.table.underline,
               ...(props.textStyle ? props.textStyle : {}),
             }}
             id="generic-table-cell-text"
