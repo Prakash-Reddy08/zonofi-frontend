@@ -520,7 +520,11 @@ export type CustomerTrackPODetailsColumnKey =
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue';
-export type CFATrackPODetailsColumnKey = CustomerTrackPODetailsColumnKey;
+export type CFATrackPODetailsColumnKey =
+  | CustomerTrackPODetailsColumnKey
+  | 'roundedAmount'
+  | 'packSize'
+  | 'uploadedQty';
 
 export type CartColumnKey =
   | 'skuCode'

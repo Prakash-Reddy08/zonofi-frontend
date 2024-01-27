@@ -138,8 +138,9 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         ) : (
           '-'
         ),
+        packSize: item?.packSize ?? '-',
+        uploadedQty: item?.uploadedQty,
         pts: getFormattedAmount(Number(item?.unitPrice)),
-
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(
           Number(item?.discountedLinePriceWithTax ?? '0')

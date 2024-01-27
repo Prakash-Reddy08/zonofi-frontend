@@ -1145,7 +1145,6 @@ export interface POLines {
   cancelledQuantity?: number;
   erpOrderNumber?: null | string;
   refOrderNumberL?: string;
-
   unitPriceWithTax?: string;
   discountedUnitPrice?: string;
   discountedUnitPriceWithTax?: string;
