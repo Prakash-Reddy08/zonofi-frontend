@@ -526,7 +526,20 @@ export type CFATrackPODetailsColumnKey =
   | 'packSize'
   | 'uploadedQty';
 
-export type TrackPOEditColumnKey = CFATrackPODetailsColumnKey | 'actions';
+export type TrackPOEditColumnKey = 
+| 'sequence'
+| 'skuCode'
+| 'productTitle'
+| 'orderNo'
+| 'status'
+| 'pts'
+| 'orderedQty'
+| 'orderedAmt'
+| 'tax'
+| 'orderSaving'
+| 'packSize'
+| 'uploadedQty';
+
 
 export type CartColumnKey =
   | 'skuCode'
