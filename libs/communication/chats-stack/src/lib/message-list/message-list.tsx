@@ -67,6 +67,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     unreadMessages,
     users,
     initMessagesLoaded,
+    isThread,
   } = useMessageListCore(props);
 
   if (messages?.length) console.log(messages);
@@ -270,7 +271,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         ) : (
           <>
             <div className="pn-msg-list__spacer" />
-            {(!props.fetchMessages || !fetchingMessages) && (
+            {!isThread && (!props.fetchMessages || !fetchingMessages) && (
               <WelcomeMessage addCustomerModal={props.addCustomerModal} />
             )}
 

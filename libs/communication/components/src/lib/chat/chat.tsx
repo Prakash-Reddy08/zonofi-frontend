@@ -13,11 +13,9 @@ import { cloneDeep, set as setDeep } from 'lodash';
 import { setMessageDelivered } from '../helpers';
 import {
   dispatch,
-  getAllChannels,
   getAllMessages,
   getCurrentChannelId,
   getUserData,
-  upsertChannel,
   useAppSelector,
   MessageEnvelope,
   MessagePayload,
@@ -27,6 +25,9 @@ import {
   UserData,
   addUserMetaData,
   upsertMessage,
+  updateUnreadMessageCount,
+  getUnreadMesssageCount,
+  getCurrentThreadId,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
 
@@ -71,6 +72,7 @@ export interface ChatProps {
   onStatus?: (event: StatusEvent) => unknown;
   /** Callback run on any type of errors raised by the components. */
   onError?: (error: Error) => unknown;
+  isThread?: boolean;
 }
 
 /**
@@ -100,6 +102,7 @@ export class Chat extends Component<ChatProps> {
       exponentialFactor: 1,
     },
     onError: (): void => void 0,
+    isThread: false,
   };
 
   static getDerivedStateFromError(error: Error): { error: Error } {
@@ -127,8 +130,8 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const setMessages = (message: MessageEnvelope) => {
     dispatch(upsertMessage(message));
   };
-  const allChannels = useAppSelector(getAllChannels);
   const selectedChannelId = useAppSelector(getCurrentChannelId);
+  const selectedThreadId = useAppSelector(getCurrentThreadId);
   const typingIndicators = useAppSelector(getTypingIndicators);
   const setTypingIndicator = useCallback(
     (indicators: { [chnlId: string]: { [userId: string]: string | null } }) => {
@@ -140,12 +143,14 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const requestMissingUser = (user: UserData) => {
     dispatch(addUserMetaData(user));
   };
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
 
   /**
    * Destructure props to easily pass them to dependency arrays
    */
 
   const {
+    isThread,
     children: childrenProp,
     // theme = 'light',
     // currentChannel: currentChannelProp,
@@ -221,12 +226,16 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           requestMissingUser(message.message.user);
         setMessages(message);
 
-        const currentChannel = allChannels?.[message.channel];
-        if (currentChannel?.id !== selectedChannelId) {
+        if (
+          message.channel !== selectedChannelId &&
+          message.channel !== selectedThreadId
+        ) {
           dispatch(
-            upsertChannel({
-              id: message.channel,
-              unReadMessagesCount: currentChannel.unReadMessagesCount + 1,
+            updateUnreadMessageCount({
+              [message.channel]: {
+                count: unReadMessagesCount[message.channel].count + 1,
+                type: isThread ? 'TH' : '',
+              },
             })
           );
         }
@@ -238,12 +247,13 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
       }
     },
     [
-      allChannels,
-      messages,
+      isThread,
       onErrorProp,
       onMessageProp,
       pubnub,
       selectedChannelId,
+      selectedThreadId,
+      unReadMessagesCount,
       usersMeta,
     ]
   );

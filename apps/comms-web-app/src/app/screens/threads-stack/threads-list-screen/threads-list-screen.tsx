@@ -60,10 +60,7 @@ export const ThreadsListScreen: React.FC = () => {
               ...globalStyles.flexColumn,
             }}
           >
-            <Conversation
-              openDetailsDrawer={() => {}}
-              addCustomerModal={() => {}}
-            />
+            <Conversation isThread={true} openDetailsDrawer={() => {}} />
           </div>
         </div>
       </div>

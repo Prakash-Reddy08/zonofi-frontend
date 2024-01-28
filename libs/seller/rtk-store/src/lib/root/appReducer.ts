@@ -37,6 +37,7 @@ import { superAdminSlice } from '../super-admin';
 import { commsSlice } from '../channel';
 import { msgSlice } from '../message';
 import { drawerConfigSlice } from '../drawer-config';
+import { threadSlice } from '../thread';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -81,6 +82,7 @@ const appReducer = combineReducers({
   [commsSlice.name]: commsSlice.reducer,
   [msgSlice.name]: msgSlice.reducer,
   [drawerConfigSlice.name]: drawerConfigSlice.reducer,
+  [threadSlice.name]: threadSlice.reducer,
 });
 
 export default appReducer;
