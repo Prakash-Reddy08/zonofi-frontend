@@ -526,6 +526,8 @@ export type CFATrackPODetailsColumnKey =
   | 'packSize'
   | 'uploadedQty';
 
+export type TrackPOEditColumnKey = CFATrackPODetailsColumnKey | 'actions';
+
 export type CartColumnKey =
   | 'skuCode'
   | 'productTitle'
@@ -739,7 +741,8 @@ export type TableKey =
   | 'orderEditUpload'
   | 'bulkCustomerUpload'
   | 'cfaAddProductToOrder'
-  | 'headDivisions';
+  | 'headDivisions'
+  | 'trackPoEdit';
 
 export type BankAccountColumnKey =
   | 'bankName'

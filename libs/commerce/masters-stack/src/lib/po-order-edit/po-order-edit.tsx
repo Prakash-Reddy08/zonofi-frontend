@@ -1,0 +1,136 @@
+import React, { useContext } from 'react';
+import { SVGS } from '@zonofi/commerce-design-system';
+import {
+  AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
+  getFormattedAmount,
+  ThemeContext,
+  OrderStatusTags,
+} from '@zonofi/shared';
+import { View } from 'react-native';
+import { EditLineData, POLines } from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { isArray } from 'lodash';
+import _ from 'lodash';
+import { ReplaceProduct } from '../replace-product/replace-product';
+export interface PoOrderEditListProps {
+  data: EditLineData[];
+  setData: (value: EditLineData[]) => void;
+  updateEditableData: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
+  poFileId: string;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
+  handleNavigate: (id: number) => void;
+  setSelectedProductId: (id: string) => void;
+  setIsOpen: (state: boolean) => void;
+}
+
+export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
+  data,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+  columnConfig,
+  handleNavigate,
+  setIsOpen,
+  setSelectedProductId,
+  poFileId,
+  updateEditableData
+}) => {
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const columns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon,
+    handleNavigate
+  );
+
+  const getSequence = (sequenceNumber: any, array: EditLineData[]) => {
+    const sequence = Number(sequenceNumber);
+    const isZero = array.find((item: any) => item.sequence === 0);
+    if (isZero) {
+      return sequence + 1;
+    }
+    return sequence;
+  };
+
+  const getRowCellDataMap = (orderItems: EditLineData[]) => {
+    return orderItems.map((item) => {
+      return {
+        sequence: item?.sequence?.toString()
+          ? getSequence(item?.sequence, orderItems)
+          : '-',
+        skuCode: {
+          title: item?.skuCode,
+          isHyperLink: true,
+          navigate: () => {
+            setIsOpen(true);
+            item?.skuCode &&
+              setSelectedProductId(item?.skuCode);
+          },
+        },
+        productTitle: item?.productTitle,
+        orderNo: {
+          title: item?.orderNumber,
+          isHyperLink: true,
+          navigate: () => item?.orderId && handleNavigate(item.orderId),
+        },
+        status: item?.status ? (
+          <OrderStatusTags orderStatus={item?.status} inList={true} />
+        ) : (
+          '-'
+        ),
+        packSize: item?.packSize ?? '-',
+        uploadedQty: item?.uploadedQty,
+        pts: item?.pts,
+        orderedQty: item?.newQty,
+        orderedAmt: item?.orderedAmt,
+        tax: item?.tax,
+        orderSaving: item?.orderSaving,
+        divisions: item?.divisionName || '-',
+        actions: (
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+            }}
+          >
+            { item?.poFileLineId && item?.orderNumber && (
+              <ReplaceProduct
+                currentLineData={item}
+                parentListData={data}
+                poFileId={poFileId}
+                updateEditableData={updateEditableData}
+              />
+            )}
+          </View>
+        ),
+      };
+      
+    });
+  };
+  return (
+    <View style={{ flex: 1, height: '90vh', zIndex: -1 }}>
+      <AllInclusiveTable
+        wrapperClassName="fixActionColumn"
+        columns={columns}
+        data={getRowCellDataMap(data ?? [])}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
+      />
+    </View>
+  );
+};
+
+export default PoOrderEditList;

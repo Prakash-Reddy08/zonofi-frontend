@@ -32,6 +32,7 @@ import {
   PoFile,
   updateSearchActive,
   useLazyDownloadPOFileDetailsQuery,
+  EditLineData,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -41,15 +42,19 @@ import {
   PoOrderDetailsList,
   PoOrderDetailsSummary,
   ProductDetailsDrawer,
+  PoOrderEditList,
 } from '@zonofi/commerce-masters-stack';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
-import _, { isEmpty } from 'lodash';
+import _, { isArray, isEmpty } from 'lodash';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import moment from 'moment';
-import { UseTableConfigSelector, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import {
+  UseTableConfigSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
 import { Linking, View } from 'react-native';
 
 export const PoOrderDetailsScreen: React.FC = () => {
@@ -57,11 +62,14 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const location = useLocation();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const selectedTab = location.state && location.state.selectedTab;
+  const [isEdit, setIsEdit] = useState(false);
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
   const [downloadPoFileDetails, downloadPoFileResponse] =
     useLazyDownloadPOFileDetailsQuery();
+  const [oldLinesData, setOldLinesData] = useState<EditLineData[]>([]);
+  const [editableData, setEditableData] = useState<EditLineData[]>([]);
 
   const [selectedProductId, setSelectedProductId] = useState('');
   const [isOpen, setIsOpen] = React.useState(false);
@@ -69,9 +77,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('sequence');
-  const columnConfig  = UseTableConfigSelector('TrackPODetails');
+  const columnConfig = UseTableConfigSelector('TrackPODetails');
 
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
+  const searchScreenName = 'poOrderDetailsScreen';
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
@@ -80,7 +89,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [filteredData, setFilteredData] = useState<POLines[]>([]);
   const [filterEmpty, setFilterEmpty] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
-  const columnKey = loggedInUserType === 'cfa' ? 'cfaTrackPODetails' : 'customerTrackPODetails'
+  const columnKey =
+    loggedInUserType === 'cfa'
+      ? isEdit
+        ? 'trackPoEdit'
+        : 'cfaTrackPODetails'
+      : 'customerTrackPODetails';
+
   const poFileId =
     loggedInUserType === 'cfa'
       ? location?.pathname?.split('/')[4]
@@ -95,12 +110,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
         }
       );
     } else if (loggedInUserType === 'cfa') {
-      navigate(
-        CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
-        {
-          state: location.state,
-        }
-      );
+      navigate(CFA_COMMERCE_APP_ROUTES.ORDERS_LIST, {
+        state: location.state,
+      });
     }
   };
 
@@ -138,6 +150,58 @@ export const PoOrderDetailsScreen: React.FC = () => {
       })
     );
   }, []);
+
+  useEffect(() => {
+    if (isEdit || filteredData) {
+      const data = !_.isEmpty(filteredData)
+        ? filteredData
+        : response?.data?.lines;
+      const filteredData_: EditLineData[] = data?.map((line) => ({
+        sequence: Number(line?.sequence),
+        skuCode: line?.productVariant?.sku,
+        productTitle: {
+          text:
+            line?.productVariant?.translations &&
+            isArray(line?.productVariant?.translations)
+              ? line?.productVariant?.translations[0]?.name ?? '-'
+              : '-',
+          promotionId:
+            line?.promotionIds && !_.isEmpty(line?.promotionIds)
+              ? Number(line?.promotionIds[0])
+              : 0,
+        },
+        orderNumber: line?.refOrderNumberL,
+        promotionIds: line?.promotionIds,
+        status: line?.status,
+        pts: Number(line?.unitPrice),
+        tax: getFormattedAmount(
+          Number(line?.linePriceWithTax) - Number(line?.linePrice) ?? 0
+        ),
+        orderSaving: getFormattedAmount(
+          Number(line?.linePrice) - Number(line?.discountedLinePrice)
+        ),
+        packSize: line?.packSize,
+        uploadedQty: line?.uploadedQty,
+        orderedAmt: Number(line?.proratedLinePriceWithTax),
+        productVariantId: line?.productVariantId,
+        id: line?.cfaId,
+        newQty: line?.quantity,
+        orderLineId: line?.orderLineId,
+        orderId: line?.orderId,
+        poFileLineId: line?.poFileLineId,
+        isEdited: false,
+        divisionId: line?.divisionId,
+        divisionName: line?.divisionName,
+        multiMapping: '',
+        minOrderQty: line?.MOQ || 1,
+        remapped: false,
+        deleted: false,
+        moqError: false,
+      }));
+      setEditableData(filteredData_);
+      setOldLinesData(filteredData_);
+    }
+  }, [isEdit, filteredData]);
 
   useEffect(() => {
     if (workspaceId && poFileId) {
@@ -188,12 +252,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
       });
     } else if (loggedInUserType === 'cfa') {
       navigate(
-        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
-          id
-        )}?customerId=${location.state?.customerId}`,
-        {state: location.state}
+        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(id)}?customerId=${
+          location.state?.customerId
+        }`,
+        { state: location.state }
       );
-
     }
 
     dispatch(updateHeaderVisible(false));
@@ -267,6 +330,78 @@ export const PoOrderDetailsScreen: React.FC = () => {
     [downloadResponse]
   );
 
+  const updateEditableData = (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData,
+    newLines?: EditLineData[]
+  ) => {
+    const selectedLineIndex = editableData?.findIndex(
+      (line) => line?.productVariantId === productVariantId
+    );
+    switch (actionType) {
+      case 'addLine':
+        setEditableData((prevState) => {
+          return [...prevState, updatedLineData];
+        });
+        break;
+      case 'remapLine':
+        if (selectedLineIndex !== -1) {
+          const newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
+            remapped: true,
+          };
+          setEditableData(newEditableData);
+        }
+        break;
+      case 'updateLine':
+        if (selectedLineIndex !== -1) {
+          const newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
+          };
+          setEditableData(newEditableData);
+        }
+        break;
+      case 'deleteLine':
+        setEditableData((prevState) => {
+          return prevState?.filter(
+            (line) => line?.productVariantId !== productVariantId
+          );
+        });
+        setOldLinesData(
+          oldLinesData?.map((data) =>
+            data?.productVariantId === productVariantId
+              ? {
+                  ...data,
+                  deleted: true,
+                }
+              : data
+          )
+        );
+        break;
+      case 'errorLine':
+        setEditableData(
+          editableData?.map((data) => {
+            if (data?.productVariantId === productVariantId) {
+              return { ...data, moqError: updatedLineData.moqError };
+            } else {
+              return data;
+            }
+          })
+        );
+        break;
+      case 'addMultipleLines':
+        setEditableData((prevState) => {
+          return [...prevState, ...newLines];
+        });
+        break;
+      default:
+        return;
+    }
+  };
+
   const renderSearchCard = (item: POLines, searchKey: string) => {
     return (
       <PODetailsSearchCard
@@ -303,7 +438,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
         value={response?.data?.poNumber ?? '-'}
         isDownloading={isDownLoading}
         goBack={goBack}
-        isCfaView={false}
         invoices={response?.data?.invoiceSummary?.invoices?.map(
           (curInvoice) => ({
             id: curInvoice.invoiceId,
@@ -312,6 +446,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
         )}
         onDownload={onDownload}
         showReOrderIcon={false}
+        isCfaView={loggedInUserType === 'cfa'}
+        showOrderLogs={false}
+        fromPoDetails={!response?.data?.lines?.every((x) => x?.refOrderNumberL)}
+        setIsEdit={setIsEdit}
+        isEdit={isEdit}
       />
       <PoOrderDetailsSummary
         summary={response?.data}
@@ -372,16 +511,32 @@ export const PoOrderDetailsScreen: React.FC = () => {
         {response?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : !_.isEmpty(filteredData) ? (
-          <PoOrderDetailsList
-            data={filteredData}
-            setSortBy={setSortBy}
-            sortDirection={sortDirection}
-            setSortDirection={setSortDirection}
-            columnConfig={columnConfig}
-            handleNavigate={handleNavigate}
-            setIsOpen={setIsOpen}
-            setSelectedProductId={setSelectedProductId}
-          />
+          isEdit ? (
+            <PoOrderEditList
+              data={editableData}
+              setData={setEditableData}
+              updateEditableData={updateEditableData}
+              poFileId={response?.data?.pofileId}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              handleNavigate={handleNavigate}
+              setIsOpen={setIsOpen}
+              setSelectedProductId={setSelectedProductId}
+            />
+          ) : (
+            <PoOrderDetailsList
+              data={filteredData}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSortDirection={setSortDirection}
+              columnConfig={columnConfig}
+              handleNavigate={handleNavigate}
+              setIsOpen={setIsOpen}
+              setSelectedProductId={setSelectedProductId}
+            />
+          )
         ) : (
           <EmptyView
             image={SVGS.NoProducts}

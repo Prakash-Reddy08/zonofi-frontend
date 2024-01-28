@@ -61,6 +61,7 @@ import {
   orderEditUploadConfig,
   bulkCustomerUploadConfig,
   headDivisionConfig,
+  trackPoEditConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -129,7 +130,8 @@ export const initialTableConfigState: TableConfig = {
     commsDetailsTeamMembers: commsDetailsTeamMembersConfig,
     orderEditUpload: orderEditUploadConfig,
     bulkCustomerUpload: bulkCustomerUploadConfig,
-    headDivisions: headDivisionConfig
+    headDivisions: headDivisionConfig,
+    trackPoEdit: trackPoEditConfig,
   },
 };
 

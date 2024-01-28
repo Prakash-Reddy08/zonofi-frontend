@@ -1182,6 +1182,7 @@ export interface POLines {
     invoiceLines?: never[];
   };
   uploadedQty?: number;
+  roundedAmount?: string;
   POFileId?: string;
   POLineId?: string;
   distributorErpSku?: string;
@@ -1527,8 +1528,9 @@ export interface EditLineData {
   productTitle: ProductTitle;
   pts: number;
   uploadedQty: number;
-  multiMapping: string;
+  multiMapping?: string;
   orderedAmt: number;
+  orderNumber?: string;
   productVariantId: number;
   id: number | string;
   newQty?: number;
@@ -1544,6 +1546,12 @@ export interface EditLineData {
   remapped?: boolean;
   deleted?: boolean;
   moqError?: boolean;
+  status?: string;
+  tax?: string;
+  orderSaving?: string;
+  promotionIds?: string[];
+  orderId?: number;
+  packSize?: number;
 }
 
 export interface ProductTitle {

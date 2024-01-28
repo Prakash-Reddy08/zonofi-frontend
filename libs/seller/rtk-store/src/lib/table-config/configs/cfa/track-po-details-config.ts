@@ -39,6 +39,7 @@ export const cfaTrackPODetailsConfig: Record<
   roundedAmount: {
     name: 'Rounded Amt',
     sortField: 'roundedAmount',
+    alignment: 'flex-end',
   },
   packSize: {
     name: 'Pack Size',
