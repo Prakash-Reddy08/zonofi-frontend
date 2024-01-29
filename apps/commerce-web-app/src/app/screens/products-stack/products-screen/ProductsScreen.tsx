@@ -112,11 +112,25 @@ export const ProductsScreen: React.FC = () => {
   const productsConfig = UseTableConfigSelector('Products');
 
   const columnConfig = useMemo(() => {
+    const filteredConfig = isZonoDigital
+      ? {
+          ...productsConfig,
+          pts: {
+            ...productsConfig?.pts,
+            name: 'Buyer Price',
+          },
+          ptr: {
+            ...productsConfig?.ptr,
+            name: 'Seller Price',
+          },
+        }
+      : productsConfig;
+
     if (!isZonoDigital && userType === 'principal') {
-      const { action, ...rest } = productsConfig;
+      const { action, ...rest } = filteredConfig;
       return rest;
     } else {
-      return productsConfig;
+      return filteredConfig;
     }
   }, [isZonoDigital]);
 
