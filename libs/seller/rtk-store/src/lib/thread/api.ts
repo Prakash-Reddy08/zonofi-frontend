@@ -1,0 +1,31 @@
+import { Api } from '../api';
+import { CreateIssueThread, Thread } from './model';
+import { upsertThread } from './slice';
+
+export const threadApi = Api.injectEndpoints({
+  endpoints: (builder) => ({
+    createIssueThread: builder.mutation<Thread, CreateIssueThread>({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads/issue`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            dispatch(
+              upsertThread({
+                [data.id]: { id: data.id, latestMessage: data.description },
+              })
+            );
+          })
+          .catch((error) => console.log(error));
+      },
+    }),
+  }),
+});
+
+export const { useCreateIssueThreadMutation } = threadApi;

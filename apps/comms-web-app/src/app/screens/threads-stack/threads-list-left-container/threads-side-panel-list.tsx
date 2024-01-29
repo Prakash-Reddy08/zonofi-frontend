@@ -1,17 +1,27 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ThreadsTab } from './threads-tab';
+import { usePubNub } from 'pubnub-react';
+import { useGetAllChannelsMetaData } from '@zonofi/shared';
+import {
+  dispatch,
+  getAllThreads,
+  getUnreadMesssageCount,
+  upsertThread,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const ThreadsSidePanelList: React.FC = () => {
-  const [selectedTab, setSelectedTab] = React.useState(0);
-  const tabs = [
-    { name: 'Gourav Manne' },
-    { name: 'Lohith Kotichintala' },
-    { name: 'Ajeet Doni' },
-  ];
+  const pubnub = usePubNub();
+  const { channelMetadata } = useGetAllChannelsMetaData(pubnub, 'issuethread');
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  useEffect(() => {
+    dispatch(upsertThread(channelMetadata));
+  }, [channelMetadata]);
 
-  const onTabClickHandler = (index: number) => {
-    setSelectedTab(index);
-  };
+  const threadData = useAppSelector(getAllThreads).map((thread) => ({
+    ...thread,
+    unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+  }));
 
   return (
     <div
@@ -24,13 +34,8 @@ export const ThreadsSidePanelList: React.FC = () => {
         overflowY: 'auto',
       }}
     >
-      {tabs.map((tab, index) => (
-        <ThreadsTab
-          name={tab.name}
-          tabIndex={index}
-          selectedTab={selectedTab}
-          onTabClickHandler={onTabClickHandler}
-        />
+      {threadData.map((tab) => (
+        <ThreadsTab key={tab.id} tab={tab} />
       ))}
     </div>
   );

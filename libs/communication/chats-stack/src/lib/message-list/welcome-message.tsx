@@ -49,7 +49,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
     },
   ];
 
-  if (channel.role === 'ADMIN') {
+  if (channel?.role === 'ADMIN') {
     actions.unshift({
       icon: <COMMS_SVGS.AddCustomer />,
       text: 'Add Customers',
