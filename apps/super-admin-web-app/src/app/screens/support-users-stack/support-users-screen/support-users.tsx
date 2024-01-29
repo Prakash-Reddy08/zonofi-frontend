@@ -76,7 +76,7 @@ export const SupportUsers: React.FC = () => {
         <CustomHeader
           heading={{ text: 'Support User' }}
           left={['heading']}
-          right={['search', 'filter', 'break', 'other']}
+          right={['search', 'break', 'other']}
           filter={{}}
           search={{
             searchData: [],

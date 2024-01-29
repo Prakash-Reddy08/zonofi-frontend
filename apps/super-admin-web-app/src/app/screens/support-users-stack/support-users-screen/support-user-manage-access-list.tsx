@@ -537,6 +537,10 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(accessList ?? []) ?? []}
+        TableStyles={{
+          position: 'relative',
+          zIndex: -1,
+        }}
       />
       <Modal
         open={isOpenModal}
