@@ -83,7 +83,10 @@ export const AppHeader = ({
     if (loggedInUserType === 'super-admin') {
       displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
     }
-    if (location.pathname === ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path) {
+    if (
+      location.pathname === ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path ||
+      location.pathname === ALL_ROUTES.THREAD_BASE_ROUTE.path
+    ) {
       displayText = 'Messages';
     }
     if (location?.state?.headerText) {

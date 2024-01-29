@@ -245,6 +245,7 @@ export interface TeamMember {
     companyName: string;
   };
   teamMemberRole: TeamMemberRole[];
+  role: 'MEMBER' | 'ADMIN' | null;
   cfas: Cfas[];
   divisions: Division_[];
   assignedCustomers?: string;

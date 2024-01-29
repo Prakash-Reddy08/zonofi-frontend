@@ -1,23 +1,20 @@
 import React, { useContext } from 'react';
-import {
-  CustomSvg,
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-  globalStyles,
-} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { ThemeContext } from '../contexts/ThemeContext';
+import CustomSvg from '../custom-svg/custom-svg';
+import { SHARED_SVGS } from '../assets';
+import { globalStyles } from '../styles/global-style';
 
 interface AddActionHeaderProps {
   onClose: () => void;
   headerText?: string;
-  subHeaderText?: string;
+  subHeader?: string | React.ReactNode;
 }
 
 export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
   onClose,
   headerText,
-  subHeaderText,
+  subHeader,
 }) => {
   const { theme } = useContext(ThemeContext);
   const goBack = () => {};
@@ -69,7 +66,7 @@ export const AddActionHeader: React.FC<AddActionHeaderProps> = ({
                 color: theme.text.tertiary,
               }}
             >
-              {subHeaderText}
+              {subHeader}
             </div>
           </div>
         </div>

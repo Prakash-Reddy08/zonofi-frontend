@@ -6,6 +6,7 @@ import {
   supportUsersSideBarIcon,
   reportsSideBarIcon,
   channelsSideBarIcon,
+  threadsSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -60,6 +61,9 @@ import Neutral from './svgs/Neutral.svg';
 import WarningSymbol from './svgs/warning.svg';
 import HoverActive from './svgs/HoverActive.svg';
 import Default from './svgs/Default.svg';
+import DetailsGreen from './svgs/DetailsGreen.svg';
+import Details from './svgs/Details.svg';
+
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -88,6 +92,7 @@ export const SHARED_SVGS = {
   supportUsersSideBarIcon: supportUsersSideBarIcon,
   reportsSideBarIcon: reportsSideBarIcon,
   channelsSideBarIcon,
+  threadsSideBarIcon: threadsSideBarIcon,
   brandLogo,
   brandLogoWhite,
   brandLogoPoweredBy,
@@ -119,4 +124,6 @@ export const SHARED_SVGS = {
   WarningSymbol,
   HoverActive,
   Default,
+  DetailsGreen: DetailsGreen,
+  Details: Details,
 };

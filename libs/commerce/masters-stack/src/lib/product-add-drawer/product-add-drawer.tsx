@@ -3,6 +3,7 @@ import {
   AllInclusiveDrawer,
   AvatarName,
   AvatarNameStatus,
+  Environment,
   ErrorVariants,
   LoadingSpinner,
   Modal,
@@ -172,38 +173,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const renderSelectedCfas = useMemo(() => {
-    return (
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          overflowY: 'auto',
-          padding: 20,
-        }}
-      >
-        {productDetails?.cfas?.map((cfa) => {
-          return (
-            <AvatarNameStatus
-              companyName={cfa?.supplierName}
-              onClick={() => {}}
-              profilePic={cfa?.supplierName}
-              textOverflowLimit={40}
-              status={cfa?.fulfillmentLocationCode}
-              isHyperLink={false}
-              rootStyle={{
-                marginTop: 10,
-                marginBottom: 10,
-                display: 'flex',
-              }}
-            />
-          );
-        })}
-      </div>
-    );
-  }, [productDetails?.cfas]);
-
-  const renderCfaSearch = () => {
     if (productDetails?.division?.value === '') {
       return (
         <div
@@ -225,6 +194,41 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           </span>
         </div>
       );
+    }
+    return (
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          overflowY: 'auto',
+          padding: 20,
+        }}
+      >
+        {productDetails?.cfas?.map((cfa) => {
+          return (
+            <AvatarNameStatus
+              companyName={cfa?.supplierName}
+              onClick={() => {}}
+              profilePic={''}
+              textOverflowLimit={40}
+              status={cfa?.fulfillmentLocationCode}
+              isHyperLink={false}
+              rootStyle={{
+                marginTop: 10,
+                marginBottom: 10,
+                display: 'flex',
+              }}
+            />
+          );
+        })}
+      </div>
+    );
+  }, [productDetails?.cfas, productDetails?.division, productDetails]);
+
+  const renderCfaSearch = () => {
+    if (productDetails?.division?.value === '') {
+      return null;
     }
     return (
       <div
@@ -321,7 +325,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                   <AvatarNameStatus
                     companyName={cfa?.supplierName}
                     onClick={() => {}}
-                    profilePic={cfa?.supplierName}
+                    profilePic={''}
                     textOverflowLimit={40}
                     status={cfa?.fulfillmentLocationCode}
                     isHyperLink={false}
@@ -351,7 +355,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     let divisionCFACodes: any[] = [];
 
     if (productDetails?.cfas?.length) {
-      productDetails?.cfas?.map((cfa) => {
+      productDetails?.cfas?.forEach((cfa) => {
         divisionCFACodes?.push({
           cfaCode: cfa?.fulfillmentLocationCode,
           divisionCode: productDetails?.division?.value,
@@ -553,14 +557,25 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   const { tabs } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: productDetails,
     tabIcons: [
-      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
-      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
-      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
+      {
+        icon: SVGS.Details,
+        focused: isPharmConnect ? SVGS.DetailsGreen : SVGS.DetailsBlue,
+      },
+      {
+        icon: SVGS.Inventory,
+        focused: isPharmConnect ? SVGS.InventoryGreen : SVGS.InventoryBlue,
+      },
+      {
+        icon: SVGS.CFA,
+        focused: isPharmConnect ? SVGS.CFAGreen : SVGS.CFAblue,
+      },
     ],
     dropdownOptions: {
       headDivision: headDivisionOptions,
@@ -585,6 +600,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
       tax: false,
+    },
+    disabledInputs: {
+      title: productDetails?.id ? true : false,
+      sku: productDetails?.id ? true : false,
     },
   });
 
@@ -721,47 +740,36 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         setFormEdited={setFormEdited}
         drawerName="Product"
       />
-      <Modal
-        open={errorModal.show}
+      <WarningModal
+        show={errorModal.show}
         onClickClose={() =>
           setErrorModal({
             show: false,
             message: '',
           })
         }
-        modalContent={
-          <WarningModal
-            title={
-              productDetails?.id
-                ? 'Product Update Failed!'
-                : 'Product Creation Failed!'
-            }
-            description={errorModal.message}
-            btnLeftText={'Discard'}
-            btnLeftOnClick={() => {
-              setErrorModal({
-                show: false,
-                message: '',
-              });
-              onCloseAddProductDrawer(false);
-              setFormEdited(false);
-            }}
-            btnRightText={'Continue Editing'}
-            btnRightOnClick={() =>
-              setErrorModal({
-                show: false,
-                message: '',
-              })
-            }
-          />
+        title={
+          productDetails?.id
+            ? 'Product Update Failed!'
+            : 'Product Creation Failed!'
         }
-        customModalStyle={{
-          width: '30%',
-          padding: '2%',
+        description={errorModal.message}
+        btnLeftText={'Discard'}
+        btnLeftOnClick={() => {
+          setErrorModal({
+            show: false,
+            message: '',
+          });
+          onCloseAddProductDrawer(false);
+          setFormEdited(false);
         }}
-        customModalCloseButtonStyle={{
-          color: '#9295A5',
-        }}
+        btnRightText={'Continue Editing'}
+        btnRightOnClick={() =>
+          setErrorModal({
+            show: false,
+            message: '',
+          })
+        }
       />
     </div>
   );

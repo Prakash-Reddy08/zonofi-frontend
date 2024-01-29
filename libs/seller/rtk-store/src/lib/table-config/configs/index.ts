@@ -22,3 +22,4 @@ export * from './assigned-customers-config';
 export * from './support-user-manage-access-config';
 export * from './comms';
 export * from './bulk-customer-upload-config';
+export * from './head-division-config';

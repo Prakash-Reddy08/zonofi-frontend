@@ -4,9 +4,12 @@ import { styled } from '@mui/material/styles';
 import { FormControlLabel, Switch } from '@mui/material';
 import {
   dispatch,
+  getIsUnreadSwitchEnabled,
   resetUpdateChannelListForUnread,
   updateChannelListForUnread,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import UnreadSwitch from './unread-switch';
 
 export interface IChannelsSidePanelHeaderProps {
   test?: any;
@@ -16,8 +19,7 @@ export const ChannelsSidePanelHeader = (
   props: IChannelsSidePanelHeaderProps
 ) => {
   const { theme } = React.useContext(ThemeContext);
-  const [isUnreadSwitchEnabled, setIsUnreadSwitchEnabled] =
-    React.useState(false);
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
   const Android12Switch = styled(Switch)(
     ({ theme, value = { isUnreadSwitchEnabled } }) => ({
@@ -91,31 +93,19 @@ export const ChannelsSidePanelHeader = (
         >
           Unread
         </div>
-        <div style={{ marginLeft: 0 }}>
+        <div style={{ marginLeft: 4 }}>
           {' '}
           {/* <FormControl control={<Android12Switch />} /> */}
-          <Android12Switch
-            checked={isUnreadSwitchEnabled}
+          <UnreadSwitch
+            isUnreadSwitchEnabled={isUnreadSwitchEnabled}
             onChange={() => {
               if (!isUnreadSwitchEnabled === true) {
                 dispatch(updateChannelListForUnread(!isUnreadSwitchEnabled));
               } else {
                 dispatch(resetUpdateChannelListForUnread());
               }
-              setIsUnreadSwitchEnabled(!isUnreadSwitchEnabled);
             }}
           />
-          {/* <Switch
-            style={[
-              { height: 16, borderRadius: 14 },
-              {
-                backgroundColor: true ? '#4481B4' : '#808285',
-              },
-            ]}
-            color="#fff"
-            trackColor={{ false: '#808285', true: '#4481B4' }}
-            thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
-          /> */}
         </div>
       </div>
     </div>

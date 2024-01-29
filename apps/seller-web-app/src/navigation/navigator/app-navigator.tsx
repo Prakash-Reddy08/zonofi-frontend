@@ -58,7 +58,7 @@ import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
-import { PushNotificationPopUp } from '@zonofi/seller-components';
+import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 
 const AppNavigator: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
@@ -605,7 +605,10 @@ function determineShouldHeaderBeRendered(location, loggedInUserType) {
 function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
   let matching = false;
 
-  if (location.pathname.split('/').includes('communication')) {
+  if (
+    location.pathname.split('/').includes('communication') ||
+    location.pathname.split('/').includes('thread')
+  ) {
     matching = true;
   }
 

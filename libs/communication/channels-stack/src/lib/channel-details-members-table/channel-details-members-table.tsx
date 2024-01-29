@@ -105,17 +105,23 @@ export const ChannelDetailsMembersTable: React.FC<
             customerCode: item.distributorCode,
             city: item.cityName || '-',
             state: item.stateName,
-            action: (
-              <img
-                src={SHARED_SVGS.DeleteIcon}
-                alt=""
-                style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
-                onClick={() => {
-                  setSelectedMember({ id: item?.inviteId, type: 'customers' });
-                  setOpenWarningModal(true);
-                }}
-              />
-            ),
+            action:
+              channel.role === 'ADMIN' ? (
+                <img
+                  src={SHARED_SVGS.DeleteIcon}
+                  alt=""
+                  style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
+                  onClick={() => {
+                    setSelectedMember({
+                      id: item?.inviteId,
+                      type: 'customers',
+                    });
+                    setOpenWarningModal(true);
+                  }}
+                />
+              ) : (
+                <></>
+              ),
           };
         });
       }
@@ -130,19 +136,27 @@ export const ChannelDetailsMembersTable: React.FC<
             type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
             city: item?.cityName || '-',
             state: item?.stateName,
+            role: item.role === 'ADMIN' ? 'Admin' : 'Member',
+
             // mobile: item?.mobile,
             // status: item?.isActive ? 'Active' : 'Inactive',
-            action: (
-              <img
-                src={SHARED_SVGS.DeleteIcon}
-                alt=""
-                style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
-                onClick={() => {
-                  setSelectedMember({ id: item?.inviteId, type: 'teamMember' });
-                  setOpenWarningModal(true);
-                }}
-              />
-            ),
+            action:
+              channel.role === 'ADMIN' ? (
+                <img
+                  src={SHARED_SVGS.DeleteIcon}
+                  alt=""
+                  style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
+                  onClick={() => {
+                    setSelectedMember({
+                      id: item?.inviteId,
+                      type: 'teamMember',
+                    });
+                    setOpenWarningModal(true);
+                  }}
+                />
+              ) : (
+                <></>
+              ),
           };
         });
       }

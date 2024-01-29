@@ -28,12 +28,6 @@ export const HeadDivisionDrawerConfig: Record<
                 label: 'Code',
                 required: true,
               },
-              {
-                inputType: 'textInput',
-                name: 'companyCode',
-                label: 'Company Code',
-                required: true,
-              },
             ],
           },
         ],

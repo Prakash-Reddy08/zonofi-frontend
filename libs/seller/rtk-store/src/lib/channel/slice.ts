@@ -1,17 +1,19 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import {
-  Channel,
   ChannelListResponse,
   StoredFolder,
   Folder,
   ChannelMembers,
+  Channel,
 } from './model';
 import { communicationApi } from './api';
+import { updateChannelListForUnreadHelper } from './helpers/use-update-channel-list-for-unread';
+import { updateChannelListForSearchQueryHelper } from './helpers/use-update-channel-list-search-query';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
-interface ActionToastDataType {
+export interface ActionToastDataType {
   visibility: boolean;
   title: string;
   description: string;
@@ -24,14 +26,15 @@ export interface InviteChannelData {
 }
 
 export interface CommsState {
-  channels: { [channelId: string]: Channel };
-  folders: { [folderId: string]: StoredFolder };
+  channels: Record<string, Channel>;
+  folders: Record<string, StoredFolder>;
   currentChannelId: string;
   actionToastData: ActionToastDataType;
   inviteChannelData: InviteChannelData;
   channelListSearchQuery: string;
-  tempFolderData: { [folderId: string]: StoredFolder };
+  tempFolderData: Record<string, StoredFolder>;
   isUnreadSwitchEnabled: boolean;
+  channelMemberRoleLoader: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -41,6 +44,7 @@ export const initialCommsState: CommsState = {
   channelListSearchQuery: '',
   tempFolderData: {},
   isUnreadSwitchEnabled: false,
+  channelMemberRoleLoader: false,
   inviteChannelData: {
     principalWorkspaceId: '',
     channelId: '',
@@ -61,220 +65,36 @@ export const commsSlice = createSlice({
       state.currentChannelId = action.payload;
     },
     updateChannelListForUnread(state, action: PayloadAction<boolean>) {
-      function searchByName(data: {
-        folders: Record<string, StoredFolder>;
-      }): Record<string, StoredFolder> {
-        const results: Record<string, StoredFolder> = {};
-
-        function searchItems(items: StoredFolder[], parentId?: string | null) {
-          for (const item of items) {
-            // If the item name matches or it's a channel and matches, include it
-            if (
-              item.channels &&
-              item.channels.some(
-                (channel) => state.channels[channel].unReadMessagesCount > 0
-              )
-            ) {
-              results[item.id] = {
-                ...item,
-                channels: item.channels?.filter(
-                  (channel) => state.channels[channel].unReadMessagesCount > 0
-                ),
-              };
-            }
-
-            // If the item has channels, check if any channel matches the query
-            if (item.channels && item.channels.length > 0) {
-              const matchingChannels = item.channels.filter(
-                (channel) => state.channels[channel].unReadMessagesCount > 0
-              );
-              if (matchingChannels.length > 0) {
-                results[item.id] = { ...item, channels: matchingChannels };
-              }
-            }
-
-            // If the item has subfolders, search for matches inside
-            if (item.subFolders && item.subFolders.length > 0) {
-              const isThisParentHasMatchingSubChannels = item.subFolders.some(
-                (subfolder) => {
-                  if (
-                    subfolder?.channels &&
-                    subfolder.channels.some(
-                      (channel) =>
-                        state.channels[channel].unReadMessagesCount > 0
-                    )
-                  ) {
-                    return true;
-                  }
-                  return false;
-                }
-              );
-              if (isThisParentHasMatchingSubChannels) {
-                results[item.id] = {
-                  ...item,
-                  subFolders: item.subFolders?.filter((subfolder) => {
-                    if (
-                      subfolder?.channels &&
-                      subfolder.channels.some(
-                        (channel) =>
-                          state.channels[channel].unReadMessagesCount > 0
-                      )
-                    ) {
-                      return true;
-                    }
-                    return false;
-                  }),
-                };
-              }
-            }
-
-            // Include parent folders in the results with parentId preserved
-            if (parentId && results[parentId]) {
-              results[item.id] = { ...item, parentId };
-            }
-          }
-        }
-
-        const foldersArray = Object.values(data.folders);
-        searchItems(foldersArray);
-
-        return results;
-      }
-
-      // Example usage:
       const data: { folders: Record<string, StoredFolder> } = {
         folders: state.tempFolderData,
       };
-      const query = action.payload; // replace with your search query
-      const searchResults: Record<string, StoredFolder> = searchByName(data);
-      console.log(searchResults);
-      console.log(searchResults);
+      const searchResults: Record<string, StoredFolder> =
+        updateChannelListForUnreadHelper({
+          commsState: state,
+          folderData: data,
+        });
+
       state.folders = searchResults;
+      state.isUnreadSwitchEnabled = true;
     },
     resetUpdateChannelListForUnread(state) {
       state.folders = state.tempFolderData;
+      state.isUnreadSwitchEnabled = false;
     },
     updateChannelListSearchQuery(state, action: PayloadAction<string>) {
-      function searchByName(
-        data: { folders: Record<string, StoredFolder> },
-        query: string
-      ): Record<string, StoredFolder> {
-        const results: Record<string, StoredFolder> = {};
-
-        function searchItems(items: StoredFolder[], parentId?: string | null) {
-          for (const item of items) {
-            // Check if the item name matches the query
-            const itemNameMatches = item.name
-              .toLowerCase()
-              .includes(query.toLowerCase());
-
-            // If the item name matches or it's a channel and matches, include it
-            if (
-              itemNameMatches ||
-              (item.channels &&
-                item.channels.some((channel) =>
-                  state.channels[channel].channelName
-                    .toLowerCase()
-                    .includes(query.toLowerCase())
-                ))
-            ) {
-              results[item.id] = {
-                ...item,
-                channels: item.channels?.filter((channel) =>
-                  state.channels[channel].channelName
-                    .toLowerCase()
-                    .includes(query.toLowerCase())
-                ),
-              };
-            }
-
-            // If the item has channels, check if any channel matches the query
-            if (item.channels && item.channels.length > 0) {
-              const matchingChannels = item.channels.filter((channel) =>
-                state.channels[channel].channelName
-                  .toLowerCase()
-                  .includes(query.toLowerCase())
-              );
-              if (matchingChannels.length > 0) {
-                results[item.id] = { ...item, channels: matchingChannels };
-              }
-            }
-
-            // If the item has sub folders, check if any subfolder matches the query
-            if (item.subFolders && item.subFolders.length > 0) {
-              const matchingSubfolders = item.subFolders.filter((subfolder) =>
-                subfolder.name.toLowerCase().includes(query.toLowerCase())
-              );
-              if (matchingSubfolders.length > 0) {
-                results[item.id] = { ...item, subFolders: matchingSubfolders };
-              }
-            }
-
-            // If the item has subfolders, search for matches inside
-            if (item.subFolders && item.subFolders.length > 0) {
-              const isThisParentHasMatchingSubChannels = item.subFolders.some(
-                (subfolder) => {
-                  if (
-                    subfolder?.channels &&
-                    subfolder.channels.some((channel) =>
-                      state.channels[channel].channelName
-                        .toLowerCase()
-                        .includes(query.toLowerCase())
-                    )
-                  ) {
-                    return true;
-                  }
-                  return false;
-                }
-              );
-              if (isThisParentHasMatchingSubChannels) {
-                results[item.id] = {
-                  ...item,
-                  subFolders: item.subFolders?.filter((subfolder) => {
-                    if (
-                      subfolder?.channels &&
-                      subfolder.channels.some((channel) =>
-                        state.channels[channel].channelName
-                          .toLowerCase()
-                          .includes(query.toLowerCase())
-                      )
-                    ) {
-                      return true;
-                    }
-                    return false;
-                  }),
-                };
-              }
-            }
-
-            // Include parent folders in the results with parentId preserved
-            if (parentId && results[parentId]) {
-              results[item.id] = { ...item, parentId };
-            }
-          }
-        }
-
-        const foldersArray = Object.values(data.folders);
-        searchItems(foldersArray);
-
-        return results;
-      }
-
-      // Example usage:
       const data: { folders: Record<string, StoredFolder> } = {
         folders: state.tempFolderData,
       };
-      const query = action.payload; // replace with your search query
-      const searchResults: Record<string, StoredFolder> = searchByName(
-        data,
-        query
-      );
-      console.log(searchResults);
-      console.log(searchResults);
+      const query = action.payload;
+      const searchResults: Record<string, StoredFolder> =
+        updateChannelListForSearchQueryHelper({
+          commsState: state,
+          folderData: data,
+          searchQuery: query,
+        });
       state.folders = searchResults;
       state.channelListSearchQuery = action.payload;
     },
-
     addChannelsAndFolders(state, action: PayloadAction<ChannelListResponse>) {
       const convertFolderToStoredFolder = (folder: Folder): StoredFolder => ({
         ...folder,
@@ -333,9 +153,11 @@ export const commsSlice = createSlice({
     updateInviteChannelData(state, action: PayloadAction<InviteChannelData>) {
       state.inviteChannelData = action.payload;
     },
+    updateChannelMemberRoleLoader(state, action: PayloadAction<boolean>) {
+      state.channelMemberRoleLoader = action.payload;
+    },
     updateActionToastDataVisibility(state, action: PayloadAction<boolean>) {
       const tempData = state.actionToastData;
-
       state.actionToastData = { ...tempData, visibility: action.payload };
     },
 
@@ -447,6 +269,7 @@ export const {
   clearAllChannelData,
   updateChannelListForUnread,
   resetUpdateChannelListForUnread,
+  updateChannelMemberRoleLoader,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -487,3 +310,12 @@ export const getChannelListSearchQuery = createSelector(
   (state) => state?.channelListSearchQuery
 );
 
+export const getIsUnreadSwitchEnabled = createSelector(
+  getCommsSliceState,
+  (state) => state?.isUnreadSwitchEnabled
+);
+
+export const getChannelMemberRoleLoader = createSelector(
+  getCommsSliceState,
+  (state) => state?.channelMemberRoleLoader
+);

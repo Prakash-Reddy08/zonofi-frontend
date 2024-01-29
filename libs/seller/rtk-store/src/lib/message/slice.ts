@@ -7,7 +7,6 @@ export const MESSAGE_FEATURE_KEY = 'msgData';
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
   msgPagination: { [channel: string]: boolean };
-  msgMedia: { [msgId: string]: Media[] };
   typingIndicator: { [chnlId: string]: { [userId: string]: string | null } };
   typingIndicatorTimeout: number;
   usersMetaData: { [userId: string]: UserData };
@@ -16,7 +15,6 @@ export interface MsgState {
 export const initialMsgState: MsgState = {
   messages: {},
   msgPagination: {},
-  msgMedia: {},
   typingIndicator: {},
   typingIndicatorTimeout: 10,
   usersMetaData: {},
@@ -48,13 +46,6 @@ export const msgSlice = createSlice({
       const { channelId, pagination } = action.payload;
       state.msgPagination[channelId] = pagination;
     },
-    updateMessageMedia(
-      state,
-      action: PayloadAction<{ msgId: string; files: Media[] }>
-    ) {
-      const { files, msgId } = action.payload;
-      state.msgMedia[msgId] = files;
-    },
     updateTypingIndicator(
       state,
       action: PayloadAction<{
@@ -68,6 +59,46 @@ export const msgSlice = createSlice({
     addUserMetaData(state, action: PayloadAction<UserData>) {
       state.usersMetaData[action.payload.id] = action.payload;
     },
+    upsertMessage(state, action: PayloadAction<Partial<MessageEnvelope>>) {
+      const message = action.payload;
+      if (typeof message.channel !== 'undefined') {
+        const msgChnl = message.channel;
+        const existingChannel = state.messages[msgChnl];
+        if (existingChannel && typeof message.message?._id !== 'undefined') {
+          const existingMessages = Object.fromEntries(
+            existingChannel?.map((x) => [x.message._id, x])
+          );
+          const oldMessage = existingMessages[message.message._id];
+          if (oldMessage) {
+            const oldMedia = Object.fromEntries(
+              oldMessage?.message?.media?.map((x, index) => [
+                x?._id || index.toString(),
+                x,
+              ]) || []
+            );
+            const media: Media[] =
+              message.message?.media?.map((item, index) => ({
+                ...oldMedia?.[item?._id || index.toString()],
+                ...item,
+              })) || [];
+            if (media.length) {
+              message.message.media = media;
+            }
+            existingMessages[message.message._id] = {
+              ...oldMessage,
+              ...message,
+            };
+          } else {
+            existingMessages[message.message._id] = message as MessageEnvelope;
+          }
+          state.messages[msgChnl] = Object.values(existingMessages);
+        }
+      }
+    },
+    clearAllMessageData(state) {
+      state.messages = {};
+      state.msgPagination = {};
+    },
   },
 });
 
@@ -75,9 +106,10 @@ export const {
   updateMessages,
   updateMessagesByChannelId,
   updateChannelPagination,
-  updateMessageMedia,
   updateTypingIndicator,
   addUserMetaData,
+  upsertMessage,
+  clearAllMessageData,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -99,11 +131,6 @@ export const getCurrentChannelPagination = (channelId: string) =>
     getMsgSliceState,
     (state) => state.msgPagination?.[channelId] || false
   );
-
-export const getMessageMedia = createSelector(
-  getMsgSliceState,
-  (state) => state.msgMedia
-);
 
 export const getTypingIndicators = createSelector(
   getMsgSliceState,

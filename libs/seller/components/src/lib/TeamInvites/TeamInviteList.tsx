@@ -36,6 +36,7 @@ import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
 import {  isEmpty } from 'lodash';
 import WarningModal from '../Settings/warningModal';
 
+
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
   columnConfig: Record<ColumnKey, ColumnConfig>;
@@ -805,7 +806,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             setAssignedCustomerToTeamMember({
               teamMemberId: item.id,
               actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
-              name: item.name,
+              name: item?.name ?? '',
               customerList: item?.teamCustomers ?? [],
             });
             setOpenAddActionModal(true);
@@ -836,6 +837,30 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     '',
     () => {}
   );
+
+  const AddActionSubHeader = () => {
+    const firstText =
+      assignedCustomerToTeamMember.actionType === 'Assign'
+        ? 'to team member'
+        : 'from team member';
+    const textStyle = {
+      ...theme.fontConfig.regular,
+      fontSize: 14,
+      color: theme.text.tertiary,
+    };
+
+    return (
+      <div style={styles.addActionSubHeaderContainer}>
+        <div style={textStyle}>{firstText}</div>
+        <Avatar
+          size={24}
+          cfa={true}
+          title={assignedCustomerToTeamMember.name}
+        />
+        <div style={textStyle}>{assignedCustomerToTeamMember.name}</div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -895,11 +920,7 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             ? 'Assign customers'
             : 'Remove customers'
         }
-        subHeaderText={
-          assignedCustomerToTeamMember.actionType === 'Assign'
-            ? `to team member ${assignedCustomerToTeamMember.name}`
-            : `from team member ${assignedCustomerToTeamMember.name}`
-        }
+        subHeader={<AddActionSubHeader />}
       >
         <AssignCustomerToTeamMember
           assignedCustomerList={assignedCustomerToTeamMember.customerList}
@@ -919,7 +940,6 @@ const styles = StyleSheet.create({
   profileContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: 185,
   },
 
   subContainer: {
@@ -1043,5 +1063,10 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 10,
     marginLeft: 30,
+  },
+  addActionSubHeaderContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
   },
 });

@@ -25,15 +25,18 @@ import {
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  HeadDivision,
   ListInputItemOptions,
   updatePaginationKey,
   useAppSelector,
   useLazyGetDivisionsQuery,
+  useLazyGetHeadDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   DivisionAddDrawer,
   DivisionList,
   DivisionSearchCard,
+  HeadDivisionList,
 } from '@zonofi/commerce-masters-stack';
 import { Pressable, Text, View } from 'react-native';
 import {
@@ -43,11 +46,16 @@ import {
 } from '@zonofi/seller-design-system';
 import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SelectChangeEvent } from '@mui/material';
+import Icon from 'react-native-easy-icon';
 
 export const DivisionScreen: React.FC = () => {
-  const [fetch, response] = useLazyGetDivisionsQuery();
+  const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
   const [searchEnter, searchEnterResponse] = useLazyGetDivisionsQuery();
+
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
+
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -55,7 +63,6 @@ export const DivisionScreen: React.FC = () => {
 
   const workspaceId = selectedPrincipal?.sellerId;
 
-  const [data, setData] = useState<Division[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
@@ -76,28 +83,39 @@ export const DivisionScreen: React.FC = () => {
     type: 'new',
   });
   const [selectedDivisionDetails, setSelectedDivisionDetails] =
-    useState<DivisionFormDetails>();
+    useState<Division>();
+  const [selectedHeadDivisionDetails, setSelectedHeadDivisionDetails] =
+    useState<HeadDivision>();
 
   const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
+  const headDivisionColumnConfig = useAppSelector(
+    getConfigByTableKey('headDivisions')
+  );
 
   const columnConfig = useMemo(() => {
     if (isZonoDigital) {
-      return divisionColumnConfig;
+      return selectedTab === 0
+        ? headDivisionColumnConfig
+        : divisionColumnConfig;
     } else {
       const { action, ...rest } = divisionColumnConfig;
       return rest;
     }
-  }, [isZonoDigital]);
+  }, [isZonoDigital, selectedTab]);
 
   const getData = (filter?: { stateId: any }) => {
-    fetch({
-      workspaceId: workspaceId,
-      pageSize: pageDetails,
-      pageNo: pageNo,
-      sortDirection: sortDirection,
-      sortBy: sortBy,
-      ...filter,
-    });
+    if (selectedTab === 0) {
+      listHeadDivisionAPI(selectedPrincipal.sellerId);
+    } else {
+      listDivisionAPI({
+        workspaceId: workspaceId,
+        pageSize: pageDetails,
+        pageNo: pageNo,
+        sortDirection: sortDirection,
+        sortBy: sortBy,
+        ...filter,
+      });
+    }
   };
 
   React.useEffect(() => {
@@ -106,11 +124,6 @@ export const DivisionScreen: React.FC = () => {
     }
   }, [searchTerm]);
 
-  useEffect(() => {
-    if (response?.isSuccess) {
-      setData(response.data.divisions);
-    }
-  }, [response]);
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
@@ -186,7 +199,15 @@ export const DivisionScreen: React.FC = () => {
     } else {
       getData();
     }
-  }, [workspaceId, pageDetails, pageNo, sortBy, sortDirection, appliedFilters]);
+  }, [
+    workspaceId,
+    pageDetails,
+    pageNo,
+    sortBy,
+    sortDirection,
+    appliedFilters,
+    selectedTab,
+  ]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -203,15 +224,33 @@ export const DivisionScreen: React.FC = () => {
     return (
       <CustomPopUp
         icon={
-          <>
-            Add {props.label}&nbsp;
-            <CustomSvg
-              svg={SVGS.DropDown}
-              colors={{
-                fill: colors.steelBlue.color,
+          <View
+            style={{
+              backgroundColor: '#E8F4FA',
+              borderWidth: 2,
+              borderColor: '#2C9AD9',
+              borderRadius: 4,
+              borderStyle: 'solid',
+              padding: 8,
+            }}
+          >
+            <Text
+              style={{
+                color: '#2C9AD9',
+                fontSize: 15,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontWeight: theme.fontConfig.semiBold.fontWeight,
               }}
-            />
-          </>
+            >
+              + Add {props.label}&nbsp;
+              <CustomSvg
+                svg={SVGS.SmallDropdown}
+                colors={{
+                  fill: '#2C9AD9',
+                }}
+              />
+            </Text>
+          </View>
         }
         iconStyles={{
           padding: 10,
@@ -242,19 +281,19 @@ export const DivisionScreen: React.FC = () => {
               onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
               style={[
                 {
-                  paddingHorizontal: 14,
-                  paddingVertical: 10,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
                   alignItems: 'center',
                   display: 'flex',
                   flexDirection: 'row',
                 },
               ]}
             >
-              <CustomSvg
-                svg={SVGS.AddCircle}
-                colors={{
-                  fill: colors.steelBlue.color,
-                }}
+              <Icon
+                type={'feather'}
+                name={'plus-circle'}
+                size={18}
+                style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
               />
               <Text
                 style={[
@@ -309,16 +348,25 @@ export const DivisionScreen: React.FC = () => {
       open: true,
       type: 'edit',
     });
-    const selectedDivision = response?.data?.divisions?.filter(
-      (division) => division?.id === selectedDivisionId
-    )[0];
 
-    setSelectedDivisionDetails({
-      id: selectedDivision?.id,
-      name: selectedDivision?.name,
-      code: selectedDivision?.code,
-      headDivision: selectedDivision?.headDivision?.name,
-    });
+    if (selectedTab === 0) {
+      const selectedHeadDivision = listHeadDivisionAPIResponse?.data?.filter(
+        (division) => division?.id === selectedDivisionId
+      )[0];
+
+      setSelectedHeadDivisionDetails(selectedHeadDivision);
+    } else {
+      const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
+        (division) => division?.id === selectedDivisionId
+      )[0];
+
+      setSelectedDivisionDetails(selectedDivision);
+    }
+  };
+
+  const resetSelected = () => {
+    setSelectedDivisionDetails(undefined);
+    setSelectedHeadDivisionDetails(undefined);
   };
 
   return (
@@ -336,15 +384,21 @@ export const DivisionScreen: React.FC = () => {
         <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
           <CustomHeader
             left={isZonoDigital ? ['tabs'] : ['heading']}
-            right={['search', 'other', 'break', 'pagination']}
+            right={
+              selectedTab === 0
+                ? ['other']
+                : ['search', 'other', 'break', 'pagination']
+            }
             heading={{ text: 'Divisions' }}
             pagination={{
-              startRecord: response?.data?.startRecord ?? 0,
-              endRecord: response?.data?.endRecord ?? 0,
-              totalRecords: response.data?.totalRecords ?? 0,
+              startRecord: listDivisionAPIResponse?.data?.startRecord ?? 0,
+              endRecord: listDivisionAPIResponse?.data?.endRecord ?? 0,
+              totalRecords: listDivisionAPIResponse.data?.totalRecords ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo,
-              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              lastPage: Math.ceil(
+                listDivisionAPIResponse?.data?.totalRecords / pageDetails
+              ),
               setPageSize: onSelectPage,
               pageSize: pageDetails,
             }}
@@ -385,7 +439,8 @@ export const DivisionScreen: React.FC = () => {
             flex: 1,
           }}
         >
-          {response?.isLoading ? (
+          {listDivisionAPIResponse?.isLoading ||
+          listHeadDivisionAPIResponse?.isLoading ? (
             <View style={{ height: '83vh' }}>
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
@@ -393,13 +448,26 @@ export const DivisionScreen: React.FC = () => {
               />
             </View>
           ) : selectedTab === 0 ? (
-            <></>
-          ) : response?.data?.totalRecords > 0 ? (
+            listHeadDivisionAPIResponse?.data?.length > 0 ? (
+              <HeadDivisionList
+                data={listHeadDivisionAPIResponse?.data}
+                columnConfig={columnConfig}
+                onClickEdit={onClickEdit}
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoCFA}
+                header={'No Head Divisions Available.'}
+                subHeader={''}
+                minHeight="83vh"
+              />
+            )
+          ) : listDivisionAPIResponse?.data?.totalRecords > 0 ? (
             <DivisionList
               data={
                 isSearchShow
                   ? searchEnterResponse?.data?.divisions ?? []
-                  : response?.data?.divisions ?? []
+                  : listDivisionAPIResponse?.data?.divisions ?? []
               }
               setSortBy={setSortBy}
               sortDirection={sortDirection}
@@ -421,8 +489,12 @@ export const DivisionScreen: React.FC = () => {
       <DivisionAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
+        getDivisions={getData}
+        getHeadDivisions={getData}
         selectedTab={selectedTab}
         selectedDivisionDetails={selectedDivisionDetails}
+        selectedHeadDivisionDetails={selectedHeadDivisionDetails}
+        resetSelected={resetSelected}
       />
     </>
   );

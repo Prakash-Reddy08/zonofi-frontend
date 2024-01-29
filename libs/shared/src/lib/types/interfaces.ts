@@ -17,7 +17,8 @@ export interface ValidationResult {
 export type DrawerInputTypes =
   | 'textInput'
   | 'dropdownInput'
-  | 'checkboxDropdownInput';
+  | 'checkboxDropdownInput'
+  | 'datePicker';
 
 export interface DrawerInput {
   inputType: DrawerInputTypes;
@@ -54,7 +55,7 @@ export type DivisionDrawerKey = 'details';
 
 export type CustomerDrawerKey = 'details';
 
-export type CFADrawerKey = 'details' | 'customers';
+export type CFADrawerKey = 'details';
 
 export type HeadDivisionDrawerKey = 'details';
 
@@ -324,6 +325,8 @@ export type DivisionColumnKey =
   | 'headerDivisionCode'
   | 'noOfCustomers'
   | 'action';
+
+export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
   | 'customerSelection'
@@ -727,7 +730,8 @@ export type TableKey =
   | 'commsDetailsTeamMembers'
   | 'orderEditUpload'
   | 'bulkCustomerUpload'
-  | 'cfaAddProductToOrder';
+  | 'cfaAddProductToOrder'
+  | 'headDivisions';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -759,7 +763,8 @@ export type CommsCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
   | 'city'
-  | 'state'
+  // | 'role'
+  // | 'state'
   | 'added';
 export type CommsDetailsCustomersColumnKey =
   | 'customerName'
@@ -773,6 +778,7 @@ export type CommsTeamMembersColumnKey =
   | 'type'
   | 'mobile'
   | 'status'
+  | 'role'
   | 'added';
 
 export type CommsDetailsTeamMembersColumnKey =
@@ -780,6 +786,7 @@ export type CommsDetailsTeamMembersColumnKey =
   | 'type'
   | 'city'
   | 'state'
+  | 'role'
   // | 'mobile'
   // | 'status'
   | 'action';

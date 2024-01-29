@@ -72,9 +72,9 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   const displayData: AccordionItem[] = useMemo(() => {
     return orderData.map((item, index) => {
       return {
-        disabled: item.skuCount === 0 || ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(
-          item.status
-        ),
+        disabled:
+          item.skuCount === 0 ||
+          ['TEMPLATE_NOT_AVAILABLE', 'PARSING_FAILED'].includes(item.status),
         title: (
           <CartOrderTitle
             key={item?.id}

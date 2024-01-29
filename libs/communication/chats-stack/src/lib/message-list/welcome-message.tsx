@@ -27,11 +27,6 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
 
   const actions = [
     {
-      icon: <COMMS_SVGS.AddCustomer />,
-      text: 'Add Customers',
-      onPress: addCustomerModal,
-    },
-    {
       icon: <COMMS_SVGS.LinkIcon />,
       text: 'Copy Invite Link',
       onPress: () => {
@@ -54,6 +49,14 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
     },
   ];
 
+  if (channel?.role === 'ADMIN') {
+    actions.unshift({
+      icon: <COMMS_SVGS.AddCustomer />,
+      text: 'Add Customers',
+      onPress: addCustomerModal,
+    });
+  }
+
   return (
     <div className="pn-msg-welcome">
       <Avatar
@@ -71,7 +74,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
       </div>
       <div className="pn-msg-welcome__subText">
         This is the very beginning of the &nbsp;
-        <Emoji unified={channel?.emojiId} />
+        <Emoji unified={channel?.emojiId} size={16} />
         &nbsp;
         {channel?.channelName} channel.
         {hasActions && (

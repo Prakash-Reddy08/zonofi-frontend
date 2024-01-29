@@ -48,6 +48,7 @@ import {
 import {
   AddActionModal,
   AllInclusiveDrawer,
+  Avatar,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -63,6 +64,7 @@ import { Hoverable } from 'react-native-web-hover';
 import { isEmpty } from 'lodash';
 import { SelectChangeEvent } from '@mui/material';
 import { AssignTeamMemberToCustomer } from '@zonofi/commerce-masters-stack';
+import Icon from 'react-native-easy-icon';
 
 interface SortBy {
   sortBy: string;
@@ -161,7 +163,7 @@ const Customers: React.FC = () => {
     setAssignedTeamMembers({
       customerId: assignedMember.customerId,
       actionType: assignedMember.actionType,
-      name: assignedMember.name,
+      name: assignedMember?.name ?? '',
       memberList: assignedMember.memberList,
     });
 
@@ -464,13 +466,33 @@ const Customers: React.FC = () => {
           <CustomPopUp
             icon={
               <>
-                Add Customer&nbsp;
-                <CustomSvg
-                  svg={SVGS.DropDown}
-                  colors={{
-                    fill: colors.steelBlue.color,
+                <View
+                  style={{
+                    backgroundColor: '#E8F4FA',
+                    borderWidth: 2,
+                    borderColor: '#2C9AD9',
+                    borderRadius: 4,
+                    borderStyle: 'solid',
+                    padding: 8,
                   }}
-                />
+                >
+                  <Text
+                    style={{
+                      color: '#2C9AD9',
+                      fontSize: 15,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                      fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    }}
+                  >
+                    + Add Customer&nbsp;
+                    <CustomSvg
+                      svg={SVGS.SmallDropdown}
+                      colors={{
+                        fill: '#2C9AD9',
+                      }}
+                    />
+                  </Text>
+                </View>
               </>
             }
             iconStyles={{
@@ -484,7 +506,7 @@ const Customers: React.FC = () => {
               alignItems: 'baseline',
               justifyContent: 'space-between',
               borderRadius: 4,
-              backgroundColor: hovered ? '#4481B41F' : 'inherit',
+              backgroundColor: hovered ? '' : 'inherit',
             }}
             event="click"
             arrow={false}
@@ -504,10 +526,14 @@ const Customers: React.FC = () => {
                   style={[]}
                 >
                   <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={SVGS.AddCircle}
-                      colors={{
-                        fill: colors.steelBlue.color,
+                    <Icon
+                      type={'feather'}
+                      name={'plus-circle'}
+                      size={18}
+                      style={{
+                        marginTop: 2,
+                        marginLeft: 3,
+                        fontWeight: 'bold',
                       }}
                     />
                     <Text
@@ -561,6 +587,26 @@ const Customers: React.FC = () => {
       includeInactive: true,
       includeCFA: true,
     });
+  };
+
+  const AddActionSubHeader = () => {
+    const firstText =
+      assignedTeamMembers.actionType === 'Assign'
+        ? 'to team member'
+        : 'from team member';
+    const textStyle = {
+      ...theme.fontConfig.regular,
+      fontSize: 14,
+      color: theme.text.tertiary,
+    };
+
+    return (
+      <div style={styles.addActionSubHeaderContainer}>
+        <div style={textStyle}>{firstText}</div>
+        <Avatar size={24} cfa={true} title={assignedTeamMembers.name} />
+        <div style={textStyle}>{assignedTeamMembers.name}</div>
+      </div>
+    );
   };
 
   return (
@@ -703,11 +749,7 @@ const Customers: React.FC = () => {
             ? 'Assign team members'
             : 'Remove team members'
         }
-        subHeaderText={
-          assignedTeamMembers.actionType === 'Assign'
-            ? `to customer ${assignedTeamMembers.name}`
-            : `from customer ${assignedTeamMembers.name}`
-        }
+        subHeader={<AddActionSubHeader />}
         onClose={() => setOpenAddActionModal(false)}
       >
         <AssignTeamMemberToCustomer
@@ -744,7 +786,7 @@ const Customers: React.FC = () => {
       <CustomerAddDrawer
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
-        getCustomers={() => {}}
+        getCustomers={buildData}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         getCustomerDetailsResponseIsLoading={
           getCustomerDetailsResponse?.isLoading
@@ -765,6 +807,11 @@ const styles = StyleSheet.create({
   listText: {
     paddingLeft: 8,
     fontSize: 16,
+  },
+  addActionSubHeaderContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
   },
 });
 

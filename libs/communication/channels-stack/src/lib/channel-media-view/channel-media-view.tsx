@@ -1,62 +1,100 @@
 import {
-  Media,
   getCurrentChannelId,
-  getCurrentChannelMessages,
   useAppSelector,
+  ChannelMedia,
+  useLazyGetAllMediaQuery,
 } from '@zonofi/seller-rtk-store';
 import { MessageType, ThemeContext, openFileInNewTab } from '@zonofi/shared';
-import React, { useState } from 'react';
+import React, { useEffect, useCallback, useState, useMemo } from 'react';
 
-interface ChannelMediaViewProps {}
+const ImageFiles = ['svg', 'gif', 'jpeg', 'jpg', 'png', 'webp', 'bmp'];
 
-export const ChannelMediaView: React.FC<ChannelMediaViewProps> = () => {
+export const ChannelMediaView: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannelId = useAppSelector(getCurrentChannelId);
-  const messages = useAppSelector(getCurrentChannelMessages(currentChannelId));
   const [selectedTab, setSelectedTab] = useState<MessageType>(
     MessageType.IMAGE
   );
+  const [fetch, response] = useLazyGetAllMediaQuery();
 
-  const getFiles = (type: MessageType) => {
-    const filtered = messages.filter((msg) => msg.message.type === type);
-    const files = filtered.flatMap((msg) => msg.message.media || []);
-    return files;
-  };
+  useEffect(() => {
+    fetch(currentChannelId);
+  }, [currentChannelId]);
 
-  const renderMedia = (files: Media[]) => {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: 4,
-        }}
-      >
-        {files.map((media) => {
-          const { cUrl, name } = media;
+  const files = useMemo(() => {
+    switch (selectedTab) {
+      case MessageType.IMAGE:
+        return response?.data?.filter((x) => ImageFiles.includes(x.type)) || [];
+      case MessageType.FILE:
+        return (
+          response?.data?.filter((x) => !ImageFiles.includes(x.type)) || []
+        );
+      default:
+        return [];
+    }
+  }, [response, selectedTab]);
 
+  const renderItem = useCallback(
+    (media: ChannelMedia, index?: number) => {
+      const { file, filename, type } = media;
+      switch (selectedTab) {
+        case MessageType.IMAGE:
           return (
             <img
-              alt={name}
-              src={cUrl}
-              onClick={() => openFileInNewTab(cUrl || '', name)}
+              key={index}
+              alt={filename}
+              src={file}
+              onClick={() => openFileInNewTab(file, filename)}
               style={{ height: 100, width: 100, borderRadius: 4 }}
             />
           );
-        })}
-      </div>
-    );
-  };
+        case MessageType.FILE:
+          return (
+            <div
+              key={index}
+              style={{
+                border: '1px solid #bfc0c2',
+                borderRadius: 4,
+                padding: 4,
+                width: '22%',
+              }}
+              onClick={() => openFileInNewTab(file, filename)}
+            >
+              <div
+                style={{
+                  ...theme.fontConfig.bold,
+                  color: theme.text.primary,
+                  fontSize: 14,
+                }}
+              >
+                {filename}
+              </div>
+              <div
+                style={{
+                  ...theme.fontConfig.regular,
+                  color: theme.text.primary,
+                  fontSize: 12,
+                }}
+              >
+                {type.toUpperCase()}
+              </div>
+            </div>
+          );
+        default:
+          return <div />;
+      }
+    },
+    [selectedTab]
+  );
 
-  const tabMap: { [tab: string]: { title: string; data: JSX.Element } } = {
+  const tabMap: { [tab: string]: { title: string; emptyState: string } } = {
     [MessageType.IMAGE]: {
       title: 'Media',
-      data: renderMedia(getFiles(MessageType.IMAGE)),
+      emptyState: 'No media',
     },
     [MessageType.FILE]: {
       title: 'Docs',
-      data: <div>No Documents</div>,
+      emptyState: 'No documents',
     },
   };
 
@@ -109,7 +147,28 @@ export const ChannelMediaView: React.FC<ChannelMediaViewProps> = () => {
           </div>
         ))}
       </div>
-      {tabMap[selectedTab].data}
+      {files.length ? (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: 4,
+          }}
+        >
+          {files.map((file, index) => renderItem(file, index))}
+        </div>
+      ) : (
+        <div
+          style={{
+            ...theme.fontConfig.regular,
+            fontSize: 14,
+            color: '#808285',
+          }}
+        >
+          {tabMap[selectedTab].emptyState}
+        </div>
+      )}
     </div>
   );
 };

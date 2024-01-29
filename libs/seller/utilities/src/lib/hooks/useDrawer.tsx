@@ -9,6 +9,8 @@ import {
   DrawerInput,
   DrawerTab,
   LoadingSpinner,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   Checkbox,
@@ -24,8 +26,12 @@ import {
   TextField,
 } from '@mui/material';
 import { isArray } from 'lodash';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SHARED_SVGS } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
@@ -43,6 +49,7 @@ interface useDrawerProps {
     e: SelectChangeEvent<string>,
     name: string
   ) => any;
+  onChangeDate?: (e: any, name: string) => any;
   dropdownOptions?: Record<
     any,
     {
@@ -55,6 +62,7 @@ interface useDrawerProps {
   refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
   onOpenDropdown?: Record<any, any>;
   dropdownLoading?: Record<any, boolean>;
+  disabledInputs?: Record<any, boolean>;
 }
 
 export const useDrawer = ({
@@ -62,6 +70,7 @@ export const useDrawer = ({
   onChange,
   onChangeDropdown,
   onChangeCheckboxDropdown,
+  onChangeDate,
   formDetails,
   tabIcons,
   dropdownOptions,
@@ -70,6 +79,7 @@ export const useDrawer = ({
   refreshIcon,
   onOpenDropdown,
   dropdownLoading,
+  disabledInputs,
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -106,6 +116,7 @@ export const useDrawer = ({
               required={drawerInput?.required}
               onChange={(e) => onChange(e, drawerInput?.name)}
               value={formDetails[drawerInput?.name]}
+              disabled={disabledInputs && disabledInputs[drawerInput?.name]}
               style={{
                 flex: 1,
                 marginLeft: 5,
@@ -318,6 +329,45 @@ export const useDrawer = ({
               </Select>
             </FormControl>
           );
+        case 'datePicker':
+          return (
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label={drawerInput?.label}
+                key={index}
+                value={
+                  formDetails[drawerInput?.name]
+                    ? dayjs(formDetails[drawerInput?.name])
+                    : null
+                }
+                format="DD/MM/YYYY"
+                onChange={(e: any) => {
+                  console.log('e: ', e);
+                  onChangeDate && onChangeDate(e, drawerInput?.name);
+                }}
+                sx={{
+                  marginLeft: '5px',
+                  marginRight: '5px',
+                  fontSize: '13px',
+                  '.MuiFormControl-root': {
+                    fontSize: 13,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                  '& .MuiFormLabel-root': {
+                    fontSize: 13,
+                  },
+                  '& .MuiOutlinedInput-root': {
+                    fontSize: 13,
+                  },
+                }}
+                slotProps={{
+                  textField: {
+                    required: true,
+                  },
+                }}
+              />
+            </LocalizationProvider>
+          );
         default:
           return null;
       }
@@ -407,9 +457,9 @@ export const useDrawer = ({
                 <img src={tabIcons[index].icon} />
               )
             ) : focus ? (
-              <img src={SVGS.DetailsGreen} />
+              <img src={SHARED_SVGS.DetailsGreen} />
             ) : (
-              <img src={SVGS.Details} />
+              <img src={SHARED_SVGS.Details} />
             )
           }
         />

@@ -3,7 +3,7 @@ import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
 import { titleTruncate } from '../helpers';
-import { Avatar } from '@zonofi/shared';
+import { Avatar } from '../avatar/avatar';
 
 interface CheckboxNavigateProps {
   title: string;

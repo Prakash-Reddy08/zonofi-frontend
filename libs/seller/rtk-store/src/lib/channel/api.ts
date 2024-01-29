@@ -17,7 +17,7 @@ import {
   RemoveChannelMemberRequest,
   ChannelMedia,
 } from './model';
-import { commsSlice } from './slice';
+import { commsSlice, updateChannelMemberRoleLoader } from './slice';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -25,8 +25,38 @@ export const communicationApi = Api.injectEndpoints({
       query: (arg) => ({
         url: `hub/communication-v2/api/channel/member`,
         method: 'POST',
-        body: arg,
+        body: { ...arg, random: Math.random() },
       }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannelDetails.initiate({
+              ...request,
+              random: Math.random(),
+              sellerWorkspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
+      },
+    }),
+    changeChannelMemberRole: builder.mutation<void, AddChannelMemberRequest>({
+      query: (arg) => ({
+        url: `hub/communication-v2/api/channel/member`,
+        method: 'POST',
+        body: { ...arg, random: Math.random() },
+      }),
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        dispatch(updateChannelMemberRoleLoader(true));
+        queryFulfilled.then(() => {
+          dispatch(
+            communicationApi.endpoints.getChannelDetails.initiate({
+              ...request,
+              random: Math.random(),
+              sellerWorkspaceId: request.sellerWorkspaceId,
+            })
+          );
+        });
+      },
     }),
     removeChannelMember: builder.mutation<void, RemoveChannelMemberRequest>({
       query: (arg) => ({
@@ -99,6 +129,8 @@ export const communicationApi = Api.injectEndpoints({
             communicationApi.endpoints.getChannels.initiate({
               ...request,
               sellerWorkspaceId: request.sellerWorkspaceId,
+              // added so that communication api gets triggered everytime you move a channel.
+              random: Math.random(),
             })
           );
         });
@@ -248,6 +280,11 @@ export const communicationApi = Api.injectEndpoints({
           method: 'GET',
         };
       },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then(() => {
+          dispatch(updateChannelMemberRoleLoader(false));
+        });
+      },
     }),
     leaveChannel: builder.mutation<void, LeaveChannelRequest>({
       query: (arg) => {
@@ -289,7 +326,7 @@ export const communicationApi = Api.injectEndpoints({
     }),
     getAllMedia: builder.query<ChannelMedia[], string>({
       query(arg) {
-        return { url: `channels/media`, method: 'GET', param: { id: arg } };
+        return { url: `channels/media`, method: 'GET', params: { id: arg } };
       },
     }),
   }),
@@ -300,6 +337,7 @@ export const {
   useCreateChannelMutation,
   useLazyGetChannelsQuery,
   useLazyGetChannelDetailsQuery,
+  useChangeChannelMemberRoleMutation,
   useCreateFolderMutation,
   useLazyGetFoldersQuery,
   useDeleteChannelV2Mutation,

@@ -117,7 +117,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         });
       }
       if (mediaIds?.length !== initialMediaIds?.length) {
-        await Promise.all(mediaIds.map(deleteMediaAction));
+        await Promise.all(
+          mediaIds
+            .filter((x) => !initialMediaIds.includes(x))
+            .map(deleteMediaAction)
+        );
       }
       onCloseEdit();
     } catch (e) {
@@ -136,6 +140,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
             onCloseEdit();
           }}
           initialText={text}
+          rows={Math.ceil(initialText?.length / 100) || 1}
         />
         <div className="pn-msg__bubble__edit__options">
           <COMMS_SVGS.CloseCross
@@ -179,7 +184,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     return (
       <div className="pn-msg__media-wrapper">
         {files?.map((file) => {
-          const { cUrl, name, cntType, _id } = file;
+          const { cUrl, name, cntType, _id, path } = file;
           return (
             <div
               className={`pn-msg__image-wrapper ${
@@ -193,8 +198,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                     ? 'pn-msg__image__single'
                     : 'pn-msg__image__multiple'
                 }`}
-                src={cUrl}
-                onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
+                src={path || cUrl}
+                onClick={() => !isEdit && openFileInNewTab(path || cUrl, name)}
                 onLoad={() => {
                   if (scrolledBottom) scrollToBottom();
                 }}
@@ -202,7 +207,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
               {isEdit ? (
                 <RemoveButton id={_id} isImage={true} />
               ) : (
-                <DownloadButton url={cUrl} name={name} type={cntType} />
+                <DownloadButton url={path || cUrl} name={name} type={cntType} />
               )}
             </div>
           );
@@ -215,7 +220,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     return (
       <div className="pn-msg__media-wrapper">
         {media?.map((file) => {
-          const { cUrl, name, cntType, _id } = file;
+          const { cUrl, name, cntType, _id, path } = file;
           return cntType?.startsWith('image') ? (
             renderImageMessages([file])
           ) : (
@@ -223,7 +228,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
               className={`pn-msg__document  ${
                 isEdit ? 'pn-msg__media-edit' : ''
               }`}
-              onClick={() => !isEdit && openFileInNewTab(cUrl, name)}
+              onClick={() => !isEdit && openFileInNewTab(path || cUrl, name)}
               onLoad={() => {
                 if (scrolledBottom) scrollToBottom();
               }}
@@ -241,7 +246,11 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 <RemoveButton id={_id} isImage={false} />
               ) : (
                 !cntType?.startsWith('image') && (
-                  <DownloadButton url={cUrl} name={name} type={cntType} />
+                  <DownloadButton
+                    url={path || cUrl}
+                    name={name}
+                    type={cntType}
+                  />
                 )
               )}
             </span>

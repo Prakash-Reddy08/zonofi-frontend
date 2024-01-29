@@ -37,16 +37,32 @@ export const ChannelInviteAcceptModal = (
   const [acceptInvite, acceptInviteResponse] = useAcceptChannelInviteMutation();
   const [getChannelName, getChannelNameResponse] = useGetChannelNameMutation();
 
-  const inviteId = useAppSelector(getUserData).inviteId || '';
 
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const userData = useAppSelector(getUserData);
+
+  const inviteId = selectedPrincipal.inviteId ?? userData.inviteId;
 
   const inviteChannelData = useAppSelector(getInviteChannelData);
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
 
   React.useEffect(() => {
+    if (acceptInviteResponse.isError) {
+      if (
+        //@ts-ignore
+        acceptInviteResponse.error?.status === 422 &&
+        //@ts-ignore
+        acceptInviteResponse.error?.data?.message ===
+          'Customer already a member of the channel'
+      ) {
+        dispatch(
+          updateInviteChannelData({ ...inviteChannelData, modalOpen: false })
+        );
+        props.setModalOpen(false);
+      }
+    }
     if (acceptInviteResponse.isSuccess) {
       dispatch(
         updateInviteChannelData({ ...inviteChannelData, modalOpen: false })
@@ -154,8 +170,10 @@ export const ChannelInviteAcceptModal = (
             //@ts-ignore
             getChannelNameResponse?.data?.channelName
           }{' '}
-          channel as a distributor by {selectedPrincipal.spaceName}. Click
-          "Accept" to access the channel. Welcome aboard!
+          channel{' '}
+          {loggedInUser === 'distributor' &&
+            `as a distributor by ` + `${selectedPrincipal.spaceName}`}
+          . Click "Accept" to access the channel. Welcome aboard!
         </div>
       </div>
     </div>

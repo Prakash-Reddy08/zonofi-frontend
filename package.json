@@ -1,6 +1,6 @@
 {
   "name": "zonofi",
-  "version": "0.0.54",
+  "version": "0.0.55",
   "license": "MIT",
   "scripts": {
     "start": "nx serve",
@@ -194,6 +194,7 @@
     "react-image-file-resizer": "^0.4.8",
     "react-input-emoji": "^5.6.5",
     "react-joyride": "^2.5.4",
+    "react-js-switch": "^1.1.6",
     "react-json-csv": "^2.0.0",
     "react-localization": "^1.0.19",
     "react-modern-drawer": "^1.1.2",

@@ -1,11 +1,12 @@
-/* eslint-disable react/jsx-no-useless-fragment */
 import { ProtectedTouchableOpacity } from '@zonofi/seller-components';
 import {
+  clearAllMessageData,
   clearAppliedFilter,
   dispatch,
   getKycStatus,
   getSelectedPrincipalAccount,
   getWorkspace,
+  updateCurrentChannel,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -16,21 +17,17 @@ import {
 } from '@zonofi/seller-utilities';
 import {
   ALL_ROUTES,
-  colors,
   CustomSvg,
   Environment,
   getConfigValue,
-  SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
-import { Image, StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { SvgUri } from 'react-native-svg';
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useGetSelectedSidebarKey } from '../helpers/get-selected-sidebar-key';
-import { sideBarLeft } from '../sidebar-left/sidebar-left-list/sidebar-left';
 import PrincipalSelectionDropDownButton from './sidebar-right-map/principal-selection-deopdown-button/principal-selection-dropdown-button';
 import { SidebarRightItem } from './sidebar-right-map/sidebar-right-customer-map';
 import { sidebarRightMap } from './sidebar-right-map/sidebar-right-map';
@@ -88,6 +85,8 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
+      dispatch(updateCurrentChannel(''));
+      dispatch(clearAllMessageData());
     };
 
     const renderSideBarButton = (

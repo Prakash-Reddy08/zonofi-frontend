@@ -209,6 +209,8 @@
   &__forwarded {
     border-left: 4px solid var(--chat--light__color--3);
     padding-left: 8px;
+    display: flex;
+    flex-direction: var(--msg__flexDirection);
   }
 
   &__title {

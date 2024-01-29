@@ -4,11 +4,11 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigate, useLocation } from 'react-router-dom';
 import _ from 'lodash';
 import PrincipalCard from './principal-card/principal-card';
-import {
-  AcceptInviteModal,
-  MFAEnabledModal,
-  PendingInvite,
-} from '@zonofi/seller-components';
+// import {
+//   AcceptInviteModal,
+//   MFAEnabledModal,
+//   PendingInvite,
+// } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
@@ -154,7 +154,7 @@ export const PrincipalSelectionScreen = () => {
             return (
               <React.Fragment key={index}>
                 <View style={{ margin: 12 }}>
-                  <PendingInvite
+                  {/* <PendingInvite
                     principalName={x?.senderWorkspace?.spaceName}
                     setInviteVisible={(id) => {
                       setPendingInvites(
@@ -168,7 +168,7 @@ export const PrincipalSelectionScreen = () => {
                       );
                       setModalActive(true);
                     }}
-                  />
+                  /> */}
                 </View>
                 <View
                   style={{
