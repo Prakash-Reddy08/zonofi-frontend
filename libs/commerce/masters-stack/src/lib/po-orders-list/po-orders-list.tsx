@@ -96,11 +96,19 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
             >
               {itemNumber}
             </Text>
-            <OrderTypeTag type={item.importSource} category="Order" />
+            <OrderTypeTag type={item.importSource} category="Order" showInfo={false} />
           </View>
         ),
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY HH:mm:ss'),
         skuCount: item.skuCount,
+        customerName: {
+          companyName: item?.createdBy,
+          profilePic: '',
+          status: '',
+          isHyperLink: false,
+          onClick: () => {},
+          textOverflowLimit: 25,
+        },
         orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
         orderedBy: item?.createdBy,
         discount: getFormattedAmount(Number(item.discount)),

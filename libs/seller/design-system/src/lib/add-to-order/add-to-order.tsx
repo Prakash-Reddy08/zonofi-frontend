@@ -24,10 +24,12 @@ interface AddToOrderProps {
   setOrderData?: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
+    productInOrder?: string
   ) => void;
   showDelete?: boolean;
   alignment?: FlexAlignType | undefined;
+  fromPoDetails?: boolean;
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -36,6 +38,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   setOrderData,
   showDelete = true,
   alignment,
+  fromPoDetails = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -78,7 +81,12 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       minOrderQty: productMOQ,
     };
     setOrderData &&
-      setOrderData('addLine', productInOrder?.productVariantId, newLineData);
+      setOrderData(
+        'addLine',
+        productInOrder?.productVariantId,
+        newLineData,
+        productInOrder?.poFileLineId
+      );
   };
 
   const onIncrement = () => {
@@ -89,7 +97,12 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
     }
     setOrderData &&
-      setOrderData('updateLine', productInOrder?.productVariantId, newLineData);
+      setOrderData(
+        'updateLine',
+        productInOrder?.productVariantId,
+        newLineData,
+        productInOrder?.poFileLineId
+      );
   };
 
   const onDecrement = () => {
@@ -123,14 +136,16 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
           setOrderData(
             'deleteLine',
             productInOrder?.productVariantId,
-            newLineData
+            newLineData,
+            productInOrder?.poFileLineId
           );
       } else {
         setOrderData &&
           setOrderData(
             'updateLine',
             productInOrder?.productVariantId,
-            newLineData
+            newLineData,
+            productInOrder?.poFileLineId
           );
       }
     }
@@ -138,10 +153,15 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
 
   const onDelete = () => {
     setOrderData &&
-      setOrderData('deleteLine', productInOrder?.productVariantId, {
-        ...productInOrder,
-        isEdited: true,
-      });
+      setOrderData(
+        'deleteLine',
+        productInOrder?.productVariantId,
+        {
+          ...productInOrder,
+          isEdited: true,
+        },
+        productInOrder?.poFileLineId
+      );
   };
 
   const onEditQty = () => {
@@ -156,14 +176,16 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         setOrderData(
           'deleteLine',
           productInOrder?.productVariantId,
-          productInOrder
+          productInOrder,
+          productInOrder?.poFileLineId
         );
     } else {
       setOrderData &&
         setOrderData(
           'updateLine',
           productInOrder?.productVariantId,
-          newLineData
+          newLineData,
+          productInOrder?.poFileLineId
         );
     }
   };
@@ -272,7 +294,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             </TouchableOpacity>
           ) : null}
         </View>
-      ) : (
+      ) : fromPoDetails ? null : (
         <Pressable
           onPress={onAdd}
           disabled={false}

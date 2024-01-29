@@ -16,11 +16,11 @@ import {
   updateSelectedPrincipal,
   updatePrincipalWorkspaceDetails,
   getUserData,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Popup from 'reactjs-popup';
 import CustomAvatar from '../CustomAvatar';
 import { ThemeContext, imageTitle } from '@zonofi/shared';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
 import Icon from 'react-native-easy-icon';
 
 interface DropdownHeaderProps {

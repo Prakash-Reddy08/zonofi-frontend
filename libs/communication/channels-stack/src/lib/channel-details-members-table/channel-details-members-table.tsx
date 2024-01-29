@@ -1,7 +1,25 @@
-import { AllInclusiveTable, ColumnConfig, ColumnKey } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import React, { useMemo } from 'react';
-import { Channel } from '@zonofi/seller-rtk-store';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Channel,
+  upsertChannel,
+  dispatch,
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getUser,
+  getUserData,
+  getWorkspaceId,
+  useAppSelector,
+  useRemoveChannelMemberMutation,
+  RemoveChannelMemberRequest,
+} from '@zonofi/seller-rtk-store';
+import WarningModal from '../warning-modal/warning-modal';
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {
@@ -9,13 +27,71 @@ export interface ChannelDetailsMembersTableProps {
   channelData: Channel;
   type: number;
 }
+interface SelectedMember {
+  type: string;
+  id: string;
+}
 
 export const ChannelDetailsMembersTable: React.FC<
   ChannelDetailsMembersTableProps
 > = ({ columnConfig, channelData, type }) => {
   const columns = useReactTableCell(columnConfig);
+  const [removeChannelMember, removeResponse] =
+    useRemoveChannelMemberMutation();
+  const userId = useAppSelector(getUser).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const channel = useAppSelector(getCurrentChannel);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<SelectedMember>({
+    type: '',
+    id: '',
+  });
+
+  useEffect(() => {
+    if (removeResponse?.isSuccess) {
+      if (channel?.channelMembers) {
+        const existingMembers = channel.channelMembers;
+        const { customers, teamMembers } = existingMembers;
+        const updatedMembers = {
+          customers: customers.filter((x) => x.inviteId !== selectedMember.id),
+          teamMembers: teamMembers.filter(
+            (x) => x.inviteId !== selectedMember.id
+          ),
+        };
+        dispatch(
+          upsertChannel({
+            ...channel,
+            channelMembers: updatedMembers,
+          })
+        );
+        setOpenWarningModal(false);
+      } else {
+        setOpenWarningModal(false);
+      }
+    }
+  }, [removeResponse]);
 
   const { customers, teamMembers } = channelData?.channelMembers || {};
+
+  const removeMember = (type: string, id: string) => {
+    const payload: RemoveChannelMemberRequest = {
+      channelId: channel.id,
+      workspaceId: workspaceId,
+      userId: userId,
+      customerIds: [],
+      memberIds: [],
+      inviteId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    };
+    if (type === 'customers') {
+      removeChannelMember({ ...payload, customerIds: [id] });
+    } else {
+      removeChannelMember({ ...payload, memberIds: [id] });
+    }
+  };
 
   const data: any[] = useMemo(() => {
     if (type === 0) {
@@ -29,7 +105,23 @@ export const ChannelDetailsMembersTable: React.FC<
             customerCode: item.distributorCode,
             city: item.cityName || '-',
             state: item.stateName,
-            added: <></>,
+            action:
+              channel.role === 'ADMIN' ? (
+                <img
+                  src={SHARED_SVGS.DeleteIcon}
+                  alt=""
+                  style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
+                  onClick={() => {
+                    setSelectedMember({
+                      id: item?.inviteId,
+                      type: 'customers',
+                    });
+                    setOpenWarningModal(true);
+                  }}
+                />
+              ) : (
+                <></>
+              ),
           };
         });
       }
@@ -42,10 +134,29 @@ export const ChannelDetailsMembersTable: React.FC<
               textOverflowLimit: 18,
             },
             type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
-            customerCode: '',
             city: item?.cityName || '-',
             state: item?.stateName,
-            added: <></>,
+            role: item.role === 'ADMIN' ? 'Admin' : 'Member',
+
+            // mobile: item?.mobile,
+            // status: item?.isActive ? 'Active' : 'Inactive',
+            action:
+              channel.role === 'ADMIN' ? (
+                <img
+                  src={SHARED_SVGS.DeleteIcon}
+                  alt=""
+                  style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
+                  onClick={() => {
+                    setSelectedMember({
+                      id: item?.inviteId,
+                      type: 'teamMember',
+                    });
+                    setOpenWarningModal(true);
+                  }}
+                />
+              ) : (
+                <></>
+              ),
           };
         });
       }
@@ -53,7 +164,25 @@ export const ChannelDetailsMembersTable: React.FC<
     return [];
   }, [type, customers, teamMembers]);
 
-  return <AllInclusiveTable columns={columns} data={data} />;
+  return (
+    <>
+      <AllInclusiveTable columns={columns} data={data} />
+      <WarningModal
+        open={openWarningModal}
+        heading={'Warning'}
+        content={'Do you want to remove this user?'}
+        primaryButton={{
+          text: 'Cancel',
+          onPress: () => setOpenWarningModal(false),
+        }}
+        onClose={() => setOpenWarningModal(false)}
+        cancelButton={{
+          text: 'Yes',
+          onPress: () => removeMember(selectedMember?.type, selectedMember?.id),
+        }}
+      />
+    </>
+  );
 };
 
 export default ChannelDetailsMembersTable;

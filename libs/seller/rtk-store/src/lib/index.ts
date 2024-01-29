@@ -44,3 +44,4 @@ export * from './super-admin';
 export * from './channel';
 export * from './message';
 export * from './drawer-config';
+export * from './thread';

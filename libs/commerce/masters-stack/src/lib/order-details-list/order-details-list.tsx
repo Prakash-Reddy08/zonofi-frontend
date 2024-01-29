@@ -302,50 +302,7 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         },
         dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
         productTitle: {
-          text: getTitle(item?.productVariant?.translations[0]?.name ?? '-'),
-          // <>
-          //   {item?.productVariant?.translations[0]?.name?.length > 20 ? (
-          //     <CustomPopUp
-          //       icon={
-          //         <p
-          //           style={{
-          //             fontSize: 16,
-          //             color: theme.text.primary,
-          //             fontFamily: theme.fontConfig.regular.fontFamily,
-          //             padding: 0,
-          //             margin: 0,
-          //             marginBottom: 3,
-          //           }}
-          //         >
-          //           {titleTruncate(
-          //             item?.productVariant?.translations[0]?.name ?? '-',
-          //             20
-          //           )}
-          //         </p>
-          //       }
-          //       arrow={true}
-          //       color={'#9399B0'}
-          //       event={'hover'}
-          //       content={
-          //         <span
-          //           style={{
-          //             color: colors.white.color,
-          //             fontSize: 16,
-          //             ...theme.fontConfig.regular,
-          //           }}
-          //         >
-          //           {item?.productVariant?.translations[0]?.name}
-          //         </span>
-          //       }
-          //       padding={'10px'}
-          //       border={{
-          //         borderRadius: 3,
-          //       }}
-          //     />
-          //   ) : (
-          //     item?.productVariant?.translations[0]?.name
-          //   )}
-          // </>
+          text: item?.productVariant?.translations[0]?.name ?? '-',
           promotionId:
             item?.promotionIds && !_.isEmpty(item?.promotionIds)
               ? Number(item?.promotionIds[0])

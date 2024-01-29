@@ -16,6 +16,7 @@ import {
   getUserData,
   getPrincipalWorkspaceDetails,
   getSelectedPrincipalAccount,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../Assets';
 import CustomAvatar from '../../CustomAvatar';
@@ -26,7 +27,6 @@ import {
   imageTitle,
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
 import { CartButton } from '@zonofi/seller-design-system';
 import { useLinkTo } from '@react-navigation/native';
 import _ from 'lodash';

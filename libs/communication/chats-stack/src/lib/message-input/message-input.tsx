@@ -70,6 +70,7 @@ export const MessageInput: FC<MessageInputProps> = (
     senderInfo,
     typingIndicator,
     filePreviewRenderer,
+    isThread,
     ...otherTextAreaProps
   } = props;
 
@@ -79,11 +80,9 @@ export const MessageInput: FC<MessageInputProps> = (
     setFile,
     isValidInputText,
     loader,
-    onError,
     sendMessage,
     setText,
     text,
-    theme,
     startTypingIndicator,
     stopTypingIndicator,
     messageType,
@@ -94,6 +93,7 @@ export const MessageInput: FC<MessageInputProps> = (
     onSend,
     onBeforeSend,
     typingIndicator,
+    isThread,
   });
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -130,7 +130,7 @@ export const MessageInput: FC<MessageInputProps> = (
       setMessageType(msgType);
       setFile(file);
     } catch (e) {
-      onError(e);
+      console.error(e);
     }
   };
 
@@ -155,7 +155,7 @@ export const MessageInput: FC<MessageInputProps> = (
 
   return (
     <div
-      className={`pn-msg-input pn-msg-input--${theme} ${
+      className={`pn-msg-input pn-msg-input--light ${
         disabled ? 'pn-msg-input--disabled' : ''
       }`}
     >
@@ -167,6 +167,7 @@ export const MessageInput: FC<MessageInputProps> = (
           onEnterPress={sendMessage}
           initialText={text}
           emojiEnabled={true}
+          rows={1}
           actions={(clearInput) => (
             <>
               <MessageOptionsMenu handleFileChange={handleFileChange} />

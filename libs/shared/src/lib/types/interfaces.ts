@@ -14,13 +14,18 @@ export interface ValidationResult {
   success: boolean;
 }
 
-export type DrawerInputTypes = 'textInput' | 'dropdownInput';
+export type DrawerInputTypes =
+  | 'textInput'
+  | 'dropdownInput'
+  | 'checkboxDropdownInput'
+  | 'datePicker';
 
 export interface DrawerInput {
   inputType: DrawerInputTypes;
   name: string;
   required: boolean;
   label: string;
+  placeholder?: string;
 }
 
 export interface DrawerBlock {
@@ -34,7 +39,7 @@ export interface DrawerSection {
 
 export interface DrawerConfigValues {
   tabName: string;
-  sections: DrawerSection[];
+  sections?: DrawerSection[];
 }
 
 export type DrawerKey =
@@ -44,18 +49,19 @@ export type DrawerKey =
   | HeadDivisionDrawerKey
   | DivisionDrawerKey;
 
-export type ProductDrawerKey = 'details' | 'other';
+export type ProductDrawerKey = 'details' | 'inventory' | 'cfa';
 
 export type DivisionDrawerKey = 'details';
 
 export type CustomerDrawerKey = 'details';
 
-export type CFADrawerKey = 'details' | 'customers';
+export type CFADrawerKey = 'details';
 
 export type HeadDivisionDrawerKey = 'details';
 
 export type ColumnKey =
-  | TrackPOColumnKey
+  | CFATrackPOColumnKey
+  | CustomerTrackPOColumnKey
   | CustomerOrdersColumnKey
   | PrincipalOrdersColumnKey
   | PrincipalSchemesColumnKey
@@ -73,7 +79,9 @@ export type ColumnKey =
   | PrincipalProductColumnKey
   | CustomerProductColumnKey
   | AssignedCustomersColumnKey
-  | OrderEditColumnKey;
+  | OrderEditColumnKey
+  | CFATrackPODetailsColumnKey
+  | CustomerTrackPODetailsColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -152,7 +160,7 @@ export type CfaReturnsAllColumnKey =
   | 'download'
   | 'debitNote';
 
-export type TrackPOColumnKey =
+export type CustomerTrackPOColumnKey =
   | 'poNo'
   | 'orderDate'
   | 'status'
@@ -165,6 +173,7 @@ export type TrackPOColumnKey =
   | 'invoicedItems'
   | 'invoicedValue'
   | 'orderedBy';
+export type CFATrackPOColumnKey = CustomerTrackPOColumnKey | 'customerName';
 
 export type CustomerTeamInvitesColumnKey =
   | 'user'
@@ -184,6 +193,7 @@ export type PrincipalTeamInvitesColumnKey =
   | 'role'
   | 'divisionsCFALocation'
   | 'status'
+  | 'customer'
   | 'actions';
 
 export type SupportUserColumnKey =
@@ -318,6 +328,8 @@ export type DivisionColumnKey =
   | 'noOfCustomers'
   | 'action';
 
+export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
+
 export type CustomersColumnKey =
   | 'customerSelection'
   | 'customerName'
@@ -327,6 +339,7 @@ export type CustomersColumnKey =
   | 'numberOfDivisions'
   | 'dlNumber'
   | 'groups'
+  | 'teamMember'
   | 'action'
   | 'gstNumber';
 
@@ -491,7 +504,7 @@ export type UploadOrderDetailsColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-export type TrackPODetailsColumnKey =
+export type CustomerTrackPODetailsColumnKey =
   | 'sequence'
   | 'skuCode'
   | 'coNo'
@@ -507,6 +520,27 @@ export type TrackPODetailsColumnKey =
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue';
+export type CFATrackPODetailsColumnKey =
+  | CustomerTrackPODetailsColumnKey
+  | 'roundedAmount'
+  | 'packSize'
+  | 'uploadedQty';
+
+export type TrackPOEditColumnKey = 
+| 'sequence'
+| 'skuCode'
+| 'productTitle'
+| 'orderNo'
+| 'status'
+| 'pts'
+| 'orderedAmt'
+| 'tax'
+| 'orderSaving'
+| 'packSize'
+| 'uploadedQty'
+| 'orderedQty'
+;
+
 
 export type CartColumnKey =
   | 'skuCode'
@@ -662,7 +696,8 @@ export type InvoiceDetailsColumnKey =
   | 'bouncedQuantity';
 
 export type TableKey =
-  | 'trackPO'
+  | 'cfaTrackPO'
+  | 'customerTrackPO'
   | 'principalOrders'
   | 'customerOrders'
   | 'principalSchemes'
@@ -677,7 +712,8 @@ export type TableKey =
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
-  | 'trackPODetails'
+  | 'cfaTrackPODetails'
+  | 'customerTrackPODetails'
   | 'cart'
   | 'customerProducts'
   | 'cfaProducts'
@@ -718,7 +754,9 @@ export type TableKey =
   | 'commsDetailsTeamMembers'
   | 'orderEditUpload'
   | 'bulkCustomerUpload'
-  | 'cfaAddProductToOrder';
+  | 'cfaAddProductToOrder'
+  | 'headDivisions'
+  | 'trackPoEdit';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -744,27 +782,33 @@ export type CommsCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
   | 'city'
-  | 'state'
+  // | 'role'
+  // | 'state'
   | 'added';
 export type CommsDetailsCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
   | 'city'
   | 'state'
-  | 'added';
+  | 'action';
 
 export type CommsTeamMembersColumnKey =
   | 'teamMemberName'
   | 'type'
-  | 'city'
-  | 'state'
+  | 'mobile'
+  | 'status'
+  | 'role'
   | 'added';
 
 export type CommsDetailsTeamMembersColumnKey =
   | 'teamMemberName'
+  | 'type'
   | 'city'
   | 'state'
-  | 'added';
+  | 'role'
+  // | 'mobile'
+  // | 'status'
+  | 'action';
 
 export interface ColumnConfig {
   name: string;
@@ -955,6 +999,7 @@ export interface Theme {
   text: {
     primary: string;
     secondary: string;
+    tertiary: string;
   };
   dropDown: {
     background: string;
@@ -1307,4 +1352,18 @@ export interface FilterInputs {
   searchInputItem?: ListSearchInputItem;
   stringInputItem?: StringInputItem | object;
   calendarInputItem?: StringInputItem | object;
+}
+
+export interface ChannelMetadata {
+  id: string;
+  description?: string;
+  latestMessage?: string;
+  latestMessageTimeToken?: string;
+  title?: string;
+  type?: string;
+}
+
+export interface UnreadMessageCount {
+  type: string;
+  count: number;
 }

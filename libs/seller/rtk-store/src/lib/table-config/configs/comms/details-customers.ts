@@ -8,5 +8,5 @@ export const commsDetailsCustomerConfig: Record<
   customerCode: { name: 'Customer ID' },
   city: { name: 'City' },
   state: { name: 'State' },
-  added: { name: '' },
+  action: { name: '' },
 };

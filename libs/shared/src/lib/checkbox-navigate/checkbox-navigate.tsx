@@ -3,6 +3,7 @@ import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
 import { titleTruncate } from '../helpers';
+import { Avatar } from '../avatar/avatar';
 
 interface CheckboxNavigateProps {
   title: string;
@@ -11,6 +12,8 @@ interface CheckboxNavigateProps {
   isHyperLink?: boolean;
   alignment?: 'center' | 'flex-end' | 'flex-start';
   textOverflowLimit?: number;
+  icon?: boolean;
+  profilePic?: string;
 }
 
 interface NavigateProps {
@@ -27,6 +30,8 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
   isHyperLink,
   alignment,
   textOverflowLimit,
+  icon,
+  profilePic,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,7 +43,11 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
       }}
     >
       {image}
-
+      {icon && (
+        <View style={{ marginRight: 10 }}>
+          <Avatar title={title} profileUrl={profilePic} size={32} cfa={true} />
+        </View>
+      )}
       {title?.length < (textOverflowLimit ?? 12) ? (
         <span
           onClick={() => navigate && navigate()}
@@ -47,7 +56,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
             whiteSpace: 'nowrap',
             cursor: 'pointer',
             textDecoration: isHyperLink === false ? 'none' : 'underline',
-            color: isHyperLink === false ? '#000000' : theme.table.underline,
+            color: isHyperLink === false ? theme.text.primary : theme.table.underline,
           }}
           id="generic-table-cell-text"
         >

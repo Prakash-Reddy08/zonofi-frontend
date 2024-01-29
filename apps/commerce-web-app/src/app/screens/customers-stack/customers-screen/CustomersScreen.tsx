@@ -5,6 +5,7 @@ import {
   CustomersData,
   CustomerDetailsDrawer,
   CfaSelectionModal,
+  CustomerAddDrawer,
 } from '@zonofi/commerce-masters-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
@@ -42,9 +43,12 @@ import {
   getConfigByDrawerKey,
   useLazySearchCustomerQuery,
   CustomerFormDetails,
+  AssignedTeamMember as MemberList,
 } from '@zonofi/seller-rtk-store';
 import {
+  AddActionModal,
   AllInclusiveDrawer,
+  Avatar,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -57,10 +61,21 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
 import { Hoverable } from 'react-native-web-hover';
+import { isEmpty } from 'lodash';
+import { SelectChangeEvent } from '@mui/material';
+import { AssignTeamMemberToCustomer } from '@zonofi/commerce-masters-stack';
+import Icon from 'react-native-easy-icon';
 
 interface SortBy {
   sortBy: string;
   sortDirection: string;
+}
+
+interface AssignedTeamMember {
+  customerId: string;
+  actionType: 'Remove' | 'Assign';
+  name: string;
+  memberList: MemberList[];
 }
 
 const Customers: React.FC = () => {
@@ -132,36 +147,36 @@ const Customers: React.FC = () => {
     type: 'new',
   });
 
-  const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
-
-  const detailsInitialState = useMemo(() => {
-    return {
-      name: '',
-      code: '',
-      mobile: '',
-      email: '',
-      address: '',
-      pin: '',
-      state: '',
-      city: '',
-      gst: '',
-      cst: '',
-      dlNumber: '',
-      dlExpiry: '',
-      upDownCountry: '',
-    };
-  }, []);
-
-  const [customerDetails, setCustomerDetails] =
-    useState<CustomerFormDetails>(detailsInitialState);
-  const [formEdited, setFormEdited] = useState(false);
-  const [errorModal, setErrorModal] = useState({
-    show: false,
-    message: '',
-  });
-
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
+  /* ... assigned team members to customer related props   START ...*/
+  const [openAddActionModal, setOpenAddActionModal] = React.useState(false);
+  const [assignedTeamMembers, setAssignedTeamMembers] =
+    useState<AssignedTeamMember>({
+      customerId: '',
+      actionType: 'Remove',
+      name: '',
+      memberList: [],
+    });
+
+  const onPressAssignAction = (assignedMember: AssignedTeamMember) => {
+    setAssignedTeamMembers({
+      customerId: assignedMember.customerId,
+      actionType: assignedMember.actionType,
+      name: assignedMember?.name ?? '',
+      memberList: assignedMember.memberList,
+    });
+
+    setOpenAddActionModal(true);
+  };
+
+  const toggleAssignedTeamMemberAction = () => {
+    setAssignedTeamMembers((prev) => ({
+      ...prev,
+      actionType: prev.actionType === 'Remove' ? 'Assign' : 'Remove',
+    }));
+  };
+  /* ... assigned team members to customer related END...*/
   const getCustDivisions = () => {
     divisionFetch({
       workspaceId: workspaceId,
@@ -193,6 +208,18 @@ const Customers: React.FC = () => {
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false);
+      if (
+        !isEmpty(response.data?.customers) &&
+        assignedTeamMembers.customerId
+      ) {
+        setAssignedTeamMembers((prev) => ({
+          ...prev,
+          memberList:
+            response.data?.customers?.find(
+              (customer) => customer.id === prev.customerId
+            )?.teamCustomers ?? [],
+        }));
+      }
     }
   }, [response]);
 
@@ -212,6 +239,7 @@ const Customers: React.FC = () => {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
       pageNo: pageNo,
       pageSize: pageSize,
     };
@@ -438,13 +466,33 @@ const Customers: React.FC = () => {
           <CustomPopUp
             icon={
               <>
-                Add Customer&nbsp;
-                <CustomSvg
-                  svg={SVGS.DropDown}
-                  colors={{
-                    fill: colors.steelBlue.color,
+                <View
+                  style={{
+                    backgroundColor: '#E8F4FA',
+                    borderWidth: 2,
+                    borderColor: '#2C9AD9',
+                    borderRadius: 4,
+                    borderStyle: 'solid',
+                    padding: 8,
                   }}
-                />
+                >
+                  <Text
+                    style={{
+                      color: '#2C9AD9',
+                      fontSize: 15,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                      fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    }}
+                  >
+                    + Add Customer&nbsp;
+                    <CustomSvg
+                      svg={SVGS.SmallDropdown}
+                      colors={{
+                        fill: '#2C9AD9',
+                      }}
+                    />
+                  </Text>
+                </View>
               </>
             }
             iconStyles={{
@@ -458,7 +506,7 @@ const Customers: React.FC = () => {
               alignItems: 'baseline',
               justifyContent: 'space-between',
               borderRadius: 4,
-              backgroundColor: hovered ? '#4481B41F' : 'inherit',
+              backgroundColor: hovered ? '' : 'inherit',
             }}
             event="click"
             arrow={false}
@@ -478,10 +526,14 @@ const Customers: React.FC = () => {
                   style={[]}
                 >
                   <View style={[styles.listItem]}>
-                    <CustomSvg
-                      svg={SVGS.AddCircle}
-                      colors={{
-                        fill: colors.steelBlue.color,
+                    <Icon
+                      type={'feather'}
+                      name={'plus-circle'}
+                      size={18}
+                      style={{
+                        marginTop: 2,
+                        marginLeft: 3,
+                        fontWeight: 'bold',
                       }}
                     />
                     <Text
@@ -524,39 +576,6 @@ const Customers: React.FC = () => {
     );
   };
 
-  const onCloseAddCustomerDrawer = (refreshList: boolean) => {
-    setIsOpenDrawer({
-      open: false,
-      type: 'new',
-    });
-    if (refreshList) {
-      // getProducts();
-    } else {
-      setCustomerDetails(detailsInitialState);
-    }
-  };
-
-  const onChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string
-  ) => {
-    setFormEdited(true);
-    setCustomerDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: e.target.value,
-      };
-    });
-  };
-
-  const drawer = useDrawer({
-    drawerConfig,
-    onChange,
-    formDetails: customerDetails,
-  });
-
-  const onSave = () => {};
-
   const onClickEdit = (selectedCustomerId: number) => {
     setIsOpenDrawer({
       open: true,
@@ -570,29 +589,25 @@ const Customers: React.FC = () => {
     });
   };
 
-  useEffect(() => {
-    if (
-      getCustomerDetailsResponse?.isSuccess &&
-      getCustomerDetailsResponse?.data
-    ) {
-      const details = getCustomerDetailsResponse?.data;
-      setCustomerDetails({
-        name: details?.name,
-        code: details?.distributorCode,
-        mobile: details?.telephone,
-        email: details?.email,
-        address: details?.physicalAddress?.address1,
-        pin: details?.postalCode,
-        state: details?.stateDetails?.name,
-        city: details?.cityName,
-        gst: details?.gstin,
-        cst: details?.CSTNumber,
-        dlNumber: details?.dlNumber,
-        dlExpiry: details?.dlExpiry,
-        upDownCountry: '',
-      });
-    }
-  }, [getCustomerDetailsResponse]);
+  const AddActionSubHeader = () => {
+    const firstText =
+      assignedTeamMembers.actionType === 'Assign'
+        ? 'to team member'
+        : 'from team member';
+    const textStyle = {
+      ...theme.fontConfig.regular,
+      fontSize: 14,
+      color: theme.text.tertiary,
+    };
+
+    return (
+      <div style={styles.addActionSubHeaderContainer}>
+        <div style={textStyle}>{firstText}</div>
+        <Avatar size={24} cfa={true} title={assignedTeamMembers.name} />
+        <div style={textStyle}>{assignedTeamMembers.name}</div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -670,7 +685,9 @@ const Customers: React.FC = () => {
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
-            extraJSXElements={isZonoDigital ? [<CreateCustomerDropdown />] : []}
+            extraJSXElements={
+              isZonoDigital && !isLedgerFlow ? [<CreateCustomerDropdown />] : []
+            }
           />
           <AppliedSmartFilterView />
         </View>
@@ -720,10 +737,31 @@ const Customers: React.FC = () => {
               setOpenSelectionModal={setOpenSelectionModal}
               setCreateReturnType={setCreateReturnType}
               onClickEdit={isZonoDigital ? onClickEdit : undefined}
+              assignActionHandler={onPressAssignAction}
             />
           </View>
         )}
       </LinearGradient>
+      <AddActionModal
+        isOpen={openAddActionModal}
+        headerText={
+          assignedTeamMembers.actionType === 'Assign'
+            ? 'Assign team members'
+            : 'Remove team members'
+        }
+        subHeader={<AddActionSubHeader />}
+        onClose={() => setOpenAddActionModal(false)}
+      >
+        <AssignTeamMemberToCustomer
+          customerId={assignedTeamMembers.customerId}
+          actionType={assignedTeamMembers.actionType}
+          memberList={assignedTeamMembers.memberList}
+          toggleAssignedTeamMemberToCustomerAction={
+            toggleAssignedTeamMemberAction
+          }
+          handlePostAction={buildData}
+        />
+      </AddActionModal>
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
@@ -745,20 +783,14 @@ const Customers: React.FC = () => {
           setOpenSelectionModal(false);
         }}
       />
-      <AllInclusiveDrawer
-        open={isOpenDrawer?.open}
-        closeDrawer={onCloseAddCustomerDrawer}
-        type={isOpenDrawer?.type}
-        isLoading={getCustomerDetailsResponse?.isLoading}
-        isError={getCustomerDetailsResponse?.isError}
-        btnIsLoading={false}
-        btnText={false ? 'Please Wait...' : 'Save'}
-        isBtnDisabled={false}
-        onSubmit={onSave}
-        tabs={drawer.tabs}
-        formEdited={formEdited}
-        setFormEdited={setFormEdited}
-        drawerName="Customer"
+      <CustomerAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        getCustomers={buildData}
+        customerDetailsResponse={getCustomerDetailsResponse?.data}
+        getCustomerDetailsResponseIsLoading={
+          getCustomerDetailsResponse?.isLoading
+        }
       />
     </>
   );
@@ -775,6 +807,11 @@ const styles = StyleSheet.create({
   listText: {
     paddingLeft: 8,
     fontSize: 16,
+  },
+  addActionSubHeaderContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
   },
 });
 

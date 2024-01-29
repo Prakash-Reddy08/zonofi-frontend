@@ -1,13 +1,12 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import { usePubNub } from "pubnub-react";
-import { isEqual } from "lodash";
-import { useAtom } from "jotai";
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { usePubNub } from 'pubnub-react';
+import { isEqual } from 'lodash';
 import {
-  CurrentChannelTypingIndicatorAtom,
-  ThemeAtom,
-  TypingIndicatorTimeoutAtom,
-  UsersMetaAtom,
-} from "../state-atoms";
+  useAppSelector,
+  getTypingIndicatorTimeout,
+  getCurrentChannelTypingIndicator,
+  getAllUsersMetaData,
+} from '@zonofi/seller-rtk-store';
 
 export interface CommonTypingIndicatorProps {
   /** Option to put a typing indicator inside the MessageList component to render indicators as messages. */
@@ -23,10 +22,9 @@ export interface CommonTypingIndicatorProps {
 export const useTypingIndicatorCore = (props: CommonTypingIndicatorProps) => {
   const pubnub = usePubNub();
 
-  const [theme] = useAtom(ThemeAtom);
-  const [users] = useAtom(UsersMetaAtom);
-  const [typingIndicators] = useAtom(CurrentChannelTypingIndicatorAtom);
-  const [typingIndicatorTimeout] = useAtom(TypingIndicatorTimeoutAtom);
+  const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
+  const users = useAppSelector(getAllUsersMetaData);
+  const typingIndicators = useAppSelector(getCurrentChannelTypingIndicator);
   const [activeUUIDs, setActiveUUIDs] = useState([]);
   const typingIndicatorsRef = useRef(typingIndicators);
 
@@ -36,18 +34,22 @@ export const useTypingIndicatorCore = (props: CommonTypingIndicatorProps) => {
 
   const calculateActiveUUIDs = useCallback(() => {
     const currentActiveUUIDs = Object.keys(typingIndicators).filter(
-      (id) => Date.now() - parseInt(typingIndicators[id]) / 10000 < typingIndicatorTimeout * 1000
+      (id) =>
+        Date.now() - parseInt(typingIndicators[id]) / 10000 <
+        typingIndicatorTimeout * 1000
     );
-    const currentActiveUUIDsWoCurrent = currentActiveUUIDs.filter((id) => id !== pubnub.getUUID());
+    const currentActiveUUIDsWoCurrent = currentActiveUUIDs.filter(
+      (id) => id !== pubnub.getUUID()
+    );
     setActiveUUIDs(currentActiveUUIDsWoCurrent);
   }, [typingIndicatorsRef.current]);
 
   const getIndicationString = () => {
-    let indicateStr = "";
-    if (activeUUIDs.length > 1) indicateStr = "Multiple users are typing...";
+    let indicateStr = '';
+    if (activeUUIDs.length > 1) indicateStr = 'Multiple users are typing...';
     if (activeUUIDs.length === 1) {
-      const user = users.find((u) => u.id === activeUUIDs[0]);
-      indicateStr = `${user?.name || "Unknown User"} is typing...`;
+      const user = users?.[activeUUIDs[0]];
+      indicateStr = `${user?.fName || 'Unknown User'} is typing...`;
     }
     return indicateStr;
   };
@@ -61,7 +63,6 @@ export const useTypingIndicatorCore = (props: CommonTypingIndicatorProps) => {
   return {
     activeUUIDs,
     getIndicationString,
-    theme,
     users,
   };
 };

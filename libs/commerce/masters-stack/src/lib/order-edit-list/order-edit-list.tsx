@@ -120,7 +120,7 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
         },
         dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
         productTitle: {
-          text: getTitle(item?.productTitle?.text),
+          text: item?.productTitle?.text,
           promotionId: item?.productTitle?.promotionId
             ? item?.productTitle?.promotionId
             : 0,

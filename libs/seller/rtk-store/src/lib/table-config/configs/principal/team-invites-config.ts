@@ -1,7 +1,9 @@
-
 import { ColumnConfig, PrincipalTeamInvitesColumnKey } from '@zonofi/shared';
 
-export const principalTeamInvitesConfig: Record<PrincipalTeamInvitesColumnKey, ColumnConfig> = {
+export const principalTeamInvitesConfig: Record<
+  PrincipalTeamInvitesColumnKey,
+  ColumnConfig
+> = {
   user: {
     name: 'User',
     isComponent: true,
@@ -12,11 +14,15 @@ export const principalTeamInvitesConfig: Record<PrincipalTeamInvitesColumnKey, C
   },
   divisionsCFALocation: {
     name: 'Divisions / CFA Location',
-    isComponent: true
+    isComponent: true,
   },
   status: {
     name: 'Invite Status',
-    isComponent: true
+    isComponent: true,
   },
-  actions: { name: '', alignment: 'flex-end' }
+  customer: {
+    name: 'Customers',
+    field: 'addAction',
+  },
+  actions: { name: '', alignment: 'flex-end' },
 };

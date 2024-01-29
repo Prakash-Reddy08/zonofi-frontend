@@ -20,6 +20,7 @@ interface TextInputProps {
   placeholder?: string;
   emojiEnabled?: boolean;
   actions?: (clear: () => void) => JSX.Element;
+  rows?: number;
 }
 
 export const TextInput: React.FC<TextInputProps> = ({
@@ -30,6 +31,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   placeholder = '',
   emojiEnabled = false,
   actions,
+  rows,
 }) => {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState(initialText);
@@ -43,7 +45,6 @@ export const TextInput: React.FC<TextInputProps> = ({
     try {
       const { value: newText } = event.target;
       setText(newText);
-      onInputChange(newText);
     } catch (e) {
       console.error(e);
     }
@@ -65,7 +66,6 @@ export const TextInput: React.FC<TextInputProps> = ({
     (emoji: { native: string }) => {
       try {
         if (!('native' in emoji)) return;
-        onInputChange && onInputChange(text + emoji.native);
         setText((text) => text + emoji.native);
         setEmojiPickerShown(false);
         if (inputRef.current) inputRef.current.focus();
@@ -80,6 +80,10 @@ export const TextInput: React.FC<TextInputProps> = ({
     setText('');
   };
 
+  useEffect(() => {
+    onInputChange(text);
+  }, [text]);
+
   return (
     <div className="pn-input">
       <textarea
@@ -89,7 +93,7 @@ export const TextInput: React.FC<TextInputProps> = ({
         onChange={handleInputChange}
         onKeyPress={handleKeyPress}
         ref={inputRef}
-        rows={1}
+        rows={rows}
         value={text}
       />
       {emojiEnabled && (

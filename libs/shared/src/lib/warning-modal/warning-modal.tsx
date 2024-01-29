@@ -1,9 +1,14 @@
 import React, { useContext } from 'react';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Button, ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { Button } from '../button/button';
+import { colors } from '../colors/colors';
+import { SHARED_SVGS } from '../assets';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal } from '../modal/modal';
 
 export const WarningModal = ({
+  show,
+  onClickClose,
   btnLeftOnClick,
   btnLeftText,
   btnRightOnClick,
@@ -11,6 +16,8 @@ export const WarningModal = ({
   description,
   title = 'Warning!',
 }: {
+  show: boolean;
+  onClickClose: () => any;
   title?: string;
   description: string;
   btnLeftText: string;
@@ -21,77 +28,90 @@ export const WarningModal = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View>
-      <View style={styles.warningModalContentSectionOne}>
-        <View style={styles.warningModalIconContainer}>
-          <Image
-            source={{ uri: SVGS.WarningSymbol }}
-            style={{
-              height: 100,
-              width: 100,
-            }}
-          />
+    <Modal
+      open={show}
+      onClickClose={onClickClose}
+      modalContent={
+        <View>
+          <View style={styles.warningModalContentSectionOne}>
+            <View style={styles.warningModalIconContainer}>
+              <Image
+                source={{ uri: SHARED_SVGS.WarningSymbol }}
+                style={{
+                  height: 100,
+                  width: 100,
+                }}
+              />
+            </View>
+            <View style={[styles.warningModalTitleContainer]}>
+              <Text
+                style={[
+                  styles.warningModalTitle,
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {title}
+              </Text>
+            </View>
+            <View style={[styles.warningModalDescriptionContainer, {}]}>
+              <Text
+                style={[
+                  styles.warningModalDescription,
+                  {
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {description}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.warningModalButtonContainer}>
+            <TouchableOpacity
+              style={[styles.warningModalReturnButton]}
+              onPress={btnLeftOnClick}
+            >
+              <Text
+                style={[
+                  styles.warningBtnRightText,
+                  {
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                    color: theme.text.primary,
+                  },
+                ]}
+              >
+                {btnLeftText}
+              </Text>
+            </TouchableOpacity>
+            <Button
+              variant={'gradient'}
+              text={btnRightText}
+              onPress={btnRightOnClick}
+              gradientColors={Object.values(theme.gradientButton)}
+              textStyle={[
+                {
+                  fontFamily: theme.fontConfig.medium.fontFamily,
+                  color: colors.white.color,
+                },
+                { ...styles.warningModalButton },
+              ]}
+              outerStyle={styles.warningModalButtonOuterStyle}
+            />
+          </View>
         </View>
-        <View style={[styles.warningModalTitleContainer]}>
-          <Text
-            style={[
-              styles.warningModalTitle,
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: theme.text.primary,
-              },
-            ]}
-          >
-            {title}
-          </Text>
-        </View>
-        <View style={[styles.warningModalDescriptionContainer, {}]}>
-          <Text
-            style={[
-              styles.warningModalDescription,
-              {
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.primary,
-              },
-            ]}
-          >
-            {description}
-          </Text>
-        </View>
-      </View>
-      <View style={styles.warningModalButtonContainer}>
-        <TouchableOpacity
-          style={[styles.warningModalReturnButton]}
-          onPress={btnLeftOnClick}
-        >
-          <Text
-            style={[
-              styles.warningBtnRightText,
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: theme.text.primary,
-              },
-            ]}
-          >
-            {btnLeftText}
-          </Text>
-        </TouchableOpacity>
-        <Button
-          variant={'gradient'}
-          text={btnRightText}
-          onPress={btnRightOnClick}
-          gradientColors={Object.values(theme.gradientButton)}
-          textStyle={[
-            {
-              fontFamily: theme.fontConfig.medium.fontFamily,
-              color: colors.white.color,
-            },
-            { ...styles.warningModalButton },
-          ]}
-          outerStyle={styles.warningModalButtonOuterStyle}
-        />
-      </View>
-    </View>
+      }
+      customModalStyle={{
+        width: '30%',
+        padding: '2%',
+      }}
+      customModalCloseButtonStyle={{
+        color: '#9295A5',
+      }}
+    />
   );
 };
 

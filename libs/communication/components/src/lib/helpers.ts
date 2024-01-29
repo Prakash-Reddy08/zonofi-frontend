@@ -1,5 +1,10 @@
 import { useRef, useEffect } from 'react';
-import { mediaApi, Media, MessagePayload } from '@zonofi/seller-rtk-store';
+import {
+  mediaApi,
+  Media,
+  MessagePayload,
+  MessageEnvelope,
+} from '@zonofi/seller-rtk-store';
 import {
   channelsApi,
   dispatch,
@@ -259,25 +264,53 @@ export function isFilePayload(message: MessagePayload): boolean {
   return (message as MessagePayload)?.media?.length !== 0;
 }
 
-export const getMediaUrl = async (
-  messageId: string,
-  channelId: string,
-  userId: string,
-  media: Media,
-  method: 'get' | 'put'
+export const setMessageDelivered = (
+  pubnub: Pubnub,
+  message: MessageEnvelope
 ) => {
-  const signedUrl: any = await dispatch(
-    mediaApi.endpoints.getSignUrl.initiate({
-      fileName: `/${media.name}`,
-      type: media.cntType,
-      contentType: media.cntType,
-      destination: 'channels',
-      method,
-      channelId,
-      messageId,
-      userId,
-    })
-  );
-  const { presignedUrl } = signedUrl?.data || {};
-  return presignedUrl as string;
+  const pnuuid = pubnub.getUUID();
+  const msguuid = message.publisher || message.uuid;
+  const isDelivered = message.actions?.['status']?.['delivered']
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
+  if (pnuuid !== msguuid && !isDelivered) {
+    pubnub.addMessageAction({
+      channel: message.channel,
+      messageTimetoken: message.timetoken as string,
+      action: { type: 'status', value: 'delivered' },
+    });
+  }
+};
+
+export const setMessageSeen = async (
+  pubnub: Pubnub,
+  message: MessageEnvelope,
+  currentChannel: string
+) => {
+  const pnuuid = pubnub.getUUID();
+  const msguuid = message.publisher || message.uuid;
+  const isDelivered = message.actions?.['status']?.['delivered']
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
+
+  const isSeen = message.actions?.['status']?.['seen']
+    ?.map(({ uuid }) => uuid)
+    ?.includes(pnuuid);
+  if (
+    pnuuid !== msguuid &&
+    isDelivered &&
+    !isSeen &&
+    currentChannel === message.channel
+  ) {
+    pubnub.addMessageAction({
+      channel: message.channel,
+      messageTimetoken: message.timetoken as string,
+      action: { type: 'status', value: 'seen' },
+    });
+  }
+};
+
+export const extractLinks = (text: string) => {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  return text.match(urlRegex) || [];
 };

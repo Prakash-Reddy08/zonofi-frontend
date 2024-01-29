@@ -1,21 +1,19 @@
-/* eslint-disable react/jsx-no-useless-fragment */
-import { rotate, transformOrigin } from '@shopify/react-native-skia';
 import {
   CustomAvatar,
   ProtectedTouchableOpacity,
-  Tooltip,
 } from '@zonofi/seller-components';
 import {
+  clearAllMessageData,
   clearAppliedFilter,
   clearSession,
   dispatch,
   getAllWorkspaces,
   getCurrentWorkspaceId,
-  getIsLoggedInOnBehalf,
   getSelectedPrincipalAccount,
   getUserData,
   removeEvents,
   selectWorkspace,
+  updateCurrentChannel,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -30,8 +28,7 @@ import {
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
-import { truncate } from 'fs/promises';
-import React, { MutableRefObject, useContext, useState } from 'react';
+import React, { MutableRefObject, useContext } from 'react';
 import { Image, StyleSheet, TouchableOpacity, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -60,49 +57,44 @@ const WorkspaceList = () => {
   const workspaces = getAllWorkspaces();
   const workspaceId = getCurrentWorkspaceId();
   const user = useAppSelector(getUserData);
-  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
-  return (
-    <>
-      {workspaces?.map((workspace, key) => {
-        return (
-          <TouchableOpacity
-            key={key}
-            style={{
-              justifyContent: 'center',
-              marginTop: 15,
-            }}
-            onPress={() => {
-              dispatch(selectWorkspace(workspace));
-              dispatch(clearSession());
-              dispatch(removeEvents());
-            }}
-            disabled={workspaces.length < 2}
-          >
-            <CustomAvatar
-              style={{
-                opacity: workspaceId === workspace.id ? 1 : 0.5,
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-              userName={user.firstName}
-              source={workspace?.profilePic ?? ''}
-              skipDownload={true}
-              title={imageTitle(user.firstName, 1)}
-              titleStyle={{
-                fontSize: 28,
-                alignSelf: 'center',
-                fontFamily: 'Fira Sans, sans-serif',
-                fontWeight: '900',
-              }}
-            />
-          </TouchableOpacity>
-        );
-      })}
-    </>
-  );
+  return workspaces?.map((workspace, key) => {
+    return (
+      <TouchableOpacity
+        key={key}
+        style={{
+          justifyContent: 'center',
+          marginTop: 15,
+        }}
+        onPress={() => {
+          dispatch(selectWorkspace(workspace));
+          dispatch(clearSession());
+          dispatch(removeEvents());
+        }}
+        disabled={workspaces.length < 2}
+      >
+        <CustomAvatar
+          style={{
+            opacity: workspaceId === workspace.id ? 1 : 0.5,
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          userName={user.firstName}
+          source={workspace?.profilePic ?? ''}
+          skipDownload={true}
+          title={imageTitle(user.firstName, 1)}
+          titleStyle={{
+            fontSize: 28,
+            alignSelf: 'center',
+            fontFamily: 'Fira Sans, sans-serif',
+            fontWeight: '900',
+          }}
+        />
+      </TouchableOpacity>
+    );
+  });
 };
 
 export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
@@ -128,6 +120,8 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       dispatch(clearAppliedFilter());
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
+      dispatch(updateCurrentChannel(''));
+      dispatch(clearAllMessageData());
     };
 
     const renderSideBarButton = ({

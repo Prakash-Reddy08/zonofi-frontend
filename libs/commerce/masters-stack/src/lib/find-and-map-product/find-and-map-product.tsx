@@ -4,13 +4,14 @@ import {
   OrderStatusEnum,
   ThemeContext,
   colors,
+  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, Image } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
-import { SearchBarPopUp } from '@zonofi/commerce-design-system';
+import { SVGS, SearchBarPopUp } from '@zonofi/commerce-design-system';
 import {
   MappingData,
   MappingResponseRecord,
@@ -24,8 +25,10 @@ import {
   useAppSelector,
   useGetCfaProductsListMutation,
   useGetProductsListMutation,
+  useGetTrackPODetailsMutation,
   useManualProductMappingMutation,
   useUpdateActiveOrderItemMutation,
+  useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { Modal } from 'react-bootstrap';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
@@ -58,6 +61,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const { theme } = currentTheme;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
+
   const [fetchCfaProducts, cfaProductsResponse] =
     useGetCfaProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -65,9 +69,11 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [manualMapping, manualMappingResponse] =
     useManualProductMappingMutation();
+  const [updatePOFileLine, updatePOFileResponse] = useUpdatePoFileMutation();
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
   const [selectedId, setSelectedId] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
+
 
   const [open, setOpen] = useState(false);
   const ref = useRef(undefined) as any;
@@ -121,23 +127,50 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
     )?.productVariants[0];
 
     if (currentSelectedProduct) {
-      manualMapping({
-        inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
-        body: {
-          workspaceId: selectedPrincipal.sellerId,
-          POLines: [
-            {
-              POFileId: mappingData?.poFileId,
-              POLineId: mappingData?.id,
-              distributorErpSku: mappingData?.distributorErpSku,
-              distributorProductName: mappingData?.distributorProductName,
-              principleProductName: currentSelectedProduct?.name,
-              productVariantId: currentSelectedProduct?.productVariantId,
-              principalErpSku: currentSelectedProduct?.sku,
-            },
-          ],
-        },
-      });
+      const commonParams = {
+        productVariantId: currentSelectedProduct?.productVariantId,
+        distributorProductName: mappingData?.distributorProductName,
+        principleProductName: currentSelectedProduct?.name,
+        distributorErpSku: mappingData?.distributorErpSku,
+        principalErpSku: currentSelectedProduct?.sku,
+      };
+      const qty = mappingData?.quantity ?? 0;
+      const systemModifiedQty =
+        qty + (qty % currentSelectedProduct?.minOrderQty);
+
+      if (fromCart && isMapped) {
+        updatePOFileLine({
+          inviteId: selectedPrincipal.sellerId,
+          fetchPoDetails: true,
+          body: {
+            poFileId: mappingData?.poFileId,
+            lines: [
+              {
+                ...commonParams,
+                quantity: systemModifiedQty,
+                poFileLineId: mappingData?.id ?? '',
+                orderId: mappingData?.orderId,
+              },
+            ],
+            customerId: selectedCustomer?.id || selectedPrincipal.inviteId,
+            workpsaceId: selectedPrincipal.sellerId,
+          },
+        });
+      } else {
+        manualMapping({
+          inviteId: selectedPrincipal.inviteId || selectedCustomer?.id,
+          body: {
+            workspaceId: selectedPrincipal.sellerId,
+            POLines: [
+              {
+                POFileId: mappingData?.poFileId,
+                POLineId: mappingData?.id,
+                ...commonParams,
+              },
+            ],
+          },
+        });
+      }
       setSelectedProduct(currentSelectedProduct);
     }
   };
@@ -211,6 +244,37 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
     }
   }, [manualMappingResponse]);
 
+  useEffect(() => {
+    if (updatePOFileResponse.isSuccess) {
+      setOpen(false);
+    } else if (
+      updatePOFileResponse?.isError &&
+      (updatePOFileResponse?.error as any)?.status
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `Not Re-Mapped: Status Code: ${
+            (updatePOFileResponse?.error as any)?.status
+          }`,
+          responseStatus: 'FAILED',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      setOpen(false);
+    } else if (updatePOFileResponse?.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `Not Re-Mapped`,
+          responseStatus: 'WARNING',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      setOpen(false);
+    }
+  }, [updatePOFileResponse]);
+
   return (
     <>
       {addToCartResponse?.isLoading ? (
@@ -223,25 +287,34 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
             }}
             style={styles.flexRow}
           >
-            <Text
-              style={{
-                color: colors.steelBlue.color,
-                ...theme.fontConfig.medium,
-                textAlign: 'right',
-              }}
-              nativeID={'find-product-text'}
-            >
-              {isMapped ? 'Re-Map' : 'Find Product'}
-            </Text>
-            <Icon
-              type="font-awesome5"
-              name="arrow-circle-right"
-              size={12}
-              style={{
-                marginLeft: 6,
-              }}
-              color={colors.steelBlue.color}
-            />
+            {fromCart && isMapped ? (
+              <Image
+                source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
+                style={{ marginLeft: 10 }}
+              />
+            ) : (
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  ...theme.fontConfig.medium,
+                  textAlign: 'right',
+                }}
+                nativeID={'find-product-text'}
+              >
+                {isMapped ? 'Re-Map' : 'Find Product'}
+              </Text>
+            )}
+            {!isMapped && (
+              <Icon
+                type="font-awesome5"
+                name="arrow-circle-right"
+                size={12}
+                style={{
+                  marginLeft: 6,
+                }}
+                color={colors.steelBlue.color}
+              />
+            )}
           </TouchableOpacity>
           {mappingData?.mappingErrorMessage &&
           !_.isEmpty(mappingData?.mappingErrorMessage) &&

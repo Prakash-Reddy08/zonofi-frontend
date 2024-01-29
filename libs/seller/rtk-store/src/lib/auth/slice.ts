@@ -50,6 +50,7 @@ export const initialUserAuthState: UserAuthState = {
     refreshToken: '',
     isVerified: false,
     integrationToken: '',
+    userProfile: '',
     loggedInOnBehalfData: {
       supportUserToken: '',
       supportUserRefereshToken: '',
@@ -242,6 +243,9 @@ export const userSlice = createSlice({
         },
       };
     },
+    updateUserProfile(state, action: PayloadAction<string>) {
+      state.userData = { ...state.userData, userProfile: action.payload };
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -275,12 +279,6 @@ export const userSlice = createSlice({
     builder.addMatcher(
       userApi.endpoints.regenerateToken.matchFulfilled,
       (state, action) => userSlice.caseReducers.onRefreshToken(state, action)
-    );
-    builder.addMatcher(
-      userApi.endpoints.userSendOtp.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onUserSendOTPSuccess(state, action);
-      }
     );
     builder.addMatcher(
       userApi.endpoints.getUserPermissions.matchFulfilled,
@@ -327,6 +325,7 @@ export const {
   storeSupportUserTokens,
   switchUserDataToSupperUserData,
   updatePushNotificationToken,
+  updateUserProfile,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>

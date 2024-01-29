@@ -5,6 +5,7 @@ import Icon from 'react-native-easy-icon';
 import {
   dispatch,
   getAllFolders,
+  getSelectedPrincipalAccount,
   getUserData,
   getWorkspace,
   updateFolders,
@@ -14,7 +15,7 @@ import {
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
 import { selectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
-import { select } from 'd3';
+
 
 export interface ICreateFolderModalProps {
   createModalOpen: boolean;
@@ -30,14 +31,16 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   const [folderName, setFolderName] = React.useState('');
   const [createClicked, setCreateClicked] = React.useState(false);
   const [selectedFolder, setSelectedFolder] = React.useState('');
+  const [isNameAlreadyExists, setIsNameAlreadyExists] = React.useState(false);
   const foldersListData = Object.values(useAppSelector(getAllFolders));
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [createFolder, createFolderResponse] = useCreateFolderMutation();
   const inviteId = useAppSelector(getUserData).inviteId || '';
 
   const workspaceId = useAppSelector(getWorkspace).id;
 
-  const validationError = !folderName && createClicked;
+  const validationError = (!folderName && createClicked) || isNameAlreadyExists;
 
   React.useEffect(() => {
     if (createFolderResponse.isSuccess) {
@@ -60,17 +63,48 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   }, []);
 
   const handleCreateChannel = () => {
-    const payload = {
-      workspaceId: workspaceId,
-      inviteId,
-      body: { name: folderName, id: props?.folderData?.id },
-    };
-    const payload2 = {
-      workspaceId: workspaceId,
-      inviteId,
-      body: { name: folderName, parentId: selectedFolder },
-    };
-    createFolder(selectedFolder ? payload2 : payload);
+    let validate = true;
+
+    Object.values(foldersListData).forEach((item) => {
+      if (item.name === folderName) {
+        validate = false;
+      }
+      item.subFolders?.forEach((i) => {
+        if (i.name === folderName) {
+          validate = false;
+        }
+      });
+    });
+    if (!validate) {
+      setIsNameAlreadyExists(true);
+    }
+    if (validate) {
+      const payload = {
+        workspaceId: workspaceId,
+        inviteId,
+        body: {
+          name: folderName,
+          id: props?.folderData?.id,
+          sellerWorkspaceId:
+            selectedPrincipal?.workspaceId === ''
+              ? workspaceId
+              : selectedPrincipal?.workspaceId,
+        },
+      };
+      const payload2 = {
+        workspaceId: workspaceId,
+        inviteId,
+        body: {
+          name: folderName,
+          parentId: selectedFolder,
+          sellerWorkspaceId:
+            selectedPrincipal?.workspaceId === ''
+              ? workspaceId
+              : selectedPrincipal?.workspaceId,
+        },
+      };
+      createFolder(selectedFolder ? payload2 : payload);
+    }
   };
 
   const createButton = () => {
@@ -135,8 +169,8 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             color: 'black',
           }}
         >
-          {props.isRenameFolder ? 'Rename' : 'Add'}
-          {props.isSubFolder ? 'Sub-folder' : 'Folder'}
+          {props.isRenameFolder ? 'Rename' : 'Add '}
+          {props.isSubFolder ? 'Sub-folder' : 'Folder '}
         </div>
       </div>
       <div
@@ -171,6 +205,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           setCreateClicked={setCreateClicked}
           setChannelName={setFolderName}
           validationError={validationError}
+          isNameAlreadyExists={isNameAlreadyExists}
         />
         {props.isSubFolder && !props.isRenameFolder && (
           <MoveToFolder

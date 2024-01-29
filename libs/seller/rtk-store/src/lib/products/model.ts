@@ -1,3 +1,5 @@
+import { Location } from '../cfa';
+
 export interface Products {
   total: number;
   startRecord: number;
@@ -23,12 +25,22 @@ export interface ProductFormDetails {
   description: string;
   upc: string;
   hsn: string;
-  division: string;
+  headDivision: {
+    value: string;
+    label: string;
+  };
+  division: {
+    value: string;
+    label: string;
+  };
   collection: string;
   pts: string;
   ptr: string;
   mrp: string;
-  tax: string;
+  tax: {
+    value: string;
+    label: string;
+  };
   uom: string;
   packSize: string;
   boxQty: string;
@@ -47,6 +59,7 @@ export interface ProductFormDetails {
   grossWeight: string;
   netWeight: string;
   volume: string;
+  cfas?: Location[];
 }
 
 export interface CfaSummary {
@@ -151,6 +164,7 @@ export interface ProductVariants {
   productInOrder: boolean;
   margin: any;
   minRemShelfLife?: number;
+  isActiveForOrderCfaIds: string[];
 }
 
 export interface Promotion {
@@ -212,6 +226,11 @@ export interface CreateProductRequest {
   parentSku: string;
   name: string;
   productVariants: ProductVariantList[];
+  divisionCFACodes?: {
+    cfaCode: string;
+    divisionCode: string;
+    isActive: boolean;
+  }[];
   customFields: any;
   productAttributes: ProductAttribute[];
 }
@@ -223,7 +242,8 @@ export interface ProductVariantList {
   shortName: string;
   shortDescription: string;
   listPrice: number;
-  taxCategoryId: number;
+  taxCategoryId?: number;
+  taxCategoryCode?: string;
   ean: string;
   hsnCode: string;
   baseUom: string;
@@ -244,7 +264,6 @@ export interface ProductVariantList {
   enabled?: boolean;
   price: number;
   ZINS?: boolean;
-  division?: Divisions[];
   PTR?: number;
   collections?: string[];
   isSpecial?: string;
@@ -253,7 +272,7 @@ export interface ProductVariantList {
   promotions?: Promotion[];
   packingInfo?: any;
   minRemShelfLife?: number;
-  
+
   id?: number;
   productId?: number;
   productVariantId?: number;
@@ -416,6 +435,7 @@ export interface ProductDetailsInputData {
   sales?: number;
   packingInfo?: any;
   minRemShelfLife?: number;
+  isActiveForOrderCfaIds?: string[];
 }
 
 export interface facetDataObj {
@@ -466,6 +486,7 @@ export interface Divisions {
   updatedDate: string;
   headDivisionId?: any;
   divisionId?: any;
+  divisionCode?: string;
 }
 
 export interface AddDivisionsToProductResponse {
@@ -503,6 +524,7 @@ export interface Cfa {
   email: string;
   cfaCode?: string;
   minOrderQty: number;
+  cfaId: string;
 }
 
 export interface CfaState {
@@ -567,4 +589,9 @@ export interface UpdateRecommendedProductRequest {
     stock: number;
     sales: number;
   };
+}
+export interface ProductLockRequest {
+  cfaId: string;
+  productVariantId: string;
+  isActiveForOrder: boolean;
 }

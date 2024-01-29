@@ -44,10 +44,6 @@ import {
   View,
 } from 'react-native';
 import {
-  FloatingTextInput,
-  SVGS as OtherSVGS,
-} from '@zonofi/seller-components';
-import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';

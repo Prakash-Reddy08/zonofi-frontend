@@ -87,9 +87,11 @@ export const CfaOrderScreen: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
+  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('cfaTrackPO'));
   const ordersColumnConfig = UseTableConfigSelector('Orders');
   const [filterEmptyPO, setFilterEmptyPO] = useState(false);
+
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const selectedOrderTab = location.state && location.state.selectedTab;
   const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
@@ -277,7 +279,7 @@ export const CfaOrderScreen: React.FC = () => {
     const filterParams = [
       ...getSelectedIds(ListInputItemOptions.cfa),
       ...getSelectedIds(ListInputItemOptions.divisions),
-      ...getSelectedIds(ListInputItemOptions.customers)
+      ...getSelectedIds(ListInputItemOptions.customers),
     ]?.filter((x) => x !== undefined);
 
     const params = {
@@ -351,11 +353,11 @@ export const CfaOrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  // const tabs = isPharmConnect
-  //   ? ['All', `Waiting For Approval (${wfcCount})`, 'Track PO']
-  //   : ['All', `Waiting For Approval (${wfcCount})`];
-
-  const tabs = ['All', `Waiting For Approval (${wfcCount})`];
+  const tabs = isPharmConnect
+    ? isDev
+      ? ['All', `Waiting For Approval (${wfcCount})`, 'Track PO']
+      : ['All', `Waiting For Approval (${wfcCount})`]
+    : ['All', `Waiting For Approval (${wfcCount})`];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -604,7 +606,7 @@ export const CfaOrderScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: selectedTab === 2 ? 'trackPO' : 'cfaOrders',
+                    key: selectedTab === 2 ? 'cfaTrackPO' : 'cfaOrders',
                     toggleColumn: val.key,
                   })
                 );

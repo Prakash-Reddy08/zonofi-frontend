@@ -41,7 +41,8 @@ export type HeaderFeatures =
   | 'other'
   | 'share'
   | 'add-members'
-  | 'break';
+  | 'break'
+  | 'msg';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 
@@ -103,6 +104,7 @@ export interface CustomHeaderProps {
   iconSize?: number;
   headingStyle?: any;
   addMembersContent?: AddMembersContent;
+  extraMessage?: string;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -121,7 +123,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   iconViewColor = colors.transparent.color,
   iconSize = 30,
   headingStyle = {},
-  addMembersContent
+  addMembersContent,
+  extraMessage,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -281,36 +284,38 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'share',
       content: share ? (
-        <CustomPopUp
-          event={'click'}
-          arrow={false}
-          position={['bottom right']}
-          icon={
-            <View
-              style={[
-                {
-                  paddingHorizontal: 5,
-                  backgroundColor: iconViewColor,
-                  borderColor: iconViewColor,
-                },
-              ]}
-            >
-              <CustomSvg
-                svg={Z_SVGS.ShareGrey}
-                height={iconSize}
-                width={iconSize}
-                colors={{
-                  stroke: shareOpen
-                    ? theme.filter.highlight
-                    : theme.filter.text,
-                }}
-              />
-            </View>
-          }
-          onOpen={() => setShareOpen(true)}
-          onClose={() => setShareOpen(false)}
-          content={share}
-        />
+        <TouchableOpacity>
+          <CustomPopUp
+            event={'click'}
+            arrow={false}
+            position={['bottom right']}
+            icon={
+              <View
+                style={[
+                  {
+                    paddingHorizontal: 5,
+                    backgroundColor: iconViewColor,
+                    borderColor: iconViewColor,
+                  },
+                ]}
+              >
+                <CustomSvg
+                  svg={Z_SVGS.ShareGrey}
+                  height={20}
+                  width={20}
+                  colors={{
+                    stroke: shareOpen
+                      ? theme.filter.highlight
+                      : theme.filter.text,
+                  }}
+                />
+              </View>
+            }
+            onOpen={() => setShareOpen(true)}
+            onClose={() => setShareOpen(false)}
+            content={share}
+          />
+        </TouchableOpacity>
       ) : null,
     },
     {
@@ -329,6 +334,20 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             marginRight: 14,
           }}
         />
+      ),
+    },
+    {
+      id: 'msg',
+      content: (
+        <Text
+          style={{
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            color: theme.text.primary,
+          }}
+        >
+          {extraMessage}
+        </Text>
       ),
     },
   ];
@@ -385,7 +404,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    maxWidth: '110vw'
+    maxWidth: '110vw',
   },
   heading: {
     fontSize: 24,
@@ -412,6 +431,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
+    cursor: 'pointer',
   },
   margin: {
     marginHorizontal: 6,

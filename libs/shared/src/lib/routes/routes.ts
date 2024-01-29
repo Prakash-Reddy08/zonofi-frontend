@@ -106,6 +106,11 @@ export const ALL_ROUTES: any = {
     permissions: ['channel_read'],
     method: () => '/admin/communication',
   },
+  THREAD_BASE_ROUTE: {
+    path: '/admin/thread',
+    permissions: [],
+    method: () => '/admin/thread',
+  },
   CONVERSATION_SCREEN: { path: '/channels', permissions: ['channel_read'] },
   CHANNELS_DETAILS_SCREEN: {
     path: '/channels/channelDetails',
@@ -484,6 +489,9 @@ export const PERMISSIONS_LIST = {
   },
   CHANNELS: {
     permissions: ['channel_read'],
+  },
+  THREADS: {
+    permissions: [],
   },
 
   // PRINCIPAL SETTINGS CASES

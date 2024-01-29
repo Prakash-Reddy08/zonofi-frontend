@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   useGetConnectedPOD,
   useGetLoggedInUserType,
@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { AppName, DevicePlatform } from '@zonofi/shared';
 import { Environment, getConfigValue } from '@zonofi/shared';
+import { NotificationPermissionPopUp } from '@zonofi/seller-components';
 
 const LazyLoadedDistributorHome = lazy(() =>
   import('@zonofi/seller-components').then(({ DistributorHome }) => ({
@@ -40,12 +41,13 @@ const LazyLoadedZonoDigitalHome = lazy(() =>
 );
 export const HomeLayout = () => {
   const userType = useGetLoggedInUserType();
-  const connectedPOD = useGetConnectedPOD();
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const pushNotificationToken = useAppSelector(getPushNotificationToken);
   const userData = useAppSelector(getUserData);
   const [updateFCMToken, updateFCMTokenResponse] = useUpdateFCMTokenMutation();
   const { getClientToken, addMessageListener } = usePushNotificationService();
+  const [showRequestPopUp, setShowRequestPopUp] = useState(false);
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
@@ -64,18 +66,24 @@ export const HomeLayout = () => {
     }
   };
 
+  const onAllow = () => {
+    setShowRequestPopUp(false);
+    Notification.requestPermission().then((permission) => {
+      if (permission === 'granted') {
+        updateToken();
+      }
+    });
+  };
+
   useEffect(() => {
-    if (
-      connectedPOD.pod === 'pharmConnect' &&
-      isAuthenticated &&
-      pushNotificationToken === ''
-    ) {
+    if (isZonoDigital && isAuthenticated && pushNotificationToken === '') {
       if (Notification.permission === 'default') {
-        Notification.requestPermission().then(async (permission) => {
-          if (permission === 'granted') {
-            updateToken();
-          }
-        });
+        setShowRequestPopUp(true);
+        // Notification.requestPermission().then(async (permission) => {
+        //   if (permission === 'granted') {
+        //     updateToken();
+        //   }
+        // });
       } else if (Notification.permission === 'granted') {
         updateToken();
       }
@@ -100,6 +108,11 @@ export const HomeLayout = () => {
       ) : (
         <LazyLoadedHome />
       )}
+      <NotificationPermissionPopUp
+        show={showRequestPopUp}
+        onDeny={() => setShowRequestPopUp(false)}
+        onAllow={onAllow}
+      />
     </Suspense>
   );
 };

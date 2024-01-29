@@ -1,14 +1,22 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './message-actions.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   MessageEnvelope,
+  dispatch,
   getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  updateCurrentChannel,
   useAppSelector,
+  useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
 import { ForwardMessage } from '../forward-message';
 import { usePubNub } from 'pubnub-react';
-import { ChannelType } from '@zonofi/shared';
+import { ALL_ROUTES, ChannelType, MessageType } from '@zonofi/shared';
+import { WarningModal } from '@zonofi/comms-channels-stack';
+import { Tooltip } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -21,6 +29,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   isOwn,
   onEditMessage,
 }) => {
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const navigate = useNavigate();
   const pubnub = usePubNub();
   const { message } = envelope;
   const handleCopy = async (text: string) => {
@@ -35,21 +45,72 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   const channel = useAppSelector(getCurrentChannel);
   const [openForwardModal, setOpenForwardModal] = useState(false);
+  const [createIssue, response] = useCreateIssueThreadMutation();
+  const selectedPrincipalId = useAppSelector(
+    getSelectedPrincipalAccount
+  ).principalWorkspaceId;
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const createIssueThread = () => {
+    createIssue({
+      sellerWorkspaceId: selectedPrincipalId || workspaceId,
+      description: message.text || message.type,
+      messageId: message._id,
+    });
+  };
+
+  useEffect(() => {
+    if (response.isSuccess && response.data) {
+      const threadId = response.data.id;
+      pubnub.addMessageAction({
+        channel: envelope.channel,
+        messageTimetoken: envelope.timetoken as string,
+        action: { type: 'thread', value: threadId },
+      });
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      dispatch(updateCurrentChannel(''));
+      pubnub.publish({
+        channel: threadId,
+        message: { ...envelope.message, type: MessageType.ISSUE },
+      });
+    }
+  }, [response]);
 
   const actions: { [key in ChannelType]: JSX.Element } = {
     principal: (
       <div className="pn-msg__actions">
-        <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+        <Tooltip title={'Copy Message'}>
+          <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+        </Tooltip>
+        <Tooltip title={'Create Thread'}>
+          <COMMS_SVGS.ReplyArrow onClick={createIssueThread} />
+        </Tooltip>
         {/* <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} /> */}
       </div>
     ),
     customer: (
       <div className="pn-msg__actions">
-        {isOwn && <COMMS_SVGS.EditIcon onClick={onEditMessage} />}
-        <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+        {isOwn && (
+          <Tooltip title={'Edit Message'}>
+            <COMMS_SVGS.EditIcon onClick={onEditMessage} />
+          </Tooltip>
+        )}
+        <Tooltip title={'Copy Message'}>
+          <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
+        </Tooltip>
         {/* <COMMS_SVGS.ShareIcon /> */}
-        <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
-        <COMMS_SVGS.DeleteIcon onClick={onDeleteMessage} />
+        <Tooltip title={'Forward Message'}>
+          <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
+        </Tooltip>
+        {isOwn && (
+          <Tooltip title={'Delete Message'}>
+            <COMMS_SVGS.DeleteIcon
+              onClick={() => {
+                setOpenWarningModal(true);
+              }}
+            />
+          </Tooltip>
+        )}
         {/* {reactionsPicker && message?.type !== 'welcome' ? (
             <div
               className="pn-msg__reactions-toggle"
@@ -63,6 +124,21 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
               <COMMS_SVGS.EmojiIcon />
             </div>
           ) : null} */}
+        <WarningModal
+          open={openWarningModal}
+          heading={'Warning'}
+          content={'Do you want to delete this message?'}
+          cancelButton={{
+            text: 'Cancel',
+            onPress: () => setOpenWarningModal(false),
+          }}
+          onClose={() => setOpenWarningModal(false)}
+          primaryButton={{
+            text: 'Yes',
+            onPress: onDeleteMessage,
+          }}
+          primaryButtonColors={['#C93532', '#C93532']}
+        />
       </div>
     ),
     app: null,

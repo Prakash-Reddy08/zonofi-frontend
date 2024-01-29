@@ -1,5 +1,6 @@
 import {
   AllInclusiveDrawer,
+  AvatarNameStatus,
   CustomPopUp,
   CustomSvg,
   Environment,
@@ -25,14 +26,18 @@ import {
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
+  HeadDivision,
   ListInputItemOptions,
   updatePaginationKey,
   useAppSelector,
   useLazyGetDivisionsQuery,
+  useLazyGetHeadDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  DivisionAddDrawer,
   DivisionList,
   DivisionSearchCard,
+  HeadDivisionList,
 } from '@zonofi/commerce-masters-stack';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
@@ -42,11 +47,17 @@ import {
 } from '@zonofi/seller-design-system';
 import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
+import { SelectChangeEvent } from '@mui/material';
+import Icon from 'react-native-easy-icon';
 
 export const DivisionScreen: React.FC = () => {
-  const [fetch, response] = useLazyGetDivisionsQuery();
+  const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [search, searchResponse] = useLazyGetDivisionsQuery();
   const [searchEnter, searchEnterResponse] = useLazyGetDivisionsQuery();
+
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
+
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
@@ -54,7 +65,6 @@ export const DivisionScreen: React.FC = () => {
 
   const workspaceId = selectedPrincipal?.sellerId;
 
-  const [data, setData] = useState<Division[]>([]);
   const [pageNo, setPageNo] = useState(1);
   const pagination = useAppSelector(getPaginationKey);
   const [pageDetails, setPageSize] = useState(pagination);
@@ -83,69 +93,40 @@ export const DivisionScreen: React.FC = () => {
   const divisionDrawerConfig = useAppSelector(
     getConfigByDrawerKey('DivisionDrawer')
   );
+  const [selectedDivisionDetails, setSelectedDivisionDetails] =
+    useState<Division>();
+  const [selectedHeadDivisionDetails, setSelectedHeadDivisionDetails] =
+    useState<HeadDivision>();
+
   const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
+  const headDivisionColumnConfig = useAppSelector(
+    getConfigByTableKey('headDivisions')
+  );
 
   const columnConfig = useMemo(() => {
     if (isZonoDigital) {
-      return divisionColumnConfig;
+      return selectedTab === 0
+        ? headDivisionColumnConfig
+        : divisionColumnConfig;
     } else {
       const { action, ...rest } = divisionColumnConfig;
       return rest;
     }
-  }, [isZonoDigital]);
-
-  const [headDivisionDetails, setHeadDivisionDetails] = useState<any>({
-    name: '',
-    code: '',
-    companyCode: '',
-  });
-  const [divisionDetails, setDivisionDetails] = useState<DivisionFormDetails>({
-    name: '',
-    code: '',
-    headDivision: '',
-  });
-
-  const [formEdited, setFormEdited] = useState(false);
-  const [errorModal, setErrorModal] = useState({
-    show: false,
-    message: '',
-  });
-
-  const onChangeHeadDivision = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string
-  ) => {
-    setFormEdited(true);
-    setHeadDivisionDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: e.target.value,
-      };
-    });
-  };
-
-  const onChangeDivision = (
-    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
-    name: string
-  ) => {
-    setFormEdited(true);
-    setDivisionDetails((prevState) => {
-      return {
-        ...prevState,
-        [name]: e.target.value,
-      };
-    });
-  };
+  }, [isZonoDigital, selectedTab]);
 
   const getData = (filter?: { stateId: any }) => {
-    fetch({
-      workspaceId: workspaceId,
-      pageSize: pageDetails,
-      pageNo: pageNo,
-      sortDirection: sortDirection,
-      sortBy: sortBy,
-      ...filter,
-    });
+    if (selectedTab === 0) {
+      listHeadDivisionAPI(selectedPrincipal.sellerId);
+    } else {
+      listDivisionAPI({
+        workspaceId: workspaceId,
+        pageSize: pageDetails,
+        pageNo: pageNo,
+        sortDirection: sortDirection,
+        sortBy: sortBy,
+        ...filter,
+      });
+    }
   };
 
   React.useEffect(() => {
@@ -154,11 +135,6 @@ export const DivisionScreen: React.FC = () => {
     }
   }, [searchTerm]);
 
-  useEffect(() => {
-    if (response?.isSuccess) {
-      setData(response.data.divisions);
-    }
-  }, [response]);
   const onSelectPage = (pageSize: number) => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
@@ -234,7 +210,15 @@ export const DivisionScreen: React.FC = () => {
     } else {
       getData();
     }
-  }, [workspaceId, pageDetails, pageNo, sortBy, sortDirection, appliedFilters]);
+  }, [
+    workspaceId,
+    pageDetails,
+    pageNo,
+    sortBy,
+    sortDirection,
+    appliedFilters,
+    selectedTab,
+  ]);
 
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
@@ -261,15 +245,33 @@ export const DivisionScreen: React.FC = () => {
         {({ hovered }) => (
           <CustomPopUp
             icon={
-              <>
-                Add {props.label}&nbsp;
-                <CustomSvg
-                  svg={SVGS.DropDown}
-                  colors={{
-                    fill: colors.steelBlue.color,
+              <View
+                style={{
+                  backgroundColor: '#E8F4FA',
+                  borderWidth: 2,
+                  borderColor: '#2C9AD9',
+                  borderRadius: 4,
+                  borderStyle: 'solid',
+                  padding: 8,
+                }}
+              >
+                <Text
+                  style={{
+                    color: '#2C9AD9',
+                    fontSize: 15,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    fontWeight: theme.fontConfig.semiBold.fontWeight,
                   }}
-                />
-              </>
+                >
+                  + {props.label}&nbsp;
+                  <CustomSvg
+                    svg={SVGS.SmallDropdown}
+                    colors={{
+                      fill: '#2C9AD9',
+                    }}
+                  />
+                </Text>
+              </View>
             }
             iconStyles={{
               padding: 10,
@@ -357,61 +359,30 @@ export const DivisionScreen: React.FC = () => {
     );
   };
 
-  const headDivisiondrawer = useDrawer({
-    drawerConfig: headDivisionDrawerConfig,
-    onChange: onChangeHeadDivision,
-    formDetails: headDivisionDetails,
-    tabIcons: [
-      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
-      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
-    ],
-  });
-
-  const divisiondrawer = useDrawer({
-    drawerConfig: divisionDrawerConfig,
-    onChange: onChangeDivision,
-    formDetails: divisionDetails,
-    tabIcons: [
-      { icon: SVGS.Details, focused: SVGS.DetailsGreen },
-      { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
-    ],
-  });
-
-  const onCloseAddDivisionDrawer = (refreshList: boolean) => {
-    setIsOpenDrawer({
-      open: false,
-      type: 'new',
-    });
-    if (refreshList) {
-      // getProducts();
-    } else {
-      setDivisionDetails({
-        name: '',
-        code: '',
-        headDivision: '',
-      });
-      setHeadDivisionDetails({});
-    }
-  };
-
-  const drawerName = useMemo(() => {
-    return selectedTab === 0 ? 'Head Division' : 'Division';
-  }, [selectedTab]);
-
   const onClickEdit = (selectedDivisionId: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
     });
-    const selectedDivision = response?.data?.divisions?.filter(
-      (division) => division?.id === selectedDivisionId
-    )[0];
 
-    setDivisionDetails({
-      name: selectedDivision?.name,
-      code: selectedDivision?.code,
-      headDivision: selectedDivision?.headDivision?.name,
-    });
+    if (selectedTab === 0) {
+      const selectedHeadDivision = listHeadDivisionAPIResponse?.data?.filter(
+        (division) => division?.id === selectedDivisionId
+      )[0];
+
+      setSelectedHeadDivisionDetails(selectedHeadDivision);
+    } else {
+      const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
+        (division) => division?.id === selectedDivisionId
+      )[0];
+
+      setSelectedDivisionDetails(selectedDivision);
+    }
+  };
+
+  const resetSelected = () => {
+    setSelectedDivisionDetails(undefined);
+    setSelectedHeadDivisionDetails(undefined);
   };
 
   return (
@@ -429,15 +400,21 @@ export const DivisionScreen: React.FC = () => {
         <View style={{ paddingVertical: 10, paddingHorizontal: 20 }}>
           <CustomHeader
             left={isZonoDigital ? ['tabs'] : ['heading']}
-            right={['search', 'other', 'break', 'pagination']}
+            right={
+              selectedTab === 0
+                ? ['other']
+                : ['search', 'other', 'break', 'pagination']
+            }
             heading={{ text: 'Divisions' }}
             pagination={{
-              startRecord: response?.data?.startRecord ?? 0,
-              endRecord: response?.data?.endRecord ?? 0,
-              totalRecords: response.data?.totalRecords ?? 0,
+              startRecord: listDivisionAPIResponse?.data?.startRecord ?? 0,
+              endRecord: listDivisionAPIResponse?.data?.endRecord ?? 0,
+              totalRecords: listDivisionAPIResponse.data?.totalRecords ?? 0,
               setPageNo: setPageNo,
               pageNo: pageNo,
-              lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+              lastPage: Math.ceil(
+                listDivisionAPIResponse?.data?.totalRecords / pageDetails
+              ),
               setPageSize: onSelectPage,
               pageSize: pageDetails,
             }}
@@ -478,7 +455,8 @@ export const DivisionScreen: React.FC = () => {
             flex: 1,
           }}
         >
-          {response?.isLoading ? (
+          {listDivisionAPIResponse?.isLoading ||
+          listHeadDivisionAPIResponse?.isLoading ? (
             <View style={{ height: '83vh' }}>
               <TableSkeleton
                 // columnCount={Object?.keys(columnConfig)?.length}
@@ -486,13 +464,26 @@ export const DivisionScreen: React.FC = () => {
               />
             </View>
           ) : selectedTab === 0 ? (
-            <></>
-          ) : response?.data?.totalRecords > 0 ? (
+            listHeadDivisionAPIResponse?.data?.length > 0 ? (
+              <HeadDivisionList
+                data={listHeadDivisionAPIResponse?.data}
+                columnConfig={columnConfig}
+                onClickEdit={onClickEdit}
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoCFA}
+                header={'No Head Divisions Available.'}
+                subHeader={''}
+                minHeight="83vh"
+              />
+            )
+          ) : listDivisionAPIResponse?.data?.totalRecords > 0 ? (
             <DivisionList
               data={
                 isSearchShow
                   ? searchEnterResponse?.data?.divisions ?? []
-                  : response?.data?.divisions ?? []
+                  : listDivisionAPIResponse?.data?.divisions ?? []
               }
               setSortBy={setSortBy}
               sortDirection={sortDirection}
@@ -511,20 +502,15 @@ export const DivisionScreen: React.FC = () => {
           )}
         </LinearGradientCard>
       </LinearGradientCard>
-      <AllInclusiveDrawer
-        open={isOpenDrawer?.open}
-        closeDrawer={onCloseAddDivisionDrawer}
-        type={isOpenDrawer?.type}
-        isLoading={false}
-        isError={false}
-        btnIsLoading={false}
-        btnText={false ? 'Please Wait...' : 'Save'}
-        isBtnDisabled={false}
-        onSubmit={() => {}}
-        tabs={selectedTab === 0 ? headDivisiondrawer.tabs : divisiondrawer.tabs}
-        formEdited={formEdited}
-        setFormEdited={setFormEdited}
-        drawerName={drawerName}
+      <DivisionAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        getDivisions={getData}
+        getHeadDivisions={getData}
+        selectedTab={selectedTab}
+        selectedDivisionDetails={selectedDivisionDetails}
+        selectedHeadDivisionDetails={selectedHeadDivisionDetails}
+        resetSelected={resetSelected}
       />
     </>
   );

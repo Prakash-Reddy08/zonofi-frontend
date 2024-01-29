@@ -19,6 +19,7 @@ export interface IMoveFolderModalProps {
   setModalOpen: (val: boolean) => void;
   isSubFolder?: boolean;
   selectedFolderData: selectedFolderType;
+  selectedMoveFolderId: string;
 }
 
 export const MoveFolderModal = (props: IMoveFolderModalProps) => {
@@ -61,6 +62,11 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
     };
     moveFolder(selectedFolder ? payload2 : payload);
   };
+
+  React.useEffect(() => {
+    if (props.selectedMoveFolderId)
+      setSelectedFolder(props.selectedMoveFolderId);
+  }, [props.selectedMoveFolderId]);
 
   const moveButton = () => (
     <div

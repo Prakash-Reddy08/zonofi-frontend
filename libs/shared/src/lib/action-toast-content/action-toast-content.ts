@@ -1,6 +1,6 @@
 export type toastDataType = {
-  actionPerformed: 'created' | 'moved' | 'renamed' | 'deleted';
-  entity: 'folder' | 'channel';
+  actionPerformed: 'created' | 'moved' | 'renamed' | 'deleted' | 'copied';
+  entity: 'folder' | 'channel' | 'link';
 };
 
 function toTitleCase(str: string) {

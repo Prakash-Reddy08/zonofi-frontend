@@ -1,10 +1,6 @@
-import { ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '../contexts/ThemeContext';
 import React, { useContext } from 'react';
-import { View, Text } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { View } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface CustomFooterProps {

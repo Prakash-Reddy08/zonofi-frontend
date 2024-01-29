@@ -1,0 +1,85 @@
+import {
+  Channel,
+  StoredFolder,
+  getAllChannels,
+  getAllFolders,
+  getChannelListSearchQuery,
+  getIsUnreadSwitchEnabled,
+  getUnreadMesssageCount,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+
+export interface ChannelListItem {
+  isFolder: boolean;
+  id: string;
+  name: string;
+  iconId?: string;
+  child?: ChannelListItem[];
+  isRoot: boolean;
+  parentId?: string;
+  unReadMessagesCount?: number;
+  role?: 'ADMIN' | 'MEMBER' | null;
+}
+
+export const useGetNestedChannelList = (): ChannelListItem[] => {
+  const channelData = useAppSelector(getAllChannels);
+  const folderData = useAppSelector(getAllFolders);
+  const unreadMessageCount = useAppSelector(getUnreadMesssageCount);
+  const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
+
+  const convertChannelToListItem = (chnl: Channel): ChannelListItem => {
+    return {
+      iconId: chnl?.emojiId,
+      id: chnl?.id,
+      name: chnl?.channelName,
+      isFolder: false,
+      isRoot: _.isEmpty(chnl?.folderId),
+      parentId: chnl?.folderId,
+      unReadMessagesCount: unreadMessageCount?.[chnl.id]?.count || 0,
+      role: chnl?.role,
+    };
+  };
+
+  const convertFileToListItem = (folder: StoredFolder): ChannelListItem => {
+    const channels = folder?.channels?.map((chnlId) => channelData?.[chnlId]);
+
+    return {
+      id: folder?.id,
+      name: folder?.name,
+      isFolder: true,
+      isRoot: _.isNull(folder?.parentId),
+      parentId: folder?.parentId || '',
+      child: [
+        ...(folder?.subFolders?.map(convertFileToListItem) || []),
+        ...(channels?.map(convertChannelToListItem) || []),
+      ],
+    };
+  };
+
+  const rootChannels: ChannelListItem[] = Object.values(channelData)
+    .filter(
+      (chnl) =>
+        (!chnl?.folderId || chnl?.type === 'principal') &&
+        chnl?.type !== 'app' &&
+        chnl.channelName
+          ?.toLowerCase()
+          ?.includes(channelListSearchQuery.toLowerCase())
+    )
+    .filter((thisChannel) => {
+      if (isUnreadSwitchEnabled && thisChannel.unReadMessagesCount > 0) {
+        return true;
+      } else if (!isUnreadSwitchEnabled) {
+        return true;
+      }
+      return false;
+    })
+    .map(convertChannelToListItem);
+
+  const nestedChannels: ChannelListItem[] = Object.values(folderData)
+    ?.filter((folder) => !folder?.parentId)
+    .map(convertFileToListItem);
+
+  return [...nestedChannels, ...rootChannels];
+};

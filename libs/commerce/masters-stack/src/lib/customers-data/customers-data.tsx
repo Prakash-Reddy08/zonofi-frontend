@@ -21,6 +21,8 @@ import {
   AvatarNameStatus,
   Button,
   LoadingSpinner,
+  Environment,
+  getConfigValue,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -36,6 +38,8 @@ import {
   useLazyGetShareInviteQuery,
   updateSearchKey,
   updateSearchActive,
+  TeamMember,
+  AssignedTeamMember as MemberList,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -43,6 +47,9 @@ import { Modal as RNModal } from '@zonofi/shared';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { Image } from 'react-native';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { AssignTeamMemberToCustomer } from './assign-team-member-to-customer';
+import { isEmpty } from 'lodash';
+import { PreventRemoveContext } from '@react-navigation/native';
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -50,6 +57,13 @@ interface SortBy {
 
 interface Row {
   original: CustomerData;
+}
+
+interface AssignedTeamMember {
+  customerId: string;
+  actionType: 'Remove' | 'Assign';
+  name: string;
+  memberList: MemberList[];
 }
 
 interface CustomerListProps {
@@ -70,6 +84,7 @@ interface CustomerListProps {
   setOpenSelectionModal?: (value: boolean) => void;
   setCreateReturnType?: (value: string) => void;
   onClickEdit?: (id: number) => any;
+  assignActionHandler?: (assignedTeamMember: AssignedTeamMember) => void;
 }
 
 export const CustomersData: React.FC<CustomerListProps> = ({
@@ -87,7 +102,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   isCfaReturnsToManualOrUploadReturnFlow,
   setOpenSelectionModal,
   setCreateReturnType,
-  onClickEdit
+  onClickEdit,
+  assignActionHandler,
 }) => {
   const [inviteViaEmail, inviteResponse] = useInviteViaEmailMutation();
   const [bulkinviteViaEmail, bulkinviteViaEmailResponse] =
@@ -314,6 +330,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
+  const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
       const notInvited = item?.status === 'N';
@@ -388,6 +406,19 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         dlNumber: item.dlNumber,
         gstNumber: item.gstin,
         customerGroups: item.customerGroups,
+        teamMember: {
+          text: 'Assign',
+          value: item?.teamCustomers?.length,
+          onPress: () => {
+            assignActionHandler &&
+              assignActionHandler({
+                customerId: item.id,
+                actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+                name: item.companyName,
+                memberList: item?.teamCustomers ?? [],
+              });
+          },
+        },
         inCart: {
           title:
             // <Text
@@ -449,7 +480,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             });
             setOpenShareLinkModal(true);
           },
-          onClickEdit: onClickEdit
+          onClickEdit: onClickEdit,
         },
         cfaAction: [
           {
@@ -538,7 +569,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               type="font-awesome5"
               name="arrow-circle-right"
               size={14}
-              style={[{ color: colors.steelBlue.color, marginLeft: 6 }]}
+              style={[
+                {
+                  color: isPharmconnect
+                    ? colors.steelBlue.color
+                    : theme.secondary,
+                  marginLeft: 6,
+                },
+              ]}
             />
           ),
           isHyperLink: true,
@@ -798,7 +836,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
         onClickClose={() => setOpenShareLinkModal(false)}
         modalContent={shareLinkContent()}
       />
-      {selectedRows?.length && (
+      {selectedRows?.length ? (
         <CustomFooter
           left={
             <Text
@@ -882,7 +920,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             </View>
           }
         />
-      )}
+      ) : null}
     </>
   );
 };

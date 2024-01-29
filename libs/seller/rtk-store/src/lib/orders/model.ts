@@ -1145,7 +1145,6 @@ export interface POLines {
   cancelledQuantity?: number;
   erpOrderNumber?: null | string;
   refOrderNumberL?: string;
-
   unitPriceWithTax?: string;
   discountedUnitPrice?: string;
   discountedUnitPriceWithTax?: string;
@@ -1183,6 +1182,7 @@ export interface POLines {
     invoiceLines?: never[];
   };
   uploadedQty?: number;
+  roundedAmount?: string;
   POFileId?: string;
   POLineId?: string;
   distributorErpSku?: string;
@@ -1364,6 +1364,7 @@ export interface MappingData {
   offer_free?: string;
   status?: string;
   packing?: string;
+  orderId?: number;
 }
 
 export interface DeletePoFileRequest {
@@ -1527,11 +1528,13 @@ export interface EditLineData {
   productTitle: ProductTitle;
   pts: number;
   uploadedQty: number;
-  multiMapping: string;
+  multiMapping?: string;
   orderedAmt: number;
+  orderNumber?: string;
   productVariantId: number;
   id: number | string;
   newQty?: number;
+  orderedQty?: number;
   poFileLineId?: string;
   isEdited: boolean;
   divisionId: string;
@@ -1542,8 +1545,16 @@ export interface EditLineData {
   orderLineId?: number;
   minOrderQty: number;
   remapped?: boolean;
+  unMapped?: boolean;
   deleted?: boolean;
   moqError?: boolean;
+  status?: string;
+  tax?: string;
+  orderSaving?: string;
+  promotionIds?: string[];
+  orderId?: number;
+  packSize?: number;
+  distributorErpSku?: string;
 }
 
 export interface ProductTitle {
@@ -1818,7 +1829,6 @@ export interface OrderLogsData {
   updatedBy: string;
 }
 
-
 export interface OrderLogsResponse {
   orderId: number;
   orderLineId: number;
@@ -1845,4 +1855,26 @@ export interface Audit {
   sequence: number;
   sku: string;
   updatedBy: string;
+}
+
+interface UpdatePoFileLine {
+  quantity: number;
+  poFileLineId?: string;
+  orderId?: number;
+  productVariantId: number;
+  distributorProductName?: string;
+  principleProductName: string;
+  distributorErpSku?: string;
+  principalErpSku: string;
+}
+export interface UpdatePoFileRequest {
+  poFileId?: string;
+  lines: UpdatePoFileLine[];
+  customerId: string;
+  workpsaceId: string;
+}
+
+export interface UpdatePoFileResponse {
+  message: string;
+  errorsResponse: string[];
 }

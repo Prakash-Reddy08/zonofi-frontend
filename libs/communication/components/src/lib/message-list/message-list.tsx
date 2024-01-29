@@ -1,31 +1,26 @@
 import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
-import { useAtom, useSetAtom } from 'jotai';
 import {
   UserEntity,
   FileAttachment,
   ProperFetchMessagesResponse,
+  UserData,
 } from '../types';
-import { usePrevious, isFilePayload, getMediaUrl } from '../helpers';
-import {
-  ErrorFunctionAtom,
-  RequestMissingUserAtom,
-  RetryFunctionAtom,
-  ThemeAtom,
-  UsersMetaAtom,
-} from '../state-atoms';
+import { usePrevious, isFilePayload, setMessageDelivered } from '../helpers';
 import { MessageType } from '@zonofi/shared';
 import {
   MessageEnvelope,
   MessagePayload,
+  addUserMetaData,
   dispatch,
-  getCurrentChannelId,
+  getAllUsersMetaData,
   getCurrentChannelMessages,
   getCurrentChannelPagination,
   updateChannelPagination,
   updateMessagesByChannelId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { getPresignedUrl } from '@zonofi/comms-helpers';
 
 export interface MessageRendererProps {
   isOwn: boolean;
@@ -53,6 +48,8 @@ export interface CommonMessageListProps {
   fileRenderer?: (file: FileAttachment) => JSX.Element;
   /** This option only works when you use either `messageRenderer` or `bubbleRenderer`. It allows you to apply one of the custom renderers only to the messages selected by the filter. */
   filter?: (message: MessageEnvelope) => boolean;
+  isThread?: boolean;
+  channel?: string;
 }
 
 /**
@@ -65,14 +62,13 @@ export interface CommonMessageListProps {
  */
 export const useMessageListCore = (props: CommonMessageListProps) => {
   const pubnub = usePubNub();
-
-  const channel = useAppSelector(getCurrentChannelId);
+  const { isThread, channel } = props;
   const prevChannel = usePrevious(channel);
-  const [users] = useAtom(UsersMetaAtom);
-  const requestMissingUser = useSetAtom(RequestMissingUserAtom);
-  const [theme] = useAtom(ThemeAtom);
-  const [retryObj] = useAtom(RetryFunctionAtom);
-  const [onErrorObj] = useAtom(ErrorFunctionAtom);
+  const users = useAppSelector(getAllUsersMetaData);
+  const requestMissingUser = (user: UserData) => {
+    dispatch(addUserMetaData(user));
+  };
+
   const messages = useAppSelector(getCurrentChannelMessages(channel));
   const setMessages = useCallback(
     (messages: MessageEnvelope[]) => {
@@ -80,22 +76,19 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     },
     [channel]
   );
-  // const [messages, setMessages] = useAtom(CurrentChannelMessagesAtom);
   const prevMessages = usePrevious(messages);
   const paginationEnd = useAppSelector(getCurrentChannelPagination(channel));
   const setPaginationEnd = useCallback(
     (value: boolean) => {
       dispatch(
-        updateChannelPagination({ channelId: channel, pagination: value })
+        updateChannelPagination({
+          channelId: channel,
+          pagination: value,
+        })
       );
     },
     [channel]
   );
-  // const [paginationEnd, setPaginationEnd] = useAtom(
-  //   CurrentChannelPaginationAtom
-  // );
-  const retry = retryObj.function;
-  const onError = onErrorObj.function;
 
   const [scrolledBottom, setScrolledBottom] = useState(true);
   const [unreadMessages, setUnreadMessages] = useState(0);
@@ -117,7 +110,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   };
 
   const getUser = (uuid: string) => {
-    return users.find((u) => u.id === uuid);
+    return users?.[uuid];
   };
 
   const isOwnMessage = (uuid: string) => {
@@ -135,7 +128,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
           const { media } = message || {};
           try {
             const filePromises = media?.map(async (file) => {
-              const presignedUrl = await getMediaUrl(
+              const presignedUrl = await getPresignedUrl(
                 message?._id,
                 envelope?.channel,
                 pubnub.getUUID(),
@@ -148,7 +141,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
             message.media = allFiles;
           } catch (error) {
             console.error(error);
-            onError(error);
             return null;
           }
         }
@@ -156,7 +148,29 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
       }
       return envelope;
     },
-    [pubnub, onError]
+    [pubnub]
+  );
+
+  const updateMessage = useCallback(
+    async (m: MessageEnvelope) => {
+      if (m?.actions?.['deleted']) return m;
+      const { message } = m;
+      if (!message.type) return m;
+      const { type } = message;
+      if (type === MessageType.TEXT) return m;
+      if ([MessageType.IMAGE, MessageType.FILE].includes(type))
+        return fetchFileUrl(m);
+      if (type === MessageType.FORWARD)
+        return {
+          ...m,
+          message: {
+            ...message,
+            data: await updateMessage(message.data as MessageEnvelope),
+          },
+        };
+      return m;
+    },
+    [fetchFileUrl]
   );
 
   const fetchHistory = useCallback(async () => {
@@ -170,25 +184,24 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
         includeMessageActions: true,
         includeMeta: true,
       };
-      const response = (await retry(() =>
-        pubnub.fetchMessages(options)
+      const response = (await pubnub.fetchMessages(
+        options
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channel] || []).map((m) => {
-          if (!users.find((u) => u.id === m.uuid)) requestMissingUser(m.uuid);
-          const reactions = m.actions?.['reaction'];
-          if (reactions) {
-            Object.values(reactions)
-              .flat()
-              .forEach((r) => {
-                if (!users.find((u) => u.id === r.uuid))
-                  requestMissingUser(r.uuid);
-              });
-          }
-          return (m.message as MessagePayload).type !== MessageType.TEXT &&
-            !m.actions?.['deleted']
-            ? fetchFileUrl(m)
-            : m;
+          if (!users?.[m.uuid] && m.message.user)
+            requestMissingUser(m.message.user);
+          // const reactions = m.actions?.['reaction'];
+          // if (reactions) {
+          //   Object.values(reactions)
+          //     .flat()
+          //     .forEach((r) => {
+          //       if (!users?.[r.uuid])
+          //         requestMissingUser(r.uuid);
+          //     });
+          // }
+          setMessageDelivered(pubnub, m);
+          return updateMessage(m);
         }) as MessageEnvelope[]
       );
       const allMessages = [...messages, ...newMessages].sort(
@@ -200,22 +213,19 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
           (!allMessages.length || newMessages.length !== props.fetchMessages)
       );
     } catch (e) {
-      onError(e);
+      console.error(e);
     } finally {
       setFetchingMessages(false);
     }
   }, [
     channel,
-    fetchFileUrl,
     messages,
-    onError,
     paginationEnd,
     props.fetchMessages,
     pubnub,
-    requestMissingUser,
-    retry,
     setMessages,
     setPaginationEnd,
+    updateMessage,
     users,
   ]);
 
@@ -225,7 +235,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   ) => {
     try {
       await pubnub.addMessageAction({
-        channel,
+        channel: channel,
         messageTimetoken: String(messageTimetoken),
         action: {
           type: 'reaction',
@@ -233,7 +243,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
         },
       });
     } catch (e) {
-      onError(e);
+      console.error(e);
     }
   };
 
@@ -244,12 +254,12 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   ) => {
     try {
       await pubnub.removeMessageAction({
-        channel,
+        channel: channel,
         messageTimetoken,
         actionTimetoken,
       });
     } catch (e) {
-      onError(e);
+      console.error(e);
     }
   };
 
@@ -290,7 +300,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     getUser,
     isOwnMessage,
     messages,
-    onError,
     paginationEnd,
     prevChannel,
     prevMessages,
@@ -302,9 +311,9 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     setReactingToMessage,
     setScrolledBottom,
     setUnreadMessages,
-    theme,
     unreadMessages,
     users,
     initMessagesLoaded,
+    isThread,
   };
 };

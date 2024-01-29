@@ -1,9 +1,9 @@
 import React, { useContext, useState } from 'react';
 import './forward-message.scss';
 import {
+  Media,
   MessageEnvelope,
   MessagePayload,
-  getAllChannels,
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -26,6 +26,11 @@ import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import moment from 'moment';
 import _ from 'lodash';
+import {
+  ChannelListItem,
+  useGetNestedChannelList,
+} from '@zonofi/comms-helpers';
+import Icon from 'react-native-easy-icon';
 
 interface ForwardMessageProps {
   envelope: MessageEnvelope;
@@ -45,7 +50,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   const message = envelope.message as MessagePayload;
   const user = message?.user;
   const userName = envelope.message?.['userName'] || user?.fName;
-  const channelsList = useAppSelector(getAllChannels);
+  const channelsList = useGetNestedChannelList();
   const [selectedOption, setSelectedOption] = useState('channel');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const userDetails = useAppSelector(getUserData);
@@ -63,18 +68,20 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   const OPTIONS: {
     [key: string]: {
       title: string;
-      list: { id: string; name: string; icon?: string }[];
+      list: ChannelListItem[];
+      renderFunction: JSX.Element;
     };
   } = {
     channel: {
       title: 'Channels',
-      list: Object.values(channelsList)
-        .filter((ch) => ch?.type !== 'app')
-        .map((chnl) => ({
-          id: chnl.id,
-          name: chnl.channelName,
-          icon: chnl.emojiId,
-        })),
+      list: channelsList,
+      renderFunction: (
+        <ChannelList
+          list={channelsList}
+          selectedChannels={selectedIds}
+          onChannelPress={onItemPress}
+        />
+      ),
     },
     // thread: {
     //   title: 'Threads',
@@ -97,6 +104,14 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   };
 
   const forwardMessage = async (channel: string) => {
+    const env = { ...envelope };
+    if (message.media.length) {
+      const updatedMedia: Media[] = env.message.media.map((x) => ({
+        ...x,
+        path: undefined,
+      }));
+      env.message = { ...message, media: updatedMedia };
+    }
     const msg = {
       _id: uuid.v4() as string,
       text,
@@ -114,7 +129,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
       },
       chnType: 'M',
       _v: 2,
-      data: envelope,
+      data: env,
     } as MessagePayload;
 
     await pubnub.publish({ channel, message: msg });
@@ -149,6 +164,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
             emojiEnabled={true}
             initialText={text}
             onInputChange={(txt) => setText(txt)}
+            rows={1}
           />
           <div className="pn-forward__message__divider" />
           <div className="pn-forward__original">
@@ -189,7 +205,9 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
             {selectedIds.length === 0 ? (
               <COMMS_SVGS.CheckboxUnchecked
                 onClick={() => {
-                  const ids = OPTIONS[selectedOption].list.map(({ id }) => id);
+                  const ids = OPTIONS[selectedOption].list
+                    .filter(({ isFolder }) => !isFolder)
+                    .map(({ id }) => id);
                   setSelectedIds(ids);
                 }}
               />
@@ -201,31 +219,14 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
             {`${_.startCase(_.camelCase(selectedOption))} Name`}
           </div>
           <div className="pn-forward__message__divider" />
-          <div
-            className="pn-forward__container__list"
-            style={{ overflow: 'scroll' }}
-          >
-            {OPTIONS[selectedOption].list.map(({ id, name, icon }) => (
-              <div className="pn-forward__container__list__item">
-                {selectedIds.includes(id) ? (
-                  <COMMS_SVGS.CheckboxChecked onClick={() => onItemPress(id)} />
-                ) : (
-                  <COMMS_SVGS.CheckboxUnchecked
-                    onClick={() => onItemPress(id)}
-                  />
-                )}
-                {icon && <Emoji unified={icon} size={14} />}
-                {name}
-              </div>
-            ))}
-          </div>
+          {OPTIONS[selectedOption].renderFunction}
         </div>
         <div
           className={`pn-forward__button ${
             selectedIds.length === 0 ? 'pn-forward__button__disabled' : ''
           }`}
           onClick={() => {
-            Promise.all(selectedIds.map(forwardMessage));
+            selectedIds.map(forwardMessage);
             onClose();
           }}
         >
@@ -241,5 +242,101 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
         </div>
       </div>
     </Modal>
+  );
+};
+
+interface ChannelListProps {
+  list: ChannelListItem[];
+  selectedChannels: string[];
+  onChannelPress: (id: string) => void;
+}
+
+const ChannelList: React.FC<ChannelListProps> = ({
+  list,
+  selectedChannels,
+  onChannelPress,
+}) => {
+  const folders: string[] = [];
+
+  const filterNestedList = (list: ChannelListItem[]) => {
+    return list.filter((item) => {
+      if (item.isFolder && item.child && item.child.length > 0) {
+        folders.push(item.id);
+        item.child = filterNestedList(item.child);
+      }
+      return !item.isFolder || (item.child && item.child.length > 0);
+    });
+  };
+
+  const filteredList = filterNestedList(list);
+  const [expanded, setExpanded] = useState<string[]>(folders);
+
+  const onFolderClick = (id: string) => {
+    if (expanded.includes(id)) {
+      setExpanded((prev) => prev.filter((x) => x !== id));
+    } else {
+      setExpanded((prev) => [...prev, id]);
+    }
+  };
+
+  const renderListItem = (item: ChannelListItem) => {
+    const { id, isFolder, name, child = [], iconId, isRoot } = item;
+    const isExpanded = expanded.includes(id);
+
+    return (
+      <div
+        key={id}
+        className={`pn-forward__container__list__item ${
+          isFolder
+            ? 'pn-forward__container__list__folder'
+            : isRoot
+            ? 'pn-forward__container__list__root-channel'
+            : ''
+        }`}
+      >
+        <div style={{ position: 'absolute', left: 48 }}>
+          {isFolder ? (
+            <span style={{ height: 16, width: 16 }} />
+          ) : selectedChannels.includes(id) ? (
+            <COMMS_SVGS.CheckboxChecked onClick={() => onChannelPress(id)} />
+          ) : (
+            <COMMS_SVGS.CheckboxUnchecked onClick={() => onChannelPress(id)} />
+          )}
+        </div>
+        <div
+          className="pn-forward__container__list__item"
+          onClick={() => {
+            if (isFolder) {
+              onFolderClick(id);
+            }
+          }}
+        >
+          {isFolder ? (
+            <Icon
+              name={isExpanded ? 'caretdown' : 'caretright'}
+              size={14}
+              color="#BFC0C2"
+              type="antdesign"
+            />
+          ) : (
+            <Emoji unified={iconId || 'U+1F310'} size={14} />
+          )}
+          {name}
+        </div>
+        {isFolder && isExpanded && (
+          <ChannelList
+            list={child || []}
+            selectedChannels={selectedChannels}
+            onChannelPress={onChannelPress}
+          />
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="pn-forward__container__list">
+      {filteredList.map(renderListItem)}
+    </div>
   );
 };

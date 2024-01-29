@@ -214,18 +214,18 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
             />
           </View>
           <View style={styles.center}>
-            <View style={styles.rowCenter}>
+            <View style={{ ...styles.rowCenter, ...styles.marginB5 }}>
               <Text style={styles.regular20}>{Strings.HELLO}</Text>
               <Text style={styles.bold20}>{inviteData?.buyer.name}</Text>
             </View>
-            <View style={styles.rowCenter}>
+            <View style={{ ...styles.rowCenter, ...styles.marginB5 }}>
               <Text style={styles.regular14}>
                 {Strings.WELCOME_MESSAGE_1.slice(
                   0,
                   Strings.WELCOME_MESSAGE_1.indexOf('X')
                 )}
               </Text>
-              <Text style={styles.bold14}>
+              <Text style={{ ...styles.bold14, ...styles.marginB5 }}>
                 {isPharmConnect ? Strings.PHARMCONNECT : Strings.ZONO_DIGITAL}
               </Text>
               <Text style={styles.regular14}>
@@ -275,12 +275,28 @@ export const OnboardingForm: React.FC<OnboardingFormProps> = ({
               )}
             </TouchableOpacity>
             <Text style={styles.regular14}>{`${Strings.I_ACCEPT} `}</Text>
-            <Text
-              style={[styles.regular14, styles.termsAndConditions]}
-              onPress={() => setShowTerms(true)}
-            >
-              {Strings.TERMS_AND_CONDITION}
-            </Text>
+            {isPharmConnect ? (
+              <Text
+                style={[styles.regular14, styles.termsAndConditions]}
+                onPress={() => setShowTerms(true)}
+              >
+                {Strings.TERMS_AND_CONDITION}
+              </Text>
+            ) : (
+              <a
+                style={{
+                  fontSize: 14,
+                  // lineHeight: 20,
+                  color: '#34aa54',
+                  fontFamily: 'FiraSans-Regular',
+                  textDecorationLine: 'none',
+                }}
+                href="https://www.zonoapp.com/terms-of-use.html"
+                target="_blank"
+              >
+                Terms and Conditions
+              </a>
+            )}
             <Text style={styles.regular14}>
               {isPharmConnect
                 ? ` ${Strings.OF_PHARMARACK}`
@@ -350,6 +366,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
   center: { alignItems: 'center', paddingVertical: hp(2) },
   rowCenter: { flexDirection: 'row', alignItems: 'center' },
+  marginB5: {
+    marginBottom: 5,
+  },
   regular20: {
     fontSize: 20,
     lineHeight: 26,
