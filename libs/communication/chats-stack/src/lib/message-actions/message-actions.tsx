@@ -3,9 +3,11 @@ import './message-actions.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   MessageEnvelope,
+  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  updateCurrentChannel,
   useAppSelector,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -66,6 +68,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         action: { type: 'thread', value: threadId },
       });
       navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      dispatch(updateCurrentChannel(''));
       pubnub.publish({
         channel: threadId,
         message: { ...envelope.message, type: MessageType.ISSUE },

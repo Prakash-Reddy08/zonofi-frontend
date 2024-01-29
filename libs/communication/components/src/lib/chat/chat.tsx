@@ -38,7 +38,7 @@ export interface ChatProps {
    * Exact looks can be tweaked later on with the use of CSS variables. */
   theme?: Themes;
   /** Current channel to display the messages and members from. */
-  // currentChannel: string;
+  currentChannel: string;
   /** Array of channels to subscribe to get events. Allows up to 50 channels. Setting this option will disable the auto subscription when switching the current channel. */
   channels?: string[];
   /** Array of channel groups to subscribe to get events. Allows up to 50 channel groups. Setting this option will disable the auto subscription when switching the current channel group. */
@@ -131,8 +131,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const setMessages = (message: MessageEnvelope) => {
     dispatch(upsertMessage(message));
   };
-  const selectedChannelId = useAppSelector(getCurrentChannelId);
-  const selectedThreadId = useAppSelector(getCurrentThreadId);
   const typingIndicators = useAppSelector(getTypingIndicators);
   const setTypingIndicator = useCallback(
     (indicators: { [chnlId: string]: { [userId: string]: string | null } }) => {
@@ -154,7 +152,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     isThread,
     children: childrenProp,
     // theme = 'light',
-    // currentChannel: currentChannelProp,
+    currentChannel,
     // channels: channelsProp = [],
     // channelGroups: channelGroupsProp = [],
     // users: usersProp = [],
@@ -227,10 +225,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           requestMissingUser(message.message.user);
         setMessages(message);
 
-        if (
-          message.channel !== selectedChannelId &&
-          message.channel !== selectedThreadId
-        ) {
+        if (message.channel !== currentChannel) {
           dispatch(
             updateUnreadMessageCount({
               [message.channel]: {
@@ -258,12 +253,11 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
       }
     },
     [
+      currentChannel,
       isThread,
       onErrorProp,
       onMessageProp,
       pubnub,
-      selectedChannelId,
-      selectedThreadId,
       unReadMessagesCount,
       usersMeta,
     ]

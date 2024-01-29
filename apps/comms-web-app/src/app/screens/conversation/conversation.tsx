@@ -5,11 +5,6 @@ import {
   MessageInput,
   MessageList,
 } from '@zonofi/communication-chats-stack';
-import {
-  getCurrentChannel,
-  getCurrentThreadId,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import { ChannelDetailsTabs } from '@zonofi/shared';
 import _ from 'lodash';
 
@@ -17,48 +12,31 @@ interface ConversationProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
   addCustomerModal?: () => void;
   isThread?: boolean;
-}
-
-export const Conversation: React.FC<ConversationProps> = (props) => {
-  const { isThread = false } = props;
-
-  const currentChannel = useAppSelector(getCurrentChannel);
-  const currentThreadId = useAppSelector(getCurrentThreadId);
-
-  return isThread ? (
-    <ConversationComponent {...props} id={currentThreadId} canType={true} />
-  ) : (
-    <ConversationComponent
-      {...props}
-      id={currentChannel?.id}
-      canType={!['principal', 'app']?.includes(currentChannel?.type)}
-    />
-  );
-};
-
-interface ConversationComponentProps extends ConversationProps {
-  id: string;
+  currentChannelId: string;
   canType: boolean;
 }
 
-const ConversationComponent: React.FC<ConversationComponentProps> = ({
-  id,
-  isThread,
+export const Conversation: React.FC<ConversationProps> = ({
+  canType,
+  currentChannelId,
   openDetailsDrawer,
   addCustomerModal,
-  canType,
+  isThread,
 }) => {
   return (
-    <Chat theme="light" isThread={isThread}>
-      {!_.isEmpty(id) && (
+    <Chat theme="light" isThread={isThread} currentChannel={currentChannelId}>
+      {!_.isEmpty(currentChannelId) && (
         <ChatHeader openDetailsDrawer={openDetailsDrawer} isThread={isThread} />
       )}
       <MessageList
         fetchMessages={25}
         addCustomerModal={addCustomerModal}
         isThread={isThread}
+        channel={currentChannelId}
       />
-      {!_.isEmpty(id) && canType && <MessageInput isThread={isThread} />}
+      {!_.isEmpty(currentChannelId) && canType && (
+        <MessageInput isThread={isThread} />
+      )}
     </Chat>
   );
 };
