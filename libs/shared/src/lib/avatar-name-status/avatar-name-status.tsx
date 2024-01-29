@@ -23,7 +23,13 @@ export function AvatarNameStatus(props: AvatarNameStatusProps) {
 
   const renderContext = (color: string, status: string, icon: any[]) => {
     return props.swapIcon ? (
-      <div style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <div
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          minWidth: '100px',
+        }}
+      >
         {icon?.length > 0 && (
           <Icon type={icon[0]} name={icon[1]} size={14} color={color} />
         )}
