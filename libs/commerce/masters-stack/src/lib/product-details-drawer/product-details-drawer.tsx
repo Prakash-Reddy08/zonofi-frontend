@@ -101,15 +101,16 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
       setIsActiveOrder(!isActiveOrder);
       setTimeout(() => {
         fetchProducts && fetchProducts();
-      },1000)
+      }, 1000);
     }
   }, [productLockResponse]);
   const locationId = productDetails?.cfa ? productDetails?.cfa[0]?.cfaId : '';
 
   useEffect(() => {
-    setIsActiveOrder(
-      productDetails?.isActiveForOrderCfaIds?.includes(locationId) ?? true
-    );
+    const isActiveForOrder = productDetails?.isActiveForOrderCfaIds
+      ? productDetails.isActiveForOrderCfaIds?.includes(locationId)
+      : true;
+    setIsActiveOrder(isActiveForOrder);
   }, [productDetails]);
 
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
@@ -221,7 +222,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         stock: data?.stock,
         ZINS: data?.ZINS,
         minRemShelfLife: data?.minRemShelfLife ?? 0,
-        isActiveForOrderCfaIds: data?.isActiveForOrderCfaIds ?? [],
+        isActiveForOrderCfaIds: data?.isActiveForOrderCfaIds ?? undefined,
       });
     }
   }, [submitResponse?.data?.products]);
