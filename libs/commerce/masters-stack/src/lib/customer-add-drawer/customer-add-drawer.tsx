@@ -1,10 +1,12 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveDrawer,
+  Environment,
   ErrorVariants,
   Modal,
   ThemeContext,
   WarningModal,
+  getConfigValue,
 } from '@zonofi/shared';
 import { SelectChangeEvent } from '@mui/material';
 import {
@@ -21,6 +23,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -88,6 +91,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     useCreateCustomerMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   const onOpenStatesDropdown = () => {
     getStatesAPI();
   };
@@ -174,6 +179,16 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     drawerConfig,
     onChange,
     formDetails: customerDetails,
+    tabIcons: [
+      {
+        icon: SVGS.Details,
+        focused: SVGS.DetailsBlue,
+      },
+      {
+        icon: SVGS.Location,
+        focused: SVGS.LocationBlue,
+      },
+    ],
     dropdownOptions: {
       state: dropdownOptions?.state,
     },
