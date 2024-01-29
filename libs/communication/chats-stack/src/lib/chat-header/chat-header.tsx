@@ -39,7 +39,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
     id: thread?.id,
     title: thread?.title,
     showSubText: false,
-    showDetails: false,
+    showDetails: true,
   };
 
   return isThread ? (

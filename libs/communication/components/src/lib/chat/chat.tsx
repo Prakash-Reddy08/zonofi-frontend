@@ -515,13 +515,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     };
 
     try {
-      const channelGroup = `${userData?.id}_CGD`;
-      const inboundChannel = `${userData?.id}_inbound_v1`;
-      pubnub.subscribe({
-        channels: [`${userData?.id}_zonofi_alerts`, inboundChannel],
-        channelGroups: [channelGroup],
-        withPresence: true,
-      });
       pubnub.addListener(listener);
     } catch (e) {
       onErrorProp(e as Error);
@@ -551,11 +544,8 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
 
   useEffect(() => {
     if (!pubnub) return;
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-    (pubnub as any)._config._addPnsdkSuffix(
-      'chat-components',
-      '__PLATFORM__/__VERSION__'
-    );
+
+    (pubnub as any)._config._addPnsdkSuffix('__PLATFORM__/__VERSION__');
   }, [pubnub]);
 
   return <>{childrenProp}</>;

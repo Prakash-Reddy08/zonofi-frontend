@@ -3,18 +3,15 @@ import './message-actions.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   MessageEnvelope,
-  dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateCurrentChannel,
-  updateCurrentThread,
   useAppSelector,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
 import { ForwardMessage } from '../forward-message';
 import { usePubNub } from 'pubnub-react';
-import { ALL_ROUTES, ChannelType } from '@zonofi/shared';
+import { ALL_ROUTES, ChannelType, MessageType } from '@zonofi/shared';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 import { Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
@@ -62,14 +59,17 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
+      const threadId = response.data.id;
       pubnub.addMessageAction({
         channel: envelope.channel,
         messageTimetoken: envelope.timetoken as string,
-        action: { type: 'thread', value: response.data.id },
+        action: { type: 'thread', value: threadId },
       });
-      dispatch(updateCurrentThread(response.data.id));
       navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-      dispatch(updateCurrentChannel(''));
+      pubnub.publish({
+        channel: threadId,
+        message: { ...envelope.message, type: MessageType.ISSUE },
+      });
     }
   }, [response]);
 

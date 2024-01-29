@@ -10,8 +10,12 @@ import {
 import {
   dispatch,
   getCurrentThreadId,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
   updateCurrentThread,
+  updateUnreadMessageCount,
   useAppSelector,
+  useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { Avatar } from '@zonofi/communication-chats-stack';
@@ -79,6 +83,22 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const currentThread = useAppSelector(getCurrentThreadId);
+  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const onPress = () => {
+    const threadId = tab.id;
+    dispatch(updateCurrentThread(threadId));
+    dispatch(
+      updateUnreadMessageCount({ [threadId]: { count: 0, type: 'TH' } })
+    );
+    getChannelDetails({
+      channelId: threadId,
+      workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    });
+  };
 
   return (
     <div
@@ -86,7 +106,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
         ...styles.container,
         backgroundColor: currentThread === tab.id ? '#E0F2FF' : 'transparent',
       }}
-      onClick={() => dispatch(updateCurrentThread(tab.id))}
+      onClick={onPress}
     >
       <Avatar
         title={tab.title || tab.description || tab.id}

@@ -1,6 +1,6 @@
 import { Api } from '../api';
 import { CreateIssueThread, Thread } from './model';
-import { upsertThread } from './slice';
+import { upsertThread, updateCurrentThread } from './slice';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -26,6 +26,7 @@ export const threadApi = Api.injectEndpoints({
                 },
               })
             );
+            dispatch(updateCurrentThread(data.id));
           })
           .catch((error) => console.log(error));
       },

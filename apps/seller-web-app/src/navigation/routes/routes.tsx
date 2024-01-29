@@ -60,19 +60,33 @@ function Routes() {
     dispatch(updateUnreadMessageCount(unreadMessages));
   }, [unreadMessages]);
 
-  return pubnub ? (
-    <PubNubProvider client={pubnub}>
-      <Suspense fallback={<div>Loading...</div>}>
-        {connectedPOD.pod === 'pharmConnect' ? (
-          <AppNavigator />
-        ) : (
-          <AppNavigatorOld />
-        )}
-      </Suspense>
-    </PubNubProvider>
-  ) : (
+  React.useEffect(() => {
+    if (pubnub) {
+      try {
+        const channelGroup = `${userId}_CGD`;
+        const inboundChannel = `${userId}_inbound_v1`;
+        pubnub.subscribe({
+          channels: [`${userId}_zonofi_alerts`, inboundChannel],
+          channelGroups: [channelGroup],
+          withPresence: true,
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  }, [pubnub, userId]);
+
+  return (
     <Suspense fallback={<div>Loading...</div>}>
-      {connectedPOD.pod === 'pharmConnect' ? (
+      {pubnub ? (
+        <PubNubProvider client={pubnub}>
+          {connectedPOD.pod === 'pharmConnect' ? (
+            <AppNavigator />
+          ) : (
+            <AppNavigatorOld />
+          )}
+        </PubNubProvider>
+      ) : connectedPOD.pod === 'pharmConnect' ? (
         <AppNavigator />
       ) : (
         <AppNavigatorOld />
