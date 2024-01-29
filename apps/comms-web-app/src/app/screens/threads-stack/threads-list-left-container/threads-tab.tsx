@@ -7,7 +7,6 @@ import {
   globalStyles,
   titleTruncate,
 } from '@zonofi/shared';
-import { Avatar } from '@zonofi/comms-channels-stack';
 import {
   dispatch,
   getCurrentThreadId,
@@ -15,6 +14,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/comms-helpers';
+import { Avatar } from '@zonofi/communication-chats-stack';
 
 interface ThreadTab extends ChannelMetadata {
   unreadCount: number;
@@ -45,11 +45,14 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
   container: {
     display: 'flex',
-    flexWrap: 'wrap',
+    flex: 1,
     width: '90%',
     ...globalStyles.flexRow,
     gap: 4,
-    marginTop: 8,
+    marginLeft: 8,
+    marginRight: 8,
+    marginTop: 4,
+    marginBottom: 4,
     padding: 6,
     borderRadius: 4,
     cursor: 'pointer',
@@ -65,6 +68,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     paddingTop: 1,
     paddingBottom: 1,
     marginLeft: 4,
+    marginRight: 4,
     width: 16,
     height: 14,
     textAlign: 'center',
@@ -84,9 +88,17 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
       }}
       onClick={() => dispatch(updateCurrentThread(tab.id))}
     >
-      <Avatar title={tab.title || tab.description || tab.id} />
+      <Avatar
+        title={tab.title || tab.description || tab.id}
+        id={tab.id}
+        size={'mini'}
+      />
       <div
-        style={{ display: 'flex', ...globalStyles.flexColumn, width: '84%' }}
+        style={{
+          display: 'flex',
+          ...globalStyles.flexColumn,
+          ...globalStyles.flex1,
+        }}
       >
         <div
           style={{
@@ -94,12 +106,19 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             ...globalStyles.flexRowAlCenterJcSpaceBetn,
           }}
         >
-          <div style={styles.textBlack}>
-            {titleTruncate(tab.title || tab.description, 15)}
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.alignItemsCenter,
+            }}
+          >
+            <div style={styles.textBlack}>
+              {titleTruncate(tab.title || tab.description, 15)}
+            </div>
+            {tab.unreadCount > 0 && (
+              <div style={styles.unreadCount}>{tab.unreadCount}</div>
+            )}
           </div>
-          {tab.unreadCount > 0 && (
-            <div style={styles.unreadCount}>{tab.unreadCount}</div>
-          )}
           <div style={styles.text}>
             {displayDateTime(tab.latestMessageTimeToken || '0', true)}
           </div>

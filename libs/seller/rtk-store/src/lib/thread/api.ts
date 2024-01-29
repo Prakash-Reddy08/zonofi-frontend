@@ -18,7 +18,12 @@ export const threadApi = Api.injectEndpoints({
             const { data } = response;
             dispatch(
               upsertThread({
-                [data.id]: { id: data.id, latestMessage: data.description },
+                [data.id]: {
+                  id: data.id,
+                  description: data.description,
+                  latestMessage: data.description,
+                  latestMessageTimeToken: Date.now() + '0000',
+                },
               })
             );
           })
