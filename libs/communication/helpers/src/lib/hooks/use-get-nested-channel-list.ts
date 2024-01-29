@@ -5,6 +5,7 @@ import {
   getAllFolders,
   getChannelListSearchQuery,
   getIsUnreadSwitchEnabled,
+  getUnreadMesssageCount,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -24,6 +25,7 @@ export interface ChannelListItem {
 export const useGetNestedChannelList = (): ChannelListItem[] => {
   const channelData = useAppSelector(getAllChannels);
   const folderData = useAppSelector(getAllFolders);
+  const unreadMessageCount = useAppSelector(getUnreadMesssageCount);
   const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
   const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
@@ -35,7 +37,7 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
       isFolder: false,
       isRoot: _.isEmpty(chnl?.folderId),
       parentId: chnl?.folderId,
-      unReadMessagesCount: chnl?.unReadMessagesCount ?? 0,
+      unReadMessagesCount: unreadMessageCount?.[chnl.id]?.count || 0,
       role: chnl?.role,
     };
   };

@@ -1,6 +1,7 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { Media, MessageEnvelope, UserData } from './model';
+import { UnreadMessageCount } from '@zonofi/shared';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
@@ -10,6 +11,8 @@ export interface MsgState {
   typingIndicator: { [chnlId: string]: { [userId: string]: string | null } };
   typingIndicatorTimeout: number;
   usersMetaData: { [userId: string]: UserData };
+  unreadMessageCount: Record<string, UnreadMessageCount>;
+  hasUnreadMessage: { channel: boolean; thread: boolean };
 }
 
 export const initialMsgState: MsgState = {
@@ -18,6 +21,8 @@ export const initialMsgState: MsgState = {
   typingIndicator: {},
   typingIndicatorTimeout: 10,
   usersMetaData: {},
+  unreadMessageCount: {},
+  hasUnreadMessage: { channel: false, thread: false },
 };
 
 export const msgSlice = createSlice({
@@ -95,6 +100,29 @@ export const msgSlice = createSlice({
         }
       }
     },
+    updateUnreadMessageCount(
+      state,
+      action: PayloadAction<Record<string, UnreadMessageCount>>
+    ) {
+      let channelUnread = 0;
+      let threadUnread = 0;
+      for (const chId in action.payload) {
+        const data = action.payload[chId];
+        state.unreadMessageCount[chId] = data;
+      }
+      for (const chId in state.unreadMessageCount) {
+        const data = { ...state.unreadMessageCount[chId] };
+        if (data.type === 'TH') {
+          threadUnread += data.count;
+        } else {
+          channelUnread += data.count;
+        }
+      }
+      state.hasUnreadMessage = {
+        channel: channelUnread !== 0,
+        thread: threadUnread !== 0,
+      };
+    },
     clearAllMessageData(state) {
       state.messages = {};
       state.msgPagination = {};
@@ -110,6 +138,7 @@ export const {
   addUserMetaData,
   upsertMessage,
   clearAllMessageData,
+  updateUnreadMessageCount,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -151,4 +180,14 @@ export const getTypingIndicatorTimeout = createSelector(
 export const getAllUsersMetaData = createSelector(
   getMsgSliceState,
   (state) => state.usersMetaData
+);
+
+export const getHasUnreadMessageData = createSelector(
+  getMsgSliceState,
+  (state) => state.hasUnreadMessage
+);
+
+export const getUnreadMesssageCount = createSelector(
+  getMsgSliceState,
+  (state) => state.unreadMessageCount
 );

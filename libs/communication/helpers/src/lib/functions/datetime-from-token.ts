@@ -1,0 +1,50 @@
+export const displayDateTime = (timestamp: string, short?: boolean) => {
+  const dateTime = new Date(parseInt(timestamp) / 10000);
+  const dt = dateTime.toISOString();
+  const date = new Date(dt);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+
+  const isToday =
+    date.getDate() === today.getDate() &&
+    date.getMonth() === today.getMonth() &&
+    date.getFullYear() === today.getFullYear();
+
+  const isYesterday =
+    date.getDate() === yesterday.getDate() &&
+    date.getMonth() === yesterday.getMonth() &&
+    date.getFullYear() === yesterday.getFullYear();
+
+  const timeOptions: Intl.DateTimeFormatOptions = {
+    hour: 'numeric',
+    minute: 'numeric',
+    hour12: true,
+  };
+
+  const dateOptions: Intl.DateTimeFormatOptions = {
+    day: '2-digit',
+    month: 'short',
+    year: '2-digit',
+  };
+
+  if (short) {
+    if (isToday) {
+      return date.toLocaleString('en-US', timeOptions);
+    }
+    if (isYesterday) {
+      return 'Yesterday';
+    }
+    return date.toLocaleString('en-US', dateOptions);
+  }
+  if (isToday || isYesterday) {
+    return (
+      (isToday ? 'Today at ' : 'Yesterday at ') +
+      date.toLocaleString('en-US', timeOptions)
+    );
+  }
+  return `${date.toLocaleString('en-US', dateOptions)} at ${date.toLocaleString(
+    'en-US',
+    timeOptions
+  )}`;
+};

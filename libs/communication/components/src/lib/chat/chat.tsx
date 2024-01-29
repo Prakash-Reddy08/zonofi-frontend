@@ -13,11 +13,9 @@ import { cloneDeep, set as setDeep } from 'lodash';
 import { setMessageDelivered } from '../helpers';
 import {
   dispatch,
-  getAllChannels,
   getAllMessages,
   getCurrentChannelId,
   getUserData,
-  upsertChannel,
   useAppSelector,
   MessageEnvelope,
   MessagePayload,
@@ -27,6 +25,10 @@ import {
   UserData,
   addUserMetaData,
   upsertMessage,
+  updateUnreadMessageCount,
+  getUnreadMesssageCount,
+  getCurrentThreadId,
+  upsertThread,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
 
@@ -36,7 +38,7 @@ export interface ChatProps {
    * Exact looks can be tweaked later on with the use of CSS variables. */
   theme?: Themes;
   /** Current channel to display the messages and members from. */
-  // currentChannel: string;
+  currentChannel: string;
   /** Array of channels to subscribe to get events. Allows up to 50 channels. Setting this option will disable the auto subscription when switching the current channel. */
   channels?: string[];
   /** Array of channel groups to subscribe to get events. Allows up to 50 channel groups. Setting this option will disable the auto subscription when switching the current channel group. */
@@ -71,6 +73,7 @@ export interface ChatProps {
   onStatus?: (event: StatusEvent) => unknown;
   /** Callback run on any type of errors raised by the components. */
   onError?: (error: Error) => unknown;
+  isThread?: boolean;
 }
 
 /**
@@ -100,6 +103,7 @@ export class Chat extends Component<ChatProps> {
       exponentialFactor: 1,
     },
     onError: (): void => void 0,
+    isThread: false,
   };
 
   static getDerivedStateFromError(error: Error): { error: Error } {
@@ -127,8 +131,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const setMessages = (message: MessageEnvelope) => {
     dispatch(upsertMessage(message));
   };
-  const allChannels = useAppSelector(getAllChannels);
-  const selectedChannelId = useAppSelector(getCurrentChannelId);
   const typingIndicators = useAppSelector(getTypingIndicators);
   const setTypingIndicator = useCallback(
     (indicators: { [chnlId: string]: { [userId: string]: string | null } }) => {
@@ -140,15 +142,17 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const requestMissingUser = (user: UserData) => {
     dispatch(addUserMetaData(user));
   };
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
 
   /**
    * Destructure props to easily pass them to dependency arrays
    */
 
   const {
+    isThread,
     children: childrenProp,
     // theme = 'light',
-    // currentChannel: currentChannelProp,
+    currentChannel,
     // channels: channelsProp = [],
     // channelGroups: channelGroupsProp = [],
     // users: usersProp = [],
@@ -221,14 +225,25 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           requestMissingUser(message.message.user);
         setMessages(message);
 
-        const currentChannel = allChannels?.[message.channel];
-        if (currentChannel?.id !== selectedChannelId) {
+        if (message.channel !== currentChannel) {
           dispatch(
-            upsertChannel({
-              id: message.channel,
-              unReadMessagesCount: currentChannel.unReadMessagesCount + 1,
+            updateUnreadMessageCount({
+              [message.channel]: {
+                count: unReadMessagesCount[message.channel].count + 1,
+                type: isThread ? 'TH' : '',
+              },
             })
           );
+          if (isThread) {
+            dispatch(
+              upsertThread({
+                [message.channel]: {
+                  latestMessage: message.message.text || message.message.type,
+                  latestMessageTimeToken: message.timetoken as string,
+                },
+              })
+            );
+          }
         }
         await setMessageDelivered(pubnub, message);
 
@@ -238,12 +253,12 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
       }
     },
     [
-      allChannels,
-      messages,
+      currentChannel,
+      isThread,
       onErrorProp,
       onMessageProp,
       pubnub,
-      selectedChannelId,
+      unReadMessagesCount,
       usersMeta,
     ]
   );
@@ -494,13 +509,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     };
 
     try {
-      const channelGroup = `${userData?.id}_CGD`;
-      const inboundChannel = `${userData?.id}_inbound_v1`;
-      pubnub.subscribe({
-        channels: [`${userData?.id}_zonofi_alerts`, inboundChannel],
-        channelGroups: [channelGroup],
-        withPresence: true,
-      });
       pubnub.addListener(listener);
     } catch (e) {
       onErrorProp(e as Error);
@@ -530,11 +538,8 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
 
   useEffect(() => {
     if (!pubnub) return;
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-    (pubnub as any)._config._addPnsdkSuffix(
-      'chat-components',
-      '__PLATFORM__/__VERSION__'
-    );
+
+    (pubnub as any)._config._addPnsdkSuffix('__PLATFORM__/__VERSION__');
   }, [pubnub]);
 
   return <>{childrenProp}</>;

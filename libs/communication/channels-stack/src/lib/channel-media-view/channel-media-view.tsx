@@ -9,17 +9,22 @@ import React, { useEffect, useCallback, useState, useMemo } from 'react';
 
 const ImageFiles = ['svg', 'gif', 'jpeg', 'jpg', 'png', 'webp', 'bmp'];
 
-export const ChannelMediaView: React.FC = () => {
+interface ChannelMediaViewProps {
+  channelId: string;
+}
+
+export const ChannelMediaView: React.FC<ChannelMediaViewProps> = ({
+  channelId,
+}) => {
   const { theme } = React.useContext(ThemeContext);
-  const currentChannelId = useAppSelector(getCurrentChannelId);
   const [selectedTab, setSelectedTab] = useState<MessageType>(
     MessageType.IMAGE
   );
   const [fetch, response] = useLazyGetAllMediaQuery();
 
   useEffect(() => {
-    fetch(currentChannelId);
-  }, [currentChannelId]);
+    fetch(channelId);
+  }, [channelId]);
 
   const files = useMemo(() => {
     switch (selectedTab) {

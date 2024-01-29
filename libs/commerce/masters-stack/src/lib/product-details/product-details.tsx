@@ -12,6 +12,7 @@ import {
   WarningModal,
   Switch,
   getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import ProductDetailsSection from '../product-details-section/product-details-section';
 import { ProductDetailsInputData } from '@zonofi/seller-rtk-store';
@@ -23,17 +24,18 @@ export interface ProductDetailsProps {
   productDetails: ProductDetailsInputData;
   enableIcon: boolean;
   lockProduct?: () => void | undefined;
-  isActiveForOrder: boolean
+  isActiveForOrder: boolean;
 }
 
 export const ProductDetails: React.FC<ProductDetailsProps> = ({
   productDetails,
   enableIcon,
   lockProduct,
-  isActiveForOrder
+  isActiveForOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const [showWarningModal, setShowWarningModal] = useState(false);
 
   const userType = useGetLoggedInUserType();
@@ -124,7 +126,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
               <Switch
                 isEnable={!isActiveForOrder}
                 onChange={() => setShowWarningModal(true)}
-                switchContainerStyles={{marginTop: 2.5}}
+                switchContainerStyles={{ marginTop: 2.5 }}
               />
             </View>
           )}
@@ -190,12 +192,12 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           <View style={styles.row}>
             <View style={styles.width}>
               <DetailsItem
-                heading={'PTS'}
+                heading={isPharmConnect ? 'PTS' : 'Buyer Price'}
                 value={`₹${productDetails?.price}`}
               />
             </View>
             <DetailsItem
-              heading={'PTR'}
+              heading={isPharmConnect ? 'PTR' : 'Seller Price'}
               value={
                 productDetails.PTR && productDetails.PTR !== 0
                   ? getFormattedAmount(productDetails.PTR / 100)
@@ -402,8 +404,8 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           setShowWarningModal(false);
         }}
         btnRightText={!isActiveForOrder ? 'Unlock' : 'Lock'}
-        btnRightOnClick={() => { 
-          lockProduct && lockProduct()
+        btnRightOnClick={() => {
+          lockProduct && lockProduct();
           setShowWarningModal(false);
         }}
       />

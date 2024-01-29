@@ -14,7 +14,6 @@ import {
   addUserMetaData,
   dispatch,
   getAllUsersMetaData,
-  getCurrentChannelId,
   getCurrentChannelMessages,
   getCurrentChannelPagination,
   updateChannelPagination,
@@ -49,6 +48,8 @@ export interface CommonMessageListProps {
   fileRenderer?: (file: FileAttachment) => JSX.Element;
   /** This option only works when you use either `messageRenderer` or `bubbleRenderer`. It allows you to apply one of the custom renderers only to the messages selected by the filter. */
   filter?: (message: MessageEnvelope) => boolean;
+  isThread?: boolean;
+  channel?: string;
 }
 
 /**
@@ -61,8 +62,7 @@ export interface CommonMessageListProps {
  */
 export const useMessageListCore = (props: CommonMessageListProps) => {
   const pubnub = usePubNub();
-
-  const channel = useAppSelector(getCurrentChannelId);
+  const { isThread, channel } = props;
   const prevChannel = usePrevious(channel);
   const users = useAppSelector(getAllUsersMetaData);
   const requestMissingUser = (user: UserData) => {
@@ -81,7 +81,10 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   const setPaginationEnd = useCallback(
     (value: boolean) => {
       dispatch(
-        updateChannelPagination({ channelId: channel, pagination: value })
+        updateChannelPagination({
+          channelId: channel,
+          pagination: value,
+        })
       );
     },
     [channel]
@@ -148,23 +151,27 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     [pubnub]
   );
 
-  const updateMessage = async (m: MessageEnvelope) => {
-    if (m?.actions?.['deleted']) return m;
-    const { message } = m;
-    if (!message.type) return m;
-    const { type } = message;
-    if (type === MessageType.TEXT) return m;
-    if ([MessageType.IMAGE, MessageType.FILE].includes(type))
-      return fetchFileUrl(m);
-    if (type === MessageType.FORWARD)
-      return {
-        ...m,
-        message: {
-          ...message,
-          data: await updateMessage(message.data as MessageEnvelope),
-        },
-      };
-  };
+  const updateMessage = useCallback(
+    async (m: MessageEnvelope) => {
+      if (m?.actions?.['deleted']) return m;
+      const { message } = m;
+      if (!message.type) return m;
+      const { type } = message;
+      if (type === MessageType.TEXT) return m;
+      if ([MessageType.IMAGE, MessageType.FILE].includes(type))
+        return fetchFileUrl(m);
+      if (type === MessageType.FORWARD)
+        return {
+          ...m,
+          message: {
+            ...message,
+            data: await updateMessage(message.data as MessageEnvelope),
+          },
+        };
+      return m;
+    },
+    [fetchFileUrl]
+  );
 
   const fetchHistory = useCallback(async () => {
     if (!props.fetchMessages || paginationEnd) return;
@@ -212,13 +219,13 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     }
   }, [
     channel,
-    fetchFileUrl,
     messages,
     paginationEnd,
     props.fetchMessages,
     pubnub,
     setMessages,
     setPaginationEnd,
+    updateMessage,
     users,
   ]);
 
@@ -228,7 +235,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   ) => {
     try {
       await pubnub.addMessageAction({
-        channel,
+        channel: channel,
         messageTimetoken: String(messageTimetoken),
         action: {
           type: 'reaction',
@@ -247,7 +254,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   ) => {
     try {
       await pubnub.removeMessageAction({
-        channel,
+        channel: channel,
         messageTimetoken,
         actionTimetoken,
       });
@@ -307,5 +314,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     unreadMessages,
     users,
     initMessagesLoaded,
+    isThread,
   };
 };

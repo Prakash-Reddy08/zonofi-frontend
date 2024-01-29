@@ -766,5 +766,6 @@
   "PHARMCONNECT_CONTACT": "020-67660055",
   "ZONO_DIGITAL_CONTACT": "+91 7893301518",
   "PCONNECT_URL": "https://pconnect@pharmarack.com",
-  "ZONO_DIGITAL": "Zono Digital 2.0"
+  "ZONO_DIGITAL": "Zono Digital 2.0",
+  "NOTIFICATION_PERMISSION_REQUEST": "Stay up-to-date with your latest order! Allow notifications to receive real-time updates on your order status."
 }

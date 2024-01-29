@@ -15,7 +15,7 @@ export interface WarningModalProps {
   };
   primaryButton: {
     text: string;
-    onPress: () => void;
+    onPress?: () => void;
   };
   primaryButtonColors?: string[];
 }

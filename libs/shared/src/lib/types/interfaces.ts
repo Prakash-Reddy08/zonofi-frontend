@@ -1352,3 +1352,17 @@ export interface FilterInputs {
   stringInputItem?: StringInputItem | object;
   calendarInputItem?: StringInputItem | object;
 }
+
+export interface ChannelMetadata {
+  id: string;
+  description?: string;
+  latestMessage?: string;
+  latestMessageTimeToken?: string;
+  title?: string;
+  type?: string;
+}
+
+export interface UnreadMessageCount {
+  type: string;
+  count: number;
+}
