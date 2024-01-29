@@ -60,6 +60,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const { theme } = currentTheme;
 
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
+
   const [fetchCfaProducts, cfaProductsResponse] =
     useGetCfaProductsListMutation();
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -139,6 +140,7 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
       if (fromCart && isMapped) {
         updatePOFileLine({
           inviteId: selectedPrincipal.sellerId,
+          fetchPoDetails: true,
           body: {
             poFileId: mappingData?.poFileId,
             lines: [

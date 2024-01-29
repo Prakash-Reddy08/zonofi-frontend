@@ -1534,6 +1534,7 @@ export interface EditLineData {
   productVariantId: number;
   id: number | string;
   newQty?: number;
+  orderedQty?: number;
   poFileLineId?: string;
   isEdited: boolean;
   divisionId: string;
@@ -1544,6 +1545,7 @@ export interface EditLineData {
   orderLineId?: number;
   minOrderQty: number;
   remapped?: boolean;
+  unMapped?: boolean;
   deleted?: boolean;
   moqError?: boolean;
   status?: string;
@@ -1872,6 +1874,6 @@ export interface UpdatePoFileRequest {
 }
 
 export interface UpdatePoFileResponse {
-  message: string,
-  errorsResponse: string[]
+  message: string;
+  errorsResponse: string[];
 }

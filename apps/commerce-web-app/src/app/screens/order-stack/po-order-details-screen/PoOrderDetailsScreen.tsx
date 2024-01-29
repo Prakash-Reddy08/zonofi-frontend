@@ -2,14 +2,10 @@ import React, { useContext, useEffect, useState, useMemo } from 'react';
 import {
   getFormattedAmount,
   LinearGradientCard,
-  LoadingSpinner,
   ThemeContext,
   getSelectedFilterIds,
-  PRINCIPAL_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
-  PRINCIPAL_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
-  downloadFile,
   TableSkeleton,
   CFA_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
@@ -33,6 +29,8 @@ import {
   updateSearchActive,
   useLazyDownloadPOFileDetailsQuery,
   EditLineData,
+  UpdatedLine,
+  useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -70,11 +68,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
     useLazyDownloadPOFileDetailsQuery();
   const [oldLinesData, setOldLinesData] = useState<EditLineData[]>([]);
   const [editableData, setEditableData] = useState<EditLineData[]>([]);
+  const [updatePOFileLine, updatePOFileResponse] = useUpdatePoFileMutation();
 
   const [selectedProductId, setSelectedProductId] = useState('');
   const [isOpen, setIsOpen] = React.useState(false);
 
   const workspaceId = principalWorkspaceDetails?.sellerId;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('sequence');
   const poEditConfig = useAppSelector(getConfigByTableKey('trackPoEdit'));
@@ -82,7 +82,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const columnConfig = isEdit ? poEditConfig : trackPoConfig;
 
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
-  const searchScreenName = 'poOrderDetailsScreen';
 
   const [fetch, response] = useGetTrackPODetailsMutation();
   const [download, downloadResponse] = useLazyDownloadPODetailsQuery();
@@ -136,6 +135,57 @@ export const PoOrderDetailsScreen: React.FC = () => {
     { id: 'NotApplied', value: 'Not Applied', selected: false, eitherOr: true },
   ];
 
+  const onSaveChanges = () => {
+    const oldLines = oldLinesData;
+    const newLines = [...editableData];
+
+    const updatedLines = [];
+    newLines?.forEach((line) => {
+      const lineData = {
+        productVariantId: line?.productVariantId ?? '',
+        distributorProductName: line?.distributorProductName,
+        principleProductName: line?.productTitle?.text,
+        distributorErpSku: line?.skuCode ?? '',
+        principalErpSku: '',
+        quantity: line?.newQty,
+        poFileLineId: line?.poFileLineId ?? '',
+      };
+      if (
+        line?.unMapped === false
+      ) {
+        updatedLines?.push({
+          ...lineData,
+          orderd: line?.orderId,
+        });
+      } else {
+        updatedLines?.push(lineData);
+      }
+    });
+
+    const currentLines = newLines?.map((x) => x?.productVariantId);
+
+    const deletedLines = oldLines?.filter(
+      (x) => !currentLines?.includes(x?.productVariantId) && x?.deleted
+    );
+    deletedLines?.forEach((line) => {
+      updatedLines?.push({
+        productVariantId: line?.productVariantId,
+        poFileLineId: line?.poFileLineId,
+        quantity: '0',
+      });
+    });
+    updatePOFileLine({
+      inviteId: selectedPrincipal.sellerId,
+      fetchPoDetails: false,
+      body: {
+        poFileId: response?.data?.pofileId,
+        lines: updatedLines,
+        customerId: location.state?.customerId,
+        workpsaceId: selectedPrincipal.sellerId,
+      },
+    });
+  };
+
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   useEffect(() => {
@@ -183,6 +233,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           Number(line?.linePrice) - Number(line?.discountedLinePrice)
         ),
         packSize: line?.packSize,
+        orderedQty: line?.quantity,
         uploadedQty: line?.uploadedQty,
         orderedAmt: Number(line?.proratedLinePriceWithTax),
         productVariantId: line?.productVariantId,
@@ -197,6 +248,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         multiMapping: '',
         minOrderQty: line?.MOQ || 1,
         remapped: false,
+        unMapped: false,
         deleted: false,
         moqError: false,
       }));
@@ -336,10 +388,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
-    newLines?: EditLineData[]
+    newLines?: EditLineData[],
+    poFileLineId?: string
   ) => {
     const selectedLineIndex = editableData?.findIndex(
-      (line) => line?.productVariantId === productVariantId
+      (line) => line?.poFileLineId === poFileLineId
     );
     switch (actionType) {
       case 'addLine':
@@ -356,6 +409,16 @@ export const PoOrderDetailsScreen: React.FC = () => {
           };
           setEditableData(newEditableData);
         }
+        break;
+      case 'findProduct':
+        if (selectedLineIndex !== -1) {
+          const newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
+            unMapped: true,
+          };
+        }
+   
         break;
       case 'updateLine':
         if (selectedLineIndex !== -1) {
@@ -453,6 +516,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         fromPoDetails={!response?.data?.lines?.every((x) => x?.refOrderNumberL)}
         setIsEdit={setIsEdit}
         isEdit={isEdit}
+        onSaveChanges={onSaveChanges}
       />
       <PoOrderDetailsSummary
         summary={response?.data}

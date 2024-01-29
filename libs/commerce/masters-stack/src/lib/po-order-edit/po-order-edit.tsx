@@ -103,18 +103,23 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
               alignItems: 'center',
             }}
           >
-            <AddToOrder
-              product={item as any}
-              productInOrder={item}
-              setOrderData={updateEditableData}
-              showDelete={false}
-            />
-            {item?.poFileLineId && item?.orderNumber && (
+            {item?.orderedAmt > 0 && (
+              <AddToOrder
+                product={item as any}
+                productInOrder={item}
+                setOrderData={updateEditableData}
+                showDelete={false}
+                fromPoDetails={true}
+              />
+            )}
+
+            {item?.poFileLineId && (
               <ReplaceProduct
                 currentLineData={item}
                 parentListData={data}
                 poFileId={poFileId}
                 updateEditableData={updateEditableData}
+                isMapped={item?.orderedAmt > 0}
               />
             )}
             {item?.orderNumber && (

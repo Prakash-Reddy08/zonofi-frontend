@@ -20,7 +20,7 @@ import {
 import { SVGS } from '@zonofi/commerce-design-system';
 import { StyleSheet } from 'react-native';
 import { TextInput } from 'react-native';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -43,11 +43,13 @@ import { isEmpty } from 'lodash';
 interface ReplaceProductProps {
   currentLineData: EditLineData;
   parentListData: EditLineData[];
+  isMapped?: boolean;
   poFileId: string;
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
+    poFileLineId?: string
   ) => void;
 }
 
@@ -58,14 +60,18 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   parentListData,
   poFileId,
   updateEditableData,
+  isMapped,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const ref = useRef(undefined) as any;
   const inputRef = useRef(null) as any;
+  const location = useLocation();
 
   const [searchParams] = useSearchParams();
-  const customerId = searchParams.get('customerId');
+  const customerId = searchParams.get('customerId')
+    ? searchParams.get('customerId')
+    : location.state?.customerId;
 
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -301,19 +307,24 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         },
         minOrderQty: Number(mappingData?.packing),
         pts: selectedProduct?.price / 100 - disc,
-        // (selectedProduct?.price / 100 - disc) *
-        // (selectedProduct?.minOrderQty ?? selectedProduct?.promotions?.[0]?.minQtyASC),
         productVariantId: mappingData?.productVariantId,
         newQty: mappingData?.unitQuantity,
         orderedAmt: 0,
         isEdited: true,
       };
-
-      updateEditableData(
-        'remapLine',
-        currentLineData?.productVariantId,
-        updatedLineData
-      );
+      isMapped
+        ? updateEditableData(
+            'remapLine',
+            currentLineData?.productVariantId,
+            updatedLineData,
+            currentLineData?.poFileLineId ?? ''
+          )
+        : updateEditableData(
+            'findProduct',
+            currentLineData?.productVariantId,
+            updatedLineData,
+            currentLineData?.poFileLineId ?? ''
+          );
 
       setOpen(false);
       setSearchedValue('');
@@ -341,7 +352,8 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       updateEditableData(
         'updateLine',
         currentLineData?.productVariantId,
-        updatedLineData
+        updatedLineData,
+        currentLineData?.poFileLineId ?? ''
       );
 
       setOpen(false);
@@ -362,7 +374,9 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       }}
     >
       <TouchableOpacity
-        onPress={() => setShowWarningModal(true)}
+        onPress={() => {
+          isMapped ? setShowWarningModal(true) : openSearch();
+        }}
         ref={ref}
         style={[
           open ? { ...styles.highlightButton } : { ...styles.button },
@@ -373,7 +387,31 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
           },
         ]}
       >
-        <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
+        {isMapped ? (
+          <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                color: colors.steelBlue.color,
+                ...theme.fontConfig.medium,
+                textAlign: 'right',
+              }}
+              nativeID={'find-product-text'}
+            >
+              Find Product
+            </Text>
+            <Icon
+              type="font-awesome5"
+              name="arrow-circle-right"
+              size={12}
+              style={{
+                marginLeft: 6,
+              }}
+              color={colors.steelBlue.color}
+            />
+          </View>
+        )}
       </TouchableOpacity>
 
       <Modal
@@ -421,7 +459,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                 },
               ]}
             >
-              Replace Product
+              {isMapped ? 'Replace Product' : 'Find Product'}
             </Text>
             <Text
               style={{
@@ -440,7 +478,9 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {Strings.SUGGESTED_PRODUCTS}
+            {isMapped
+              ? Strings.SUGGESTED_PRODUCTS
+              : Strings.SUGGESTED_PRODUCTS?.replace('replace', 'map')}
           </Text>
           <View
             style={{

@@ -277,7 +277,7 @@ export const CfaOrderScreen: React.FC = () => {
     const filterParams = [
       ...getSelectedIds(ListInputItemOptions.cfa),
       ...getSelectedIds(ListInputItemOptions.divisions),
-      ...getSelectedIds(ListInputItemOptions.customers)
+      ...getSelectedIds(ListInputItemOptions.customers),
     ]?.filter((x) => x !== undefined);
 
     const params = {
