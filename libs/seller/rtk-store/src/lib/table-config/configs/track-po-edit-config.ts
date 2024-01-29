@@ -28,17 +28,17 @@ export const trackPoEditConfig: Record<TrackPOEditColumnKey, ColumnConfig> = {
     alignment: 'flex-end',
     sortField: 'tax',
   },
+  uploadedQty: {
+    name: 'Uploaded Qty',
+    alignment: 'flex-end',
+    sortField: 'uploadedQty',
+  },
   orderSaving: {
     name: 'Order Saving',
     alignment: 'flex-end',
     sortField: 'orderSavings',
   },
-  uploadedQty: {
-    name: 'Uploaded Qty',
-    alignment: 'flex-end',
-    sortField: 'uploadedQty',
-    isComponent: true,
-  },
+
   packSize: {
     name: 'Pack Size',
     alignment: 'flex-end',
@@ -53,5 +53,6 @@ export const trackPoEditConfig: Record<TrackPOEditColumnKey, ColumnConfig> = {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
+    isComponent: true,
   },
 };

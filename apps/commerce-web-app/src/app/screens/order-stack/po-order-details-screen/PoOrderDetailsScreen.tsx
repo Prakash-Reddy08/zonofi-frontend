@@ -77,7 +77,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const workspaceId = principalWorkspaceDetails?.sellerId;
   const [sortDirection, setSortDirection] = useState('ASC');
   const [sortBy, setSortBy] = useState('sequence');
-  const columnConfig = UseTableConfigSelector('TrackPODetails');
+  const poEditConfig = useAppSelector(getConfigByTableKey('trackPoEdit'));
+  const trackPoConfig = UseTableConfigSelector('TrackPODetails');
+  const columnConfig = isEdit ? poEditConfig : trackPoConfig;
 
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const searchScreenName = 'poOrderDetailsScreen';

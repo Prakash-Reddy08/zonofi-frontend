@@ -8,12 +8,12 @@ import {
   ThemeContext,
   OrderStatusTags,
 } from '@zonofi/shared';
-import { View } from 'react-native';
+import { TouchableOpacity, View, Image } from 'react-native';
 import { EditLineData, POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { isArray } from 'lodash';
 import _ from 'lodash';
 import { ReplaceProduct } from '../replace-product/replace-product';
+import { AddToOrder } from '@zonofi/seller-design-system';
 export interface PoOrderEditListProps {
   data: EditLineData[];
   setData: (value: EditLineData[]) => void;
@@ -42,7 +42,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
   setIsOpen,
   setSelectedProductId,
   poFileId,
-  updateEditableData
+  updateEditableData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -76,8 +76,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
           isHyperLink: true,
           navigate: () => {
             setIsOpen(true);
-            item?.skuCode &&
-              setSelectedProductId(item?.skuCode);
+            item?.skuCode && setSelectedProductId(item?.skuCode);
           },
         },
         productTitle: item?.productTitle,
@@ -92,21 +91,25 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
           '-'
         ),
         packSize: item?.packSize ?? '-',
-        uploadedQty: item?.uploadedQty,
         pts: item?.pts,
-        orderedQty: item?.newQty,
         orderedAmt: item?.orderedAmt,
         tax: item?.tax,
         orderSaving: item?.orderSaving,
-        divisions: item?.divisionName || '-',
-        actions: (
+        uploadedQty: item.uploadedQty,
+        orderedQty: (
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
             }}
           >
-            { item?.poFileLineId && item?.orderNumber && (
+            <AddToOrder
+              product={item as any}
+              productInOrder={item}
+              setOrderData={updateEditableData}
+              showDelete={false}
+            />
+            {item?.poFileLineId && item?.orderNumber && (
               <ReplaceProduct
                 currentLineData={item}
                 parentListData={data}
@@ -114,10 +117,23 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
                 updateEditableData={updateEditableData}
               />
             )}
+            {item?.orderNumber && (
+              <TouchableOpacity
+                onPress={() =>
+                  updateEditableData('deleteLine', item?.productVariantId, {
+                    ...item,
+                    isEdited: true,
+                  })
+                }
+              >
+                <Image
+                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                />
+              </TouchableOpacity>
+            )}
           </View>
         ),
       };
-      
     });
   };
   return (

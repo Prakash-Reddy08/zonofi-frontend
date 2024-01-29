@@ -533,12 +533,13 @@ export type TrackPOEditColumnKey =
 | 'orderNo'
 | 'status'
 | 'pts'
-| 'orderedQty'
 | 'orderedAmt'
 | 'tax'
 | 'orderSaving'
 | 'packSize'
-| 'uploadedQty';
+| 'uploadedQty'
+| 'orderedQty'
+;
 
 
 export type CartColumnKey =
