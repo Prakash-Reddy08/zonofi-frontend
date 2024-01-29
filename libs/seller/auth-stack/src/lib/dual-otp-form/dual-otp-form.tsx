@@ -44,7 +44,6 @@ import {
   useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useResendOTPMutation,
-  useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
