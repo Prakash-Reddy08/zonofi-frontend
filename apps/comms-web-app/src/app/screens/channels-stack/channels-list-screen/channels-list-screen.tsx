@@ -20,10 +20,12 @@ import {
   useAppSelector,
   getInviteChannelData,
   updateInviteChannelData,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
+  const channel = useAppSelector(getCurrentChannel);
   const [openModal, setOpenModal] = useState(false);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
@@ -100,6 +102,8 @@ export const ChannelsListScreen: React.FC = () => {
             <Conversation
               openDetailsDrawer={openChannelDetails}
               addCustomerModal={() => setOpenModal(true)}
+              currentChannelId={channel?.id}
+              canType={!['principal', 'app']?.includes(channel?.type)}
             />
           </div>
         </div>

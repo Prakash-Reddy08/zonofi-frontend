@@ -1,4 +1,4 @@
-export interface Thread {
+export interface ThreadOld {
   id: string;
   spaceName: string;
   location: [];

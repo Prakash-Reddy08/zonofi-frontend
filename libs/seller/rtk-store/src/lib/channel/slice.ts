@@ -1,12 +1,6 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import {
-  ChannelListResponse,
-  StoredFolder,
-  Folder,
-  ChannelMembers,
-  Channel,
-} from './model';
+import { ChannelListResponse, StoredFolder, Folder, Channel } from './model';
 import { communicationApi } from './api';
 import { updateChannelListForUnreadHelper } from './helpers/use-update-channel-list-for-unread';
 import { updateChannelListForSearchQueryHelper } from './helpers/use-update-channel-list-search-query';
@@ -176,6 +170,9 @@ export const commsSlice = createSlice({
           state.channels[updatedChannel.id] = updatedChannel as Channel;
         }
       }
+      if (state.isUnreadSwitchEnabled) {
+        updateChannelListForUnread(true);
+      }
     },
     removeChannel(state, action: PayloadAction<string>) {
       const channelId = action.payload;
@@ -184,6 +181,8 @@ export const commsSlice = createSlice({
         ([key, _v]) => key !== channelId
       );
       state.channels = Object.fromEntries(filteredChannels);
+      const newChannelId = Object.keys(state.channels)[0];
+      state.currentChannelId = newChannelId;
     },
     clearAllChannelData(state) {
       state.channels = {};
@@ -230,12 +229,6 @@ export const commsSlice = createSlice({
           payload: channelId,
         };
         commsSlice.caseReducers.removeChannel(state, payload);
-        const newChannelId = Object.keys(state.channels)[0];
-        const newPayload = {
-          ...action,
-          payload: newChannelId,
-        };
-        commsSlice.caseReducers.updateCurrentChannel(state, newPayload);
       }
     );
     builder.addMatcher(
@@ -247,12 +240,6 @@ export const commsSlice = createSlice({
           payload: channelId,
         };
         commsSlice.caseReducers.removeChannel(state, payload);
-        const newChannelId = Object.keys(state.channels)[0];
-        const newPayload = {
-          ...action,
-          payload: newChannelId,
-        };
-        commsSlice.caseReducers.updateCurrentChannel(state, newPayload);
       }
     );
   },
