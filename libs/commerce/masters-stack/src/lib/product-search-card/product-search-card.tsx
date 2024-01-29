@@ -46,6 +46,7 @@ export interface ProductSearchCardProps {
     productVariantId: number,
     updatedLineData: EditLineData
   ) => void;
+  isActiveForOrder?: boolean;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -67,6 +68,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   isShowAddToOrder = false,
   orderData,
   setOrderData,
+  isActiveForOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -234,16 +236,28 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       isKeyboardActive={isKeyboardActiveRow}
       left={
         <View>
-          <Text
-            style={{
-              fontSize: 16,
-              // paddingBottom: 8,
-              fontWeight: '600',
-              color: theme.text.primary,
-            }}
-          >
-            {Parser(name ?? '')}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                fontSize: 16,
+                // paddingBottom: 8,
+                fontWeight: '600',
+                color: theme.text.primary,
+                marginRight: 4
+              }}
+            >
+              {Parser(name ?? '')}
+            </Text>
+            {isActiveForOrder === false && (
+              <Icon
+                name="locked"
+                type="fontisto"
+                size={16}
+                color="#D8534E"
+                style={{ marginBottom: 3 }}
+              />
+            )}
+          </View>
           <View style={{ flexDirection: 'row', marginVertical: 5 }}>
             {item?.isSpecial && getTag('Special Product', SVGS.Special)}
             {collections &&

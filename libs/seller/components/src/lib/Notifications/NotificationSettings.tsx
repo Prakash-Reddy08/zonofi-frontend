@@ -188,6 +188,7 @@ export const NotificationSettings: React.FC = () => {
             fontSize: 16,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
+            marginBottom: 5,
           }}
         >
           Notification Settings

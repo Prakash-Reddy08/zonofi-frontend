@@ -797,6 +797,7 @@ export interface CreateCustomerDetails {
   stateCode: string;
   countryCode: string;
   cityName: string;
+  id?: string;
 }
 
 export interface CreateCustomerShippingAddress {

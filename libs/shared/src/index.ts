@@ -89,3 +89,4 @@ export * from './lib/add-action-modal/add-action-modal';
 export * from './lib/tab-navigator/tab-navigator';
 export * from './lib/drawer-tab/drawer-tab';
 export * from './lib/pubnub';
+export * from './lib/switch/switch';

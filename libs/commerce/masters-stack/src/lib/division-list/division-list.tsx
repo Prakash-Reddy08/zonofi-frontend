@@ -4,8 +4,10 @@ import {
   ColumnConfig,
   ColumnKey,
   CustomSvg,
+  Environment,
   ThemeContext,
   colors,
+  getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -45,6 +47,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
     SVGS.SortIcon
   );
 
+  const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   const getRowCellDataMap = (data: Division[]) => {
     return data.map((division, index) => {
       return {
@@ -72,6 +76,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                     paddingHorizontal: 15,
                     borderRadius: 4,
                     backgroundColor: hovered ? '#4481B41F' : 'inherit',
+                    alignItems: 'center'
                   },
                 ]}
                 onPress={() => onClickEdit && onClickEdit(division?.id)}
@@ -79,7 +84,9 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                 <CustomSvg
                   svg={SVGS.CreateIcon}
                   colors={{
-                    fill: colors.steelBlue.color,
+                    fill: isPharmconnect
+                      ? colors.steelBlue.color
+                      : theme.secondary,
                   }}
                 />
                 <Text
@@ -87,7 +94,9 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                     {
                       fontSize: 16,
                       marginLeft: 5,
-                      color: colors.steelBlue.color,
+                      color: isPharmconnect
+                        ? colors.steelBlue.color
+                        : theme.secondary,
                       ...theme.fontConfig.regular,
                     },
                   ]}
