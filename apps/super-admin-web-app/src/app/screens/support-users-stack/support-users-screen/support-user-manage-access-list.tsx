@@ -32,7 +32,7 @@ import {
 import moment from 'moment';
 import { useLocation } from 'react-router-dom';
 import { Toast, ToastType } from '@zonofi/seller-design-system';
-import WarningModal from 'libs/seller/components/src/lib/Settings/warningModal';
+import { WarningModal } from '@zonofi/super-admin-components';
 
 const initialRoleList = [
   { id: 'cfa', mainText: 'CFA' },
@@ -183,6 +183,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       (item) => item.workspace.id === customerWorkspace.id
     );
 
+    console.log('foundWorkSpaceRoleEntry ', foundWorkSpaceRoleEntry);
     setAccessDetails({
       actionType: ActionType.EDIT_ACCESS,
       customerName: customerWorkspace.spaceName,
@@ -537,8 +538,7 @@ export const SupportUserManageAccessList: React.FC<Props> = ({
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(accessList ?? []) ?? []}
-        TableStyles={{
-          position: 'relative',
+        tableContainerStyles={{
           zIndex: -1,
         }}
       />

@@ -1,78 +1,52 @@
-import React, { useContext, useState, useRef } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  ActivityIndicator,
-} from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import {
-  ThemeContext,
-  Avatar,
-  AllInclusiveTable,
-  ColumnKey,
-  ColumnConfig,
-  colors,
-  titleTruncate,
-  hash,
-  fontConfig,
-  CustomPopUp,
-  Button,
-  Modal as RNModal,
-  DropDownOptions,
-  AssignedCustomersColumnKey,
-  SelectDropDown,
-  LoadingSpinner,
-} from '@zonofi/shared';
-import dayjs from 'dayjs';
-import Icon from 'react-native-easy-icon';
-import { styled } from '@mui/material/styles';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import WarningModal from 'libs/seller/components/src/lib/Settings/warningModal';
+import {
+  AllInclusiveTable,
+  Avatar,
+  Button,
+  ColumnConfig,
+  ColumnKey,
+  CustomPopUp,
+  DropDownOptions,
+  LoadingSpinner,
+  SelectDropDown,
+  ThemeContext,
+  colors,
+  fontConfig,
+  hash,
+  titleTruncate,
+} from '@zonofi/shared';
+import dayjs from 'dayjs';
+import React, { useContext, useRef, useState } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
-import Popup from 'reactjs-popup';
-import {
-  EmptyView,
-  Toast,
-  ToastType,
-  Z_SVGS,
-} from '@zonofi/seller-design-system';
-import {
-  useGetIsUserPermitted,
-  useReactTableCell,
-} from '@zonofi/seller-utilities';
+import { Popper } from '@mui/material';
+import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
+import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   TeamMember,
+  getRolesList,
+  getUserData,
   getWorkspaceId,
   useAppSelector,
-  useUpdateTeamMemberInviteMutation,
-  UserType,
-  getUserData,
-  getConfigByTableKey,
-  getRolesList,
-  useUpdateCustomerMutation,
-  useLazyGetUserSupportListQuery,
-  useDeleteCustomerMutation,
   useCreateSupportUserMutation,
-  useLazyGetCustomersQuery,
+  useDeleteCustomerMutation,
   useLazyGetAllCfaLocationsQuery,
+  useLazyGetCustomersQuery,
+  useLazyGetUserSupportListQuery,
+  useUpdateTeamMemberInviteMutation,
 } from '@zonofi/seller-rtk-store';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import { SupportUserDetailsDrawer } from './support-user-details-drawer';
-import { TextInput } from 'react-native';
-import { timeZoneOptions } from 'libs/seller/components/src/lib/FirmDetails/constants';
-import { SelectDynamicDropDown } from '@zonofi/commerce-design-system';
-import MuiModal from '@mui/material/Modal';
-import { SVGS } from '@zonofi/seller-components';
-import { Popper } from '@mui/material';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import moment from 'moment';
 import { Modal } from 'react-native';
+import Popup from 'reactjs-popup';
+import { WarningModal } from '@zonofi/super-admin-components';
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
