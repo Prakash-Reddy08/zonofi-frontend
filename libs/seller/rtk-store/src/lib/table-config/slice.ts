@@ -2,7 +2,8 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ColumnKey, ColumnConfig, TableKey } from '@zonofi/shared';
 import {
-  trackPOConfig,
+  cfaTrackPOConfig,
+  customerTrackPOConfig,
   invoicesConfig,
   invoiceDetailsConfig,
   principalSchemeConfig,
@@ -18,7 +19,8 @@ import {
   cfaSelectCustomerConfig,
   cartConfig,
   cfaOrderConfig,
-  trackPODetailsConfig,
+  cfaTrackPODetailsConfig,
+  customerTrackPODetailsConfig,
   customerOrderConfig,
   principalOrderConfig,
   customerProductConfig,
@@ -60,6 +62,7 @@ import {
   orderEditUploadConfig,
   bulkCustomerUploadConfig,
   headDivisionConfig,
+  trackPoEditConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -70,7 +73,8 @@ interface TableConfig {
 
 export const initialTableConfigState: TableConfig = {
   config: {
-    trackPO: trackPOConfig,
+    cfaTrackPO: cfaTrackPOConfig,
+    customerTrackPO: customerTrackPOConfig,
     principalOrders: principalOrderConfig,
     customerOrders: customerOrderConfig,
     cfaOrders: cfaOrderConfig,
@@ -86,7 +90,8 @@ export const initialTableConfigState: TableConfig = {
     cfaCustomers: cfaCustomerConfig,
     cfaSelectCustomer: cfaSelectCustomerConfig,
     cart: cartConfig,
-    trackPODetails: trackPODetailsConfig,
+    cfaTrackPODetails: cfaTrackPODetailsConfig,
+    customerTrackPODetails: customerTrackPODetailsConfig,
     customerProducts: customerProductConfig,
     cfaProducts: cfaProductConfig,
     principalProducts: principalProductConfig,
@@ -127,7 +132,8 @@ export const initialTableConfigState: TableConfig = {
     commsDetailsTeamMembers: commsDetailsTeamMembersConfig,
     orderEditUpload: orderEditUploadConfig,
     bulkCustomerUpload: bulkCustomerUploadConfig,
-    headDivisions: headDivisionConfig
+    headDivisions: headDivisionConfig,
+    trackPoEdit: trackPoEditConfig,
   },
 };
 

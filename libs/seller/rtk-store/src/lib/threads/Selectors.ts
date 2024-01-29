@@ -1,5 +1,10 @@
 import { replaceThreads, threadsAdapter, updateThreads } from './slice';
-import { dispatch, RootState, store, Thread } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  RootState,
+  store,
+  ThreadOld,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import moment from 'moment';
 
@@ -7,7 +12,7 @@ export const threadsSelectors = threadsAdapter.getSelectors(
   (state: RootState) => state.threads
 );
 
-export const getAllThreads = () => {
+export const getAllThreadsOld = () => {
   return threadsSelectors.selectAll(store.getState());
 };
 
@@ -22,7 +27,7 @@ export const getAllThreadsIds = () => {
 export const updateUnreadMessageCountsThreads = (payload: any) => async () => {
   const unreadMessageCounts = payload;
 
-  const threads: Thread[] = [];
+  const threads: ThreadOld[] = [];
   Object.entries(unreadMessageCounts).forEach(([key, value]) => {
     if (value) {
       const threadById = threadsSelectors.selectById(store.getState(), key);

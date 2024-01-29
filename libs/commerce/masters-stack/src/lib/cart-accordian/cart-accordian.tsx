@@ -3,8 +3,10 @@ import {
   ColumnConfig,
   ColumnKey,
   CustomAccordianList,
+  Environment,
   OrderImportSourceEnum,
   colors,
+  getConfigValue,
 } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
@@ -54,7 +56,27 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
   getGroupedLineData,
   isDetailsLoading,
 }) => {
-  const columnConfig = useAppSelector(getConfigByTableKey('cart'));
+  
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('cart')
+  );
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  const filteredColumnConfig = React.useMemo(
+    () =>
+      isPharmConnect
+        ? columnConfig
+        : {
+            ...columnConfig,
+            pts: {
+              // @ts-ignore
+              ...columnConfig?.pts,
+              name: 'Buyer Price',
+            },
+          },
+    [columnConfig, isPharmConnect]
+  );
+  
   const selectedTab = useAppSelector(getSelectedCartTab);
 
   const manaulOrderLines = useMemo(
@@ -96,7 +118,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
               setSort={setSort}
               poFileId={item.id}
               item={item}
-              columnConfig={columnConfig!}
+              columnConfig={filteredColumnConfig!}
               skuCount={item.lines?.length ?? 0}
               orderData={item.lines ?? []}
               getGroupedLineData={getGroupedLineData}
@@ -124,7 +146,7 @@ export const CartAccordian: React.FC<CartAccordianProps> = ({
       <OrderCartTable
         sort={sort}
         setSort={setSort}
-        columnConfig={columnConfig!}
+        columnConfig={filteredColumnConfig!}
         orderData={manaulOrderLines}
         poFileId={orderData[0].id}
         getGroupedLineData={getGroupedLineData}

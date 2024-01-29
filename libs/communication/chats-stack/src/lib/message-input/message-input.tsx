@@ -70,6 +70,7 @@ export const MessageInput: FC<MessageInputProps> = (
     senderInfo,
     typingIndicator,
     filePreviewRenderer,
+    isThread,
     ...otherTextAreaProps
   } = props;
 
@@ -92,6 +93,7 @@ export const MessageInput: FC<MessageInputProps> = (
     onSend,
     onBeforeSend,
     typingIndicator,
+    isThread,
   });
 
   const inputRef = useRef<HTMLTextAreaElement>(null);

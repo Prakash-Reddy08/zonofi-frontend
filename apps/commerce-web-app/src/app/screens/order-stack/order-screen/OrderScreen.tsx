@@ -122,7 +122,7 @@ export const OrderScreen: React.FC = () => {
   const [poList, setPOList] = useState<PoFile[]>([]);
 
   const orderColumnConfig = UseTableConfigSelector('Orders');
-  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
+  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('customerTrackPO'));
 
   //TODO: whole screen has to be revamped
   const [sortBy, setSortBy] = useState('orderDate');
@@ -720,7 +720,7 @@ export const OrderScreen: React.FC = () => {
                     key:
                       selectedTab === 0
                         ? userTypeConfigMap[loggedInUserType]
-                        : 'trackPO',
+                        : 'customerTrackPO',
                     toggleColumn: val.key,
                   })
                 );

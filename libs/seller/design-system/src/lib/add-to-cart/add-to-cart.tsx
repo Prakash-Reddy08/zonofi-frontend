@@ -52,7 +52,7 @@ interface AddToCartProps {
   keyboardItemMetaData?: KeyboardItemMetaData;
   isQtyInfo?: boolean;
   isMapped?: boolean;
-  remappedContent?: JSX.Element;
+  remappedContent?: JSX.Element | null;
 }
 
 enum Action {

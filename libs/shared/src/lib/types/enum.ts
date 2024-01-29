@@ -507,6 +507,7 @@ export enum MessageType {
   FILE = 'file',
   IMAGE = 'image',
   FORWARD = 'forward',
+  ISSUE = 'issue',
 }
 
 export enum AppId {

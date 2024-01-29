@@ -76,6 +76,7 @@ export const DivisionList: React.FC<DivisionListProps> = ({
                     paddingHorizontal: 15,
                     borderRadius: 4,
                     backgroundColor: hovered ? '#4481B41F' : 'inherit',
+                    alignItems: 'center'
                   },
                 ]}
                 onPress={() => onClickEdit && onClickEdit(division?.id)}

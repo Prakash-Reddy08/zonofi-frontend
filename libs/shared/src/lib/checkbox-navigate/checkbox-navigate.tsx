@@ -56,7 +56,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
             whiteSpace: 'nowrap',
             cursor: 'pointer',
             textDecoration: isHyperLink === false ? 'none' : 'underline',
-            color: isHyperLink === false ? '#000000' : theme.table.underline,
+            color: isHyperLink === false ? theme.text.primary : theme.table.underline,
           }}
           id="generic-table-cell-text"
         >
