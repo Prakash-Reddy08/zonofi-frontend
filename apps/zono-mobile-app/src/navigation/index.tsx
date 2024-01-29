@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
-import { Text } from 'react-native';
+import { Platform, Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
 import {
   ZONOAPPROUTES,
@@ -18,6 +18,8 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PrincipalStack } from './principal-stack';
 import { SplashScreen } from '../app/SplashScreen';
 import { RootStackParamList } from './stack-param-list';
+import * as RNFS from '@dr.pogodin/react-native-fs';
+import React from 'react';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -63,9 +65,37 @@ export const AppNavigator = () => {
   );
 };
 
+const cleanCacheOnLogOut = async () => {
+  try {
+    const cacheDirectoryPath = RNFS.CachesDirectoryPath;
+    const directoryContents = await RNFS.readDir(cacheDirectoryPath);
+
+    if (Platform.OS === 'ios') {
+      RNFS.readDir(directoryContents[0].path).then((val) => {
+        val.map((file) => {
+          RNFS.unlink(file.path);
+        });
+      });
+    } else {
+      if (directoryContents.length > 0) {
+        const paths = directoryContents.map((val) => val.path);
+        await Promise.all(paths.map((file) => RNFS.unlink(file)));
+      }
+    }
+  } catch (error) {
+    console.error('Error cleaning cache:', error);
+  }
+};
+
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const { onMessagingInitialNotification } = useNotificationServices();
+
+  React.useEffect(() => {
+    if (!isAuthenticated) {
+      cleanCacheOnLogOut();
+    }
+  }, [isAuthenticated]);
 
   return (
     <NavigationContainer

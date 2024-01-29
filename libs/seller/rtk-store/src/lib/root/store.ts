@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { localAppStorage } from './local-storage';
-import { persistReducer, persistStore } from 'redux-persist';
+import { persistReducer, persistStore, purgeStoredState } from 'redux-persist';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
 import { workspaceSlice } from '../workspace';
@@ -34,6 +34,7 @@ const persistConfig = {
 
 const rootReducer = (state: any, action: any) => {
   if (action.type === 'userAuth/logOut') {
+    purgeStoredState(persistConfig);
     return appReducer(undefined, action);
   }
   return appReducer(state, action);

@@ -82,6 +82,7 @@
     "react-native-device-info": "*",
     "sp-react-native-in-app-updates": "*",
     "react-native-permissions": "*",
-    "react-native-mmkv-storage": "*"
+    "react-native-mmkv-storage": "*",
+    "@dr.pogodin/react-native-fs": "*"
   }
 }

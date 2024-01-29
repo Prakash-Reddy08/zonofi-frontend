@@ -10,6 +10,7 @@ import { Text, View, TouchableOpacity } from 'react-native';
 import { SVGS } from '../assets';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import {
+  Api,
   dispatch,
   getBottomTabBarHeight,
   logOut,
@@ -79,7 +80,10 @@ export const MoreOptionBottomSheetModal = forwardRef(
         label: Strings.LOGOUT,
         onPress: async () => {
           await logout();
-          dispatch(logOut());
+          try {
+            dispatch(Api.util.resetApiState());
+            dispatch(logOut());
+          } catch (err) {}
         },
       },
     };

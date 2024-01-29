@@ -1,12 +1,13 @@
 import { Platform } from 'react-native';
 import localforage from 'localforage';
-import EncryptedStorage from 'react-native-encrypted-storage';
+import { MMKVLoader } from 'react-native-mmkv-storage';
 
 const getLocalStorage = () => {
   if (Platform.OS === 'web') {
     return localforage;
   } else {
-    return EncryptedStorage;
+    const encryptedStorage = new MMKVLoader().withEncryption().initialize();
+    return encryptedStorage;
   }
 };
 

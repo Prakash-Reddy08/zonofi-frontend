@@ -69,6 +69,7 @@
     "@babel/plugin-proposal-export-default-from": "^7.18.10",
     "@babel/plugin-proposal-export-namespace-from": "^7.18.9",
     "@bugsnag/plugin-react": "^7.18.0",
+    "@dr.pogodin/react-native-fs": "^2.22.1",
     "@emotion/react": "11.11.1",
     "@emotion/styled": "11.11.0",
     "@gorhom/bottom-sheet": "^4",
