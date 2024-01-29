@@ -8,7 +8,7 @@ import {
   ThemeContext,
   OrderStatusTags,
 } from '@zonofi/shared';
-import { TouchableOpacity, View, Image } from 'react-native';
+import { TouchableOpacity, View, Image, Text } from 'react-native';
 import { EditLineData, POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import _ from 'lodash';
@@ -96,14 +96,24 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
         tax: item?.tax,
         orderSaving: item?.orderSaving,
         uploadedQty: item.uploadedQty,
-        orderedQty: (
+        orderedQty: item?.orderNumber ? (
+          <Text
+            style={{
+              color: theme.text.primary,
+              fontSize: 16,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            }}
+          >
+            {item?.uploadedQty}
+          </Text>
+        ) : (
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
             }}
           >
-            {item?.orderedAmt > 0 && (
+            {item?.skuCode?.length > 0 && (
               <AddToOrder
                 product={item as any}
                 productInOrder={item}
@@ -119,10 +129,11 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
                 parentListData={data}
                 poFileId={poFileId}
                 updateEditableData={updateEditableData}
-                isMapped={item?.orderedAmt > 0}
+                isMapped={item?.skuCode?.length > 0}
+                fromPODetails={true}
               />
             )}
-            {item?.orderNumber && (
+            {item?.skuCode?.length > 0 && (
               <TouchableOpacity
                 onPress={() =>
                   updateEditableData('deleteLine', item?.productVariantId, {

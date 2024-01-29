@@ -151,6 +151,8 @@ export const OrderDetailsScreen: React.FC = () => {
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const defaultSelectOrderItems = useAppSelector(getDefaultSelectOrderItems);
 
+  console.log('editableLines', editableData)
+
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
     {

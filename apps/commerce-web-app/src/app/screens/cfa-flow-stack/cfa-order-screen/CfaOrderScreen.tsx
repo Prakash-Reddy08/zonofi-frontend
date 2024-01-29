@@ -91,6 +91,8 @@ export const CfaOrderScreen: React.FC = () => {
   const ordersColumnConfig = UseTableConfigSelector('Orders');
   const [filterEmptyPO, setFilterEmptyPO] = useState(false);
 
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
+
   const selectedOrderTab = location.state && location.state.selectedTab;
   const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
   const [pageNo, setPageNo] = useState(location?.state?.pageNo ?? 1);
@@ -352,10 +354,10 @@ export const CfaOrderScreen: React.FC = () => {
   }, [selectedTab]);
 
   const tabs = isPharmConnect
-    ? ['All', `Waiting For Approval (${wfcCount})`, 'Track PO']
+    ? isDev
+      ? ['All', `Waiting For Approval (${wfcCount})`, 'Track PO']
+      : ['All', `Waiting For Approval (${wfcCount})`]
     : ['All', `Waiting For Approval (${wfcCount})`];
-
-  // const tabs = ['All', `Waiting For Approval (${wfcCount})`];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)

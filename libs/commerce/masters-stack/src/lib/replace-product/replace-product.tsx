@@ -51,6 +51,7 @@ interface ReplaceProductProps {
     updatedLineData: EditLineData,
     poFileLineId?: string
   ) => void;
+  fromPODetails?: boolean;
 }
 
 const boxHeight = 350;
@@ -60,7 +61,8 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   parentListData,
   poFileId,
   updateEditableData,
-  isMapped,
+  isMapped = true,
+  fromPODetails = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -123,22 +125,55 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     )?.productVariants[0];
 
     if (currentSelectedProduct && customerId) {
-      manualMapping({
-        inviteId: customerId,
-        body: {
-          workspaceId: selectedPrincipal.sellerId,
-          POLines: [
-            {
-              POFileId: poFileId,
-              POLineId: currentLineData?.poFileLineId,
-              principleProductName: currentSelectedProduct?.name,
-              productVariantId: currentSelectedProduct?.productVariantId,
-              principalErpSku: currentSelectedProduct?.sku,
-              isOrderSubmitted: true,
-            },
-          ],
-        },
-      });
+      if (isMapped && !fromPODetails) {
+        manualMapping({
+          inviteId: customerId,
+          body: {
+            workspaceId: selectedPrincipal.sellerId,
+            POLines: [
+              {
+                POFileId: poFileId,
+                POLineId: currentLineData?.poFileLineId,
+                principleProductName: currentSelectedProduct?.name,
+                productVariantId: currentSelectedProduct?.productVariantId,
+                principalErpSku: currentSelectedProduct?.sku,
+                isOrderSubmitted: true,
+              },
+            ],
+          },
+        });
+      } else {
+        let disc = 0;
+        if (selectedProduct?.promotions) {
+          disc = selectedProduct?.promotions[0]?.discount
+            ? Number(selectedProduct?.promotions[0]?.discount)
+            : 0;
+        }
+        const qty = currentLineData?.orderedQty ?? 0;
+        const systemModifiedQty =
+          qty + (qty % currentSelectedProduct?.minOrderQty);
+
+        const updatedLineData: EditLineData = {
+          ...currentLineData,
+          skuCode: currentSelectedProduct?.sku,
+          productTitle: {
+            text: currentSelectedProduct?.name,
+            promotionId: 0,
+          },
+          pts: currentSelectedProduct?.price ?? 0 / 100 - disc,
+          productVariantId: currentSelectedProduct?.productVariantId,
+          newQty: systemModifiedQty,
+          orderedAmt: 0,
+          isEdited: true,
+        };
+        updateEditableData(
+          'findProduct',
+          currentLineData?.productVariantId,
+          updatedLineData,
+          currentLineData?.poFileLineId ?? ''
+        );
+      }
+
       setSelectedProduct(currentSelectedProduct);
     }
   };
@@ -312,19 +347,13 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         orderedAmt: 0,
         isEdited: true,
       };
-      isMapped
-        ? updateEditableData(
-            'remapLine',
-            currentLineData?.productVariantId,
-            updatedLineData,
-            currentLineData?.poFileLineId ?? ''
-          )
-        : updateEditableData(
-            'findProduct',
-            currentLineData?.productVariantId,
-            updatedLineData,
-            currentLineData?.poFileLineId ?? ''
-          );
+      isMapped &&
+        updateEditableData(
+          'remapLine',
+          currentLineData?.productVariantId,
+          updatedLineData,
+          currentLineData?.poFileLineId ?? ''
+        );
 
       setOpen(false);
       setSearchedValue('');

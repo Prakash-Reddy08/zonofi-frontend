@@ -56,6 +56,7 @@ export const OrdersCart: React.FC = () => {
 
   const miniCartState = useAppSelector(getCartModalState);
   const extendedCartState = useAppSelector(getExtendedCartState);
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
@@ -322,7 +323,7 @@ export const OrdersCart: React.FC = () => {
                       fromCart={true}
                       minWidth={150}
                       defaultMOQ={line?.product?.MOQ}
-                      remappedContent={renderFindProduct()}
+                      remappedContent={isDev ? renderFindProduct() : null}
                       isMapped={
                         (line.status === OrderStatusEnum.MAPPED ||
                         line.status === OrderStatusEnum.ORDER_CREATED) &&
@@ -402,7 +403,7 @@ export const OrdersCart: React.FC = () => {
                   minWidth={150}
                   defaultMOQ={line?.product?.MOQ}
                   isQtyInfo={true}
-                  remappedContent={renderFindProduct()}
+                  remappedContent={isDev ? renderFindProduct() : null}
                   isMapped={
                     (line.status === OrderStatusEnum.MAPPED ||
                       line.status === OrderStatusEnum.ORDER_CREATED) &&

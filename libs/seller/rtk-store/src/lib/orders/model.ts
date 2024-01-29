@@ -1554,6 +1554,7 @@ export interface EditLineData {
   promotionIds?: string[];
   orderId?: number;
   packSize?: number;
+  distributorErpSku?: string;
 }
 
 export interface ProductTitle {

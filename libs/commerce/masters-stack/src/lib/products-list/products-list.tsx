@@ -15,6 +15,7 @@ import {
   scrollToItem,
   KeyboardAction,
   CustomerProductColumnKey,
+  getConfigValue,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -97,6 +98,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -247,7 +249,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       >
         {name}
       </p>
-      {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
+      {!isActiveForOrder &&
+        loggedInUserType === 'cfa' &&
+        isDev &&
+        renderLock(id)}
     </View>
   );
 
@@ -428,6 +433,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 />
                 {!product?.isActiveForOrderCfaIds?.includes(cfaId) &&
                   loggedInUserType === 'cfa' &&
+                  isDev &&
                   renderLock(product?.id)}
               </View>
             )

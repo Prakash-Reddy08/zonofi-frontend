@@ -4,6 +4,7 @@ import {
   OrderStatusEnum,
   ThemeContext,
   colors,
+  getConfigValue,
   highlight,
 } from '@zonofi/shared';
 import React, { useContext, useState, useEffect, useRef } from 'react';
