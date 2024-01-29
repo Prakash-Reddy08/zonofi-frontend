@@ -497,6 +497,11 @@ export enum ReturnOrderLineStatusEnum {
   Rejected = 'REJECTED',
 }
 
+export enum ModalType {
+  NATIVE = 'Native',
+  MUI = 'Mui',
+}
+
 export enum MessageType {
   TEXT = 'text',
   FILE = 'file',

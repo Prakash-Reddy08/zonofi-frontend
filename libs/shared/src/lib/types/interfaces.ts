@@ -198,9 +198,11 @@ export type PrincipalTeamInvitesColumnKey =
 
 export type SupportUserColumnKey =
   | 'user'
+  | 'mobile'
   | 'email'
-  | 'assignedCustomers'
-  | 'actions';
+  | 'access'
+  | 'manage'
+  | 'action';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
@@ -746,6 +748,7 @@ export type TableKey =
   | 'principalSchemesCfa'
   | 'supportUser'
   | 'assignedCustomers'
+  | 'supportUserManageAccess'
   | 'commsCustomers'
   | 'commsTeamMembers'
   | 'orderEdit'
@@ -778,6 +781,12 @@ export type SupportCustomersColumnKey =
   | 'select'
   | 'role';
 
+export type SupportUserManageAccessColumnKey =
+  | 'access'
+  | 'role'
+  | 'cfaLocation'
+  | 'expiryDate'
+  | 'action';
 export type CommsCustomersColumnKey =
   | 'customerName'
   | 'customerCode'

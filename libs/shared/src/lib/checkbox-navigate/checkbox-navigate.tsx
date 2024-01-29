@@ -169,10 +169,15 @@ export const NavigateLink: React.FC<NavigateProps> = ({
             ? {
                 color: theme.table.underline,
                 fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
                 textDecorationLine: 'underline',
                 cursor: 'pointer',
               }
-            : {}),
+            : {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+              }),
         }}
         nativeID="generic-table-cell-text"
       >
