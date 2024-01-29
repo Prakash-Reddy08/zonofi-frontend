@@ -1,5 +1,10 @@
 import { CartPOFileDisplayData } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  Environment,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -12,7 +17,8 @@ export interface CartCardProps {
 export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const PtsText = isPharmConnect ? 'PTS' : 'Buyer Price';
   return (
     <View
       style={{
@@ -66,7 +72,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
           >
             {data?.discountedUnitPrice !== '-' ? (
               <Text style={{ marginRight: 5 }}>
-                PTS:
+                {`${PtsText}:`}
                 <Text
                   style={{ textDecorationLine: 'line-through', marginRight: 5 }}
                 >
@@ -75,7 +81,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
                 {data?.discountedUnitPrice}
               </Text>
             ) : (
-              `PTS: ${data.pts} `
+              `${PtsText}: ${data.pts} `
             )}
 
             {`${data.savings !== '-' ? '| Savings: ' : ''}`}

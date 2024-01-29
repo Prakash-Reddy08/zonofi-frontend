@@ -26,7 +26,7 @@ import {
   TextField,
 } from '@mui/material';
 import { isArray } from 'lodash';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { SHARED_SVGS } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -457,9 +457,9 @@ export const useDrawer = ({
                 <img src={tabIcons[index].icon} />
               )
             ) : focus ? (
-              <img src={SVGS.DetailsGreen} />
+              <img src={SHARED_SVGS.DetailsGreen} />
             ) : (
-              <img src={SVGS.Details} />
+              <img src={SHARED_SVGS.Details} />
             )
           }
         />

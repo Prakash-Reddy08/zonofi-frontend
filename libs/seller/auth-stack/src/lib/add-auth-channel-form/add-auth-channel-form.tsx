@@ -32,15 +32,20 @@ import {
   dispatch,
   getIsAuthenticated,
   getOtp,
+  updateLoginTime,
   updateOtp,
   updateToken,
+  updateUserRoles,
   useAddMfaChannelMutation,
   useAppSelector,
+  useGetMappedWorkspacesForSupportUserMutation,
+  useGetUserPermissionsMutation,
   useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
+import moment from 'moment';
 
 const TIMEOUT = 30;
 const CELL_COUNT = 4;
@@ -63,6 +68,10 @@ export const AddAuthChannelForm: React.FC<any> = () => {
   const [verifyOtp, verifyOtpResponse] = useVerifyOTPMutation();
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
+
+  const [getMappedWorkspacesForSupportUser] =
+    useGetMappedWorkspacesForSupportUserMutation();
+  const [getUserPermissions] = useGetUserPermissionsMutation();
 
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
 
@@ -200,13 +209,26 @@ export const AddAuthChannelForm: React.FC<any> = () => {
       });
     }
     if (verifyOtpResponse?.isSuccess) {
+      // Update user roles
+      !_.isEmpty(verifyOtpResponse?.data?.workspaceRoles) &&
+        dispatch(updateUserRoles(verifyOtpResponse?.data?.workspaceRoles));
+      dispatch(updateLoginTime(moment().valueOf()));
+
       if (verifyOtpResponse.data.role === 'support') {
+        getMappedWorkspacesForSupportUser({
+          supportUserId: verifyOtpResponse?.data?.id,
+        });
         dispatch(authenticate());
         navigateToFunc(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
       } else if (verifyOtpResponse.data.role === 'admin') {
         dispatch(authenticate());
         navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
       } else {
+        if (!['support', 'admin'].includes(verifyOtpResponse?.data?.role)) {
+          getUserPermissions({
+            roleSlugs: verifyOtpResponse?.data?.workspaceRoles || [],
+          });
+        }
         fetchWorkspaces();
       }
     } else {

@@ -112,11 +112,25 @@ export const ProductsScreen: React.FC = () => {
   const productsConfig = UseTableConfigSelector('Products');
 
   const columnConfig = useMemo(() => {
+    const filteredConfig = isZonoDigital
+      ? {
+          ...productsConfig,
+          pts: {
+            ...productsConfig?.pts,
+            name: 'Buyer Price',
+          },
+          ptr: {
+            ...productsConfig?.ptr,
+            name: 'Seller Price',
+          },
+        }
+      : productsConfig;
+
     if (!isZonoDigital && userType === 'principal') {
-      const { action, ...rest } = productsConfig;
+      const { action, ...rest } = filteredConfig;
       return rest;
     } else {
-      return productsConfig;
+      return filteredConfig;
     }
   }, [isZonoDigital]);
 
@@ -514,6 +528,7 @@ export const ProductsScreen: React.FC = () => {
         data={item?.productVariants[0]}
         enableDivider={true}
         keyboardItemMetaData={keyboardItemMetaData}
+        isActiveForOrder={item?.isActiveForOrder}
       />
     );
   };
@@ -661,9 +676,9 @@ export const ProductsScreen: React.FC = () => {
                             fontWeight: theme.fontConfig.semiBold.fontWeight,
                           }}
                         >
-                          + Add Products &nbsp;
+                          + Add Products&nbsp;
                           <CustomSvg
-                            svg={SVGS.DropDown}
+                            svg={SVGS.SmallDropdown}
                             colors={{
                               fill: '#2C9AD9',
                             }}
@@ -780,6 +795,7 @@ export const ProductsScreen: React.FC = () => {
         closeDrawer={onCloseDrawer}
         selectedId={selectedId}
         showAddToCart={selectedTab !== 1}
+        fetchProducts={getProducts}
       />
       <ProductAddDrawer
         getProducts={getProducts}
