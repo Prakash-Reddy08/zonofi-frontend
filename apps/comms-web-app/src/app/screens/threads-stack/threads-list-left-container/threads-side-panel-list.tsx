@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ThreadsTab } from './threads-tab';
 import { usePubNub } from 'pubnub-react';
 import { useGetAllChannelsMetaData } from '@zonofi/shared';
@@ -17,11 +17,22 @@ export const ThreadsSidePanelList: React.FC = () => {
   useEffect(() => {
     dispatch(upsertThread(channelMetadata));
   }, [channelMetadata]);
+  const allThreads = useAppSelector(getAllThreads);
 
-  const threadData = useAppSelector(getAllThreads).map((thread) => ({
-    ...thread,
-    unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
-  }));
+  const threadData = useMemo(
+    () =>
+      allThreads
+        .map((thread) => ({
+          ...thread,
+          unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+        }))
+        .sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        ),
+    [allThreads, unReadMessagesCount]
+  );
 
   return (
     <div

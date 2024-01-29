@@ -28,6 +28,7 @@ import {
   updateUnreadMessageCount,
   getUnreadMesssageCount,
   getCurrentThreadId,
+  upsertThread,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
 
@@ -238,6 +239,16 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
               },
             })
           );
+          if (isThread) {
+            dispatch(
+              upsertThread({
+                [message.channel]: {
+                  latestMessage: message.message.text || message.message.type,
+                  latestMessageTimeToken: message.timetoken as string,
+                },
+              })
+            );
+          }
         }
         await setMessageDelivered(pubnub, message);
 
