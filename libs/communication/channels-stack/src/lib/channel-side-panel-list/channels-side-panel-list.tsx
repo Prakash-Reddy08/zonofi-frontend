@@ -807,7 +807,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               <ListItemIcon style={listItemIconStyle}>
                 {listItem?.isFolder && (
                   <Icon
-                    name={isFolderOpen ? 'caretdown' : 'caretup'}
+                    name={isFolderOpen ? 'caretdown' : 'caretright'}
                     style={{ marginRight: 8 }}
                     size={8}
                     color="#BFC0C2"

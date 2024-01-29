@@ -2,6 +2,10 @@ import * as React from 'react';
 import { ThemeContext, colors, globalStyles } from '@zonofi/shared';
 import { styled } from '@mui/material/styles';
 import { Switch } from '@mui/material';
+import {
+  getIsUnreadSwitchEnabled,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export interface IThreadsSidePanelHeaderProps {
   test?: any;
@@ -9,8 +13,7 @@ export interface IThreadsSidePanelHeaderProps {
 
 export const ThreadsSidePanelHeader = (props: IThreadsSidePanelHeaderProps) => {
   const { theme } = React.useContext(ThemeContext);
-  const [isUnreadSwitchEnabled, setIsUnreadSwitchEnabled] =
-    React.useState(false);
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
   const SwitchButton = styled(Switch)(
     ({ theme, value = { isUnreadSwitchEnabled } }) => ({

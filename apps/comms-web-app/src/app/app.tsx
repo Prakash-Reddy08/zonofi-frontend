@@ -2,8 +2,10 @@ import React from 'react';
 import { PersistGate } from 'redux-persist/integration/react';
 import {
   dispatch,
+  getIsUnreadSwitchEnabled,
   getUserData,
   persistor,
+  updateChannelListForUnread,
   upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -14,6 +16,7 @@ import { useChannelMembersAndUnreadMessages } from '@zonofi/communication-compon
 
 function App(): JSX.Element {
   const userId = useAppSelector(getUserData).id;
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
   const pubnub = new PubNub({
     publishKey: 'pub-c-03b2a2d2-188f-4eaf-8871-fd9a5c969e3b',

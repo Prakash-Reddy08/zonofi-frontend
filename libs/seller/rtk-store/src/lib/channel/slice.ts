@@ -176,6 +176,9 @@ export const commsSlice = createSlice({
           state.channels[updatedChannel.id] = updatedChannel as Channel;
         }
       }
+      if (state.isUnreadSwitchEnabled) {
+        updateChannelListForUnread(true);
+      }
     },
     removeChannel(state, action: PayloadAction<string>) {
       const channelId = action.payload;
