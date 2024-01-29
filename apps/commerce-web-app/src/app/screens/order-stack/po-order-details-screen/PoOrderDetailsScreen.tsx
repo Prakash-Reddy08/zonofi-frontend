@@ -12,6 +12,7 @@ import {
   Modal,
   Button,
   colors,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -60,7 +61,14 @@ import {
   UseTableConfigSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
-import { Linking, View, Image, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  Linking,
+  View,
+  Image,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -80,7 +88,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [toast, setToast] = useState(false);
   const [activeModalType, setActiveModalType] = useState('');
   const [showWarningModal, setShowWarningModal] = useState(false);
-  
 
   const [selectedProductId, setSelectedProductId] = useState('');
   const [isOpen, setIsOpen] = React.useState(false);
@@ -130,7 +137,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   };
 
   const getPayload = () => {
-   return  {
+    return {
       workspaceId: workspaceId,
       body: {
         pofileId: poFileId,
@@ -148,8 +155,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         sortDirection,
       },
       dispatchFilters: Object.keys(appliedFilters)?.length === 0,
-    }
-  }
+    };
+  };
 
   const renderWarningModal = (content: {
     type: 'warning' | 'success';
@@ -167,7 +174,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           <View style={styles.warningModalIconContainer}>
             {content.type === 'warning' ? (
               <Image
-                source={{ uri: SVGS.WarningSymbol }}
+                source={{ uri: SHARED_SVGS.WarningIcon }}
                 style={{
                   height: 100,
                   width: 100,
@@ -319,9 +326,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         quantity: line?.newQty,
         poFileLineId: line?.poFileLineId ?? '',
       };
-      if (
-        line?.unMapped === false
-      ) {
+      if (line?.unMapped === false) {
         updatedLines?.push({
           ...lineData,
           orderd: line?.orderId,
@@ -353,9 +358,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
         workpsaceId: selectedPrincipal.sellerId,
       },
     });
-    setIsEdit(false)
+    setIsEdit(false);
   };
-    const getErrorMessages = (msg: string[]) => {
+  const getErrorMessages = (msg: string[]) => {
     let productNames = '';
     msg?.forEach((string) => {
       const str = string
@@ -377,7 +382,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }, 12000);
   };
 
-
   useEffect(() => {
     if (
       updatePOFileResponse?.isSuccess &&
@@ -385,7 +389,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     ) {
       setIsEdit(false);
       fetch(getPayload());
-       
+
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
       setActiveModalType('saveSuccess');
@@ -506,8 +510,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
     appliedFilters,
     sortDirection,
   ]);
-  
-  console.log('editableLines', editableData )
+
+  console.log('editableLines', editableData);
 
   const handleNavigate = (id: number) => {
     if (loggedInUserType === 'distributor') {
@@ -623,7 +627,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     updatedLineData: EditLineData,
     poFileLineId?: string
   ) => {
-    console.log('poFileLineId', poFileLineId)
+    console.log('poFileLineId', poFileLineId);
     const selectedLineIndex = editableData?.findIndex(
       (line) => line?.poFileLineId === poFileLineId
     );
@@ -644,7 +648,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         }
         break;
       case 'findProduct':
-        console.log('heyyy')
+        console.log('heyyy');
         if (selectedLineIndex !== -1) {
           const newEditableData = [...editableData];
           newEditableData[selectedLineIndex] = {
