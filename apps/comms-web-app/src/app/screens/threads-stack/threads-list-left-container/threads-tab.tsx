@@ -10,7 +10,7 @@ import {
 import { Avatar } from '@zonofi/comms-channels-stack';
 import {
   dispatch,
-  getCurrentChannelId,
+  getCurrentThreadId,
   updateCurrentThread,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -74,13 +74,13 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
 export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
-  const currentChannel = useAppSelector(getCurrentChannelId);
+  const currentThread = useAppSelector(getCurrentThreadId);
 
   return (
     <div
       style={{
         ...styles.container,
-        backgroundColor: currentChannel === tab.id ? '#E0F2FF' : 'transparent',
+        backgroundColor: currentThread === tab.id ? '#E0F2FF' : 'transparent',
       }}
       onClick={() => dispatch(updateCurrentThread(tab.id))}
     >
