@@ -39,54 +39,57 @@ function Routes() {
     }
   }, [workspaceData?.id]);
 
-  const userId = useAppSelector(getUserData).id;
-  const [pubnub, setPubnub] = React.useState<PubNub | null>(null);
+  // const userId = useAppSelector(getUserData).id;
+  // const [pubnub, setPubnub] = React.useState<PubNub | null>(null);
 
   // Effect to initialize PubNub when userId becomes available
-  React.useEffect(() => {
-    if (userId) {
-      const newPubnub = new PubNub({
-        publishKey: 'pub-c-03b2a2d2-188f-4eaf-8871-fd9a5c969e3b',
-        subscribeKey: 'sub-c-b591f5ea-228c-11eb-bca3-12c13681665f',
-        userId: userId,
-      });
-      setPubnub(newPubnub);
-    }
-  }, [userId]);
+  // React.useEffect(() => {
+  //   if (userId) {
+  //     const newPubnub = new PubNub({
+  //       publishKey: 'pub-c-03b2a2d2-188f-4eaf-8871-fd9a5c969e3b',
+  //       subscribeKey: 'sub-c-b591f5ea-228c-11eb-bca3-12c13681665f',
+  //       userId: userId,
+  //     });
+  //     setPubnub(newPubnub);
+  //   }
+  // }, [userId]);
 
-  const { unreadMessages } = useGetUnreadMessageCount(pubnub);
+  // const { unreadMessages } = useGetUnreadMessageCount(pubnub);
 
-  useEffect(() => {
-    dispatch(updateUnreadMessageCount(unreadMessages));
-  }, [unreadMessages]);
+  // useEffect(() => {
+  //   dispatch(updateUnreadMessageCount(unreadMessages));
+  // }, [unreadMessages]);
 
-  React.useEffect(() => {
-    if (pubnub) {
-      try {
-        const channelGroup = `${userId}_CGD`;
-        const inboundChannel = `${userId}_inbound_v1`;
-        pubnub.subscribe({
-          channels: [`${userId}_zonofi_alerts`, inboundChannel],
-          channelGroups: [channelGroup],
-          withPresence: true,
-        });
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  }, [pubnub, userId]);
+  // React.useEffect(() => {
+  //   if (pubnub) {
+  //     try {
+  //       const channelGroup = `${userId}_CGD`;
+  //       const inboundChannel = `${userId}_inbound_v1`;
+  //       pubnub.subscribe({
+  //         channels: [`${userId}_zonofi_alerts`, inboundChannel],
+  //         channelGroups: [channelGroup],
+  //         withPresence: true,
+  //       });
+  //     } catch (e) {
+  //       console.error(e);
+  //     }
+  //   }
+  // }, [pubnub, userId]);
 
   return (
+  // return pubnub ? (
+  //   <PubNubProvider client={pubnub}>
+  //     <Suspense fallback={<div>Loading...</div>}>
+  //       {connectedPOD.pod === 'pharmConnect' ? (
+  //         <AppNavigator />
+  //       ) : (
+  //         <AppNavigatorOld />
+  //       )}
+  //     </Suspense>
+  //   </PubNubProvider>
+  // ) : (
     <Suspense fallback={<div>Loading...</div>}>
-      {pubnub ? (
-        <PubNubProvider client={pubnub}>
-          {connectedPOD.pod === 'pharmConnect' ? (
-            <AppNavigator />
-          ) : (
-            <AppNavigatorOld />
-          )}
-        </PubNubProvider>
-      ) : connectedPOD.pod === 'pharmConnect' ? (
+      {connectedPOD.pod === 'pharmConnect' ? (
         <AppNavigator />
       ) : (
         <AppNavigatorOld />

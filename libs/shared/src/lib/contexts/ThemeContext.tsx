@@ -1005,7 +1005,7 @@ const appTheme: AppTheme = {
         background: colors.ghostWhite.color,
         text: colors.gray.primary,
         foreground: colors.antiFlashWhite.color,
-        highlight: colors.steelBlue.color,
+        highlight: colors.zonoDigitalBlue.color,
         input: colors.white.color,
         border: colors.gainsBoro.primary,
         header: colors.white.color,
