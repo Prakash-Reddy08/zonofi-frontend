@@ -78,7 +78,7 @@ export const AppHeader = ({
         ? selectedPrincipalName
         : sidebarKeyDisplayTextMap[selectedSidebarKey];
     if (loggedInUserType !== 'distributor' && selectedSidebarKey === 'sales') {
-      displayText = workspace;
+      displayText = workspace?.businessDetails?.legalName ?? '';
     }
     if (loggedInUserType === 'super-admin') {
       displayText = sidebarKeyDisplayTextMapForSuperAdmin[location.pathname];
