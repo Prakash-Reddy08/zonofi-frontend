@@ -10,6 +10,7 @@ import {
   Modal,
   Button,
   OrderStatusTags,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   View,
@@ -53,6 +54,8 @@ export interface OrderDetailsHeaderProps {
   openAuditLogs?: (value: boolean) => void;
   disableSaveChanges?: boolean;
   multiMappingAvailable?: boolean;
+  showOrderLogs?: boolean;
+  fromPoDetails?: boolean;
 }
 
 interface HoverableButtonProps {
@@ -84,6 +87,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   openAuditLogs,
   disableSaveChanges,
   multiMappingAvailable,
+  showOrderLogs = true,
+  fromPoDetails = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -92,6 +97,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const [highlight, setHighlight] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [activeModalType, setActiveModalType] = useState('');
+  console.log('fromPoDetails', fromPoDetails)
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
     if (selectedIds && selectedIds.length > 0) {
@@ -215,7 +221,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           <View style={styles.warningModalIconContainer}>
             {content.type === 'warning' ? (
               <Image
-                source={{ uri: SVGS.WarningSymbol }}
+                source={{ uri: SHARED_SVGS.WarningIcon }}
                 style={{
                   height: 100,
                   width: 100,
@@ -313,13 +319,13 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   };
 
   const onGoBack = () => {
-      if (isEdit && !disableSaveChanges) {
-        setShowModal(true);
-        setActiveModalType('cancel');
-      } else {
-        goBack();
-      }
-  }
+    if (isEdit && !disableSaveChanges) {
+      setShowModal(true);
+      setActiveModalType('cancel');
+    } else {
+      goBack();
+    }
+  };
 
   const performActions = () => {
     setIsEdit && setIsEdit(false);
@@ -446,169 +452,175 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           </TouchableOpacity>
         ) : (
           <>
-            <HoverableButton
-              child={
-                <>
-                  <CustomSvg
-                    svg={SVGS.TimeLine}
-                    colors={{ fill: theme.filter.highlight }}
-                  />
-                  <Text
-                    style={{
-                      ...theme.fontConfig.regular,
-                      fontSize: 16,
-                      color: theme.filter.highlight,
-                      lineHeight: 21,
-                      marginLeft: 8,
-                    }}
-                  >
-                    Order Log
-                  </Text>
-                </>
-              }
-              id={8}
-              disabled={false}
-              onClick={() => openAuditLogs && openAuditLogs(true)}
-            />
+            {showOrderLogs && (
+              <HoverableButton
+                child={
+                  <>
+                    <CustomSvg
+                      svg={SVGS.TimeLine}
+                      colors={{ fill: theme.filter.highlight }}
+                    />
+                    <Text
+                      style={{
+                        ...theme.fontConfig.regular,
+                        fontSize: 16,
+                        color: theme.filter.highlight,
+                        lineHeight: 21,
+                        marginLeft: 8,
+                      }}
+                    >
+                      Order Log
+                    </Text>
+                  </>
+                }
+                id={8}
+                disabled={false}
+                onClick={() => openAuditLogs && openAuditLogs(true)}
+              />
+            )}
             {isCfaView &&
               (status === OrderStatusEnum.SUBMITTED ||
-                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER) &&
+                status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER ||
+                fromPoDetails
+                ) &&
               (isEdit ? (
-                <>
-                  <HoverableButton
-                    child={
-                      <Text
-                        style={{
-                          color: colors.steelBlue.color,
-                          fontSize: 16,
-                          ...theme.fontConfig.bold,
-                        }}
-                      >
-                        Cancel
-                      </Text>
-                    }
-                    id={1}
-                    disabled={false}
-                    onClick={() => {
-                      if (!disableSaveChanges) {
-                        setShowModal(true);
-                        setActiveModalType('cancel');
-                      } else {
-                        performActions();
+                  <>
+                    <HoverableButton
+                      child={
+                        <Text
+                          style={{
+                            color: colors.steelBlue.color,
+                            fontSize: 16,
+                            ...theme.fontConfig.bold,
+                          }}
+                        >
+                          Cancel
+                        </Text>
                       }
-                    }}
-                  />
+                      id={1}
+                      disabled={false}
+                      onClick={() => {
+                        if (!disableSaveChanges) {
+                          setShowModal(true);
+                          setActiveModalType('cancel');
+                        } else {
+                          performActions();
+                        }
+                      }}
+                    />
 
-                  <TouchableOpacity
-                    style={{
-                      backgroundColor: disableSaveChanges
-                        ? theme.disabledButton.background
-                        : colors.steelBlue.color,
-                      ...styles.actionButton,
-                    }}
-                    disabled={disableSaveChanges}
-                    onPress={() => {
-                      setShowModal(true);
-                      setActiveModalType('saveChanges');
-                    }}
-                  >
-                    {savingChanges ? (
-                      <LoadingSpinner
-                        size={'small'}
-                        color={colors.white.color}
-                      />
-                    ) : (
-                      <>
+                    <TouchableOpacity
+                      style={{
+                        backgroundColor: disableSaveChanges
+                          ? theme.disabledButton.background
+                          : colors.steelBlue.color,
+                        ...styles.actionButton,
+                      }}
+                      disabled={disableSaveChanges}
+                      onPress={() => {
+                        setShowModal(true);
+                        setActiveModalType('saveChanges');
+                      }}
+                    >
+                      {savingChanges ? (
+                        <LoadingSpinner
+                          size={'small'}
+                          color={colors.white.color}
+                        />
+                      ) : (
+                        <>
+                          <Text
+                            style={{
+                              ...theme.fontConfig.bold,
+                              fontSize: 16,
+                              color: false
+                                ? theme.disabledButton.text
+                                : colors.white.color,
+                            }}
+                          >
+                            Save Changes
+                          </Text>
+                          <Icon
+                            type="material"
+                            name="check-circle"
+                            color={
+                              false
+                                ? theme.disabledButton.text
+                                : colors.white.color
+                            }
+                            size={16}
+                            style={{ marginLeft: 8 }}
+                          />
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  </>
+                ) : (
+                  <>
+                    <HoverableButton
+                      child={
+                        <>
+                          <CustomSvg
+                            svg={SVGS.CreateIcon}
+                            colors={{ fill: theme.filter.highlight }}
+                          />
+                          <Text
+                            style={{
+                              ...theme.fontConfig.regular,
+                              fontSize: 16,
+                              color: theme.filter.highlight,
+                              lineHeight: 21,
+                              marginLeft: 8,
+                            }}
+                          >
+                            Edit
+                          </Text>
+                        </>
+                      }
+                      id={0}
+                      disabled={isDataEmpty}
+                      onClick={() => setIsEdit && setIsEdit(true)}
+                    />
+                    {!fromPoDetails && (
+                      <TouchableOpacity
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          backgroundColor: colors.middleGreen.color,
+                          borderRadius: 4,
+                          paddingVertical: 8,
+                          paddingHorizontal: 12,
+                        }}
+                        onPress={() => {
+                          if (multiMappingAvailable) {
+                            setShowModal(true);
+                            setActiveModalType('acknowledge');
+                          } else {
+                            onSubmit && onSubmit();
+                          }
+                        }}
+                        disabled={isDataEmpty}
+                      >
                         <Text
                           style={{
                             ...theme.fontConfig.bold,
                             fontSize: 16,
-                            color: false
-                              ? theme.disabledButton.text
-                              : colors.white.color,
+                            color: colors.white.color,
                           }}
                         >
-                          Save Changes
+                          Acknowledge Order
                         </Text>
                         <Icon
                           type="material"
                           name="check-circle"
-                          color={
-                            false
-                              ? theme.disabledButton.text
-                              : colors.white.color
-                          }
+                          color={colors.white.color}
                           size={16}
                           style={{ marginLeft: 8 }}
                         />
-                      </>
+                      </TouchableOpacity>
                     )}
-                  </TouchableOpacity>
-                </>
-              ) : (
-                <>
-                  <HoverableButton
-                    child={
-                      <>
-                        <CustomSvg
-                          svg={SVGS.CreateIcon}
-                          colors={{ fill: theme.filter.highlight }}
-                        />
-                        <Text
-                          style={{
-                            ...theme.fontConfig.regular,
-                            fontSize: 16,
-                            color: theme.filter.highlight,
-                            lineHeight: 21,
-                            marginLeft: 8,
-                          }}
-                        >
-                          Edit
-                        </Text>
-                      </>
-                    }
-                    id={0}
-                    disabled={isDataEmpty}
-                    onClick={() => setIsEdit && setIsEdit(true)}
-                  />
-                  <TouchableOpacity
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      backgroundColor: colors.middleGreen.color,
-                      borderRadius: 4,
-                      paddingVertical: 8,
-                      paddingHorizontal: 12,
-                    }}
-                    onPress={() => {
-                      if (multiMappingAvailable) {
-                        setShowModal(true);
-                        setActiveModalType('acknowledge');
-                      } else {
-                        onSubmit && onSubmit();
-                      }
-                    }}
-                    disabled={isDataEmpty}
-                  >
-                    <Text
-                      style={{
-                        ...theme.fontConfig.bold,
-                        fontSize: 16,
-                        color: colors.white.color,
-                      }}
-                    >
-                      Acknowledge Order
-                    </Text>
-                    <Icon
-                      type="material"
-                      name="check-circle"
-                      color={colors.white.color}
-                      size={16}
-                      style={{ marginLeft: 8 }}
-                    />
-                  </TouchableOpacity>
-                </>
-              ))}
+                  </>
+                ))}
 
             {showReOrderIcon &&
               !isEdit &&

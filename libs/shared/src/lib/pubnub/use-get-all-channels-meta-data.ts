@@ -33,8 +33,14 @@ export const useGetAllChannelsMetaData = (
             const newMetadata = { ...currentMetadata };
             response.data.forEach((item) => {
               if (item?.channel?.id && (item.channel as any)?.['custom']) {
+                const channel = item.channel as any;
+                const channelCustom = channel?.['custom'];
+                if (!channelCustom['latestMessageTimeToken']) {
+                  channelCustom['latestMessageTimeToken'] =
+                    new Date(channel?.updated).getTime().toString() + '0000';
+                }
                 newMetadata[item.channel.id] = {
-                  ...(item.channel as any)?.['custom'],
+                  ...channelCustom,
                   id: item.channel.id,
                 };
               }

@@ -7,6 +7,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_APP_ROUTES,
   Strings,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   UploadReturnFileRequest,
@@ -177,7 +178,7 @@ export const UploadReturnBatchLookupScreen: React.FC = () => {
               />
             ) : (
               <Image
-                source={{ uri: SVGS.WarningSymbol }}
+                source={{ uri: SHARED_SVGS.WarningIcon }}
                 style={{
                   height: 100,
                   width: 100,

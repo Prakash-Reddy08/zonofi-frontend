@@ -6,7 +6,8 @@ export interface CfaUpdateRequest {
   GSTNumber: string;
   businessPan: string;
   postalCode: string;
-  stateId: string;
+  stateCode?: string;
+  stateId?: string;
   workspaceId: string;
   country: string;
   cityId?: string;
@@ -18,6 +19,7 @@ export interface CfaUpdateRequest {
   numberOfCustomers?: number;
   numberOfDivisions?: number;
   email?: string;
+  id?: string;
 }
 
 export interface CfaCustomerRequest {

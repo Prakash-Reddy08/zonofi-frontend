@@ -7,4 +7,8 @@ export const headDivisionConfig: Record<HeadDivisionColumnKey, ColumnConfig> = {
   code: {
     name: 'Division Code',
   },
+  action: {
+    name: '',
+    field: 'component',
+  },
 };

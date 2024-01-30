@@ -15,6 +15,7 @@ import {
   scrollToItem,
   KeyboardAction,
   CustomerProductColumnKey,
+  getConfigValue,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -39,6 +40,7 @@ import {
 } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import { Hoverable } from 'react-native-web-hover';
+import Icon from 'react-native-easy-icon';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -79,6 +81,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [openLock, setOpenLock] = useState({
+    open: false,
+    id: 0,
+  });
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -92,6 +98,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -183,6 +190,71 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       };
     });
   }, []);
+  const renderLock = (id: number) => (
+    <CustomPopUp
+      icon={
+        <Icon
+          name="locked"
+          type="fontisto"
+          size={16}
+          color={openLock?.open && openLock?.id === id ? '#4481B4' : '#D8534E'}
+          style={{ marginBottom: 3 }}
+        />
+      }
+      open={openLock?.open && openLock?.id === id}
+      onOpen={() => setOpenLock({ open: true, id })}
+      onClose={() => setOpenLock({ open: false, id: 0 })}
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      content={
+        <Text
+          style={{
+            color: '#fff',
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+        >
+          Locked for Order
+        </Text>
+      }
+      padding={'10px'}
+      border={{
+        borderRadius: 3,
+      }}
+    />
+  );
+
+  const getProductTitle = (
+    name: string,
+    isActiveForOrder: boolean,
+    id: number
+  ) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <p
+        style={{
+          fontSize: 16,
+          color:
+            loggedInUserType === 'cfa'
+              ? isActiveForOrder
+                ? theme.text.primary
+                : '#808285'
+              : theme.text.primary,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          padding: 0,
+          margin: 0,
+          marginBottom: 3,
+          marginRight: 5,
+        }}
+      >
+        {name}
+      </p>
+      {!isActiveForOrder &&
+        loggedInUserType === 'cfa' &&
+        isDev &&
+        renderLock(id)}
+    </View>
+  );
 
   const getTag = (text: string, image: string, index: number) => {
     return (
@@ -240,6 +312,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       const disc = Number(product?.promotions[0]?.discount);
       //@ts-ignore
       const discType = product?.promotions[0]?.promotionType;
+      const cfaId = product?.cfas ? product?.cfas[0]?.cfaId : '';
+      const isActiveForOrder = product?.isActiveForOrderCfaIds
+        ? product?.isActiveForOrderCfaIds?.includes(cfaId)
+        : true;
       return {
         id: product.id,
         skuCode: product.sku,
@@ -311,42 +387,54 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
             product?.name?.length < 30 ? (
-              product?.name
+              getProductTitle(product?.name, isActiveForOrder, product?.id)
             ) : (
-              <CustomPopUp
-                icon={
-                  <p
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      padding: 0,
-                      margin: 0,
-                      marginBottom: 3,
-                    }}
-                  >
-                    {titleTruncate(product.name ?? '-', 20)}
-                  </p>
-                }
-                arrow={true}
-                color={'#9399B0'}
-                event={'hover'}
-                content={
-                  <span
-                    style={{
-                      color: colors.white.color,
-                      fontSize: 16,
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    {product.name}
-                  </span>
-                }
-                padding={'10px'}
-                border={{
-                  borderRadius: 3,
-                }}
-              />
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <CustomPopUp
+                  icon={
+                    <p
+                      style={{
+                        fontSize: 16,
+                        color:
+                          loggedInUserType === 'cfa'
+                            ? isActiveForOrder
+                              ? theme.text.primary
+                              : '#808285'
+                            : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        padding: 0,
+                        margin: 0,
+                        marginBottom: 3,
+                        marginRight: 5,
+                      }}
+                    >
+                      {titleTruncate(product.name ?? '-', 20)}
+                    </p>
+                  }
+                  arrow={true}
+                  color={'#9399B0'}
+                  event={'hover'}
+                  content={
+                    <Text
+                      style={{
+                        color: '#fff',
+                        fontSize: 16,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      }}
+                    >
+                      {product?.name}
+                    </Text>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+                {isActiveForOrder &&
+                  loggedInUserType === 'cfa' &&
+                  isDev &&
+                  renderLock(product?.id)}
+              </View>
             )
           ) : (
             '-'

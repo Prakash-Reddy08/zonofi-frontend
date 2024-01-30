@@ -9,6 +9,7 @@ import {
   useAppSelector,
   useLazyGetDocumentsQuery,
   useLogoutMutation,
+  updateUserProfile,
 } from '@zonofi/seller-rtk-store';
 import {
   HoverablePopUp,
@@ -52,7 +53,7 @@ export const LogoutMenu: React.FC<Props> = ({
     getProfile({
       sequenceNo: '1',
       subType: 'passport_photo',
-      entityId: user.id,
+      entityId: workspace.id,
       workspaceId: workspace.id,
       documentType: 'customer',
     });
@@ -63,6 +64,12 @@ export const LogoutMenu: React.FC<Props> = ({
       fetchProfile();
     }
   }, []);
+
+  useEffect(() => {
+    if (profileResponse?.isSuccess && !_.isEmpty(profileResponse?.data)) {
+      dispatch(updateUserProfile(profileResponse?.data[0]?.url))
+    }
+  }, [profileResponse])
 
   const getBackgroundColor = (hovered, theme) =>
     hovered

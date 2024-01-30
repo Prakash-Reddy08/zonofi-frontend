@@ -1,0 +1,114 @@
+import React from 'react';
+import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  CustomerWorkspace,
+  getConfigByTableKey,
+  getSearchKey,
+  useAppSelector,
+  useLazyGetCustomersQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  ListingPageBaseLayout,
+  TableSkeleton,
+  ThemeContext,
+} from '@zonofi/shared';
+import { useContext } from 'react';
+import { SupportUserManageAccessList } from './support-user-manage-access-list';
+import WorkSpaceSearchCard from './workspace-search-card';
+
+export const SupportUserManageAccessScreen: React.FC = () => {
+  const { theme } = useContext(ThemeContext);
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('supportUserManageAccess')
+  );
+  const [fetchCustomers, customersResponse] = useLazyGetCustomersQuery();
+  const searchTerm = useAppSelector(getSearchKey);
+  const [showSearchCard, setShowSearchCard] = React.useState(true);
+  const [fetchSearchCustomers, customersSearchResponse] =
+    useLazyGetCustomersQuery();
+
+  // pagination variables
+  const [pageNo, setPageNo] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(20);
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    getCustomer('keyEnter');
+  };
+
+  const getCustomer = (type) => {
+    const fetch = type === 'keyEnter' ? fetchCustomers : fetchSearchCustomers;
+    fetch({
+      pageNo,
+      pageSize,
+      search: searchTerm,
+    });
+  };
+
+  React.useEffect(() => {
+    fetchCustomers({
+      pageNo,
+      pageSize,
+    });
+  }, [pageNo, pageSize]);
+
+  React.useEffect(() => {
+    if (searchTerm?.length > 2) {
+      setShowSearchCard(true);
+      getCustomer('search');
+    }
+  }, [searchTerm]);
+
+  const renderSearchCard = (item: CustomerWorkspace, searchKey: string) => {
+    return <WorkSpaceSearchCard workspacename={item?.spaceName ?? ''} />;
+  };
+
+  return (
+    <ListingPageBaseLayout
+      colors={[
+        theme.table.linearGradient.primary,
+        theme.table.linearGradient.secondary,
+      ]}
+    >
+      <div style={{ paddingLeft: 16, paddingBlock: 4 }}>
+        <CustomHeader
+          heading={{ text: 'Manage Access' }}
+          left={['heading']}
+          right={['search', 'pagination']}
+          filter={{}}
+          pagination={{
+            pageNo,
+            pageSize,
+            setPageNo,
+            setPageSize: onSelectPage,
+            startRecord: customersResponse.data?.startRecord ?? 0,
+            endRecord: customersResponse.data?.endRecord ?? 0,
+            totalRecords: customersResponse.data?.total ?? 0,
+            lastPage: Math.ceil(customersResponse.data?.total / pageSize),
+          }}
+          search={{
+            searchData: customersSearchResponse?.data?.workspaces,
+            renderSearchCard: renderSearchCard,
+            handleKeyEnter: handleKeyEnter,
+            showSearchCard: showSearchCard,
+            placeholderText: 'Search by user, mobile number and email Id',
+            searchKeyboardHandler: false,
+          }}
+        />
+      </div>
+      {customersResponse.isFetching ? (
+        <TableSkeleton columnCount={5} />
+      ) : (
+        <SupportUserManageAccessList
+          columnConfig={columnConfig}
+          accessList={customersResponse.data?.workspaces ?? []}
+        />
+      )}
+    </ListingPageBaseLayout>
+  );
+};

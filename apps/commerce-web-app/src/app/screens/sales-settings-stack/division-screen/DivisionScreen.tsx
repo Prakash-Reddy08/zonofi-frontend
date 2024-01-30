@@ -46,6 +46,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { SelectChangeEvent } from '@mui/material';
+import Icon from 'react-native-easy-icon';
 
 export const DivisionScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
@@ -82,7 +83,9 @@ export const DivisionScreen: React.FC = () => {
     type: 'new',
   });
   const [selectedDivisionDetails, setSelectedDivisionDetails] =
-    useState<DivisionFormDetails>();
+    useState<Division>();
+  const [selectedHeadDivisionDetails, setSelectedHeadDivisionDetails] =
+    useState<HeadDivision>();
 
   const divisionColumnConfig = useAppSelector(getConfigByTableKey('divisions'));
   const headDivisionColumnConfig = useAppSelector(
@@ -221,15 +224,33 @@ export const DivisionScreen: React.FC = () => {
     return (
       <CustomPopUp
         icon={
-          <>
-            Add {props.label}&nbsp;
-            <CustomSvg
-              svg={SVGS.DropDown}
-              colors={{
-                fill: colors.steelBlue.color,
+          <View
+            style={{
+              backgroundColor: '#E8F4FA',
+              borderWidth: 2,
+              borderColor: '#2C9AD9',
+              borderRadius: 4,
+              borderStyle: 'solid',
+              padding: 8,
+            }}
+          >
+            <Text
+              style={{
+                color: '#2C9AD9',
+                fontSize: 15,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontWeight: theme.fontConfig.semiBold.fontWeight,
               }}
-            />
-          </>
+            >
+              + Add {props.label}&nbsp;
+              <CustomSvg
+                svg={SVGS.SmallDropdown}
+                colors={{
+                  fill: '#2C9AD9',
+                }}
+              />
+            </Text>
+          </View>
         }
         iconStyles={{
           padding: 10,
@@ -260,19 +281,19 @@ export const DivisionScreen: React.FC = () => {
               onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
               style={[
                 {
-                  paddingHorizontal: 14,
-                  paddingVertical: 10,
+                  paddingHorizontal: 12,
+                  paddingVertical: 8,
                   alignItems: 'center',
                   display: 'flex',
                   flexDirection: 'row',
                 },
               ]}
             >
-              <CustomSvg
-                svg={SVGS.AddCircle}
-                colors={{
-                  fill: colors.steelBlue.color,
-                }}
+              <Icon
+                type={'feather'}
+                name={'plus-circle'}
+                size={18}
+                style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
               />
               <Text
                 style={[
@@ -327,19 +348,25 @@ export const DivisionScreen: React.FC = () => {
       open: true,
       type: 'edit',
     });
-    const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
-      (division) => division?.id === selectedDivisionId
-    )[0];
 
-    setSelectedDivisionDetails({
-      id: selectedDivision?.id,
-      name: selectedDivision?.name,
-      code: selectedDivision?.code,
-      headDivision: {
-        label: selectedDivision?.headDivision?.name,
-        value: selectedDivision?.headDivision?.code,
-      },
-    });
+    if (selectedTab === 0) {
+      const selectedHeadDivision = listHeadDivisionAPIResponse?.data?.filter(
+        (division) => division?.id === selectedDivisionId
+      )[0];
+
+      setSelectedHeadDivisionDetails(selectedHeadDivision);
+    } else {
+      const selectedDivision = listDivisionAPIResponse?.data?.divisions?.filter(
+        (division) => division?.id === selectedDivisionId
+      )[0];
+
+      setSelectedDivisionDetails(selectedDivision);
+    }
+  };
+
+  const resetSelected = () => {
+    setSelectedDivisionDetails(undefined);
+    setSelectedHeadDivisionDetails(undefined);
   };
 
   return (
@@ -425,6 +452,7 @@ export const DivisionScreen: React.FC = () => {
               <HeadDivisionList
                 data={listHeadDivisionAPIResponse?.data}
                 columnConfig={columnConfig}
+                onClickEdit={onClickEdit}
               />
             ) : (
               <EmptyView
@@ -465,6 +493,8 @@ export const DivisionScreen: React.FC = () => {
         getHeadDivisions={getData}
         selectedTab={selectedTab}
         selectedDivisionDetails={selectedDivisionDetails}
+        selectedHeadDivisionDetails={selectedHeadDivisionDetails}
+        resetSelected={resetSelected}
       />
     </>
   );

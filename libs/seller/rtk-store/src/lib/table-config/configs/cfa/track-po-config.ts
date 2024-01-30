@@ -1,6 +1,6 @@
-import { ColumnConfig, TrackPOColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CFATrackPOColumnKey } from '@zonofi/shared';
 
-export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
+export const cfaTrackPOConfig: Record<CFATrackPOColumnKey, ColumnConfig> = {
   poNo: {
     name: 'PO Number',
   },
@@ -18,6 +18,10 @@ export const trackPOConfig: Record<TrackPOColumnKey, ColumnConfig> = {
     field: 'skuCount',
     sortField: 'skuCount',
     alignment: 'flex-end',
+  },
+  customerName: {
+    name: 'DT Name',
+    field: 'avatarNameStatus',
   },
   orderedValue: {
     name: 'Order Value',

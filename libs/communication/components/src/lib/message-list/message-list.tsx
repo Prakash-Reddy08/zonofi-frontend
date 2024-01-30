@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
 import {
   UserEntity,
@@ -14,10 +14,8 @@ import {
   addUserMetaData,
   dispatch,
   getAllUsersMetaData,
-  getCurrentChannelId,
   getCurrentChannelMessages,
   getCurrentChannelPagination,
-  getCurrentThreadId,
   updateChannelPagination,
   updateMessagesByChannelId,
   useAppSelector,
@@ -51,6 +49,7 @@ export interface CommonMessageListProps {
   /** This option only works when you use either `messageRenderer` or `bubbleRenderer`. It allows you to apply one of the custom renderers only to the messages selected by the filter. */
   filter?: (message: MessageEnvelope) => boolean;
   isThread?: boolean;
+  channel?: string;
 }
 
 /**
@@ -63,43 +62,32 @@ export interface CommonMessageListProps {
  */
 export const useMessageListCore = (props: CommonMessageListProps) => {
   const pubnub = usePubNub();
-  const { isThread } = props;
-
-  const channel = useAppSelector(getCurrentChannelId);
-  const thread = useAppSelector(getCurrentThreadId);
-  const currentChannel = useMemo(
-    () => (isThread ? thread : channel),
-    [channel, isThread, thread]
-  );
-  const prevChannel = usePrevious(currentChannel);
+  const { isThread, channel } = props;
+  const prevChannel = usePrevious(channel);
   const users = useAppSelector(getAllUsersMetaData);
   const requestMissingUser = (user: UserData) => {
     dispatch(addUserMetaData(user));
   };
 
-  const messages = useAppSelector(getCurrentChannelMessages(currentChannel));
+  const messages = useAppSelector(getCurrentChannelMessages(channel));
   const setMessages = useCallback(
     (messages: MessageEnvelope[]) => {
-      dispatch(
-        updateMessagesByChannelId({ channelId: currentChannel, messages })
-      );
+      dispatch(updateMessagesByChannelId({ channelId: channel, messages }));
     },
-    [currentChannel]
+    [channel]
   );
   const prevMessages = usePrevious(messages);
-  const paginationEnd = useAppSelector(
-    getCurrentChannelPagination(currentChannel)
-  );
+  const paginationEnd = useAppSelector(getCurrentChannelPagination(channel));
   const setPaginationEnd = useCallback(
     (value: boolean) => {
       dispatch(
         updateChannelPagination({
-          channelId: currentChannel,
+          channelId: channel,
           pagination: value,
         })
       );
     },
-    [currentChannel]
+    [channel]
   );
 
   const [scrolledBottom, setScrolledBottom] = useState(true);
@@ -190,7 +178,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     setFetchingMessages(true);
     try {
       const options = {
-        channels: [currentChannel],
+        channels: [channel],
         count: props.fetchMessages,
         start: (messages?.[0]?.timetoken as number) || undefined,
         includeMessageActions: true,
@@ -200,7 +188,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
         options
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
-        (response?.channels[currentChannel] || []).map((m) => {
+        (response?.channels[channel] || []).map((m) => {
           if (!users?.[m.uuid] && m.message.user)
             requestMissingUser(m.message.user);
           // const reactions = m.actions?.['reaction'];
@@ -230,7 +218,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
       setFetchingMessages(false);
     }
   }, [
-    currentChannel,
+    channel,
     messages,
     paginationEnd,
     props.fetchMessages,
@@ -247,7 +235,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   ) => {
     try {
       await pubnub.addMessageAction({
-        channel: currentChannel,
+        channel: channel,
         messageTimetoken: String(messageTimetoken),
         action: {
           type: 'reaction',
@@ -266,7 +254,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   ) => {
     try {
       await pubnub.removeMessageAction({
-        channel: currentChannel,
+        channel: channel,
         messageTimetoken,
         actionTimetoken,
       });
@@ -276,15 +264,15 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   };
 
   useEffect(() => {
-    if (!pubnub || !currentChannel) return;
-    if (currentChannel === prevChannel) return;
-    if (!initMessagesLoaded[currentChannel]) {
+    if (!pubnub || !channel) return;
+    // if (channel === prevChannel) return;
+    if (!initMessagesLoaded[channel]) {
       fetchHistory().then(() => {
-        setInitMessagesLoaded((curr) => ({ ...curr, [currentChannel]: true }));
+        setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));
       });
     }
   }, [
-    currentChannel,
+    channel,
     fetchHistory,
     initMessagesLoaded,
     messages.length,
@@ -304,7 +292,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
 
   return {
     addReaction,
-    channel: currentChannel,
+    channel,
     emojiPickerShown,
     fetchHistory,
     fetchingMessages,

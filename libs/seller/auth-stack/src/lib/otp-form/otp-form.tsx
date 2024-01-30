@@ -35,16 +35,20 @@ import {
   useAppSelector,
   useLazyGetWorkspaceQuery,
   useSendOTPMutation,
-  useUserSendOtpMutation,
   useVerifyOTPMutation,
   useLazyGetTeamInviteQuery,
   TeamInvite,
   useResendOTPMutation,
   getEmailOtp,
+  updateUserRoles,
+  updateLoginTime,
+  useGetMappedWorkspacesForSupportUserMutation,
+  useGetUserPermissionsMutation,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -89,7 +93,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const invite = useAppSelector(getCustomerInvite);
   const customerMobile = invite?.isMobile ?? true;
-  const [sendUserOtp, sendUserOTPResponse] = useUserSendOtpMutation();
   const userId = useAppSelector(getUser).id;
   const [locked, setLocked] = useState(false);
   const [timeLeft, setTimeLeft] = useState({ time: 0, uom: 'minutes' });
@@ -98,6 +101,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const emailOtpFromStore = useAppSelector(getEmailOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const [getMappedWorkspacesForSupportUser] =
+    useGetMappedWorkspacesForSupportUserMutation();
+  const [getUserPermissions] = useGetUserPermissionsMutation();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -150,6 +156,11 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         setError(alertMessage);
         setOtp('');
       } else {
+        // Update user roles
+        !_.isEmpty(verifyUserResponse?.data?.workspaceRoles) &&
+          dispatch(updateUserRoles(verifyUserResponse?.data?.workspaceRoles));
+        dispatch(updateLoginTime(moment().valueOf()));
+
         if (mfaStatus) {
           // MFA is enabled, second channel not added, go to add channel
           navigateFunction('/add-mfa-channel', {
@@ -165,12 +176,20 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         } else if (!isMobile && !customerMobile) {
           navigateToAddMobile && navigateToAddMobile(value);
         } else if (verifyUserResponse.data.role === 'support') {
+          getMappedWorkspacesForSupportUser({
+            supportUserId: verifyUserResponse?.data?.id,
+          });
           dispatch(authenticate());
           navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifyUserResponse.data.role === 'admin') {
           dispatch(authenticate());
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
+          if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
+            getUserPermissions({
+              roleSlugs: verifyUserResponse?.data?.workspaceRoles || [],
+            });
+          }
           fetchWorkspaces();
         }
       }
@@ -182,13 +201,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   const resendOTPInput = () => {
     isMobile
-      ? customerMobile
-        ? resendOtp({ authChannel: 'mobile', mobile: `091${value}` })
-        : sendUserOtp({
-            authChannel: 'mobile',
-            mobile: `091${value}`,
-            userId: userId,
-          })
+      ? resendOtp({ authChannel: 'mobile', mobile: `091${value}` })
       : resendOtp({ authChannel: 'email', email: value });
     setOtp('');
     setError('');
@@ -222,13 +235,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       //@ts-ignore
       if (resendOTPResponse?.error?.status === 404) {
         isMobile
-          ? customerMobile
-            ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
-            : sendUserOtp({
-                authChannel: 'mobile',
-                mobile: `091${value}`,
-                userId: userId,
-              })
+          ? sendOtp({ authChannel: 'mobile', mobile: `091${value}` })
           : sendOtp({ authChannel: 'email', email: value });
       } else {
         //@ts-ignore
@@ -236,8 +243,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       }
     }
     // handleOTPResponse(resendOTPResponse);
-    // handleOTPResponse(sendUserOTPResponse);
-  }, [resendOTPResponse, sendUserOTPResponse]);
+  }, [resendOTPResponse]);
 
   useEffect(() => {
     if (sendOTPResponse.isSuccess && sendOTPResponse?.data) {

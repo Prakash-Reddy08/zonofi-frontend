@@ -15,20 +15,9 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'title',
-                label: 'Product Title',
-                required: false,
+                label: 'Product Name',
+                required: true,
                 placeholder: 'Enter product name',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'textInput',
-                name: 'sku',
-                label: 'SKU Code',
-                required: false,
-                placeholder: 'Ex: 312068116462271666',
               },
             ],
           },
@@ -38,7 +27,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'description',
                 label: 'Description',
-                required: false,
+                required: true,
                 placeholder: 'Enter description',
               },
             ],
@@ -47,16 +36,27 @@ export const ProductsDrawerConfig: Record<
             inputs: [
               {
                 inputType: 'textInput',
+                name: 'sku',
+                label: 'SKU Code',
+                required: true,
+                placeholder: 'Ex: 312068116462271666',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
                 name: 'upc',
-                label: 'UPC',
-                required: false,
+                label: 'UPC Code',
+                required: true,
                 placeholder: 'Ex: DR394883F',
               },
               {
                 inputType: 'textInput',
                 name: 'hsn',
                 label: 'HSN Code',
-                required: false,
+                required: true,
                 placeholder: 'Ex: DR394883F',
               },
             ],
@@ -66,7 +66,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'dropdownInput',
                 name: 'headDivision',
-                label: 'Head Division',
+                label: 'Header Division',
                 required: false,
                 placeholder: 'Select',
               },
@@ -78,8 +78,26 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'dropdownInput',
                 name: 'division',
                 label: 'Division',
-                required: false,
+                required: true,
                 placeholder: 'Select Division',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'datePicker',
+                name: 'manufacturingDate',
+                label: 'Manufacturing Date',
+                required: true,
+                placeholder: 'MM/YYYY',
+              },
+              {
+                inputType: 'datePicker',
+                name: 'expiry',
+                label: 'Expiry Date',
+                required: true,
+                placeholder: 'MM/YYYY',
               },
             ],
           },
@@ -93,15 +111,15 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'pts',
-                label: 'PTS',
-                required: false,
+                label: 'Buyer Price',
+                required: true,
                 placeholder: '0.00',
               },
               {
                 inputType: 'textInput',
                 name: 'ptr',
-                label: 'PTR',
-                required: false,
+                label: 'Seller Price',
+                required: true,
                 placeholder: '0.00',
               },
             ],
@@ -111,15 +129,15 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'mrp',
-                label: 'MRP',
-                required: false,
+                label: 'MRP (Maximum Retail Price)',
+                required: true,
                 placeholder: '0.00',
               },
               {
                 inputType: 'dropdownInput',
                 name: 'tax',
                 label: 'Tax Category',
-                required: false,
+                required: true,
               },
             ],
           },
@@ -132,17 +150,17 @@ export const ProductsDrawerConfig: Record<
             inputs: [
               {
                 inputType: 'textInput',
-                name: 'uom',
-                label: 'Base Unit of Measurement',
-                required: false,
-                placeholder: 'Ex: Pcs',
+                name: 'minOrderQty',
+                label: 'MOQ (Min Order Quantity)',
+                required: true,
+                placeholder: 'Enter Min Order Quantity',
               },
               {
                 inputType: 'textInput',
                 name: 'packSize',
-                label: 'Pack Size',
-                required: false,
-                placeholder: 'Ex: 1',
+                label: 'MOQ (Max Order Quantity)',
+                required: true,
+                placeholder: 'Enter Max Order Quantity',
               },
             ],
           },
@@ -150,10 +168,35 @@ export const ProductsDrawerConfig: Record<
             inputs: [
               {
                 inputType: 'textInput',
+                name: 'uom',
+                label: 'Base Unit of Measurement',
+                required: true,
+                placeholder: 'Ex: Pcs',
+              },
+              {
+                inputType: 'textInput',
                 name: 'boxQty',
-                label: 'Box Quantity',
-                required: false,
+                label: 'Quantity',
+                required: true,
                 placeholder: 'Ex: 10',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'packSize',
+                label: 'Pack Size',
+                required: true,
+                placeholder: 'Ex: 1',
+              },
+              {
+                inputType: 'dropdownInput',
+                name: 'qtyMultiplier',
+                label: 'Quantity Multiplier',
+                required: true,
+                placeholder: 'Select',
               },
             ],
           },
@@ -162,7 +205,7 @@ export const ProductsDrawerConfig: Record<
     ],
   },
   inventory: {
-    tabName: 'Inventory',
+    tabName: 'Other Details',
     sections: [
       {
         sectionName: 'Stock and Sales',
@@ -219,40 +262,14 @@ export const ProductsDrawerConfig: Record<
               },
               {
                 inputType: 'textInput',
-                name: 'minOrderQty',
-                label: 'Min Order Qty',
+                name: 'shelfLife',
+                label: 'Shelf Life',
                 required: false,
-                placeholder: 'Ex: 10',
               },
             ],
           },
           {
             inputs: [
-              {
-                inputType: 'textInput',
-                name: 'maxOrderQty',
-                label: 'Max Order Qty',
-                required: false,
-                placeholder: 'Ex: 100',
-              },
-              {
-                inputType: 'textInput',
-                name: 'qtyMultiplier',
-                label: 'Qty Multiplier',
-                required: false,
-                placeholder: 'Ex: 2',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'textInput',
-                name: 'expiry',
-                label: 'Product Expiry',
-                required: false,
-                placeholder: 'MM/YYYY',
-              },
               {
                 inputType: 'textInput',
                 name: 'conditions',
@@ -266,9 +283,10 @@ export const ProductsDrawerConfig: Record<
             inputs: [
               {
                 inputType: 'textInput',
-                name: 'shelfLife',
-                label: 'Shelf Life',
+                name: 'warrentyInformation',
+                label: 'Warranty Information',
                 required: false,
+                placeholder: 'Enter few Warranty Information',
               },
             ],
           },

@@ -85,6 +85,8 @@
   --msg__reaction__margin: 10px 5px 0 0;
   --msg__reaction__padding: 0 7px 0 3px;
   --msg__reaction__wordSpacing: 2px;
+
+  --msg__issue-thread__border: 2px solid var(--chat--light__border--1);
 }
 
 /* ************************
@@ -211,6 +213,16 @@
     padding-left: 8px;
     display: flex;
     flex-direction: var(--msg__flexDirection);
+  }
+
+  &__issue-thread {
+    height: 45px;
+    width: 30px;
+    border-top: var(--msg__issue-thread__border);
+    border-left: var(--msg__issue-thread__border);
+    margin-top: 20px;
+    margin-left: 20px;
+    border-top-left-radius: 20px;
   }
 
   &__title {

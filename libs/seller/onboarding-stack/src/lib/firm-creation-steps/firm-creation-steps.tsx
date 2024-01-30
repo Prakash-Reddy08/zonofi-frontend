@@ -1,4 +1,4 @@
-import { colors } from '@zonofi/shared';
+import { Environment, colors, getConfigValue } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
@@ -113,13 +113,19 @@ export const FirmCreationSteps: React.FC<FirmCreationStepsProps> = ({
     });
   };
 
+  const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   useEffect(() => {
     if (response.isSuccess && response.data) {
       setWorkspaceId(response.data.id);
       if (token && refreshToken) {
         regenerateToken({ token: token, refreshToken: refreshToken });
       }
-      onNext();
+      if (isPharmconnect) {
+        onNext();
+      } else {
+        navigateToSuccess(response.data.id);
+      }
     }
   }, [response]);
 

@@ -14,7 +14,6 @@ import { setMessageDelivered } from '../helpers';
 import {
   dispatch,
   getAllMessages,
-  getCurrentChannelId,
   getUserData,
   useAppSelector,
   MessageEnvelope,
@@ -27,7 +26,8 @@ import {
   upsertMessage,
   updateUnreadMessageCount,
   getUnreadMesssageCount,
-  getCurrentThreadId,
+  upsertThread,
+  getAllThreads,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
 
@@ -37,7 +37,7 @@ export interface ChatProps {
    * Exact looks can be tweaked later on with the use of CSS variables. */
   theme?: Themes;
   /** Current channel to display the messages and members from. */
-  // currentChannel: string;
+  currentChannel: string;
   /** Array of channels to subscribe to get events. Allows up to 50 channels. Setting this option will disable the auto subscription when switching the current channel. */
   channels?: string[];
   /** Array of channel groups to subscribe to get events. Allows up to 50 channel groups. Setting this option will disable the auto subscription when switching the current channel group. */
@@ -72,7 +72,6 @@ export interface ChatProps {
   onStatus?: (event: StatusEvent) => unknown;
   /** Callback run on any type of errors raised by the components. */
   onError?: (error: Error) => unknown;
-  isThread?: boolean;
 }
 
 /**
@@ -130,8 +129,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const setMessages = (message: MessageEnvelope) => {
     dispatch(upsertMessage(message));
   };
-  const selectedChannelId = useAppSelector(getCurrentChannelId);
-  const selectedThreadId = useAppSelector(getCurrentThreadId);
+  const allThreads = Object.keys(useAppSelector(getAllThreads));
   const typingIndicators = useAppSelector(getTypingIndicators);
   const setTypingIndicator = useCallback(
     (indicators: { [chnlId: string]: { [userId: string]: string | null } }) => {
@@ -149,50 +147,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
    * Destructure props to easily pass them to dependency arrays
    */
 
-  const {
-    isThread,
-    children: childrenProp,
-    // theme = 'light',
-    // currentChannel: currentChannelProp,
-    // channels: channelsProp = [],
-    // channelGroups: channelGroupsProp = [],
-    // users: usersProp = [],
-    // getUser: getUserProp,
-    // typingIndicatorTimeout = 10,
-    retryOptions: retryOptionsProp,
-    onMessage: onMessageProp,
-    onSignal: onSignalProp,
-    onMessageAction: onMessageActionProp,
-    onPresence: onPresenceProp,
-    onUser: onUserProp,
-    onChannel: onChannelProp,
-    onMembership: onMembershipProp,
-    onFile: onFileProp,
-    onStatus: onStatusProp,
-    onError: onErrorProp = () => null,
-  } = props;
-
-  /**
-   * Helpers
-   */
-
-  const retryOnError = useCallback(
-    async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
-      const { maxRetries, timeout, exponentialFactor } =
-        retryOptionsProp as RetryOptions;
-      for (let i = 0; i < maxRetries; i++) {
-        try {
-          return await fn();
-        } catch (error) {
-          if (maxRetries === i + 1) throw error;
-          await new Promise((resolve) =>
-            setTimeout(resolve, timeout * exponentialFactor ** i)
-          );
-        }
-      }
-    },
-    [retryOptionsProp]
-  );
+  const { currentChannel, children } = props;
 
   /**
    * Event handlers
@@ -226,10 +181,8 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           requestMissingUser(message.message.user);
         setMessages(message);
 
-        if (
-          message.channel !== selectedChannelId &&
-          message.channel !== selectedThreadId
-        ) {
+        const isThread = allThreads.includes(message.channel);
+        if (message.channel !== currentChannel) {
           dispatch(
             updateUnreadMessageCount({
               [message.channel]: {
@@ -238,24 +191,23 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
               },
             })
           );
+          if (isThread) {
+            dispatch(
+              upsertThread({
+                [message.channel]: {
+                  latestMessage: message.message.text || message.message.type,
+                  latestMessageTimeToken: message.timetoken as string,
+                },
+              })
+            );
+          }
         }
         await setMessageDelivered(pubnub, message);
-
-        if (onMessageProp) onMessageProp(message);
       } catch (e) {
-        onErrorProp(e as Error);
+        console.error(e);
       }
     },
-    [
-      isThread,
-      onErrorProp,
-      onMessageProp,
-      pubnub,
-      selectedChannelId,
-      selectedThreadId,
-      unReadMessagesCount,
-      usersMeta,
-    ]
+    [allThreads, currentChannel, pubnub, unReadMessagesCount, usersMeta]
   );
 
   const handleSignalEvent = useCallback(
@@ -270,40 +222,30 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           setDeep(indicatorsClone, [signal.channel, signal.publisher], value);
           setTypingIndicator(indicatorsClone);
         }
-
-        if (onSignalProp) onSignalProp(signal);
       } catch (e) {
-        onErrorProp(e as Error);
+        console.error(e);
       }
     },
-    [onErrorProp, onSignalProp, setTypingIndicator, typingIndicators, usersMeta]
+    [setTypingIndicator, typingIndicators, usersMeta]
   );
 
-  const handlePresenceEvent = useCallback(
-    (event: PresenceEvent) => {
-      try {
-        if (onPresenceProp) onPresenceProp(event);
-      } catch (e) {
-        onErrorProp(e as Error);
-      }
-    },
-    [onPresenceProp, onErrorProp]
-  );
+  const handlePresenceEvent = useCallback((event: PresenceEvent) => {
+    try {
+      console.log(event);
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
-  const handleObjectsEvent = useCallback(
-    (event: BaseObjectsEvent) => {
-      try {
-        if (event.message.type === 'membership' && onMembershipProp)
-          onMembershipProp(event);
-        if (event.message.type === 'channel' && onChannelProp)
-          onChannelProp(event);
-        if (event.message.type === 'uuid' && onUserProp) onUserProp(event);
-      } catch (e) {
-        onErrorProp(e as Error);
-      }
-    },
-    [onMembershipProp, onChannelProp, onUserProp, onErrorProp]
-  );
+  const handleObjectsEvent = useCallback((event: BaseObjectsEvent) => {
+    try {
+      if (event.message.type === 'membership') console.log(event);
+      if (event.message.type === 'channel') console.log(event);
+      if (event.message.type === 'uuid') console.log(event);
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
   const handleAction = useCallback(
     (action: MessageActionEvent) => {
@@ -333,13 +275,11 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
             : delete message.actions?.[type]?.[value];
         }
         setMessages(message);
-
-        if (onMessageActionProp) onMessageActionProp(action);
       } catch (e) {
-        onErrorProp(e as Error);
+        console.error(e);
       }
     },
-    [messages, onErrorProp, onMessageActionProp]
+    [messages]
   );
 
   const handleFileEvent = useCallback(
@@ -356,24 +296,21 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           messagesClone[newMessage.channel] || [];
         // messagesClone[newMessage.channel].push(newMessage);
         // setMessages(messagesClone);
-        if (onFileProp) onFileProp(event);
+        // if (onFileProp) onFileProp(event);
       } catch (e) {
-        onErrorProp(e as Error);
+        console.error(e);
       }
     },
-    [messages, onErrorProp, onFileProp]
+    [messages]
   );
 
-  const handleStatusEvent = useCallback(
-    (event: StatusEvent) => {
-      try {
-        if (onStatusProp) onStatusProp(event);
-      } catch (e) {
-        onErrorProp(e as Error);
-      }
-    },
-    [onStatusProp, onErrorProp]
-  );
+  const handleStatusEvent = useCallback((event: StatusEvent) => {
+    try {
+      console.log(event);
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
   /**
    * Lifecycle: load updateable props
@@ -504,16 +441,9 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     };
 
     try {
-      const channelGroup = `${userData?.id}_CGD`;
-      const inboundChannel = `${userData?.id}_inbound_v1`;
-      pubnub.subscribe({
-        channels: [`${userData?.id}_zonofi_alerts`, inboundChannel],
-        channelGroups: [channelGroup],
-        withPresence: true,
-      });
       pubnub.addListener(listener);
     } catch (e) {
-      onErrorProp(e as Error);
+      console.error(e);
     }
 
     return () => {
@@ -530,8 +460,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     handleSignalEvent,
     handleFileEvent,
     handleStatusEvent,
-    onErrorProp,
-    userData?.id,
+    userData.id,
   ]);
 
   /**
@@ -540,12 +469,12 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
 
   useEffect(() => {
     if (!pubnub) return;
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+
     (pubnub as any)._config._addPnsdkSuffix(
       'chat-components',
       '__PLATFORM__/__VERSION__'
     );
   }, [pubnub]);
 
-  return <>{childrenProp}</>;
+  return <>{children}</>;
 };

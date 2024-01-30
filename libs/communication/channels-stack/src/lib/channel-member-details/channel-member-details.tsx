@@ -22,11 +22,6 @@ export interface IChannelMemberDetailsProps {
   onOpenAddChannelMembers: (val: string) => void;
 }
 
-const OPTIONS = [
-  { value: 'customers', label: 'Add Customers' },
-  { value: 'teamMembers', label: 'Add Team Members' },
-];
-
 export default function ChannelMemberDetails(
   props: IChannelMemberDetailsProps
 ) {
@@ -44,7 +39,7 @@ export default function ChannelMemberDetails(
     getConfigByTableKey('commsDetailsTeamMembers')
   );
 
-  const { customers, teamMembers } = channelData.channelMembers || {};
+  const { customers, teamMembers } = channelData?.channelMembers || {};
 
   const tabs = [
     `${customers?.length || ''} Customers`,
@@ -117,7 +112,7 @@ export default function ChannelMemberDetails(
     'break',
   ];
 
-  if (channelData.role === 'ADMIN') {
+  if (channelData?.role === 'ADMIN') {
     customHeaderRightList.push('add-members');
   }
   return (

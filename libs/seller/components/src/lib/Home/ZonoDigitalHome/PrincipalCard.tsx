@@ -2,11 +2,14 @@ import { CartButton } from '@zonofi/seller-design-system';
 import {
   Principal,
   dispatch,
+  getWorkspace,
   updateHeaderVisible,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
+  useAppSelector,
   useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
+  useLazyGetDocumentsQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -31,6 +34,7 @@ import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
 import './style.css';
+import _ from 'lodash';
 
 interface Props {
   principal: Principal;
@@ -138,6 +142,21 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   );
   const [isAvatarTextHover, setIsAvatarTextHover] = useState(false);
   const [isPrincipalCardHover, setIsPrincipalCardHover] = useState(false);
+  
+  const [getPrincipalProfile, principalProfileResponse] =
+    useLazyGetDocumentsQuery();
+
+
+  const fetchProfile = () => {
+    getPrincipalProfile({
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: principal?.principalWorkspaceId,
+      workspaceId: principal?.principalWorkspaceId,
+      documentType: 'customer',
+    });
+  };
+
   useEffect(() => {
     fetchCartSummary({
       sellerWorkspaceId: principal?.principalWorkspaceId ?? '',
@@ -161,6 +180,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         customerWorkspaceId: principal.clientWorkspaceId,
       },
     });
+    fetchProfile();
   }, []);
 
   const updateSelectedPrincipalData = () => {
@@ -412,9 +432,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         ]}
       >
         <View style={[styles.flexRow, { width: '60%' }]}>
-          {principal?.profilePic?.length > 0 ? (
+          {!_.isEmpty(principalProfileResponse?.data) ? (
             <Image
-              source={{ uri: principal?.profilePic }}
+              source={{ uri: principalProfileResponse?.data[0]?.url }}
               style={{
                 width: 40,
                 height: 40,

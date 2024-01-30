@@ -21,6 +21,8 @@ import {
   AvatarNameStatus,
   Button,
   LoadingSpinner,
+  Environment,
+  getConfigValue,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -328,6 +330,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
+  const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   const getRowCellDataMap = (customersList: CustomerData[]) => {
     return customersList.map((item: CustomerData) => {
       const notInvited = item?.status === 'N';
@@ -565,7 +569,14 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               type="font-awesome5"
               name="arrow-circle-right"
               size={14}
-              style={[{ color: colors.steelBlue.color, marginLeft: 6 }]}
+              style={[
+                {
+                  color: isPharmconnect
+                    ? colors.steelBlue.color
+                    : theme.secondary,
+                  marginLeft: 6,
+                },
+              ]}
             />
           ),
           isHyperLink: true,

@@ -42,6 +42,9 @@ import {
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
+import SmallDeleteIcon from './svgs/small-delete-icon.svg';
+import CreateIcon from './svgs/createIcon.svg';
+import WarningIcon from './svgs/warning.svg';
 import CloseIcon from './svgs/closeIcon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
@@ -58,6 +61,9 @@ import Neutral from './svgs/Neutral.svg';
 import WarningSymbol from './svgs/warning.svg';
 import HoverActive from './svgs/HoverActive.svg';
 import Default from './svgs/Default.svg';
+import DetailsGreen from './svgs/DetailsGreen.svg';
+import Details from './svgs/Details.svg';
+
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -101,6 +107,9 @@ export const SHARED_SVGS = {
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  SmallDeleteIcon: SmallDeleteIcon,
+  CreateIcon: CreateIcon,
+  WarningIcon,
   CloseIcon,
   CopyIcon,
   Verified,
@@ -115,4 +124,6 @@ export const SHARED_SVGS = {
   WarningSymbol,
   HoverActive,
   Default,
+  DetailsGreen: DetailsGreen,
+  Details: Details,
 };

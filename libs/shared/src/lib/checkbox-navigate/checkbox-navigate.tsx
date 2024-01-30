@@ -3,7 +3,7 @@ import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import Popup from 'reactjs-popup';
 import { titleTruncate } from '../helpers';
-import { Avatar } from '@zonofi/shared';
+import { Avatar } from '../avatar/avatar';
 
 interface CheckboxNavigateProps {
   title: string;
@@ -56,7 +56,7 @@ export const CheckboxNavigate: React.FC<CheckboxNavigateProps> = ({
             whiteSpace: 'nowrap',
             cursor: 'pointer',
             textDecoration: isHyperLink === false ? 'none' : 'underline',
-            color: isHyperLink === false ? '#000000' : theme.table.underline,
+            color: isHyperLink === false ? theme.text.primary : theme.table.underline,
           }}
           id="generic-table-cell-text"
         >
@@ -169,10 +169,15 @@ export const NavigateLink: React.FC<NavigateProps> = ({
             ? {
                 color: theme.table.underline,
                 fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
                 textDecorationLine: 'underline',
                 cursor: 'pointer',
               }
-            : {}),
+            : {
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+              }),
         }}
         nativeID="generic-table-cell-text"
       >

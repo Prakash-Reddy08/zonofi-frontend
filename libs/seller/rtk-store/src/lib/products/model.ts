@@ -60,6 +60,8 @@ export interface ProductFormDetails {
   netWeight: string;
   volume: string;
   cfas?: Location[];
+  manufacturingDate?: string;
+  warrentyInformation?: string;
 }
 
 export interface CfaSummary {
@@ -164,6 +166,7 @@ export interface ProductVariants {
   productInOrder: boolean;
   margin: any;
   minRemShelfLife?: number;
+  isActiveForOrderCfaIds: string[];
 }
 
 export interface Promotion {
@@ -434,6 +437,7 @@ export interface ProductDetailsInputData {
   sales?: number;
   packingInfo?: any;
   minRemShelfLife?: number;
+  isActiveForOrderCfaIds?: string[];
 }
 
 export interface facetDataObj {
@@ -522,6 +526,7 @@ export interface Cfa {
   email: string;
   cfaCode?: string;
   minOrderQty: number;
+  cfaId: string;
 }
 
 export interface CfaState {
@@ -586,4 +591,9 @@ export interface UpdateRecommendedProductRequest {
     stock: number;
     sales: number;
   };
+}
+export interface ProductLockRequest {
+  cfaId: string;
+  productVariantId: string;
+  isActiveForOrder: boolean;
 }

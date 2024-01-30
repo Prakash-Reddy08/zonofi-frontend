@@ -98,6 +98,7 @@ function Item({
   ).shift() as string;
   const reactions = envelope.actions?.['reaction'];
   const isForwarded = message?.type === MessageType.FORWARD;
+  const isIssueThread = message?.type === MessageType.ISSUE;
   const forwardMessage = message?.data as MessageEnvelope;
   const forwardMessageUser = forwardMessage?.message?.user;
   const currentChannel = getCurrentChannelId(store.getState());
@@ -115,6 +116,7 @@ function Item({
         </div>
       )}
       <div className="pn-msg__current">
+        {isIssueThread && <div className="pn-msg__issue-thread" />}
         <Avatar
           size="small"
           id={uuid}
