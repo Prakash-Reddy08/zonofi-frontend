@@ -20,6 +20,8 @@ export interface ChannelListItem {
   parentId?: string;
   unReadMessagesCount?: number;
   role?: 'ADMIN' | 'MEMBER' | null;
+  colorCode?: string;
+  shadeVariation?: string;
 }
 
 export const useGetNestedChannelList = (): ChannelListItem[] => {
@@ -42,7 +44,10 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
     };
   };
 
-  const convertFileToListItem = (folder: StoredFolder): ChannelListItem => {
+  const convertFileToListItem = (
+    folder: StoredFolder,
+    parentId: string
+  ): ChannelListItem => {
     const channels = folder?.channels?.map((chnlId) => channelData?.[chnlId]);
 
     return {
@@ -50,9 +55,13 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
       name: folder?.name,
       isFolder: true,
       isRoot: _.isNull(folder?.parentId),
-      parentId: folder?.parentId || '',
+      parentId: parentId || folder?.parentId || '',
+      colorCode: folder?.colorCode,
+      shadeVariation: folder?.shadeVariation,
       child: [
-        ...(folder?.subFolders?.map(convertFileToListItem) || []),
+        ...(folder?.subFolders?.map((item) =>
+          convertFileToListItem(item, folder?.id)
+        ) || []),
         ...(channels?.map(convertChannelToListItem) || []),
       ],
     };
@@ -82,7 +91,8 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
 
   const nestedChannels: ChannelListItem[] = Object.values(folderData)
     ?.filter((folder) => !folder?.parentId)
-    .map(convertFileToListItem);
+    //@ts-ignore
+    .map((item) => convertFileToListItem(item, item.parentId));
 
   return [...nestedChannels, ...rootChannels];
 };
