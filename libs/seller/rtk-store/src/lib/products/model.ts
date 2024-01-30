@@ -60,6 +60,8 @@ export interface ProductFormDetails {
   netWeight: string;
   volume: string;
   cfas?: Location[];
+  manufacturingDate?: string;
+  warrentyInformation?: string;
 }
 
 export interface CfaSummary {

@@ -53,7 +53,7 @@ export type ProductDrawerKey = 'details' | 'inventory' | 'cfa';
 
 export type DivisionDrawerKey = 'details';
 
-export type CustomerDrawerKey = 'details';
+export type CustomerDrawerKey = 'details' | 'address';
 
 export type CFADrawerKey = 'details';
 

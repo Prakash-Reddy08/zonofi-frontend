@@ -349,10 +349,8 @@ export const useDrawer = ({
                   marginLeft: '5px',
                   marginRight: '5px',
                   fontSize: '13px',
-                  '.MuiFormControl-root': {
-                    fontSize: 13,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
+                  flex: 1,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
                   '& .MuiFormLabel-root': {
                     fontSize: 13,
                   },

@@ -143,6 +143,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       netWeight: '',
       volume: '',
       cfas: [],
+      manufacturingDate: '',
+      warrentyInformation: '',
     };
   }, []);
   const [productDetails, setProductDetails] =
@@ -244,6 +246,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           paddingTop: 10,
           paddingLeft: 20,
           paddingRight: 20,
+          paddingBottom: 5,
         }}
       >
         <input
@@ -437,6 +440,16 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
+  const onChangeDate = (e: any, name: string) => {
+    setFormEdited(true);
+    setProductDetails((prevState) => {
+      return {
+        ...prevState,
+        [name]: e,
+      };
+    });
+  };
+
   const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
     //@ts-ignore
     const selectedDropdownOptions = dropdownOptions[name];
@@ -557,8 +570,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-
   const { tabs } = useDrawer({
     drawerConfig,
     onChange,
@@ -566,15 +577,15 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     tabIcons: [
       {
         icon: SVGS.Details,
-        focused: isPharmConnect ? SVGS.DetailsGreen : SVGS.DetailsBlue,
+        focused: SVGS.DetailsBlue,
       },
       {
         icon: SVGS.Inventory,
-        focused: isPharmConnect ? SVGS.InventoryGreen : SVGS.InventoryBlue,
+        focused: SVGS.InventoryBlue,
       },
       {
         icon: SVGS.CFA,
-        focused: isPharmConnect ? SVGS.CFAGreen : SVGS.CFAblue,
+        focused: SVGS.CFAblue,
       },
     ],
     dropdownOptions: {
@@ -588,6 +599,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       tax: () => {},
     },
     onChangeDropdown: onChangeDropdown,
+    onChangeDate: onChangeDate,
     customSectionComponent: {
       cfa: (
         <>
