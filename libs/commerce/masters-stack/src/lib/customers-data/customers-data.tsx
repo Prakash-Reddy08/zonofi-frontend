@@ -454,7 +454,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
               }}
               style={{
                 ...theme.fontConfig.bold,
-                color: colors.steelBlue.color,
+                color: theme.secondary,
                 // color: item?.orderCount?.AddingItems
                 //   ? colors.steelBlue.color
                 //   : colors.philippineGrey.color,
