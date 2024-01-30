@@ -6,6 +6,7 @@ import Icon from 'react-native-easy-icon';
 import {
   dispatch,
   getChannelListSearchQuery,
+  resetUpdateChannelListForUnread,
   updateChannelListSearchQuery,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -19,6 +20,13 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
 > = (props) => {
   const { theme } = React.useContext(ThemeContext);
   const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
+
+  React.useEffect(() => {
+    return () => {
+      dispatch(updateChannelListSearchQuery(''));
+      dispatch(resetUpdateChannelListForUnread());
+    };
+  }, []);
   return (
     <div
       style={{
