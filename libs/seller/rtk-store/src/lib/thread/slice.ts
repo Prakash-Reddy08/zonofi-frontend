@@ -36,10 +36,15 @@ export const threadSlice = createSlice({
         }
       }
     },
+    clearAllThreadsData(state) {
+      state.currentThreadId = '';
+      state.threads = {};
+    },
   },
 });
 
-export const { updateCurrentThread, upsertThread } = threadSlice.actions;
+export const { updateCurrentThread, upsertThread, clearAllThreadsData } =
+  threadSlice.actions;
 
 export const getThreadSliceState = (rootState: RootState): ThreadState =>
   rootState[THREAD_FEATURE_KEY];

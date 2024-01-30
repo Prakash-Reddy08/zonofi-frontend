@@ -1,7 +1,8 @@
 export interface CreateIssueThread {
   sellerWorkspaceId: string;
   messageId: string;
-  description: string;
+  description?: string;
+  message?: string;
 }
 
 export interface Thread {

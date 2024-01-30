@@ -105,7 +105,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
 
   const forwardMessage = async (channel: string) => {
     const env = { ...envelope };
-    if (message.media.length) {
+    if (message.media?.length) {
       const updatedMedia: Media[] = env.message.media.map((x) => ({
         ...x,
         path: undefined,
