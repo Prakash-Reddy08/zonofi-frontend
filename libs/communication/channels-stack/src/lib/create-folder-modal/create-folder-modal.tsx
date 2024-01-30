@@ -92,7 +92,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
         validate = false;
       }
       item.subFolders?.forEach((i) => {
-        if (i.name === folderName && item.id !== props?.folderData?.id) {
+        if (i.name === folderName && i.id !== props?.folderData?.id) {
           validate = false;
         }
       });
@@ -166,6 +166,14 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
         props.folderData?.parentId ||
         '';
       const mainFolderColorCode = folderObjectMap[parentId].colorCode;
+      let subFolderColors = [];
+      subFolderColors = colorShadeConfig[mainFolderColorCode];
+
+      colors = subFolderColors;
+    } else if (props.isSubFolder) {
+      const parentId = selectedFolder;
+      const mainFolderColorCode =
+        folderObjectMap[parentId]?.colorCode || '#367BBB';
       let subFolderColors = [];
       subFolderColors = colorShadeConfig[mainFolderColorCode];
 
@@ -338,6 +346,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
 
         {props.isSubFolder && !props.isRenameFolder && (
           <MoveToFolder
+            isSubFolder={props.isSubFolder}
             folderListData={[
               ...foldersListData.filter((item) => !item.parentId),
             ]}

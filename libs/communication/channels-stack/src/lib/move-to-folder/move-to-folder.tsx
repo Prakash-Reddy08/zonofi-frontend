@@ -13,10 +13,18 @@ export interface IMoveToFolderProps {
   setSelectedFolder: any;
   folderListData: Array<any>;
   validationError?: boolean;
+  isSubFolder?: boolean;
 }
 
 export const MoveToFolder = (props: IMoveToFolderProps) => {
   const { selectedFolder, setSelectedFolder, folderListData } = props;
+
+  React.useEffect(() => {
+    if (!props.selectedFolder) {
+      setSelectedFolder(folderListData[0].id);
+    }
+    return () => setSelectedFolder(null);
+  }, []);
 
   const StreamInput = (): JSX.Element => {
     return (
@@ -27,9 +35,11 @@ export const MoveToFolder = (props: IMoveToFolderProps) => {
         label="Move To Folder"
         onChange={(e) => setSelectedFolder(e.target.value)}
       >
-        <MenuItem value="">
-          <em>None</em>
-        </MenuItem>
+        {!props.isSubFolder && (
+          <MenuItem value="">
+            <em>None</em>
+          </MenuItem>
+        )}
         {folderListData.map((item) => (
           <MenuItem value={item.id}>{item.name}</MenuItem>
         ))}
