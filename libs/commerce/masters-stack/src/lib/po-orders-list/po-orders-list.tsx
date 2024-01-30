@@ -102,7 +102,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY HH:mm:ss'),
         skuCount: item.skuCount,
         customerName: {
-          companyName: item?.createdBy,
+          companyName: item?.customerName,
           profilePic: '',
           status: '',
           isHyperLink: false,
