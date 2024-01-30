@@ -41,10 +41,13 @@ export default function ChannelMemberDetails(
 
   const { customers, teamMembers } = channelData?.channelMembers || {};
 
-  const tabs = [
-    `${customers?.length || ''} Customers`,
-    `${teamMembers?.length || ''} Team Members`,
-  ];
+  const tabs =
+    channelData?.type === 'customer'
+      ? [`${teamMembers?.length || ''} Team Members`]
+      : [
+          `${customers?.length || ''} Customers`,
+          `${teamMembers?.length || ''} Team Members`,
+        ];
 
   React.useEffect(() => {
     return () => {

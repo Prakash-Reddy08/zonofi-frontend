@@ -14,6 +14,7 @@ import {
   removeEvents,
   selectWorkspace,
   updateCurrentChannel,
+  updateCurrentThread,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -121,6 +122,7 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       dispatch(updateCurrentChannel(''));
+      dispatch(updateCurrentThread(''));
       dispatch(clearAllMessageData());
     };
 
@@ -268,23 +270,21 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
 
     return sideBarList.map((prop, key) => {
       return (
-        <>
-          <ProtectedTouchableOpacity
-            key={key}
-            style={{ marginHorizontal: 0, marginTop: 8 }}
-            onPress={() => handleSideBarEntityClick(prop)}
-            children={renderSideBarButton({
-              displayText: prop.displayText,
-              icon: prop.icon,
-              iconHighlightPaths: prop.iconHighlightPaths,
-              key: prop.key,
-              path: prop.path,
-              dynamicIconHighlightPaths: prop.dynamicIconHighlightPaths,
-              ref: prop.tourRef,
-            })}
-            // permissions={prop.permissions}
-          ></ProtectedTouchableOpacity>
-        </>
+        <ProtectedTouchableOpacity
+          key={key}
+          style={{ marginHorizontal: 0, marginTop: 8 }}
+          onPress={() => handleSideBarEntityClick(prop)}
+          children={renderSideBarButton({
+            displayText: prop.displayText,
+            icon: prop.icon,
+            iconHighlightPaths: prop.iconHighlightPaths,
+            key: prop.key,
+            path: prop.path,
+            dynamicIconHighlightPaths: prop.dynamicIconHighlightPaths,
+            ref: prop.tourRef,
+          })}
+          // permissions={prop.permissions}
+        />
       );
     });
   };
