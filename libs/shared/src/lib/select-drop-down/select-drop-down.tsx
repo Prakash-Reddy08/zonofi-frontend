@@ -49,6 +49,7 @@ export interface SelectDropDownProps {
   width?: string | number;
   crossColor?: string;
   styledArrow?: boolean;
+  populateSelected?: any[];
 }
 
 export const SelectDropDown: React.FC<SelectDropDownProps> = ({
@@ -74,10 +75,13 @@ export const SelectDropDown: React.FC<SelectDropDownProps> = ({
   crossColor,
   width = '100%',
   styledArrow = false,
+  populateSelected = [],
 }) => {
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
-  const [selectedItems, setSelectedItems] = useState<DropDownOptions[]>([]);
+  const [selectedItems, setSelectedItems] = useState<DropDownOptions[]>(
+    populateSelected ? populateSelected : []
+  );
   const [options, setOptions] = useState<DropDownOptions[]>(optionList);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

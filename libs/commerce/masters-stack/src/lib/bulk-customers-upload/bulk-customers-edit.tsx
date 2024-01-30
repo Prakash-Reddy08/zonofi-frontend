@@ -234,9 +234,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
             setFieldEdit('');
             setEditableData(
               editableData?.map((i: any) => {
-                if (
-                  i?.customerDetails?.gstin === item?.customerDetails?.gstin
-                ) {
+                if (i?.gstin === item?.gstin) {
                   return {
                     ...i,
                     isActive: value,
@@ -273,25 +271,12 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
     );
   };
 
-  const dateField = (
-    item: any,
-    index: any,
-    field: string,
-    value: any,
-    type: string,
-    nestingField: string
-  ) => {
+  const dateField = (item: any, index: any, field: string, value: any) => {
     return (
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <DatePicker
           label={''}
-          value={
-            type === 'nonest'
-              ? dayjs(currentEdit[field])
-              : type === 'innested'
-              ? dayjs(currentEdit?.customerDetails[nestingField][field])
-              : dayjs(currentEdit?.customerDetails?.[field])
-          }
+          value={currentEdit ? dayjs(currentEdit[field]) : null}
           // maxDate={dayjs(new Date())}
           // onError={(newError) => setError(newError)}
           // slotProps={{
@@ -306,32 +291,11 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
           }}
           onChange={(newValue) => {
             const value = dayjs(newValue).format('YYYY-MM-DD');
-            setFieldEdit(`${index}${field}${item?.customerDetails?.gstin}`);
-            setCurrentEdit(
-              type === 'nonest'
-                ? {
-                    ...currentEdit,
-                    [field]: value,
-                  }
-                : type === 'innested'
-                ? {
-                    ...currentEdit,
-                    customerDetails: {
-                      ...currentEdit?.customerDetails,
-                      [nestingField]: {
-                        ...currentEdit?.customerDetails[nestingField],
-                        [field]: value,
-                      },
-                    },
-                  }
-                : {
-                    ...currentEdit,
-                    customerDetails: {
-                      ...currentEdit?.customerDetails,
-                      [field]: value,
-                    },
-                  }
-            );
+            setFieldEdit(`${index}${field}${item?.gstin}`);
+            setCurrentEdit({
+              ...currentEdit,
+              [field]: value,
+            });
           }}
           format="YYYY-MM-DD"
           sx={{
@@ -358,15 +322,12 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
   const editIcon = (item: any) => {
     return (
       <View>
-        {isEdit === `${item?.customerDetails?.gstin}` ? (
+        {isEdit === `${item?.gstin}` ? (
           <TouchableOpacity
             onPress={() => {
               setEditableData(
                 editableData?.map((i: any) => {
-                  if (
-                    i?.customerDetails?.gstin ===
-                    currentEdit?.customerDetails?.gstin
-                  ) {
+                  if (i?.gstin === currentEdit?.gstin) {
                     return {
                       ...currentEdit,
                     };
@@ -382,10 +343,10 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
-            disabled={isEdit === `${item?.customerDetails?.gstin}`}
+            disabled={isEdit === `${item?.gstin}`}
             onPress={() => {
               setCurrentEdit(item);
-              setIsEdit(`${item?.customerDetails?.gstin}`);
+              setIsEdit(`${item?.gstin}`);
             }}
           >
             <Icon
@@ -400,14 +361,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
     );
   };
 
-  const TextField = (
-    item: any,
-    index: any,
-    field: string,
-    value: any,
-    type: string,
-    nestingField: string
-  ) => {
+  const TextField = (item: any, index: any, field: string, value: any) => {
     const isPhone = ['telephone', 'phone', 'phone2']?.includes(field);
 
     return (
@@ -446,52 +400,23 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
       // />
       <View style={{ marginVertical: 10 }}>
         <TextInput
-          value={
-            type === 'nonest'
-              ? currentEdit[field]
-              : type === 'innested'
-              ? currentEdit?.customerDetails[nestingField][field]
-              : currentEdit?.customerDetails?.[field]
-          }
+          value={currentEdit ? currentEdit[field] : ''}
           maxLength={isPhone ? 10 : Infinity}
           onChangeText={(newText) => {
             let value = newText;
             if (isPhone) {
               value = value.replace(/[^0-9]/g, '');
             }
-            setFieldEdit(`${index}${field}${item?.customerDetails?.gstin}`);
-            setCurrentEdit(
-              type === 'nonest'
-                ? {
-                    ...currentEdit,
-                    [field]: value,
-                  }
-                : type === 'innested'
-                ? {
-                    ...currentEdit,
-                    customerDetails: {
-                      ...currentEdit?.customerDetails,
-                      [nestingField]: {
-                        ...currentEdit?.customerDetails[nestingField],
-                        [field]: value,
-                      },
-                    },
-                  }
-                : {
-                    ...currentEdit,
-                    customerDetails: {
-                      ...currentEdit?.customerDetails,
-                      [field]: value,
-                    },
-                  }
-            );
+            setFieldEdit(`${index}${field}${item?.gstin}`);
+            setCurrentEdit({
+              ...currentEdit,
+              [field]: value,
+            });
           }}
           onFocus={() => {
-            setFieldEdit(`${index}${field}${item?.customerDetails?.gstin}`);
+            setFieldEdit(`${index}${field}${item?.gstin}`);
           }}
-          autoFocus={
-            fieldEdit === `${index}${field}${item?.customerDetails?.gstin}`
-          }
+          autoFocus={fieldEdit === `${index}${field}${item?.gstin}`}
           keyboardType="numeric"
           style={[styles.textInput, textStyle]}
           onBlur={() => {
@@ -502,22 +427,16 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
     );
   };
 
-  const dropdownField = (
-    item: any,
-    index: any,
-    field: string,
-    value: any,
-    type: string,
-    nestingField: string
-  ) => {
+  const dropdownField = (item: any, index: any, field: string, value: any) => {
     const cfaOptions = [
-      { id: '2017', mainText: '2017' },
-      { id: '2018', mainText: '2018' },
+      { id: 'Hyd_001', mainText: 'Hyd_001' },
+      { id: 'SKINCP1', mainText: 'SKINCP1' },
     ];
     return (
       <SelectDropDown
         // enableSearch
         title={'Select CFA'}
+        populateSelected={currentEdit[field]}
         containerStyle={{
           flex: 1,
           paddingRight: 6,
@@ -530,12 +449,26 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
         }}
         styledArrow={true}
         crossColor={'#000000'}
-        optionList={item?.cfa?.length > 0 ? getOptions(item) : []}
+        // optionList={item?.cfa?.length > 0 ? getOptions(item) : cfaOptions}
+        optionList={cfaOptions}
         arrowSize={12}
         multiSelect={true}
         inputHeight={30}
         onSelect={(value: any) => {
-          console.log('value', value);
+          if (currentEdit?.cfa?.map((i: any) => i?.cfaCode)?.includes(value)) {
+            setCurrentEdit({
+              ...currentEdit,
+              cfa: currentEdit?.cfa?.filter((i: any) => i?.cfaCode !== value),
+            });
+          } else {
+            setCurrentEdit({
+              ...currentEdit,
+              cfa: [
+                ...currentEdit.cfa,
+                { cfaCode: value, id: value, mainText: value },
+              ],
+            });
+          }
 
           // setFieldEdit(`${field}${item?.gstin}`);
           // setCurrentEdit(
@@ -742,11 +675,11 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <CustomerSearchCard
-        companyName={item?.customerDetails?.companyName ?? '-'}
-        customerCode={item?.customerDetails?.distributorCode}
+        companyName={item?.companyName ?? '-'}
+        customerCode={item?.distributorCode}
         mobile={item?.phone ?? '-'}
-        status={item?.customerDetails?.status ?? '-'}
-        cityName={item?.customerDetails?.cityName ?? '-'}
+        status={item?.status ?? '-'}
+        cityName={item?.cityName ?? '-'}
         isActive={item?.isActive === 1 ? true : false}
         showViewDetail={false}
       />
@@ -757,282 +690,143 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
     return data?.map((item: any, index: any) => {
       return {
         customerName: {
-          companyName: item?.customerDetails?.companyName,
-          profilePic: item?.customerDetails?.profilePic,
+          companyName: item?.companyName,
+          profilePic: item?.profilePic,
           status: getDetailsStatus(item) ? 'missing' : '',
           textOverflowLimit: 40,
           isHyperLink: false,
           swapIcon: true,
         },
         customerCode:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'distributorCode',
-              item?.customerDetails?.distributorCode,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'distributorCode', item?.distributorCode)
           ) : (
-            <Text style={[textStyle]}>
-              {item?.customerDetails?.distributorCode}
-            </Text>
+            <Text style={[textStyle]}>{item?.distributorCode}</Text>
           ),
         customerPhone:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'telephone',
-              item?.customerDetails?.telephone,
-              'nested',
-              ''
-            )
-          ) : item?.customerDetails?.telephone?.length > 10 ? (
-            <Text
-              style={[textStyle]}
-            >{`+91-${item?.customerDetails?.telephone?.slice(3)}`}</Text>
-          ) : item?.customerDetails?.telephone ? (
-            <Text style={[textStyle]}>
-              {`+91-${item?.customerDetails?.telephone}`}
-            </Text>
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'telephone', item?.telephone)
+          ) : item?.telephone?.length > 10 ? (
+            <Text style={[textStyle]}>{`+91-${item?.telephone?.slice(
+              3
+            )}`}</Text>
+          ) : item?.telephone ? (
+            <Text style={[textStyle]}>{`+91-${item?.telephone}`}</Text>
           ) : (
             <Text style={[textStyle]}>-</Text>
           ),
         emailId:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'email',
-              item?.customerDetails?.email,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'email', item?.email)
           ) : (
-            <Text style={[textStyle]}>{item?.customerDetails?.email}</Text>
+            <Text style={[textStyle]}>{item?.email}</Text>
           ),
         gstNumber:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'gstin',
-              item?.customerDetails?.gstin,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'gstin', item?.gstin)
           ) : (
-            <Text style={[textStyle]}>{item?.customerDetails?.gstin}</Text>
+            <Text style={[textStyle]}>{item?.gstin}</Text>
           ),
         cstNumber:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'CSTNumber',
-              item?.customerDetails?.CSTNumber,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'CSTNumber', item?.CSTNumber)
           ) : (
-            <Text style={[textStyle]}>{item?.customerDetails?.CSTNumber}</Text>
+            <Text style={[textStyle]}>{item?.CSTNumber}</Text>
           ),
         dlNumber:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'dlNumber',
-              item?.customerDetails?.dlNumber,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'dlNumber', item?.dlNumber)
           ) : (
-            <Text style={[textStyle]}>{item?.customerDetails?.dlNumber}</Text>
+            <Text style={[textStyle]}>{item?.dlNumber}</Text>
           ),
         dlExpiry:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            dateField(
-              item,
-              index,
-              'dlExpiry',
-              item?.customerDetails?.dlExpiry,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            dateField(item, index, 'dlExpiry', item?.dlExpiry)
           ) : (
-            <Text style={[textStyle]}>{item?.customerDetails?.dlExpiry}</Text>
+            <Text style={[textStyle]}>{item?.dlExpiry}</Text>
           ),
         distributorChannel:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
+          isEdit === `${item?.gstin}` ? (
             TextField(
               item,
               index,
               'distributorChannel',
-              item?.customerDetails?.distributorChannel,
-              'nested',
-              ''
+              item?.distributorChannel
             )
           ) : (
-            <Text style={[textStyle]}>
-              {item?.customerDetails?.distributorChannel}
-            </Text>
+            <Text style={[textStyle]}>{item?.distributorChannel}</Text>
           ),
         cfa:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            dropdownField(item, index, 'cfa', item?.cfa, 'nonest', '')
+          isEdit === `${item?.gstin}` ? (
+            dropdownField(item, index, 'cfa', item?.cfa)
           ) : (
             <Text style={[textStyle]}>
               {item?.cfa?.map((i: any) => i?.cfaCode)?.join(',')}
             </Text>
           ),
         shippingAddress1:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'shippingAddress1',
-              item?.customerDetails?.shippingAddress?.shippingAddress1,
-              'innested',
-              'shippingAddress'
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'shippingAddress1', item?.shippingAddress1)
           ) : (
-            <Text style={[textStyle]}>
-              {item?.customerDetails?.shippingAddress?.shippingAddress1}
-            </Text>
+            <Text style={[textStyle]}>{item?.shippingAddress1}</Text>
           ),
         shippingAddress2:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'shippingAddress2',
-              item?.customerDetails?.shippingAddress?.shippingAddress2,
-              'innested',
-              'shippingAddress'
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'shippingAddress2', item?.shippingAddress2)
           ) : (
-            <Text style={[textStyle]}>
-              {item?.customerDetails?.shippingAddress?.shippingAddress2}
-            </Text>
+            <Text style={[textStyle]}>{item?.shippingAddress2}</Text>
           ),
         companyName:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'companyName',
-              item?.customerDetails?.companyName,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'companyName', item?.companyName)
           ) : (
-            <Text style={[textStyle]}>
-              {item?.customerDetails?.companyName}
-            </Text>
+            <Text style={[textStyle]}>{item?.companyName}</Text>
           ),
         physicalAddress1:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'address1',
-              item?.customerDetails?.physicalAddress?.address1,
-              'innested',
-              'physicalAddress'
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'address1', item?.address1)
           ) : (
-            <Text style={[textStyle]}>
-              {item?.customerDetails?.physicalAddress?.address1}
-            </Text>
+            <Text style={[textStyle]}>{item?.address1}</Text>
           ),
         physicalAddress2:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'address2',
-              item?.customerDetails?.physicalAddress?.address2,
-              'innested',
-              'physicalAddress'
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'address2', item?.address2)
           ) : (
-            <Text style={[textStyle]}>
-              {item?.customerDetails?.physicalAddress?.address2}
-            </Text>
+            <Text style={[textStyle]}>{item?.address2}</Text>
           ),
         postalCode:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'postalCode',
-              item?.customerDetails?.postalCode,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'postalCode', item?.postalCode)
           ) : (
-            <Text style={[textStyle]}>{item?.customerDetails?.postalCode}</Text>
+            <Text style={[textStyle]}>{item?.postalCode}</Text>
           ),
         stateCode:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'stateCode',
-              item?.customerDetails?.stateCode,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'stateCode', item?.stateCode)
           ) : (
-            <Text style={[textStyle]}>{item?.customerDetails?.stateCode}</Text>
+            <Text style={[textStyle]}>{item?.stateCode}</Text>
           ),
         countryCode:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'countryCode',
-              item?.customerDetails?.countryCode,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'countryCode', item?.countryCode)
           ) : (
-            <Text style={[textStyle]}>
-              {item?.customerDetails?.countryCode}
-            </Text>
+            <Text style={[textStyle]}>{item?.countryCode}</Text>
           ),
         cityName:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'cityName',
-              item?.customerDetails?.cityName,
-              'nested',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'cityName', item?.cityName)
           ) : (
-            <Text style={[textStyle]}>{item?.customerDetails?.cityName}</Text>
+            <Text style={[textStyle]}>{item?.cityName}</Text>
           ),
         companyCode:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(
-              item,
-              index,
-              'companyCode',
-              item?.companyCode,
-              'nonest',
-              ''
-            )
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'companyCode', item?.companyCode)
           ) : (
             <Text style={[textStyle]}>{item?.companyCode}</Text>
           ),
         mobileNumber:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(item, index, 'phone', item?.phone, 'nonest', '')
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'phone', item?.phone)
           ) : item?.phone?.length > 10 ? (
             <Text style={[textStyle]}>{`+91-${item?.phone?.slice(3)}`}</Text>
           ) : <Text style={[textStyle]}>{item?.phone}</Text> ? (
@@ -1041,8 +835,8 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
             <Text style={[textStyle]}>'-'</Text>
           ),
         alternativeMobile:
-          isEdit === `${item?.customerDetails?.gstin}` ? (
-            TextField(item, index, 'phone2', item?.phone2, 'nonest', '')
+          isEdit === `${item?.gstin}` ? (
+            TextField(item, index, 'phone2', item?.phone2)
           ) : item?.phone2?.length > 10 ? (
             <Text style={[textStyle]}>{`+91-${item?.phone2?.slice(3)}`}</Text>
           ) : item?.phone2 ? (
@@ -1057,48 +851,68 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
   };
 
   const sendCustomers = () => {
-    const customers = editableData?.map((i: any) => {
-      return {
-        phone: i?.phone,
-        phone2: i?.phone2,
-        companyCode: i?.companyCode,
-        isActive: i?.isActive,
-        customerDetails: {
-          telephone: i?.customerDetails?.telephone,
-          email: i?.customerDetails?.email,
-          CSTNumber: i?.customerDetails?.CSTNumber,
-          gstin: i?.customerDetails?.gstin,
-          dlNumber: i?.customerDetails?.dlNumber,
-          dlExpiry: i?.customerDetails?.dlExpiry,
-          distributorChannel: i?.customerDetails?.distributorChannel,
-          shippingAddress: {
-            shippingAddress1:
-              i?.customerDetails?.shippingAddress?.shippingAddress1,
-            shippingAddress2:
-              i?.customerDetails?.shippingAddress?.shippingAddress2,
+    const cfas = [
+      {
+        divisionCodes: [
+          { code: 'MED_2313', isActive: true },
+          { code: 'SKINCP1', isActive: true },
+        ],
+        cfaCode: 'Hyd_001',
+        salesOrg: '101001',
+      },
+      {
+        divisionCodes: [
+          { code: 'MED_2313', isActive: true },
+          { code: 'SKINCP1', isActive: true },
+        ],
+        cfaCode: 'Maharastra01',
+      },
+    ];
+
+    const customers = editableData
+      ?.filter((item: any) => !getDetailsStatus(item))
+      ?.map((i: any) => {
+        const allCfas = i?.cfa?.map((item: any) => item?.cfaCode);
+        return {
+          phone: i?.phone,
+          phone2: i?.phone2,
+          companyCode: i?.companyCode,
+          isActive: i?.isActive,
+          customerDetails: {
+            telephone: i?.telephone,
+            email: i?.email,
+            CSTNumber: i?.CSTNumber,
+            gstin: i?.gstin,
+            dlNumber: i?.dlNumber,
+            dlExpiry: i?.dlExpiry,
+            distributorChannel: i?.distributorChannel,
+            shippingAddress: {
+              shippingAddress1: i?.shippingAddress1,
+              shippingAddress2: i?.shippingAddress2,
+            },
+            distributorCode: i?.distributorCode,
+            name: i?.name,
+            companyName: i?.companyName,
+            physicalAddress: {
+              address1: i?.address1,
+              address2: i?.address2,
+            },
+            postalCode: i?.postalCode,
+            stateCode: i?.stateCode,
+            countryCode: i?.countryCode,
+            cityName: i?.cityName,
           },
-          distributorCode: i?.customerDetails?.distributorCode,
-          name: i?.customerDetails?.name,
-          companyName: i?.customerDetails?.companyName,
-          physicalAddress: {
-            address1: i?.customerDetails?.physicalAddress?.address1,
-            address2: i?.customerDetails?.physicalAddress?.address2,
-          },
-          postalCode: i?.customerDetails?.postalCode,
-          stateCode: i?.customerDetails?.stateCode,
-          countryCode: i?.customerDetails?.countryCode,
-          cityName: i?.customerDetails?.cityName,
-        },
-        cfa: i?.cfa,
-      };
-    });
+          cfa: cfas?.filter((ele: any) => {
+            if (allCfas?.includes(ele?.cfaCode)) {
+              return ele;
+            }
+          }),
+        };
+      });
 
     const payload = {
       entity: 'CUSTOMER_MASTER',
-      records:
-        customers?.length > 0
-          ? customers?.filter((item: any) => !getDetailsStatus(item))
-          : [],
+      records: customers?.length > 0 ? customers : [],
       companyCode: companyName,
       workspaceId: workspaceDetails?.businessDetails?.id,
     };
@@ -1201,7 +1015,7 @@ export const BulkCustomerEdit = ({ convertedData }: any) => {
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(editableData ?? []) ?? []}
-        wrapperClassName="fixActionColumn fixActionColumn2"
+        wrapperClassName="fixActionColumn"
       />
       <View style={{ marginTop: 15, alignSelf: 'flex-end' }}>
         <Button

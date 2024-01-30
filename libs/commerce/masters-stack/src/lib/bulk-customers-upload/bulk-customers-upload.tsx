@@ -125,10 +125,15 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
 
       if (screen === 'Customers') {
         reformed = data?.map((i: any) => {
-          return {
+          const obj = {
             ...i,
-            cfa: Object.keys(i?.cfa)?.length > 0 ? Object.values(i?.cfa) : [],
+            ...i?.customerDetails,
+            cfa: i?.cfa
+              ?.split(',')
+              ?.map((i: any) => ({ cfaCode: i, id: i, mainText: i })),
           };
+          delete obj.customerDetails;
+          return obj;
         });
       } else if (screen === 'Products') {
         reformed = data?.map((i: any) => {
@@ -182,7 +187,6 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
           obj['stateCodes'] = [...stateCodes];
           return obj;
         });
-        console.log('reformmm', reformed);
       } else if (screen === 'Head Divisions') {
         reformed = data;
       } else if (screen === 'Divisions') {
