@@ -240,3 +240,29 @@ export interface UpdateTeamMobileNumberResponse {
   createdDate: string;
   updatedDate: string;
 }
+
+export interface GetCustomersResponse {
+  workspaces: CustomerWorkspace[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface CustomerWorkspace {
+  id: string;
+  spaceName: string;
+  user: Customer;
+  principalCount?: number;
+  teamMemberCount: number;
+  isSeller: boolean;
+  isBuyer: boolean;
+  customerCount?: number;
+}
+
+interface Customer {
+  id: string;
+  firstName?: string;
+  mobile?: string;
+}

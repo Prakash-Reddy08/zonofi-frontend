@@ -5,11 +5,22 @@ export const CustomersDrawerConfig: Record<
   DrawerConfigValues
 > = {
   details: {
-    tabName: 'Details',
+    tabName: 'Customer Details',
     sections: [
       {
-        sectionName: '',
+        sectionName: 'Customer Details',
         blocks: [
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'firmName',
+                label: 'Firm Name',
+                required: true,
+                placeholder: 'Enter Firm Name',
+              },
+            ],
+          },
           {
             inputs: [
               {
@@ -17,6 +28,7 @@ export const CustomersDrawerConfig: Record<
                 name: 'name',
                 label: 'Customer Name',
                 required: true,
+                placeholder: 'Enter Customer Name',
               },
             ],
           },
@@ -26,13 +38,15 @@ export const CustomersDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'code',
                 label: 'Customer Code',
-                required: false,
+                required: true,
+                placeholder: 'Ex: DR394883F',
               },
               {
                 inputType: 'textInput',
                 name: 'mobile',
                 label: 'Mobile Number',
                 required: true,
+                placeholder: '9999999999',
               },
             ],
           },
@@ -43,6 +57,45 @@ export const CustomersDrawerConfig: Record<
                 name: 'email',
                 label: 'Email ID',
                 required: true,
+                placeholder: 'Enter Email Id',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        sectionName: 'Linking',
+        blocks: [
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'cfa',
+                label: 'CFA',
+                required: true,
+                placeholder: 'Select',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'headDivisions',
+                label: 'Sales Organisation / Head Division',
+                required: true,
+                placeholder: 'Select',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'divisions',
+                label: 'Divisions',
+                required: true,
+                placeholder: 'Select',
               },
             ],
           },
@@ -53,21 +106,114 @@ export const CustomersDrawerConfig: Record<
                 name: 'teamMember',
                 label: 'Assign to Team Member',
                 required: false,
+                placeholder: 'Select',
               },
             ],
           },
         ],
       },
       {
-        sectionName: 'Address Details',
+        sectionName: 'Licence Details',
         blocks: [
           {
             inputs: [
               {
                 inputType: 'textInput',
-                name: 'address',
-                label: 'Full Address',
+                name: 'gst',
+                label: 'GST Number',
+                required: true,
+                placeholder: 'Enter GST Number',
+              },
+              {
+                inputType: 'textInput',
+                name: 'cst',
+                label: 'CST Number',
                 required: false,
+                placeholder: 'Enter CST Number',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'dlNumber',
+                label: 'DL Number',
+                required: true,
+                placeholder: 'Enter DL Number',
+              },
+              {
+                inputType: 'datePicker',
+                name: 'dlExpiry',
+                label: 'DL Expiry Date',
+                required: true,
+                placeholder: 'DD/MM/YYYY',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'upDownCountry',
+                label: 'Up/Down Country (Optional)',
+                required: false,
+                placeholder: 'Select',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        sectionName: 'Credit Settings (Optional)',
+        blocks: [
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'creditLimit',
+                label: 'Gross Credit Limit',
+                required: false,
+                placeholder: 'Enter Limit',
+              },
+              {
+                inputType: 'dropdownInput',
+                name: 'creditLimitPeriod',
+                label: 'Credit Limit Period',
+                required: false,
+                placeholder: 'Select',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  address: {
+    tabName: 'Address Details',
+    sections: [
+      {
+        sectionName: 'Physical Address',
+        blocks: [
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'address1',
+                label: 'Address 1',
+                required: true,
+                placeholder: 'Enter Address',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'address2',
+                label: 'Address 2',
+                required: false,
+                placeholder: 'Enter Address',
               },
             ],
           },
@@ -80,41 +226,45 @@ export const CustomersDrawerConfig: Record<
                 required: true,
               },
               {
-                inputType: 'dropdownInput',
-                name: 'state',
-                label: 'State',
+                inputType: 'textInput',
+                name: 'city',
+                label: 'City',
                 required: true,
+                placeholder: 'Enter City Name',
               },
             ],
           },
           {
             inputs: [
               {
-                inputType: 'textInput',
-                name: 'city',
-                label: 'City',
+                inputType: 'dropdownInput',
+                name: 'state',
+                label: 'State',
                 required: true,
+                placeholder: 'Select',
+              },
+              {
+                inputType: 'dropdownInput',
+                name: 'country',
+                label: 'Country',
+                required: true,
+                placeholder: 'Select',
               },
             ],
           },
         ],
       },
       {
-        sectionName: 'Other Details',
+        sectionName: 'Shipping Address',
         blocks: [
           {
             inputs: [
               {
                 inputType: 'textInput',
-                name: 'gst',
-                label: 'GST Number',
-                required: true,
-              },
-              {
-                inputType: 'textInput',
-                name: 'cst',
-                label: 'CST Number',
+                name: 'shippingAddress1',
+                label: 'Address 1',
                 required: false,
+                placeholder: 'Enter Address',
               },
             ],
           },
@@ -122,15 +272,27 @@ export const CustomersDrawerConfig: Record<
             inputs: [
               {
                 inputType: 'textInput',
-                name: 'dlNumber',
-                label: 'DL Number',
-                required: true,
+                name: 'shippingAddress2',
+                label: 'Address 2',
+                required: false,
+                placeholder: 'Enter Address',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'shippingPin',
+                label: 'Pin Code',
+                required: false,
               },
               {
-                inputType: 'datePicker',
-                name: 'dlExpiry',
-                label: 'DL Expiry Date',
-                required: true,
+                inputType: 'textInput',
+                name: 'shippingCity',
+                label: 'City',
+                required: false,
+                placeholder: 'Enter City Name',
               },
             ],
           },
@@ -138,9 +300,17 @@ export const CustomersDrawerConfig: Record<
             inputs: [
               {
                 inputType: 'dropdownInput',
-                name: 'upDownCountry',
-                label: 'Up/Down Country',
+                name: 'shippingState',
+                label: 'State',
                 required: false,
+                placeholder: 'Select',
+              },
+              {
+                inputType: 'dropdownInput',
+                name: 'shippingCountry',
+                label: 'Country',
+                required: false,
+                placeholder: 'Select',
               },
             ],
           },

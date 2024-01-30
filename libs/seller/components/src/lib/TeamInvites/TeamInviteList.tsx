@@ -32,9 +32,10 @@ import {
   AssignedCustomer,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import WarningModal from '../Settings/warningModal';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
-import { isEmpty } from 'lodash';
+import {  isEmpty } from 'lodash';
+import WarningModal from '../Settings/warningModal';
+
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];

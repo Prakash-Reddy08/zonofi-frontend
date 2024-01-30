@@ -17,6 +17,7 @@ import { ALL_ROUTES, ChannelType, MessageType } from '@zonofi/shared';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 import { Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import _ from 'lodash';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -61,18 +62,20 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   useEffect(() => {
     if (response.isSuccess && response.data) {
-      const threadId = response.data.id;
-      pubnub.addMessageAction({
-        channel: envelope.channel,
-        messageTimetoken: envelope.timetoken as string,
-        action: { type: 'thread', value: threadId },
-      });
+      if (!_.isArray(response.data)) {
+        const threadId = response.data.id;
+        pubnub.addMessageAction({
+          channel: envelope.channel,
+          messageTimetoken: envelope.timetoken as string,
+          action: { type: 'thread', value: threadId },
+        });
+        pubnub.publish({
+          channel: threadId,
+          message: { ...envelope.message, type: MessageType.ISSUE },
+        });
+      }
       navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
       dispatch(updateCurrentChannel(''));
-      pubnub.publish({
-        channel: threadId,
-        message: { ...envelope.message, type: MessageType.ISSUE },
-      });
     }
   }, [response]);
 

@@ -10,6 +10,7 @@ import {
   Modal,
   Button,
   OrderStatusTags,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   View,
@@ -220,7 +221,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
           <View style={styles.warningModalIconContainer}>
             {content.type === 'warning' ? (
               <Image
-                source={{ uri: SVGS.WarningSymbol }}
+                source={{ uri: SHARED_SVGS.WarningIcon }}
                 style={{
                   height: 100,
                   width: 100,

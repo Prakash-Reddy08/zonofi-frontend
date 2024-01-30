@@ -1,41 +1,39 @@
-import React, { useContext, useState } from 'react';
+import { ToastType } from '@zonofi/seller-design-system';
 import {
   TeamMember,
   UserType,
+  getUserData,
   getWorkspace,
   getWorkspaceId,
+  useAddSupportUserMutation,
   useAppSelector,
   useLazyGetRolesAndPermissionsQuery,
-  useUpdateTeamMemberInviteMutation,
-  useUpdateTeamEmailMutation,
-  useUpdateTeamMobileMutation,
-  getUserData,
-  useAddSupportUserMutation,
   useLazyGetUserSupportListQuery,
+  useUpdateTeamEmailMutation,
+  useUpdateTeamMemberInviteMutation,
+  useUpdateTeamMobileMutation,
 } from '@zonofi/seller-rtk-store';
-import { ToastType } from '@zonofi/seller-design-system';
-import {
-  StyleSheet,
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
 import { pickImagesWeb, useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import {
   ThemeContext,
-  imageTitle,
-  Button,
-  fontConfig,
   colors,
+  fontConfig,
+  imageTitle
 } from '@zonofi/shared';
+import React, { useContext, useState } from 'react';
+import {
+  Alert,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import _, { stubFalse } from 'lodash';
+import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 // eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
-import SelectDropDown from 'libs/seller/components/src/lib/Settings/selectDropDown';
 import { FloatingTextInput } from '@zonofi/seller-components';
 
 interface SupportUserDetails {
@@ -230,7 +228,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
         roles: [item.workspaceRole?.slug],
         startDate: item.startDate,
         userType: item.userType,
-        CFAId: item.CFAId,
+        CFAId: item.cfaId,
       };
     });
     const body = {
