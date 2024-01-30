@@ -46,45 +46,13 @@ export const CommonHeaderButtonDropdown: React.FC<
     <CustomPopUp
       icon={
         <>
-          {isPharmConnect ? (
-            <>
-              {title}&nbsp;&nbsp;
-              <CustomSvg
-                svg={SVGS.DropDown}
-                colors={{
-                  fill: isCfa ? colors.white.color : colors.steelBlue.color,
-                }}
-              />
-            </>
-          ) : (
-            <View
-              style={{
-                backgroundColor: '#E8F4FA',
-                borderWidth: 2,
-                borderColor: '#2C9AD9',
-                borderRadius: 4,
-                borderStyle: 'solid',
-                padding: 8,
-              }}
-            >
-              <Text
-                style={{
-                  color: '#2C9AD9',
-                  fontSize: 15,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  fontWeight: theme.fontConfig.semiBold.fontWeight,
-                }}
-              >
-                {title}&nbsp;&nbsp;
-                <CustomSvg
-                  svg={SVGS.SmallDropdown}
-                  colors={{
-                    fill: '#2C9AD9',
-                  }}
-                />
-              </Text>
-            </View>
-          )}
+          {title}&nbsp;&nbsp;
+          <CustomSvg
+            svg={SVGS.DropDown}
+            colors={{
+              fill: isCfa ? colors.white.color : colors.steelBlue.color,
+            }}
+          />
         </>
       }
       iconStyles={{
@@ -98,7 +66,7 @@ export const CommonHeaderButtonDropdown: React.FC<
         alignItems: 'baseline',
         justifyContent: 'space-between',
         backgroundColor: isCfa
-          ? colors.steelBlue.color
+          ? theme.secondary
           : headerOpened
           ? theme.dropDown.primary
           : 'inherit',
