@@ -68,7 +68,10 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
           ?.includes(channelListSearchQuery.toLowerCase())
     )
     .filter((thisChannel) => {
-      if (isUnreadSwitchEnabled && thisChannel.unReadMessagesCount > 0) {
+      if (
+        isUnreadSwitchEnabled &&
+        unreadMessageCount?.[thisChannel.id]?.count > 0
+      ) {
         return true;
       } else if (!isUnreadSwitchEnabled) {
         return true;

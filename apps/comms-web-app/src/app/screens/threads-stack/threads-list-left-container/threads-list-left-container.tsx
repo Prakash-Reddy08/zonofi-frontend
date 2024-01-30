@@ -5,6 +5,12 @@ import { ThreadsSidePanelHeader } from './threads-side-panel-header';
 import { ThreadsSidePanelList } from './threads-side-panel-list';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
+import {
+  dispatch,
+  resetUpdateChannelListForUnread,
+  updateChannelListSearchQuery,
+} from '@zonofi/seller-rtk-store';
+import { updateChannelListForSearchQueryHelper } from 'libs/seller/rtk-store/src/lib/channel/helpers/use-update-channel-list-search-query';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   createButton: {
@@ -41,6 +47,16 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
 export const ThreadsListLeftContainer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
+
+
+  React.useEffect(() => {
+    return () => {
+      dispatch(updateChannelListSearchQuery(''));
+      dispatch(resetUpdateChannelListForUnread());
+    };
+  }, []);
+
+
   const CreateButton = () => {
     return (
       <div onClick={(e) => {}} style={styles.createButtonContainer}>
