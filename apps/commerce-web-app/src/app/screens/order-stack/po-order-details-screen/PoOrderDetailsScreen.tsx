@@ -511,7 +511,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     sortDirection,
   ]);
 
-  console.log('editableLines', editableData);
 
   const handleNavigate = (id: number) => {
     if (loggedInUserType === 'distributor') {
@@ -627,7 +626,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     updatedLineData: EditLineData,
     poFileLineId?: string
   ) => {
-    console.log('poFileLineId', poFileLineId);
     const selectedLineIndex = editableData?.findIndex(
       (line) => line?.poFileLineId === poFileLineId
     );
@@ -648,7 +646,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
         }
         break;
       case 'findProduct':
-        console.log('heyyy');
         if (selectedLineIndex !== -1) {
           const newEditableData = [...editableData];
           newEditableData[selectedLineIndex] = {
