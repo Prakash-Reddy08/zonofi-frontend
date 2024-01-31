@@ -207,7 +207,7 @@ export const OTIFChart = (props) => {
     if (
       (dateSelectionRange?.startDate &&
         dateSelectionRange?.endDate &&
-        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+        !_.isUndefined(companyCodeMap?.[selectedLinkedWorkspaceInviteId])) ||
       loggedInUserType !== 'distributor'
     ) {
       generateOtifReport({

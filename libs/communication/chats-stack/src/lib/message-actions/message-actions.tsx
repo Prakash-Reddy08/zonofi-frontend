@@ -57,8 +57,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const createIssueThread = () => {
     createIssue({
       sellerWorkspaceId: selectedPrincipalId || workspaceId,
-      description: message.text || message.type,
+      message: message.text || message.type,
       messageId: message._id,
+      channelId: envelope.channel,
     });
   };
 
@@ -73,7 +74,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         });
         pubnub.publish({
           channel: threadId,
-          message: { ...envelope.message, type: MessageType.ISSUE },
+          message: { ...message, type: MessageType.ISSUE },
         });
       }
       if (channel.type === 'principal') {

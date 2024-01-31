@@ -27,10 +27,15 @@ export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
     id: channel?.id,
     title: channel?.channelName,
     avatarIcon: channel?.emojiId,
-    showSubText: channel?.type !== 'app' && loggedInUserType !== 'distributor',
-    subText: `Customers - ${
-      channel?.channelMembers?.customers?.length || 0
-    }, Company Users - ${channel?.channelMembers?.teamMembers?.length || 0}`,
+    showSubText: channel?.type !== 'app',
+    subText:
+      loggedInUserType === 'distributor'
+        ? `Company Users - ${channel?.channelMembers?.teamMembers?.length || 0}`
+        : `Customers - ${
+            channel?.channelMembers?.customers?.length || 0
+          }, Company Users - ${
+            channel?.channelMembers?.teamMembers?.length || 0
+          }`,
     showDetails: channel?.type !== 'app',
   };
 

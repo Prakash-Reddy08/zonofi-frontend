@@ -186,8 +186,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           dispatch(
             updateUnreadMessageCount({
               [message.channel]: {
-                count: unReadMessagesCount[message.channel].count + 1,
-                type: isThread ? 'TH' : '',
+                count: (unReadMessagesCount[message.channel]?.count || 0) + 1,
               },
             })
           );

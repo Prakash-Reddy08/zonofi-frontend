@@ -17,10 +17,11 @@ import {
   getThreadsSorted,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
+import _ from 'lodash';
 
 export const getNameInitials = (name: string): string => {
   if (!name || !name.length) return '';
-  const nameSplit = name.split(' ');
+  const nameSplit = name.split(' ').filter((x) => !_.isEmpty(x));
   const initials =
     nameSplit.length === 1
       ? nameSplit[0].substring(0, 2)
