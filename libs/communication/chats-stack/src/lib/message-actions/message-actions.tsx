@@ -8,6 +8,8 @@ import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateCurrentChannel,
+  upsertMessage,
+  upsertThread,
   useAppSelector,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -23,12 +25,14 @@ interface MessageActionsProps {
   envelope: MessageEnvelope;
   isOwn: boolean;
   onEditMessage?: () => void;
+  setAddThreadMembersDrawerOpen: (val: boolean) => void;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
   envelope,
   isOwn,
   onEditMessage,
+  setAddThreadMembersDrawerOpen,
 }) => {
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const navigate = useNavigate();
@@ -55,27 +59,58 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const createIssueThread = () => {
     createIssue({
       sellerWorkspaceId: selectedPrincipalId || workspaceId,
-      description: message.text || message.type,
+      message: message.text || message.type,
       messageId: message._id,
+      channelId: envelope.channel,
     });
   };
 
   useEffect(() => {
-    if (response.isSuccess && response.data) {
-      if (!_.isArray(response.data)) {
-        const threadId = response.data.id;
-        pubnub.addMessageAction({
-          channel: envelope.channel,
-          messageTimetoken: envelope.timetoken as string,
-          action: { type: 'thread', value: threadId },
-        });
-        pubnub.publish({
-          channel: threadId,
-          message: { ...envelope.message, type: MessageType.ISSUE },
-        });
+    try {
+      if (response.isSuccess && response.data) {
+        if (!_.isArray(response.data)) {
+          const threadId = response.data.id;
+          pubnub.addMessageAction({
+            channel: envelope.channel,
+            messageTimetoken: envelope.timetoken as string,
+            action: { type: 'thread', value: threadId },
+          });
+          pubnub.publish({
+            channel: threadId,
+            message: {
+              ...message,
+              sType: message.type,
+              type: MessageType.ISSUE,
+            },
+          });
+          dispatch(
+            upsertThread({
+              [threadId]: {
+                latestMessage: message.text || message.type,
+                latestMessageTimeToken: Date.now() + '0000',
+              },
+            })
+          );
+          dispatch(
+            upsertMessage({
+              currentChannel: threadId,
+              message: {
+                ...message,
+                sType: message.type,
+                type: MessageType.ISSUE,
+              },
+              timetoken: Date.now() + '0000',
+              publisher: pubnub.getUUID(),
+            })
+          );
+        }
+        if (channel.type === 'principal') {
+          navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+          dispatch(updateCurrentChannel(''));
+        }
       }
-      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-      dispatch(updateCurrentChannel(''));
+    } catch (e) {
+      console.error(e);
     }
   }, [response]);
 
@@ -102,6 +137,14 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
         </Tooltip>
         {/* <COMMS_SVGS.ShareIcon /> */}
+        <Tooltip title={'Create Thread'}>
+          <COMMS_SVGS.ReplyArrow
+            onClick={() => {
+              createIssueThread();
+              setAddThreadMembersDrawerOpen(true);
+            }}
+          />
+        </Tooltip>
         <Tooltip title={'Forward Message'}>
           <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
         </Tooltip>

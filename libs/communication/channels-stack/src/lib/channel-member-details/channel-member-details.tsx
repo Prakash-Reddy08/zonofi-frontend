@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ThemeContext, globalStyles } from '@zonofi/shared';
+import { ColumnConfig, ThemeContext, globalStyles } from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -7,6 +7,8 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   Channel,
+  ChannelCustomer,
+  ChannelTeamMember,
   ListInputItemOptions,
   dispatch,
   getConfigByTableKey,
@@ -17,6 +19,20 @@ import {
 } from '@zonofi/seller-rtk-store';
 import ChannelDetailsMembersTable from '../channel-details-members-table/channel-details-members-table';
 
+interface Tab {
+  title: string;
+  tabText: string;
+  tableConfig?: Record<string, ColumnConfig>;
+  addMoreText: string;
+  addMoreFunction: () => void;
+  searchPlaceholder: string;
+  filter?: {
+    listInputItemOptions?: ListInputItemOptions[];
+  };
+}
+
+type Tabs = Record<string, Tab>;
+
 export interface IChannelMemberDetailsProps {
   channelData: Channel;
   onOpenAddChannelMembers: (val: string) => void;
@@ -25,11 +41,15 @@ export interface IChannelMemberDetailsProps {
 export default function ChannelMemberDetails(
   props: IChannelMemberDetailsProps
 ) {
-  const { channelData } = props;
-  const [selectedType, setSelectedType] = React.useState<number>(0);
+  const { channelData, onOpenAddChannelMembers } = props;
+  const [selectedTab, setSelectedTab] = React.useState<string>('customer');
   const searchTerm = useAppSelector(getSearchKey);
-  const [filteredData, setFilteredData] = React.useState<Channel>(channelData);
-
+  const [filteredCustomers, setFilteredCustomers] = React.useState<
+    ChannelCustomer[]
+  >([]);
+  const [filteredTeamMembers, setFilteredTeamMembers] = React.useState<
+    ChannelTeamMember[]
+  >([]);
   const { theme } = React.useContext(ThemeContext);
 
   const customersConfig = useAppSelector(
@@ -41,13 +61,64 @@ export default function ChannelMemberDetails(
 
   const { customers, teamMembers } = channelData?.channelMembers || {};
 
-  const tabs =
-    channelData?.type === 'principal'
-      ? [`${teamMembers?.length || ''} Team Members`]
-      : [
-          `${customers?.length || ''} Customers`,
-          `${teamMembers?.length || ''} Team Members`,
-        ];
+  const searchCustomer: (x: ChannelCustomer) => boolean = (x) =>
+    (x?.companyName
+      ?.toLowerCase()
+      ?.includes(searchTerm?.toLowerCase()?.replace(/\s/g, '') || '') ??
+      false) ||
+    (x?.distributorCode
+      ?.toLowerCase()
+      ?.includes(searchTerm?.toLowerCase()?.replace(/\s/g, '') || '') ??
+      false);
+
+  const searchTeamMember: (x: ChannelTeamMember) => boolean = (x) =>
+    (x?.employeeName
+      ?.toLowerCase()
+      ?.includes(searchTerm?.toLowerCase()?.replace(/\s/g, '') || '') ??
+      false) ||
+    (x?.mobile
+      ?.toLowerCase()
+      ?.includes(searchTerm?.toLowerCase()?.replace(/\s/g, '') || '') ??
+      false);
+
+  const allTabs: Tabs = React.useMemo(
+    () => ({
+      customer: {
+        title: 'Customers',
+        tabText: `${customers?.length || ''} Customers`,
+        tableConfig: customersConfig,
+        addMoreText: 'Add/Modify Customers',
+        addMoreFunction: () => onOpenAddChannelMembers('customers'),
+        searchPlaceholder: 'Search by Customer Name, Customer Code',
+        filter: {
+          listInputItemOptions: [
+            ListInputItemOptions.divisions,
+            ListInputItemOptions.cfa,
+          ],
+        },
+      },
+      teamMember: {
+        title: 'Team Members',
+        tabText: `${teamMembers?.length || ''} Team Members`,
+        tableConfig: teamConfig,
+        addMoreText: 'Add/Modify Team',
+        addMoreFunction: () => onOpenAddChannelMembers('teamMembers'),
+        searchPlaceholder: 'Search by Name, and Mobile Number',
+      },
+    }),
+    [customers, teamMembers]
+  );
+
+  const requiredTabs = React.useMemo(() => {
+    const tabs =
+      channelData?.type === 'principal'
+        ? ['teamMember']
+        : ['customer', 'teamMember'];
+    setSelectedTab(tabs[0]);
+    return Object.fromEntries(
+      Object.entries(allTabs).filter(([key]) => tabs.includes(key))
+    );
+  }, [allTabs, channelData?.type]);
 
   React.useEffect(() => {
     return () => {
@@ -58,55 +129,19 @@ export default function ChannelMemberDetails(
 
   React.useEffect(() => {
     if (searchTerm && searchTerm?.length > 1) {
-      if (selectedType === 0) {
-        const filteredCustomers = customers
-          ? customers?.filter(
-              (x) =>
-                (x?.companyName &&
-                  x?.companyName
-                    .toLowerCase()
-                    .includes(searchTerm.toLowerCase().replace(' ', ''))) ||
-                (x?.distributorCode &&
-                  x?.distributorCode
-                    .toLowerCase()
-                    .includes(searchTerm.toLowerCase().replace(' ', '')))
-            )
-          : [];
-        const data = {
-          ...channelData,
-          channelMembers: {
-            teamMembers: teamMembers ?? [],
-            customers: filteredCustomers,
-          },
-        };
-        setFilteredData(data);
+      if (selectedTab === 'customer') {
+        const filteredData = customers?.filter((x) => searchCustomer(x));
+        setFilteredCustomers(filteredData as ChannelCustomer[]);
+        setFilteredTeamMembers(teamMembers || []);
       } else {
-        const filteredTeamMembers = teamMembers
-          ? teamMembers?.filter(
-              (x) =>
-                (x?.employeeName &&
-                  x?.employeeName
-                    .toLowerCase()
-                    .includes(searchTerm.toLowerCase().replace(' ', ''))) ||
-                (x?.mobile &&
-                  x?.mobile
-                    .toLowerCase()
-                    .includes(searchTerm.toLowerCase().replace(' ', '')))
-            )
-          : [];
-        const data = {
-          ...channelData,
-          channelMembers: {
-            teamMembers: filteredTeamMembers,
-            customers: customers ?? [],
-          },
-        };
-        setFilteredData(data);
+        const filteredData = teamMembers?.filter((x) => searchTeamMember(x));
+        setFilteredCustomers(customers || []);
+        setFilteredTeamMembers(filteredData as ChannelCustomer[]);
       }
-    } else {
-      setFilteredData(channelData);
     }
-  }, [searchTerm, channelData]);
+    setFilteredCustomers(customers || []);
+    setFilteredTeamMembers(teamMembers || []);
+  }, [searchTerm, customers, teamMembers]);
 
   const customHeaderRightList: HeaderFeatures[] = [
     'search',
@@ -136,7 +171,7 @@ export default function ChannelMemberDetails(
           marginBottom: 4,
         }}
       >
-        {selectedType === 0 ? 'Customers' : 'Team Members'}
+        {requiredTabs[selectedTab]?.title}
       </div>
       <div
         style={{
@@ -174,55 +209,38 @@ export default function ChannelMemberDetails(
               right={customHeaderRightList}
               iconSize={24}
               search={{
-                placeholderText:
-                  selectedType === 0
-                    ? 'Search by Customer Name, Customer Code'
-                    : 'Search by Name, and Mobile Number',
+                placeholderText: requiredTabs[selectedTab]?.searchPlaceholder,
               }}
-              filter={
-                selectedType === 0
-                  ? {
-                      listInputItemOptions: [
-                        ListInputItemOptions.divisions,
-                        ListInputItemOptions.cfa,
-                      ],
-                    }
-                  : undefined
-              }
+              filter={requiredTabs[selectedTab]?.filter}
               addMembersContent={{
-                entity:
-                  selectedType === 0
-                    ? 'Add/Modify Customers'
-                    : 'Add/Modify Team',
-                onClick: () => {
-                  props.onOpenAddChannelMembers(
-                    selectedType === 0 ? 'customers' : 'teamMembers'
-                  );
-                },
+                entity: requiredTabs[selectedTab]?.addMoreText,
+                onClick: requiredTabs[selectedTab]?.addMoreFunction,
               }}
-              extraJSXElements={tabs.map((item, index) => (
-                <div
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    fontSize: 14,
-                    color: '#808285',
-                    paddingLeft: 30,
-                    paddingRight: 30,
-                    ...(selectedType === index && {
-                      borderBottom: '2px solid #4481B4',
-                      color: '#4481B4',
-                    }),
-                    cursor: 'pointer',
-                    minHeight: 30,
-                    maxHeight: 30,
-                    marginTop: 5,
-                    marginBottom: -5,
-                  }}
-                  onClick={() => setSelectedType(index)}
-                >
-                  {item}
-                </div>
-              ))}
+              extraJSXElements={Object.entries(requiredTabs).map(
+                ([key, value]) => (
+                  <div
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      fontSize: 14,
+                      color: '#808285',
+                      paddingLeft: 30,
+                      paddingRight: 30,
+                      ...(selectedTab === key && {
+                        borderBottom: '2px solid #4481B4',
+                        color: '#4481B4',
+                      }),
+                      cursor: 'pointer',
+                      minHeight: 30,
+                      maxHeight: 30,
+                      marginTop: 5,
+                      marginBottom: -5,
+                    }}
+                    onClick={() => setSelectedTab(key)}
+                  >
+                    {value.tabText}
+                  </div>
+                )
+              )}
             />
             <AppliedSmartFilterView />
           </div>
@@ -236,9 +254,10 @@ export default function ChannelMemberDetails(
           >
             <ChannelDetailsMembersTable
               //@ts-ignore
-              columnConfig={selectedType === 0 ? customersConfig : teamConfig}
-              channelData={filteredData}
-              type={selectedType}
+              columnConfig={requiredTabs[selectedTab]?.tableConfig}
+              type={selectedTab}
+              customers={filteredCustomers}
+              teamMembers={filteredTeamMembers}
             />
           </div>
         </div>
