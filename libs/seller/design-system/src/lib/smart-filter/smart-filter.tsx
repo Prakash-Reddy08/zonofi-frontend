@@ -483,6 +483,22 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.poOrderStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.poOrderStatus,
+                inputItems: [
+                  { id: 'MAPPED', value: 'Draft', selected: false },
+                  { id: 'UNMAPPED', value: 'Unamapped', selected: false },
+                  { id: 'PRODUCT_NOT_FOUND', value: 'Product Not Found', selected: false },
+                  { id: 'LOCKED', value: 'Locked', selected: false },
+                  { id: 'MAPPING_FAILED', value: 'Mapping Failed', selected: false },
+                  { id: 'ORDER_SUBMITTED', value: 'Order Submitted', selected: false },
+                  { id: 'ORDER_CREATED', value: 'In Cart', selected: false },
+                ],
+              })
+            );
+            break;
           case ListInputItemOptions.view:
             dispatch(
               addListInputItems({

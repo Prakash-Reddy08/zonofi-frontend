@@ -457,7 +457,10 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    getFilters();
+    if (selectedTab !== 2) {
+      getFilters();
+    }
+
   }, [selectedTab, selectedPrincipal.sellerId, appliedFilters]);
 
   useEffect(() => {
