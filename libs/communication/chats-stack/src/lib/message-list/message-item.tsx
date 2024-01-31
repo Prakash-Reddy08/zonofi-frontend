@@ -113,6 +113,7 @@ function Item({
         />
       </div>
       <AddThreadMembers
+        messageEnvelope={envelope}
         open={addThreadMembersDrawerOpen}
         onClose={() => {
           setAddThreadMembersDrawerOpen(false);

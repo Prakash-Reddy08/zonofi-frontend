@@ -140,7 +140,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         <Tooltip title={'Create Thread'}>
           <COMMS_SVGS.ReplyArrow
             onClick={() => {
-              createIssueThread();
+              // createIssueThread();
               setAddThreadMembersDrawerOpen(true);
             }}
           />
