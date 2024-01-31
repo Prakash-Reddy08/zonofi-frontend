@@ -13,6 +13,7 @@ import {
   Button,
   colors,
   SHARED_SVGS,
+  getConfigValue,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -37,6 +38,7 @@ import {
   UpdatedLine,
   useUpdatePoFileMutation,
   showToast,
+  getToken,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -69,6 +71,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -492,7 +495,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         errorMsg: line?.errorMessage ?? '',
       }));
       setOldLinesData(filteredData_);
-      setEditableData(filteredData_)
+      setEditableData(filteredData_);
     }
   }, [isEdit, filteredData]);
 
@@ -634,7 +637,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         setEditableData((prevState) => {
           return [...prevState, updatedLineData];
         });
-        setEditedData([...editedData, updatedLineData])
+        setEditedData([...editedData, updatedLineData]);
         break;
       case 'remapLine':
         if (selectedLineIndex !== -1) {
@@ -644,7 +647,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             remapped: true,
           };
           setEditableData(newEditableData);
-          setEditedData([...editedData, updatedLineData])
+          setEditedData([...editedData, updatedLineData]);
         }
         break;
       case 'findProduct':
@@ -655,7 +658,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             unMapped: true,
           };
           setEditableData(newEditableData);
-          setEditedData([...editedData, updatedLineData])
+          setEditedData([...editedData, updatedLineData]);
         }
         break;
       case 'updateLine':
@@ -665,7 +668,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             ...updatedLineData,
           };
           setEditableData(newEditableData);
-          setEditedData([...editedData, updatedLineData])
+          setEditedData([...editedData, updatedLineData]);
         }
         break;
       case 'deleteLine':
@@ -674,7 +677,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             (line) => line?.productVariantId !== productVariantId
           );
         });
-        setEditedData([...editedData, updatedLineData])
+        setEditedData([...editedData, updatedLineData]);
         setOldLinesData(
           oldLinesData?.map((data) =>
             data?.productVariantId === productVariantId
@@ -696,7 +699,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             }
           })
         );
-        setEditedData([...editedData, updatedLineData])
+        setEditedData([...editedData, updatedLineData]);
         break;
       default:
         return;
@@ -729,6 +732,70 @@ export const PoOrderDetailsScreen: React.FC = () => {
       workspaceId: workspaceId,
       poFileId: response?.data?.pofileId,
     });
+
+  const accessToken = useAppSelector(getToken);
+
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') + 'communication/listen',
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    if (isEdit && loggedInUserType === 'cfa') {
+      fetchData();
+    }
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, [isEdit]);
 
   return (
     <LinearGradient
