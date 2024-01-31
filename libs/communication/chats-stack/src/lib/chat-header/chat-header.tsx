@@ -29,8 +29,8 @@ export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
     avatarIcon: channel?.emojiId,
     showSubText: channel?.type !== 'app' && loggedInUserType !== 'distributor',
     subText: `Customers - ${
-      channel?.channelMembers?.teamMembers?.length || 0
-    }, Company Users - ${channel?.channelMembers?.customers?.length || 0}`,
+      channel?.channelMembers?.customers?.length || 0
+    }, Company Users - ${channel?.channelMembers?.teamMembers?.length || 0}`,
     showDetails: channel?.type !== 'app',
   };
 

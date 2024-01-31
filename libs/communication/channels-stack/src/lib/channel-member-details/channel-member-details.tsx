@@ -115,9 +115,10 @@ export default function ChannelMemberDetails(
     'break',
   ];
 
-  if (channelData?.role === 'ADMIN') {
+  if (channelData?.role === 'ADMIN' || channelData?.role === 'CUSTOMERADMIN') {
     customHeaderRightList.push('add-members');
   }
+
   return (
     <div
       style={{
