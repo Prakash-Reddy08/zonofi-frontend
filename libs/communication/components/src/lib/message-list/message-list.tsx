@@ -265,7 +265,7 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
 
   useEffect(() => {
     if (!pubnub || !channel) return;
-    // if (channel === prevChannel) return;
+    if (channel === prevChannel) return;
     if (!initMessagesLoaded[channel]) {
       fetchHistory().then(() => {
         setInitMessagesLoaded((curr) => ({ ...curr, [channel]: true }));

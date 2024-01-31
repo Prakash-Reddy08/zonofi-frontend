@@ -5,14 +5,24 @@ import { useGetAllChannelsMetaData } from '@zonofi/shared';
 import {
   dispatch,
   getAllThreads,
+  getSelectedPrincipalAccount,
   getUnreadMesssageCount,
+  getWorkspaceId,
   upsertThread,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 export const ThreadsSidePanelList: React.FC = () => {
   const pubnub = usePubNub();
-  const { channelMetadata } = useGetAllChannelsMetaData(pubnub, 'issuethread');
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.principalWorkspaceId;
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    pubnub,
+    sellerWorkspaceId || workspaceId,
+    'issuethread'
+  );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   useEffect(() => {
     dispatch(upsertThread(channelMetadata));

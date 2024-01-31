@@ -467,14 +467,14 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
    * Lifecycle: add telemetry config to PubNub instance
    */
 
-  useEffect(() => {
-    if (!pubnub) return;
+  // useEffect(() => {
+  //   if (!pubnub) return;
 
-    (pubnub as any)._config._addPnsdkSuffix(
-      'chat-components',
-      '__PLATFORM__/__VERSION__'
-    );
-  }, [pubnub]);
+  //   (pubnub as any)._config._addPnsdkSuffix(
+  //     'chat-components',
+  //     '__PLATFORM__/__VERSION__'
+  //   );
+  // }, [pubnub]);
 
   return <>{children}</>;
 };

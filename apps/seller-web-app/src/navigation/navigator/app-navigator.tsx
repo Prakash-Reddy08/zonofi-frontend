@@ -1,4 +1,4 @@
-import React, { lazy, useEffect } from 'react';
+import React, { lazy, useCallback, useEffect } from 'react';
 import {
   Route,
   Routes,
@@ -6,6 +6,7 @@ import {
   useLocation,
   matchRoutes,
   useNavigate,
+  Location,
 } from 'react-router-dom';
 import {
   SupportWebApp,
@@ -17,22 +18,21 @@ import {
   CreateGroupsLayout,
   HierarchySegmentationLayout,
 } from '../../screens';
-
 import {
+  MessageEnvelope,
   dispatch,
   getIsAuthenticated,
   getIsLoggedInOnBehalf,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
-  getToken,
   getUserData,
   getUserPermissions,
-  getUserRoles,
+  getWorkspaceId,
   updateInviteChannelData,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
+  updateUnreadMessageCount,
   useAppSelector,
-  userApi,
 } from '@zonofi/seller-rtk-store';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -40,9 +40,9 @@ import {
   ALL_ROUTES,
   getZonoMoneyRoute,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  useGetUnreadMessageCount,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
-
 import { OrdersCart } from '@zonofi/commerce-masters-stack';
 import {
   useGetConnectedPOD,
@@ -59,17 +59,66 @@ import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
 import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
+import { PubNubProvider } from 'pubnub-react';
+import PubNub from 'pubnub';
 
-const AppNavigator: React.FC = () => {
+const Navigator: React.FC = () => {
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const userId = useAppSelector(getUserData)?.id;
+  const [pubnub, setPubnub] = React.useState<PubNub | null>(null);
+
+  useEffect(() => {
+    if (userId) {
+      const newPubnub = new PubNub({
+        publishKey: 'pub-c-03b2a2d2-188f-4eaf-8871-fd9a5c969e3b',
+        subscribeKey: 'sub-c-b591f5ea-228c-11eb-bca3-12c13681665f',
+        userId: userId,
+      });
+      setPubnub(newPubnub);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    if (!pubnub) return;
+
+    (pubnub as any)._config._addPnsdkSuffix(
+      'chat-components',
+      '__PLATFORM__/__VERSION__'
+    );
+  }, [pubnub]);
+
+  if (!isAuthenticated) return <AuthNavigator />;
+
+  if (!pubnub) return <AppNavigator />;
+
+  return (
+    <PubNubProvider client={pubnub}>
+      <AppNavigator pubnub={pubnub} />
+    </PubNubProvider>
+  );
+};
+
+interface AppNavigatorProps {
+  pubnub?: PubNub;
+}
+
+const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
   const loggedInUserType = useGetLoggedInUserType();
-  const connectedPOD = useGetConnectedPOD();
   const location = useLocation();
   const navigate = useNavigate();
   const linkedWorkSpaces = useAppSelector(getLinkedWorkspaces);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userPermissions = useAppSelector(getUserPermissions);
   const globalKeydownHandler = useGlobalKeyboardEvents();
+  const userId = useAppSelector(getUserData)?.id;
+  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
+
+  const { unreadMessages } = useGetUnreadMessageCount(
+    pubnub,
+    selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
+  );
 
   const CommerceWebApp = lazy(() =>
     import('../../screens').then(({ CommerceWebApp }) => ({
@@ -79,11 +128,6 @@ const AppNavigator: React.FC = () => {
   const CommunicationWebAppScreen = lazy(() =>
     import('../../screens').then(({ CommunicationWebAppScreen }) => ({
       default: CommunicationWebAppScreen,
-    }))
-  );
-  const LoginLayout = lazy(() =>
-    import('../../screens').then(({ LoginLayout }) => ({
-      default: LoginLayout,
     }))
   );
   const ClaimsAppWebView = lazy(() =>
@@ -101,7 +145,6 @@ const AppNavigator: React.FC = () => {
       default: ChequeBookPartyListLayout,
     }))
   );
-
   const PageNotFoundLayout = lazy(() =>
     import('../../screens').then(({ PageNotFoundLayout }) => ({
       default: PageNotFoundLayout,
@@ -112,12 +155,10 @@ const AppNavigator: React.FC = () => {
     loggedInUserType,
     location
   );
-
   const shouldSupportAppBeRendered = determineShouldSupportAppBeRendered(
     loggedInUserType,
     location
   );
-
   const shouldSuperAdminAppBeRendered = determineShouldSuperAdminAppBeRendered(
     loggedInUserType,
     location
@@ -127,7 +168,6 @@ const AppNavigator: React.FC = () => {
     const searchParams = new URLSearchParams(location.search);
     const channelId = searchParams.get('channelId');
     const principalWorkspaceId = searchParams.get('principalWorkspaceId');
-
     dispatch(
       updateInviteChannelData({
         channelId,
@@ -220,14 +260,10 @@ const AppNavigator: React.FC = () => {
     location,
     loggedInUserType
   );
-  const token = useAppSelector(getToken);
-  const userData = useAppSelector(getUserData);
-
   const shouldCommunicationAppBeRendered =
     determineShouldCommunicationAppBeRendered(location, loggedInUserType);
-
   const shouldSettingsHeaderBeRendered =
-    determineShouldSettingsHeaderBeRendered(location, loggedInUserType);
+    determineShouldSettingsHeaderBeRendered(location);
 
   useUpdateNavigateMethodsInStore();
 
@@ -236,8 +272,6 @@ const AppNavigator: React.FC = () => {
       navigate(ALL_ROUTES.HOME_PAGE.path);
     }
   }, []);
-
-  const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
 
   useEffect(() => {
     if (isLoggedInOnBehalf) {
@@ -252,6 +286,59 @@ const AppNavigator: React.FC = () => {
     };
   }, [selectedPrincipalAccount]);
 
+  useEffect(() => {
+    dispatch(updateUnreadMessageCount(unreadMessages));
+  }, [unreadMessages]);
+
+  React.useEffect(() => {
+    if (pubnub) {
+      try {
+        const channelGroup = `${userId}_CGD`;
+        const inboundChannel = `${userId}_inbound_v1`;
+        pubnub.subscribe({
+          channels: [`${userId}_zonofi_alerts`, inboundChannel],
+          channelGroups: [channelGroup],
+          withPresence: true,
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  }, [pubnub, unreadMessages, userId]);
+
+  // const handleMessage = useCallback(
+  //   (message: MessageEnvelope) => {
+  //     dispatch(
+  //       updateUnreadMessageCount({
+  //         [message.channel]: {
+  //           ...unreadMessages[message.channel],
+  //           count: unreadMessages[message.channel].count + 1,
+  //         },
+  //       })
+  //     );
+  //   },
+  //   [unreadMessages]
+  // );
+
+  // React.useEffect(() => {
+  //   const listener = {
+  //     message: (m: MessageEnvelope) => handleMessage(m),
+  //   };
+
+  //   if (pubnub) {
+  //     try {
+  //       pubnub.addListener(listener);
+  //     } catch (e) {
+  //       console.error(e);
+  //     }
+  //   }
+  //   return () => {
+  //     if (pubnub && pubnub.removeListener) {
+  //       pubnub.removeListener(listener);
+  //     }
+  //   };
+  // }, [handleMessage, pubnub]);
+
   if (
     !isAuthenticated &&
     !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
@@ -265,38 +352,26 @@ const AppNavigator: React.FC = () => {
     );
   }
 
-  const permissionWrapper = (
-    permissions: Array<string>,
-    Children: React.FC,
-    isSellerPath?: boolean
-  ) => {
+  if (
+    isAuthenticated &&
+    onboardingRoutes.map(({ value }) => value).includes(location.pathname)
+  ) {
+    return (
+      <Navigate
+        to={ALL_ROUTES.HOME_PAGE.path}
+        replace
+        state={{ refUrl: location.pathname + location.search }}
+      />
+    );
+  }
+
+  const permissions = (permissions: string[], element: React.FC) => {
     const hasPermission =
-      userPermissions &&
-      permissions.some((item) => userPermissions.includes(item));
+      (userPermissions &&
+        permissions.some((item) => userPermissions.includes(item))) ||
+      _.isEmpty(permissions);
 
-    if (!_.isEmpty(permissions) && !hasPermission) {
-      return (
-        <Navigate
-          to={ALL_ROUTES.HOME_PAGE.path}
-          replace
-          state={{ from: location }}
-        />
-      );
-    }
-
-    if (isSellerPath) {
-      if (loggedInUserType === 'distributor') {
-        return (
-          <Navigate
-            to={ALL_ROUTES.HOME_PAGE.path}
-            replace
-            state={{ from: location }}
-          />
-        );
-      }
-    }
-
-    return <Children />;
+    return permissionWrapper(hasPermission, element, location);
   };
 
   return (
@@ -326,18 +401,6 @@ const AppNavigator: React.FC = () => {
         <BaseLayout header={true} component={<SuperAdminWebApp />} />
       ) : (
         <Routes>
-          {connectedPOD.pod === 'pharmConnect' ? (
-            onboardingRoutes.map((route) => (
-              <Route
-                key={route.value}
-                path={route.value}
-                element={permissionWrapper(route.permissions, route.element)}
-              />
-            ))
-          ) : (
-            <Route path={'/login'} element={<LoginLayout />} />
-          )}
-          {/* <Route element={<RequireAuth />}> */}
           {settingsRoutes.map((route) => (
             <Route
               key={route.value}
@@ -345,7 +408,7 @@ const AppNavigator: React.FC = () => {
               element={
                 <BaseLayout
                   header={true}
-                  component={permissionWrapper(
+                  component={permissions(
                     route.permissions,
                     route.element
                     // route.isSellerPath
@@ -360,7 +423,7 @@ const AppNavigator: React.FC = () => {
               path={route.value}
               element={
                 <BaseLayout
-                  component={permissionWrapper(
+                  component={permissions(
                     route.permissions,
                     route.element
                     // route.isSellerPath
@@ -376,7 +439,7 @@ const AppNavigator: React.FC = () => {
                 path={ALL_ROUTES.CONFIGURATIONS.path}
                 element={
                   <BaseLayout
-                    component={permissionWrapper(
+                    component={permissions(
                       [...ALL_ROUTES.CONFIGURATIONS.permissions],
                       AppsSubscriptionLayout
                     )}
@@ -388,7 +451,7 @@ const AppNavigator: React.FC = () => {
                 path={ALL_ROUTES.HIERARCHY_CREATE.path}
                 element={
                   <BaseLayout
-                    component={permissionWrapper(
+                    component={permissions(
                       [...ALL_ROUTES.HIERARCHY_CREATE.permissions],
                       CreateHierarchyLayout
                     )}
@@ -400,7 +463,7 @@ const AppNavigator: React.FC = () => {
                 path={ALL_ROUTES.HIERARCHY_LIST.path}
                 element={
                   <BaseLayout
-                    component={permissionWrapper(
+                    component={permissions(
                       [...ALL_ROUTES.HIERARCHY_LIST.permissions],
                       HierarchyListLayout
                     )}
@@ -413,7 +476,7 @@ const AppNavigator: React.FC = () => {
                 path={ALL_ROUTES.HIERARCHY_GROUP.path}
                 element={
                   <BaseLayout
-                    component={permissionWrapper(
+                    component={permissions(
                       [...ALL_ROUTES.HIERARCHY_GROUP.permissions],
                       HierarchyGroupLayout
                     )}
@@ -426,7 +489,7 @@ const AppNavigator: React.FC = () => {
                 path={ALL_ROUTES.HIERARCHY_GROUP_CREATE.path}
                 element={
                   <BaseLayout
-                    component={permissionWrapper(
+                    component={permissions(
                       [...ALL_ROUTES.HIERARCHY_GROUP_CREATE.permissions],
                       CreateGroupsLayout
                     )}
@@ -439,7 +502,7 @@ const AppNavigator: React.FC = () => {
                 path={ALL_ROUTES.HIERARCHY_SEGMENTATION.path}
                 element={
                   <BaseLayout
-                    component={permissionWrapper(
+                    component={permissions(
                       [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
                       HierarchySegmentationLayout
                     )}
@@ -456,10 +519,7 @@ const AppNavigator: React.FC = () => {
               element={
                 <BaseLayout
                   header={true}
-                  component={permissionWrapper(
-                    route.permissions,
-                    route.element
-                  )}
+                  component={permissions(route.permissions, route.element)}
                 />
               }
             />
@@ -471,7 +531,7 @@ const AppNavigator: React.FC = () => {
             element={
               <BaseLayout
                 header={true}
-                component={permissionWrapper(
+                component={permissions(
                   ALL_ROUTES.CLAIMS_LIST.permissions,
                   ClaimsAppWebView
                 )}
@@ -486,7 +546,7 @@ const AppNavigator: React.FC = () => {
             element={
               <BaseLayout
                 header={true}
-                component={permissionWrapper(
+                component={permissions(
                   ALL_ROUTES.CHEQUE_BOOK.permissions,
                   ChequeBookPartyListLayout
                 )}
@@ -498,7 +558,7 @@ const AppNavigator: React.FC = () => {
             element={
               <BaseLayout
                 header={true}
-                component={permissionWrapper(
+                component={permissions(
                   ALL_ROUTES.ORDER_LIST.permissions,
                   OrdersAppWebView
                 )}
@@ -513,23 +573,6 @@ const AppNavigator: React.FC = () => {
     </>
   );
 };
-
-// const RequireAuth = () => {
-//   const isAuthenticated = useAppSelector(getIsAuthenticated);
-//   const location = useLocation();
-
-//   if (!isAuthenticated) {
-//     return (
-//       <Navigate
-//         to={'/login'}
-//         replace
-//         state={{ refUrl: location?.state?.from?.pathname }}
-//       />
-//     );
-//   }
-
-//   return <Outlet />;
-// };
 
 function determineShouldCommerceAppBeRendered(loggedInUserType, location) {
   const allRoutes =
@@ -600,7 +643,7 @@ function determineShouldCommunicationAppBeRendered(location, loggedInUserType) {
   return matching;
 }
 
-function determineShouldSettingsHeaderBeRendered(location, loggedInUserType) {
+function determineShouldSettingsHeaderBeRendered(location: Location) {
   let matching = false;
   if (location.pathname.split('/').includes('settings')) {
     matching = true;
@@ -610,7 +653,7 @@ function determineShouldSettingsHeaderBeRendered(location, loggedInUserType) {
 
 function determineShouldSupportAppBeRendered(
   loggedInUserType: loggedInUserType,
-  location
+  location: Location
 ) {
   if (
     loggedInUserType === 'support' &&
@@ -624,14 +667,8 @@ function determineShouldSupportAppBeRendered(
 
 function determineShouldSuperAdminAppBeRendered(
   loggedInUserType: loggedInUserType,
-  location
+  location: Location
 ) {
-  // console.log(
-  //   loggedInUserType,
-  //   location,
-  //   ALL_ROUTES.LOGIN.path,
-  //   'locationlocationlocation'
-  // );
   if (
     loggedInUserType === 'super-admin' &&
     location.pathname !== ALL_ROUTES.LOGIN.path &&
@@ -642,4 +679,72 @@ function determineShouldSuperAdminAppBeRendered(
   return false;
 }
 
-export default AppNavigator;
+const AuthNavigator = () => {
+  const connectedPOD = useGetConnectedPOD();
+  const LoginLayout = lazy(() =>
+    import('../../screens').then(({ LoginLayout }) => ({
+      default: LoginLayout,
+    }))
+  );
+  const location = useLocation();
+  const userPermissions = useAppSelector(getUserPermissions);
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(ALL_ROUTES.HOME_PAGE.path);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (location.pathname === '/') {
+      navigate(ALL_ROUTES.LOGIN.path);
+    }
+  }, []);
+
+  const permissions = (permissions: string[], element: React.FC) => {
+    const hasPermission =
+      (userPermissions &&
+        permissions.some((item) => userPermissions.includes(item))) ||
+      _.isEmpty(permissions);
+
+    return permissionWrapper(hasPermission, element, location);
+  };
+
+  return (
+    <Routes>
+      {connectedPOD.pod === 'pharmConnect' ? (
+        onboardingRoutes.map((route) => (
+          <Route
+            key={route.value}
+            path={route.value}
+            element={permissions(route.permissions, route.element)}
+          />
+        ))
+      ) : (
+        <Route path={'/login'} element={<LoginLayout />} />
+      )}
+    </Routes>
+  );
+};
+
+const permissionWrapper = (
+  hasPermission: boolean,
+  Children: React.FC,
+  location: Location
+) => {
+  if (!hasPermission) {
+    return (
+      <Navigate
+        to={ALL_ROUTES.HOME_PAGE.path}
+        replace
+        state={{ from: location }}
+      />
+    );
+  }
+
+  return <Children />;
+};
+
+export default Navigator;
