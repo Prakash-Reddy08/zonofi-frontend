@@ -25,7 +25,7 @@ interface AddToOrderProps {
     actionType: string,
     productVariantId: number,
     updatedLineData: EditLineData,
-    productInOrder?: string
+    poFileLineId?: string
   ) => void;
   showDelete?: boolean;
   alignment?: FlexAlignType | undefined;

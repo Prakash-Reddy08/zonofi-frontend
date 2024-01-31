@@ -315,28 +315,26 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
     const updatedLines = [];
     newLines
-    ?.filter((item) => item?.isEdited)
-    ?.forEach((line) => {
-      const lineData = {
-        productVariantId: line?.productVariantId ?? '',
-        distributorProductName: line?.distributorProductName,
-        principleProductName: line?.productTitle?.text,
-        distributorErpSku: line?.distributorErpSku,
-        principalErpSku: line?.skuCode ?? '',
-        quantity: line?.deleted ? '0' : line?.newQty,
-        poFileLineId: line?.poFileLineId ?? '',
-      };
-      if (
-        line?.unMapped === false
-      ) {
-        updatedLines?.push({
-          ...lineData,
-          orderd: line?.orderId,
-        });
-      } else {
-        updatedLines?.push(lineData);
-      }
-    });
+      ?.filter((item) => item?.isEdited)
+      ?.forEach((line) => {
+        const lineData = {
+          productVariantId: line?.productVariantId ?? '',
+          distributorProductName: line?.distributorProductName,
+          principleProductName: line?.productTitle?.text,
+          distributorErpSku: line?.distributorErpSku,
+          principalErpSku: line?.skuCode ?? '',
+          quantity: line?.deleted ? '0' : line?.newQty,
+          poFileLineId: line?.poFileLineId ?? '',
+        };
+        if (line?.unMapped === false) {
+          updatedLines?.push({
+            ...lineData,
+            orderd: line?.orderId,
+          });
+        } else {
+          updatedLines?.push(lineData);
+        }
+      });
 
     updatePOFileLine({
       inviteId: selectedPrincipal.sellerId,
@@ -460,7 +458,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         distributorProductName: line?.distributorProductName,
         errorMsg: line?.errorMessage ?? '',
       }));
-      setEditableData(filteredData_)
+      setEditableData(filteredData_);
     }
   }, [isEdit, filteredData]);
 
@@ -609,7 +607,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
           newEditableData[selectedLineIndex] = {
             ...updatedLineData,
             remapped: true,
-
           };
           setEditableData(newEditableData);
         }
@@ -661,6 +658,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         return;
     }
   };
+
+  console.log('editableData', editableData)
 
   const renderSearchCard = (item: POLines, searchKey: string) => {
     return (
@@ -775,7 +774,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         ) : !_.isEmpty(filteredData) ? (
           isEdit ? (
             <PoOrderEditList
-              data={editableData}
+              data={editableData?.filter((x) => !x?.deleted)}
               setData={setEditableData}
               updateEditableData={updateEditableData}
               poFileId={response?.data?.pofileId}

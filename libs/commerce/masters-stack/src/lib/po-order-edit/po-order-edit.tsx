@@ -21,7 +21,8 @@ export interface PoOrderEditListProps {
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
+    poFileLineId?: string
   ) => void;
   poFileId: string;
   setSortBy: (value: string) => void;
@@ -163,10 +164,15 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
             {item?.skuCode?.length > 0 && (
               <TouchableOpacity
                 onPress={() =>
-                  updateEditableData('deleteLine', item?.productVariantId, {
-                    ...item,
-                    isEdited: true,
-                  })
+                  updateEditableData(
+                    'deleteLine',
+                    item?.productVariantId,
+                    {
+                      ...item,
+                      isEdited: true,
+                    },
+                    item?.poFileLineId
+                  )
                 }
               >
                 <Image
