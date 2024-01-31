@@ -400,7 +400,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       setIsEdit(false);
-      getErrorMessages(updatePOFileResponse?.data?.errorsResponse);
     } else if (updatePOFileResponse?.isError) {
       if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
         dispatch(
