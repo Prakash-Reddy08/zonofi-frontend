@@ -163,6 +163,7 @@ export const ordersApi = Api.injectEndpoints({
                     value: getStatus(status),
                     selected: false,
                   })) || [];
+              console.log('statusInputItems', statusInputItems)    
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,

@@ -145,7 +145,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
         includeTax: true,
         filter: {
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-          status: getSelectedIds(ListInputItemOptions.orderStatus),
+          status:
+            loggedInUserType === 'cfa'
+              ? getSelectedIds(ListInputItemOptions.poOrderStatus)
+              : getSelectedIds(ListInputItemOptions.orderStatus),
           scheme: getSelectedIds(ListInputItemOptions.scheme)?.[0] ?? '',
           invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
         },
@@ -659,7 +662,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   };
 
-  console.log('editableData', editableData)
+  console.log('editableData', editableData);
 
   const renderSearchCard = (item: POLines, searchKey: string) => {
     return (
@@ -742,6 +745,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                 ListInputItemOptions.invoice,
                 ListInputItemOptions.scheme,
                 ListInputItemOptions.divisions,
+                ListInputItemOptions.orderStatus,
               ],
               stringInputItemOptions: [],
             }}
