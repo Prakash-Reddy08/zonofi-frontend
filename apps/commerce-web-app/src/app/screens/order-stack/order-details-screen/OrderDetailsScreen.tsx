@@ -451,13 +451,6 @@ export const OrderDetailsScreen: React.FC = () => {
           poFileLineId: line?.poFileLineId,
           quantity: line?.deleted ? '0' : line?.newQty?.toString(),
         };
-        console.log(
-          line?.remapped &&
-            !(
-              location?.state?.importSource === 'manual' ||
-              importSource === 'manual'
-            )
-        );
         if (
           line?.remapped &&
           !(
@@ -474,8 +467,6 @@ export const OrderDetailsScreen: React.FC = () => {
         }
       });
 
-    console.log('updatedLines: ', updatedLines);
-
     saveChanges({
       workspaceId: workspaceId,
       body: {
@@ -486,27 +477,37 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
-  // const getErrorMessages = (msg: string[]) => {
-  //   let productNames = '';
-  //   msg?.forEach((string) => {
-  //     const str = string
-  //       ?.replace('The added product ', '')
-  //       ?.replace(' does not belong to the given head division', '')
-  //       ?.replace('cannot be mapped to the product variant', '');
-  //     productNames = productNames + (msg?.length > 1 ? `${str}, ` : `${str} `);
-  //   });
-  //   setErrorMessage(
-  //     `Product${
-  //       msg?.length > 1 ? 's' : ''
-  //     } ${productNames} Cannot be added as ${
-  //       msg?.length > 1 ? 'they do' : 'it does'
-  //     } not belong to the Order Header division`
-  //   );
-  //   setToast(true);
-  //   setTimeout(() => {
-  //     setToast(false);
-  //   }, 12000);
-  // };
+  const getErrorMessages = (
+    errors:
+      | string[]
+      | {
+          msg: string;
+          productVariantId: number;
+        }[]
+  ) => {
+    let productNames = '';
+    if (typeof errors[0] === 'string') {
+      errors?.forEach((string) => {
+        const str = string
+          ?.replace('The added product ', '')
+          ?.replace(' does not belong to the given head division', '')
+          ?.replace('cannot be mapped to the product variant', '');
+        productNames =
+          productNames + (errors?.length > 1 ? `${str}, ` : `${str} `);
+      });
+      setErrorMessage(
+        `Product${
+          errors?.length > 1 ? 's' : ''
+        } ${productNames} Cannot be added as ${
+          errors?.length > 1 ? 'they do' : 'it does'
+        } not belong to the Order Header division`
+      );
+      setToast(true);
+      setTimeout(() => {
+        setToast(false);
+      }, 12000);
+    }
+  };
 
   useEffect(() => {
     if (submitResponse.isSuccess) {
@@ -549,7 +550,7 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       setIsEdit(false);
-      // getErrorMessages(saveChangesResponse?.data?.errors);
+      getErrorMessages(saveChangesResponse?.data?.errors);
     } else if (saveChangesResponse?.isError) {
       if ((saveChangesResponse?.error as any)?.data?.message?.message) {
         dispatch(
@@ -1163,8 +1164,6 @@ export const OrderDetailsScreen: React.FC = () => {
       setEditableData(filteredData);
     }
   }, [isEdit]);
-
-  console.log('editableData: ', editableData);
 
   return (
     <LinearGradient
