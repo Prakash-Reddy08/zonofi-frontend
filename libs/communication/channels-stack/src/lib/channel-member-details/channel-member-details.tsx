@@ -42,7 +42,7 @@ export default function ChannelMemberDetails(
   const { customers, teamMembers } = channelData?.channelMembers || {};
 
   const tabs =
-    channelData?.type === 'customer'
+    channelData?.type === 'principal'
       ? [`${teamMembers?.length || ''} Team Members`]
       : [
           `${customers?.length || ''} Customers`,
