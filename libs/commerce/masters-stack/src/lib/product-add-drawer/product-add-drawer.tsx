@@ -1,19 +1,14 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import {
   AllInclusiveDrawer,
-  AvatarName,
   AvatarNameStatus,
-  Environment,
   ErrorVariants,
   LoadingSpinner,
-  Modal,
   ThemeContext,
   WarningModal,
   colors,
-  getConfigValue,
 } from '@zonofi/shared';
 import {
-  Cfa,
   Location,
   Product,
   ProductFormDetails,
@@ -21,10 +16,8 @@ import {
   dispatch,
   getConfigByDrawerKey,
   getPrincipalWorkspaceDetails,
-  getWorkspace,
   showToast,
   useAppSelector,
-  useGetProductsListMutation,
   useLazyGetAllLocationsQuery,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
@@ -34,13 +27,7 @@ import { useDrawer } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
-import { Hoverable } from 'react-native-web-hover';
-import {
-  Checkbox,
-  ListItemText,
-  MenuItem,
-  SelectChangeEvent,
-} from '@mui/material';
+import { Checkbox, MenuItem, SelectChangeEvent } from '@mui/material';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -98,7 +85,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     ];
   }, []);
 
-  const detailsInitialState = useMemo(() => {
+  const detailsInitialState: ProductFormDetails = useMemo(() => {
     return {
       id: 0,
       productId: 0,
@@ -145,6 +132,13 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       cfas: [],
       manufacturingDate: '',
       warrentyInformation: '',
+
+      expiryBeforeAfter: '',
+      period: '',
+      erpId: '',
+      erpUOM: '',
+      erpEAN: '',
+      erpPriceUOM: '',
     };
   }, []);
   const [productDetails, setProductDetails] =

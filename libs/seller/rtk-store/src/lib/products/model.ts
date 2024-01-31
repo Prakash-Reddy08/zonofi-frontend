@@ -62,6 +62,13 @@ export interface ProductFormDetails {
   cfas?: Location[];
   manufacturingDate?: string;
   warrentyInformation?: string;
+
+  expiryBeforeAfter?: string;
+  period?: string;
+  erpId?: string;
+  erpUOM?: string;
+  erpEAN?: string;
+  erpPriceUOM?: string;
 }
 
 export interface CfaSummary {

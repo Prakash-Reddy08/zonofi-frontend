@@ -101,6 +101,24 @@ export const ProductsDrawerConfig: Record<
               },
             ],
           },
+          {
+            inputs: [
+              {
+                inputType: 'dropdownInput',
+                name: 'expiryBeforeAfter',
+                label: 'Expiry Before/After',
+                required: true,
+                placeholder: 'Select',
+              },
+              {
+                inputType: 'dropdownInput',
+                name: 'period',
+                label: 'Period',
+                required: true,
+                placeholder: 'Select',
+              },
+            ],
+          },
         ],
       },
       {
@@ -151,14 +169,14 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'textInput',
                 name: 'minOrderQty',
-                label: 'MOQ (Min Order Quantity)',
+                label: 'Min Order Quantity',
                 required: true,
                 placeholder: 'Enter Min Order Quantity',
               },
               {
                 inputType: 'textInput',
-                name: 'packSize',
-                label: 'MOQ (Max Order Quantity)',
+                name: 'maxOrderQty',
+                label: 'Max Order Quantity',
                 required: true,
                 placeholder: 'Enter Max Order Quantity',
               },
@@ -322,6 +340,48 @@ export const ProductsDrawerConfig: Record<
                 label: 'Volume',
                 required: false,
                 placeholder: 'Ex: 1',
+              },
+            ],
+          },
+        ],
+      },
+
+      {
+        sectionName: 'ERP Details',
+        blocks: [
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'erpId',
+                label: 'ERP Id',
+                required: false,
+                placeholder: 'Enter ERP Id',
+              },
+              {
+                inputType: 'textInput',
+                name: 'erpUOM',
+                label: 'ERP UOM',
+                required: false,
+                placeholder: 'Enter ERP UOM',
+              },
+            ],
+          },
+          {
+            inputs: [
+              {
+                inputType: 'textInput',
+                name: 'erpEAN',
+                label: 'EAN',
+                required: false,
+                placeholder: 'Enter EAN',
+              },
+              {
+                inputType: 'textInput',
+                name: 'erpPriceUOM',
+                label: 'ERP Price UOM',
+                required: false,
+                placeholder: 'Enter ERP Price UOM',
               },
             ],
           },
