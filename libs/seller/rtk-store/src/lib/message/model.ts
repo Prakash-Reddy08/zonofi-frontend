@@ -67,7 +67,7 @@ export interface MessagePayload {
   /**
    *  SubType.
    */
-  sType?: string;
+  sType?: MessageType;
   /**
    *  storage status.
    */

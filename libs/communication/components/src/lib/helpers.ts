@@ -1,10 +1,5 @@
 import { useRef, useEffect } from 'react';
-import {
-  mediaApi,
-  Media,
-  MessagePayload,
-  MessageEnvelope,
-} from '@zonofi/seller-rtk-store';
+import { MessagePayload, MessageEnvelope } from '@zonofi/seller-rtk-store';
 import {
   channelsApi,
   dispatch,
@@ -251,11 +246,16 @@ export const getPredefinedColor = (uuid: string): string => {
   return colors[sum % colors.length];
 };
 
-export const usePrevious = <T>(value: T): T => {
-  const ref = useRef<T>(value);
+export const usePrevious = <T>(value: T): T | undefined => {
+  const ref = useRef<T>();
+  const isInitialRender = useRef(true);
 
   useEffect(() => {
-    ref.current = value;
+    if (!isInitialRender.current) {
+      ref.current = value;
+    } else {
+      isInitialRender.current = false;
+    }
   }, [value]);
 
   return ref.current;
