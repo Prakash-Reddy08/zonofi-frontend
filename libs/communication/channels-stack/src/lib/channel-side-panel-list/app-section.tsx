@@ -104,7 +104,7 @@ export const AppSection: React.FC<AppSectionProps> = ({ channnelList }) => {
       >
         <ListItemIcon style={listItemIconStyle}>
           <Icon
-            name="caretdown"
+            name={open ? 'caretdown' : 'caretright'}
             style={{ marginRight: 8 }}
             size={8}
             color={colors.grey.color}

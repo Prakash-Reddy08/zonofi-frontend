@@ -158,7 +158,7 @@ export const AddThreadMemberButton: React.FC<AddThreadMemberButtonProps> = ({
             style={{ marginRight: 4, height: 16 }}
           />
           Added
-          <img
+          {/* <img
             src={SHARED_SVGS.DeleteIcon}
             alt=""
             style={{
@@ -169,7 +169,7 @@ export const AddThreadMemberButton: React.FC<AddThreadMemberButtonProps> = ({
             onClick={() => {
               setOpenWarningModal(true);
             }}
-          />
+          /> */}
         </span>
       ) : (
         <span

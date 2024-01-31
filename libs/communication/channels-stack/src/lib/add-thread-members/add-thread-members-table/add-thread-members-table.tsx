@@ -76,23 +76,23 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
 
   const [threadMemberList, setThreadMemberList] = useState<string[]>([]);
 
-  useEffect(() => {
-    const customerIds =
-      channel.channelMembers?.customers?.map((x) => x.inviteId) || [];
-    const teamMemberIds =
-      channel.channelMembers?.teamMembers?.map((x) => x.inviteId) || [];
+  //   useEffect(() => {
+  //     const customerIds =
+  //       channel.channelMembers?.customers?.map((x) => x.inviteId) || [];
+  //     const teamMemberIds =
+  //       channel.channelMembers?.teamMembers?.map((x) => x.inviteId) || [];
 
-    setThreadMemberList([...customerIds, ...teamMemberIds]);
-  }, [channel]);
+  //     setThreadMemberList([...customerIds, ...teamMemberIds]);
+  //   }, [channel]);
 
-  useEffect(() => {
-    const customerIds =
-      channel.channelMembers?.customers?.map((x) => x.inviteId) || [];
-    const teamMemberIds =
-      channel.channelMembers?.teamMembers?.map((x) => x.inviteId) || [];
+  //   useEffect(() => {
+  //     const customerIds =
+  //       channel.channelMembers?.customers?.map((x) => x.inviteId) || [];
+  //     const teamMemberIds =
+  //       channel.channelMembers?.teamMembers?.map((x) => x.inviteId) || [];
 
-    setThreadMemberList([...customerIds, ...teamMemberIds]);
-  }, [channel]);
+  //     setThreadMemberList([...customerIds, ...teamMemberIds]);
+  //   }, [channel]);
 
   const checkboxData = {
     checkboxIcon:
