@@ -6,8 +6,8 @@ export const cfaTrackPODetailsConfig: Record<
 > = {
   sequence: {
     name: 'Sequence',
-    sortField: 'sequence'
-   },
+    sortField: 'sequence',
+  },
   skuCode: {
     name: 'SKU Code',
     field: 'textWithImage',
@@ -21,9 +21,13 @@ export const cfaTrackPODetailsConfig: Record<
     field: 'textWithImage',
     isHyperlink: true,
   },
+  dtProductTitle: {
+    name: 'DT Product Title',
+    isComponent: true,
+  },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
+    isComponent: true,
   },
   pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
   tax: {

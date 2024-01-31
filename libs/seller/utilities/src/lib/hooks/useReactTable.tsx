@@ -23,6 +23,7 @@ import {
   textInputValidate,
   Button,
   AddAction,
+  TexWithTruncate
 } from '@zonofi/shared';
 import {
   AddToCart,
@@ -408,6 +409,13 @@ export const useReactTableCell = (
             image={value?.image}
             isHyperLink={value?.isHyperLink}
             navigate={value?.navigate}
+          />
+        );
+      case 'texWithTruncate':
+        return (
+          <TexWithTruncate
+            title={value?.title}
+            promotionId={value?.promotionId ?? 0}
           />
         );
       case 'component':
