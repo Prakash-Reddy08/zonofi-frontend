@@ -298,6 +298,12 @@ const appTheme: AppTheme = {
         text: colors.persianRed.color,
         borderRadius: 4,
       },
+      inCart: {
+        backgroundColor: colors.chineseWhite.primary,
+        borderColor: colors.chineseWhite.primary,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      }
     },
     returnTooltipTags: {
       accepted: {
@@ -736,6 +742,12 @@ const appTheme: AppTheme = {
         text: colors.persianRed.color,
         borderRadius: 4,
       },
+      inCart: {
+        backgroundColor: colors.chineseWhite.primary,
+        borderColor: colors.chineseWhite.primary,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      }
     },
     returnTooltipTags: {
       accepted: {
@@ -1176,6 +1188,12 @@ const appTheme: AppTheme = {
           text: colors.persianRed.color,
           borderRadius: 4,
         },
+        inCart: {
+          backgroundColor: colors.chineseWhite.primary,
+          borderColor: colors.chineseWhite.primary,
+          text: colors.gray.primary,
+          borderRadius: 4,
+        }
       },
       returnTooltipTags: {
         accepted: {
