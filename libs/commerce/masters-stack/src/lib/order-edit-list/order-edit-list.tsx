@@ -16,6 +16,7 @@ import { EditLineData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { TexWithTruncate } from '@zonofi/shared';
+import { TextWithOffer } from '@zonofi/seller-design-system';
 
 export interface OrderEditListProps {
   data: EditLineData[];
@@ -121,13 +122,15 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
               setSelectedId(Number(item?.productVariantId));
             },
           },
-          dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
-          productTitle: {
-            text: item?.productTitle?.text,
-            promotionId: item?.productTitle?.promotionId
-              ? item?.productTitle?.promotionId
-              : 0,
-          },
+          dtProductTitle: (
+            <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
+          ),
+          productTitle: (
+            <TextWithOffer
+              text={item?.productTitle?.text}
+              promotionId={item?.productTitle?.promotionId ?? 0}
+            />
+          ),
           pts: getFormattedAmount(item?.pts),
           uploadedQty: item?.uploadedQty ? item?.uploadedQty : '-',
           multiMapping: item?.multiMapping ? item?.multiMapping : '-',

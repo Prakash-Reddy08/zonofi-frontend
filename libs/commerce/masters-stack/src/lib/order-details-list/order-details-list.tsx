@@ -23,7 +23,10 @@ import {
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
-import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import {
+  ProtectedTouchableOpacity,
+  TextWithOffer,
+} from '@zonofi/seller-design-system';
 import { TexWithTruncate } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
@@ -304,13 +307,16 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         dtProductTitle: (
           <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
         ),
-        productTitle: {
-          text: item?.productVariant?.translations[0]?.name ?? '-',
-          promotionId:
-            item?.promotionIds && !_.isEmpty(item?.promotionIds)
-              ? Number(item?.promotionIds[0])
-              : 0,
-        },
+        productTitle: (
+          <TextWithOffer
+            text={item?.productVariant?.translations[0]?.name ?? '-'}
+            promotionId={
+              item?.promotionIds && !_.isEmpty(item?.promotionIds)
+                ? Number(item?.promotionIds[0])
+                : 0
+            }
+          />
+        ),
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: (
           <View style={{ flexDirection: 'column', alignItems: 'flex-end' }}>
