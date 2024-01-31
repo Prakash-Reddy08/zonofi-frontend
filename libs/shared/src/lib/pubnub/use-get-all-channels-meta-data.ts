@@ -4,6 +4,7 @@ import { ChannelMetadata } from '../types';
 
 export const useGetAllChannelsMetaData = (
   pubnub: Pubnub,
+  workspaceId?: string,
   type?: 'issuethread'
 ) => {
   const [channelMetadata, setChannelMetadata] = useState<
@@ -14,12 +15,20 @@ export const useGetAllChannelsMetaData = (
 
   const fetchMetaData = useCallback(async () => {
     let hasNextPage = true;
-    const filter = type ? `channel.custom.type == "${type}"` : '';
+    const filterId = workspaceId ? `custom.sid == "${workspaceId}"` : '';
+    const filterType = type ? `channel.custom.type == "${type}"` : '';
+
+    const filter =
+      filterId && filterType
+        ? `${filterId} && ${filterType}`
+        : filterId || filterType;
+
     while (hasNextPage) {
       try {
         const response = await pubnub.objects.getMemberships({
           uuid: uuidRef.current,
           include: {
+            customFields: true,
             channelFields: true,
             customChannelFields: true,
           },
@@ -61,7 +70,7 @@ export const useGetAllChannelsMetaData = (
         hasNextPage = false;
       }
     }
-  }, [pubnub, type]);
+  }, [pubnub, type, workspaceId]);
 
   useEffect(() => {
     if (pubnub) {

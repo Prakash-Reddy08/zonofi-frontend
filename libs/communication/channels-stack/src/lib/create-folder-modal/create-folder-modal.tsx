@@ -3,6 +3,7 @@ import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
 import {
+  StoredFolder,
   dispatch,
   getAllFolders,
   getSelectedPrincipalAccount,
@@ -15,7 +16,7 @@ import {
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
 import { selectedFolderType } from '../channel-side-panel-list/channels-side-panel-list';
-
+import { colorShadeConfig } from './colorConfig';
 
 export interface ICreateFolderModalProps {
   createModalOpen: boolean;
@@ -24,15 +25,25 @@ export interface ICreateFolderModalProps {
   selectedFolderIdForCreateSubFolder?: string;
   isRenameFolder?: boolean;
   folderData?: selectedFolderType;
+  setRenameSubfolderOpen?: (val: boolean) => void;
 }
+type MyTuple = [number, React.Dispatch<React.SetStateAction<number>>];
 
 export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   const { theme } = React.useContext(ThemeContext);
   const [folderName, setFolderName] = React.useState('');
   const [createClicked, setCreateClicked] = React.useState(false);
   const [selectedFolder, setSelectedFolder] = React.useState('');
+  const [folderColor, setFolderColor] = React.useState('');
+  const [
+    subfolderColorVariationIndex,
+    setSubfolderColorVariationIndex,
+  ]: MyTuple = React.useState(-1);
+
   const [isNameAlreadyExists, setIsNameAlreadyExists] = React.useState(false);
   const foldersListData = Object.values(useAppSelector(getAllFolders));
+  const folderObjectMap: Record<string, StoredFolder> =
+    useAppSelector(getAllFolders);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const [createFolder, createFolderResponse] = useCreateFolderMutation();
@@ -57,8 +68,19 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
   }, [props.selectedFolderIdForCreateSubFolder]);
 
   React.useEffect(() => {
+    return () => {
+      props.setRenameSubfolderOpen && props.setRenameSubfolderOpen(false);
+    };
+  }, []);
+
+  React.useEffect(() => {
     if (props.isRenameFolder) {
       setFolderName(props.folderData.name);
+      setFolderColor(props.folderData?.colorCode);
+      setSelectedFolder(props.folderData?.parentId);
+      setSubfolderColorVariationIndex(
+        Number(props?.folderData?.shadeVariation)
+      );
     }
   }, []);
 
@@ -66,11 +88,11 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
     let validate = true;
 
     Object.values(foldersListData).forEach((item) => {
-      if (item.name === folderName) {
+      if (item.name === folderName && item.id !== props?.folderData?.id) {
         validate = false;
       }
       item.subFolders?.forEach((i) => {
-        if (i.name === folderName) {
+        if (i.name === folderName && item.id !== props?.folderData?.id) {
           validate = false;
         }
       });
@@ -85,6 +107,9 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
         body: {
           name: folderName,
           id: props?.folderData?.id,
+          colorCode: folderColor,
+          shadeVariation: subfolderColorVariationIndex,
+
           sellerWorkspaceId:
             selectedPrincipal?.workspaceId === ''
               ? workspaceId
@@ -97,14 +122,116 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
         body: {
           name: folderName,
           parentId: selectedFolder,
+          colorCode: folderColor,
+
+          shadeVariation: subfolderColorVariationIndex,
           sellerWorkspaceId:
             selectedPrincipal?.workspaceId === ''
               ? workspaceId
               : selectedPrincipal?.workspaceId,
         },
       };
-      createFolder(selectedFolder ? payload2 : payload);
+      createFolder(props.isRenameFolder ? payload : payload2);
     }
+  };
+
+  const colorSelection = () => {
+    const mainFolderColors = [
+      '#52B748',
+      '#A69065',
+      '#367BBB',
+      '#F0A802',
+      '#9F48A0',
+      '#547CEC',
+      '#D9454A',
+      '#54B8BB',
+      '#996B4B',
+      '#409598',
+      '#DA7232',
+    ];
+
+    const selectedColorBorderStyle = {
+      borderStyle: 'solid',
+      borderColor: '#FF5161',
+      borderWidth: 1,
+    };
+    let colors = [];
+
+    if (
+      props.isSubFolder &&
+      (props.selectedFolderIdForCreateSubFolder || props.folderData?.parentId)
+    ) {
+      const parentId: string =
+        props.selectedFolderIdForCreateSubFolder ||
+        props.folderData?.parentId ||
+        '';
+      const mainFolderColorCode = folderObjectMap[parentId].colorCode;
+      let subFolderColors = [];
+      subFolderColors = colorShadeConfig[mainFolderColorCode];
+
+      colors = subFolderColors;
+    } else {
+      colors = mainFolderColors;
+    }
+    return (
+      <div
+        style={{
+          marginTop: 32,
+          marginBottom: 42,
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            color: 'black',
+            ...theme.fontConfig.semiBold,
+            fontSize: 16,
+            width: '100%',
+          }}
+        >
+          {' '}
+          Pick a folder icon colour of your choice{' '}
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            width: '100%',
+            marginTop: 10,
+          }}
+        >
+          {colors?.map((clor, index) => (
+            <span
+              onClick={() => {
+                if (props.isSubFolder) {
+                  setSubfolderColorVariationIndex(index);
+                } else {
+                  setFolderColor(clor);
+                }
+              }}
+              style={{
+                width: 32,
+                height: 32,
+                marginRight: 12,
+                backgroundColor: clor,
+                borderRadius: '50%',
+                cursor: 'pointer',
+
+                display: 'inline-block',
+                ...(clor === folderColor ||
+                index === subfolderColorVariationIndex
+                  ? selectedColorBorderStyle
+                  : {}),
+              }}
+            ></span>
+          ))}
+        </div>
+      </div>
+    );
   };
 
   const createButton = () => {
@@ -169,7 +296,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
             color: 'black',
           }}
         >
-          {props.isRenameFolder ? 'Rename' : 'Add '}
+          {props.isRenameFolder ? 'Rename ' : 'Add '}
           {props.isSubFolder ? 'Sub-folder' : 'Folder '}
         </div>
       </div>
@@ -190,7 +317,7 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           background: 'white',
           width: '30vw',
           borderRadius: 10,
-          height: props.isSubFolder ? '50vh' : '30vh',
+          height: props.isSubFolder ? '50vh' : '40vh',
           padding: 32,
           overflowY: 'scroll',
           display: 'flex',
@@ -207,6 +334,8 @@ export const CreateFolderModal = (props: ICreateFolderModalProps) => {
           validationError={validationError}
           isNameAlreadyExists={isNameAlreadyExists}
         />
+        {colorSelection()}
+
         {props.isSubFolder && !props.isRenameFolder && (
           <MoveToFolder
             folderListData={[

@@ -145,7 +145,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
         </div>
 
         <div style={{ ...globalStyles.flexColumn }}>
-          <div style={styles.text}>{tab.description || ''}</div>
+          {/* <div style={styles.text}>{tab.description || ''}</div> */}
           <div style={{ ...styles.text, fontSize: 12 }}>
             {tab.latestMessage || ''}
           </div>

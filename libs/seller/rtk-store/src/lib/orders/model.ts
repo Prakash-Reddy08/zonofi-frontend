@@ -757,7 +757,10 @@ export interface PoListOrderRequest {
   includeSummary?: boolean;
   searchKey?: string;
   orderState?: string[];
-  filterParams?: string[];
+  filterParams?: {
+    customerIds?: string[];
+    divisionIds?: string[];
+  } | string[];
   startDate?: string;
   endDate?: string;
 }
@@ -1021,6 +1024,7 @@ export interface PoFile {
   importSource: string;
   subTotal: string;
   subTotalWithTax: string;
+  customerName?: string;
   taxAmount: string;
   discount: string;
   total: string;
@@ -1555,6 +1559,7 @@ export interface EditLineData {
   orderId?: number;
   packSize?: number;
   distributorErpSku?: string;
+  errorMsg?: string;
 }
 
 export interface ProductTitle {

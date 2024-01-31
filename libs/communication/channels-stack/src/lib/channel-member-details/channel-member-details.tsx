@@ -41,10 +41,13 @@ export default function ChannelMemberDetails(
 
   const { customers, teamMembers } = channelData?.channelMembers || {};
 
-  const tabs = [
-    `${customers?.length || ''} Customers`,
-    `${teamMembers?.length || ''} Team Members`,
-  ];
+  const tabs =
+    channelData?.type === 'principal'
+      ? [`${teamMembers?.length || ''} Team Members`]
+      : [
+          `${customers?.length || ''} Customers`,
+          `${teamMembers?.length || ''} Team Members`,
+        ];
 
   React.useEffect(() => {
     return () => {
@@ -112,9 +115,10 @@ export default function ChannelMemberDetails(
     'break',
   ];
 
-  if (channelData?.role === 'ADMIN') {
+  if (channelData?.role === 'ADMIN' || channelData?.role === 'CUSTOMERADMIN') {
     customHeaderRightList.push('add-members');
   }
+
   return (
     <div
       style={{

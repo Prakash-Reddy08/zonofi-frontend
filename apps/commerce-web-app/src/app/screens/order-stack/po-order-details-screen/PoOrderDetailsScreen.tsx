@@ -83,6 +83,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
     useLazyDownloadPOFileDetailsQuery();
   const [oldLinesData, setOldLinesData] = useState<EditLineData[]>([]);
   const [editableData, setEditableData] = useState<EditLineData[]>([]);
+  const [editedData, setEditedData] = useState<EditLineData[]>([]);
   const [updatePOFileLine, updatePOFileResponse] = useUpdatePoFileMutation();
   const [errorMessage, setErrorMessage] = useState('');
   const [toast, setToast] = useState(false);
@@ -313,7 +314,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
   const onSaveChanges = () => {
     const oldLines = oldLinesData;
-    const newLines = [...editableData];
+    const newLines = [...editedData];
 
     const updatedLines = [];
     newLines?.forEach((line) => {
@@ -399,7 +400,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       setIsEdit(false);
-      getErrorMessages(updatePOFileResponse?.data?.errorsResponse);
     } else if (updatePOFileResponse?.isError) {
       if (!_.isEmpty(updatePOFileResponse?.data?.errorsResponse)) {
         dispatch(
@@ -489,9 +489,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
         unMapped: false,
         deleted: false,
         moqError: false,
+        errorMsg: line?.errorMessage ?? '',
       }));
-      setEditableData(filteredData_);
       setOldLinesData(filteredData_);
+      setEditableData(filteredData_)
     }
   }, [isEdit, filteredData]);
 
@@ -510,8 +511,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     appliedFilters,
     sortDirection,
   ]);
-
-  console.log('editableLines', editableData);
 
   const handleNavigate = (id: number) => {
     if (loggedInUserType === 'distributor') {
@@ -627,7 +626,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     updatedLineData: EditLineData,
     poFileLineId?: string
   ) => {
-    console.log('poFileLineId', poFileLineId);
     const selectedLineIndex = editableData?.findIndex(
       (line) => line?.poFileLineId === poFileLineId
     );
@@ -636,6 +634,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         setEditableData((prevState) => {
           return [...prevState, updatedLineData];
         });
+        setEditedData([...editedData, updatedLineData])
         break;
       case 'remapLine':
         if (selectedLineIndex !== -1) {
@@ -645,10 +644,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
             remapped: true,
           };
           setEditableData(newEditableData);
+          setEditedData([...editedData, updatedLineData])
         }
         break;
       case 'findProduct':
-        console.log('heyyy');
         if (selectedLineIndex !== -1) {
           const newEditableData = [...editableData];
           newEditableData[selectedLineIndex] = {
@@ -656,6 +655,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             unMapped: true,
           };
           setEditableData(newEditableData);
+          setEditedData([...editedData, updatedLineData])
         }
         break;
       case 'updateLine':
@@ -665,6 +665,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             ...updatedLineData,
           };
           setEditableData(newEditableData);
+          setEditedData([...editedData, updatedLineData])
         }
         break;
       case 'deleteLine':
@@ -673,6 +674,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             (line) => line?.productVariantId !== productVariantId
           );
         });
+        setEditedData([...editedData, updatedLineData])
         setOldLinesData(
           oldLinesData?.map((data) =>
             data?.productVariantId === productVariantId
@@ -694,6 +696,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
             }
           })
         );
+        setEditedData([...editedData, updatedLineData])
         break;
       default:
         return;

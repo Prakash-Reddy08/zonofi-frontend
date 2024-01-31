@@ -33,7 +33,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const navigate = useNavigate();
   const pubnub = usePubNub();
-  const { message } = envelope;
+  const { message, actions } = envelope;
   const handleCopy = async (text: string) => {
     navigator.clipboard.writeText(text);
   };
@@ -79,7 +79,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     }
   }, [response]);
 
-  const actions: { [key in ChannelType]: JSX.Element } = {
+  const msgActions: { [key in ChannelType]: JSX.Element } = {
     principal: (
       <div className="pn-msg__actions">
         <Tooltip title={'Copy Message'}>
@@ -105,7 +105,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         <Tooltip title={'Forward Message'}>
           <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
         </Tooltip>
-        {isOwn && (
+        {isOwn && !actions?.['thread'] && (
           <Tooltip title={'Delete Message'}>
             <COMMS_SVGS.DeleteIcon
               onClick={() => {
@@ -149,7 +149,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   return (
     <>
-      {actions[channel?.type]}
+      {msgActions[channel?.type]}
       <ForwardMessage
         openModal={openForwardModal}
         onClose={() => setOpenForwardModal(false)}

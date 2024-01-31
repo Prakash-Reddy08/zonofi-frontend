@@ -4,6 +4,7 @@ import { ChannelListResponse, StoredFolder, Folder, Channel } from './model';
 import { communicationApi } from './api';
 import { updateChannelListForUnreadHelper } from './helpers/use-update-channel-list-for-unread';
 import { updateChannelListForSearchQueryHelper } from './helpers/use-update-channel-list-search-query';
+import { UnreadMessageCount } from '@zonofi/shared';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -11,6 +12,11 @@ export interface ActionToastDataType {
   visibility: boolean;
   title: string;
   description: string;
+}
+
+interface UpdateChannelListForUnreadParams {
+  switchValue: boolean;
+  unReadMessagesCount: Record<string, UnreadMessageCount>;
 }
 
 export interface InviteChannelData {
@@ -58,14 +64,19 @@ export const commsSlice = createSlice({
     updateCurrentChannel(state, action: PayloadAction<string>) {
       state.currentChannelId = action.payload;
     },
-    updateChannelListForUnread(state, action: PayloadAction<boolean>) {
+    updateChannelListForUnread(
+      state,
+      action: PayloadAction<UpdateChannelListForUnreadParams>
+    ) {
       const data: { folders: Record<string, StoredFolder> } = {
         folders: state.tempFolderData,
       };
+
       const searchResults: Record<string, StoredFolder> =
         updateChannelListForUnreadHelper({
           commsState: state,
           folderData: data,
+          unreadMessagesCount: action.payload.unReadMessagesCount,
         });
 
       state.folders = searchResults;
@@ -170,9 +181,9 @@ export const commsSlice = createSlice({
           state.channels[updatedChannel.id] = updatedChannel as Channel;
         }
       }
-      if (state.isUnreadSwitchEnabled) {
-        updateChannelListForUnread(true);
-      }
+      // if (state.isUnreadSwitchEnabled) {
+      //   updateChannelListForUnread(true);
+      // }
     },
     removeChannel(state, action: PayloadAction<string>) {
       const channelId = action.payload;
