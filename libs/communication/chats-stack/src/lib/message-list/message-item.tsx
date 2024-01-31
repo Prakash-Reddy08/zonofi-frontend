@@ -17,6 +17,7 @@ import {
   store,
 } from '@zonofi/seller-rtk-store';
 import { MessageInfo } from '../message-info';
+import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -83,6 +84,9 @@ function Item({
   } = listProps;
 
   const [isEdit, setIsEdit] = useState(false);
+  const [addThreadMembersDrawerOpen, setAddThreadMembersDrawerOpen] =
+    useState(false);
+
   const actions = envelope.actions;
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
@@ -220,8 +224,129 @@ function Item({
           envelope={envelope}
           isOwn={isOwn}
           onEditMessage={() => setIsEdit(true)}
+          setAddThreadMembersDrawerOpen={setAddThreadMembersDrawerOpen}
         />
       </div>
+      <AddThreadMembers
+        open={addThreadMembersDrawerOpen}
+        onClose={() => {
+          setAddThreadMembersDrawerOpen(false);
+        }}
+        tabSelection="customers"
+        displayMessage={
+          <div className="pn-msg__current">
+            {isIssueThread && <div className="pn-msg__issue-thread" />}
+            <Avatar
+              size="small"
+              id={uuid}
+              title={userName}
+              imgUrl={user?.avatar?.contentUrl}
+            />
+
+            <div className="pn-msg__main">
+              <div className="pn-msg__content">
+                <MessageInfo
+                  userName={userName}
+                  timetoken={envelope.timetoken as string}
+                  channel={envelope.channel}
+                  edited={Boolean(editedText)}
+                  seen={seen?.length || 0}
+                  delivered={receivers?.length || 0}
+                />
+                <DisplayMessage
+                  messageType={message?.type as MessageType}
+                  channel={envelope.channel}
+                  isEdit={isEdit}
+                  envelope={envelope}
+                  onCloseEdit={() => setIsEdit(false)}
+                />
+              </div>
+              {isForwarded && (
+                <div className="pn-msg__forwarded">
+                  <Avatar
+                    size="mini"
+                    id={forwardMessageUser?.id}
+                    title={forwardMessageUser?.fName}
+                    imgUrl={forwardMessageUser?.avatar?.contentUrl}
+                  />
+                  <div className="pn-msg__content">
+                    <MessageInfo
+                      userName={forwardMessageUser?.fName}
+                      timetoken={forwardMessage.timetoken as string}
+                      channel={forwardMessage.channel}
+                    />
+                    <DisplayMessage
+                      messageType={forwardMessage?.message?.type as MessageType}
+                      channel={forwardMessage.channel}
+                      isEdit={false}
+                      envelope={forwardMessage}
+                      onCloseEdit={() => setIsEdit(false)}
+                      scrolledBottom={scrolledBottom}
+                      scrollToBottom={scrollToBottom}
+                    />
+                  </div>
+                </div>
+              )}
+              <div className="pn-msg__extras">
+                {enableReactions && reactions ? (
+                  <div className="pn-msg__reactions">
+                    {Object.entries(reactions)
+                      .sort(([, a], [, b]) => b.length - a.length)
+                      .map(([reaction, instances]) => {
+                        const instancesLimit = 99;
+                        const instancesLimited = instances.slice(
+                          0,
+                          instancesLimit
+                        );
+                        const instancesOverLimit =
+                          instances.length - instancesLimited.length;
+                        const userReaction = instances?.find(
+                          (i) => i.uuid === pubnub.getUUID()
+                        );
+                        const userNames = instancesLimited.map((i) => {
+                          const user = users?.[i.uuid];
+                          return user ? user.fName : i.uuid;
+                        });
+                        const tooltipContent = `
+                  ${userNames.join(', ')}
+                  ${instancesOverLimit ? `and ${instancesOverLimit} more` : ``}
+                `;
+
+                        return (
+                          <div
+                            className={`pn-tooltip pn-msg__reaction ${
+                              userReaction ? 'pn-msg__reaction--active' : ''
+                            }`}
+                            key={reaction}
+                            data-tooltip={tooltipContent}
+                            onClick={() => {
+                              userReaction
+                                ? removeReaction(
+                                    reaction,
+                                    envelope.timetoken,
+                                    userReaction.actionTimetoken
+                                  )
+                                : addReaction(reaction, envelope.timetoken);
+                            }}
+                          >
+                            {reaction} {instancesLimited.length}
+                            {instancesOverLimit ? '+' : ''}
+                          </div>
+                        );
+                      })}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+            <MessageActions
+              envelope={envelope}
+              isOwn={isOwn}
+              onEditMessage={() => setIsEdit(true)}
+              setAddThreadMembersDrawerOpen={setAddThreadMembersDrawerOpen}
+            />
+          </div>
+        }
+      />
     </div>
   );
 }

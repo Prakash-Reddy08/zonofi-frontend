@@ -23,12 +23,14 @@ interface MessageActionsProps {
   envelope: MessageEnvelope;
   isOwn: boolean;
   onEditMessage?: () => void;
+  setAddThreadMembersDrawerOpen: (val: boolean) => void;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
   envelope,
   isOwn,
   onEditMessage,
+  setAddThreadMembersDrawerOpen,
 }) => {
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const navigate = useNavigate();
@@ -74,8 +76,10 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           message: { ...envelope.message, type: MessageType.ISSUE },
         });
       }
-      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-      dispatch(updateCurrentChannel(''));
+      if (channel.type === 'principal') {
+        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+        dispatch(updateCurrentChannel(''));
+      }
     }
   }, [response]);
 
@@ -102,6 +106,14 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
         </Tooltip>
         {/* <COMMS_SVGS.ShareIcon /> */}
+        <Tooltip title={'Create Thread'}>
+          <COMMS_SVGS.ReplyArrow
+            onClick={() => {
+              createIssueThread();
+              setAddThreadMembersDrawerOpen(true);
+            }}
+          />
+        </Tooltip>
         <Tooltip title={'Forward Message'}>
           <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
         </Tooltip>
