@@ -489,6 +489,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         unMapped: false,
         deleted: false,
         moqError: false,
+        distributorProductName: line?.distributorProductName,
         errorMsg: line?.errorMessage ?? '',
       }));
       setOldLinesData(filteredData_);
@@ -821,6 +822,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               updateEditableData={updateEditableData}
               poFileId={response?.data?.pofileId}
               setSortBy={setSortBy}
+              orderStatus={response?.data?.status}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               columnConfig={columnConfig}
@@ -831,6 +833,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
           ) : (
             <PoOrderDetailsList
               data={filteredData}
+              orderStatus={response?.data?.status}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}

@@ -303,7 +303,13 @@ const appTheme: AppTheme = {
         borderColor: colors.chineseWhite.primary,
         text: colors.gray.primary,
         borderRadius: 4,
-      }
+      },
+      draft: {
+        backgroundColor: colors.gray.opacity10,
+        borderColor: colors.gray.opacity10,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
     },
     returnTooltipTags: {
       accepted: {
@@ -747,7 +753,13 @@ const appTheme: AppTheme = {
         borderColor: colors.chineseWhite.primary,
         text: colors.gray.primary,
         borderRadius: 4,
-      }
+      },
+      draft: {
+        backgroundColor: colors.gray.opacity10,
+        borderColor: colors.gray.opacity10,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
     },
     returnTooltipTags: {
       accepted: {
@@ -1193,7 +1205,13 @@ const appTheme: AppTheme = {
           borderColor: colors.chineseWhite.primary,
           text: colors.gray.primary,
           borderRadius: 4,
-        }
+        },
+        draft: {
+          backgroundColor: colors.gray.opacity10,
+          borderColor: colors.gray.opacity10,
+          text: colors.gray.primary,
+          borderRadius: 4,
+        },
       },
       returnTooltipTags: {
         accepted: {

@@ -24,6 +24,7 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import { TexWithTruncate } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
@@ -300,7 +301,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
-        dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
+        dtProductTitle: (
+          <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
+        ),
         productTitle: {
           text: item?.productVariant?.translations[0]?.name ?? '-',
           promotionId:

@@ -15,6 +15,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { EditLineData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ReplaceProduct } from '../replace-product/replace-product';
+import { TexWithTruncate } from '@zonofi/shared';
 
 export interface OrderEditListProps {
   data: EditLineData[];
@@ -118,7 +119,9 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
             setSelectedId(Number(item?.productVariantId));
           },
         },
-        dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
+        dtProductTitle: (
+          <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
+        ),
         productTitle: {
           text: item?.productTitle?.text,
           promotionId: item?.productTitle?.promotionId
