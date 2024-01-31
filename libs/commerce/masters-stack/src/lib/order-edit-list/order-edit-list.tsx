@@ -101,69 +101,70 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
     );
 
   const getRowCellDataMap = (orderLines: EditLineData[]) => {
-    return orderLines?.map((item) => {
-      return {
-        sequence:
-          item?.sequence === 0
-            ? item?.sequence + 1
-            : item?.sequence
-            ? item?.sequence + 1
-            : '-',
-        skuCode: {
-          title: item?.skuCode ?? '-',
-          image: <></>,
-          isHyperLink: true,
-          navigate: () => {
-            setIsOpen(true);
-            setSelectedId(Number(item?.productVariantId));
+    return orderLines
+      ?.filter((x) => !x.deleted)
+      ?.map((item) => {
+        return {
+          sequence:
+            item?.sequence === 0
+              ? item?.sequence + 1
+              : item?.sequence
+              ? item?.sequence + 1
+              : '-',
+          skuCode: {
+            title: item?.skuCode ?? '-',
+            image: <></>,
+            isHyperLink: true,
+            navigate: () => {
+              setIsOpen(true);
+              setSelectedId(Number(item?.productVariantId));
+            },
           },
-        },
-        dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
-        productTitle: {
-          text: item?.productTitle?.text,
-          promotionId: item?.productTitle?.promotionId
-            ? item?.productTitle?.promotionId
-            : 0,
-        },
-        pts: getFormattedAmount(item?.pts),
-        uploadedQty: item?.uploadedQty ? item?.uploadedQty : '-',
-        multiMapping: item?.multiMapping ? item?.multiMapping : '-',
-        orderedQty: {
-          product: item,
-          productInOrder: item,
-          setOrderData: updateEditableData,
-          showDelete: false,
-        },
-        orderedAmt: getFormattedAmount(item?.orderedAmt),
-        actions: (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            {importSource !== 'manual' && item?.poFileLineId && (
-              <ReplaceProduct
-                currentLineData={item}
-                parentListData={data}
-                poFileId={poFileId}
-                updateEditableData={updateEditableData}
-              />
-            )}
-            <TouchableOpacity
-              onPress={() =>
-                updateEditableData('deleteLine', item?.productVariantId, {
-                  ...item,
-                  isEdited: true,
-                })
-              }
+          dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
+          productTitle: {
+            text: item?.productTitle?.text,
+            promotionId: item?.productTitle?.promotionId
+              ? item?.productTitle?.promotionId
+              : 0,
+          },
+          pts: getFormattedAmount(item?.pts),
+          uploadedQty: item?.uploadedQty ? item?.uploadedQty : '-',
+          multiMapping: item?.multiMapping ? item?.multiMapping : '-',
+          orderedQty: {
+            product: item,
+            productInOrder: item,
+            setOrderData: updateEditableData,
+            showDelete: false,
+          },
+          orderedAmt: getFormattedAmount(item?.orderedAmt),
+          actions: (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
             >
-              <Image source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }} />
-            </TouchableOpacity>
-          </View>
-        ),
-      };
-    });
+              {importSource !== 'manual' && item?.poFileLineId && (
+                <ReplaceProduct
+                  currentLineData={item}
+                  parentListData={data}
+                  poFileId={poFileId}
+                  updateEditableData={updateEditableData}
+                />
+              )}
+              <TouchableOpacity
+                onPress={() =>
+                  updateEditableData('deleteLine', item?.productVariantId, item)
+                }
+              >
+                <Image
+                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                />
+              </TouchableOpacity>
+            </View>
+          ),
+        };
+      });
   };
 
   const columns = useReactTableCell(
