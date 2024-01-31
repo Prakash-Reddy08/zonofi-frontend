@@ -219,11 +219,11 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
 
   useEffect(() => {
     if (!scrolledBottom) return;
-    if (prevMessages.length !== messages.length) scrollToBottom();
+    if (prevMessages?.length !== messages.length) scrollToBottom();
     if (prevChannel !== channel) scrollToBottom();
     if (
       lastMessageUniqueReactions.length !==
-      prevLastMessageUniqueReactions.length
+      prevLastMessageUniqueReactions?.length
     )
       scrollToBottom();
   }, [
@@ -231,8 +231,8 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     lastMessageUniqueReactions.length,
     messages.length,
     prevChannel,
-    prevLastMessageUniqueReactions.length,
-    prevMessages.length,
+    prevLastMessageUniqueReactions?.length,
+    prevMessages?.length,
     scrollToBottom,
     scrolledBottom,
   ]);

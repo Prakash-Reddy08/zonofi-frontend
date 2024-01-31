@@ -8,6 +8,8 @@ import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateCurrentChannel,
+  upsertMessage,
+  upsertThread,
   useAppSelector,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -64,23 +66,51 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   };
 
   useEffect(() => {
-    if (response.isSuccess && response.data) {
-      if (!_.isArray(response.data)) {
-        const threadId = response.data.id;
-        pubnub.addMessageAction({
-          channel: envelope.channel,
-          messageTimetoken: envelope.timetoken as string,
-          action: { type: 'thread', value: threadId },
-        });
-        pubnub.publish({
-          channel: threadId,
-          message: { ...message, type: MessageType.ISSUE },
-        });
+    try {
+      if (response.isSuccess && response.data) {
+        if (!_.isArray(response.data)) {
+          const threadId = response.data.id;
+          pubnub.addMessageAction({
+            channel: envelope.channel,
+            messageTimetoken: envelope.timetoken as string,
+            action: { type: 'thread', value: threadId },
+          });
+          pubnub.publish({
+            channel: threadId,
+            message: {
+              ...message,
+              sType: message.type,
+              type: MessageType.ISSUE,
+            },
+          });
+          dispatch(
+            upsertThread({
+              [threadId]: {
+                latestMessage: message.text || message.type,
+                latestMessageTimeToken: Date.now() + '0000',
+              },
+            })
+          );
+          dispatch(
+            upsertMessage({
+              currentChannel: threadId,
+              message: {
+                ...message,
+                sType: message.type,
+                type: MessageType.ISSUE,
+              },
+              timetoken: Date.now() + '0000',
+              publisher: pubnub.getUUID(),
+            })
+          );
+        }
+        if (channel.type === 'principal') {
+          navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+          dispatch(updateCurrentChannel(''));
+        }
       }
-      if (channel.type === 'principal') {
-        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-        dispatch(updateCurrentChannel(''));
-      }
+    } catch (e) {
+      console.error(e);
     }
   }, [response]);
 

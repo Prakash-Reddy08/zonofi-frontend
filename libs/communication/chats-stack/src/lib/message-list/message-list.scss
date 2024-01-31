@@ -213,6 +213,7 @@
     padding-left: 8px;
     display: flex;
     flex-direction: var(--msg__flexDirection);
+    width: 100%;
   }
 
   &__issue-thread {
