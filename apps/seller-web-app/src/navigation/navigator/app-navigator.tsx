@@ -78,14 +78,23 @@ const Navigator: React.FC = () => {
     }
   }, [userId]);
 
+  useEffect(() => {
+    if (!pubnub) return;
+
+    (pubnub as any)._config._addPnsdkSuffix(
+      'chat-components',
+      '__PLATFORM__/__VERSION__'
+    );
+  }, [pubnub]);
+
   if (!isAuthenticated) return <AuthNavigator />;
 
-  return pubnub ? (
+  if (!pubnub) return <AppNavigator />;
+
+  return (
     <PubNubProvider client={pubnub}>
       <AppNavigator pubnub={pubnub} />
     </PubNubProvider>
-  ) : (
-    <AppNavigator />
   );
 };
 
@@ -297,38 +306,38 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
     }
   }, [pubnub, unreadMessages, userId]);
 
-  const handleMessage = useCallback(
-    (message: MessageEnvelope) => {
-      dispatch(
-        updateUnreadMessageCount({
-          [message.channel]: {
-            ...unreadMessages[message.channel],
-            count: unreadMessages[message.channel].count + 1,
-          },
-        })
-      );
-    },
-    [unreadMessages]
-  );
+  // const handleMessage = useCallback(
+  //   (message: MessageEnvelope) => {
+  //     dispatch(
+  //       updateUnreadMessageCount({
+  //         [message.channel]: {
+  //           ...unreadMessages[message.channel],
+  //           count: unreadMessages[message.channel].count + 1,
+  //         },
+  //       })
+  //     );
+  //   },
+  //   [unreadMessages]
+  // );
 
-  React.useEffect(() => {
-    const listener = {
-      message: (m: MessageEnvelope) => handleMessage(m),
-    };
+  // React.useEffect(() => {
+  //   const listener = {
+  //     message: (m: MessageEnvelope) => handleMessage(m),
+  //   };
 
-    if (pubnub) {
-      try {
-        pubnub.addListener(listener);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    return () => {
-      if (pubnub && pubnub.removeListener) {
-        pubnub.removeListener(listener);
-      }
-    };
-  }, [handleMessage, pubnub]);
+  //   if (pubnub) {
+  //     try {
+  //       pubnub.addListener(listener);
+  //     } catch (e) {
+  //       console.error(e);
+  //     }
+  //   }
+  //   return () => {
+  //     if (pubnub && pubnub.removeListener) {
+  //       pubnub.removeListener(listener);
+  //     }
+  //   };
+  // }, [handleMessage, pubnub]);
 
   if (
     !isAuthenticated &&

@@ -11,7 +11,10 @@ interface UnreadMessageCount {
   count: number;
 }
 
-export const useGetUnreadMessageCount = (pubnub: Pubnub) => {
+export const useGetUnreadMessageCount = (
+  pubnub: Pubnub,
+  workspaceId: string
+) => {
   const [channelMetaData, setChannelMetaData] = useState<
     Record<string, ChannelMetaData>
   >({});
@@ -21,52 +24,57 @@ export const useGetUnreadMessageCount = (pubnub: Pubnub) => {
   const uuidRef = useRef(pubnub?.getUUID());
   const nextPageTokenRef = useRef<string | undefined>(undefined);
 
-  const fetchAllMemberShips = useCallback(async () => {
-    try {
-      let hasNextPage = true;
-      while (hasNextPage) {
-        const response = await pubnub.objects.getMemberships({
-          uuid: uuidRef.current,
-          include: { customFields: true },
-          limit: 100,
-          page: { next: nextPageTokenRef.current },
-        });
-
-        if (response.status === 200 && response?.data?.length > 0) {
-          const newChannelMetaData: Record<string, ChannelMetaData> = {};
-          response.data.forEach((item) => {
-            if (item?.channel?.id && item['custom']) {
-              const channelId = item.channel.id;
-              const lastMessageTimeToken = String(
-                item['custom']['last_message_time_token'] || '0'
-              );
-              const messageType = String(item['custom']['type'] || '');
-
-              newChannelMetaData[channelId] = {
-                type: messageType,
-                lastMessageTimeToken: lastMessageTimeToken,
-              };
-            }
+  const fetchAllMemberShips = useCallback(
+    async (workspaceId) => {
+      try {
+        let hasNextPage = true;
+        const filter = workspaceId ? `custom.sid == "${workspaceId}"` : '';
+        while (hasNextPage) {
+          const response = await pubnub.objects.getMemberships({
+            uuid: uuidRef.current,
+            include: { customFields: true, customChannelFields: true },
+            limit: 100,
+            page: { next: nextPageTokenRef.current },
+            filter: filter,
           });
 
-          setChannelMetaData((prevUnreadMessages) => ({
-            ...prevUnreadMessages,
-            ...newChannelMetaData,
-          }));
+          if (response.status === 200 && response?.data?.length > 0) {
+            const newChannelMetaData: Record<string, ChannelMetaData> = {};
+            response.data.forEach((item) => {
+              if (item?.channel?.id && item['custom']) {
+                const channelId = item.channel.id;
+                const lastMessageTimeToken = String(
+                  item['custom']['last_message_time_token'] || '0'
+                );
+                const messageType = String(item['custom']['type'] || '');
 
-          if (response.next !== nextPageTokenRef.current) {
-            nextPageTokenRef.current = response.next;
+                newChannelMetaData[channelId] = {
+                  type: messageType,
+                  lastMessageTimeToken: lastMessageTimeToken,
+                };
+              }
+            });
+
+            setChannelMetaData((prevUnreadMessages) => ({
+              ...prevUnreadMessages,
+              ...newChannelMetaData,
+            }));
+
+            if (response.next !== nextPageTokenRef.current) {
+              nextPageTokenRef.current = response.next;
+            } else {
+              hasNextPage = false;
+            }
           } else {
             hasNextPage = false;
           }
-        } else {
-          hasNextPage = false;
         }
+      } catch (error) {
+        console.error('Error fetching channel metadata:', error);
       }
-    } catch (error) {
-      console.error('Error fetching channel metadata:', error);
-    }
-  }, [pubnub]);
+    },
+    [pubnub]
+  );
 
   const fetchUnreadMessages = useCallback(async () => {
     const channels = Object.keys(channelMetaData);
@@ -101,9 +109,9 @@ export const useGetUnreadMessageCount = (pubnub: Pubnub) => {
 
   useEffect(() => {
     if (pubnub) {
-      fetchAllMemberShips();
+      fetchAllMemberShips(workspaceId);
     }
-  }, [fetchAllMemberShips, pubnub]);
+  }, [fetchAllMemberShips, pubnub, workspaceId]);
 
   useEffect(() => {
     if (pubnub) {
