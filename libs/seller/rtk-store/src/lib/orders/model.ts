@@ -760,7 +760,7 @@ export interface PoListOrderRequest {
   filterParams?: {
     customerIds?: string[];
     divisionIds?: string[];
-  };
+  } | string[];
   startDate?: string;
   endDate?: string;
 }

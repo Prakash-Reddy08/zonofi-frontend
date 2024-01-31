@@ -277,7 +277,6 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const fetchPoList = (type?: string) => {
-
     const params: any = {
       workspaceId: selectedPrincipal?.sellerId,
       body: {
@@ -295,20 +294,17 @@ export const CfaOrderScreen: React.FC = () => {
         endDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
+        importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: {
-          importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
+          ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.distributors))
+            ? { customerIds: getSelectedIds(ListInputItemOptions.distributors) }
+            : {}),
         },
       },
       //customerId
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     };
-    if (!_.isEmpty(getSelectedIds(ListInputItemOptions.distributors))) {
-      params.body.filterParams = {
-        ...params.body.filterParams,
-        customerIds: getSelectedIds(ListInputItemOptions.distributors),
-      };
-    }
     if (type === 'search') {
       fetchPoSearch(params);
     } else if (type === 'enter') {
