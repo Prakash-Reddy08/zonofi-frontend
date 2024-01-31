@@ -429,6 +429,8 @@ export const CfaOrderScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     pageNo,
     pageSize,
+    poPageNo,
+    poPageSize,
     sortBy,
     sortDirection,
     selectedPrincipal.sellerId,
