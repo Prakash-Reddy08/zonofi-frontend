@@ -37,7 +37,8 @@ export enum ListInputItemOptions {
   multiMapping = 'Multi Mapping',
   modifiedQty = 'Modified Quantity',
   teamMemberType = 'Type',
-  importSource = 'Import Source',
+  importSource = 'Order Import Source',
+  poImportSource = 'Order Imported From',
   view = 'View',
   alphabets = 'By Alphabets',
 }

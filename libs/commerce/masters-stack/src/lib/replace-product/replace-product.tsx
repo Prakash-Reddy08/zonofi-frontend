@@ -420,26 +420,39 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         {isMapped ? (
           <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
         ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'column' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  ...theme.fontConfig.medium,
+                  textAlign: 'right',
+                }}
+                nativeID={'find-product-text'}
+              >
+                Find Product
+              </Text>
+              <Icon
+                type="font-awesome5"
+                name="arrow-circle-right"
+                size={12}
+                style={{
+                  marginLeft: 6,
+                }}
+                color={colors.steelBlue.color}
+              />
+            </View>
             <Text
               style={{
-                color: colors.steelBlue.color,
-                ...theme.fontConfig.medium,
+                color: theme.status.danger,
+                ...theme.fontConfig.bold,
                 textAlign: 'right',
               }}
-              nativeID={'find-product-text'}
+              numberOfLines={2}
+              nativeID={'find-product-error-text'}
             >
-              Find Product
+              {currentLineData?.errorMsg}
             </Text>
-            <Icon
-              type="font-awesome5"
-              name="arrow-circle-right"
-              size={12}
-              style={{
-                marginLeft: 6,
-              }}
-              color={colors.steelBlue.color}
-            />
           </View>
         )}
       </TouchableOpacity>
