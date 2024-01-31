@@ -277,11 +277,6 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const fetchPoList = (type?: string) => {
-    const filterParams = [
-      ...getSelectedIds(ListInputItemOptions.cfa),
-      ...getSelectedIds(ListInputItemOptions.divisions),
-      ...getSelectedIds(ListInputItemOptions.customers),
-    ]?.filter((x) => x !== undefined);
 
     const params: any = {
       workspaceId: selectedPrincipal?.sellerId,
