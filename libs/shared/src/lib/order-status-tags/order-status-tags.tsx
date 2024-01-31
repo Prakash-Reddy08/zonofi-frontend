@@ -51,6 +51,8 @@ export const getOrderStatusText = (
       return 'BILLED';
     case OrderStatusEnum.DISPATCHED:
       return 'DISPATCHED';
+    case OrderStatusEnum.ADDING_ITEMS:
+      return 'IN-CART';
     default:
       return orderStatus?.toUpperCase();
   }
@@ -83,6 +85,8 @@ export const getOrderStatusTagStyle = (
     case OrderStatusEnum.BILLED:
     case OrderStatusEnum.DISPATCHED:
       return theme.orderStatusTags.billed;
+    case OrderStatusEnum.ADDING_ITEMS:
+      return theme.orderStatusTags.inCart;
     default:
       return theme.orderStatusTags.waiting;
   }

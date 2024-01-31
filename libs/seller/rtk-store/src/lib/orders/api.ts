@@ -148,6 +148,8 @@ export const ordersApi = Api.injectEndpoints({
                     return 'Acknowledged by CFA';
                   case 'WaitingForCNF':
                     return 'Waiting For CNF';
+                  case 'AddingItems':
+                    return 'In-Cart'  
                   default:
                     return status;
                 }

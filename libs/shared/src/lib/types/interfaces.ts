@@ -1233,6 +1233,7 @@ export interface Theme {
     waiting: TagStyle;
     billed: TagStyle;
     cancelled: TagStyle;
+    inCart: TagStyle;
   };
   returnStatusTags: {
     draft: TagStyle;
