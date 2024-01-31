@@ -134,6 +134,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       });
     }
   };
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   const getPayload = () => {
     return {
@@ -391,8 +392,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
       }
     }
   }, [updatePOFileResponse]);
-
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   useEffect(() => {
     dispatch(
@@ -741,12 +740,20 @@ export const PoOrderDetailsScreen: React.FC = () => {
             left={['heading']}
             right={['search', 'filter', 'columns']}
             filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.invoice,
-                ListInputItemOptions.scheme,
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.orderStatus,
-              ],
+              listInputItemOptions:
+                loggedInUserType === 'cfa'
+                  ? [
+                      ListInputItemOptions.invoice,
+                      ListInputItemOptions.scheme,
+                      ListInputItemOptions.divisions,
+                      ListInputItemOptions.poOrderStatus,
+                    ]
+                  : [
+                      ListInputItemOptions.invoice,
+                      ListInputItemOptions.scheme,
+                      ListInputItemOptions.divisions,
+                      ListInputItemOptions.orderStatus,
+                    ],
               stringInputItemOptions: [],
             }}
             columnsFilter={{
