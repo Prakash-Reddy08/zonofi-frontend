@@ -20,6 +20,8 @@ import {
   clearAppliedFilter,
   updateSearchKey,
   updateSearchActive,
+  ChannelCustomer,
+  MessageEnvelope,
 } from '@zonofi/seller-rtk-store';
 import {
   RadioButton,
@@ -44,6 +46,7 @@ import { AddThreadMembersHeader } from './add-thread-members-header/add-thread-m
 import _ from 'lodash';
 import AddChannelMembersTable from '../add-channel-members-table/add-channel-members-table';
 import { View, Text } from 'react-native';
+import AddThreadMembersTable from './add-thread-members-table/add-thread-members-table';
 
 export interface AddThreadMembersProps {
   open: boolean;
@@ -51,6 +54,7 @@ export interface AddThreadMembersProps {
   isNewChannel?: boolean;
   tabSelection: string;
   displayMessage: JSX.Element;
+  messageEnvelope: MessageEnvelope;
 }
 
 const OPTIONS = [
@@ -79,6 +83,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
   //   isNewThread = false,
   tabSelection,
   displayMessage,
+  messageEnvelope,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
@@ -86,7 +91,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
   const [skipModal, setSkipModal] = React.useState<boolean>(false);
   const [selectedType, setSelectedType] = React.useState<string>('customers');
 
-  //   const currentChannel = useAppSelector(getCurrentChannel);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const { theme } = useContext(ThemeContext);
 
@@ -108,7 +113,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
   const [isCustomPagination, setIsCustomPagination] = useState(false);
 
   const [filteredCustomersList, setFilterdCustomersList] = useState<
-    CustomerData[]
+    ChannelCustomer[]
   >([]);
 
   const [pageNo, setPageNo] = useState(1);
@@ -141,134 +146,22 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
   //   }, [props.tabSelection]);
 
   React.useEffect(() => {
-    setPageNo(1);
-    setPageSize(20);
     setSelectedIds([]);
   }, [selectedType]);
 
-  const getAlphabetFilters = (key: Alphabets, customerData: CustomerData[]) => {
-    const getFilteredList = (list: string[]) =>
-      customerData?.filter((item: CustomerData) =>
-        list.includes(item?.name ? item?.name[0] : '')
-      ) ?? [];
-    switch (key) {
-      case Alphabets['A-C']:
-        return getFilteredList(['a', 'b', 'c', 'A', 'B', 'C']);
-      case Alphabets['D-F']:
-        return getFilteredList(['d', 'e', 'f', 'D', 'E', 'F']);
-      case Alphabets['G-I']:
-        return getFilteredList(['g', 'h', 'i', 'G', 'H', 'I']);
-      case Alphabets['J-L']:
-        return getFilteredList(['j', 'k', 'l', 'J', 'K', 'L']);
-      case Alphabets['M-P']:
-        return getFilteredList(['m', 'n', 'o', 'p', 'M', 'N', 'O', 'P']);
-      case Alphabets['Q-S']:
-        return getFilteredList(['q', 'r', 's', 'Q', 'R', 'S']);
-      case Alphabets['T-V']:
-        return getFilteredList(['t', 'u', 'v', 'T', 'U', 'V']);
-      case Alphabets['W-Z']:
-        return getFilteredList(['w', 'x', 'y', 'z', 'W', 'X', 'Y', 'Z']);
-      default:
-        return filteredCustomersList;
-    }
-  };
-
-  const divisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.divisions
-  );
-  const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
-
-  const viewId = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.view
-  )[0];
-
-  const alphabetsId = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.alphabets
-  )[0];
-
-  const fetchCustomersList = () => {
-    const isAppliedFilter = !_.isUndefined(viewId) || !_.isEmpty(alphabetsId);
-
-    const params = {
-      workspaceId: workspaceId,
-      divisionIds,
-      cfaIds,
-    };
-    if ((searchTerm?.length && searchTerm?.length > 1) || isAppliedFilter) {
-      fetchCustomerFilters({
-        ...params,
-        searchKey: searchTerm,
-        pageSize: customersResponse?.data?.totalCount ?? pageSize,
-      });
-      setIsCustomPagination(true);
-    } else {
-      fetchCustomers({
-        ...params,
-        pageNo,
-        pageSize,
-        searchKey: '',
-      });
-      setIsCustomPagination(false);
-    }
-  };
-
   useEffect(() => {
-    return () => {
-      dispatch(clearAppliedFilter());
-      dispatch(updateSearchKey(''));
-      dispatch(updateSearchActive(false));
-    };
-  }, []);
-
-  useEffect(() => {
-    if (teamMemberResponse?.data && teamMemberResponse?.isSuccess) {
-      setFilteredTeamMembers(teamMemberResponse?.data);
-    }
-  }, [teamMemberResponse]);
-
-  const setFilters = (customerData: CustomerData[]) => {
-    if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
-      const filteredList = !_.isUndefined(alphabetsId)
-        ? getAlphabetFilters(alphabetsId as Alphabets, customerData)
-        : customerData ?? [];
-      if (_.isUndefined(viewId)) {
-        setFilterdCustomersList(filteredList);
-      } else {
-        const filteredViewList =
-          viewId === View_.ADDED
-            ? filteredList?.filter((x) => channelMemberList?.includes(x?.id))
-            : filteredList?.filter((x) => !channelMemberList?.includes(x?.id));
-        setFilterdCustomersList(filteredViewList);
-      }
-    }
-  };
-
-  useEffect(() => {
-    if (customerFiltersResponse?.data && customerFiltersResponse?.isSuccess) {
-      if (searchTerm && searchTerm?.length > 1) {
-        setFilterdCustomersList(customerFiltersResponse?.data?.customers ?? []);
-      } else {
-        setFilters(customerFiltersResponse?.data?.customers ?? []);
-      }
-    }
-  }, [customerFiltersResponse]);
-
-  useEffect(() => {
-    if (customersResponse?.data && customersResponse?.isSuccess) {
-      if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
-        setFilters(customersResponse?.data?.customers ?? []);
-      } else {
-        setFilterdCustomersList(customersResponse?.data?.customers ?? []);
-      }
-    }
-  }, [customersResponse]);
+    // if (customersResponse?.data && customersResponse?.isSuccess) {
+    //   if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
+    //     setFilters(customersResponse?.data?.customers ?? []);
+    //   } else {
+    setFilterdCustomersList(currentChannel.channelMembers?.customers ?? []);
+    // }
+    // }
+  }, [currentChannel]);
 
   useEffect(() => {
     if (selectedType === 'customers') {
-      fetchCustomersList();
+      // fetchCustomersList();
     } else if (selectedType === 'teamMembers') {
       fetchTeamMember({
         workspaceId: workspaceId,
@@ -284,29 +177,6 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
     pageNo,
     pageSize,
   ]);
-
-  useEffect(() => {
-    if (selectedType === 'customers') {
-      fetchCustomersList();
-    } else {
-      if (searchTerm && searchTerm?.length > 1) {
-        const filteredList = searchTerm
-          ? teamMemberResponse?.data?.filter(
-              (x) =>
-                x.name
-                  .toLowerCase()
-                  .includes(searchTerm.toLowerCase().replace(' ', '')) ||
-                x.mobile
-                  .toLowerCase()
-                  .includes(searchTerm.toLowerCase().replace(' ', ''))
-            )
-          : teamMemberResponse?.data;
-        setFilteredTeamMembers(filteredList ?? []);
-      } else {
-        setFilteredTeamMembers(teamMemberResponse?.data ?? []);
-      }
-    }
-  }, [searchTerm]);
 
   //   useEffect(() => {
   //     if (addResponse?.isSuccess) {
@@ -386,50 +256,8 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
             >
               <CustomHeader
                 left={['other']}
-                right={
-                  selectedType === 'customers'
-                    ? ['search', 'filter', 'share', 'pagination']
-                    : ['search', 'filter', 'share', 'msg']
-                }
+                right={[]}
                 iconSize={27}
-                search={{
-                  placeholderText:
-                    selectedType === 'customers'
-                      ? 'Search by Customer Name, Customer Code, Mobile Number'
-                      : 'Search by Name, and Mobile Number',
-                }}
-                filter={
-                  selectedType === 'customers'
-                    ? {
-                        listInputItemOptions: [
-                          ListInputItemOptions.view,
-                          ListInputItemOptions.alphabets,
-                          ListInputItemOptions.groups,
-                          ListInputItemOptions.divisions,
-                          ListInputItemOptions.cfa,
-                          ListInputItemOptions.cities,
-                        ],
-                      }
-                    : undefined
-                }
-                // pagination={{
-                //   startRecord: isCustomPagination
-                //     ? 1
-                //     : customersResponse?.data?.startRecord ?? 0,
-                //   endRecord: isCustomPagination
-                //     ? filteredCustomersList?.length
-                //     : customersResponse?.data?.endRecord ?? 0,
-                //   totalRecords: isCustomPagination
-                //     ? filteredCustomersList?.length
-                //     : customersResponse?.data?.totalCount ?? 0,
-                //   setPageNo: setPageNo,
-                //   pageNo: pageNo,
-                //   lastPage: Math.ceil(
-                //     (customersResponse?.data?.totalCount ?? 20) / pageSize
-                //   ),
-                //   pageSize: pageSize,
-                //   setPageSize: onSelectPage,
-                // }}
                 extraJSXElements={[
                   <div
                     style={{
@@ -450,22 +278,10 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
                     ))}
                   </div>,
                 ]}
-                // extraMessage={`  Members (${
-                //   teamMemberResponse?.data?.length ?? 0
-                // })`}
               />
-              <AppliedSmartFilterView />
+              {/* <AppliedSmartFilterView /> */}
             </div>
-            {customersResponse?.isLoading ||
-            customerFiltersResponse?.isLoading ||
-            teamMemberResponse?.isLoading ? (
-              <View style={{ height: '75vh' }}>
-                <TableSkeleton columnCount={4} />
-              </View>
-            ) : (selectedType === 'customers' &&
-                _.isEmpty(filteredCustomersList)) ||
-              (selectedType === 'teamMembers' &&
-                _.isEmpty(filteredTeamMembers)) ? (
+            {filteredCustomersList.length === 0 ? (
               <View
                 style={{
                   height: '72vh',
@@ -483,7 +299,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
                 </Text>
               </View>
             ) : (
-              <AddChannelMembersTable
+              <AddThreadMembersTable
                 // @ts-ignore
                 columnConfig={
                   selectedType === 'customers' ? customersConfig : teamConfig
@@ -496,6 +312,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
                 setSelectedIds={setSelectedIds}
                 selectedIds={selectedIds}
                 handleNavigate={() => {}}
+                messageEnvelope={messageEnvelope}
               />
             )}
           </div>

@@ -3,7 +3,7 @@ export interface CreateIssueThread {
   messageId: string;
   description?: string;
   message?: string;
-  customerInviteIds?: string;
+  customerInviteIds?: string[];
   channelId: string;
 }
 
