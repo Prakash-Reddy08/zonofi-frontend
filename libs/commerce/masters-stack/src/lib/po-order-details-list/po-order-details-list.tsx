@@ -89,7 +89,12 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           navigate: () => item?.orderId && handleNavigate(item.orderId),
         },
         status: item?.status ? (
-          <OrderStatusTags orderStatus={item?.status} inList={true} />
+          <OrderStatusTags
+            orderStatus={
+              item?.status === 'ORDER_CREATED' ? 'AddingItems' : item?.status
+            }
+            inList={true}
+          />
         ) : (
           '-'
         ),

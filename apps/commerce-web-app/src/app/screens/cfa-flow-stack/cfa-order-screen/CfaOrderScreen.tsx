@@ -295,10 +295,9 @@ export const CfaOrderScreen: React.FC = () => {
         endDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
-        orderState: getSelectedIds(ListInputItemOptions.orderStatus),
-        filterParams: {
           importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
-        },
+        orderState: getSelectedIds(ListInputItemOptions.orderStatus),
+        filterParams: {},
       },
       //customerId
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
