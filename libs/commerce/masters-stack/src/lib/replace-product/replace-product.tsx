@@ -8,6 +8,7 @@ import {
   highlight,
   Modal as CustomModal,
   SHARED_SVGS,
+  HoverToolTip,
 } from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
 import {
@@ -401,6 +402,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     <View
       style={{
         marginHorizontal: 5,
+        marginLeft: isMapped ? 12 : 0,
       }}
     >
       <TouchableOpacity
@@ -418,7 +420,15 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         ]}
       >
         {isMapped ? (
-          <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
+            <HoverToolTip
+              icon={
+                <Image
+                  source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
+                />
+              }
+              color={'#808285'}
+              content={'Replace'}
+            />
         ) : (
           <View style={{ flexDirection: 'column' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>

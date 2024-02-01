@@ -526,11 +526,13 @@ export type CFATrackPODetailsColumnKey =
   | CustomerTrackPODetailsColumnKey
   | 'roundedAmount'
   | 'packSize'
+  | 'dtProductTitle'
   | 'uploadedQty';
 
 export type TrackPOEditColumnKey = 
 | 'sequence'
 | 'skuCode'
+| 'dtProductTitle'
 | 'productTitle'
 | 'orderNo'
 | 'status'
@@ -1234,6 +1236,7 @@ export interface Theme {
     billed: TagStyle;
     cancelled: TagStyle;
     inCart: TagStyle;
+    draft: TagStyle;
   };
   returnStatusTags: {
     draft: TagStyle;

@@ -122,7 +122,9 @@ export const OrderScreen: React.FC = () => {
   const [poList, setPOList] = useState<PoFile[]>([]);
 
   const orderColumnConfig = UseTableConfigSelector('Orders');
-  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('customerTrackPO'));
+  const trackPoColumnConfig = useAppSelector(
+    getConfigByTableKey('customerTrackPO')
+  );
 
   //TODO: whole screen has to be revamped
   const [sortBy, setSortBy] = useState('orderDate');
@@ -356,11 +358,12 @@ export const OrderScreen: React.FC = () => {
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
-        filterParams: {
-          customerIds: getSelectedIds(ListInputItemOptions.cfa),
-          divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-        },
+        filterParams: [
+          ...getSelectedIds(ListInputItemOptions.cfa),
+          ...getSelectedIds(ListInputItemOptions.divisions)
+        ],
       },
+
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     };
     if (type === 'search') {

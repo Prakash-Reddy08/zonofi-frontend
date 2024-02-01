@@ -13,14 +13,16 @@ import { EditLineData, POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { ReplaceProduct } from '../replace-product/replace-product';
-import { AddToOrder } from '@zonofi/seller-design-system';
+import { AddToOrder, TextWithOffer } from '@zonofi/seller-design-system';
+import { TexWithTruncate } from '@zonofi/shared';
 export interface PoOrderEditListProps {
   data: EditLineData[];
   setData: (value: EditLineData[]) => void;
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
+    poFileLineId?: string
   ) => void;
   poFileId: string;
   setSortBy: (value: string) => void;
@@ -30,6 +32,7 @@ export interface PoOrderEditListProps {
   handleNavigate: (id: number) => void;
   setSelectedProductId: (id: string) => void;
   setIsOpen: (state: boolean) => void;
+  orderStatus: string;
 }
 
 export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
@@ -43,6 +46,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
   setSelectedProductId,
   poFileId,
   updateEditableData,
+  orderStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -65,6 +69,19 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
     return sequence;
   };
 
+  const renderStatus = (status: string) => {
+    if (status === 'ORDER_CREATED') {
+      return 'AddingItems';
+    } else if (
+      (status === 'MAPPED' || status === 'MAPPING') &&
+      orderStatus === 'MAPPED'
+    ) {
+      return 'DRAFT';
+    } else {
+      return status;
+    }
+  };
+
   const getRowCellDataMap = (orderItems: EditLineData[]) => {
     return orderItems.map((item) => {
       return {
@@ -79,14 +96,25 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
             item?.skuCode && setSelectedProductId(item?.skuCode);
           },
         },
-        productTitle: item?.productTitle,
+        productTitle: (
+          <TextWithOffer
+            text={item?.productTitle?.text}
+            promotionId={item?.productTitle?.promotionId ?? 0}
+          />
+        ),
+        dtProductTitle: (
+          <TexWithTruncate title={item?.distributorProductName ?? '-'} />
+        ),
         orderNo: {
           title: item?.orderNumber,
           isHyperLink: true,
           navigate: () => item?.orderId && handleNavigate(item.orderId),
         },
         status: item?.status ? (
-          <OrderStatusTags orderStatus={item?.status} inList={true} />
+          <OrderStatusTags
+            orderStatus={renderStatus(item?.status)}
+            inList={true}
+          />
         ) : (
           '-'
         ),
@@ -136,10 +164,15 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
             {item?.skuCode?.length > 0 && (
               <TouchableOpacity
                 onPress={() =>
-                  updateEditableData('deleteLine', item?.productVariantId, {
-                    ...item,
-                    isEdited: true,
-                  })
+                  updateEditableData(
+                    'deleteLine',
+                    item?.productVariantId,
+                    {
+                      ...item,
+                      isEdited: true,
+                    },
+                    item?.poFileLineId
+                  )
                 }
               >
                 <Image

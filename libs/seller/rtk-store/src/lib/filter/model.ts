@@ -41,6 +41,7 @@ export enum ListInputItemOptions {
   poImportSource = 'Order Imported From',
   view = 'View',
   alphabets = 'By Alphabets',
+  poOrderStatus = 'Order Status  '
 }
 
 export enum StringInputItemOptions {

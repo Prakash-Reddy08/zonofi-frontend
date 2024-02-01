@@ -1,5 +1,6 @@
 import {
   ErrorVariants,
+  HoverToolTip,
   LoadingSpinner,
   OrderStatusEnum,
   ThemeContext,
@@ -73,7 +74,6 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
   const [selectedId, setSelectedId] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
-
 
   const [open, setOpen] = useState(false);
   const ref = useRef(undefined) as any;
@@ -288,10 +288,17 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
             style={styles.flexRow}
           >
             {fromCart && isMapped ? (
-              <Image
-                source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
-                style={{ marginLeft: 10 }}
+              <HoverToolTip
+                icon={
+                  <Image
+                  source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
+                  style={{ marginLeft: 10 }}
+                />
+                }
+                color={'#808285'}
+                content={'Replace'}
               />
+         
             ) : (
               <Text
                 style={{
