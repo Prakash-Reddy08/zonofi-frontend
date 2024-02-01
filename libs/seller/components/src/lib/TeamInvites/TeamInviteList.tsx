@@ -33,9 +33,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
-import {  isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import WarningModal from '../Settings/warningModal';
-
 
 interface TeamInvitesListProps {
   teamInvitesList: TeamMember[];
@@ -789,7 +788,15 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:
           item?.userType === UserType.MEMBER ? (
-            '-'
+            <Text
+              style={{
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                color: theme.text.primary,
+              }}
+            >
+              -
+            </Text>
           ) : item?.userType === UserType.CFA ? (
             <View style={styles.container3}>
               {renderItems(item?.cfas, item, 'supplierName', 20, 3)}
@@ -812,15 +819,10 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             setOpenAddActionModal(true);
           },
         },
-        status: (
-          <>
-            <View style={{ minWidth: 140 }}>
-              {item?.inviteType !== 'teamowner' &&
-                renderMemberStatus(item?.inviteStatus)}
-            </View>
-            {}
-          </>
-        ),
+        status:
+          item?.inviteType !== 'teamowner'
+            ? renderMemberStatus(item?.inviteStatus)
+            : '',
         actions:
           isUserAllowedToUpdateTeamMember &&
           item?.inviteType !== 'teamowner' &&

@@ -6,19 +6,17 @@ export const principalTeamInvitesConfig: Record<
 > = {
   user: {
     name: 'User',
-    isComponent: true,
+    field: 'component',
   },
   role: {
     name: 'Role',
-    field: 'role',
   },
   divisionsCFALocation: {
     name: 'Divisions / CFA Location',
-    isComponent: true,
+    field: 'component',
   },
   status: {
     name: 'Invite Status',
-    isComponent: true,
   },
   customer: {
     name: 'Customers',

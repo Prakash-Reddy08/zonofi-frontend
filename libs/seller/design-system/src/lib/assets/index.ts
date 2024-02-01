@@ -105,6 +105,7 @@ import Verified from './svgs/verified.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import WarningSymbol from './svgs/warning.svg';
 import TourIntro from './pngs/tourIntro.png';
+import PeopleGray from './pngs/people.png';
 import DoubleTick from './svgs/double_tick.svg';
 import Danger from './svgs/danger.svg';
 import Free from './svgs/Free.svg';
@@ -326,4 +327,5 @@ export const Z_SVGS = {
 };
 export const Z_PNGS = {
   TourIntro: TourIntro,
+  PeopleGray: PeopleGray,
 };
