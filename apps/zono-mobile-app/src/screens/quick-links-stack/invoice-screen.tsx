@@ -85,9 +85,21 @@ export const InvoiceScreen: React.FC<
         >
           {Strings.DATE_RANGE_X.replace(
             'X',
-            `\n${moment(dateRange.startDate).format('Dd MMMM')}-${moment(
-              dateRange.endDate
-            ).format('DD MMMM')}`
+            `\n${
+              moment(dateRange.startDate).format('DD MMMM').split(' ')[0] +
+              ' ' +
+              moment(dateRange.startDate)
+                .format('DD MMMM')
+                .split(' ')[1]
+                ?.slice(0, 4)
+            }-${
+              moment(dateRange.endDate).format('DD MMMM').split(' ')[0] +
+              ' ' +
+              moment(dateRange.endDate)
+                .format('DD MMMM')
+                .split(' ')[1]
+                ?.slice(0, 4)
+            }`
           )}
         </Text>
         <TouchableOpacity onPress={() => setOpenDateRange(true)}>

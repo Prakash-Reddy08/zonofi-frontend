@@ -4,7 +4,8 @@ import React from 'react';
 import { Pressable, View, Text, StyleSheet } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { Copilot } from '../types';
+import { AppName, Copilot } from '../types';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface CartTabBarItemProps {
   onPress?: () => void;
@@ -47,9 +48,11 @@ export const CartTabBarItem: React.FC<CartTabBarItemProps> = ({
       <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
         <SVGS.CartInActive
           fill={
-            isFocused
-              ? colors['lightTheme'].primary
-              : colors['lightTheme'].davysGrey
+            !isFocused
+              ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
+                ? colors['lightTheme'].davysGrey
+                : colors['lightTheme'].grey50Opacity
+              : colors['lightTheme'].primary
           }
         />
         <Text
@@ -57,9 +60,11 @@ export const CartTabBarItem: React.FC<CartTabBarItemProps> = ({
             globalStyles.poppinMedium10,
             globalStyles.mT2,
             {
-              color: isFocused
-                ? colors['lightTheme'].primary
-                : colors['lightTheme'].davysGrey,
+              color: !isFocused
+                ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
+                  ? colors['lightTheme'].davysGrey
+                  : colors['lightTheme'].grey50Opacity
+                : colors['lightTheme'].primary,
             },
           ]}
         >

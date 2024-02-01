@@ -60,6 +60,8 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
   const [inputText, setInputText] = React.useState('');
   const internetState: NetInfoState = useNetInfo();
 
+  const scrollViewRef = React.useRef<KeyboardAwareScrollView>(null);
+
   const setLockMessage = (time: number, uom: string, message: string) => {
     setError({
       locked: {
@@ -209,8 +211,14 @@ export const LoginScreenView: React.FC<LoginScreenViewProps> = ({
     inputRef?.current?.onFocus();
   }, []);
 
+  const handleKeyboardDidShow = () => {
+    scrollViewRef.current?.scrollToEnd(true);
+  };
+
   return (
     <KeyboardAwareScrollView
+      ref={scrollViewRef}
+      onKeyboardDidShow={handleKeyboardDidShow}
       style={[globalStyles.pH36]}
       contentContainerStyle={[
         globalStyles.flexColAlCenterJcSpaceArnd,

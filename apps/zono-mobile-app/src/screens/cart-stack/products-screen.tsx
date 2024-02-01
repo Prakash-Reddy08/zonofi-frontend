@@ -99,7 +99,11 @@ export const ProductsScreen: React.FC<
           ]}
         >
           <TouchableOpacity
-            style={[globalStyles.flex1, globalStyles.flexRowAlCenter]}
+            style={[
+              globalStyles.flex1,
+              globalStyles.flexRowAlCenter,
+              globalStyles.flexAlignBase,
+            ]}
             onPress={() => {
               productsScreenSearchFilterBottomSheetModalRef?.current?.present();
             }}
@@ -108,7 +112,7 @@ export const ProductsScreen: React.FC<
               type="evilicon"
               name="search"
               size={25}
-              style={[globalStyles.mH12]}
+              style={[globalStyles.mH12, globalStyles.pT5]}
             />
             <Text
               style={[

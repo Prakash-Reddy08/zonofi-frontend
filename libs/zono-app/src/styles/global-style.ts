@@ -49,6 +49,10 @@ export const globalStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  flexAlignBase: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+  },
   flexRowAlFlexEnd: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -358,10 +362,12 @@ export const globalStyles = StyleSheet.create({
   mT10: { marginTop: 10 },
   mT25: { marginTop: 25 },
   mT30: { marginTop: 30 },
+  mH2: { marginHorizontal: 2 },
   mH4: { marginHorizontal: 4 },
   mH12: { marginHorizontal: 12 },
   mH10: { marginHorizontal: 10 },
   mH20: { marginHorizontal: 20 },
+  mH30: { marginHorizontal: 30 },
   mH24: { marginHorizontal: 24 },
   mH8: { marginHorizontal: 8 },
   mH16: { marginHorizontal: 16 },
@@ -463,6 +469,9 @@ export const globalStyles = StyleSheet.create({
   },
   pH12: {
     paddingHorizontal: 12,
+  },
+  pH14: {
+    paddingHorizontal: 14,
   },
   pH16: {
     paddingHorizontal: 12,
@@ -836,6 +845,7 @@ export const globalStyles = StyleSheet.create({
     ...fonts.segoeUIBold,
   },
   montserratAlternatesMedium20: { fontSize: 20, ...fonts.montserratAlternates },
+  HelveticaNeueMedium20: { fontSize: 20, ...fonts.HelveticaNeueMedium },
   calibriBoldItalic50: {
     fontSize: 50,
     ...fonts.calibriBoldItalic,
@@ -926,6 +936,16 @@ export const globalStyles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 20,
     backgroundColor: '#fff',
+  },
+  shadowGreylightEffect: {
+    shadowColor: colors['lightTheme'].grey90Opacity,
+    shadowOffset: {
+      width: 0,
+      height: 11,
+    },
+    shadowOpacity: 0.57,
+    shadowRadius: 10.19,
+    elevation: 3,
   },
   shadowEffect: {
     shadowColor: colors['lightTheme'].black,

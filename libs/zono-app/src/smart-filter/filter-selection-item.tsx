@@ -1,7 +1,12 @@
-import { ListInputItemOptions, StringInputItemOptions } from '../types';
+import {
+  AppName,
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '../types';
 import { colors, globalStyles } from '../styles';
 import { Text, TouchableOpacity } from 'react-native';
 import { FilterSideViewTextSelectedDot } from './filter-side-view-text-selected-dot';
+import UltimateConfig from 'react-native-ultimate-config';
 
 interface FilterSelectionItemProps {
   onPress: () => void;
@@ -30,7 +35,9 @@ export const FilterSelectionItem: React.FC<FilterSelectionItemProps> = ({
         {
           backgroundColor:
             selectedFilter === (hideSort ? index : index + 1)
-              ? colors['lightTheme'].crayolaBlueOpacity10
+              ? UltimateConfig.APP === AppName.PHARMCONNECT
+                ? colors['lightTheme'].crayolaBlueOpacity10
+                : colors['lightTheme'].lightseaBlue
               : 'transparent',
         },
       ]}

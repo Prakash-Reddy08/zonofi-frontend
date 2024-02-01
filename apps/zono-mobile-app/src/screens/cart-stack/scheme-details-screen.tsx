@@ -135,10 +135,15 @@ export const SchemeDetailsScreen: React.FC<
             globalStyles.pV16,
             globalStyles.borderRd8,
             globalStyles.mT12,
-            { backgroundColor: colors['lightTheme'].secondary },
+            globalStyles.mH2,
+            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+              globalStyles.shadowGreylightEffect,
+            {
+              backgroundColor: colors['lightTheme'].secondary,
+            },
           ]}
         >
-          <View style={[globalStyles.flexRowAlCenter]}>
+          <View style={[globalStyles.flexRowAlCenter, { flexWrap: 'wrap' }]}>
             <Text
               style={[
                 globalStyles.poppinMedium10,
@@ -146,7 +151,7 @@ export const SchemeDetailsScreen: React.FC<
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {schemeDetails?.sku}
+              {`${Strings.SKU} : ${schemeDetails?.sku}`}
             </Text>
             <NewTag
               textFontStyle={globalStyles.segoeUIBold8}
@@ -175,7 +180,9 @@ export const SchemeDetailsScreen: React.FC<
           >
             {_.startCase(_.camelCase(schemeDetails?.name))}
           </Text>
-          <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <View
+            style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.mT10]}
+          >
             <HeaderWithInfo
               amount={Number(schemeDetails?.pts) / 100}
               firstSub={
@@ -206,8 +213,11 @@ export const SchemeDetailsScreen: React.FC<
         <View
           style={[
             globalStyles.borderRd8,
-            globalStyles.mT12,
+            globalStyles.mT10,
+            globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
+            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+              globalStyles.shadowGreylightEffect,
           ]}
         >
           <Text
@@ -264,8 +274,11 @@ export const SchemeDetailsScreen: React.FC<
           style={[
             globalStyles.p12,
             globalStyles.borderRd8,
-            globalStyles.mT12,
+            globalStyles.mT10,
+            globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
+            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+              globalStyles.shadowGreylightEffect,
           ]}
         >
           <Text
@@ -358,9 +371,12 @@ export const SchemeDetailsScreen: React.FC<
         <View
           style={[
             globalStyles.borderRd8,
-            globalStyles.mT12,
+            globalStyles.mT10,
             globalStyles.mB12,
+            globalStyles.mH2,
             { backgroundColor: colors['lightTheme'].secondary },
+            UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+              globalStyles.shadowGreylightEffect,
           ]}
         >
           <Text

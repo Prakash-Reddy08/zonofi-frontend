@@ -43,7 +43,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>We need access to your camera to upload and use photo within the app.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We need access to your photo library to upload and use photo within the app.</string>
 	<key>UIAppFonts</key>
@@ -84,6 +84,7 @@
 		<string>AntDesign.ttf</string>
 		<string>MontserratAlternates-Medium.ttf</string>
 		<string>Calibri-BoldItalic.ttf</string>
+		<string>HelveticaNeue-Medium.ttf</string>
 	</array>
 	<key>UIBackgroundModes</key>
 	<array>

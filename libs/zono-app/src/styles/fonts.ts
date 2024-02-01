@@ -47,4 +47,8 @@ export const fonts = {
     fontFamily: 'Calibri-BoldItalic',
     fontWeight: '700' as const,
   },
+  HelveticaNeueMedium: {
+    fontFamily: 'HelveticaNeue-Medium',
+    fontWeight: '400' as const,
+  },
 };

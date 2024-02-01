@@ -27,6 +27,17 @@ const Icons = {
   [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
 };
 
+const inactiveIcons = {
+  [ZONOAPPROUTES.HOME_SCREEN]: SVGS['ZonoGrey'],
+  [ZONOAPPROUTES.SALES_REP_HOME_SCREEN]: SVGS['HomeInActive'],
+  [ZONOAPPROUTES.ROUTES_SCREEN]: SVGS['Billed'],
+  [ZONOAPPROUTES.DAYBOOK_SCREEN]: SVGS['LedgerBook'],
+  [ZONOAPPROUTES.ACCOUNT_SCREEN]: SVGS['Calendar'],
+  [ZONOAPPROUTES.CART_STACK]: SVGS['CartGrey'],
+  [ZONOAPPROUTES.ORDERS_SCREEN]: SVGS['OrderInActive'],
+  [ZONOAPPROUTES.RETURNS_SCREEN]: SVGS['ReturnInActive'],
+};
+
 const toShow = {
   [ZONOAPPROUTES.HOME_SCREEN]: true,
   [ZONOAPPROUTES.CART_STACK]: true,
@@ -53,7 +64,11 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
   routeName,
   copilot,
 }) => {
-  const SVG = Icons[routeName];
+  const SVG = isFocused
+    ? Icons[routeName]
+    : UltimateConfig.APP_NAME === AppName.PHARMCONNECT
+    ? Icons[routeName]
+    : inactiveIcons[routeName];
   const isVisible = toShow[routeName];
   return (
     isVisible && (
@@ -80,9 +95,11 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
         <View style={[globalStyles.pV10, globalStyles.flexColumnAlCenter]}>
           <SVG
             fill={
-              isFocused
-                ? colors['lightTheme'].primary
-                : colors['lightTheme'].davysGrey
+              !isFocused
+                ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
+                  ? colors['lightTheme'].davysGrey
+                  : colors['lightTheme'].grey50Opacity
+                : colors['lightTheme'].primary
             }
           />
           <Text
@@ -92,9 +109,11 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
                 ? globalStyles.mT6
                 : globalStyles.mT2,
               {
-                color: isFocused
-                  ? colors['lightTheme'].primary
-                  : colors['lightTheme'].davysGrey,
+                color: !isFocused
+                  ? UltimateConfig.APP_NAME === AppName.PHARMCONNECT
+                    ? colors['lightTheme'].davysGrey
+                    : colors['lightTheme'].grey50Opacity
+                  : colors['lightTheme'].primary,
               },
             ]}
           >

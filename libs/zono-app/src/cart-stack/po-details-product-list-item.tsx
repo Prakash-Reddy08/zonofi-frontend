@@ -78,7 +78,7 @@ export const PoDetailsProductListItem: React.FC<
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {code}
+              {`${Strings.SKU} : ${code}`}
             </Text>
             {schemeResponse?.data && (
               <View style={[globalStyles.mH4]}>
