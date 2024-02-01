@@ -408,7 +408,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       shortName: productDetails?.title,
       shortDescription: productDetails?.description,
       taxCategoryCode: productDetails?.tax?.value,
-      ean: productDetails?.erpEAN?.toString() || '',
       hsnCode: productDetails?.hsn,
       baseUom: productDetails?.uom,
       packSize: Number(productDetails?.packSize),
@@ -439,6 +438,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         : '',
       bestBeforeOrAfter: productDetails?.expiryBeforeAfter?.value,
       bestAfter: productDetails?.period?.value,
+      ean: productDetails?.erpEAN?.toString() || '',
+      erpId: productDetails?.erpId || '',
+      erpUOM: productDetails?.erpUOM || '',
+      erpPriceUOM: productDetails?.erpPriceUOM || '',
     };
     if (productDetails?.id !== 0) {
       productVariant = {

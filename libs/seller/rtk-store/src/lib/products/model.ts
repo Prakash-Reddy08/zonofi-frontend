@@ -254,7 +254,6 @@ export interface ProductVariantList {
   listPrice: number;
   taxCategoryId?: number;
   taxCategoryCode?: string;
-  ean: string;
   hsnCode: string;
   baseUom: string;
   packSize: number;
@@ -291,6 +290,11 @@ export interface ProductVariantList {
   expiryDate: string;
   bestBeforeOrAfter: string;
   bestAfter: string;
+  
+  ean: string;
+  erpId: string;
+  erpUOM: string;
+  erpPriceUOM: string;
 }
 
 export interface FacetListObj {
