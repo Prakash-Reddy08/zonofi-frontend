@@ -64,21 +64,29 @@ export interface ReturnDetails {
 }
 
 export interface GetReturnsRequest {
-  includeProduct: boolean;
-  pageNo: number;
-  pageSize: number;
-  customerId: string;
-  includeSummary?: boolean;
-  userType: string;
-  filters?: Partial<{
-    status?: string[];
-    importSources?: string[];
-    cfaIds?: string[];
-    returnAmountRange?: Partial<{
-      minAmount?: number;
-      maxAmount?: number;
+  body: {
+    includeProduct: boolean;
+    pageNo: number;
+    pageSize: number;
+    customerId: string;
+    includeSummary?: boolean;
+    userType: string;
+    filters?: Partial<{
+      status?: string[];
+      importSources?: string[];
+      cfaIds?: string[];
+      returnAmountRange?: Partial<{
+        minAmount?: number;
+        maxAmount?: number;
+      }>;
     }>;
-  }>;
+  };
+  workSpaceId: string;
+  hideReturnStatus: boolean;
+  dispatchFilters?: boolean;
+  params: {
+    sellerWorkspaceId: string;
+  };
 }
 
 export interface BatchSearchRequest {

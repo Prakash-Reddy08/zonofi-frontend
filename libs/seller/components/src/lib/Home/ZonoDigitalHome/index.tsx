@@ -123,6 +123,7 @@ export const ZonoDigitalHome: React.FC = () => {
       principalWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
       params: {
         customerWorkspaceId: workspaceId,
+        sellerWorkspaceId: linkedWorkspaces?.[0]?.principalWorkspaceId ?? '',
       },
       body: {
         startDate: formattedStartDate,

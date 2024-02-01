@@ -131,6 +131,17 @@ export interface CumulativeOrderRequest {
   };
 }
 
+export interface CumulativeReturnsRequest {
+  principalWorkspaceId: string;
+  params: {
+    customerWorkspaceId: string;
+    sellerWorkspaceId: string;
+  };
+  body: {
+    startDate: string;
+    endDate: string;
+  };
+}
 export interface CumulativeReturnResponse {
   totalReturns: string;
   totalReturnAmount: string;
