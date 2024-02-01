@@ -47,6 +47,7 @@ export const CustomersDrawerConfig: Record<
                 label: 'Mobile Number',
                 required: true,
                 placeholder: '9999999999',
+                prefixType: 'mobile',
               },
             ],
           },

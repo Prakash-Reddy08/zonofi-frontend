@@ -33,6 +33,7 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
                 name: 'phone',
                 required: true,
                 placeholder: '9999999999',
+                prefixType: 'mobile',
               },
             ],
           },

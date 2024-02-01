@@ -132,6 +132,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Buyer Price',
                 required: true,
                 placeholder: '0.00',
+                prefixType: 'currency',
               },
               {
                 inputType: 'textInput',
@@ -139,6 +140,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Seller Price',
                 required: true,
                 placeholder: '0.00',
+                prefixType: 'currency',
               },
             ],
           },
@@ -150,6 +152,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'MRP (Maximum Retail Price)',
                 required: true,
                 placeholder: '0.00',
+                prefixType: 'currency',
               },
               {
                 inputType: 'dropdownInput',

@@ -205,7 +205,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
-  const { tabs } = useDrawer({
+  const { tabs, requiredInputsValidator } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: customerDetails,
@@ -233,6 +233,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   });
 
   const onSave = () => {
+    if (!requiredInputsValidator()) {
+      return;
+    }
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '+91' + customerDetails?.mobile,
