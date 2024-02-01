@@ -39,7 +39,7 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
       isFolder: false,
       isRoot: _.isEmpty(chnl?.folderId),
       parentId: chnl?.folderId,
-      unReadMessagesCount: unreadMessageCount?.[chnl.id]?.count || 0,
+      unReadMessagesCount: unreadMessageCount?.[chnl?.id]?.count || 0,
       role: chnl?.role,
     };
   };
