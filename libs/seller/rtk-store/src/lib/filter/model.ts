@@ -6,7 +6,7 @@ export enum ListInputItemOptions {
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
-  schemeActiveStatus = 'status ',
+  schemeActiveStatus = 'status ', 
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
   headDivision = 'Head Divisions',
@@ -41,7 +41,8 @@ export enum ListInputItemOptions {
   poImportSource = 'Order Imported From',
   view = 'View',
   alphabets = 'By Alphabets',
-  poOrderStatus = 'Order Status  '
+  poOrderStatus = 'Order Status  ', 
+  orderNumber = 'Ref Order Number'
 }
 
 export enum StringInputItemOptions {
