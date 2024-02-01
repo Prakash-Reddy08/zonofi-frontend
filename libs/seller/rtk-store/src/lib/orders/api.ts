@@ -696,22 +696,23 @@ export const ordersApi = Api.injectEndpoints({
                   key: ListInputItemOptions.orderStatus,
                 })
               );
-              const orderNumberInputItems = response?.data?.lines
-                ?.filter((x) => !_.isUndefined(x?.refOrderNumberL))
+              const inputItems = response?.data?.lines
+                ?.filter((x) => x?.refOrderNumberL)
                 ?.map((y) => y?.refOrderNumberL)
-                ?.filter((item, index, array) => array.indexOf(item) === index)
-                ?.map((value) => ({
-                  id: value,
-                  value,
-                  selected: false,
-                }));
+                ?.filter((item, index, array) => array.indexOf(item) === index);
 
-              dispatch(
-                addListInputItems({
-                  inputItems: orderNumberInputItems,
-                  key: ListInputItemOptions.orderNumber,
-                })
-              );
+              const orderNumberInputItems = inputItems?.map((value) => ({
+                id: value,
+                value,
+              }));
+              if (!_.isEmpty(inputItems)) {
+                dispatch(
+                  addListInputItems({
+                    inputItems: orderNumberInputItems,
+                    key: ListInputItemOptions.orderNumber,
+                  })
+                );
+              }
             }
           })
           .catch((error) => console.log(error));
