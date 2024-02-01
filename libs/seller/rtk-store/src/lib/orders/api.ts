@@ -712,6 +712,13 @@ export const ordersApi = Api.injectEndpoints({
                     key: ListInputItemOptions.orderNumber,
                   })
                 );
+              } else {
+                dispatch(
+                  addListInputItems({
+                    inputItems: [],
+                    key: ListInputItemOptions.orderNumber,
+                  })
+                );
               }
             }
           })
