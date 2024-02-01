@@ -152,6 +152,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
               : getSelectedIds(ListInputItemOptions.orderStatus),
           scheme: getSelectedIds(ListInputItemOptions.scheme)?.[0] ?? '',
           invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
+          orderNumber: getSelectedIds(ListInputItemOptions.orderNumber) 
         },
         searchKey: '',
         sortBy,
@@ -747,6 +748,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
                       ListInputItemOptions.scheme,
                       ListInputItemOptions.divisions,
                       ListInputItemOptions.poOrderStatus,
+                      ListInputItemOptions.orderNumber
                     ]
                   : [
                       ListInputItemOptions.invoice,

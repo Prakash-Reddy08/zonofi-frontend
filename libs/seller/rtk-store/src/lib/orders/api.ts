@@ -48,6 +48,7 @@ import {
 import { ListInputItemOptions, addListInputItems } from '../filter';
 import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
+import _ from 'lodash';
 
 export const ordersApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -149,7 +150,7 @@ export const ordersApi = Api.injectEndpoints({
                   case 'WaitingForCNF':
                     return 'Waiting For CNF';
                   case 'AddingItems':
-                    return 'In-Cart'  
+                    return 'In-Cart';
                   default:
                     return status;
                 }
@@ -163,7 +164,7 @@ export const ordersApi = Api.injectEndpoints({
                     value: getStatus(status),
                     selected: false,
                   })) || [];
-              console.log('statusInputItems', statusInputItems)    
+              console.log('statusInputItems', statusInputItems);
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
@@ -693,6 +694,22 @@ export const ordersApi = Api.injectEndpoints({
                 addListInputItems({
                   inputItems: statusInputItems,
                   key: ListInputItemOptions.orderStatus,
+                })
+              );
+              const orderNumberInputItems = response?.data?.lines
+                ?.filter((x) => !_.isUndefined(x?.refOrderNumberL))
+                ?.map((y) => y?.refOrderNumberL)
+                ?.filter((item, index, array) => array.indexOf(item) === index)
+                ?.map((value) => ({
+                  id: value,
+                  value,
+                  selected: false,
+                }));
+
+              dispatch(
+                addListInputItems({
+                  inputItems: orderNumberInputItems,
+                  key: ListInputItemOptions.orderNumber,
                 })
               );
             }
