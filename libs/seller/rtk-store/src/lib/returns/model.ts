@@ -297,9 +297,8 @@ export interface GetReturnOrderRequest {
   dispatchFilters?: boolean;
   params: {
     sellerWorkspaceId: string;
-  }
+  };
 }
-
 
 export interface FetchReturnOrderDetailsResponse {
   id: number;
