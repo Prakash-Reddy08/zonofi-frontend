@@ -33,6 +33,8 @@ export const MessageContent: React.FC<MessageContentProps> = ({
     ? message.sType === MessageType.FORWARD
     : message?.type === MessageType.FORWARD;
 
+  const messageType = isIssueThread ? message?.sType : message?.type;
+
   return (
     <>
       <Avatar
@@ -52,7 +54,7 @@ export const MessageContent: React.FC<MessageContentProps> = ({
             delivered={receivers?.length || 0}
           />
           <DisplayMessage
-            messageType={message?.type as MessageType}
+            messageType={messageType}
             channel={envelope.channel}
             isEdit={isEdit}
             envelope={envelope}
