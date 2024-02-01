@@ -7,8 +7,9 @@ import {
   getFormattedAmount,
   ThemeContext,
   OrderStatusTags,
+  ProductQuantityInfo,
 } from '@zonofi/shared';
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import { POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
@@ -108,7 +109,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           />
         ),
         orderNo: {
-          title: item?.refOrderNumberL,
+          title: item?.refOrderNumberL ?? '-',
           isHyperLink: true,
           navigate: () => item?.orderId && handleNavigate(item.orderId),
         },
@@ -122,12 +123,30 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         ),
         packSize: item?.packSize ?? '-',
         uploadedQty: item?.uploadedQty,
+        orderedQty: (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                marginRight: 2
+              }}
+            >
+              {item?.quantity}
+            </Text>
+            <ProductQuantityInfo
+              orderedQty={item?.quantity ?? 0}
+              uploadedQty={item?.uploadedQty ?? 0}
+              minOrderQty={item?.MOQ ?? 0}
+            />
+          </View>
+        ),
         roundedAmount: item?.roundedAmount ?? '-',
-        pts: getFormattedAmount(Number(item?.unitPrice)),
-        orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(
           Number(item?.discountedLinePriceWithTax ?? '0')
         ),
+        pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: getFormattedAmount(
           Number(item?.linePriceWithTax) - Number(item?.linePrice) ?? 0
         ),
