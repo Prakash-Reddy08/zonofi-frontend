@@ -28,19 +28,12 @@ import {
 
 export const returnsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getReturns: builder.mutation<
-      FetchReturnOrdersResponse,
-      {
-        body: GetReturnsRequest;
-        workSpaceId: string;
-        hideReturnStatus: boolean;
-        dispatchFilters?: boolean;
-      }
-    >({
+    getReturns: builder.mutation<FetchReturnOrdersResponse, GetReturnsRequest>({
       query: (args) => ({
-        url: `claims/return-orders/list/${args.workSpaceId}`,
+        url: `hub/claims/return-orders/list/${args.workSpaceId}`,
         method: 'POST',
         body: args.body,
+        params: args.params,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
@@ -110,16 +103,13 @@ export const returnsApi = Api.injectEndpoints({
     }),
     getReturnDetails: builder.mutation<
       FetchReturnOrderDetailsResponse,
-      {
-        body: GetReturnOrderRequest;
-        workSpaceId: string;
-        dispatchFilters?: boolean;
-      }
+      GetReturnOrderRequest
     >({
       query: (args) => ({
-        url: `claims/return-orders/details/${args.workSpaceId}`,
+        url: `hub/claims/return-orders/details/${args.workSpaceId}`,
         method: 'POST',
         body: args.body,
+        params: args.params,
       }),
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
@@ -180,9 +170,12 @@ export const returnsApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
-          url: `claims/batch/${sellerWorkspace}/search/`,
+          url: `hub/claims/batch/${sellerWorkspace}/search/`,
           body: body,
           method: 'POST',
+          params: {
+            sellerWorkspaceId: sellerWorkspace,
+          },
         };
       },
     }),
@@ -193,9 +186,12 @@ export const returnsApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
-          url: `claims/return-orders/${sellerWorkspace}`,
+          url: `hub/claims/return-orders/${sellerWorkspace}`,
           body: body,
           method: 'POST',
+          params: {
+            sellerWorkspaceId: sellerWorkspace,
+          },
         };
       },
     }),
@@ -206,9 +202,12 @@ export const returnsApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
-          url: `claims/return-orders/update/bycustomer/${sellerWorkspace}`,
+          url: `hub/claims/return-orders/update/bycustomer/${sellerWorkspace}`,
           body: body,
           method: 'POST',
+          params: {
+            sellerWorkspaceId: sellerWorkspace,
+          },
         };
       },
     }),
@@ -216,9 +215,12 @@ export const returnsApi = Api.injectEndpoints({
       query(arg) {
         const { sellerWorkspace, ...body } = arg;
         return {
-          url: `claims/return-orders/${sellerWorkspace}`,
+          url: `hub/claims/return-orders/${sellerWorkspace}`,
           body: body,
           method: 'DELETE',
+          params: {
+            sellerWorkspaceId: sellerWorkspace,
+          },
         };
       },
     }),
@@ -229,9 +231,12 @@ export const returnsApi = Api.injectEndpoints({
       query(args) {
         const { sellerWorkspaceId, ...body } = args;
         return {
-          url: `claims/return-orders/update/${sellerWorkspaceId}`,
+          url: `hub/claims/return-orders/update/${sellerWorkspaceId}`,
           method: 'POST',
           body: body,
+          params: {
+            sellerWorkspaceId,
+          },
         };
       },
     }),
@@ -244,7 +249,7 @@ export const returnsApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `/claims/return-orders/upload/${args.principalWorkspaceId}`,
+        url: `hub/claims/return-orders/upload/${args.principalWorkspaceId}`,
         method: 'POST',
         params: args.params,
         body: args.body,
@@ -267,9 +272,12 @@ export const returnsApi = Api.injectEndpoints({
       }
     >({
       query: (args) => ({
-        url: `/claims/return-orders/download/${args.principalWorkspaceId}`,
+        url: `hub/claims/return-orders/download/${args.principalWorkspaceId}`,
         method: 'POST',
         body: args.body,
+        params: {
+          sellerWorkspaceId: args.principalWorkspaceId,
+        },
       }),
     }),
     downloadReturnOrderFile: builder.query<
@@ -277,10 +285,11 @@ export const returnsApi = Api.injectEndpoints({
       {
         workspaceId: string;
         returnOrderId: number;
+        sellerWorkspaceId: string;
       }
     >({
       query: (args) => ({
-        url: `/claims/return-orders/download/${args.workspaceId}`,
+        url: `hub/claims/return-orders/download/${args.workspaceId}`,
         method: 'GET',
         params: args,
         responseHandler: (response) => response.text(),

@@ -394,6 +394,7 @@ export interface UploadReturnFileRequest {
   cfaId: string;
   headDivisionId?: string;
   category?: string;
+  sellerWorkspaceId: string;
 }
 
 export interface UploadReturnFileResponse {
