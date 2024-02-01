@@ -18,11 +18,14 @@ import {
 import {
   AddMemberButton,
   CustomHeader,
+  EmptyView,
   HeaderFeatures,
+  Z_PNGS,
 } from '@zonofi/seller-design-system';
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { StyleSheet } from 'react-native';
+import { isEmpty } from 'lodash';
 
 interface Props {
   actionType?: 'Remove' | 'Assign';
@@ -258,6 +261,13 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
         data={getRowCellDataMap(data) ?? []}
         columns={addActionTableConfig}
       />
+      {isEmpty(data) && (
+        <EmptyView
+          subHeader={''}
+          image={Z_PNGS.PeopleGray}
+          header={'No Team member Assigned'}
+        />
+      )}
     </LinearGradientCard>
   );
 };
