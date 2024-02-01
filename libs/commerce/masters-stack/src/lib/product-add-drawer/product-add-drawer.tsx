@@ -28,6 +28,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { Checkbox, MenuItem, SelectChangeEvent } from '@mui/material';
+import dayjs from 'dayjs';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -85,6 +86,36 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     ];
   }, []);
 
+  const expiryBeforeAfterOptions = useMemo(() => {
+    return [
+      {
+        label: 'Before',
+        value: 'Before',
+      },
+      {
+        label: 'After',
+        value: 'After',
+      },
+    ];
+  }, []);
+
+  const periodOptions = useMemo(() => {
+    return [
+      {
+        label: '3 Months',
+        value: '3 Months',
+      },
+      {
+        label: '6 Months',
+        value: '6 Months',
+      },
+      {
+        label: '9 Months',
+        value: '9 Months',
+      },
+    ];
+  }, []);
+
   const detailsInitialState: ProductFormDetails = useMemo(() => {
     return {
       id: 0,
@@ -122,7 +153,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       minOrderQty: '',
       maxOrderQty: '',
       qtyMultiplier: '',
-      expiry: '',
       conditions: '',
       zins: false,
       shelfLife: '',
@@ -131,10 +161,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       volume: '',
       cfas: [],
       manufacturingDate: '',
+      expiryDate: '',
       warrentyInformation: '',
 
-      expiryBeforeAfter: '',
-      period: '',
+      expiryBeforeAfter: {
+        value: '',
+        label: '',
+      },
+      period: {
+        value: '',
+        label: '',
+      },
       erpId: '',
       erpUOM: '',
       erpEAN: '',
@@ -247,7 +284,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           type="text"
           placeholder="Add atleast one CFA to this product"
           onChange={(e) => {
-            console.log(e.target.value);
             onCfaSearch(e.target.value);
             setCfaSearchKey(e.target.value);
           }}
@@ -372,7 +408,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       shortName: productDetails?.title,
       shortDescription: productDetails?.description,
       taxCategoryCode: productDetails?.tax?.value,
-      ean: '',
+      ean: productDetails?.erpEAN?.toString() || '',
       hsnCode: productDetails?.hsn,
       baseUom: productDetails?.uom,
       packSize: Number(productDetails?.packSize),
@@ -382,8 +418,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       grossWeight: Number(productDetails?.grossWeight),
       netWeight: Number(productDetails?.netWeight),
       volume: Number(productDetails?.volume),
-      warrentyInformation: '',
-      condition: '',
+      warrentyInformation: productDetails?.warrentyInformation || '',
+      condition: productDetails?.conditions,
       facets: [],
       MRP: Number(productDetails?.mrp) * 100,
       PTR: Number(productDetails?.ptr) * 100,
@@ -394,6 +430,15 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       listPrice: 0,
       sales: Number(productDetails?.sales),
       minRemShelfLife: Number(productDetails?.shelfLife),
+
+      expiryDate: productDetails?.expiryDate
+        ? dayjs(productDetails?.expiryDate).format('YYYY-MM-DD')
+        : '',
+      manufacturingDate: productDetails?.manufacturingDate
+        ? dayjs(productDetails?.manufacturingDate).format('YYYY-MM-DD')
+        : '',
+      bestBeforeOrAfter: productDetails?.expiryBeforeAfter?.value,
+      bestAfter: productDetails?.period?.value,
     };
     if (productDetails?.id !== 0) {
       productVariant = {
@@ -560,6 +605,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     headDivision: headDivisionOptions,
     division: divisionOptions,
     tax: taxOptions,
+    expiryBeforeAfter: expiryBeforeAfterOptions,
+    period: periodOptions,
   };
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
@@ -582,15 +629,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         focused: SVGS.CFAblue,
       },
     ],
-    dropdownOptions: {
-      headDivision: headDivisionOptions,
-      division: divisionOptions,
-      tax: taxOptions,
-    },
+    dropdownOptions: dropdownOptions,
     onOpenDropdown: {
       headDivision: onOpenHeadDivisionDropdown,
       division: onOpenDivisionDropdown,
-      tax: () => {},
     },
     onChangeDropdown: onChangeDropdown,
     onChangeDate: onChangeDate,
@@ -605,7 +647,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
-      tax: false,
     },
     disabledInputs: {
       title: productDetails?.id ? true : false,
@@ -616,6 +657,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   useEffect(() => {
     if (productDetailsResponse?.length) {
       const details = productDetailsResponse[0]?.productVariants[0];
+
       setDivisionOptions([
         {
           value: details?.division?.[0]?.divisionCode ?? '',
@@ -658,7 +700,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         minOrderQty: details?.minOrderQty?.toString(),
         maxOrderQty: details?.maxOrderQty?.toString(),
         qtyMultiplier: details?.qtyMultiplier?.toString(),
-        expiry: '',
         conditions: details?.condition,
         zins: false,
         shelfLife: details?.minRemShelfLife?.toString() ?? '',
@@ -666,6 +707,21 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         netWeight: details?.netWeight?.toString(),
         volume: details?.volume?.toString(),
         cfas: [], //details?.cfas,
+        manufacturingDate: details?.manufacturingDate,
+        expiryDate: details?.expiryDate,
+        expiryBeforeAfter: {
+          label: details?.bestBeforeOrAfter,
+          value: details?.bestBeforeOrAfter,
+        },
+        period: {
+          label: details?.bestAfter,
+          value: details?.bestAfter,
+        },
+        warrentyInformation: details?.warrentyInformation,
+        erpEAN: details?.ean,
+        erpId: '',
+        erpPriceUOM: '',
+        erpUOM: '',
       });
     }
   }, [productDetailsResponse]);
@@ -726,8 +782,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       });
     }
   }, [listHeadDivisionAPIResponse]);
-
-  console.log('productDetails: ', productDetails);
 
   return (
     <div>

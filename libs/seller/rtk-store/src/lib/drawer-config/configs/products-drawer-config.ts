@@ -94,7 +94,7 @@ export const ProductsDrawerConfig: Record<
               },
               {
                 inputType: 'datePicker',
-                name: 'expiry',
+                name: 'expiryDate',
                 label: 'Expiry Date',
                 required: true,
                 placeholder: 'MM/YYYY',
