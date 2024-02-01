@@ -42,7 +42,7 @@ export enum ListInputItemOptions {
   view = 'View',
   alphabets = 'By Alphabets',
   poOrderStatus = 'Order Status  ', 
-  orderNumber = 'Ref Order Number'
+  orderNumber = 'Order Number'
 }
 
 export enum StringInputItemOptions {

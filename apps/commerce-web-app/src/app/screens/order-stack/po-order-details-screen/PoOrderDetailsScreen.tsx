@@ -146,13 +146,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
         includeTax: true,
         filter: {
           divisionIds: getSelectedIds(ListInputItemOptions.divisions),
-          status:
-            loggedInUserType === 'cfa'
-              ? getSelectedIds(ListInputItemOptions.poOrderStatus)
-              : getSelectedIds(ListInputItemOptions.orderStatus),
+          status: getSelectedIds(ListInputItemOptions.poOrderStatus),
           scheme: getSelectedIds(ListInputItemOptions.scheme)?.[0] ?? '',
           invoice: getSelectedIds(ListInputItemOptions.invoice)?.[0] ?? '',
-          orderNumber: getSelectedIds(ListInputItemOptions.orderNumber) 
+          orderNumber: getSelectedIds(ListInputItemOptions.orderNumber),
         },
         searchKey: '',
         sortBy,
@@ -741,21 +738,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
             left={['heading']}
             right={['search', 'filter', 'columns']}
             filter={{
-              listInputItemOptions:
-                loggedInUserType === 'cfa'
-                  ? [
-                      ListInputItemOptions.invoice,
-                      ListInputItemOptions.scheme,
-                      ListInputItemOptions.divisions,
-                      ListInputItemOptions.poOrderStatus,
-                      ListInputItemOptions.orderNumber
-                    ]
-                  : [
-                      ListInputItemOptions.invoice,
-                      ListInputItemOptions.scheme,
-                      ListInputItemOptions.divisions,
-                      ListInputItemOptions.orderStatus,
-                    ],
+              listInputItemOptions: [
+                ListInputItemOptions.invoice,
+                ListInputItemOptions.scheme,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.poOrderStatus,
+                ListInputItemOptions.orderNumber,
+              ],
               stringInputItemOptions: [],
             }}
             columnsFilter={{
