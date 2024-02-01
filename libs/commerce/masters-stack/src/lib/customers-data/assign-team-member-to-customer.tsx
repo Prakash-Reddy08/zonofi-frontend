@@ -261,7 +261,7 @@ export const AssignTeamMemberToCustomer: React.FC<Props> = ({
         data={getRowCellDataMap(data) ?? []}
         columns={addActionTableConfig}
       />
-      {isEmpty(data) && (
+      {actionType === 'Remove' && isEmpty(data) && (
         <EmptyView
           subHeader={''}
           image={Z_PNGS.PeopleGray}
