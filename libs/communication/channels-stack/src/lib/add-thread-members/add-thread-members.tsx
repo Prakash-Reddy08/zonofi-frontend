@@ -24,6 +24,7 @@ import {
   MessageEnvelope,
 } from '@zonofi/seller-rtk-store';
 import {
+  GradientButton,
   RadioButton,
   TableSkeleton,
   ThemeContext,
@@ -316,13 +317,6 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
               />
             )}
           </div>
-          {/* <AddThreadMembersModalContent
-            onClose={onClose}
-            isNewChannel={isNewChannel}
-            shareModal={ShareModal}
-            setSkipModal={setSkipModal}
-            tabSelection={tabSelection}
-          /> */}
         </div>
       </div>
     </Modal>

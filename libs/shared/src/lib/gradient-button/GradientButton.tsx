@@ -4,7 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { ThemeContext } from '../contexts/ThemeContext';
 
 type GradientButtonProps = {
-  text: string;
+  text: string | JSX.Element;
   height?: string;
   width?: string;
 };
