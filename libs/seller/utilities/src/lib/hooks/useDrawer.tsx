@@ -108,6 +108,7 @@ export const useDrawer = ({
               variant="outlined"
               inputProps={{ style: { fontSize: 13 } }}
               InputLabelProps={{ style: { fontSize: 13 } }}
+              InputProps={{ sx: { borderRadius: '10px' } }}
               label={drawerInput?.label}
               name={drawerInput?.name}
               id={drawerInput?.name}
@@ -191,6 +192,9 @@ export const useDrawer = ({
                     <></>
                   )
                 }
+                style={{
+                  borderRadius: '10px',
+                }}
               >
                 {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
@@ -293,6 +297,9 @@ export const useDrawer = ({
                     <></>
                   )
                 }
+                style={{
+                  borderRadius: '10px',
+                }}
               >
                 {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
@@ -356,6 +363,7 @@ export const useDrawer = ({
                   },
                   '& .MuiOutlinedInput-root': {
                     fontSize: 13,
+                    borderRadius: '10px', // Set your desired border radius here
                   },
                 }}
                 slotProps={{
