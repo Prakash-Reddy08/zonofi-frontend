@@ -60,7 +60,8 @@ export type CFADrawerKey = 'details';
 export type HeadDivisionDrawerKey = 'details';
 
 export type ColumnKey =
-  | TrackPOColumnKey
+  | CFATrackPOColumnKey
+  | CustomerTrackPOColumnKey
   | CustomerOrdersColumnKey
   | PrincipalOrdersColumnKey
   | PrincipalSchemesColumnKey
@@ -78,7 +79,9 @@ export type ColumnKey =
   | PrincipalProductColumnKey
   | CustomerProductColumnKey
   | AssignedCustomersColumnKey
-  | OrderEditColumnKey;
+  | OrderEditColumnKey
+  | CFATrackPODetailsColumnKey
+  | CustomerTrackPODetailsColumnKey;
 
 export type CustomerReturnDetailsColumnKey =
   | 'batchNumber'
@@ -157,7 +160,7 @@ export type CfaReturnsAllColumnKey =
   | 'download'
   | 'debitNote';
 
-export type TrackPOColumnKey =
+export type CustomerTrackPOColumnKey =
   | 'poNo'
   | 'orderDate'
   | 'status'
@@ -170,6 +173,7 @@ export type TrackPOColumnKey =
   | 'invoicedItems'
   | 'invoicedValue'
   | 'orderedBy';
+export type CFATrackPOColumnKey = CustomerTrackPOColumnKey | 'customerName';
 
 export type CustomerTeamInvitesColumnKey =
   | 'user'
@@ -194,9 +198,11 @@ export type PrincipalTeamInvitesColumnKey =
 
 export type SupportUserColumnKey =
   | 'user'
+  | 'mobile'
   | 'email'
-  | 'assignedCustomers'
-  | 'actions';
+  | 'access'
+  | 'manage'
+  | 'action';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
@@ -500,7 +506,7 @@ export type UploadOrderDetailsColumnKey =
   | 'invoiceNumber'
   | 'CO';
 
-export type TrackPODetailsColumnKey =
+export type CustomerTrackPODetailsColumnKey =
   | 'sequence'
   | 'skuCode'
   | 'coNo'
@@ -516,6 +522,29 @@ export type TrackPODetailsColumnKey =
   | 'cfa'
   | 'invoicedItems'
   | 'invoicedValue';
+export type CFATrackPODetailsColumnKey =
+  | CustomerTrackPODetailsColumnKey
+  | 'roundedAmount'
+  | 'packSize'
+  | 'dtProductTitle'
+  | 'uploadedQty';
+
+export type TrackPOEditColumnKey = 
+| 'sequence'
+| 'skuCode'
+| 'dtProductTitle'
+| 'productTitle'
+| 'orderNo'
+| 'status'
+| 'pts'
+| 'orderedAmt'
+| 'tax'
+| 'orderSaving'
+| 'packSize'
+| 'uploadedQty'
+| 'orderedQty'
+;
+
 
 export type CartColumnKey =
   | 'skuCode'
@@ -671,7 +700,8 @@ export type InvoiceDetailsColumnKey =
   | 'bouncedQuantity';
 
 export type TableKey =
-  | 'trackPO'
+  | 'cfaTrackPO'
+  | 'customerTrackPO'
   | 'principalOrders'
   | 'customerOrders'
   | 'principalSchemes'
@@ -686,7 +716,8 @@ export type TableKey =
   | 'cfaCustomers'
   | 'cfaSelectCustomer'
   | 'cfaOrders'
-  | 'trackPODetails'
+  | 'cfaTrackPODetails'
+  | 'customerTrackPODetails'
   | 'cart'
   | 'customerProducts'
   | 'cfaProducts'
@@ -719,6 +750,7 @@ export type TableKey =
   | 'principalSchemesCfa'
   | 'supportUser'
   | 'assignedCustomers'
+  | 'supportUserManageAccess'
   | 'commsCustomers'
   | 'commsTeamMembers'
   | 'orderEdit'
@@ -728,7 +760,8 @@ export type TableKey =
   | 'orderEditUpload'
   | 'bulkCustomerUpload'
   | 'cfaAddProductToOrder'
-  | 'headDivisions';
+  | 'headDivisions'
+  | 'trackPoEdit';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -750,6 +783,12 @@ export type SupportCustomersColumnKey =
   | 'select'
   | 'role';
 
+export type SupportUserManageAccessColumnKey =
+  | 'access'
+  | 'role'
+  | 'cfaLocation'
+  | 'expiryDate'
+  | 'action';
 export type CommsCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
@@ -1196,6 +1235,8 @@ export interface Theme {
     waiting: TagStyle;
     billed: TagStyle;
     cancelled: TagStyle;
+    inCart: TagStyle;
+    draft: TagStyle;
   };
   returnStatusTags: {
     draft: TagStyle;
@@ -1323,4 +1364,18 @@ export interface FilterInputs {
   searchInputItem?: ListSearchInputItem;
   stringInputItem?: StringInputItem | object;
   calendarInputItem?: StringInputItem | object;
+}
+
+export interface ChannelMetadata {
+  id: string;
+  description?: string;
+  latestMessage?: string;
+  latestMessageTimeToken?: string;
+  title?: string;
+  type?: string;
+}
+
+export interface UnreadMessageCount {
+  type: string;
+  count: number;
 }

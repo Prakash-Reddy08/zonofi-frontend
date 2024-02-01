@@ -5,30 +5,41 @@ import {
   MessageInput,
   MessageList,
 } from '@zonofi/communication-chats-stack';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import { ChannelDetailsTabs } from '@zonofi/shared';
 import _ from 'lodash';
 
 interface ConversationProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
-  addCustomerModal: () => void;
+  addCustomerModal?: () => void;
+  isThread?: boolean;
+  currentChannelId: string;
+  canType: boolean;
 }
 
 export const Conversation: React.FC<ConversationProps> = ({
-  addCustomerModal,
+  canType,
+  currentChannelId,
   openDetailsDrawer,
+  addCustomerModal,
+  isThread,
 }) => {
-  const currentChannel = useAppSelector(getCurrentChannel);
   return (
-    <Chat theme="light">
-      {!_.isEmpty(currentChannel?.id) && (
-        <ChatHeader openDetailsDrawer={openDetailsDrawer} />
+    <Chat theme="light" currentChannel={currentChannelId}>
+      {!_.isEmpty(currentChannelId) && (
+        <ChatHeader openDetailsDrawer={openDetailsDrawer} isThread={isThread} />
       )}
-      <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
-      {!_.isEmpty(currentChannel?.id) &&
-        !['principal', 'app']?.includes(currentChannel?.type) && (
-          <MessageInput />
-        )}
+      <MessageList
+        fetchMessages={25}
+        addCustomerModal={addCustomerModal}
+        isThread={isThread}
+        channel={currentChannelId}
+      />
+      {currentChannelId && (
+        <MessageInput
+          hidden={currentChannelId && !canType}
+          isThread={isThread}
+        />
+      )}
     </Chat>
   );
 };

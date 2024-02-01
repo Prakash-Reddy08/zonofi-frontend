@@ -122,7 +122,9 @@ export const OrderScreen: React.FC = () => {
   const [poList, setPOList] = useState<PoFile[]>([]);
 
   const orderColumnConfig = UseTableConfigSelector('Orders');
-  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
+  const trackPoColumnConfig = useAppSelector(
+    getConfigByTableKey('customerTrackPO')
+  );
 
   //TODO: whole screen has to be revamped
   const [sortBy, setSortBy] = useState('orderDate');
@@ -358,9 +360,10 @@ export const OrderScreen: React.FC = () => {
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: [
           ...getSelectedIds(ListInputItemOptions.cfa),
-          ...getSelectedIds(ListInputItemOptions.divisions),
+          ...getSelectedIds(ListInputItemOptions.divisions)
         ],
       },
+
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     };
     if (type === 'search') {
@@ -720,7 +723,7 @@ export const OrderScreen: React.FC = () => {
                     key:
                       selectedTab === 0
                         ? userTypeConfigMap[loggedInUserType]
-                        : 'trackPO',
+                        : 'customerTrackPO',
                     toggleColumn: val.key,
                   })
                 );

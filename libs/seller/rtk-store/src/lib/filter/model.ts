@@ -1,3 +1,5 @@
+import { WorkspaceRoleEntry } from "../auth";
+
 export enum ListInputItemOptions {
   customers = 'Customers',
   status = 'status',
@@ -35,9 +37,11 @@ export enum ListInputItemOptions {
   multiMapping = 'Multi Mapping',
   modifiedQty = 'Modified Quantity',
   teamMemberType = 'Type',
-  importSource = 'Import Source',
+  importSource = 'Order Import Source',
+  poImportSource = 'Order Imported From',
   view = 'View',
   alphabets = 'By Alphabets',
+  poOrderStatus = 'Order Status  '
 }
 
 export enum StringInputItemOptions {
@@ -214,7 +218,7 @@ export interface TeamMember {
   endDate?: string;
   startDate?: string;
   workspaceRole?: any;
-  workspaceRoles?: any;
+  workspaceRoles?: WorkspaceRoleEntry[];
   workspace?: any;
   firstName: string;
   lastName: string;

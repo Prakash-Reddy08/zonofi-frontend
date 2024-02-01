@@ -6,16 +6,15 @@ import {
   ColumnKey,
   getFormattedAmount,
   ThemeContext,
-  CustomPopUp,
-  titleTruncate,
-  colors,
-  OrderStatusTags
+  OrderStatusTags,
 } from '@zonofi/shared';
 import { View } from 'react-native';
 import { POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
+import { TexWithTruncate } from '@zonofi/shared';
+import { TextWithOffer } from '@zonofi/seller-design-system';
 export interface PoOrderDetailsListProps {
   data: POLines[];
   setSortBy: (value: string) => void;
@@ -25,6 +24,7 @@ export interface PoOrderDetailsListProps {
   handleNavigate: (id: number) => void;
   setSelectedProductId: (id: string) => void;
   setIsOpen: (state: boolean) => void;
+  orderStatus: string;
 }
 
 export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
@@ -36,6 +36,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   handleNavigate,
   setIsOpen,
   setSelectedProductId,
+  orderStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -48,6 +49,19 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     SVGS.SortIcon,
     handleNavigate
   );
+
+  const renderStatus = (status: string) => {
+    if (status === 'ORDER_CREATED') {
+      return 'AddingItems';
+    } else if (
+      (status === 'MAPPED' || status === 'MAPPING') &&
+      orderStatus === 'MAPPED'
+    ) {
+      return 'DRAFT';
+    } else {
+      return status;
+    }
+  };
 
   const getSequence = (sequenceNumber: any, array: POLines[]) => {
     const sequence = Number(sequenceNumber);
@@ -75,71 +89,41 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         },
 
         coNo: item.erpOrderNumber ?? '-',
-        productTitle: {
-          text:
-            item?.productVariant?.translations &&
-            isArray(item?.productVariant?.translations) ? (
-              item?.productVariant?.translations[0]?.name.length > 20 ? (
-                <CustomPopUp
-                  icon={
-                    <p
-                      style={{
-                        fontSize: 16,
-                        color: theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                        padding: 0,
-                        margin: 0,
-                        marginBottom: 3,
-                      }}
-                    >
-                      {titleTruncate(
-                        item?.productVariant?.translations[0]?.name ?? '-',
-                        20
-                      )}
-                    </p>
-                  }
-                  arrow={true}
-                  color={'#9399B0'}
-                  event={'hover'}
-                  content={
-                    <span
-                      style={{
-                        color: colors.white.color,
-                        fontSize: 16,
-                        ...theme.fontConfig.regular,
-                      }}
-                    >
-                      {item?.productVariant?.translations[0]?.name}
-                    </span>
-                  }
-                  padding={'10px'}
-                  border={{
-                    borderRadius: 3,
-                  }}
-                />
-              ) : (
-                item?.productVariant?.translations[0]?.name ?? '-'
-              )
-            ) : (
-              '-'
-            ),
-          promotionId:
-            item?.promotionIds && !_.isEmpty(item?.promotionIds)
-              ? Number(item?.promotionIds[0])
-              : 0,
-        },
+        dtProductTitle: (
+          <TexWithTruncate title={item?.distributorProductName ?? '-'} />
+        ),
+        productTitle: (
+          <TextWithOffer
+            text={
+              item?.productVariant?.translations &&
+              isArray(item?.productVariant?.translations)
+                ? item?.productVariant?.translations[0]?.name ?? '-'
+                : '-'
+            }
+            promotionId={
+              item?.promotionIds && !_.isEmpty(item?.promotionIds)
+                ? Number(item?.promotionIds[0])
+                : 0
+            }
+          />
+        ),
         orderNo: {
           title: item?.refOrderNumberL,
           isHyperLink: true,
           navigate: () => item?.orderId && handleNavigate(item.orderId),
         },
         status: item?.status ? (
-          <OrderStatusTags orderStatus={item?.status} inList={true} />
+          <OrderStatusTags
+            orderStatus={renderStatus(item?.status)}
+            inList={true}
+          />
         ) : (
           '-'
         ),
+        packSize: item?.packSize ?? '-',
+        uploadedQty: item?.uploadedQty,
+        roundedAmount: item?.roundedAmount ?? '-',
         pts: getFormattedAmount(Number(item?.unitPrice)),
-
         orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(
           Number(item?.discountedLinePriceWithTax ?? '0')

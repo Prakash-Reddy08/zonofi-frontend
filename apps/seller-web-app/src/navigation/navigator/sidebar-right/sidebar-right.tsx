@@ -3,10 +3,12 @@ import {
   clearAllMessageData,
   clearAppliedFilter,
   dispatch,
+  getHasUnreadMessageData,
   getKycStatus,
   getSelectedPrincipalAccount,
   getWorkspace,
   updateCurrentChannel,
+  updateCurrentThread,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -49,6 +51,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   ).spaceName;
   const selectedSidebarKey = useGetSelectedSidebarKey();
   const workspace = useAppSelector(getWorkspace);
+  const hasUnreadMessages = useAppSelector(getHasUnreadMessageData);
 
   const kycStatus = useAppSelector(getKycStatus);
   const connectedPOD = useGetConnectedPOD();
@@ -86,6 +89,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       dispatch(updateCurrentChannel(''));
+      dispatch(updateCurrentThread(''));
       dispatch(clearAllMessageData());
     };
 
@@ -94,6 +98,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       isPrincipalsSelected
     ) => {
       let isHighlighted = false;
+      let unreadMarker = false;
       const currentPath = location.pathname;
 
       const { icon, path, pathMethod, displayText } = sidebarData;
@@ -129,6 +134,12 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       if (path && currentPath.includes(path)) {
         isHighlighted = true;
       }
+      if (displayText === 'Channels') {
+        unreadMarker = hasUnreadMessages.channel;
+      }
+      if (displayText === 'Threads') {
+        unreadMarker = hasUnreadMessages.thread;
+      }
 
       return (
         <Hoverable>
@@ -141,6 +152,20 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
                 flex: 1,
               }}
             >
+              {unreadMarker && (
+                <View
+                  style={{
+                    height: 10,
+                    width: 10,
+                    borderRadius: 10,
+                    backgroundColor: 'red',
+                    position: 'absolute',
+                    zIndex: 1,
+                    top: 10,
+                    right: 20,
+                  }}
+                />
+              )}
               <View
                 style={[
                   {

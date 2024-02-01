@@ -5,6 +5,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   Modal,
+  SHARED_SVGS,
   Strings,
   ThemeContext,
   colors,
@@ -141,7 +142,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
               />
             ) : (
               <Image
-                source={{ uri: SVGS.WarningSymbol }}
+                source={{ uri: SHARED_SVGS.WarningIcon }}
                 style={{
                   height: 100,
                   width: 100,

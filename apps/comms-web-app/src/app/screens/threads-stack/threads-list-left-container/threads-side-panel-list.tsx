@@ -1,17 +1,48 @@
-import React from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ThreadsTab } from './threads-tab';
+import { usePubNub } from 'pubnub-react';
+import { useGetAllChannelsMetaData } from '@zonofi/shared';
+import {
+  dispatch,
+  getAllThreads,
+  getSelectedPrincipalAccount,
+  getUnreadMesssageCount,
+  getWorkspaceId,
+  upsertThread,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const ThreadsSidePanelList: React.FC = () => {
-  const [selectedTab, setSelectedTab] = React.useState(0);
-  const tabs = [
-    { name: 'Gourav Manne' },
-    { name: 'Lohith Kotichintala' },
-    { name: 'Ajeet Doni' },
-  ];
+  const pubnub = usePubNub();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.principalWorkspaceId;
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    pubnub,
+    sellerWorkspaceId || workspaceId,
+    'issuethread'
+  );
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  useEffect(() => {
+    dispatch(upsertThread(channelMetadata));
+  }, [channelMetadata]);
+  const allThreads = useAppSelector(getAllThreads);
 
-  const onTabClickHandler = (index: number) => {
-    setSelectedTab(index);
-  };
+  const threadData = useMemo(
+    () =>
+      allThreads
+        .map((thread) => ({
+          ...thread,
+          unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
+        }))
+        .sort(
+          (a, b) =>
+            Number(b.latestMessageTimeToken || '0') -
+            Number(a.latestMessageTimeToken || '0')
+        ),
+    [allThreads, unReadMessagesCount]
+  );
 
   return (
     <div
@@ -24,13 +55,8 @@ export const ThreadsSidePanelList: React.FC = () => {
         overflowY: 'auto',
       }}
     >
-      {tabs.map((tab, index) => (
-        <ThreadsTab
-          name={tab.name}
-          tabIndex={index}
-          selectedTab={selectedTab}
-          onTabClickHandler={onTabClickHandler}
-        />
+      {threadData.map((tab) => (
+        <ThreadsTab key={tab.id} tab={tab} />
       ))}
     </div>
   );

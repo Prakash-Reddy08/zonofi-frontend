@@ -12,7 +12,7 @@ import {
   ColumnConfig,
   getFormattedAmount,
   ThemeContext,
-  OrderStatusTags
+  OrderStatusTags,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -96,11 +96,23 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
             >
               {itemNumber}
             </Text>
-            <OrderTypeTag type={item.importSource} category="Order" />
+            <OrderTypeTag
+              type={item.importSource}
+              category="Order"
+              showInfo={false}
+            />
           </View>
         ),
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY HH:mm:ss'),
         skuCount: item.skuCount,
+        customerName: {
+          companyName: item?.customerName,
+          profilePic: '',
+          status: '',
+          isHyperLink: false,
+          onClick: () => {},
+          textOverflowLimit: 25,
+        },
         orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
         orderedBy: item?.createdBy,
         discount: getFormattedAmount(Number(item.discount)),
@@ -110,7 +122,11 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         invoicedItems: item?.invoice?.totalItems,
         status: (
           <OrderStatusTags
-            orderStatus={getStatus(item.orderState ?? '')}
+            orderStatus={getStatus(
+              item.orderState === 'MAPPED' || item.orderState === 'MAPPING'
+                ? 'DRAFT'
+                : item.orderState ?? ''
+            )}
             inList={true}
           />
         ),

@@ -1,7 +1,7 @@
-import { ColumnConfig, TrackPODetailsColumnKey } from '@zonofi/shared';
+import { ColumnConfig, CustomerTrackPODetailsColumnKey } from '@zonofi/shared';
 
-export const trackPODetailsConfig: Record<
-  TrackPODetailsColumnKey,
+export const customerTrackPODetailsConfig: Record<
+  CustomerTrackPODetailsColumnKey,
   ColumnConfig
 > = {
   sequence: {
@@ -18,7 +18,7 @@ export const trackPODetailsConfig: Record<
   },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
+    isComponent: true
   },
   orderNo: {
     name: 'Order No.',

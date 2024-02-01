@@ -1,7 +1,7 @@
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { COMMS_SVGS } from '@zonofi/communication-components';
-import { displayDateTime } from '../helpers';
+import { displayDateTime } from '@zonofi/comms-helpers';
 import _ from 'lodash';
 import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
 

@@ -1,10 +1,5 @@
 import { useRef, useEffect } from 'react';
-import {
-  mediaApi,
-  Media,
-  MessagePayload,
-  MessageEnvelope,
-} from '@zonofi/seller-rtk-store';
+import { MessagePayload, MessageEnvelope } from '@zonofi/seller-rtk-store';
 import {
   channelsApi,
   dispatch,
@@ -17,10 +12,11 @@ import {
   getThreadsSorted,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
+import _ from 'lodash';
 
 export const getNameInitials = (name: string): string => {
   if (!name || !name.length) return '';
-  const nameSplit = name.split(' ');
+  const nameSplit = name.split(' ').filter((x) => !_.isEmpty(x));
   const initials =
     nameSplit.length === 1
       ? nameSplit[0].substring(0, 2)
@@ -250,11 +246,16 @@ export const getPredefinedColor = (uuid: string): string => {
   return colors[sum % colors.length];
 };
 
-export const usePrevious = <T>(value: T): T => {
-  const ref = useRef<T>(value);
+export const usePrevious = <T>(value: T): T | undefined => {
+  const ref = useRef<T>();
+  const isInitialRender = useRef(true);
 
   useEffect(() => {
-    ref.current = value;
+    if (!isInitialRender.current) {
+      ref.current = value;
+    } else {
+      isInitialRender.current = false;
+    }
   }, [value]);
 
   return ref.current;

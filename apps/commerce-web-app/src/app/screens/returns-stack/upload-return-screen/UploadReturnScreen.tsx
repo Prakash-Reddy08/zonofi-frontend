@@ -8,6 +8,7 @@ import {
   getFileSize,
   Modal,
   checkIsValidFile,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -60,7 +61,7 @@ export const UploadReturnScreen: React.FC<UploadReturnScreenProps> = ({
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
                 height: 100,
                 width: 100,

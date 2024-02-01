@@ -1,60 +1,34 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PersistGate } from 'redux-persist/integration/react';
 import {
   dispatch,
-  getUserData,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
   persistor,
-  upsertChannel,
+  updateUnreadMessageCount,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { AppNavigator } from './navigation/app-navigator';
-import PubNub from 'pubnub';
-import { PubNubProvider } from 'pubnub-react';
-import { useChannelMembersAndUnreadMessages } from '@zonofi/communication-components';
+import { usePubNub } from 'pubnub-react';
+import { useGetUnreadMessageCount } from '@zonofi/shared';
 
 function App(): JSX.Element {
-  const userId = useAppSelector(getUserData).id;
+  const pubnub = usePubNub();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
-  const pubnub = new PubNub({
-    publishKey: 'pub-c-03b2a2d2-188f-4eaf-8871-fd9a5c969e3b',
-    subscribeKey: 'sub-c-b591f5ea-228c-11eb-bca3-12c13681665f',
-    userId: userId,
-  });
+  const { unreadMessages } = useGetUnreadMessageCount(
+    pubnub,
+    selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
+  );
 
-  //will change the place
-  const { channelMetadata, unreadMessages } =
-    useChannelMembersAndUnreadMessages(pubnub);
-
-  React.useEffect(() => {
-    if (unreadMessages) {
-      for (const channelId in unreadMessages) {
-        const id = channelId;
-        const unReadMessagesCount = unreadMessages[channelId];
-
-        dispatch(upsertChannel({ id, unReadMessagesCount }));
-      }
-    }
+  useEffect(() => {
+    dispatch(updateUnreadMessageCount(unreadMessages));
   }, [unreadMessages]);
-
-  pubnub.addListener({
-    message: (msg) => {
-      const pubnubUUID = pubnub.getUUID();
-
-      if (pubnubUUID !== msg.publisher) {
-        pubnub.addMessageAction({
-          channel: msg.channel,
-          messageTimetoken: msg.timetoken,
-          action: { type: 'status', value: 'delivered' },
-        });
-      }
-    },
-  });
 
   return (
     <PersistGate loading={null} persistor={persistor}>
-      <PubNubProvider client={pubnub}>
-        <AppNavigator />
-      </PubNubProvider>
+      <AppNavigator />
     </PersistGate>
   );
 }

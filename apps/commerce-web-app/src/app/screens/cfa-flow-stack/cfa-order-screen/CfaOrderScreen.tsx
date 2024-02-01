@@ -19,7 +19,7 @@ import {
   getConfigValue,
   Environment,
 } from '@zonofi/shared';
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { View, Text } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -42,6 +42,7 @@ import {
   useListPoOrdersMutation,
   PoFile,
   updateHeaderVisible,
+  updateSelectedTab,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -87,9 +88,11 @@ export const CfaOrderScreen: React.FC = () => {
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
+  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('cfaTrackPO'));
   const ordersColumnConfig = UseTableConfigSelector('Orders');
   const [filterEmptyPO, setFilterEmptyPO] = useState(false);
+
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const selectedOrderTab = location.state && location.state.selectedTab;
   const [selectedTab, setSelectedTab] = useState(selectedOrderTab ?? 0);
@@ -274,13 +277,7 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const fetchPoList = (type?: string) => {
-    const filterParams = [
-      ...getSelectedIds(ListInputItemOptions.cfa),
-      ...getSelectedIds(ListInputItemOptions.divisions),
-      ...getSelectedIds(ListInputItemOptions.customers)
-    ]?.filter((x) => x !== undefined);
-
-    const params = {
+    const params: any = {
       workspaceId: selectedPrincipal?.sellerId,
       body: {
         pageNo: poPageNo,
@@ -297,8 +294,13 @@ export const CfaOrderScreen: React.FC = () => {
         endDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
+        importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
-        filterParams: filterParams,
+        filterParams: {
+          ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.distributors))
+            ? { customerIds: getSelectedIds(ListInputItemOptions.distributors) }
+            : {}),
+        },
       },
       //customerId
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
@@ -351,11 +353,27 @@ export const CfaOrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  const tabs = isPharmConnect
-    ? ['All', `Waiting For Approval (${wfcCount})`, 'Track PO']
-    : ['All', `Waiting For Approval (${wfcCount})`];
+  const filtersList = useMemo(() => {
+    return selectedTab === 2
+      ? [
+          ListInputItemOptions.poImportSource,
+          ListInputItemOptions.orderStatus,
+          ListInputItemOptions.distributors,
+        ]
+      : [
+          ListInputItemOptions.orderStatus,
+          ListInputItemOptions.cfa,
+          ListInputItemOptions.headDivision,
+          ListInputItemOptions.customers,
+          ListInputItemOptions.importSource,
+        ];
+  }, [selectedTab]);
 
-  // const tabs = ['All', `Waiting For Approval (${wfcCount})`];
+  const tabs = isPharmConnect
+    ? isDev
+      ? ['All', `Waiting For Approval (${wfcCount})`, 'Track PO']
+      : ['All', `Waiting For Approval (${wfcCount})`]
+    : ['All', `Waiting For Approval (${wfcCount})`];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -411,6 +429,8 @@ export const CfaOrderScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     pageNo,
     pageSize,
+    poPageNo,
+    poPageSize,
     sortBy,
     sortDirection,
     selectedPrincipal.sellerId,
@@ -439,7 +459,10 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    getFilters();
+    if (selectedTab !== 2) {
+      getFilters();
+    }
+
   }, [selectedTab, selectedPrincipal.sellerId, appliedFilters]);
 
   useEffect(() => {
@@ -535,13 +558,8 @@ export const CfaOrderScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.headDivision,
-                ListInputItemOptions.orderStatus,
-                ListInputItemOptions.customers,
-                ListInputItemOptions.importSource,
-              ],
+              listInputItemOptions: filtersList,
+
               stringInputItemOptions: [],
             }}
             pagination={{
@@ -604,7 +622,7 @@ export const CfaOrderScreen: React.FC = () => {
               setColumns: (val) => {
                 dispatch(
                   updateColumnToggleState({
-                    key: selectedTab === 2 ? 'trackPO' : 'cfaOrders',
+                    key: selectedTab === 2 ? 'cfaTrackPO' : 'cfaOrders',
                     toggleColumn: val.key,
                   })
                 );

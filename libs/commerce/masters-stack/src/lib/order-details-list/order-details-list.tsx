@@ -23,7 +23,11 @@ import {
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
-import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import {
+  ProtectedTouchableOpacity,
+  TextWithOffer,
+} from '@zonofi/seller-design-system';
+import { TexWithTruncate } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
@@ -300,57 +304,19 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
-        dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
-        productTitle: {
-          text: getTitle(item?.productVariant?.translations[0]?.name ?? '-'),
-          // <>
-          //   {item?.productVariant?.translations[0]?.name?.length > 20 ? (
-          //     <CustomPopUp
-          //       icon={
-          //         <p
-          //           style={{
-          //             fontSize: 16,
-          //             color: theme.text.primary,
-          //             fontFamily: theme.fontConfig.regular.fontFamily,
-          //             padding: 0,
-          //             margin: 0,
-          //             marginBottom: 3,
-          //           }}
-          //         >
-          //           {titleTruncate(
-          //             item?.productVariant?.translations[0]?.name ?? '-',
-          //             20
-          //           )}
-          //         </p>
-          //       }
-          //       arrow={true}
-          //       color={'#9399B0'}
-          //       event={'hover'}
-          //       content={
-          //         <span
-          //           style={{
-          //             color: colors.white.color,
-          //             fontSize: 16,
-          //             ...theme.fontConfig.regular,
-          //           }}
-          //         >
-          //           {item?.productVariant?.translations[0]?.name}
-          //         </span>
-          //       }
-          //       padding={'10px'}
-          //       border={{
-          //         borderRadius: 3,
-          //       }}
-          //     />
-          //   ) : (
-          //     item?.productVariant?.translations[0]?.name
-          //   )}
-          // </>
-          promotionId:
-            item?.promotionIds && !_.isEmpty(item?.promotionIds)
-              ? Number(item?.promotionIds[0])
-              : 0,
-        },
+        dtProductTitle: (
+          <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
+        ),
+        productTitle: (
+          <TextWithOffer
+            text={item?.productVariant?.translations[0]?.name ?? '-'}
+            promotionId={
+              item?.promotionIds && !_.isEmpty(item?.promotionIds)
+                ? Number(item?.promotionIds[0])
+                : 0
+            }
+          />
+        ),
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: (
           <View style={{ flexDirection: 'column', alignItems: 'flex-end' }}>

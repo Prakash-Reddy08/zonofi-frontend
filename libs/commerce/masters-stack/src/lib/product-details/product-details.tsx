@@ -39,6 +39,8 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
   const [showWarningModal, setShowWarningModal] = useState(false);
 
   const userType = useGetLoggedInUserType();
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
+  
 
   const renderDescription = () =>
     `Are you sure you want to ${
@@ -102,7 +104,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           >
             Product Details
           </Text>
-          {userType === 'cfa' && (
+          {userType === 'cfa' && isDev && (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Icon
                 name={'locked'}

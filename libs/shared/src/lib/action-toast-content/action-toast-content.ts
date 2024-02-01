@@ -1,5 +1,5 @@
 export type toastDataType = {
-  actionPerformed: 'created' | 'moved' | 'renamed' | 'deleted' | 'copied';
+  actionPerformed: 'created' | 'moved' | 'edited' | 'deleted' | 'copied';
   entity: 'folder' | 'channel' | 'link';
 };
 

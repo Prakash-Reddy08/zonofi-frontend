@@ -15,6 +15,7 @@ import {
   scrollToItem,
   KeyboardAction,
   CustomerProductColumnKey,
+  getConfigValue,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -97,6 +98,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -247,7 +249,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       >
         {name}
       </p>
-      {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
+      {!isActiveForOrder &&
+        loggedInUserType === 'cfa' &&
+        isDev &&
+        renderLock(id)}
     </View>
   );
 
@@ -308,6 +313,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       //@ts-ignore
       const discType = product?.promotions[0]?.promotionType;
       const cfaId = product?.cfas ? product?.cfas[0]?.cfaId : '';
+      const isActiveForOrder = product?.isActiveForOrderCfaIds
+        ? product?.isActiveForOrderCfaIds?.includes(cfaId)
+        : true;
       return {
         id: product.id,
         skuCode: product.sku,
@@ -379,11 +387,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
             product?.name?.length < 30 ? (
-              getProductTitle(
-                product?.name,
-                product?.isActiveForOrderCfaIds?.includes(cfaId),
-                product?.id
-              )
+              getProductTitle(product?.name, isActiveForOrder, product?.id)
             ) : (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <CustomPopUp
@@ -393,7 +397,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         fontSize: 16,
                         color:
                           loggedInUserType === 'cfa'
-                            ? product?.isActiveForOrderCfaIds?.includes(cfaId)
+                            ? isActiveForOrder
                               ? theme.text.primary
                               : '#808285'
                             : theme.text.primary,
@@ -426,8 +430,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     borderRadius: 3,
                   }}
                 />
-                {!product?.isActiveForOrderCfaIds?.includes(cfaId) &&
+                {!isActiveForOrder &&
                   loggedInUserType === 'cfa' &&
+                  isDev &&
                   renderLock(product?.id)}
               </View>
             )

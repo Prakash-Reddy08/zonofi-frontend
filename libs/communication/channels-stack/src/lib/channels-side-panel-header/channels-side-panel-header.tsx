@@ -5,6 +5,7 @@ import { FormControlLabel, Switch } from '@mui/material';
 import {
   dispatch,
   getIsUnreadSwitchEnabled,
+  getUnreadMesssageCount,
   resetUpdateChannelListForUnread,
   updateChannelListForUnread,
   useAppSelector,
@@ -20,6 +21,7 @@ export const ChannelsSidePanelHeader = (
 ) => {
   const { theme } = React.useContext(ThemeContext);
   const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
 
   const Android12Switch = styled(Switch)(
     ({ theme, value = { isUnreadSwitchEnabled } }) => ({
@@ -100,7 +102,12 @@ export const ChannelsSidePanelHeader = (
             isUnreadSwitchEnabled={isUnreadSwitchEnabled}
             onChange={() => {
               if (!isUnreadSwitchEnabled === true) {
-                dispatch(updateChannelListForUnread(!isUnreadSwitchEnabled));
+                dispatch(
+                  updateChannelListForUnread({
+                    switchValue: !isUnreadSwitchEnabled,
+                    unReadMessagesCount,
+                  })
+                );
               } else {
                 dispatch(resetUpdateChannelListForUnread());
               }

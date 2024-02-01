@@ -66,11 +66,11 @@ export const AppItem: React.FC<AppItemProps> = ({
           style={[
             styles.switch,
             {
-              backgroundColor: appSubscription ? '#4481B4' : '#808285',
+              backgroundColor: appSubscription ? theme.secondary : '#808285',
             },
           ]}
           color="#fff"
-          trackColor={{ false: '#808285', true: '#4481B4' }}
+          trackColor={{ false: '#808285', true: theme.secondary }}
           thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
         />
         <Text

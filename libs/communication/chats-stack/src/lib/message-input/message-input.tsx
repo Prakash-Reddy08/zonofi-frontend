@@ -30,6 +30,7 @@ export type MessageInputProps = CommonMessageInputProps & {
   onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void;
   /** Callback to handle an event when the key is pressed in textarea. */
   onKeyPress?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+  hidden?: boolean;
 } & Omit<
     DetailedHTMLProps<
       TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -70,6 +71,8 @@ export const MessageInput: FC<MessageInputProps> = (
     senderInfo,
     typingIndicator,
     filePreviewRenderer,
+    isThread,
+    hidden,
     ...otherTextAreaProps
   } = props;
 
@@ -92,6 +95,7 @@ export const MessageInput: FC<MessageInputProps> = (
     onSend,
     onBeforeSend,
     typingIndicator,
+    isThread,
   });
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -155,7 +159,7 @@ export const MessageInput: FC<MessageInputProps> = (
     <div
       className={`pn-msg-input pn-msg-input--light ${
         disabled ? 'pn-msg-input--disabled' : ''
-      }`}
+      } ${hidden ? 'pn-msg-input--hidden' : ''}`}
     >
       <div className="pn-msg-input__wrapper">
         <TextInput

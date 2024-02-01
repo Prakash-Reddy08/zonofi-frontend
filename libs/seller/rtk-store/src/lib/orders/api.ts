@@ -148,6 +148,8 @@ export const ordersApi = Api.injectEndpoints({
                     return 'Acknowledged by CFA';
                   case 'WaitingForCNF':
                     return 'Waiting For CNF';
+                  case 'AddingItems':
+                    return 'In-Cart'  
                   default:
                     return status;
                 }
@@ -161,6 +163,7 @@ export const ordersApi = Api.injectEndpoints({
                     value: getStatus(status),
                     selected: false,
                   })) || [];
+              console.log('statusInputItems', statusInputItems)    
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,
@@ -289,6 +292,7 @@ export const ordersApi = Api.injectEndpoints({
       {
         inviteId: string;
         body: UpdatePoFileRequest;
+        fetchPoDetails: boolean;
       }
     >({
       query: (args) => {
@@ -301,28 +305,30 @@ export const ordersApi = Api.injectEndpoints({
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
         queryFulfilled
           .then(() => {
-            dispatch(
-              ordersApi.endpoints.getTrackPODetails.initiate({
-                workspaceId: request.body.workpsaceId ?? '',
-                body: {
-                  pofileId: request.body.poFileId ?? '',
-                  includeInCartItemsOnly: true,
-                  includePromotion: true,
-                },
-              })
-            )
-              .unwrap()
-              .then((response) => {
-                if (response) {
-                  dispatch(updatePOFile({ response }));
-                }
-              });
-            dispatch(
-              ordersApi.endpoints.cartSummary.initiate({
-                sellerWorkspaceId: request.body.workpsaceId,
-                customerId: request.body.customerId,
-              })
-            );
+            if (request?.fetchPoDetails) {
+              dispatch(
+                ordersApi.endpoints.getTrackPODetails.initiate({
+                  workspaceId: request.body.workpsaceId ?? '',
+                  body: {
+                    pofileId: request.body.poFileId ?? '',
+                    includeInCartItemsOnly: true,
+                    includePromotion: true,
+                  },
+                })
+              )
+                .unwrap()
+                .then((response) => {
+                  if (response) {
+                    dispatch(updatePOFile({ response }));
+                  }
+                });
+              dispatch(
+                ordersApi.endpoints.cartSummary.initiate({
+                  sellerWorkspaceId: request.body.workpsaceId,
+                  customerId: request.body.customerId,
+                })
+              );
+            }
           })
           .catch((x) => {
             console.error(x);
