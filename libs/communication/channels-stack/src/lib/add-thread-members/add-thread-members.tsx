@@ -154,7 +154,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
     //   if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
     //     setFilters(customersResponse?.data?.customers ?? []);
     //   } else {
-    setFilterdCustomersList(currentChannel.channelMembers?.customers ?? []);
+    setFilterdCustomersList(currentChannel?.channelMembers?.customers ?? []);
     // }
     // }
   }, [currentChannel]);
