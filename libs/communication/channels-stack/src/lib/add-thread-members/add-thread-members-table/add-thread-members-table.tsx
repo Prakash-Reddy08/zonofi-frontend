@@ -1,8 +1,10 @@
 import {
+  ALL_ROUTES,
   AllInclusiveTable,
   CheckboxNavigate,
   ColumnConfig,
   ColumnKey,
+  GradientButton,
   LoadingSpinner,
   SHARED_SVGS,
 } from '@zonofi/shared';
@@ -11,6 +13,7 @@ import React, { useEffect, useState } from 'react';
 import {
   AddChannelMemberRequest,
   ChannelCustomer,
+  CreateIssueThread,
   CustomerData,
   MessageEnvelope,
   TeamMember,
@@ -23,6 +26,7 @@ import {
   useAddChannelMemberMutation,
   useAppSelector,
   useChangeChannelMemberRoleMutation,
+  useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
 
 import { TouchableOpacity, Image } from 'react-native';
@@ -32,6 +36,7 @@ import { Spinner } from 'react-bootstrap';
 import { AddMemberButton } from '../../add-member-button/add-member-button';
 import { AddThreadMemberButton } from '../add-thread-member-button';
 import { string } from 'prop-types';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface AddThreadMembersTableProps {
@@ -60,6 +65,7 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
   messageEnvelope,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
+  const navigate = useNavigate();
 
   const [idOfMemberToBeUpdated, setIdOfMemberToBeUpdated] = useState('');
   const [changeChannelMemberRole, changeChannelMemberRoleResponse] =
@@ -75,6 +81,14 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
   };
 
   const [threadMemberList, setThreadMemberList] = useState<string[]>([]);
+
+  const [createIssue, response] = useCreateIssueThreadMutation();
+
+  useEffect(() => {
+    if (response.isSuccess) {
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    }
+  }, [response]);
 
   //   useEffect(() => {
   //     const customerIds =
@@ -297,7 +311,50 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
     return [];
   };
 
-  return <AllInclusiveTable columns={columns} data={getRowCellDataMap()} />;
+  const addPayload: CreateIssueThread = {
+    message: messageEnvelope.message.text || messageEnvelope.message.type,
+    messageId: messageEnvelope.message._id,
+    channelId: messageEnvelope.channel || '',
+    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+  };
+
+  return (
+    <>
+      {' '}
+      <AllInclusiveTable columns={columns} data={getRowCellDataMap()} />
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          width: '100%',
+          marginTop: '16px',
+        }}
+      >
+        <div
+          style={{ cursor: 'pointer' }}
+          onClick={() =>
+            createIssue({
+              ...addPayload,
+              customerInviteIds: threadMemberList,
+            })
+          }
+        >
+          <GradientButton
+            text={
+              response.isLoading ? (
+                <>
+                  <LoadingSpinner color="white" size={6} /> Starting{' '}
+                </>
+              ) : (
+                'Start Thread'
+              )
+            }
+          ></GradientButton>
+        </div>
+      </div>{' '}
+    </>
+  );
 };
 
 export default AddThreadMembersTable;

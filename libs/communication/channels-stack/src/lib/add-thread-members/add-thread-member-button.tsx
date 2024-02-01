@@ -74,7 +74,8 @@ export const AddThreadMemberButton: React.FC<AddThreadMemberButtonProps> = ({
 
   const onAddThreadMember = () => {
     if (type === 'customers') {
-      createIssue({ ...addPayload, customerInviteIds: [memberId] });
+      addMember(memberId);
+      // createIssue({ ...addPayload, customerInviteIds: [memberId] });
     } else if (type === 'teamMembers') {
       createIssue({
         ...addPayload,
@@ -84,7 +85,9 @@ export const AddThreadMemberButton: React.FC<AddThreadMemberButtonProps> = ({
 
   const onRemoveMember = () => {
     if (type === 'customers') {
-      removeChannelMember({ ...removePayload, customerIds: [memberId] });
+      removeMember(memberId);
+
+      // removeChannelMember({ ...removePayload, customerIds: [memberId] });
     } else if (type === 'teamMembers') {
       removeChannelMember({ ...removePayload, memberIds: [memberId] });
     }
@@ -158,7 +161,7 @@ export const AddThreadMemberButton: React.FC<AddThreadMemberButtonProps> = ({
             style={{ marginRight: 4, height: 16 }}
           />
           Added
-          {/* <img
+          <img
             src={SHARED_SVGS.DeleteIcon}
             alt=""
             style={{
@@ -169,7 +172,7 @@ export const AddThreadMemberButton: React.FC<AddThreadMemberButtonProps> = ({
             onClick={() => {
               setOpenWarningModal(true);
             }}
-          /> */}
+          />
         </span>
       ) : (
         <span
