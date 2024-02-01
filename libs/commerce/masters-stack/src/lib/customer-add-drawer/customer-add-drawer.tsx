@@ -48,7 +48,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const detailsInitialState = useMemo(() => {
+  const detailsInitialState: CustomerFormDetails = useMemo(() => {
     return {
       id: '',
       name: '',
@@ -69,6 +69,36 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       dlExpiry: '',
       upDownCountry: '',
       teamMember: '',
+      country: '',
+      firmName: '',
+      cfa: {
+        label: '',
+        value: '',
+      },
+      headDivisions: {
+        label: '',
+        value: '',
+      },
+      divisions: {
+        label: '',
+        value: '',
+      },
+      creditLimit: '',
+      creditLimitPeriod: {
+        label: '',
+        value: '',
+      },
+      address1: '',
+      address2: '',
+      shippingAddress1: '',
+      shippingAddress2: '',
+      shippingPin: '',
+      shippingCity: '',
+      shippingState: {
+        label: '',
+        value: '',
+      },
+      shippingCountry: '',
     };
   }, []);
 
@@ -175,7 +205,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
-  const { tabs } = useDrawer({
+  const { tabs, requiredInputsValidator } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: customerDetails,
@@ -203,6 +233,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   });
 
   const onSave = () => {
+    if (!requiredInputsValidator()) {
+      return;
+    }
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '+91' + customerDetails?.mobile,
@@ -272,6 +305,37 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         dlExpiry: details?.dlExpiry,
         upDownCountry: '',
         teamMember: '',
+
+        firmName: '',
+        address1: '',
+        address2: '',
+        country: '',
+        shippingAddress1: '',
+        shippingAddress2: '',
+        shippingPin: '',
+        shippingCity: '',
+        shippingState: {
+          label: '',
+          value: '',
+        },
+        shippingCountry: '',
+        cfa: {
+          label: '',
+          value: '',
+        },
+        headDivisions: {
+          label: '',
+          value: '',
+        },
+        divisions: {
+          label: '',
+          value: '',
+        },
+        creditLimit: '',
+        creditLimitPeriod: {
+          label: '',
+          value: '',
+        },
       });
     }
   }, [customerDetailsResponse]);
