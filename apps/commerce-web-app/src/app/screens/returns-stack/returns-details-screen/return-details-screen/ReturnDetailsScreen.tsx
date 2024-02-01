@@ -171,6 +171,9 @@ export const ReturnDetailScreen: React.FC = () => {
         workSpaceId: selectedPrincipal?.sellerId,
         body,
         dispatchFilters: Object.keys(appliedFilters).length === 0,
+        params: {
+          sellerWorkspaceId: selectedPrincipal?.sellerId,
+        },
       });
     }
   };

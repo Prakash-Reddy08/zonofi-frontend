@@ -288,10 +288,18 @@ export interface FetchReturnOrdersResponse {
 }
 
 export interface GetReturnOrderRequest {
-  returnOrderId: string;
-  includeProduct: boolean;
-  includeComments: boolean;
+  body: {
+    returnOrderId: string;
+    includeProduct: boolean;
+    includeComments: boolean;
+  };
+  workSpaceId: string;
+  dispatchFilters?: boolean;
+  params: {
+    sellerWorkspaceId: string;
+  }
 }
+
 
 export interface FetchReturnOrderDetailsResponse {
   id: number;
