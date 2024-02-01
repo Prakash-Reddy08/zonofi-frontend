@@ -155,11 +155,11 @@ export const MessageInput: FC<MessageInputProps> = (
   /* Renderers
   */
 
-  return (
+  return !hidden ? (
     <div
       className={`pn-msg-input pn-msg-input--light ${
         disabled ? 'pn-msg-input--disabled' : ''
-      } ${hidden ? 'pn-msg-input--hidden' : ''}`}
+      }`}
     >
       <div className="pn-msg-input__wrapper">
         <TextInput
@@ -199,5 +199,5 @@ export const MessageInput: FC<MessageInputProps> = (
         />
       ) : null}
     </div>
-  );
+  ) : null;
 };
