@@ -283,7 +283,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       return renderWarningModal({
         type: 'success',
         title: 'Success',
-        description: 'Order has been updated successfully.',
+        description: 'PO has been updated successfully.',
         singleBtn: true,
         btnLeftText: '',
         btnLeftOnClick: undefined,
@@ -354,11 +354,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (
       updatePOFileResponse?.isSuccess &&
-      _.isEmpty(updatePOFileResponse?.data?.errorsResponse)
+      _.isEmpty(updatePOFileResponse?.data?.errorsResponse?.flat())
     ) {
       setIsEdit(false);
       fetch(getPayload());
-
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
       setActiveModalType('saveSuccess');
@@ -687,6 +686,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
       workspaceId: workspaceId,
       poFileId: response?.data?.pofileId,
     });
+
+  console.log('success', showWarningModal)  
 
   return (
     <LinearGradient
