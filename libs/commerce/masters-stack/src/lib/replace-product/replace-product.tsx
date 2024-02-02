@@ -8,6 +8,7 @@ import {
   highlight,
   Modal as CustomModal,
   SHARED_SVGS,
+  HoverToolTip,
 } from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
 import {
@@ -97,6 +98,12 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     useManualProductMappingMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const roundUpToNearestMOQ = (oldQty: number, newMOQ: number) => {
+    newMOQ = Math.max(1, Math.floor(newMOQ));
+    oldQty = Math.max(0, Math.floor(oldQty));
+    const roundedQty = Math.ceil(oldQty / newMOQ) * newMOQ;
+    return Math.max(roundedQty, oldQty);
+  };
 
   const openSearch = () => {
     if (ref && ref.current) {
@@ -150,9 +157,12 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
             ? Number(selectedProduct?.promotions[0]?.discount)
             : 0;
         }
-        const qty = currentLineData?.orderedQty ?? 0;
-        const systemModifiedQty =
-          qty + (qty % currentSelectedProduct?.minOrderQty);
+        const qty = currentLineData?.uploadedQty ?? 0;
+
+        const systemModifiedQty = roundUpToNearestMOQ(
+          qty,
+          currentSelectedProduct?.minOrderQty
+        );
 
         const updatedLineData: EditLineData = {
           ...currentLineData,
@@ -401,6 +411,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     <View
       style={{
         marginHorizontal: 5,
+        marginLeft: isMapped ? 12 : 0,
       }}
     >
       <TouchableOpacity
@@ -418,28 +429,49 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         ]}
       >
         {isMapped ? (
-          <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
+          <HoverToolTip
+            icon={
+              <Image
+                source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
+              />
+            }
+            color={'#808285'}
+            content={'Replace'}
+          />
         ) : (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'column' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  ...theme.fontConfig.medium,
+                  textAlign: 'right',
+                }}
+                nativeID={'find-product-text'}
+              >
+                Find Product
+              </Text>
+              <Icon
+                type="font-awesome5"
+                name="arrow-circle-right"
+                size={12}
+                style={{
+                  marginLeft: 6,
+                }}
+                color={colors.steelBlue.color}
+              />
+            </View>
             <Text
               style={{
-                color: colors.steelBlue.color,
-                ...theme.fontConfig.medium,
+                color: theme.status.danger,
+                ...theme.fontConfig.bold,
                 textAlign: 'right',
               }}
-              nativeID={'find-product-text'}
+              numberOfLines={2}
+              nativeID={'find-product-error-text'}
             >
-              Find Product
+              {currentLineData?.errorMsg}
             </Text>
-            <Icon
-              type="font-awesome5"
-              name="arrow-circle-right"
-              size={12}
-              style={{
-                marginLeft: 6,
-              }}
-              color={colors.steelBlue.color}
-            />
           </View>
         )}
       </TouchableOpacity>

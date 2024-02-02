@@ -19,7 +19,7 @@ import {
   getConfigValue,
   Environment,
 } from '@zonofi/shared';
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { View, Text } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -42,6 +42,7 @@ import {
   useListPoOrdersMutation,
   PoFile,
   updateHeaderVisible,
+  updateSelectedTab,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -276,13 +277,7 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   const fetchPoList = (type?: string) => {
-    const filterParams = [
-      ...getSelectedIds(ListInputItemOptions.cfa),
-      ...getSelectedIds(ListInputItemOptions.divisions),
-      ...getSelectedIds(ListInputItemOptions.customers),
-    ]?.filter((x) => x !== undefined);
-
-    const params = {
+    const params: any = {
       workspaceId: selectedPrincipal?.sellerId,
       body: {
         pageNo: poPageNo,
@@ -299,8 +294,13 @@ export const CfaOrderScreen: React.FC = () => {
         endDate: !_.isEmpty(selectedDateFilters)
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
+        importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
-        filterParams: filterParams,
+        filterParams: {
+          ...(!_.isEmpty(getSelectedIds(ListInputItemOptions.distributors))
+            ? { customerIds: getSelectedIds(ListInputItemOptions.distributors) }
+            : {}),
+        },
       },
       //customerId
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
@@ -351,6 +351,22 @@ export const CfaOrderScreen: React.FC = () => {
     setPageSize(20);
     setPoPageNo(1);
     setPoPageSize(20);
+  }, [selectedTab]);
+
+  const filtersList = useMemo(() => {
+    return selectedTab === 2
+      ? [
+          ListInputItemOptions.poImportSource,
+          ListInputItemOptions.orderStatus,
+          ListInputItemOptions.distributors,
+        ]
+      : [
+          ListInputItemOptions.orderStatus,
+          ListInputItemOptions.cfa,
+          ListInputItemOptions.headDivision,
+          ListInputItemOptions.customers,
+          ListInputItemOptions.importSource,
+        ];
   }, [selectedTab]);
 
   const tabs = isPharmConnect
@@ -413,6 +429,8 @@ export const CfaOrderScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     pageNo,
     pageSize,
+    poPageNo,
+    poPageSize,
     sortBy,
     sortDirection,
     selectedPrincipal.sellerId,
@@ -441,7 +459,10 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    getFilters();
+    if (selectedTab !== 2) {
+      getFilters();
+    }
+
   }, [selectedTab, selectedPrincipal.sellerId, appliedFilters]);
 
   useEffect(() => {
@@ -537,13 +558,8 @@ export const CfaOrderScreen: React.FC = () => {
               'pagination',
             ]}
             filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.headDivision,
-                ListInputItemOptions.orderStatus,
-                ListInputItemOptions.customers,
-                ListInputItemOptions.importSource,
-              ],
+              listInputItemOptions: filtersList,
+
               stringInputItemOptions: [],
             }}
             pagination={{

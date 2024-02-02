@@ -252,7 +252,7 @@ export const AddChannelMembersModalContent = (
     } else if (selectedType === 'teamMembers') {
       fetchTeamMember({
         workspaceId: workspaceId,
-        includeInactive: true,
+        includeInactive: false,
         includePendingInvites: false,
       });
     }

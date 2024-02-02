@@ -298,6 +298,18 @@ const appTheme: AppTheme = {
         text: colors.persianRed.color,
         borderRadius: 4,
       },
+      inCart: {
+        backgroundColor: colors.chineseWhite.primary,
+        borderColor: colors.chineseWhite.primary,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
+      draft: {
+        backgroundColor: colors.gray.opacity10,
+        borderColor: colors.gray.opacity10,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
     },
     returnTooltipTags: {
       accepted: {
@@ -736,6 +748,18 @@ const appTheme: AppTheme = {
         text: colors.persianRed.color,
         borderRadius: 4,
       },
+      inCart: {
+        backgroundColor: colors.chineseWhite.primary,
+        borderColor: colors.chineseWhite.primary,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
+      draft: {
+        backgroundColor: colors.gray.opacity10,
+        borderColor: colors.gray.opacity10,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
     },
     returnTooltipTags: {
       accepted: {
@@ -1005,7 +1029,7 @@ const appTheme: AppTheme = {
         background: colors.ghostWhite.color,
         text: colors.gray.primary,
         foreground: colors.antiFlashWhite.color,
-        highlight: colors.steelBlue.color,
+        highlight: colors.zonoDigitalBlue.color,
         input: colors.white.color,
         border: colors.gainsBoro.primary,
         header: colors.white.color,
@@ -1174,6 +1198,18 @@ const appTheme: AppTheme = {
           backgroundColor: colors.persianRed.opacity10,
           borderColor: colors.persianRed.opacity10,
           text: colors.persianRed.color,
+          borderRadius: 4,
+        },
+        inCart: {
+          backgroundColor: colors.chineseWhite.primary,
+          borderColor: colors.chineseWhite.primary,
+          text: colors.gray.primary,
+          borderRadius: 4,
+        },
+        draft: {
+          backgroundColor: colors.gray.opacity10,
+          borderColor: colors.gray.opacity10,
+          text: colors.gray.primary,
           borderRadius: 4,
         },
       },

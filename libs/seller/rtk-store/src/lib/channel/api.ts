@@ -161,7 +161,7 @@ export const communicationApi = Api.injectEndpoints({
             })
           );
           const actionToastContentData = actionToastContent({
-            actionPerformed: request.id ? 'renamed' : 'created',
+            actionPerformed: request.id ? 'edited' : 'created',
             entity: 'channel',
           });
           request.id &&
@@ -190,7 +190,7 @@ export const communicationApi = Api.injectEndpoints({
             })
           );
           const actionToastContentData = actionToastContent({
-            actionPerformed: request.body.id ? 'renamed' : 'created',
+            actionPerformed: request.body.id ? 'edited' : 'created',
             entity: 'folder',
           });
           dispatch(
@@ -245,11 +245,11 @@ export const communicationApi = Api.injectEndpoints({
         ];
 
         if (principalWorkspaceId) {
-          queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
+          // queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
         }
 
         return {
-          url: `hub/communication-v2/api/channels/${workspaceId}?${queryParams.join(
+          url: `hub/communication-v2/api/channels/${sellerWorkspaceId}?${queryParams.join(
             '&'
           )}`,
           method: 'GET',

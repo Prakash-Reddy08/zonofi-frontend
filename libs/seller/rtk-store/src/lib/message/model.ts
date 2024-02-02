@@ -10,13 +10,15 @@ export interface MessageEnvelope {
   meta?: {
     [key: string]: unknown;
   };
-  actions?: {
-    [type: string]: {
-      [value: string]: Array<{
-        uuid: string;
-        actionTimetoken: string | number;
-      }>;
-    };
+  actions?: MessageAction;
+}
+
+export interface MessageAction {
+  [type: string]: {
+    [value: string]: Array<{
+      uuid: string;
+      actionTimetoken: string | number;
+    }>;
   };
 }
 
@@ -67,7 +69,7 @@ export interface MessagePayload {
   /**
    *  SubType.
    */
-  sType?: string;
+  sType?: MessageType;
   /**
    *  storage status.
    */

@@ -90,9 +90,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
   const onPress = () => {
     const threadId = tab.id;
     dispatch(updateCurrentThread(threadId));
-    dispatch(
-      updateUnreadMessageCount({ [threadId]: { count: 0, type: 'TH' } })
-    );
+    dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
     getChannelDetails({
       channelId: threadId,
       workspaceId,
@@ -145,7 +143,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
         </div>
 
         <div style={{ ...globalStyles.flexColumn }}>
-          <div style={styles.text}>{tab.description || ''}</div>
+          {/* <div style={styles.text}>{tab.description || ''}</div> */}
           <div style={{ ...styles.text, fontSize: 12 }}>
             {tab.latestMessage || ''}
           </div>

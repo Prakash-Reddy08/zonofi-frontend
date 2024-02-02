@@ -174,21 +174,37 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     fetchingMessages,
   ]);
 
+  const updateMetaData = async () => {
+    try {
+      const response = await pubnub.objects.getMemberships({
+        uuid: pubnub.getUUID(),
+        filter: `channel.id == "${channel}"`,
+        include: { customFields: true },
+      });
+
+      const currentMetadata = response.data[0];
+
+      currentMetadata.custom = currentMetadata.custom || {};
+      currentMetadata.custom['last_message_time_token'] = Date.now() + '0000';
+
+      pubnub.objects.setMemberships({
+        uuid: pubnub.getUUID(),
+        channels: [
+          {
+            id: channel,
+            custom: currentMetadata.custom,
+          },
+        ],
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
     if (isBottomVisible) {
       setUnreadMessages(0);
-      messages.length > 0 &&
-        pubnub.objects.setMemberships({
-          uuid: pubnub.getUUID(),
-          channels: [
-            {
-              id: messages.slice(-1)[0].channel,
-              custom: {
-                last_message_time_token: Date.now() + '0000',
-              },
-            },
-          ],
-        });
+      messages.length > 0 && updateMetaData();
     }
     setScrolledBottom(isBottomVisible);
   }, [isBottomVisible, setScrolledBottom, setUnreadMessages, messages, pubnub]);
@@ -203,11 +219,11 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
 
   useEffect(() => {
     if (!scrolledBottom) return;
-    if (prevMessages.length !== messages.length) scrollToBottom();
+    if (prevMessages?.length !== messages.length) scrollToBottom();
     if (prevChannel !== channel) scrollToBottom();
     if (
       lastMessageUniqueReactions.length !==
-      prevLastMessageUniqueReactions.length
+      prevLastMessageUniqueReactions?.length
     )
       scrollToBottom();
   }, [
@@ -215,8 +231,8 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     lastMessageUniqueReactions.length,
     messages.length,
     prevChannel,
-    prevLastMessageUniqueReactions.length,
-    prevMessages.length,
+    prevLastMessageUniqueReactions?.length,
+    prevMessages?.length,
     scrollToBottom,
     scrolledBottom,
   ]);

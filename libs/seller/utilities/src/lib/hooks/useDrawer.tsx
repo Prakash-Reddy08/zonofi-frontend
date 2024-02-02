@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   DrawerConfigValues,
   DrawerKey,
@@ -9,12 +9,12 @@ import {
   DrawerInput,
   DrawerTab,
   LoadingSpinner,
-  getConfigValue,
-  Environment,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   Checkbox,
   FormControl,
+  FormHelperText,
   IconButton,
   InputAdornment,
   InputLabel,
@@ -26,7 +26,6 @@ import {
   TextField,
 } from '@mui/material';
 import { isArray } from 'lodash';
-import { SHARED_SVGS } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -83,6 +82,7 @@ export const useDrawer = ({
 }: useDrawerProps) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [errorInput, setErrorInput] = useState('');
 
   const tabs = Object.keys(drawerConfig)?.map((key, index) => {
     const tabKey = key as DrawerKey;
@@ -101,13 +101,33 @@ export const useDrawer = ({
     );
 
     const renderInput = (drawerInput: DrawerInput, index: number) => {
+      let prefix = null;
+      if (drawerInput?.prefixType === 'mobile') {
+        prefix = '+91';
+      }
+      if (drawerInput?.prefixType === 'currency') {
+        prefix = <>&#8377;</>;
+      }
+      const startAdornment = prefix ? (
+        <InputAdornment position="start">
+          <span style={{ fontSize: '13px' }}>{prefix}</span>
+        </InputAdornment>
+      ) : null;
+
       switch (drawerInput?.inputType) {
         case 'textInput':
           return (
             <TextField
               variant="outlined"
-              inputProps={{ style: { fontSize: 13 } }}
+              inputProps={{
+                style: { fontSize: 13 },
+                maxLength: drawerInput?.prefixType === 'mobile' ? 10 : 100,
+              }}
               InputLabelProps={{ style: { fontSize: 13 } }}
+              InputProps={{
+                sx: { borderRadius: '10px' },
+                startAdornment: startAdornment,
+              }}
               label={drawerInput?.label}
               name={drawerInput?.name}
               id={drawerInput?.name}
@@ -123,6 +143,10 @@ export const useDrawer = ({
                 marginRight: 5,
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
+              error={errorInput === drawerInput?.name || false}
+              helperText={
+                errorInput === drawerInput?.name ? 'Required field' : null
+              }
             />
           );
         case 'dropdownInput':
@@ -135,6 +159,7 @@ export const useDrawer = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
               required={drawerInput?.required}
+              error={errorInput === drawerInput?.name || false}
             >
               <InputLabel id="select-label" style={{ fontSize: 13 }}>
                 {drawerInput?.label}
@@ -191,6 +216,9 @@ export const useDrawer = ({
                     <></>
                   )
                 }
+                style={{
+                  borderRadius: '10px',
+                }}
               >
                 {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
@@ -223,6 +251,9 @@ export const useDrawer = ({
                   </MenuItem>
                 ) : null} */}
               </Select>
+              {errorInput === drawerInput?.name ? (
+                <FormHelperText>Required field</FormHelperText>
+              ) : null}
             </FormControl>
           );
         case 'checkboxDropdownInput':
@@ -293,6 +324,9 @@ export const useDrawer = ({
                     <></>
                   )
                 }
+                style={{
+                  borderRadius: '10px',
+                }}
               >
                 {dropdownLoading && dropdownLoading[drawerInput?.name] && (
                   <div style={{ flex: 1 }}>
@@ -342,7 +376,6 @@ export const useDrawer = ({
                 }
                 format="DD/MM/YYYY"
                 onChange={(e: any) => {
-                  console.log('e: ', e);
                   onChangeDate && onChangeDate(e, drawerInput?.name);
                 }}
                 sx={{
@@ -356,6 +389,7 @@ export const useDrawer = ({
                   },
                   '& .MuiOutlinedInput-root': {
                     fontSize: 13,
+                    borderRadius: '10px', // Set your desired border radius here
                   },
                 }}
                 slotProps={{
@@ -466,5 +500,49 @@ export const useDrawer = ({
     };
   });
 
-  return { tabs };
+  const requiredInputsValidator = () => {
+    let isValid = true;
+
+    for (const key of Object.keys(drawerConfig)) {
+      const tabKey = key as DrawerKey;
+      const tab = drawerConfig[tabKey];
+
+      for (const section of tab?.sections || []) {
+        for (const block of section?.blocks || []) {
+          for (const input of block?.inputs || []) {
+            if (input?.required) {
+              const inputName = input?.name;
+              const inputType = input?.inputType;
+              const enteredValue =
+                inputType === 'textInput'
+                  ? formDetails[inputName]
+                  : // : inputType === 'dropdownInput'
+                    // ? formDetails[inputName]?.value
+                    '';
+
+              if (!enteredValue || enteredValue.length === 0) {
+                isValid = false;
+                setErrorInput(inputName);
+              }
+            }
+            if (!isValid) {
+              break;
+            }
+          }
+          if (!isValid) {
+            break;
+          }
+        }
+        if (!isValid) {
+          break;
+        }
+      }
+      if (!isValid) {
+        break;
+      }
+    }
+    return isValid;
+  };
+
+  return { tabs, requiredInputsValidator };
 };

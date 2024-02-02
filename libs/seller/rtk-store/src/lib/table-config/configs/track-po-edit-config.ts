@@ -18,9 +18,13 @@ export const trackPoEditConfig: Record<TrackPOEditColumnKey, ColumnConfig> = {
     field: 'textWithImage',
     isHyperlink: true,
   },
+  dtProductTitle: {
+    name: 'DT Product Title',
+    isComponent: true,
+  },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
+    isComponent: true,
   },
   pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
   tax: {

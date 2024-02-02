@@ -29,54 +29,54 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
         flexDirection: 'column',
       }}
     >
-      {text?.length < textOverflowLimit ? (
-      <CustomPopUp
-        icon={
-          <Text
-            style={{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-              padding: 0,
-              margin: 0,
-              marginBottom: 3,
-            }}
-          >
-            {titleTruncate(text ?? '-', 20)}
-          </Text>
-        }
-        arrow={true}
-        color={'#9399B0'}
-        event={'hover'}
-        content={
-          <span
-            style={{
-              color: colors.white.color,
-              ...theme.fontConfig.regular,
-            }}
-          >
-            {text}
-          </span>
-        }
-        padding={'10px'}
-        border={{
-          borderRadius: 3,
-        }}
-      />
-    ) : (
-      <Text
-        style={{
-          color: theme.text.primary,
-          fontFamily: theme.fontConfig.regular.fontFamily,
-          fontSize: 16,
-          padding: 0,
-          margin: 0,
-          marginBottom: 3,
-        }}
-      >
-        {text}
-      </Text>
-    )}
+         {text?.length > 20 ? (
+        <CustomPopUp
+          icon={
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+                padding: 0,
+                margin: 0,
+                marginBottom: 3,
+              }}
+            >
+              {titleTruncate(text ?? '-', 20)}
+            </Text>
+          }
+          arrow={true}
+          color={'#9399B0'}
+          event={'hover'}
+          content={
+            <span
+              style={{
+                color: colors.white.color,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {text}
+            </span>
+          }
+          padding={'10px'}
+          border={{
+            borderRadius: 3,
+          }}
+        />
+      ) : (
+        <Text
+          style={{
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 16,
+            padding: 0,
+            margin: 0,
+            marginBottom: 3,
+          }}
+        >
+          {text}
+        </Text>
+      )}
       {promotionId !== 0 ? (
         <OfferTooltip variant={'Offer Applied'} promotionId={promotionId} />
       ) : null}

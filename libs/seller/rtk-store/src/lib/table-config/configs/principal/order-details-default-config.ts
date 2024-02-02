@@ -14,7 +14,6 @@ export const principalOrderDetailsDefaultConfig: Record<
   },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
     isComponent: true
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },

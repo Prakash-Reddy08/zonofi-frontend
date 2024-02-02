@@ -457,7 +457,7 @@ export const CfaScreen: React.FC = () => {
         setIsOpenDrawer={setIsOpenDrawer}
         getCfas={getData}
         cfaResponse={cfaDetailsAPIResponse?.data?.cfa}
-        getCfaResponseIsLoading={cfaDetailsAPIResponse?.isLoading}
+        getCfaResponseIsLoading={cfaDetailsAPIResponse?.isFetching}
       />
     </LinearGradient>
   );

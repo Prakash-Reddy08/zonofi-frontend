@@ -25,6 +25,7 @@ import {
   commsSlice,
   getAllFolders,
   updateUnreadMessageCount,
+  StoredFolder,
 } from '@zonofi/seller-rtk-store';
 import {
   useGetIsUserPermitted,
@@ -52,6 +53,7 @@ import CreateChannelModal from '../create-channel-modal/create-channel-modal';
 import _ from 'lodash';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useGetNestedChannelList } from '@zonofi/comms-helpers';
+import { colorShadeConfig } from '../create-folder-modal/colorConfig';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -68,6 +70,9 @@ export type selectedFolderType = {
   id: string;
   name: string;
   isEmpty: boolean;
+  colorCode?: string;
+  shadeVariation?: string;
+  parentId?: string;
 };
 
 interface Item {
@@ -80,6 +85,8 @@ interface Item {
   parentId?: string;
   unReadMessagesCount?: number;
   role?: 'ADMIN' | 'MEMBER' | null;
+  colorCode?: string;
+  shadeVariation?: string;
 }
 
 interface PopupItem {
@@ -98,6 +105,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const [moveChannelModalOpen, setMoveChannelModalOpen] = React.useState(false);
   const [warningModalOpen, setWarningModalOpen] = React.useState(false);
   const [isMoveDropdownOpen, setIsMoveDropdownOpen] = React.useState(false);
+  const [renameSubfolderOpen, setRenameSubfolderOpen] = React.useState(false);
 
   const [renameFolderModalOpen, setRenameFolderModalOpen] =
     React.useState(false);
@@ -118,6 +126,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       id: '',
       name: '',
       isEmpty: false,
+      colorCode: '',
+      parentId: '',
     });
   const [selectedChannelData, setSelectedChannelData] =
     React.useState<selectedChannelType>({
@@ -133,7 +143,8 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   const loggedInUser = useGetLoggedInUserType();
   const currentChannelId = useAppSelector(getCurrentChannelId);
   const channelListData = useAppSelector(getAllChannels);
-  const folderListData = useAppSelector(getAllFolders);
+  const folderListData: Record<string, StoredFolder> =
+    useAppSelector(getAllFolders);
   const [deleteFolder, deleteFolderResponse] = useDeleteFolderV2Mutation();
 
   const nestedChannelsList = useGetNestedChannelList();
@@ -478,7 +489,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       },
     },
     {
-      name: 'Rename Folder',
+      name: 'Edit Folder',
       icon: <Icon name="edit-2" size={12} color="#808285" type="feather" />,
       onClick: () => {
         setRightClickPopoverOpen(false);
@@ -505,11 +516,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
       },
     },
     {
-      name: 'Rename Folder',
+      name: 'Edit Folder',
       icon: <Icon name="edit-2" size={12} color="#808285" type="feather" />,
       onClick: () => {
         setRightClickPopoverOpen(false);
         setRenameFolderModalOpen(true);
+        setRenameSubfolderOpen(true);
       },
     },
 
@@ -736,6 +748,17 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     }
 
     let isItemHovered = false;
+    let shadeColor = '';
+
+    //if subfolder find its parent colorcode and thereby its variance code
+    if (!isChannel && !isParentFolder && listItem?.parentId) {
+      const parentId: string = listItem?.parentId || '';
+      const parentFolderColorCode = folderListData[parentId]?.colorCode;
+      const shadeVariation = listItem?.shadeVariation;
+      shadeColor =
+        colorShadeConfig[parentFolderColorCode]?.[Number(shadeVariation)] ||
+        colorShadeConfig[parentFolderColorCode]?.[0];
+    }
 
     return (
       <>
@@ -767,6 +790,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                 setSelectedFolderData({
                   id: listItem.id,
                   name: listItem.name,
+                  colorCode: listItem.colorCode,
+                  shadeVariation: listItem.shadeVariation,
+                  parentId: listItem.parentId,
                   isEmpty:
                     _.isUndefined(listItem?.child) ||
                     _.isEmpty(listItem?.child),
@@ -794,7 +820,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           <ListItemIcon style={listItemIconStyle}>
             {listItem?.isFolder && (
               <Icon
-                name={isFolderOpen ? 'caretdown' : 'caretup'}
+                name={isFolderOpen ? 'caretdown' : 'caretright'}
                 style={{ marginRight: 8 }}
                 size={8}
                 color="#BFC0C2"
@@ -803,12 +829,12 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             )}
 
             {listItem?.isFolder && !isParentFolder ? (
-              <Icon name="folder" size={20} color="#5995C7" type="ionicon" />
+              <Icon name="folder" size={20} color={shadeColor} type="ionicon" />
             ) : isParentFolder ? (
               <Icon
                 name="megaphone"
                 size={20}
-                color="#5995C7"
+                color={listItem.colorCode ? listItem.colorCode : '#5995C7'}
                 type="foundation"
               />
             ) : (
@@ -884,6 +910,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                         setSelectedFolderData({
                           id: listItem.id,
                           name: listItem.name,
+                          colorCode: listItem.colorCode,
+                          shadeVariation: listItem.shadeVariation,
+                          parentId: listItem.parentId,
                           isEmpty:
                             _.isUndefined(listItem?.child) ||
                             _.isEmpty(listItem?.child),
@@ -1032,10 +1061,15 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           createModalOpen={renameFolderModalOpen}
           setCreateModalOpen={setRenameFolderModalOpen}
           isRenameFolder={true}
+          isSubFolder={renameSubfolderOpen}
+          setRenameSubfolderOpen={setRenameSubfolderOpen}
           folderData={{
             name: selectedFolderData.name,
             id: selectedFolderData.id,
             isEmpty: true,
+            colorCode: selectedFolderData.colorCode,
+            shadeVariation: selectedFolderData.shadeVariation,
+            parentId: selectedFolderData.parentId,
           }}
         />
       )}

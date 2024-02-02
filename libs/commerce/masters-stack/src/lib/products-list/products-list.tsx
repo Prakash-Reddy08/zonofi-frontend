@@ -430,7 +430,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     borderRadius: 3,
                   }}
                 />
-                {isActiveForOrder &&
+                {!isActiveForOrder &&
                   loggedInUserType === 'cfa' &&
                   isDev &&
                   renderLock(product?.id)}

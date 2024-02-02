@@ -102,22 +102,26 @@ export const msgSlice = createSlice({
     },
     updateUnreadMessageCount(
       state,
-      action: PayloadAction<Record<string, UnreadMessageCount>>
+      action: PayloadAction<Record<string, Partial<UnreadMessageCount>>>
     ) {
-      let channelUnread = 0;
-      let threadUnread = 0;
-      for (const chId in action.payload) {
-        const data = action.payload[chId];
-        state.unreadMessageCount[chId] = data;
-      }
-      for (const chId in state.unreadMessageCount) {
-        const data = { ...state.unreadMessageCount[chId] };
-        if (data.type === 'TH') {
-          threadUnread += data.count;
-        } else {
-          channelUnread += data.count;
-        }
-      }
+      const { payload } = action;
+      const unreadMessageCount = { ...state.unreadMessageCount };
+
+      Object.entries(payload).forEach(([chId, data]) => {
+        const oldData = unreadMessageCount?.[chId];
+        unreadMessageCount[chId] = oldData
+          ? { ...oldData, ...data }
+          : ({ ...data } as UnreadMessageCount);
+      });
+
+      const channelUnread = Object.values(unreadMessageCount).filter(
+        (x) => x.type === '' && x.count > 0
+      ).length;
+      const threadUnread = Object.values(unreadMessageCount).filter(
+        (x) => x.type !== '' && x.count > 0
+      ).length;
+
+      state.unreadMessageCount = unreadMessageCount;
       state.hasUnreadMessage = {
         channel: channelUnread !== 0,
         thread: threadUnread !== 0,
@@ -126,6 +130,10 @@ export const msgSlice = createSlice({
     clearAllMessageData(state) {
       state.messages = {};
       state.msgPagination = {};
+    },
+    clearUnreadData(state) {
+      state.unreadMessageCount = {};
+      state.hasUnreadMessage = { channel: false, thread: false };
     },
   },
 });
@@ -139,6 +147,7 @@ export const {
   upsertMessage,
   clearAllMessageData,
   updateUnreadMessageCount,
+  clearUnreadData,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>

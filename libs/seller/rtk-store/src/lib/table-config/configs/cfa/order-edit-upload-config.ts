@@ -16,7 +16,6 @@ export const orderEditUploadConfig: Record<OrderEditUploadColumnKey, ColumnConfi
   },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
     isComponent: true
   },
   pts: {

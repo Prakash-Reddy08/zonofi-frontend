@@ -7,7 +7,6 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Channel,
   upsertChannel,
   dispatch,
   getCurrentChannel,
@@ -18,14 +17,17 @@ import {
   useAppSelector,
   useRemoveChannelMemberMutation,
   RemoveChannelMemberRequest,
+  ChannelCustomer,
+  ChannelTeamMember,
 } from '@zonofi/seller-rtk-store';
 import WarningModal from '../warning-modal/warning-modal';
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  channelData: Channel;
-  type: number;
+  customers: ChannelCustomer[];
+  teamMembers: ChannelTeamMember[];
+  type: string;
 }
 interface SelectedMember {
   type: string;
@@ -34,7 +36,7 @@ interface SelectedMember {
 
 export const ChannelDetailsMembersTable: React.FC<
   ChannelDetailsMembersTableProps
-> = ({ columnConfig, channelData, type }) => {
+> = ({ columnConfig, customers, teamMembers, type }) => {
   const columns = useReactTableCell(columnConfig);
   const [removeChannelMember, removeResponse] =
     useRemoveChannelMemberMutation();
@@ -74,8 +76,6 @@ export const ChannelDetailsMembersTable: React.FC<
     }
   }, [removeResponse]);
 
-  const { customers, teamMembers } = channelData?.channelMembers || {};
-
   const removeMember = (type: string, id: string) => {
     const payload: RemoveChannelMemberRequest = {
       channelId: channel.id,
@@ -94,7 +94,7 @@ export const ChannelDetailsMembersTable: React.FC<
   };
 
   const data: any[] = useMemo(() => {
-    if (type === 0) {
+    if (type === 'customer') {
       if (customers) {
         return customers?.map((item) => {
           return {
@@ -133,15 +133,14 @@ export const ChannelDetailsMembersTable: React.FC<
               companyName: item?.employeeName,
               textOverflowLimit: 18,
             },
-            type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
+            type: item?.teamMemberRole
+              ?.map((x: { title: string }) => x?.title)
+              .join(', '),
             city: item?.cityName || '-',
             state: item?.stateName,
             role: item.role === 'ADMIN' ? 'Admin' : 'Member',
-
-            // mobile: item?.mobile,
-            // status: item?.isActive ? 'Active' : 'Inactive',
             action:
-              channel.role === 'ADMIN' ? (
+              channel.role === 'ADMIN' || channel?.role === 'CUSTOMERADMIN' ? (
                 <img
                   src={SHARED_SVGS.DeleteIcon}
                   alt=""
