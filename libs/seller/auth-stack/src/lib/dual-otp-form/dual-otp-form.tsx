@@ -36,15 +36,19 @@ import {
   getIsAuthenticated,
   getOtp,
   getResendOtp,
+  updateLoginTime,
+  updateUserRoles,
   useAppSelector,
+  useGetMappedWorkspacesForSupportUserMutation,
+  useGetUserPermissionsMutation,
   useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useResendOTPMutation,
-  useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { TourEnabledLogins } from '../default-tour-enabled-logins';
+import moment from 'moment';
 
 const CELL_COUNT = 4;
 
@@ -90,6 +94,10 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
   const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
   const [getTeamInvites] = useLazyGetTeamInviteQuery();
+
+  const [getMappedWorkspacesForSupportUser] =
+    useGetMappedWorkspacesForSupportUserMutation();
+  const [getUserPermissions] = useGetUserPermissionsMutation();
 
   const resendOtpValue: string = useAppSelector(getResendOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -283,15 +291,34 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         setError(alertMessage);
         setOtp('');
       } else {
-        if (verifySecondContactResponse?.data?.role === 'support') {
-          dispatch(authenticate());
+        // Update user roles
+        !_.isEmpty(verifySecondContactResponse?.data?.workspaceRoles) &&
+          dispatch(
+            updateUserRoles(verifySecondContactResponse?.data?.workspaceRoles)
+          );
+        dispatch(updateLoginTime(moment().valueOf()));
 
+        if (verifySecondContactResponse?.data?.role === 'support') {
+          getMappedWorkspacesForSupportUser({
+            supportUserId: verifySecondContactResponse?.data?.id,
+          });
+          dispatch(authenticate());
           navigateFunction(SUPPORT_USER_ROUTES.CUSTOMERS_LIST);
         } else if (verifySecondContactResponse?.data?.role === 'admin') {
           dispatch(authenticate());
 
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
+          if (
+            !['support', 'admin'].includes(
+              verifySecondContactResponse?.data?.role
+            )
+          ) {
+            getUserPermissions({
+              roleSlugs:
+                verifySecondContactResponse?.data?.workspaceRoles || [],
+            });
+          }
           fetchWorkspaces();
         }
       }

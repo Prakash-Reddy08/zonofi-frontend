@@ -33,6 +33,8 @@ export const getSidebarLeftPrincipalList = (isPharmConnect: boolean) => {
       icon: SHARED_SVGS.SidebarSalesIcon,
       iconHighlightPaths: [
         ...Object.values(CFA_COMMERCE_APP_ROUTES),
+        ...ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+        ...ALL_ROUTES.THREAD_BASE_ROUTE.path,
         ...(isPharmConnect ? ALL_ROUTES.HOME_PAGE.path : {}),
       ],
       key: 'sales',

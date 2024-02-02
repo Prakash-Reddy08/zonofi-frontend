@@ -15,6 +15,7 @@ import {
   scrollToItem,
   KeyboardAction,
   CustomerProductColumnKey,
+  getConfigValue,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -37,6 +38,9 @@ import {
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
+import Popup from 'reactjs-popup';
+import { Hoverable } from 'react-native-web-hover';
+import Icon from 'react-native-easy-icon';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -53,9 +57,10 @@ export interface ProductsListProps {
   setOrderData?: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData,
+    updatedLineData: EditLineData
   ) => void;
   editOrder?: boolean;
+  onClickEdit?: (id: number) => any;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -72,9 +77,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   orderData,
   setOrderData,
   editOrder = false,
+  onClickEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const [openLock, setOpenLock] = useState({
+    open: false,
+    id: 0,
+  });
 
   const [keyboardItemMetaData, setKeyboardItemMetaData] =
     useState<KeyboardItemMetaData>({
@@ -88,6 +98,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -179,6 +190,71 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       };
     });
   }, []);
+  const renderLock = (id: number) => (
+    <CustomPopUp
+      icon={
+        <Icon
+          name="locked"
+          type="fontisto"
+          size={16}
+          color={openLock?.open && openLock?.id === id ? '#4481B4' : '#D8534E'}
+          style={{ marginBottom: 3 }}
+        />
+      }
+      open={openLock?.open && openLock?.id === id}
+      onOpen={() => setOpenLock({ open: true, id })}
+      onClose={() => setOpenLock({ open: false, id: 0 })}
+      arrow={true}
+      color={'#9399B0'}
+      event={'hover'}
+      content={
+        <Text
+          style={{
+            color: '#fff',
+            fontSize: 16,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+        >
+          Locked for Order
+        </Text>
+      }
+      padding={'10px'}
+      border={{
+        borderRadius: 3,
+      }}
+    />
+  );
+
+  const getProductTitle = (
+    name: string,
+    isActiveForOrder: boolean,
+    id: number
+  ) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <p
+        style={{
+          fontSize: 16,
+          color:
+            loggedInUserType === 'cfa'
+              ? isActiveForOrder
+                ? theme.text.primary
+                : '#808285'
+              : theme.text.primary,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          padding: 0,
+          margin: 0,
+          marginBottom: 3,
+          marginRight: 5,
+        }}
+      >
+        {name}
+      </p>
+      {!isActiveForOrder &&
+        loggedInUserType === 'cfa' &&
+        isDev &&
+        renderLock(id)}
+    </View>
+  );
 
   const getTag = (text: string, image: string, index: number) => {
     return (
@@ -236,6 +312,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       const disc = Number(product?.promotions[0]?.discount);
       //@ts-ignore
       const discType = product?.promotions[0]?.promotionType;
+      const cfaId = product?.cfas ? product?.cfas[0]?.cfaId : '';
+      const isActiveForOrder = product?.isActiveForOrderCfaIds
+        ? product?.isActiveForOrderCfaIds?.includes(cfaId)
+        : true;
       return {
         id: product.id,
         skuCode: product.sku,
@@ -307,42 +387,54 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         productTitle: [
           product?.name && !_.isEmpty(product?.name) ? (
             product?.name?.length < 30 ? (
-              product?.name
+              getProductTitle(product?.name, isActiveForOrder, product?.id)
             ) : (
-              <CustomPopUp
-                icon={
-                  <p
-                    style={{
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      padding: 0,
-                      margin: 0,
-                      marginBottom: 3,
-                    }}
-                  >
-                    {titleTruncate(product.name ?? '-', 20)}
-                  </p>
-                }
-                arrow={true}
-                color={'#9399B0'}
-                event={'hover'}
-                content={
-                  <span
-                    style={{
-                      color: colors.white.color,
-                      fontSize: 16,
-                      ...theme.fontConfig.regular,
-                    }}
-                  >
-                    {product.name}
-                  </span>
-                }
-                padding={'10px'}
-                border={{
-                  borderRadius: 3,
-                }}
-              />
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <CustomPopUp
+                  icon={
+                    <p
+                      style={{
+                        fontSize: 16,
+                        color:
+                          loggedInUserType === 'cfa'
+                            ? isActiveForOrder
+                              ? theme.text.primary
+                              : '#808285'
+                            : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        padding: 0,
+                        margin: 0,
+                        marginBottom: 3,
+                        marginRight: 5,
+                      }}
+                    >
+                      {titleTruncate(product.name ?? '-', 20)}
+                    </p>
+                  }
+                  arrow={true}
+                  color={'#9399B0'}
+                  event={'hover'}
+                  content={
+                    <Text
+                      style={{
+                        color: '#fff',
+                        fontSize: 16,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      }}
+                    >
+                      {product?.name}
+                    </Text>
+                  }
+                  padding={'10px'}
+                  border={{
+                    borderRadius: 3,
+                  }}
+                />
+                {!isActiveForOrder &&
+                  loggedInUserType === 'cfa' &&
+                  isDev &&
+                  renderLock(product?.id)}
+              </View>
             )
           ) : (
             '-'
@@ -521,6 +613,80 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           productInOrder: productInOrder,
           setOrderData: setOrderData,
         },
+        action: (
+          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+            <Popup
+              trigger={
+                <span
+                  style={{
+                    color: '#9295a5',
+                    fontSize: 24,
+                    cursor: 'pointer',
+                  }}
+                >
+                  &#8942;
+                </span>
+              }
+              position={['bottom right']}
+              on={['click']}
+              closeOnDocumentClick
+              nested
+            >
+              <View style={styles.popupContainer}>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() => onClickEdit && onClickEdit(product?.id)}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                      >
+                        Edit
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <TouchableOpacity
+                      style={[
+                        {
+                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                        },
+                        styles.paddingRow,
+                      ]}
+                      onPress={() => {}}
+                    >
+                      <Text
+                        style={[
+                          {
+                            fontSize: 16,
+                            color: theme.text.primary,
+                            ...theme.fontConfig.regular,
+                          },
+                        ]}
+                      >
+                        Disable
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </Hoverable>
+              </View>
+            </Popup>
+          </View>
+        ),
       };
     });
   };
@@ -607,6 +773,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
       wrapperClassName="fixActionColumn"
+      maxHeight={'85.5vh'}
     />
   );
 };
@@ -633,6 +800,23 @@ const styles = StyleSheet.create({
   },
   marginWrapper: {
     color: '#24118A',
+  },
+  paddingRow: {
+    paddingLeft: 8,
+    paddingVertical: 6,
+    paddingRight: 12,
+  },
+  popupContainer: {
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.29,
+    shadowRadius: 12,
+    shadowOffset: { height: 4, width: 0 },
+    backgroundColor: colors.white.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+    paddingVertical: 6,
+    minWidth: 100,
   },
 });
 export default ProductsList;

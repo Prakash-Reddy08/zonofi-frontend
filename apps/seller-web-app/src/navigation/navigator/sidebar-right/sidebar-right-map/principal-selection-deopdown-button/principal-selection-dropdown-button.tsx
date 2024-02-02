@@ -1,5 +1,8 @@
 import { CustomAvatar } from '@zonofi/seller-components';
 import {
+  clearAllChannelData,
+  clearAllThreadsData,
+  clearUnreadData,
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
@@ -18,10 +21,8 @@ import React, { MutableRefObject, useContext, useState } from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import './styles.css';
-import Popup from 'reactjs-popup';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Hoverable } from 'react-native-web-hover';
 
 interface PrincipalSelectionDropDownButtonProps {
   dt_tour_ref: MutableRefObject<any>;
@@ -101,6 +102,9 @@ const PrincipalSelectionDropDownButton = ({
                   spaceName: el.spaceName,
                 })
               );
+              dispatch(clearAllChannelData());
+              dispatch(clearAllThreadsData());
+              dispatch(clearUnreadData());
               navigate(
                 location.pathname.replace(
                   selectedLinkedWorkSpace.spaceName,

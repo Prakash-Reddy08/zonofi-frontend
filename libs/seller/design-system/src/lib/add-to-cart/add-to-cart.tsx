@@ -13,6 +13,7 @@ import {
   TextInput,
   ActivityIndicator,
   StyleSheet,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -39,6 +40,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Z_SVGS } from '../assets';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 import mixpanel from 'mixpanel-browser';
 
@@ -50,6 +52,8 @@ interface AddToCartProps {
   fromCart?: boolean;
   keyboardItemMetaData?: KeyboardItemMetaData;
   isQtyInfo?: boolean;
+  isMapped?: boolean;
+  remappedContent?: JSX.Element | null;
 }
 
 enum Action {
@@ -83,6 +87,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   defaultMOQ,
   keyboardItemMetaData,
   isQtyInfo,
+  isMapped,
+  remappedContent,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
@@ -247,6 +253,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       if (value < qtyMultiplier) {
         setMoqError(true);
         setIsEdit(false);
+        setQuantity(product.quantity.toString());
       } else if (value !== product.quantity) {
         sendPostRequest(value);
       }
@@ -287,7 +294,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   const renderProductQtyInfo = () => {
     const systemModifiedQty =
       Math.ceil(selectedOrder?.uploadedQty / minOrderQty) * minOrderQty;
-
+    const uploadedQty =
+      selectedOrder?.uploadedQty > 0 ? selectedOrder?.uploadedQty : '-';
     if (
       product?.quantity > systemModifiedQty ||
       product?.quantity < systemModifiedQty
@@ -295,7 +303,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`Order quantity has been modified from ${systemModifiedQty} to ${product?.quantity}.`}
+          value={`Order quantity has been modified from ${uploadedQty} to ${product?.quantity}.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           color={'#4481B4'}
           contentStyles={{
@@ -311,7 +319,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       return (
         <TogglePopUp
           heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${selectedOrder?.uploadedQty} to ${product?.quantity}.`}
+          value={`System automatically adjusted the quantity from ${uploadedQty} to ${product?.quantity} as the product failed to meet the minimum order quantity.`}
           headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
           color={'#4481B4'}
           contentStyles={{
@@ -407,6 +415,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           'Quantity cannot be below the Minimum Order Quantity (MOQ)'
       ) {
         setMoqError(true);
+        setQuantity(product.quantity.toString());
       }
       dispatchToast(
         `${(response?.error as any)?.data?.message?.message}`,
@@ -588,6 +597,11 @@ export const AddToCart: React.FC<AddToCartProps> = ({
                 setQuantity(Number(value));
               }
             }}
+            onBlur={() => {
+              if (quantity !== product.quantity.toString()) {
+                updateQuantity(quantity);
+              }
+            }}
             editable={!isLoading}
             onKeyPress={handleKeyPress}
             onFocus={() => setIsEdit(true)}
@@ -630,16 +644,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             />
           </TouchableOpacity>
         </View>
+        {fromCart && isMapped && remappedContent && remappedContent}
         <TouchableOpacity
           onPress={() => setOpenWarningModal(true)}
           style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
         >
-          <Icon
-            type="feather"
-            name="trash-2"
-            color={colors.cadetGrey.color}
-            size={22}
-          />
+          <Image source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }} />
         </TouchableOpacity>
       </View>
       {moqError && (

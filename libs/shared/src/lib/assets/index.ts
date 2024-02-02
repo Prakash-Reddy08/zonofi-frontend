@@ -5,6 +5,8 @@ import {
   rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon,
   reportsSideBarIcon,
+  channelsSideBarIcon,
+  threadsSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -32,10 +34,36 @@ import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import ChechBoxGreySVG from './svgs/checkboxGrey.svg';
 import ConfigIconSVG from './svgs/configIcon.svg';
-import { brandLogo, brandLogoWhite, brandLogoPoweredBy } from './svgs/brand-logos';
+import {
+  brandLogo,
+  brandLogoWhite,
+  brandLogoPoweredBy,
+} from './svgs/brand-logos';
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
+import SmallDeleteIcon from './svgs/small-delete-icon.svg';
+import CreateIcon from './svgs/createIcon.svg';
+import WarningIcon from './svgs/warning.svg';
+import CloseIcon from './svgs/closeIcon.svg';
+import CopyIcon from './svgs/copy.svg';
+import Verified from './svgs/verified.svg';
+import UploadFile from './svgs/upload_file.svg';
+import ZonoDigitalBgLogo from './svgs/zono_bg_logo.svg';
+import DTERP from './svgs/dterp.svg';
+import SearchProperty from './svgs/search_property.svg';
+import Bot from './svgs/bot.svg';
+import ViewDetailsIcon from './svgs/view-details-icon.svg';
+import InviteLinkIcon from './svgs/invite-link-icon.svg';
+import MoveChannelIcon from './svgs/move-channel-icon.svg';
+import CheckBoxDefault from './svgs/DefaultCheck.svg';
+import Neutral from './svgs/Neutral.svg';
+import WarningSymbol from './svgs/warning.svg';
+import HoverActive from './svgs/HoverActive.svg';
+import Default from './svgs/Default.svg';
+import DetailsGreen from './svgs/DetailsGreen.svg';
+import Details from './svgs/Details.svg';
+
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -63,6 +91,8 @@ export const SHARED_SVGS = {
   rolesAndAccessSideBarIcon: rolesAndAccessSideBarIcon,
   supportUsersSideBarIcon: supportUsersSideBarIcon,
   reportsSideBarIcon: reportsSideBarIcon,
+  channelsSideBarIcon,
+  threadsSideBarIcon: threadsSideBarIcon,
   brandLogo,
   brandLogoWhite,
   brandLogoPoweredBy,
@@ -70,9 +100,30 @@ export const SHARED_SVGS = {
   KebabMenuIcon,
   CrossIcon,
   CheckBoxGreenSVG,
+  CheckBoxDefault,
   CheckBoxBlueSVG,
   ChechBoxGreySVG,
+  Neutral,
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  SmallDeleteIcon: SmallDeleteIcon,
+  CreateIcon: CreateIcon,
+  WarningIcon,
+  CloseIcon,
+  CopyIcon,
+  Verified,
+  UploadFile,
+  ZonoDigitalBgLogo: ZonoDigitalBgLogo,
+  DTERP: DTERP,
+  SearchProperty: SearchProperty,
+  Bot: Bot,
+  ViewDetailsIcon: ViewDetailsIcon,
+  MoveChannelIcon: MoveChannelIcon,
+  InviteLinkIcon: InviteLinkIcon,
+  WarningSymbol,
+  HoverActive,
+  Default,
+  DetailsGreen: DetailsGreen,
+  Details: Details,
 };

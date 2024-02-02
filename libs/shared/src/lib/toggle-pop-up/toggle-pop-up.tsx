@@ -30,12 +30,22 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
     <Popup
       ref={popupRef}
       trigger={
-        <View style={[iconStyles, { marginTop: 5, marginLeft: 4 }]}>
+        <View
+          style={[iconStyles, { marginTop: 5, marginLeft: 4, zIndex: 4200000 }]}
+        >
           <Icon
             name="info"
             type="foundation"
             size={16}
-            color={color ? color : modal ? '#4481B4' : colors.manatee.color}
+            color={
+              color
+                ? modal
+                  ? '#4481B4'
+                  : '#ca3530'
+                : modal
+                ? '#4481B4'
+                : colors.manatee.color
+            }
           />
         </View>
       }
@@ -44,7 +54,7 @@ export const TogglePopUp: React.FC<TogglePopUpProps> = ({
       on={['focus', 'hover']}
       onClose={() => setModal(false)}
       position={['bottom right', 'bottom right']}
-      contentStyle={{ zIndex: 420000 }}
+      contentStyle={{ zIndex: 4200000 }}
     >
       <View
         style={{

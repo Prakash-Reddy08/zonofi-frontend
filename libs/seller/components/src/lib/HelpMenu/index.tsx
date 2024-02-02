@@ -1,5 +1,12 @@
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { CustomSvg, HoverablePopUp, ThemeContext } from '@zonofi/shared';
+import {
+  CustomSvg,
+  Environment,
+  HoverablePopUp,
+  Strings,
+  ThemeContext,
+  getConfigValue,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import {
   View,
@@ -18,6 +25,7 @@ interface Props {
 
 export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
   const { theme } = useContext(ThemeContext);
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const handleCopy = async (text: string) => {
     Clipboard.setString(text);
@@ -70,7 +78,9 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
           >
             Contact us:
           </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}
+          >
             <Text
               style={{
                 color: theme.text.primary,
@@ -81,17 +91,21 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
             >
               Email:
             </Text>
-              <Text
-                style={{
-                  color: theme.text.primary,
-                  fontSize: 14,
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  marginRight: 4,
-                }}
-              >
-                pconnect@pharmarack.com
-              </Text>
-            {renderCopy('https://pconnect@pharmarack.com')}
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                marginRight: 4,
+              }}
+            >
+              {isPharmConnect
+                ? Strings.PHARMCONNECT_EMAIL
+                : Strings.ZONO_DIGITAL_EMAIL}
+            </Text>
+            {renderCopy(
+              isPharmConnect ? Strings.PCONNECT_URL : Strings.ZONO_DIGITAL_EMAIL
+            )}
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
@@ -104,57 +118,67 @@ export const HelpMenu: React.FC<Props> = ({ showBorder = false }) => {
             >
               Phone:
             </Text>
-              <Text
-                style={{
-                  color: theme.text.primary,
-                  fontSize: 14,
-
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                }}
-              >
-                020-67660055
-              </Text>
-            {renderCopy('020-67660055')}
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
               style={{
                 color: theme.text.primary,
                 fontSize: 14,
-                ...theme.fontConfig.regular,
-                marginRight: 4,
+
+                fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              FAQ:
+              {isPharmConnect
+                ? Strings.PHARMCONNECT_CONTACT
+                : Strings.ZONO_DIGITAL_CONTACT}
             </Text>
-            <TouchableOpacity
-              onPress={() =>
-                Linking.openURL('https://pharmconnecttes.freshdesk.com')
-              }
-              style={{ flexDirection: 'row', alignItems: 'center' }}
-            >
+            {renderCopy(
+              isPharmConnect
+                ? Strings.PHARMCONNECT_CONTACT
+                : Strings.ZONO_DIGITAL_CONTACT
+            )}
+          </View>
+          {isPharmConnect && (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text
                 style={{
-                  color: theme.table.underline,
+                  color: theme.text.primary,
                   fontSize: 14,
-                  textDecorationLine: 'underline',
-                  fontFamily: theme.fontConfig.regular.fontFamily,
-                  textDecorationColor: theme.table.underline,
+                  ...theme.fontConfig.regular,
                   marginRight: 4,
                 }}
               >
-                pharmconnecttes.freshdesk.com
+                FAQ:
               </Text>
-              <Icon
-                name="external-link"
-                type="font-awesome"
-                color={theme.enableEdit ? theme.text.primary : theme.secondary}
-                size={16}
-                style={{marginTop: 6}}
-              />
-            </TouchableOpacity>
-            {/* {renderCopy('pharmconnecttes.freshdesk.com')} */}
-          </View>
+              <TouchableOpacity
+                onPress={() =>
+                  Linking.openURL('https://pharmconnecttes.freshdesk.com')
+                }
+                style={{ flexDirection: 'row', alignItems: 'center' }}
+              >
+                <Text
+                  style={{
+                    color: theme.table.underline,
+                    fontSize: 14,
+                    textDecorationLine: 'underline',
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                    textDecorationColor: theme.table.underline,
+                    marginRight: 4,
+                  }}
+                >
+                  pharmconnecttes.freshdesk.com
+                </Text>
+                <Icon
+                  name="external-link"
+                  type="font-awesome"
+                  color={
+                    theme.enableEdit ? theme.text.primary : theme.secondary
+                  }
+                  size={16}
+                  style={{ marginTop: 6 }}
+                />
+              </TouchableOpacity>
+              {/* {renderCopy('pharmconnecttes.freshdesk.com')} */}
+            </View>
+          )}
         </View>
       }
       onHoverContent={

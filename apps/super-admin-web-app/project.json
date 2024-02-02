@@ -57,7 +57,7 @@
       "options": {
         "buildTarget": "super-admin-web-app:build",
         "hmr": false,
-        "host": "https://dn7mvfq2zxejd.cloudfront.net",
+        "host": "https://d228ti1llry7i0.cloudfront.net",
         "port": 443
       },
       "configurations": {
@@ -95,7 +95,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "super-admin-web-app:build",
-        "host": "https://dn7mvfq2zxejd.cloudfront.net",
+        "host": "https://d228ti1llry7i0.cloudfront.net",
         "port": 443
       },
       "configurations": {

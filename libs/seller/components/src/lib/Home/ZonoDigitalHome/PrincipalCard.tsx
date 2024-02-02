@@ -2,11 +2,14 @@ import { CartButton } from '@zonofi/seller-design-system';
 import {
   Principal,
   dispatch,
+  getWorkspace,
   updateHeaderVisible,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
+  useAppSelector,
   useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
+  useLazyGetDocumentsQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -14,9 +17,11 @@ import {
   Button,
   CUSTOMER_COMMERCE_APP_ROUTES,
   CustomSvg,
+  Environment,
   Theme,
   ThemeContext,
   colors,
+  getConfigValue,
   getFormattedAmount,
 } from '@zonofi/shared';
 import moment from 'moment';
@@ -29,6 +34,7 @@ import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
 import './style.css';
+import _ from 'lodash';
 
 interface Props {
   principal: Principal;
@@ -67,7 +73,7 @@ const MiniCard: React.FC<MiniCard> = ({
     padding: 10,
     borderColor: isHovered ? '#35A7E8' : '#DFE0E080',
     background: '#FFFFFF 0% 0% no-repeat padding-box',
-    boxShadow: '0px 0px 6px #00000014',
+    boxShadow: '0px 0px 20px #0000000A',
     border: '1px solid #DFE0E080',
     borderRadius: '4px',
     display: 'flex',
@@ -124,6 +130,7 @@ const MiniCard: React.FC<MiniCard> = ({
 export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const [fetchCartSummary, responseCartSummary] = useCartSummaryMutation();
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
@@ -135,6 +142,27 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   );
   const [isAvatarTextHover, setIsAvatarTextHover] = useState(false);
   const [isPrincipalCardHover, setIsPrincipalCardHover] = useState(false);
+
+  const [getPrincipalProfile, principalProfileResponse] =
+    useLazyGetDocumentsQuery();
+
+  const ledgerStripGradientColors =
+    ledgerClosingBalance === 0
+      ? ['#D4D8DE00', '#B8BEC933']
+      : ledgerClosingBalance < 0
+      ? ['#E9FFED1A', '#43ff6433']
+      : ['#FFCCD000', '#FFCCD0'];
+
+  const fetchProfile = () => {
+    getPrincipalProfile({
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: principal?.principalWorkspaceId,
+      workspaceId: principal?.principalWorkspaceId,
+      documentType: 'customer',
+    });
+  };
+
   useEffect(() => {
     fetchCartSummary({
       sellerWorkspaceId: principal?.principalWorkspaceId ?? '',
@@ -158,6 +186,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         customerWorkspaceId: principal.clientWorkspaceId,
       },
     });
+    fetchProfile();
   }, []);
 
   const updateSelectedPrincipalData = () => {
@@ -278,7 +307,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       state: { selectedTab: 1 },
     });
   };
-  const createOrderDropDownList = [
+  const allcreateOrderDropDownList = [
     {
       name: 'Search and Add Products',
       navigate: goToProductsPage,
@@ -298,6 +327,11 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
       iconName: 'search1',
     },
   ];
+
+  const createOrderDropDownList = isPharmConnect
+    ? allcreateOrderDropDownList
+    : [allcreateOrderDropDownList[0]];
+
   const popupContent = (
     <View
       style={{
@@ -346,10 +380,11 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         trigger={
           <View style={{ width: '40%' }}>
             <LinearGradient
-              colors={[
-                colors.lightSlateGrey.color,
-                colors.lightSlateGrey.color,
-              ]}
+              colors={
+                isPrincipalCardHover
+                  ? [colors.zonoDigitalBlue.color, colors.zonoDigitalBlue.color]
+                  : [colors.lightSlateGrey.color, colors.lightSlateGrey.color]
+              }
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 1 }}
               style={{
@@ -369,7 +404,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
                   },
                   {
                     ...theme.fontConfig.bold,
-                    color: colors.slateGray.color,
+                    color: isPrincipalCardHover
+                      ? colors.zonoWhite.color
+                      : colors.slateGray.color,
                   },
                 ]}
               >
@@ -401,9 +438,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         ]}
       >
         <View style={[styles.flexRow, { width: '60%' }]}>
-          {principal?.profilePic?.length > 0 ? (
+          {!_.isEmpty(principalProfileResponse?.data) ? (
             <Image
-              source={{ uri: principal?.profilePic }}
+              source={{ uri: principalProfileResponse?.data[0]?.url }}
               style={{
                 width: 40,
                 height: 40,
@@ -448,6 +485,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         >
           {/* cart icon */}
           <CartButton
+            isHeader={false}
             onPressHandle={onCartPress}
             summary={responseCartSummary.data}
             isLoading={responseCartSummary.isLoading}
@@ -459,15 +497,14 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         <div
           style={{
             ...styles.flexRow,
-            background: `transparent linear-gradient(270deg, ${
-              isPrincipalCardHover ? '#FFCCD000' : '#D4D8DE00'
-            } 0%, ${isPrincipalCardHover ? '#FFCCD0' : '#B8BEC933 '} 100%)`,
+            background: `transparent linear-gradient(270deg, ${ledgerStripGradientColors[0]} 0%, ${ledgerStripGradientColors[1]} 100%)`,
             flex: 1,
             paddingLeft: 20,
             paddingBlock: 10,
           }}
         >
           <Text
+            numberOfLines={1}
             style={{
               ...theme.fontConfig.regular,
               color: colors.eerieBlack.teritiary,
@@ -479,9 +516,12 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
           <Text
             style={{
               ...theme.fontConfig.semiBold,
-              color: isPrincipalCardHover
-                ? colors.persianRed.color
-                : colors.eerieBlack.color,
+              color:
+                ledgerClosingBalance === 0
+                  ? colors.eerieBlack.color
+                  : ledgerClosingBalance < 0
+                  ? colors.zonoDigitalGreen.color
+                  : colors.persianRed.color,
               fontSize: 16,
             }}
           >
@@ -498,7 +538,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               'transparent linear-gradient(270deg, #34A7E81A 0%, #34A7E800 100%)',
             paddingRight: 20,
             paddingBlock: 10,
-            cursor: 'pointer'
+            cursor: 'pointer',
           }}
         >
           <Text style={[theme.fontConfig.regular, styles.linkText]}>
@@ -573,7 +613,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               height: '100%',
               borderRadius: 4,
               justifyContent: 'center',
-              borderColor: colors.lightSlateGrey.color,
+              borderColor: isPrincipalCardHover
+                ? colors.zonoDigitalBlueLinearGradient.firstColor
+                : colors.lightSlateGrey.color,
               borderWidth: 1,
             }}
             textStyle={[
@@ -583,7 +625,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
               },
               {
                 ...theme.fontConfig.bold,
-                color: colors.slateGray.color,
+                color: isPrincipalCardHover
+                  ? colors.zonoDigitalBlueLinearGradient.firstColor
+                  : colors.slateGray.color,
               },
             ]}
           />

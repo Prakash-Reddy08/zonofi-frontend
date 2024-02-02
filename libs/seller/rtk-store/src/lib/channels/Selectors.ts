@@ -15,7 +15,7 @@ export const channelsSelectors = channelsAdapter.getSelectors(
   (state: RootState) => state.channels
 );
 
-export const getAllChannels = () => {
+export const getAllChannelsSelector = () => {
   return channelsSelectors.selectAll(store?.getState());
 };
 

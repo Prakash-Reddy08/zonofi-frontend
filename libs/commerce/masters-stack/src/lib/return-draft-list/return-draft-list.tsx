@@ -634,7 +634,12 @@ export const ReturnDraftList: React.FC<ReturnDraftListProps> = ({
 
   return (
     <>
-      <AllInclusiveTable columns={columns} data={getRowDataMap(data || [])} />
+      <AllInclusiveTable
+        columns={columns}
+        data={getRowDataMap(data || [])}
+        minHeight={'75vh'}
+        maxHeight={'75vh'}
+      />
       {_.isEmpty(data) ? (
         <EmptyView
           image={SVGS.SearchView}

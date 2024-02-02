@@ -1,16 +1,22 @@
-import React, { useState } from 'react';
-import { Image, TouchableOpacity, View } from 'react-native';
+import React, { useContext, useState } from 'react';
+import { Image, TouchableOpacity, View, Text } from 'react-native';
 import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
+  CustomPopUp,
+  ThemeContext,
+  colors,
   getFormattedAmount,
+  titleTruncate,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { EditLineData } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { ReplaceProduct } from '../replace-product/replace-product';
+import { TexWithTruncate } from '@zonofi/shared';
+import { TextWithOffer } from '@zonofi/seller-design-system';
 
 export interface OrderEditListProps {
   data: EditLineData[];
@@ -25,6 +31,9 @@ export interface OrderEditListProps {
   setIsOpen: (state: boolean) => void;
   importSource: string;
   poFileId: string;
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
 }
 
 export const OrderEditList: React.FC<OrderEditListProps> = ({
@@ -36,73 +45,137 @@ export const OrderEditList: React.FC<OrderEditListProps> = ({
   setIsOpen,
   importSource,
   poFileId,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
 }) => {
-  const getRowCellDataMap = (orderLines: EditLineData[]) => {
-    return orderLines?.map((item) => {
-      return {
-        skuCode: {
-          title: item?.skuCode ?? '-',
-          image: <></>,
-          isHyperLink: true,
-          navigate: () => {
-            setIsOpen(true);
-            setSelectedId(Number(item?.productVariantId));
-          },
-        },
-        productTitle: {
-          text: item?.productTitle?.text,
-          promotionId:
-            item?.productTitle?.promotionId &&
-            !_.isEmpty(item?.productTitle?.promotionId)
-              ? Number(item?.productTitle?.promotionId[0])
-              : 0,
-        },
-        pts: getFormattedAmount(item?.pts),
-        orderedQty: item?.orderedQty,
-        modifyQty: {
-          product: {},
-          productInOrder: item,
-          setOrderData: updateEditableData,
-          showDelete: false,
-        },
-        orderedAmt: getFormattedAmount(item?.orderedAmt),
-        orderSaving: item?.orderSaving,
-        division: item?.division,
-        headerDivision: item?.headerDivision,
-        scheme: '-',
-        actions: (
-          <View
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+
+  const getTitle = (mainText: string) =>
+    mainText?.length > 20 ? (
+      <CustomPopUp
+        icon={
+          <Text
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              padding: 0,
+              margin: 0,
+              marginBottom: 3,
             }}
           >
-            {importSource !== 'manual' && item?.poFileLineId && (
-              <ReplaceProduct
-                currentLineData={item}
-                parentListData={data}
-                poFileId={poFileId}
-                updateEditableData={updateEditableData}
-              />
-            )}
-            <TouchableOpacity
-              onPress={() =>
-                updateEditableData('deleteLine', item?.productVariantId, item)
-              }
+            {titleTruncate(mainText ?? '-', 20)}
+          </Text>
+        }
+        arrow={true}
+        color={'#9399B0'}
+        event={'hover'}
+        content={
+          <span
+            style={{
+              color: colors.white.color,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            {mainText}
+          </span>
+        }
+        padding={'10px'}
+        border={{
+          borderRadius: 3,
+        }}
+      />
+    ) : (
+      <Text
+        style={{
+          color: theme.text.primary,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: 16,
+          padding: 0,
+          margin: 0,
+          marginBottom: 3,
+        }}
+      >
+        {mainText}
+      </Text>
+    );
+
+  const getRowCellDataMap = (orderLines: EditLineData[]) => {
+    return orderLines
+      ?.filter((x) => !x.deleted)
+      ?.map((item) => {
+        return {
+          sequence:
+            item?.sequence === 0
+              ? item?.sequence + 1
+              : item?.sequence
+              ? item?.sequence + 1
+              : '-',
+          skuCode: {
+            title: item?.skuCode ?? '-',
+            image: <></>,
+            isHyperLink: true,
+            navigate: () => {
+              setIsOpen(true);
+              setSelectedId(Number(item?.productVariantId));
+            },
+          },
+          dtProductTitle: (
+            <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
+          ),
+          productTitle: (
+            <TextWithOffer
+              text={item?.productTitle?.text}
+              promotionId={item?.productTitle?.promotionId ?? 0}
+            />
+          ),
+          pts: getFormattedAmount(item?.pts),
+          uploadedQty: item?.uploadedQty ? item?.uploadedQty : '-',
+          multiMapping: item?.multiMapping ? item?.multiMapping : '-',
+          orderedQty: {
+            product: item,
+            productInOrder: item,
+            setOrderData: updateEditableData,
+            showDelete: false,
+          },
+          orderedAmt: getFormattedAmount(item?.orderedAmt),
+          actions: (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
             >
-              <Image source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }} />
-            </TouchableOpacity>
-          </View>
-        ),
-      };
-    });
+              {importSource !== 'manual' && item?.poFileLineId && (
+                <ReplaceProduct
+                  currentLineData={item}
+                  parentListData={data}
+                  poFileId={poFileId}
+                  updateEditableData={updateEditableData}
+                />
+              )}
+              <TouchableOpacity
+                onPress={() =>
+                  updateEditableData('deleteLine', item?.productVariantId, item)
+                }
+              >
+                <Image
+                  source={{ uri: SVGS.DeleteIcon, height: 28, width: 28 }}
+                />
+              </TouchableOpacity>
+            </View>
+          ),
+        };
+      });
   };
 
   const columns = useReactTableCell(
     columnConfig,
-    () => {},
-    '',
-    () => {},
+    setSortBy,
+    sortDirection,
+    setSortDirection,
     SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} }

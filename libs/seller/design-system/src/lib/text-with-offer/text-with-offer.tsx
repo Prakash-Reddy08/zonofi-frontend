@@ -1,17 +1,24 @@
 import { View, Text, TouchableOpacity } from 'react-native';
 import React, { useContext } from 'react';
 import OfferTooltip from '../offer-tooltip/offer-tooltip';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  ThemeContext,
+  colors,
+  titleTruncate,
+} from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface TextWithOfferProps {
   text: string;
   promotionId: number;
+  textOverflowLimit?: number;
 }
 
 export const TextWithOffer: React.FC<TextWithOfferProps> = ({
   text,
   promotionId,
+  textOverflowLimit = 20,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -20,18 +27,56 @@ export const TextWithOffer: React.FC<TextWithOfferProps> = ({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: 'flex-start',
-        alignItems: 'flex-start',
       }}
     >
-      <Text
-        style={{
-          fontFamily: theme.fontConfig.regular.fontFamily,
-        }}
-        nativeID="generic-table-cell-text"
-      >
-        {text}
-      </Text>
+         {text?.length > 20 ? (
+        <CustomPopUp
+          icon={
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+                padding: 0,
+                margin: 0,
+                marginBottom: 3,
+              }}
+            >
+              {titleTruncate(text ?? '-', 20)}
+            </Text>
+          }
+          arrow={true}
+          color={'#9399B0'}
+          event={'hover'}
+          content={
+            <span
+              style={{
+                color: colors.white.color,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {text}
+            </span>
+          }
+          padding={'10px'}
+          border={{
+            borderRadius: 3,
+          }}
+        />
+      ) : (
+        <Text
+          style={{
+            color: theme.text.primary,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontSize: 16,
+            padding: 0,
+            margin: 0,
+            marginBottom: 3,
+          }}
+        >
+          {text}
+        </Text>
+      )}
       {promotionId !== 0 ? (
         <OfferTooltip variant={'Offer Applied'} promotionId={promotionId} />
       ) : null}

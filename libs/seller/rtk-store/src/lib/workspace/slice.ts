@@ -36,6 +36,7 @@ export const initialWorkspaceState: workspaceState = {
     role: '',
     isBuyer: false,
     isSeller: true,
+    code: ''
   },
   workspaces: [],
   selectedPrincipal: {

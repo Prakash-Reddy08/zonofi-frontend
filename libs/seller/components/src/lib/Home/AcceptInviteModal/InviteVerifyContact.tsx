@@ -22,11 +22,10 @@ import {
   getWorkspaceId,
   useAcceptPrincipalInviteMutation,
   useAppSelector,
-  useSendOTPMutation,
+  useResendOTPMutation,
   useVerifyOTPPrincipalInviteMutation,
 } from '@zonofi/seller-rtk-store';
 import Icon from 'react-native-easy-icon';
-import { getFieldAgentOTP } from '@zonofi/zono-money-store';
 
 const CELL_COUNT = 4;
 const RESEND_COUNTER_SECONDS = 120;
@@ -51,7 +50,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [verifyUser, verifyUserResponse] =
     useVerifyOTPPrincipalInviteMutation();
-  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
+  const [resendOtp, resendOTPResponse] = useResendOTPMutation();
   const [error, setError] = useState('');
   const otpFromStore = useAppSelector(getOtp);
   const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
@@ -76,7 +75,10 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
   });
 
   const resendOTPInput = () => {
-    sendOtp({ authChannel: 'mobile', mobile: `091${value}` });
+    resendOtp({
+      authChannel: 'mobile',
+      mobile: `091${selectedInvite?.phone?.slice(3)}`,
+    });
     setValue('');
     setKey(key + 1);
   };
@@ -86,7 +88,7 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
       authChannel: 'mobile',
       mobile: `${selectedInvite?.phone}`,
       otp: value,
-      mfaStatus: false
+      mfaStatus: false,
     });
   };
 
@@ -119,6 +121,33 @@ export const InviteVerifyContact: React.FC<InviteVerifyContactProps> = ({
       }
     }
   }, [acceptPrincipalInviteResponse]);
+
+  useEffect(() => {
+    if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
+      if (resendOTPResponse?.data?.sendOtp) {
+        setValue(resendOTPResponse?.data?.otp?.toString());
+        setError(resendOTPResponse?.data?.message);
+      } else {
+        const resendAttemptsLeft = resendOTPResponse?.data?.resendAttemptsLeft;
+        const message = resendOTPResponse?.data?.message;
+        const timeLeft = resendOTPResponse?.data?.timeLeft;
+        const uom = resendOTPResponse?.data?.uom;
+        if (message) {
+          setError(message);
+          if (resendAttemptsLeft === 0 && timeLeft) {
+            setValue('');
+            setResendCodeEnabled(false);
+            setKey(key + 1);
+            setLocked(true);
+            setTimeLeft({ time: timeLeft, uom: uom });
+          }
+        }
+      }
+    } else if (resendOTPResponse.isError) {
+      console.log('resendOTPResponse: ', resendOTPResponse);
+      setError((resendOTPResponse?.error as any)?.data?.message);
+    }
+  }, [resendOTPResponse]);
 
   return (
     <View style={styles.root}>

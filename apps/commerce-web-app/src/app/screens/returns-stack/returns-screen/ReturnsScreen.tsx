@@ -18,6 +18,7 @@ import {
   TableSkeleton,
   ComingSoon,
   getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -63,7 +64,7 @@ export const ReturnsScreen: React.FC = () => {
   //Constant Variables
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -257,7 +258,7 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
-  const btnsDropDownList = [
+  const allBtnsDropDownList = [
     {
       buttonName: 'Manual Returns',
       filePath: CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_RETURN.path,
@@ -270,6 +271,9 @@ export const ReturnsScreen: React.FC = () => {
     },
   ];
 
+  const btnsDropDownList = isPharmConnect
+    ? allBtnsDropDownList
+    : [allBtnsDropDownList[0]];
   // const sortByDocumentDate = (returnOrders: ReturnOrder[]) => {
   //   return cloneDeep(returnOrders).sort(
   //     (a, b) => Date.parse(b.documentDate) - Date.parse(a.documentDate)
@@ -607,7 +611,9 @@ export const ReturnsScreen: React.FC = () => {
             </View>
             <View style={{ zIndex: -1, flex: 1 }}>
               {isLoading ? (
-                <TableSkeleton columnCount={5} />
+                <View style={{ height: '72vh' }}>
+                  <TableSkeleton columnCount={5} />
+                </View>
               ) : !_.isEmpty(allReturns?.returnOrders) ? (
                 <ReturnsAllList
                   data={allReturns?.returnOrders}
@@ -624,6 +630,7 @@ export const ReturnsScreen: React.FC = () => {
               ) : (
                 <EmptyView
                   image={SVGS.NoProducts}
+                  minHeight={'75vh'}
                   header={
                     isSearchShow
                       ? 'No matching Returns for the applied filter.'

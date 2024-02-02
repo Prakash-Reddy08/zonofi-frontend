@@ -12,7 +12,7 @@ export enum ChannelAccessType {
   Private = 'PVT',
   Public = 'ALL',
 }
-export enum MessageType {
+export enum MessageTypeEnum {
   TIMELINE = 'TMLN',
   TEXT_MESSAGE = '',
   CHANNEL_MEMBER_CREATED = 'CLMC',
@@ -338,6 +338,7 @@ export enum OrderStatusEnum {
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
   MAPPED = 'MAPPED',
+  RE_MAPPED = 'RE_MAPPED',
   UNMAPPED = 'UNMAPPED',
   APPROVED = 'Approved',
   APPROVED_BY_CFA = 'APPROVED BY CFA',
@@ -352,6 +353,7 @@ export enum OrderStatusEnum {
   DISPATCHED = 'DISPATCHED',
   PARSING_FAILED = 'PARSING_FAILED',
   MAPPING_FAILED = 'MAPPING_FAILED',
+  DRAFT = 'DRAFT'
 }
 
 export enum HeadDivisionsEnum {
@@ -447,7 +449,7 @@ export enum ListInputItemOptions {
   schemeActiveStatus = 'status ',
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
-  distributors ='Distributors',
+  distributors = 'Distributors',
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
@@ -494,4 +496,42 @@ export enum Operator {
 export enum ReturnOrderLineStatusEnum {
   Accepted = 'ACCEPTED',
   Rejected = 'REJECTED',
+}
+
+export enum ModalType {
+  NATIVE = 'Native',
+  MUI = 'Mui',
+}
+
+export enum MessageType {
+  TEXT = 'text',
+  FILE = 'file',
+  IMAGE = 'image',
+  FORWARD = 'forward',
+  ISSUE = 'issue',
+}
+
+export enum AppId {
+  order = 'ORDAPP01',
+  claim = 'CLMAPP01',
+  ledger = 'LERAPP01',
+  product = 'PRODUCTAPP',
+  scheme = 'SCHEMEAPP',
+}
+
+export enum ChannelType {
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  APP = 'app',
+}
+
+export enum ChannelDetailsTabs {
+  ABOUT = 'about',
+  MEDIA = 'media',
+  MEMBERS = 'members',
+}
+
+export enum AssignAction {
+  TO_CUSTOMER = 'AssignTeamMemberToCustomer',
+  TO_TEAM_MEMBER = 'AssignCustomerToTeamMember',
 }

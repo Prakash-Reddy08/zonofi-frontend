@@ -1,6 +1,12 @@
-import { ColumnConfig, CustomerOrderDetailsDefaultColumnKey } from '@zonofi/shared';
+import {
+  ColumnConfig,
+  CustomerOrderDetailsDefaultColumnKey,
+} from '@zonofi/shared';
 
-export const customerOrderDetailsDefaultConfig: Record<CustomerOrderDetailsDefaultColumnKey, ColumnConfig> = {
+export const customerOrderDetailsDefaultConfig: Record<
+  CustomerOrderDetailsDefaultColumnKey,
+  ColumnConfig
+> = {
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
@@ -8,15 +14,15 @@ export const customerOrderDetailsDefaultConfig: Record<CustomerOrderDetailsDefau
   },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
+    isComponent: true
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
-  tax: { name: 'Tax (GST)', alignment: 'flex-end' },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    isComponent: true
+    isComponent: true,
   },
   orderedAmt: {
     name: 'Ordered Amt',
@@ -72,7 +78,7 @@ export const customerOrderDetailsDefaultConfig: Record<CustomerOrderDetailsDefau
     isVisible: false,
   },
   invoiceNumber: {
-    name: "Invoice Number",
+    name: 'Invoice Number',
     isAdditional: true,
     isVisible: false,
     isComponent: true,

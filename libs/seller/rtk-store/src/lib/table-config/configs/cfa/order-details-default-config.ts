@@ -1,6 +1,9 @@
 import { ColumnConfig, CfaOrderDetailsDefaultColumnKey } from '@zonofi/shared';
 
-export const cfaOrderDetailsDefaultConfig: Record<CfaOrderDetailsDefaultColumnKey, ColumnConfig> = {
+export const cfaOrderDetailsDefaultConfig: Record<
+  CfaOrderDetailsDefaultColumnKey,
+  ColumnConfig
+> = {
   skuCode: {
     name: 'SKU Code',
     field: 'checkboxNavigate',
@@ -8,15 +11,15 @@ export const cfaOrderDetailsDefaultConfig: Record<CfaOrderDetailsDefaultColumnKe
   },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
+    isComponent: true
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
-  tax: { name: 'Tax (GST)', alignment: 'flex-end' },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    isComponent: true
+    isComponent: true,
   },
   orderedAmt: {
     name: 'Ordered Amt',
@@ -72,7 +75,7 @@ export const cfaOrderDetailsDefaultConfig: Record<CfaOrderDetailsDefaultColumnKe
     isVisible: false,
   },
   invoiceNumber: {
-    name: "Invoice Number",
+    name: 'Invoice Number',
     isAdditional: true,
     isVisible: false,
     isComponent: true,

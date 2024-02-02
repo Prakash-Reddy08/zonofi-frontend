@@ -1,12 +1,20 @@
 import React, { useContext } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { Z_SVGS } from '@zonofi/seller-design-system';
-import { ThemeContext, colors } from '@zonofi/shared';
+import {
+  Environment,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
 export const PaymentsHelpSection = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   return (
     <View style={styles.container}>
       <Text
@@ -119,7 +127,11 @@ export const PaymentsHelpSection = () => {
       </View>
       <TouchableOpacity>
         <LinearGradient
-          colors={Object.values(theme.gradientButton)}
+          colors={
+            isPharmConnect
+              ? Object.values(theme.gradientButton)
+              : [colors.grey.color, colors.grey.color]
+          }
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
           style={styles.getStartedButton}
@@ -127,7 +139,7 @@ export const PaymentsHelpSection = () => {
           <Button
             uppercase={false}
             style={[styles.submitButton]}
-            disabled={false}
+            disabled={!isPharmConnect}
             onPress={() => {}}
           >
             <Text
@@ -185,7 +197,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 200,
     height: 121,
-    marginRight: 15,
+    marginRight: 10,
   },
   submitButton: {
     width: '100%',

@@ -1,0 +1,205 @@
+import * as React from 'react';
+import {
+  ChannelsSidePanelHeader,
+  ChannelsSidePanelList,
+  ChannelsSidePanelSearch,
+  CreateChannelModal,
+  CreateFolderModal,
+} from '@zonofi/comms-channels-stack';
+import { ThemeContext, globalStyles } from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
+import Popup from 'reactjs-popup';
+import './styles.scss';
+import {
+  useGetIsUserPermitted,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-utilities';
+
+export interface IChannelsListLeftContainerProps {
+  addChannelMembersModalOpen: (val: boolean) => void;
+  openDetailsDrawer: () => void;
+}
+
+export const ChannelsListLeftContainer = (
+  props: IChannelsListLeftContainerProps
+) => {
+  const { theme } = React.useContext(ThemeContext);
+  const [createModalOpen, setCreateModalOpen] = React.useState(false);
+  const [createChannelModalOpen, setCreateChannelModalOpen] =
+    React.useState(false);
+    const isUserPermittedToCreateChannel = useGetIsUserPermitted([
+      'channel_write',
+    ]);
+  const [createFolderModalOpen, setCreateFolderModalOpen] =
+    React.useState(false);
+  const [createSubFolderModalOpen, setCreateSubFolderModalOpen] =
+    React.useState(false);
+  const loggedInUserType = useGetLoggedInUserType();
+  const [
+    selectedFolderIdForCreateChannel,
+    setSelectedFolderIdForCreateChannel,
+  ] = React.useState('');
+
+  const createPopupItem = (name, icon, onClick) => (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        padding: 12,
+        cursor: 'pointer',
+      }}
+      onClick={onClick}
+      className="createPopupItem"
+    >
+      <div style={{ marginRight: 8 }}> {icon}</div>
+      <div
+        style={{ ...theme.fontConfig.regular, fontSize: 14, color: 'black' }}
+      >
+        {' '}
+        {name}{' '}
+      </div>
+    </div>
+  );
+
+  const CreateButton = () => {
+    const buttonProperties = {
+      background: '#E0F1FF',
+      borderWidth: 1,
+      borderStyle: 'solid',
+      borderColor: '#4481B4',
+      boxShadow: '0px 3px 12px #0000001F',
+      borderRadius: '74px',
+      opacity: 1,
+      width: 97,
+      height: 36,
+      ...theme.fontConfig.semiBold,
+      fontSize: 14,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    };
+
+    const popupItemContent = [
+      {
+        name: 'Folder',
+        icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+        onClick: () => setCreateFolderModalOpen(true),
+      },
+      {
+        name: 'Sub-folder',
+        icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+        onClick: () => setCreateSubFolderModalOpen(true),
+      },
+      {
+        name: 'Channel',
+        icon: <Icon name="folder" size={12} color="#808285" type="ionicon" />,
+        onClick: () => setCreateChannelModalOpen(true),
+      },
+    ];
+
+    return (
+      <div
+        onClick={(e) => {
+          setCreateModalOpen(true);
+        }}
+        style={{
+          zIndex: 999,
+          position: 'absolute',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          flexDirection: 'row',
+          marginRight: 16,
+          marginBottom: 16,
+          cursor: 'pointer',
+          bottom: '10px',
+          right: '10px',
+        }}
+      >
+        <Popup
+          trigger={(open) => (
+            <div style={buttonProperties}>
+              <Icon
+                type="antdesign"
+                style={{ marginRight: 8 }}
+                name="pluscircle"
+                color="#4481B4"
+                size={16}
+              />
+              <div>Create</div>
+            </div>
+          )}
+          position="top right"
+          closeOnDocumentClick
+          overlayStyle={{ boxShadow: '2px 2px 8px rgba(0, 0, 0, 0.5)' }}
+          arrow={false}
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              backgroundColor: 'white',
+              borderRadius: 4,
+              // padding: 4 ,
+              boxShadow: '2px 2px 8px rgba(0, 0, 0, 0.5)',
+              width: 180,
+            }}
+          >
+            {popupItemContent.map((item) =>
+              createPopupItem(item.name, item.icon, item.onClick)
+            )}
+          </div>
+        </Popup>
+      </div>
+    );
+  };
+
+  return (
+    <div
+      style={{
+        ...globalStyles.posRelative,
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexColAlCenterJcFlexStart,
+        ...globalStyles.flex1,
+        ...globalStyles.height100,
+      }}
+    >
+      <ChannelsSidePanelHeader />
+      <ChannelsSidePanelSearch />
+      <ChannelsSidePanelList
+        setSelectedFolderIdForCreateChannel={
+          setSelectedFolderIdForCreateChannel
+        }
+        setCreateChannelModalOpen={setCreateChannelModalOpen}
+        openDetailsDrawer={props.openDetailsDrawer}
+        setCreateSubFolderModalOpen={setCreateSubFolderModalOpen}
+        addChannelMembersModalOpen={props.addChannelMembersModalOpen}
+      />
+      {isUserPermittedToCreateChannel &&
+        ['principal', 'cfa'].includes(loggedInUserType) && <CreateButton />}
+      {createFolderModalOpen && (
+        <CreateFolderModal
+          createModalOpen={createFolderModalOpen}
+          setCreateModalOpen={setCreateFolderModalOpen}
+        />
+      )}
+      {createSubFolderModalOpen && (
+        <CreateFolderModal
+          isSubFolder={createSubFolderModalOpen}
+          createModalOpen={createSubFolderModalOpen}
+          setCreateModalOpen={setCreateSubFolderModalOpen}
+          selectedFolderIdForCreateSubFolder={selectedFolderIdForCreateChannel}
+        />
+      )}
+
+      {createChannelModalOpen && (
+        <CreateChannelModal
+          createModalOpen={createChannelModalOpen}
+          setCreateModalOpen={setCreateChannelModalOpen}
+          addChannelMembersModalOpen={props.addChannelMembersModalOpen}
+          selectedFolderIdForCreateChannel={selectedFolderIdForCreateChannel}
+        />
+      )}
+    </div>
+  );
+};

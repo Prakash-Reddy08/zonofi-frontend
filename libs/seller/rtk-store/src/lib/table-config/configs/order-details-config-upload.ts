@@ -1,25 +1,39 @@
 import { ColumnConfig, OrderDetailsUploadColumnKey } from '@zonofi/shared';
 
-export const orderDetailsUploadConfig: Record<OrderDetailsUploadColumnKey, ColumnConfig> = {
-  skuCode: {
-    name: 'SKU Code',
+export const orderDetailsUploadConfig: Record<
+  OrderDetailsUploadColumnKey,
+  ColumnConfig
+> = {
+  sequence: {
+    name: 'sequence',
+    sortField: 'sequence', 
+    alignment: 'flex-end',
     field: 'checkboxNavigate',
     isCheckboxField: true,
   },
+  skuCode: {
+    name: 'SKU Code',
+    field: 'checkboxNavigate',
+  },
+  dtProductTitle: {
+    name: 'DT Product Title',
+    isComponent: true
+  },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
+    isComponent: true
   },
   pts: { name: 'PTS', sortField: 'pts', alignment: 'flex-end' },
-  tax: { name: 'Tax (GST)', alignment: 'flex-end' },
+  tax: { name: 'Tax (GST)', alignment: 'flex-end', isComponent: true },
   uploadedQty: {
     name: 'Uploaded Qty',
+    alignment: 'flex-end',
   },
   orderedQty: {
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQty',
-    isComponent: true
+    isComponent: true,
   },
   orderedAmt: {
     name: 'Ordered Amt',
@@ -75,7 +89,7 @@ export const orderDetailsUploadConfig: Record<OrderDetailsUploadColumnKey, Colum
     isVisible: false,
   },
   invoiceNumber: {
-    name: "Invoice Number",
+    name: 'Invoice Number',
     isAdditional: true,
     isVisible: false,
     isComponent: true,

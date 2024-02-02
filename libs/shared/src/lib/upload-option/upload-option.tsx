@@ -10,10 +10,7 @@ import {
 } from 'react-native';
 import { fontConfig } from '../fonts/fonts';
 import { colors } from '../colors/colors';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
 import { Strings, checkIsValidFile, getDocumentAsync } from '../helpers';
 import { FileUploadOutput } from '../types';
@@ -22,7 +19,7 @@ import _ from 'lodash';
 import CustomPopUp from '../custom-pop-up/custom-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { SHARED_SVGS } from '../assets';
-import { LoadingSpinner } from '@zonofi/shared';
+import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 
 /* eslint-disable-next-line */
 export interface UploadOptionProps {
@@ -137,7 +134,7 @@ export const UploadOption: React.FC<UploadOptionProps> = ({
             const presignedUrl = await getPresignedUrl(file.file.type);
             await UploadToS3(
               presignedUrl,
-              { ...file, ...file.file },
+              { uri: file.uri as string, type: file.file.type },
               onUploadProgress
             );
             setIsUploaded(true);

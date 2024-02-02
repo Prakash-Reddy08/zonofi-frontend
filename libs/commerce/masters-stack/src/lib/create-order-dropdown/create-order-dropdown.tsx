@@ -15,6 +15,8 @@ import {
   ThemeContext,
   colors,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -29,6 +31,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 }) => {
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const userType = useGetLoggedInUserType();
   const navigate = useNavigate();
   const navigateFunctions = useAppSelector(getNavigateFunctions);
@@ -58,13 +61,45 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     <CustomPopUp
       icon={
         <>
-          Create Order&nbsp;&nbsp;
-          <CustomSvg
-            svg={SVGS.DropDown}
-            colors={{
-              fill: isCfa ? colors.white.color : colors.steelBlue.color,
-            }}
-          />
+          {isPharmConnect ? (
+            <>
+              Create Order&nbsp;&nbsp;
+              <CustomSvg
+                svg={SVGS.DropDown}
+                colors={{
+                  fill: isCfa ? colors.white.color : colors.steelBlue.color,
+                }}
+              />
+            </>
+          ) : (
+            <View
+              style={{
+                backgroundColor: '#E8F4FA',
+                borderWidth: 2,
+                borderColor: '#2C9AD9',
+                borderRadius: 4,
+                borderStyle: 'solid',
+                padding: 8,
+              }}
+            >
+              <Text
+                style={{
+                  color: '#2C9AD9',
+                  fontSize: 15,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontWeight: theme.fontConfig.semiBold.fontWeight,
+                }}
+              >
+                Create Order&nbsp;&nbsp;
+                <CustomSvg
+                  svg={SVGS.SmallDropdown}
+                  colors={{
+                    fill: '#2C9AD9',
+                  }}
+                />
+              </Text>
+            </View>
+          )}
         </>
       }
       iconStyles={{
@@ -118,6 +153,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
               </Text>
             </View>
           </Pressable>
+          {/* {isPharmConnect && ( */}
           <Pressable onPress={goToUploadOrder} style={[]}>
             <View style={[styles.listItem]}>
               <CustomSvg
@@ -137,7 +173,8 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
               </Text>
             </View>
           </Pressable>
-          {userType === 'distributor' && (
+          {/* )} */}
+          {isPharmConnect && userType === 'distributor' && (
             <Pressable onPress={goToRecommendedProducts} style={[]}>
               <View style={[styles.listItem]}>
                 <CustomSvg

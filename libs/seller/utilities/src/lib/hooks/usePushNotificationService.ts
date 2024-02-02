@@ -1,0 +1,93 @@
+import {
+  MessagePayload,
+  Messaging,
+  getToken,
+  onMessage,
+} from 'firebase/messaging';
+import { getConfigValue } from '@zonofi/shared';
+import { triggerToast } from '@zonofi/seller-design-system';
+
+interface CustomMessagePayload {
+  from: string;
+  messageId: string;
+  notification: CustomNotification;
+  data: CustomData;
+}
+
+interface CustomNotification {
+  title: string;
+  body: string;
+}
+
+interface CustomData {
+  eventType: string;
+  entityName: string;
+  suggestedOrderNumber: string;
+  orderId: string;
+  erpOrderNumber: string;
+  generationType: string;
+  appId: string;
+  principalWorkspaceId: string;
+  previousState: string;
+  status: string;
+  itemCount: string;
+  totalWithTax: string;
+  eventTimestamp: string;
+  refOrderNumber: string;
+  cfaId: string;
+  inviteId: string;
+  orderDate: string;
+}
+
+export const usePushNotificationService = () => {
+  const getClientToken = async (messaging: Messaging) => {
+    return getToken(messaging, {
+      vapidKey: getConfigValue('FIREBASE_VAPID_KEY'),
+    })
+      .then((currentToken) => {
+        if (currentToken) {
+          console.log('current token for client: ', currentToken);
+          return currentToken;
+        } else {
+          console.log(
+            'No registration token available. Request permission to generate one.'
+          );
+          return null;
+        }
+      })
+      .catch((err) => {
+        console.log('An error occurred while retrieving token. ', err);
+        // catch error while creating client token
+        getToken(messaging, {
+          vapidKey: getConfigValue('FIREBASE_VAPID_KEY'),
+        }).then((retryToken) => {
+          console.log('current token for client: ', retryToken);
+          return retryToken;
+        });
+        return null;
+      });
+  };
+
+  const addMessageListener = (messaging: Messaging) => {
+    if (messaging) {
+      onMessage(messaging, (payload: MessagePayload | CustomMessagePayload) => {
+        console.log(payload);
+
+        payload?.notification?.body &&
+          payload?.notification?.title &&
+          triggerToast({
+            title: payload?.notification?.title,
+            body: payload?.notification?.body,
+            entityName: payload?.data?.entityName,
+            orderId: payload?.data?.orderId,
+            inviteId: payload?.data?.inviteId,
+          });
+      });
+    }
+  };
+
+  return {
+    getClientToken,
+    addMessageListener,
+  };
+};

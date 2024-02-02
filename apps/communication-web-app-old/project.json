@@ -1,0 +1,101 @@
+{
+  "name": "communication-web-app-old",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/communication-web-app-old/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/webpack:webpack",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/communication-web-app-old",
+        "index": "apps/communication-web-app-old/src/index.html",
+        "baseHref": "/",
+        "main": "apps/communication-web-app-old/src/main.tsx",
+        "tsConfig": "apps/communication-web-app-old/tsconfig.app.json",
+        "assets": [
+          "apps/communication-web-app-old/src/favicon.ico",
+          "apps/communication-web-app-old/src/assets"
+        ]
+      },
+      "configurations": {
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/communication-web-app-old/src/environments/environment.ts",
+              "with": "apps/communication-web-app-old/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "webpackConfig": "apps/communication-web-app-old/webpack.config.prod.js"
+        },
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true,
+          "outputHashing": "none",
+          "webpackConfig": "apps/communication-web-app-old/webpack.config.dev.js"
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nrwl/react:module-federation-dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "communication-web-app-old:build",
+        "hmr": false,
+        "host": "https://dl0q0x2ypdmdd.cloudfront.net",
+        "port": 443
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "communication-web-app-old:build:development"
+        },
+        "production": {
+          "buildTarget": "communication-web-app-old:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "apps/communication-web-app-old/**/*.{ts,tsx,js,jsx}"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "apps/communication-web-app-old/jest.config.ts",
+        "passWithNoTests": true
+      }
+    },
+    "serve-static": {
+      "executor": "@nrwl/web:file-server",
+      "options": {
+        "buildTarget": "communication-web-app-old:build",
+        "host": "https://dl0q0x2ypdmdd.cloudfront.net",
+        "port": 443
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "communication-web-app-old:build:development"
+        },
+        "production": {
+          "buildTarget": "communication-web-app-old:build:production"
+        }
+      }
+    }
+  },
+  "tags": []
+}

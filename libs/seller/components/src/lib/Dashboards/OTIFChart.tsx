@@ -27,7 +27,6 @@ import {
   useGenerateOtifAbsoluteOrdersReportMutation,
   getWorkspace,
   getLinkedWorkspaces,
-  getSelectedPrincipal,
   getSelectedPrincipalAccount,
   getCompanyCodeMap,
 } from '@zonofi/seller-rtk-store';
@@ -140,7 +139,7 @@ export const formatDate = (date: Date) => {
 };
 
 export const OTIFChart = (props) => {
-  const { companyName } = props;
+  const { companyName, minWidth } = props;
   const companyCodeMap = useAppSelector(getCompanyCodeMap);
   const [data, setData] = useState<Data[]>([
     { name: 'Cart', pv: 0, value: '' },
@@ -208,7 +207,7 @@ export const OTIFChart = (props) => {
     if (
       (dateSelectionRange?.startDate &&
         dateSelectionRange?.endDate &&
-        !_.isUndefined(companyCodeMap[selectedLinkedWorkspaceInviteId])) ||
+        !_.isUndefined(companyCodeMap?.[selectedLinkedWorkspaceInviteId])) ||
       loggedInUserType !== 'distributor'
     ) {
       generateOtifReport({
@@ -302,6 +301,7 @@ export const OTIFChart = (props) => {
   return (
     <WrapperChartComponent
       headerText="Absolute Order"
+      containerStyles={{ minWidth, flexBasis: '36%' }}
       component={
         generateOtifReportResponse?.isLoading ? (
           <View

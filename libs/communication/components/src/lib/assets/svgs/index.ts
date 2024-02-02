@@ -1,0 +1,61 @@
+import { ReactComponent as Airplane } from './airplane.svg';
+import { ReactComponent as InfoIcon } from './info.svg';
+import { ReactComponent as MemberIcon } from './user.svg';
+import { ReactComponent as AddCustomer } from './add-user.svg';
+import { ReactComponent as LinkIcon } from './link.svg';
+import { ReactComponent as PlusIcon } from './plus.svg';
+import { ReactComponent as Eye } from './eye.svg';
+import { ReactComponent as CopyIcon } from './copy.svg';
+import { ReactComponent as DeleteIcon } from './delete.svg';
+import { ReactComponent as EditIcon } from './edit.svg';
+import { ReactComponent as ForwardArrow } from './forward.svg';
+import { ReactComponent as ShareIcon } from './share.svg';
+import { ReactComponent as EmojiIcon } from './emoji.svg';
+import { ReactComponent as AddButton } from './add-button.svg';
+import { ReactComponent as MsgImage } from './msgImage.svg';
+import { ReactComponent as MsgDoc } from './msgDoc.svg';
+import { ReactComponent as MsgCatalog } from './msgCatalog.svg';
+import { ReactComponent as MsgScheme } from './msgScheme.svg';
+import { ReactComponent as PdfIcon } from './pdf.svg';
+import { ReactComponent as SpinnerIcon } from './spinner.svg';
+import { ReactComponent as ArrowDownIcon } from './arrow-down.svg';
+import { ReactComponent as XCircleIcon } from './x-circle.svg';
+import { ReactComponent as DownloadIcon } from './download.svg';
+import { ReactComponent as DoneTick } from './done.svg';
+import { ReactComponent as CloseCross } from './close.svg';
+import { ReactComponent as CheckboxChecked } from './checkbox-checked.svg';
+import { ReactComponent as CheckboxNeutral } from './checkbox-neutral.svg';
+import { ReactComponent as CheckboxUnchecked } from './checkbox-unchecked.svg';
+import { ReactComponent as ReplyArrow } from './reply.svg';
+
+export const COMMS_SVGS = {
+  Airplane,
+  InfoIcon,
+  MemberIcon,
+  AddCustomer,
+  LinkIcon,
+  PlusIcon,
+  Eye,
+  CopyIcon,
+  DeleteIcon,
+  EditIcon,
+  ForwardArrow,
+  ShareIcon,
+  EmojiIcon,
+  AddButton,
+  MsgCatalog,
+  MsgDoc,
+  MsgImage,
+  MsgScheme,
+  PdfIcon,
+  SpinnerIcon,
+  ArrowDownIcon,
+  XCircleIcon,
+  DownloadIcon,
+  DoneTick,
+  CloseCross,
+  CheckboxChecked,
+  CheckboxNeutral,
+  CheckboxUnchecked,
+  ReplyArrow,
+};

@@ -1,3 +1,56 @@
+export interface CustomerFormDetails {
+  name: string;
+  companyName: string;
+  code: string;
+  mobile: string;
+  email: string;
+  address: string;
+  pin: string;
+  state: {
+    label: string;
+    value: string;
+  };
+  city: string;
+  gst: string;
+  cst: string;
+  dlNumber: string;
+  dlExpiry: string;
+  upDownCountry: string;
+  teamMember: string;
+  id?: string;
+  country?: string;
+
+  firmName: string;
+  cfa: {
+    label: string;
+    value: string;
+  };
+  headDivisions: {
+    label: string;
+    value: string;
+  };
+  divisions: {
+    label: string;
+    value: string;
+  };
+  creditLimit: string;
+  creditLimitPeriod: {
+    label: string;
+    value: string;
+  };
+  address1: string;
+  address2: string;
+  shippingAddress1: string;
+  shippingAddress2: string;
+  shippingPin: string;
+  shippingCity: string;
+  shippingState: {
+    label: string;
+    value: string;
+  };
+  shippingCountry: string;
+}
+
 export interface InviteIds {
   inviteId?: string;
   profilePic?: string;
@@ -356,7 +409,18 @@ export interface CustomerData {
   isActive?: number;
   cartCount?: number;
   closingBalance?: number;
-  orderCount:OrderCount;
+  orderCount: OrderCount;
+  stateName?: string;
+  teamCustomers?: AssignedTeamMember[];
+}
+
+export interface AssignedTeamMember {
+  id: string;
+  name: string;
+  customerId: string;
+  mobile: string;
+  userType: string;
+  roles: string[];
 }
 
 interface OrderCount {
@@ -368,7 +432,6 @@ interface OrderCount {
   Created: number;
   [key: string]: string | number; // To allow any other string keys with string or number values
 }
-
 
 export type OutStandingCustomers = Array<CustomerData>;
 
@@ -386,21 +449,26 @@ export interface CustomerPartyAccount {
 export interface CustomerListRequest {
   includeWorkspaceMembers?: number;
   includeCustomerGroupAssignments?: number;
+  includeTeamCustomersMapping?: boolean;
   pageNo?: number;
   pageSize?: number;
   workspaceId: string;
   searchKey?: string;
   status?: boolean;
-  isActive?:boolean;
+  isActive?: boolean;
 }
 export interface CustomerSearchListRequest {
   workspaceId: string;
   searchKey?: string;
+  pageNo?: number;
+  pageSize?: number;
   customerGroupIds?: string[];
   customerCode?: string;
   inviteIds?: any[];
   includeCustomerGroupAssignments?: number;
   includeWorkspaceMembers?: number;
+  divisionIds?: string[];
+  cfaIds?: string[];
 }
 
 export interface LedgerDate {
@@ -656,20 +724,19 @@ export interface CustomerSearchResponse {
 }
 
 export interface CustomerSearchCFA {
-  id: string
-  salesOrg: string
-  cfaCode: string
-  name: string
-  divisions: CustomerSearchDivision[]
+  id: string;
+  salesOrg: string;
+  cfaCode: string;
+  name: string;
+  divisions: CustomerSearchDivision[];
 }
 
 export interface CustomerSearchDivision {
-  id: string
-  name: string
-  code: string
-  isActive: boolean
+  id: string;
+  name: string;
+  code: string;
+  isActive: boolean;
 }
-
 
 export interface Invite {
   id: string;
@@ -729,4 +796,74 @@ export interface CustomerDetailsData {
   isActive: boolean;
   status: string;
   telephone: string;
+}
+
+export interface CreateCustomerRequest {
+  senderWorkspaceId: string;
+  phone: string;
+  phone2?: string;
+  companyCode?: string;
+  isActive?: string;
+  customerDetails: CreateCustomerDetails;
+  cfa?: CreateCustomerCfa[];
+}
+
+export interface CreateCustomerDetails {
+  telephone: string;
+  email: string;
+  CSTNumber: string;
+  gstin: string;
+  dlNumber: string;
+  dlExpiry: string;
+  distributorChannel?: string;
+  grossCreditLimit?: number;
+  creditLimitPeriod?: number;
+  shippingAddress?: CreateCustomerShippingAddress;
+  distributorCode: string;
+  name: string;
+  companyName: string;
+  physicalAddress: CreateCustomerPhysicalAddress;
+  postalCode: string;
+  stateCode: string;
+  countryCode: string;
+  cityName: string;
+  id?: string;
+}
+
+export interface CreateCustomerShippingAddress {
+  shippingAddress1: string;
+  shippingAddress2: string;
+}
+
+export interface CreateCustomerPhysicalAddress {
+  address1: string;
+  address2?: string;
+}
+
+export interface CreateCustomerCfa {
+  divisionCodes: CreateCustomerDivisionCode[];
+}
+
+export interface CreateCustomerDivisionCode {
+  code?: string;
+  isActive?: string;
+  cfaCode?: string;
+  salesOrg?: string;
+}
+
+export interface AssignedMemberListRequest {
+  workspaceId: string;
+  customerId?: string;
+  teamMemberId?: string;
+}
+
+export interface AssignTeamMemberOrCustomerRequest {
+  workspaceId: string;
+  customerId: string;
+  teamMemberId: string;
+}
+
+export interface DeleteTeamMemberOrCustomerRequest {
+  customerId: string;
+  teamMemberId: string;
 }

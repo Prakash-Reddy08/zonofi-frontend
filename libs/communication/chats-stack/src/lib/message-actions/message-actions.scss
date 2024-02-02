@@ -1,0 +1,37 @@
+:root {
+  --msg__actions--hover__background: transparent;
+  --msg__actions--hover__color: var(--chat--light__hover--1);
+  --msg__actions--hover__border: 1px solid var(--chat--light__border--1);
+  --msg__actions__background: transparent;
+  --msg__actions__border: 1px solid var(--chat--light__border--1);
+  --msg__actions__borderRadius: 15px;
+  --msg__actions__color: var(--chat--light__color--2);
+  --msg__actions__fontSize: 22px;
+  --msg__actions__margin: 0 4px;
+  --msg__actions__padding: 0 7px;
+  --msg__actions__right: 10px;
+  --msg__actions__top: 10px;
+}
+
+.pn-msg__actions {
+  color: var(--msg__actions__color);
+  cursor: pointer;
+  display: none;
+  font-size: var(--msg__actions__fontSize);
+  position: absolute;
+  right: var(--msg__actions__right);
+  top: var(--msg__actions__top);
+  flex-direction: row;
+  align-items: center;
+
+  & > * {
+    margin: var(--msg__actions__margin);
+    color: var(--msg__actions__color);
+
+    &:hover {
+      color: var(--msg__actions--hover__color);
+      background: var(--chat--light__hover--2);
+      border-radius: 4px;
+    }
+  }
+}

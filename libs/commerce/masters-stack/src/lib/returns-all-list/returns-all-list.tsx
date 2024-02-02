@@ -5,6 +5,7 @@ import {
   ColumnKey,
   getFormattedAmount,
   OrderStatusEnum,
+  OrderStatusTags,
   ThemeContext,
 } from '@zonofi/shared';
 import { ReturnOrder } from '@zonofi/seller-rtk-store';
@@ -13,7 +14,6 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
-import OrderStatusTags from '../order-status-tags/order-status-tags';
 import { Text, View } from 'react-native';
 import OrderTypeTag from '../order-type-tag/order-type-tag';
 import { ReturnOrderDownLoadComponent } from '../download-return-order/return-download-component';
@@ -193,6 +193,8 @@ export const ReturnsAllList: React.FC<ReturnsAllListProps> = ({
       wrapperClassName="fixActionColumn"
       columns={columns}
       data={getRowCellDataMap(data ?? [])}
+      minHeight={'75vh'}
+      maxHeight={'75vh'}
     />
   );
 };

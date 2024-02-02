@@ -7,6 +7,7 @@ import {
   OrderImportSourceEnum,
   AllInclusiveTable,
   getFormattedAmount,
+  SHARED_SVGS,
   TogglePopUp,
   Strings,
   getConfigValue,
@@ -191,7 +192,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           : '-',
         pts: item?.isMapped
           ? item?.pts !== 0
-            ? `\u20B9 ${item?.pts}`
+            ? `${Number(item?.pts).toFixed(2)}`
             : '-'
           : '-',
         currentStock: item?.isMapped
@@ -200,7 +201,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             : '-'
           : '-',
         uploadedQty: item?.quantity || '-',
-        orderedQty: (
+        orderedQty: item?.isMapped ? (
           <View
             style={{
               flexDirection: 'row',
@@ -212,7 +213,15 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
             {item?.quantity !== item?.unitQuantity && (
               <TogglePopUp
                 heading={Strings.ORDER_QUANTITY_MODIFIED}
-                value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${item?.quantity} to ${item?.unitQuantity}.`}
+                value={`System automatically adjusted the quantity from ${
+                  item?.quantity
+                    ? item?.quantity > 0
+                      ? item?.quantity
+                      : '-'
+                    : '-'
+                } to ${
+                  item?.unitQuantity
+                } as the product failed to meet the minimum order quantity.`}
                 color={'#ca3530'}
                 headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
                 contentStyles={{
@@ -225,6 +234,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               />
             )}
           </View>
+        ) : (
+          '-'
         ),
         packSize: item?.packing ? item?.packing : '-',
         status: renderCellData(item, index),
@@ -363,11 +374,11 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           principalProductName: selectedProduct?.name ?? '',
           minQty: selectedProduct?.minOrderQty ?? 0,
           currentStock: selectedProduct?.stock ?? 'NA',
-          unitQuantity: manualMappingResponse.unitQuantity,
+          unitQuantity: manualMappingResponse?.unitQuantity,
           packSize: selectedProduct?.packSize.toString() ?? '',
           packing: manualMappingResponse?.packing ?? '0',
           //@ts-ignore
-          quantity: manualMappingResponse.quantity,
+          quantity: activeMappingRowData?.quantity,
         };
       } else {
         return x;
@@ -411,7 +422,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
                 height: 100,
                 width: 100,
@@ -948,6 +959,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           columns={columnsSet}
           data={getRowCellDataMap(sorter(sortBy, sortDirection, filteredData))}
           wrapperClassName="fixActionColumn"
+          minHeight={'77vh'}
+          maxHeight={'77vh'}
         />
       </View>
       <Modal

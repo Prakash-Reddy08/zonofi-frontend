@@ -22,6 +22,8 @@ import {
   NavigateLink,
   textInputValidate,
   Button,
+  AddAction,
+  TexWithTruncate
 } from '@zonofi/shared';
 import {
   AddToCart,
@@ -315,6 +317,7 @@ export const useReactTableCell = (
             image={value?.image}
             isHyperLink={value?.isHyperLink}
             navigate={value?.navigate}
+            alignment={value?.alignment}
           />
         );
       case 'checkboxText':
@@ -351,6 +354,7 @@ export const useReactTableCell = (
             shareLinkHandler={value.shareLinkHandler}
             setData={value.setData}
             alignment={alignment || 'flex-end'}
+            onClickEdit={value.onClickEdit}
           />
         );
       case 'customerGroups':
@@ -366,6 +370,8 @@ export const useReactTableCell = (
             onClick={value.onClick}
             textStyle={value?.textStyle}
             textOverflowLimit={value?.textOverflowLimit}
+            isHyperLink={value?.isHyperLink}
+            swapIcon={value?.swapIcon}
           />
         );
       case 'avatarName':
@@ -403,6 +409,13 @@ export const useReactTableCell = (
             image={value?.image}
             isHyperLink={value?.isHyperLink}
             navigate={value?.navigate}
+          />
+        );
+      case 'texWithTruncate':
+        return (
+          <TexWithTruncate
+            title={value?.title}
+            promotionId={value?.promotionId ?? 0}
           />
         );
       case 'component':
@@ -520,6 +533,14 @@ export const useReactTableCell = (
             showDelete={value?.showDelete}
             //@ts-ignore
             alignment={alignment}
+          />
+        );
+      case 'addAction':
+        return (
+          <AddAction
+            text={value?.text}
+            value={value?.value}
+            onPress={value.onPress}
           />
         );
 

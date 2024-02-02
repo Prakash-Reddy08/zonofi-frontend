@@ -5,8 +5,10 @@ var shell = require('shelljs');
 const commerce = require('../apps/commerce-web-app/project.json');
 const superAdmin = require('../apps/super-admin-web-app/project.json');
 const support = require('../apps/support-web-app/project.json');
+const comms = require('../apps/comms-web-app/project.json');
+const podName = process.argv[2];
 
-const cloudfronts = allCloudfronts['prodCloudfronts'];
+const prodCloudfronts = allCloudfronts[podName]['prodCloudfronts'];
 
 const getHostUrl = (CDN) => {
   return `https://${CDN}.cloudfront.net`;
@@ -47,7 +49,7 @@ if (!fs.existsSync(directoryPath('commerce'))) {
 
 fs.writeFile(
   filePath('commerce'),
-  JSON.stringify(getContent(commerce, cloudfronts.commerce), null, 2),
+  JSON.stringify(getContent(commerce, prodCloudfronts.commerce), null, 2),
   (err) => {
     if (err) throw err;
     console.log(
@@ -62,7 +64,7 @@ if (!fs.existsSync(directoryPath('support'))) {
 
 fs.writeFile(
   filePath('support'),
-  JSON.stringify(getContent(support, cloudfronts.support), null, 2),
+  JSON.stringify(getContent(support, prodCloudfronts.support), null, 2),
   (err) => {
     if (err) throw err;
     console.log(`File "${filePath('support')}" has been created successfully.`);
@@ -75,11 +77,24 @@ if (!fs.existsSync(directoryPath('super-admin'))) {
 
 fs.writeFile(
   filePath('super-admin'),
-  JSON.stringify(getContent(superAdmin, cloudfronts['super-admin']), null, 2),
+  JSON.stringify(
+    getContent(superAdmin, prodCloudfronts['super-admin']),
+    null,
+    2
+  ),
   (err) => {
     if (err) throw err;
     console.log(
       `File "${filePath('super-admin')}" has been created successfully.`
     );
+  }
+);
+
+fs.writeFile(
+  filePath('comms'),
+  JSON.stringify(getContent(comms, prodCloudfronts['comms']), null, 2),
+  (err) => {
+    if (err) throw err;
+    console.log(`File "${filePath('comms')}" has been created successfully.`);
   }
 );

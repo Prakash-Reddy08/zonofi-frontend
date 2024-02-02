@@ -1,9 +1,11 @@
-import React, { useContext, useMemo } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import React, { useContext, useEffect, useMemo } from 'react';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import {
   getLoginTime,
   getUserData,
+  getWorkspace,
   useAppSelector,
+  useLazyGetDocumentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Avatar, ThemeContext, colors } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
@@ -27,15 +29,24 @@ export const CustomerInfoCard: React.FC = () => {
   const navigate = useNavigate();
   const fontSize = useMemo(() => handleResize(), [window.innerWidth]);
   const lastLoginTime = moment(useAppSelector(getLoginTime));
-
+  const workspaceId = useAppSelector(getWorkspace).id;
+  const [getProfile, profileResponse] = useLazyGetDocumentsQuery();
   let formattedDatetime;
 
+  useEffect(() => {
+    getProfile({
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: workspaceId,
+      workspaceId: workspaceId,
+      documentType: 'customer',
+    });
+  }, []);
   if (moment().isSame(moment(lastLoginTime), 'day')) {
     formattedDatetime = 'Today, ' + moment(lastLoginTime).format('hh:mm A');
   } else {
     formattedDatetime = moment(lastLoginTime).format('DD MMM YY, hh:mm A');
   }
-
   return (
     <View
       style={[
@@ -57,13 +68,12 @@ export const CustomerInfoCard: React.FC = () => {
       <View
         style={[
           styles.flexRow,
-          styles.alignCenter,
-          { paddingHorizontal: 16, paddingTop: 10 },
+          { paddingHorizontal: 16, paddingTop: 16, alignItems: 'flex-start' },
         ]}
       >
-        {userData?.profilePic ? (
+        {!_.isEmpty(profileResponse?.data) ? (
           <Image
-            source={{ uri: userData?.profilePic }}
+            source={{ uri: profileResponse?.data[0]?.url }}
             style={{
               width: 72,
               height: 72,
@@ -97,6 +107,7 @@ export const CustomerInfoCard: React.FC = () => {
               ...theme.fontConfig.regular,
               fontSize: fontSize?.sm,
               color: colors.gray.primary,
+              paddingBottom: 5,
             }}
           />
           <Text

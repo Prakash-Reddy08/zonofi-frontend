@@ -16,6 +16,7 @@ const appTheme: AppTheme = {
     text: {
       primary: colors.white.primaryColor,
       secondary: colors.white.primaryColor,
+      tertiary: colors.gray.primary,
     },
     dropDown: {
       background: colors.gunMetal.teritiary,
@@ -297,6 +298,18 @@ const appTheme: AppTheme = {
         text: colors.persianRed.color,
         borderRadius: 4,
       },
+      inCart: {
+        backgroundColor: colors.chineseWhite.primary,
+        borderColor: colors.chineseWhite.primary,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
+      draft: {
+        backgroundColor: colors.gray.opacity10,
+        borderColor: colors.gray.opacity10,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
     },
     returnTooltipTags: {
       accepted: {
@@ -448,6 +461,7 @@ const appTheme: AppTheme = {
     text: {
       primary: colors.eerieBlack.teritiary,
       secondary: colors.indigo.color,
+      tertiary: colors.gray.primary,
     },
 
     dropDown: {
@@ -734,6 +748,18 @@ const appTheme: AppTheme = {
         text: colors.persianRed.color,
         borderRadius: 4,
       },
+      inCart: {
+        backgroundColor: colors.chineseWhite.primary,
+        borderColor: colors.chineseWhite.primary,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
+      draft: {
+        backgroundColor: colors.gray.opacity10,
+        borderColor: colors.gray.opacity10,
+        text: colors.gray.primary,
+        borderRadius: 4,
+      },
     },
     returnTooltipTags: {
       accepted: {
@@ -879,11 +905,16 @@ const appTheme: AppTheme = {
   zonoDigital: {
     light: {
       primary: colors.white.color,
-      secondary: colors.steelBlue.color,
+      secondary: colors.zonoDigitalBlue.color,
       teritiary: colors.black.color,
       linearGradient: {
         primary: colors.brightGray.color,
         secondary: colors.brightGray.color,
+      },
+      text: {
+        primary: colors.eerieBlack.teritiary,
+        secondary: colors.indigo.color,
+        tertiary: colors.gray.primary,
       },
       dropDown: {
         background: colors.white.color,
@@ -998,7 +1029,7 @@ const appTheme: AppTheme = {
         background: colors.ghostWhite.color,
         text: colors.gray.primary,
         foreground: colors.antiFlashWhite.color,
-        highlight: colors.steelBlue.color,
+        highlight: colors.zonoDigitalBlue.color,
         input: colors.white.color,
         border: colors.gainsBoro.primary,
         header: colors.white.color,
@@ -1082,7 +1113,7 @@ const appTheme: AppTheme = {
       opacity1: {
         primary: colors.gunMetal.opacity50,
       },
-      gradientFilter: colors.darkBlueLinearGradient,
+      gradientFilter: colors.zonoDigitalBlueLinearGradient,
       menu: {
         background: colors.white.color,
       },
@@ -1169,6 +1200,18 @@ const appTheme: AppTheme = {
           text: colors.persianRed.color,
           borderRadius: 4,
         },
+        inCart: {
+          backgroundColor: colors.chineseWhite.primary,
+          borderColor: colors.chineseWhite.primary,
+          text: colors.gray.primary,
+          borderRadius: 4,
+        },
+        draft: {
+          backgroundColor: colors.gray.opacity10,
+          borderColor: colors.gray.opacity10,
+          text: colors.gray.primary,
+          borderRadius: 4,
+        },
       },
       returnTooltipTags: {
         accepted: {
@@ -1252,10 +1295,6 @@ const appTheme: AppTheme = {
       background: {
         primary: colors.white.color,
         secondary: colors.steelBlue.color,
-      },
-      text: {
-        primary: colors.eerieBlack.teritiary,
-        secondary: colors.indigo.color,
       },
       cartButton: {
         background: colors.lightSlateGrey.color,

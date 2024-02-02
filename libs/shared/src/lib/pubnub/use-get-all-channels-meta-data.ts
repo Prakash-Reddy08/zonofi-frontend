@@ -1,0 +1,82 @@
+import Pubnub from 'pubnub';
+import { useCallback, useRef, useState, useEffect } from 'react';
+import { ChannelMetadata } from '../types';
+
+export const useGetAllChannelsMetaData = (
+  pubnub: Pubnub,
+  workspaceId?: string,
+  type?: 'issuethread'
+) => {
+  const [channelMetadata, setChannelMetadata] = useState<
+    Record<string, ChannelMetadata>
+  >({});
+  const uuidRef = useRef(pubnub?.getUUID());
+  const nextPageTokenRef = useRef<string | undefined>(undefined);
+
+  const fetchMetaData = useCallback(async () => {
+    let hasNextPage = true;
+    const filterId = workspaceId ? `custom.sid == "${workspaceId}"` : '';
+    const filterType = type ? `channel.custom.type == "${type}"` : '';
+
+    const filter =
+      filterId && filterType
+        ? `${filterId} && ${filterType}`
+        : filterId || filterType;
+
+    while (hasNextPage) {
+      try {
+        const response = await pubnub.objects.getMemberships({
+          uuid: uuidRef.current,
+          include: {
+            customFields: true,
+            channelFields: true,
+            customChannelFields: true,
+          },
+          limit: 100, // Adjust as needed
+          page: { next: nextPageTokenRef.current },
+          sort: { 'channel.updated': 'desc' },
+          filter: filter,
+        });
+        if (response.status === 200 && response?.data?.length > 0) {
+          setChannelMetadata((currentMetadata) => {
+            const newMetadata = { ...currentMetadata };
+            response.data.forEach((item) => {
+              if (item?.channel?.id && (item.channel as any)?.['custom']) {
+                const channel = item.channel as any;
+                const channelCustom = channel?.['custom'];
+                if (!channelCustom['latestMessageTimeToken']) {
+                  channelCustom['latestMessageTimeToken'] =
+                    new Date(channel?.updated).getTime().toString() + '0000';
+                }
+                newMetadata[item.channel.id] = {
+                  ...channelCustom,
+                  id: item.channel.id,
+                };
+              }
+            });
+            return newMetadata;
+          });
+
+          if (response.next !== nextPageTokenRef.current) {
+            nextPageTokenRef.current = response.next;
+          } else {
+            hasNextPage = false;
+          }
+        } else {
+          hasNextPage = false;
+        }
+      } catch (error) {
+        console.error('Error fetching channel metadata:', error);
+        hasNextPage = false;
+      }
+    }
+  }, [pubnub, type, workspaceId]);
+
+  useEffect(() => {
+    if (pubnub) {
+      fetchMetaData();
+    }
+  }, [fetchMetaData, pubnub]);
+
+  return { channelMetadata };
+};

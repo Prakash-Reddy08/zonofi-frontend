@@ -1,5 +1,5 @@
 //@ts-nocheck
-import { MessageType, shift, Strings } from '@zonofi/shared';
+import { MessageTypeEnum, shift, Strings } from '@zonofi/shared';
 import notifee, { AndroidColor, EventType } from '@notifee/react-native';
 // import { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import { navigationRef } from '@zonofi/zono-money-helpers';
@@ -35,7 +35,7 @@ export const displayNotifications = async (
 
     if (message) {
       switch (messageData.messageType) {
-        case MessageType.TEXT_MESSAGE: {
+        case MessageTypeEnum.TEXT_MESSAGE: {
           const addInfo = JSON.parse(
             messageData.addInfo as string
           ) as MessageAdditionalInfo;
@@ -145,8 +145,8 @@ export const conditionalNavigation = (data: PnGcmData) => {
   relevantNavigation(getMessageType(data.messageType));
 };
 
-const getMessageType = (messageType: MessageType) => {
-  if (Object.values(MessageType).includes(messageType)) {
+const getMessageType = (messageType: MessageTypeEnum) => {
+  if (Object.values(MessageTypeEnum).includes(messageType)) {
     return messageType;
   } else {
     return 'default';

@@ -1,23 +1,26 @@
-import React, { useEffect, useMemo, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
-  ThemeContext,
-  colors,
-  CustomPopUp,
-  KeyboardItemMetaData,
-} from '@zonofi/shared';
-import { useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
+  AddToCart,
+  AddToOrder,
+  SearchCard,
+} from '@zonofi/seller-design-system';
 import {
+  EditLineData,
   getPrincipalWorkspaceDetails,
   useAppSelector,
   useLazyGetSchemeQuery,
 } from '@zonofi/seller-rtk-store';
+import {
+  CustomPopUp,
+  KeyboardItemMetaData,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import Parser from 'html-react-parser';
-import _ from 'lodash';
-import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
-import { useLocation } from 'react-router-dom';
+import _, { isUndefined } from 'lodash';
+import React, { useContext, useMemo } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {
@@ -35,6 +38,15 @@ export interface ProductSearchCardProps {
   data?: any;
   keyboardItemMetaData?: KeyboardItemMetaData;
   searchAndAdd?: boolean;
+  // add to order related props
+  isShowAddToOrder?: boolean;
+  orderData?: EditLineData[];
+  setOrderData?: (
+    actionType: string,
+    productVariantId: number,
+    updatedLineData: EditLineData
+  ) => void;
+  isActiveForOrder?: boolean;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -52,6 +64,11 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   data,
   keyboardItemMetaData,
   searchAndAdd = false,
+  // add to order related props
+  isShowAddToOrder = false,
+  orderData,
+  setOrderData,
+  isActiveForOrder,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -64,7 +81,14 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   let additionalOffers: any = [];
   additionalOffers = collections?.slice(2);
 
+  const productInOrder = orderData?.find(
+    (line) => line?.productVariantId === item?.id
+  );
+
   const isKeyboardActiveRow = useMemo(() => {
+    if (isUndefined(keyboardItemMetaData)) {
+      return false;
+    }
     return (
       keyboardItemMetaData?.keyboardActiveIndex ===
       keyboardItemMetaData?.itemIndex
@@ -212,16 +236,28 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
       isKeyboardActive={isKeyboardActiveRow}
       left={
         <View>
-          <Text
-            style={{
-              fontSize: 16,
-              // paddingBottom: 8,
-              fontWeight: '600',
-              color: theme.text.primary,
-            }}
-          >
-            {Parser(name ?? '')}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                fontSize: 16,
+                // paddingBottom: 8,
+                fontWeight: '600',
+                color: theme.text.primary,
+                marginRight: 4
+              }}
+            >
+              {Parser(name ?? '')}
+            </Text>
+            {isActiveForOrder === false && (
+              <Icon
+                name="locked"
+                type="fontisto"
+                size={16}
+                color="#D8534E"
+                style={{ marginBottom: 3 }}
+              />
+            )}
+          </View>
           <View style={{ flexDirection: 'row', marginVertical: 5 }}>
             {item?.isSpecial && getTag('Special Product', SVGS.Special)}
             {collections &&
@@ -370,6 +406,15 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                 defaultMOQ={
                   data?.minOrderQty ?? data?.promotions?.[0]?.minQtyASC
                 }
+              />
+            </View>
+          ) : isShowAddToOrder ? (
+            <View style={{ marginRight: 50 }}>
+              <AddToOrder
+                product={item}
+                //@ts-ignore
+                productInOrder={productInOrder}
+                setOrderData={setOrderData}
               />
             </View>
           ) : (
