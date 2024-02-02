@@ -6,6 +6,7 @@ import {
   ColumnKey,
   GradientButton,
   LoadingSpinner,
+  MessageType,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -17,12 +18,15 @@ import {
   CustomerData,
   MessageEnvelope,
   TeamMember,
+  dispatch,
   getChannelMemberRoleLoader,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUser,
   getUserData,
   getWorkspaceId,
+  upsertMessage,
+  upsertThread,
   useAddChannelMemberMutation,
   useAppSelector,
   useChangeChannelMemberRoleMutation,
@@ -37,6 +41,9 @@ import { AddMemberButton } from '../../add-member-button/add-member-button';
 import { AddThreadMemberButton } from '../add-thread-member-button';
 import { string } from 'prop-types';
 import { useNavigate } from 'react-router-dom';
+import _ from 'lodash';
+import Pubnub from 'pubnub';
+import { usePubNub } from 'pubnub-react';
 
 /* eslint-disable-next-line */
 export interface AddThreadMembersTableProps {
@@ -72,6 +79,9 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
     useChangeChannelMemberRoleMutation();
   const channelMemberRoleLoader = useAppSelector(getChannelMemberRoleLoader);
 
+  const pubnub = usePubNub();
+  const uuid = pubnub.getUUID();
+
   const addMember = (id: string) => {
     setThreadMemberList((prev) => [...prev, id]);
   };
@@ -85,9 +95,47 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
   const [createIssue, response] = useCreateIssueThreadMutation();
 
   useEffect(() => {
-    if (response.isSuccess) {
-      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+  const { message, actions, channel, timetoken } = messageEnvelope;
+  if (response.isSuccess) {
+    if (!_.isArray(response.data)) {
+      const threadId = response.data.id;
+      const updatedMessage = {
+        ...message,
+        sType: message.type,
+        type: MessageType.ISSUE,
+      };
+      pubnub.publish(
+        {
+          channel: threadId,
+          message: updatedMessage,
+        },
+        () => {
+          dispatch(
+            upsertThread({
+              [threadId]: {
+                latestMessage: message.text || message.type,
+                latestMessageTimeToken: Date.now() + '0000',
+              },
+            })
+          );
+          dispatch(
+            upsertMessage({
+              currentChannel: threadId,
+              message: updatedMessage,
+              timetoken: Date.now() + '0000',
+              publisher: uuid,
+            })
+          );
+        }
+      );
+      pubnub.addMessageAction({
+        channel: channel,
+        messageTimetoken: timetoken as string,
+        action: { type: 'thread', value: threadId },
+      });
     }
+    navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+  }
   }, [response]);
 
   //   useEffect(() => {
