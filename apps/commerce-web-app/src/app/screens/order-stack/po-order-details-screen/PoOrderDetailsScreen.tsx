@@ -526,21 +526,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     };
   }, []);
 
-  const disableSaveChanges = useMemo(() => {
-    if (editableData?.length === 0) {
-      return true;
-    }
-    if (response?.data?.lines?.length !== editableData?.length) {
-      return false;
-    }
-    for (let i = 0; i < editableData?.length; i++) {
-      if (editableData[i].isEdited) {
-        return false;
-      }
-    }
-    return false;
-  }, [editableData]);
-
   useEffect(() => {
     if (searchKey.length !== 0) {
       let searchTerm = searchKey?.toLowerCase();
@@ -711,7 +696,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         fromPoDetails={!response?.data?.lines?.every((x) => x?.refOrderNumberL)}
         setIsEdit={setIsEdit}
         isEdit={isEdit}
-        disableSaveChanges={disableSaveChanges}
+        disableSaveChanges={!editableData?.some((x) => x?.isEdited)}
         onSaveChanges={onSaveChanges}
       />
       <PoOrderDetailsSummary
