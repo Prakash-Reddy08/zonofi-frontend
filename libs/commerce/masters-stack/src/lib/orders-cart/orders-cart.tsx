@@ -140,7 +140,8 @@ export const OrdersCart: React.FC = () => {
             currentStock: line.quantity,
             mappingErrorMessage: line.errorMessage,
             orderId: line?.orderId,
-            quantity: line?.quantity
+            quantity: line?.quantity,
+            uploadedQty: line?.uploadedQty
           }}
           fromCart={true}
           lines={pofileLines}
@@ -343,6 +344,7 @@ export const OrdersCart: React.FC = () => {
                       source: line.modeOfOrder,
                       currentStock: line.quantity,
                       mappingErrorMessage: line.errorMessage,
+                      uploadedQty: line?.uploadedQty
                     }}
                     fromCart={true}
                     lines={pofileLines}
