@@ -72,7 +72,7 @@ export const ProductDetailsTab: React.FC<ProductDetailsTabProps> = ({
               },
             ]}
           >
-            {`${Strings.SKU} : ${productDetails?.sku}`}
+            {`${Strings.SKU_X.replace('X', productDetails?.sku?.toString())}`}
           </Text>
           {productDetails?.collections?.includes(Strings.NEW.toLowerCase()) && (
             <NewTag />

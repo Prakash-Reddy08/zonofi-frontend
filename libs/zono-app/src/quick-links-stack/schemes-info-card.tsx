@@ -67,13 +67,14 @@ export const SchemesInfoCard: React.FC<SchemesInfoCardProps> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {`${Strings.SKU} : ${
+              {`${Strings.SKU_X.replace(
+                'X',
                 isBuyXGetY
-                  ? schemeItem.skusX
+                  ? schemeItem?.skusX?.toString()
                   : isProductDiscount
-                  ? schemeItem.sku
+                  ? schemeItem?.sku?.toString()
                   : '-'
-              }`}
+              )}`}
             </Text>
             <Tag
               containerStyle={[globalStyles.mH4]}

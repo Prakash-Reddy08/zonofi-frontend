@@ -36,7 +36,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {`${Strings.SKU} : ${item.sku}`}
+              {`${Strings.SKU_X.replace('X', item?.sku?.toString())}`}
             </Text>
             {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
               <NewTag

@@ -143,7 +143,7 @@ export const SchemeDetailsScreen: React.FC<
             },
           ]}
         >
-          <View style={[globalStyles.flexRowAlCenter, { flexWrap: 'wrap' }]}>
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.flexWrap]}>
             <Text
               style={[
                 globalStyles.poppinMedium10,
@@ -151,7 +151,7 @@ export const SchemeDetailsScreen: React.FC<
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {`${Strings.SKU} : ${schemeDetails?.sku}`}
+              {`${Strings.SKU_X.replace('X', schemeDetails?.sku?.toString())}`}
             </Text>
             <NewTag
               textFontStyle={globalStyles.segoeUIBold8}
