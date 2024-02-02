@@ -18,7 +18,7 @@ export const customerTrackPODetailsConfig: Record<
   },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
+    isComponent: true
   },
   orderNo: {
     name: 'Order No.',

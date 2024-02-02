@@ -8,6 +8,7 @@ import {
   highlight,
   Modal as CustomModal,
   SHARED_SVGS,
+  HoverToolTip,
 } from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
 import {
@@ -97,6 +98,12 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     useManualProductMappingMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const roundUpToNearestMOQ = (oldQty: number, newMOQ: number) => {
+    newMOQ = Math.max(1, Math.floor(newMOQ));
+    oldQty = Math.max(0, Math.floor(oldQty));
+    const roundedQty = Math.ceil(oldQty / newMOQ) * newMOQ;
+    return Math.max(roundedQty, oldQty);
+  };
 
   const openSearch = () => {
     if (ref && ref.current) {
@@ -151,8 +158,11 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
             : 0;
         }
         const qty = currentLineData?.orderedQty ?? 0;
-        const systemModifiedQty =
-          qty + (qty % currentSelectedProduct?.minOrderQty);
+
+        const systemModifiedQty = roundUpToNearestMOQ(
+          qty,
+          currentSelectedProduct?.minOrderQty
+        );
 
         const updatedLineData: EditLineData = {
           ...currentLineData,
@@ -401,6 +411,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     <View
       style={{
         marginHorizontal: 5,
+        marginLeft: isMapped ? 12 : 0,
       }}
     >
       <TouchableOpacity
@@ -418,7 +429,15 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         ]}
       >
         {isMapped ? (
-          <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
+          <HoverToolTip
+            icon={
+              <Image
+                source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
+              />
+            }
+            color={'#808285'}
+            content={'Replace'}
+          />
         ) : (
           <View style={{ flexDirection: 'column' }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>

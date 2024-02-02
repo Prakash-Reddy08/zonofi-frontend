@@ -7,12 +7,15 @@ import {
   getFormattedAmount,
   ThemeContext,
   OrderStatusTags,
+  ProductQuantityInfo,
 } from '@zonofi/shared';
-import { View } from 'react-native';
+import { View, Text } from 'react-native';
 import { POLines } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isArray } from 'lodash';
 import _ from 'lodash';
+import { TexWithTruncate } from '@zonofi/shared';
+import { TextWithOffer } from '@zonofi/seller-design-system';
 export interface PoOrderDetailsListProps {
   data: POLines[];
   setSortBy: (value: string) => void;
@@ -22,6 +25,7 @@ export interface PoOrderDetailsListProps {
   handleNavigate: (id: number) => void;
   setSelectedProductId: (id: string) => void;
   setIsOpen: (state: boolean) => void;
+  orderStatus: string;
 }
 
 export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
@@ -33,6 +37,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
   handleNavigate,
   setIsOpen,
   setSelectedProductId,
+  orderStatus,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -45,6 +50,19 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     SVGS.SortIcon,
     handleNavigate
   );
+
+  const renderStatus = (status: string) => {
+    if (status === 'ORDER_CREATED') {
+      return 'AddingItems';
+    } else if (
+      (status === 'MAPPED' || status === 'MAPPING') &&
+      orderStatus === 'MAPPED'
+    ) {
+      return 'DRAFT';
+    } else {
+      return status;
+    }
+  };
 
   const getSequence = (sequenceNumber: any, array: POLines[]) => {
     const sequence = Number(sequenceNumber);
@@ -72,27 +90,32 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         },
 
         coNo: item.erpOrderNumber ?? '-',
-        productTitle: {
-          text:
-            item?.productVariant?.translations &&
-            isArray(item?.productVariant?.translations)
-              ? item?.productVariant?.translations[0]?.name ?? '-'
-              : '-',
-          promotionId:
-            item?.promotionIds && !_.isEmpty(item?.promotionIds)
-              ? Number(item?.promotionIds[0])
-              : 0,
-        },
+        dtProductTitle: (
+          <TexWithTruncate title={item?.distributorProductName ?? '-'} />
+        ),
+        productTitle: (
+          <TextWithOffer
+            text={
+              item?.productVariant?.translations &&
+              isArray(item?.productVariant?.translations)
+                ? item?.productVariant?.translations[0]?.name ?? '-'
+                : '-'
+            }
+            promotionId={
+              item?.promotionIds && !_.isEmpty(item?.promotionIds)
+                ? Number(item?.promotionIds[0])
+                : 0
+            }
+          />
+        ),
         orderNo: {
-          title: item?.refOrderNumberL,
+          title: item?.refOrderNumberL ?? '-',
           isHyperLink: true,
           navigate: () => item?.orderId && handleNavigate(item.orderId),
         },
         status: item?.status ? (
           <OrderStatusTags
-            orderStatus={
-              item?.status === 'ORDER_CREATED' ? 'AddingItems' : item?.status
-            }
+            orderStatus={renderStatus(item?.status)}
             inList={true}
           />
         ) : (
@@ -100,12 +123,30 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
         ),
         packSize: item?.packSize ?? '-',
         uploadedQty: item?.uploadedQty,
+        orderedQty: (
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Text
+              style={{
+                fontSize: 16,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                color: theme.text.primary,
+                marginRight: 2
+              }}
+            >
+              {item?.quantity}
+            </Text>
+            <ProductQuantityInfo
+              orderedQty={item?.quantity ?? 0}
+              uploadedQty={item?.uploadedQty ?? 0}
+              minOrderQty={item?.MOQ ?? 0}
+            />
+          </View>
+        ),
         roundedAmount: item?.roundedAmount ?? '-',
-        pts: getFormattedAmount(Number(item?.unitPrice)),
-        orderedQty: item?.quantity,
         orderedAmt: getFormattedAmount(
           Number(item?.discountedLinePriceWithTax ?? '0')
         ),
+        pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: getFormattedAmount(
           Number(item?.linePriceWithTax) - Number(item?.linePrice) ?? 0
         ),

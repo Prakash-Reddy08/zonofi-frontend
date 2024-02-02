@@ -34,8 +34,11 @@ export const Conversation: React.FC<ConversationProps> = ({
         isThread={isThread}
         channel={currentChannelId}
       />
-      {!_.isEmpty(currentChannelId) && canType && (
-        <MessageInput isThread={isThread} />
+      {currentChannelId && (
+        <MessageInput
+          hidden={currentChannelId && !canType}
+          isThread={isThread}
+        />
       )}
     </Chat>
   );

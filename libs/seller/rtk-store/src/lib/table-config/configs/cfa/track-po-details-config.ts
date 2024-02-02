@@ -6,8 +6,8 @@ export const cfaTrackPODetailsConfig: Record<
 > = {
   sequence: {
     name: 'Sequence',
-    sortField: 'sequence'
-   },
+    sortField: 'sequence',
+  },
   skuCode: {
     name: 'SKU Code',
     field: 'textWithImage',
@@ -21,30 +21,19 @@ export const cfaTrackPODetailsConfig: Record<
     field: 'textWithImage',
     isHyperlink: true,
   },
+  dtProductTitle: {
+    name: 'DT Product Title',
+    isComponent: true,
+  },
   productTitle: {
     name: 'Product Title',
-    field: 'textWidOfferTooltip',
+    isComponent: true,
   },
   pts: { name: 'PTS', alignment: 'flex-end', sortField: 'pts' },
   tax: {
     name: 'Tax',
     alignment: 'flex-end',
     sortField: 'tax',
-  },
-  orderSaving: {
-    name: 'Order Saving',
-    alignment: 'flex-end',
-    sortField: 'orderSavings',
-  },
-  roundedAmount: {
-    name: 'Rounded Amt',
-    sortField: 'roundedAmount',
-    alignment: 'flex-end',
-  },
-  packSize: {
-    name: 'Pack Size',
-    alignment: 'flex-end',
-    sortField: 'packSize',
   },
   uploadedQty: {
     name: 'Uploaded Qty',
@@ -55,6 +44,21 @@ export const cfaTrackPODetailsConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
+  },
+  roundedAmount: {
+    name: 'Rounded Amt',
+    sortField: 'roundedAmount',
+    alignment: 'flex-end',
+  },
+  orderSaving: {
+    name: 'Order Saving',
+    alignment: 'flex-end',
+    sortField: 'orderSavings',
+  },
+  packSize: {
+    name: 'Pack Size',
+    alignment: 'flex-end',
+    sortField: 'packSize',
   },
   coNo: {
     name: 'Co No.',

@@ -102,19 +102,26 @@ export const msgSlice = createSlice({
     },
     updateUnreadMessageCount(
       state,
-      action: PayloadAction<Record<string, UnreadMessageCount>>
+      action: PayloadAction<Record<string, Partial<UnreadMessageCount>>>
     ) {
-      for (const chId in action.payload) {
-        const data = action.payload[chId];
-        state.unreadMessageCount[chId] = data;
-      }
-      const channelUnread = Object.values(state.unreadMessageCount).filter(
+      const { payload } = action;
+      const unreadMessageCount = { ...state.unreadMessageCount };
+
+      Object.entries(payload).forEach(([chId, data]) => {
+        const oldData = unreadMessageCount?.[chId];
+        unreadMessageCount[chId] = oldData
+          ? { ...oldData, ...data }
+          : ({ ...data } as UnreadMessageCount);
+      });
+
+      const channelUnread = Object.values(unreadMessageCount).filter(
         (x) => x.type === '' && x.count > 0
       ).length;
-      const threadUnread = Object.values(state.unreadMessageCount).filter(
+      const threadUnread = Object.values(unreadMessageCount).filter(
         (x) => x.type !== '' && x.count > 0
       ).length;
 
+      state.unreadMessageCount = unreadMessageCount;
       state.hasUnreadMessage = {
         channel: channelUnread !== 0,
         thread: threadUnread !== 0,

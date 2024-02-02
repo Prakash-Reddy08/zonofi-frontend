@@ -429,6 +429,8 @@ export const CfaOrderScreen: React.FC = () => {
     Object.keys(appliedFilters)?.length && appliedFilters,
     pageNo,
     pageSize,
+    poPageNo,
+    poPageSize,
     sortBy,
     sortDirection,
     selectedPrincipal.sellerId,
@@ -457,7 +459,10 @@ export const CfaOrderScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    getFilters();
+    if (selectedTab !== 2) {
+      getFilters();
+    }
+
   }, [selectedTab, selectedPrincipal.sellerId, appliedFilters]);
 
   useEffect(() => {

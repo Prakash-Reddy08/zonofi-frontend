@@ -1,5 +1,6 @@
 import {
   ErrorVariants,
+  HoverToolTip,
   LoadingSpinner,
   OrderStatusEnum,
   ThemeContext,
@@ -74,10 +75,16 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
   const [selectedId, setSelectedId] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<ProductVariants>();
 
-
   const [open, setOpen] = useState(false);
   const ref = useRef(undefined) as any;
   const [position, setPosition] = useState({ top: 0, left: 0, width: 0 });
+
+  const roundUpToNearestMOQ = (oldQty: number, newMOQ: number) => {
+    newMOQ = Math.max(1, Math.floor(newMOQ));
+    oldQty = Math.max(0, Math.floor(oldQty));
+    const roundedQty = Math.ceil(oldQty / newMOQ) * newMOQ;
+    return Math.max(roundedQty, oldQty);
+  };
 
   const openSearch = () => {
     if (ref && ref.current) {
@@ -135,8 +142,10 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
         principalErpSku: currentSelectedProduct?.sku,
       };
       const qty = mappingData?.quantity ?? 0;
-      const systemModifiedQty =
-        qty + (qty % currentSelectedProduct?.minOrderQty);
+      const systemModifiedQty = roundUpToNearestMOQ(
+        qty,
+        currentSelectedProduct?.minOrderQty
+      );
 
       if (fromCart && isMapped) {
         updatePOFileLine({
@@ -288,9 +297,15 @@ export const FindAndMapProduct: React.FC<FindAndMapProductProps> = ({
             style={styles.flexRow}
           >
             {fromCart && isMapped ? (
-              <Image
-                source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
-                style={{ marginLeft: 10 }}
+              <HoverToolTip
+                icon={
+                  <Image
+                    source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
+                    style={{ marginLeft: 10 }}
+                  />
+                }
+                color={'#808285'}
+                content={'Replace'}
               />
             ) : (
               <Text

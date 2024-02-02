@@ -1,4 +1,4 @@
-import React, { lazy, useCallback, useEffect } from 'react';
+import React, { lazy, useEffect } from 'react';
 import {
   Route,
   Routes,
@@ -19,7 +19,6 @@ import {
   HierarchySegmentationLayout,
 } from '../../screens';
 import {
-  MessageEnvelope,
   dispatch,
   getIsAuthenticated,
   getIsLoggedInOnBehalf,
@@ -702,6 +701,19 @@ const AuthNavigator = () => {
       navigate(ALL_ROUTES.LOGIN.path);
     }
   }, []);
+
+  if (
+    !isAuthenticated &&
+    !onboardingRoutes.map(({ value }) => value).includes(location.pathname)
+  ) {
+    return (
+      <Navigate
+        to={ALL_ROUTES.LOGIN.path}
+        replace
+        state={{ refUrl: location.pathname + location.search }}
+      />
+    );
+  }
 
   const permissions = (permissions: string[], element: React.FC) => {
     const hasPermission =
