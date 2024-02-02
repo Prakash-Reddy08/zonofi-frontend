@@ -6,9 +6,7 @@
   "targets": {
     "build": {
       "executor": "@nrwl/webpack:webpack",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
         "compiler": "babel",
@@ -57,8 +55,7 @@
       "options": {
         "buildTarget": "comms-web-app:build",
         "hmr": false,
-        "port": 443,
-        "host": "https://d272hnwgb3u583.cloudfront.net"
+        "port": 4201
       },
       "configurations": {
         "development": {
@@ -71,20 +68,14 @@
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
-      "outputs": [
-        "{options.outputFile}"
-      ],
+      "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": [
-          "apps/comms-web-app/**/*.{ts,tsx,js,jsx}"
-        ]
+        "lintFilePatterns": ["apps/comms-web-app/**/*.{ts,tsx,js,jsx}"]
       }
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": [
-        "{workspaceRoot}/coverage/{projectRoot}"
-      ],
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "jestConfig": "apps/comms-web-app/jest.config.ts",
         "passWithNoTests": true
@@ -95,8 +86,7 @@
       "defaultConfiguration": "development",
       "options": {
         "buildTarget": "comms-web-app:build",
-        "port": 443,
-        "host": "https://d272hnwgb3u583.cloudfront.net"
+        "port": 4201
       },
       "configurations": {
         "development": {

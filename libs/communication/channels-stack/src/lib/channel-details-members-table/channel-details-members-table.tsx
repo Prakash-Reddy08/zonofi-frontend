@@ -2,39 +2,101 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  getSelectedFilterIds,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ListInputItemOptions,
-  getAppliedFilters,
+  upsertChannel,
+  dispatch,
+  getCurrentChannel,
+  getSelectedPrincipalAccount,
+  getUser,
+  getUserData,
   getWorkspaceId,
   useAppSelector,
-  useLazyFilterTeamMembersListQuery,
-  useLazyGetCustomerListSearchQuery,
+  useRemoveChannelMemberMutation,
+  RemoveChannelMemberRequest,
+  ChannelCustomer,
+  ChannelTeamMember,
 } from '@zonofi/seller-rtk-store';
-import { AddMemberButton } from '../add-member-button/add-member-button';
+import WarningModal from '../warning-modal/warning-modal';
 
 /* eslint-disable-next-line */
 export interface ChannelDetailsMembersTableProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  channelData: any;
-  type: number;
+  customers: ChannelCustomer[];
+  teamMembers: ChannelTeamMember[];
+  type: string;
+}
+interface SelectedMember {
+  type: string;
+  id: string;
 }
 
 export const ChannelDetailsMembersTable: React.FC<
   ChannelDetailsMembersTableProps
-> = ({ columnConfig, channelData, type }) => {
+> = ({ columnConfig, customers, teamMembers, type }) => {
   const columns = useReactTableCell(columnConfig);
+  const [removeChannelMember, removeResponse] =
+    useRemoveChannelMemberMutation();
+  const userId = useAppSelector(getUser).id;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [channelMemberList, setChannelMemberList] = useState<string[]>([]);
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const inviteId = useAppSelector(getUserData)?.inviteId;
+  const channel = useAppSelector(getCurrentChannel);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [selectedMember, setSelectedMember] = useState<SelectedMember>({
+    type: '',
+    id: '',
+  });
+
+  useEffect(() => {
+    if (removeResponse?.isSuccess) {
+      if (channel?.channelMembers) {
+        const existingMembers = channel.channelMembers;
+        const { customers, teamMembers } = existingMembers;
+        const updatedMembers = {
+          customers: customers.filter((x) => x.inviteId !== selectedMember.id),
+          teamMembers: teamMembers.filter(
+            (x) => x.inviteId !== selectedMember.id
+          ),
+        };
+        dispatch(
+          upsertChannel({
+            ...channel,
+            channelMembers: updatedMembers,
+          })
+        );
+        setOpenWarningModal(false);
+      } else {
+        setOpenWarningModal(false);
+      }
+    }
+  }, [removeResponse]);
+
+  const removeMember = (type: string, id: string) => {
+    const payload: RemoveChannelMemberRequest = {
+      channelId: channel.id,
+      workspaceId: workspaceId,
+      userId: userId,
+      customerIds: [],
+      memberIds: [],
+      inviteId,
+      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+    };
+    if (type === 'customers') {
+      removeChannelMember({ ...payload, customerIds: [id] });
+    } else {
+      removeChannelMember({ ...payload, memberIds: [id] });
+    }
+  };
 
   const data: any[] = useMemo(() => {
-    if (type === 0) {
-      if (channelData?.customers) {
-        return channelData?.customers?.map((item) => {
+    if (type === 'customer') {
+      if (customers) {
+        return customers?.map((item) => {
           return {
             customerName: {
               companyName: item?.companyName,
@@ -43,31 +105,83 @@ export const ChannelDetailsMembersTable: React.FC<
             customerCode: item.distributorCode,
             city: item.cityName || '-',
             state: item.stateName,
-            added: <></>,
+            action:
+              channel.role === 'ADMIN' ? (
+                <img
+                  src={SHARED_SVGS.DeleteIcon}
+                  alt=""
+                  style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
+                  onClick={() => {
+                    setSelectedMember({
+                      id: item?.inviteId,
+                      type: 'customers',
+                    });
+                    setOpenWarningModal(true);
+                  }}
+                />
+              ) : (
+                <></>
+              ),
           };
         });
       }
     } else {
-      if (channelData?.teamMembers) {
-        return channelData?.teamMembers?.map((item) => {
+      if (teamMembers) {
+        return teamMembers?.map((item) => {
           return {
             teamMemberName: {
               companyName: item?.employeeName,
               textOverflowLimit: 18,
             },
-            type: item?.teamMemberRole?.map((x) => x?.title).join(', '),
-            customerCode: '',
+            type: item?.teamMemberRole
+              ?.map((x: { title: string }) => x?.title)
+              .join(', '),
             city: item?.cityName || '-',
             state: item?.stateName,
-            added: <></>,
+            role: item.role === 'ADMIN' ? 'Admin' : 'Member',
+            action:
+              channel.role === 'ADMIN' || channel?.role === 'CUSTOMERADMIN' ? (
+                <img
+                  src={SHARED_SVGS.DeleteIcon}
+                  alt=""
+                  style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
+                  onClick={() => {
+                    setSelectedMember({
+                      id: item?.inviteId,
+                      type: 'teamMember',
+                    });
+                    setOpenWarningModal(true);
+                  }}
+                />
+              ) : (
+                <></>
+              ),
           };
         });
       }
     }
     return [];
-  }, [type, channelData]);
+  }, [type, customers, teamMembers]);
 
-  return <AllInclusiveTable columns={columns} data={data} />;
+  return (
+    <>
+      <AllInclusiveTable columns={columns} data={data} />
+      <WarningModal
+        open={openWarningModal}
+        heading={'Warning'}
+        content={'Do you want to remove this user?'}
+        primaryButton={{
+          text: 'Cancel',
+          onPress: () => setOpenWarningModal(false),
+        }}
+        onClose={() => setOpenWarningModal(false)}
+        cancelButton={{
+          text: 'Yes',
+          onPress: () => removeMember(selectedMember?.type, selectedMember?.id),
+        }}
+      />
+    </>
+  );
 };
 
 export default ChannelDetailsMembersTable;

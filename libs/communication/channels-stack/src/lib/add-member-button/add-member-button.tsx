@@ -1,29 +1,32 @@
 import {
   AddChannelMemberRequest,
+  ChannelMembers,
   dispatch,
-  getChannelDetailsMapData,
-  getCurrentChannelId,
+  getCurrentChannel,
   getUser,
   getUserData,
   getWorkspaceId,
-  updateChanelDetailsMapData,
   useAddChannelMemberMutation,
   useAppSelector,
-  useLazyGetChannelDetailsQuery,
+  upsertChannel,
+  useRemoveChannelMemberMutation,
+  getSelectedPrincipalAccount,
+  RemoveChannelMemberRequest,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { ActivityIndicator } from 'react-native';
+import WarningModal from '../warning-modal/warning-modal';
 
 interface AddMemberButtonProps {
   memberId: string;
   type: string;
   memberList: string[];
   addMember: (val: string) => void;
-  deleteMember: (val: string) => void;
-  alreadyAdded: boolean;
+  removeMember: (val: string) => void;
+  isDisabled: boolean;
 }
 
 export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
@@ -31,99 +34,177 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   type,
   memberList,
   addMember,
-  deleteMember,
-  alreadyAdded,
+  removeMember,
+  isDisabled,
 }) => {
   const { theme } = useContext(ThemeContext);
 
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
-  const [getChannelDetails, getChannelDetailsResponse] =
-    useLazyGetChannelDetailsQuery();
+  const [removeChannelMember, removeResponse] =
+    useRemoveChannelMemberMutation();
   const userId = useAppSelector(getUser).id;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const channelId = useAppSelector(getCurrentChannelId);
   const inviteId = useAppSelector(getUserData)?.inviteId;
-  const channelDetailsMapData = useAppSelector(getChannelDetailsMapData);
+  const channel = useAppSelector(getCurrentChannel);
+  const [openWarningModal, setOpenWarningModal] = useState(false);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const addPayload: AddChannelMemberRequest = {
+    channelId: channel.id,
+    workspaceId: workspaceId,
+    userId: userId,
+    customerIds: [],
+    members: [],
+    inviteId,
+    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+  };
+
+  const removePayload: RemoveChannelMemberRequest = {
+    channelId: channel.id,
+    workspaceId: workspaceId,
+    userId: userId,
+    customerIds: [],
+    memberIds: [],
+    inviteId,
+    sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+  };
 
   const onAddMember = () => {
-    const payload: AddChannelMemberRequest = {
-      channelId: channelId,
-      workspaceId: workspaceId,
-      userId: userId,
-      customerIds: [],
-      memberIds: [],
-      inviteId,
-    };
     if (type === 'customers') {
-      addChannelMember({ ...payload, customerIds: [memberId] });
+      addChannelMember({ ...addPayload, customerIds: [memberId] });
     } else if (type === 'teamMembers') {
-      addChannelMember({ ...payload, memberIds: [memberId] });
+      addChannelMember({
+        ...addPayload,
+        members: [{ id: memberId, role: 'member' }],
+      });
+    }
+  };
+
+  const onRemoveMember = () => {
+    if (type === 'customers') {
+      removeChannelMember({ ...removePayload, customerIds: [memberId] });
+    } else if (type === 'teamMembers') {
+      removeChannelMember({ ...removePayload, memberIds: [memberId] });
     }
   };
 
   useEffect(() => {
     if (addResponse?.isSuccess) {
-      getChannelDetails({
-        workspaceId: workspaceId,
-        channelId: channelId,
-      });
+      const member = { inviteId: memberId };
+      let updateMembers: ChannelMembers = {
+        customers: type === 'customers' ? [member] : [],
+        teamMembers: type === 'teamMembers' ? [member] : [],
+      };
+      if (channel.channelMembers) {
+        const existingMembers = channel.channelMembers;
+        const { customers, teamMembers } = existingMembers;
+        updateMembers = {
+          customers: [...updateMembers.customers, ...customers],
+          teamMembers: [...updateMembers.teamMembers, ...teamMembers],
+        };
+      }
       addMember(memberId);
+      dispatch(
+        upsertChannel({
+          ...channel,
+          channelMembers: updateMembers,
+        })
+      );
+    } else {
+      setOpenWarningModal(false);
     }
   }, [addResponse]);
 
-  React.useEffect(() => {
-    if (getChannelDetailsResponse.isSuccess) {
-      const currentMap = channelDetailsMapData;
-      dispatch(
-        updateChanelDetailsMapData({
-          ...currentMap,
-          [channelId]: getChannelDetailsResponse.data,
-        })
-      );
+  useEffect(() => {
+    if (removeResponse?.isSuccess) {
+      if (channel?.channelMembers) {
+        const existingMembers = channel.channelMembers;
+        const { customers, teamMembers } = existingMembers;
+        const updatedMembers = {
+          customers: customers.filter((x) => x.inviteId !== memberId),
+          teamMembers: teamMembers.filter((x) => x.inviteId !== memberId),
+        };
+        removeMember(memberId);
+        dispatch(
+          upsertChannel({
+            ...channel,
+            channelMembers: updatedMembers,
+          })
+        );
+      }
     }
-  }, [getChannelDetailsResponse]);
+  }, [removeResponse]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'row' }}>
       {addResponse?.isLoading ? (
         <ActivityIndicator color={'#4481B4'} />
-      ) : memberList?.includes(memberId) || alreadyAdded ? (
+      ) : memberList?.includes(memberId) ? (
         <span
           style={{
             ...theme.fontConfig.semiBold,
             fontSize: 14,
             color: '#6BBE4D',
+            alignItems: 'center',
+            justifyContent: 'center',
+            display: 'flex',
           }}
         >
-          <img alt="" src={SHARED_SVGS.Verified} />
+          <img
+            alt=""
+            src={SHARED_SVGS.Verified}
+            style={{ marginRight: 4, height: 16 }}
+          />
           Added
-          {/* <Icon
-            type="evilicon"
-            name="trash"
-            size={14}
-            color="#808285"
-            style={{ marginLeft: 12 }}
-          /> */}
+          <img
+            src={SHARED_SVGS.DeleteIcon}
+            alt=""
+            style={{
+              marginLeft: 12,
+              height: 16,
+              cursor: 'pointer',
+            }}
+            onClick={() => {
+              setOpenWarningModal(true);
+            }}
+          />
         </span>
       ) : (
         <span
           style={{
             ...theme.fontConfig.semiBold,
             fontSize: 14,
-            color: '#4481B4',
+            color: isDisabled ? '#808285' : '#4481B4',
+            cursor: !isDisabled ? 'pointer' : undefined,
           }}
-          onClick={onAddMember}
+          onClick={() => {
+            !isDisabled && onAddMember();
+          }}
         >
           <Icon
             type="antdesign"
             name="plus"
             size={14}
-            color="#4481B4"
+            color={isDisabled ? '#808285' : '#4481B4'}
             style={{ marginRight: 4 }}
           />
           Add
         </span>
       )}
+      <WarningModal
+        open={openWarningModal}
+        heading={'Warning'}
+        content={'Do you want to remove this user?'}
+        primaryButton={{
+          text: 'Cancel',
+          onPress: () => setOpenWarningModal(false),
+        }}
+        onClose={() => setOpenWarningModal(false)}
+        cancelButton={{
+          text: 'Yes',
+          onPress: onRemoveMember,
+        }}
+      />
     </div>
   );
 };

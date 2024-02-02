@@ -61,7 +61,7 @@ const CustomerHelpSingleSectionContent = (
   };
 
   const pickCustomersDocuments = async () => {
-    let result = await getCSVDocumentAsync({
+    const result = await getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
       mapper: [],

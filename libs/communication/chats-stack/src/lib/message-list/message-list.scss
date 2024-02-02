@@ -9,7 +9,7 @@
   --msg-list__margin: 0 16px;
   --msg-list__unread__background: var(--chat--light__color--2);
   --msg-list__unread__borderRadius: 20px;
-  --msg-list__unread__color: var(--chat--light__background--2);
+  --msg-list__unread__color: var(--chat--light__background--1);
   --msg-list__unread__fontSize: 13px;
   --msg-list__unread__fontWeight: 400;
   --msg-list__unread__padding: 8px 16px;
@@ -54,13 +54,14 @@
   --msg__time__fontSize: 12px;
   --msg__time__fontWeight: 400;
   --msg__time__padding: 0;
-  --msg__status__display: block;
+  --msg__status__display: flex;
   --msg__status__color: var(--chat--light__color--2);
   --msg__status__fontSize: 12px;
   --msg__status__fontWeight: 400;
   --msg__status__padding: 0;
   --msg__status__fontStyle: italic;
-  --msg__title__alignItems: baseline;
+  --msg__status__alignItems: center;
+  --msg__title__alignItems: center;
   --msg__title__display: flex;
   --msg__title__flexDirection: row;
   --msg__title__margin: 0 0 10px;
@@ -84,6 +85,8 @@
   --msg__reaction__margin: 10px 5px 0 0;
   --msg__reaction__padding: 0 7px 0 3px;
   --msg__reaction__wordSpacing: 2px;
+
+  --msg__issue-thread__border: 2px solid var(--chat--light__border--1);
 }
 
 /* ************************
@@ -167,13 +170,9 @@
 }
 
 .pn-msg {
-  align-items: var(--msg__alignItems);
-  display: flex;
-  flex-direction: var(--msg__flexDirection);
   height: var(--msg__height);
   padding: var(--msg__padding);
   position: relative;
-  flex-wrap: wrap;
 
   &:hover {
     background: var(--msg--hover__background);
@@ -181,6 +180,13 @@
     .pn-msg__actions {
       display: flex;
     }
+  }
+
+  &__current {
+    align-items: var(--msg__alignItems);
+    display: flex;
+    flex-direction: var(--msg__flexDirection);
+    flex-wrap: wrap;
   }
 
   &__main {
@@ -200,6 +206,24 @@
     font-family: var(--msg__fontFamily);
     flex-wrap: wrap;
     width: 100%;
+  }
+
+  &__forwarded {
+    border-left: 4px solid var(--chat--light__color--3);
+    padding-left: 8px;
+    display: flex;
+    flex-direction: var(--msg__flexDirection);
+    width: 100%;
+  }
+
+  &__issue-thread {
+    height: 45px;
+    width: 30px;
+    border-top: var(--msg__issue-thread__border);
+    border-left: var(--msg__issue-thread__border);
+    margin-top: 20px;
+    margin-left: 20px;
+    border-top-left-radius: 20px;
   }
 
   &__title {
@@ -238,6 +262,7 @@
     font-weight: var(--msg__status__fontWeight);
     padding: var(--msg__status__padding);
     font-family: var(--msg__fontFamily);
+    align-items: var(--msg__status__alignItems);
   }
 
   &__edited {
@@ -248,6 +273,18 @@
     padding: var(--msg__status__padding);
     font-family: var(--msg__fontFamily);
     font-style: var(--msg__status__fontStyle);
+  }
+
+  &__forward {
+    display: var(--msg__status__display);
+    color: var(--msg__status__color);
+    font-size: var(--msg__status__fontSize);
+    font-weight: var(--msg__status__fontWeight);
+    padding: var(--msg__status__padding);
+    font-family: var(--msg__fontFamily);
+    font-style: var(--msg__status__fontStyle);
+    align-items: center;
+    flex-direction: row;
   }
 
   &__reaction {
@@ -326,6 +363,23 @@
 
   &__nonImage {
     color: var(--msg__bubble__color);
+  }
+
+  &__view-thread {
+    font-family: var(--msg__fontFamily);
+    font-size: 12px;
+    color: var(--chat--light__color--2);
+    cursor: pointer;
+    margin-left: 50px;
+    margin-top: 6px;
+
+    &:hover {
+      background: var(--msg-list__background);
+      padding: 4px;
+      border-radius: 8px;
+      border: var(--msg__reaction--hover__border);
+      width: fit-content;
+    }
   }
 }
 
@@ -449,4 +503,14 @@
       margin-right: 4px;
     }
   }
+}
+
+.pn-msg__empty {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--msg__fontFamily);
+  font-size: 20px;
+  color: var(--chat--light__color--1);
 }

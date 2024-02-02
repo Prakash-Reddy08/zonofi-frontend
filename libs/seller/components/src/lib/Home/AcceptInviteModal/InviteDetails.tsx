@@ -2,7 +2,6 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import {
   PrincipalInvite,
   dispatch,
-  getPrincipalWorkspaceDetails,
   getWorkspaceId,
   showToast,
   useAcceptPrincipalInviteMutation,
@@ -46,6 +45,7 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
   const verifyContact = () => {
     sendOTP({
       mobile: `091${selectedInvite?.phone?.slice(3)}`,
+      authChannel: 'mobile',
     });
   };
 
@@ -70,7 +70,9 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
   useEffect(() => {
     if (sendOTPResponse?.data) {
       setVerifyContact(true);
-      if (sendOTPResponse?.data?.mobile?.message === Strings.OTP_MAX_LIMIT_MSG) {
+      if (
+        sendOTPResponse?.data?.mobile?.message === Strings.OTP_MAX_LIMIT_MSG
+      ) {
         dispatch(
           showToast({
             canDisplay: true,

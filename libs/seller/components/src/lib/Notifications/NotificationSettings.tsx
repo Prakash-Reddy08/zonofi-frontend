@@ -158,6 +158,7 @@ export const NotificationSettings: React.FC = () => {
       await updateNotifications({
         workspaceId,
         NotificationPreferences: NotificationPreferences,
+        sellerWorkspaceId: workspaceId,
       });
     } catch (e) {
       console.log('error', e);
@@ -187,6 +188,7 @@ export const NotificationSettings: React.FC = () => {
             fontSize: 16,
             color: theme.enableEdit ? '#9295A5' : theme.text.primary,
             fontFamily: theme.fontConfig.semiBold.fontFamily,
+            marginBottom: 5,
           }}
         >
           Notification Settings
@@ -302,6 +304,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingHorizontal: 20,
     width: '98.6%',
+    maxHeight: '89.5vh',
     height: '99%',
     borderRadius: 4,
     position: 'relative',

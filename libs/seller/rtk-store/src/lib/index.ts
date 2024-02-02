@@ -41,4 +41,7 @@ export * from './returns';
 export * from './notifications';
 export * from './reports';
 export * from './super-admin';
-export * from './communication';
+export * from './channel';
+export * from './message';
+export * from './drawer-config';
+export * from './thread';

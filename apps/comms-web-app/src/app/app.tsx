@@ -1,54 +1,35 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { PersistGate } from 'redux-persist/integration/react';
 import {
-  getUserData,
+  dispatch,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
   persistor,
+  updateUnreadMessageCount,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { AppNavigator } from './navigation/app-navigator';
-import PubNub from 'pubnub';
-import { PubNubProvider } from 'pubnub-react';
-import { DevTools } from 'jotai-devtools';
-import { Provider, createStore } from 'jotai';
+import { usePubNub } from 'pubnub-react';
+import { useGetUnreadMessageCount } from '@zonofi/shared';
 
 function App(): JSX.Element {
-  const userId = useAppSelector(getUserData).id;
+  const pubnub = usePubNub();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
-  const pubnub = new PubNub({
-    publishKey: 'pub-c-03b2a2d2-188f-4eaf-8871-fd9a5c969e3b',
-    subscribeKey: 'sub-c-b591f5ea-228c-11eb-bca3-12c13681665f',
-    userId: userId,
-  });
+  const { unreadMessages } = useGetUnreadMessageCount(
+    pubnub,
+    selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
+  );
 
-  pubnub.addListener({
-    message: (msg) => {
-      const pubnubUUID = pubnub.getUUID();
+  useEffect(() => {
+    dispatch(updateUnreadMessageCount(unreadMessages));
+  }, [unreadMessages]);
 
-      if (pubnubUUID !== msg.publisher) {
-        pubnub.addMessageAction(
-          {
-            channel: msg.channel,
-            messageTimetoken: msg.timetoken,
-            action: { type: 'status', value: 'delivered' },
-          },
-          function (status, response) {
-            console.log(status, response);
-          }
-        );
-      }
-    },
-  });
-
-  const customStore = createStore();
   return (
-    <Provider store={customStore}>
-      <DevTools store={customStore} />
-      <PersistGate loading={null} persistor={persistor}>
-        <PubNubProvider client={pubnub}>
-          <AppNavigator />
-        </PubNubProvider>
-      </PersistGate>
-    </Provider>
+    <PersistGate loading={null} persistor={persistor}>
+      <AppNavigator />
+    </PersistGate>
   );
 }
 

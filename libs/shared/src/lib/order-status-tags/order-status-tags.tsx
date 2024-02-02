@@ -1,4 +1,6 @@
-import { OrderStatusEnum, ThemeContext, Tag, Theme } from '@zonofi/shared';
+import Tag from '../tag/tag';
+import { OrderStatusEnum, Theme } from '../types';
+import { ThemeContext } from '../contexts/ThemeContext';
 import React, { useContext } from 'react';
 import { View, ViewStyle } from 'react-native';
 
@@ -49,6 +51,10 @@ export const getOrderStatusText = (
       return 'BILLED';
     case OrderStatusEnum.DISPATCHED:
       return 'DISPATCHED';
+    case OrderStatusEnum.ADDING_ITEMS:
+      return 'IN-CART';
+    case OrderStatusEnum.DRAFT:
+      return 'DRAFT'  
     default:
       return orderStatus?.toUpperCase();
   }
@@ -81,6 +87,10 @@ export const getOrderStatusTagStyle = (
     case OrderStatusEnum.BILLED:
     case OrderStatusEnum.DISPATCHED:
       return theme.orderStatusTags.billed;
+    case OrderStatusEnum.ADDING_ITEMS:
+      return theme.orderStatusTags.inCart;
+    case OrderStatusEnum.DRAFT:
+      return theme.orderStatusTags.draft;
     default:
       return theme.orderStatusTags.waiting;
   }

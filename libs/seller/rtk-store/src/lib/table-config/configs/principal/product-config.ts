@@ -16,4 +16,8 @@ export const principalProductConfig: Record<
   ptr: { name: 'PTR', alignment: 'flex-end' },
   margin: { name: 'Margin', alignment: 'flex-end' },
   packSize: { name: 'Pack Size', alignment: 'flex-end' },
+  action: {
+    name: '',
+    field: 'component',
+  },
 };

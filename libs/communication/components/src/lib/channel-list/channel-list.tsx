@@ -1,7 +1,6 @@
-import { ReactNode } from "react";
-import { useAtom } from "jotai";
-import { ChannelEntity } from "../types";
-import { ThemeAtom, CurrentChannelAtom } from "../state-atoms";
+import { ReactNode } from 'react';
+import { ChannelEntity } from '../types';
+import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export interface CommonChannelListProps {
   children?: ReactNode;
@@ -28,8 +27,7 @@ export interface CommonChannelListProps {
  * the current channel passed to the Chat provider.
  */
 export const useChannelListCore = (props: CommonChannelListProps) => {
-  const [currentChannel] = useAtom(CurrentChannelAtom);
-  const [theme] = useAtom(ThemeAtom);
+  const currentChannel = useAppSelector(getCurrentChannelId);
 
   /*
   /* Helper functions
@@ -40,11 +38,13 @@ export const useChannelListCore = (props: CommonChannelListProps) => {
 
   const channelSorter = (a: ChannelEntity, b: ChannelEntity) => {
     if (props.sort) return props.sort(a, b);
-    return a?.name?.localeCompare(b.name as string, "en", { sensitivity: "base" });
+    return a?.name?.localeCompare(b.name as string, 'en', {
+      sensitivity: 'base',
+    });
   };
 
   const channelFromString = (channel: ChannelEntity | string) => {
-    if (typeof channel === "string") {
+    if (typeof channel === 'string') {
       return {
         id: channel,
         name: channel,
@@ -61,5 +61,10 @@ export const useChannelListCore = (props: CommonChannelListProps) => {
     if (props.onChannelSwitched) props.onChannelSwitched(channel);
   };
 
-  return { channelFromString, channelSorter, isChannelActive, switchChannel, theme };
+  return {
+    channelFromString,
+    channelSorter,
+    isChannelActive,
+    switchChannel,
+  };
 };

@@ -338,6 +338,7 @@ export enum OrderStatusEnum {
   ORDER_CREATED = 'ORDER_CREATED',
   ORDER_SUBMITTED = 'ORDER_SUBMITTED',
   MAPPED = 'MAPPED',
+  RE_MAPPED = 'RE_MAPPED',
   UNMAPPED = 'UNMAPPED',
   APPROVED = 'Approved',
   APPROVED_BY_CFA = 'APPROVED BY CFA',
@@ -352,6 +353,7 @@ export enum OrderStatusEnum {
   DISPATCHED = 'DISPATCHED',
   PARSING_FAILED = 'PARSING_FAILED',
   MAPPING_FAILED = 'MAPPING_FAILED',
+  DRAFT = 'DRAFT'
 }
 
 export enum HeadDivisionsEnum {
@@ -496,10 +498,17 @@ export enum ReturnOrderLineStatusEnum {
   Rejected = 'REJECTED',
 }
 
+export enum ModalType {
+  NATIVE = 'Native',
+  MUI = 'Mui',
+}
+
 export enum MessageType {
   TEXT = 'text',
   FILE = 'file',
   IMAGE = 'image',
+  FORWARD = 'forward',
+  ISSUE = 'issue',
 }
 
 export enum AppId {
@@ -520,4 +529,9 @@ export enum ChannelDetailsTabs {
   ABOUT = 'about',
   MEDIA = 'media',
   MEMBERS = 'members',
+}
+
+export enum AssignAction {
+  TO_CUSTOMER = 'AssignTeamMemberToCustomer',
+  TO_TEAM_MEMBER = 'AssignCustomerToTeamMember',
 }

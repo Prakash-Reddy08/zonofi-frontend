@@ -1,5 +1,8 @@
 import { CustomAvatar } from '@zonofi/seller-components';
 import {
+  clearAllChannelData,
+  clearAllThreadsData,
+  clearUnreadData,
   dispatch,
   getLinkedWorkspaces,
   getSelectedPrincipalAccount,
@@ -99,6 +102,9 @@ const PrincipalSelectionDropDownButton = ({
                   spaceName: el.spaceName,
                 })
               );
+              dispatch(clearAllChannelData());
+              dispatch(clearAllThreadsData());
+              dispatch(clearUnreadData());
               navigate(
                 location.pathname.replace(
                   selectedLinkedWorkSpace.spaceName,

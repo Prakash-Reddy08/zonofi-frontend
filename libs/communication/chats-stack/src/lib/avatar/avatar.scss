@@ -4,10 +4,12 @@
 
 :root {
   --avatar__display: flex;
-  --avatar__margin: 2px 18px 0 0;
+  --avatar__margin: 2px 8px 0 0;
   --avatar__background: var(--chat--light__background--1);
   --avatar__borderRadius: 90px;
   --avatar__fontFamily: var(--chat__fontFamily);
+  --avatar__mini__fontSize: 12px;
+  --avatar__mini__size: 25px;
   --avatar__small__fontSize: 16px;
   --avatar__small__size: 40px;
   --avatar__medium__fontSize: 24px;
@@ -26,20 +28,26 @@
   margin: var(--avatar__margin);
   font-family: var(--avatar__fontFamily);
 
+  &__mini {
+    // font-size: var(--avatar__mini__fontSize);
+    height: var(--avatar__mini__size);
+    width: var(--avatar__mini__size);
+  }
+
   &__small {
-    font-size: var(--avatar__small__fontSize);
+    // font-size: var(--avatar__small__fontSize);
     height: var(--avatar__small__size);
     width: var(--avatar__small__size);
   }
 
   &__medium {
-    font-size: var(--avatar__medium__fontSize);
+    // font-size: var(--avatar__medium__fontSize);
     height: var(--avatar__medium__size);
     width: var(--avatar__medium__size);
   }
 
   &__large {
-    font-size: var(--avatar__large__fontSize);
+    // font-size: var(--avatar__large__fontSize);
     height: var(--avatar__large__size);
     width: var(--avatar__large__size);
   }

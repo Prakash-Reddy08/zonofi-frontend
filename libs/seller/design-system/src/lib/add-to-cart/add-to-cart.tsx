@@ -13,6 +13,7 @@ import {
   TextInput,
   ActivityIndicator,
   StyleSheet,
+  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
@@ -39,6 +40,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Z_SVGS } from '../assets';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 interface AddToCartProps {
@@ -49,6 +51,8 @@ interface AddToCartProps {
   fromCart?: boolean;
   keyboardItemMetaData?: KeyboardItemMetaData;
   isQtyInfo?: boolean;
+  isMapped?: boolean;
+  remappedContent?: JSX.Element | null;
 }
 
 enum Action {
@@ -65,6 +69,8 @@ export const AddToCart: React.FC<AddToCartProps> = ({
   defaultMOQ,
   keyboardItemMetaData,
   isQtyInfo,
+  isMapped,
+  remappedContent,
 }) => {
   const [post, response] = useUpdateActiveOrderItemMutation();
   const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
@@ -619,16 +625,12 @@ export const AddToCart: React.FC<AddToCartProps> = ({
             />
           </TouchableOpacity>
         </View>
+        {fromCart && isMapped && remappedContent && remappedContent}
         <TouchableOpacity
           onPress={() => setOpenWarningModal(true)}
           style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
         >
-          <Icon
-            type="feather"
-            name="trash-2"
-            color={colors.cadetGrey.color}
-            size={22}
-          />
+          <Image source={{ uri: Z_SVGS.DeleteIcon, height: 28, width: 28 }} />
         </TouchableOpacity>
       </View>
       {moqError && (

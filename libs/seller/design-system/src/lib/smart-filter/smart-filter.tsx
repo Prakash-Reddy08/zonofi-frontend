@@ -93,8 +93,32 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const { theme } = currentTheme;
   const [requiredKeys, setRequiredKeys] = useState<string[]>([]);
   const [listKey, setListKey] = useState(1);
-  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type'];
+  const optionOnlyKeyList = ['Scheme Status', 'Scheme Type', 'By Alphabets'];
+  const optionNumOfColumnKeyList = ['By Alphabets'];
   const scrollViewRef = useRef() as any;
+
+  const importSource = [
+    {
+      id: 'upload',
+      value: 'Upload Order',
+      selected: false,
+      eitherOr: true,
+    },
+    {
+      id: 'e-mail',
+      value: 'Email Order',
+      selected: false,
+      eitherOr: true,
+    },
+
+    {
+      id: 'dt-erp',
+      value: 'DT-ERP Order',
+      selected: false,
+      eitherOr: true,
+    },
+  ];
+
   useEffect(() => {
     setRequiredKeys([
       ...(listInputItemOptions ?? []),
@@ -112,7 +136,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             workspaceId && hierarchyRoutesList(workspaceId);
             break;
           case ListInputItemOptions.teamMembers:
-            workspaceId && teamMemberList({ workspaceId });
+            workspaceId &&
+              teamMemberList({
+                workspaceId,
+                includeInactive: true,
+                includePendingInvites: true,
+              });
             break;
           case ListInputItemOptions.multiMapping:
             dispatch(
@@ -162,33 +191,24 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 key: ListInputItemOptions.importSource,
                 inputItems: [
                   {
-                    id: 'upload',
-                    value: 'Upload',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'e-mail',
-                    value: 'E-Mail',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
                     id: 'manual',
-                    value: 'Manul',
+                    value: 'Manual Order',
                     selected: false,
                     eitherOr: true,
                   },
-                  {
-                    id: 'dt-erp',
-                    value: 'DT-ERP',
-                    selected: false,
-                    eitherOr: true,
-                  },
+                  ...importSource
                 ],
               })
             );
             break;
+          case ListInputItemOptions.poImportSource:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.poImportSource,
+                inputItems: importSource,
+              })
+            );
+            break;  
           case ListInputItemOptions.distributors:
             workspaceId &&
               customersList({
@@ -463,6 +483,61 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
+          case ListInputItemOptions.poOrderStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.poOrderStatus,
+                inputItems: [
+                  { id: 'MAPPED', value: 'Draft', selected: false },
+                  { id: 'UNMAPPED', value: 'Un Mapped', selected: false },
+                  { id: 'PRODUCT_NOT_FOUND', value: 'Product Not Found', selected: false },
+                  { id: 'LOCKED', value: 'Locked', selected: false },
+                  { id: 'MAPPING_FAILED', value: 'Mapping Failed', selected: false },
+                  { id: 'ORDER_SUBMITTED', value: 'Order Submitted', selected: false },
+                  { id: 'ORDER_CREATED', value: 'In Cart', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.view:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.view,
+                inputItems: [
+                  {
+                    id: 'notAdded',
+                    value: 'Not Added',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                  {
+                    id: 'alreadyAdded',
+                    value: 'Already Added',
+                    selected: false,
+                    eitherOr: true,
+                  },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.alphabets:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.alphabets,
+                inputItems: [
+                  { id: 'a-c', value: 'A-C', selected: false, eitherOr: true },
+                  { id: 'd-f', value: 'D-F', selected: false, eitherOr: true },
+                  { id: 'g-i', value: 'G-I', selected: false, eitherOr: true },
+                  { id: 'j-l', value: 'J-L', selected: false, eitherOr: true },
+                  { id: 'm-p', value: 'M-P', selected: false, eitherOr: true },
+                  { id: 'q-s', value: 'Q-S', selected: false, eitherOr: true },
+                  { id: 't-v', value: 'T-V', selected: false, eitherOr: true },
+                  { id: 'w-z', value: 'W-Z', selected: false, eitherOr: true },
+                ],
+              })
+            );
+            break;
+
           default:
             break;
         }
@@ -495,7 +570,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           })
         );
       });
-  }, [salesPage, selectedPrincipal, workspaceId]);
+  }, [salesPage, selectedPrincipal, workspaceId, listInputItemOptions]);
 
   const storeFilterInputs = useAppSelector(getFilters);
   const getBooleanInputItem = () => {
@@ -584,7 +659,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                   }
                   // horizontal={true}
                   extraData={storeFilterInputs?.listInputItem[key]}
-                  numColumns={2}
+                  numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
                   // style={styles.listStyle}
                   renderItem={({ item }) => (
                     <SmartFilterCheckListItem
@@ -818,7 +893,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
         }}
         open={open}
         contentStyle={{
-          zIndex: 1500,
+          zIndex: 150000,
           boxShadow: '0px 2px 4px #00000014',
         }}
       >

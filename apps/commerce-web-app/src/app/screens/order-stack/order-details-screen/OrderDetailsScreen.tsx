@@ -15,6 +15,7 @@ import {
   CustomSvg,
   Modal,
   Button,
+  SHARED_SVGS,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -93,7 +94,6 @@ export const OrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
 
   const [filteredData, setFilteredData] = useState<LineData[]>([]);
-  const [oldLinesData, setOldLinesData] = useState<EditLineData[]>([]);
   const [editableData, setEditableData] = useState<EditLineData[]>([]);
   const [filteredEditableData, setFilteredEditableData] = useState<
     EditLineData[]
@@ -364,9 +364,9 @@ export const OrderDetailsScreen: React.FC = () => {
       if (sortBy === 'sequence') {
         const data = [...filteredData];
         if (sortDirection === 'ASC') {
-          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
-        } else {
           setFilteredData(data?.sort((a, b) => b?.sequence - a?.sequence));
+        } else {
+          setFilteredData(data?.sort((a, b) => a?.sequence - b?.sequence));
         }
         return;
       }
@@ -375,6 +375,7 @@ export const OrderDetailsScreen: React.FC = () => {
       if (
         workspaceId &&
         orderId &&
+        sortBy !== 'sequence' &&
         (_.isUndefined(multiMappingId) ||
           isAppliedFilter ||
           !_.isUndefined(multiMappingId))
@@ -391,6 +392,10 @@ export const OrderDetailsScreen: React.FC = () => {
     sortBy,
     sortDirection,
   ]);
+
+  useEffect(() => {
+    setSortBy('');
+  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
     if (workspaceId && orderId && _.isUndefined(multiMappingId)) {
@@ -434,45 +439,34 @@ export const OrderDetailsScreen: React.FC = () => {
   };
 
   const onSaveChanges = () => {
-    const oldLines = oldLinesData;
     const newLines = [...editableData];
 
     const updatedLines: UpdatedLine[] = [];
 
-    newLines?.forEach((line) => {
-      const lineData = {
-        productVariantId: line?.productVariantId,
-        poFileLineId: line?.poFileLineId,
-        quantity: line?.newQty?.toString(),
-      };
-      if (
-        line?.remapped &&
-        !(
-          location?.state?.importSource === 'manual' ||
-          importSource === 'manual'
-        )
-      ) {
-        updatedLines?.push({
-          ...lineData,
-          orderLineId: line?.orderLineId,
-        });
-      } else {
-        updatedLines?.push(lineData);
-      }
-    });
-
-    const currentLines = newLines?.map((x) => x?.productVariantId);
-
-    const deletedLines = oldLines?.filter(
-      (x) => !currentLines?.includes(x?.productVariantId) && x?.deleted
-    );
-    deletedLines?.forEach((line) => {
-      updatedLines?.push({
-        productVariantId: line?.productVariantId,
-        poFileLineId: line?.poFileLineId,
-        quantity: '0',
+    newLines
+      ?.filter((item) => item?.isEdited)
+      ?.forEach((line) => {
+        const lineData = {
+          productVariantId: line?.productVariantId,
+          poFileLineId: line?.poFileLineId,
+          quantity: line?.deleted ? '0' : line?.newQty?.toString(),
+        };
+        if (
+          line?.remapped &&
+          !(
+            location?.state?.importSource === 'manual' ||
+            importSource === 'manual'
+          )
+        ) {
+          updatedLines?.push({
+            ...lineData,
+            orderLineId: line?.orderLineId,
+          });
+        } else {
+          updatedLines?.push(lineData);
+        }
       });
-    });
+
     saveChanges({
       workspaceId: workspaceId,
       body: {
@@ -483,26 +477,36 @@ export const OrderDetailsScreen: React.FC = () => {
     });
   };
 
-  const getErrorMessages = (msg: string[]) => {
+  const getErrorMessages = (
+    errors:
+      | string[]
+      | {
+          msg: string;
+          productVariantId: number;
+        }[]
+  ) => {
     let productNames = '';
-    msg?.forEach((string) => {
-      const str = string
-        ?.replace('The added product ', '')
-        ?.replace(' does not belong to the given head division', '')
-        ?.replace('cannot be mapped to the product variant', '');
-      productNames = productNames + (msg?.length > 1 ? `${str}, ` : `${str} `);
-    });
-    setErrorMessage(
-      `Product${
-        msg?.length > 1 ? 's' : ''
-      } ${productNames} Cannot be added as ${
-        msg?.length > 1 ? 'they do' : 'it does'
-      } not belong to the Order Header division`
-    );
-    setToast(true);
-    setTimeout(() => {
-      setToast(false);
-    }, 12000);
+    if (typeof errors[0] === 'string') {
+      errors?.forEach((string) => {
+        const str = string
+          ?.replace('The added product ', '')
+          ?.replace(' does not belong to the given head division', '')
+          ?.replace('cannot be mapped to the product variant', '');
+        productNames =
+          productNames + (errors?.length > 1 ? `${str}, ` : `${str} `);
+      });
+      setErrorMessage(
+        `Product${
+          errors?.length > 1 ? 's' : ''
+        } ${productNames} Cannot be added as ${
+          errors?.length > 1 ? 'they do' : 'it does'
+        } not belong to the Order Header division`
+      );
+      setToast(true);
+      setTimeout(() => {
+        setToast(false);
+      }, 12000);
+    }
   };
 
   useEffect(() => {
@@ -654,9 +658,9 @@ export const OrderDetailsScreen: React.FC = () => {
 
       if (sortBy === 'sequence') {
         if (sortDirection === 'ASC') {
-          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
-        } else {
           tempData = tempData?.sort((a, b) => b?.sequence - a?.sequence);
+        } else {
+          tempData = tempData?.sort((a, b) => a?.sequence - b?.sequence);
         }
       }
 
@@ -711,6 +715,7 @@ export const OrderDetailsScreen: React.FC = () => {
     if (
       workspaceId &&
       orderId &&
+      sortBy !== 'sequence' &&
       (_.isUndefined(multiMappingId) ||
         isAppliedFilter ||
         !_.isUndefined(multiMappingId))
@@ -805,44 +810,56 @@ export const OrderDetailsScreen: React.FC = () => {
     updatedLineData: EditLineData,
     newLines?: EditLineData[]
   ) => {
+    const selectedLineIndex = editableData?.findIndex(
+      (line) => line?.productVariantId === productVariantId
+    );
     switch (actionType) {
       case 'addLine':
         setEditableData((prevState) => {
           return [...prevState, updatedLineData];
         });
         break;
-      case 'updateLine':
-        const selectedLineIndex = editableData?.findIndex(
-          (line) => line?.productVariantId === productVariantId
-        );
+      case 'remapLine':
         if (selectedLineIndex !== -1) {
-          const remapped =
-            editableData[selectedLineIndex]?.productVariantId !==
-            updatedLineData?.productVariantId;
           const newEditableData = [...editableData];
-
           newEditableData[selectedLineIndex] = {
             ...updatedLineData,
-            remapped,
+            remapped: true,
+          };
+          setEditableData(newEditableData);
+        }
+        break;
+      case 'updateLine':
+        if (selectedLineIndex !== -1) {
+          const newEditableData = [...editableData];
+          newEditableData[selectedLineIndex] = {
+            ...updatedLineData,
           };
           setEditableData(newEditableData);
         }
         break;
       case 'deleteLine':
         setEditableData((prevState) => {
-          return prevState?.filter(
-            (line) => line?.productVariantId !== productVariantId
-          );
-        });
-        setOldLinesData(
-          oldLinesData?.map((data) =>
+          return prevState?.map((data) =>
             data?.productVariantId === productVariantId
               ? {
                   ...data,
+                  isEdited: true,
                   deleted: true,
                 }
               : data
-          )
+          );
+        });
+        break;
+      case 'errorLine':
+        setEditableData(
+          editableData?.map((data) => {
+            if (data?.productVariantId === productVariantId) {
+              return { ...data, moqError: updatedLineData.moqError };
+            } else {
+              return data;
+            }
+          })
         );
         break;
       case 'addMultipleLines':
@@ -970,7 +987,7 @@ export const OrderDetailsScreen: React.FC = () => {
           <View style={styles.warningModalIconContainer}>
             {content.type === 'warning' ? (
               <Image
-                source={{ uri: SVGS.WarningSymbol }}
+                source={{ uri: SHARED_SVGS.WarningIcon }}
                 style={{
                   height: 100,
                   width: 100,
@@ -1141,10 +1158,10 @@ export const OrderDetailsScreen: React.FC = () => {
           minOrderQty: line?.minOrderQty || 1,
           remapped: false,
           deleted: false,
+          moqError: false,
         })
       );
       setEditableData(filteredData);
-      setOldLinesData(filteredData);
     }
   }, [isEdit]);
 
@@ -1309,10 +1326,9 @@ export const OrderDetailsScreen: React.FC = () => {
         </View>
         <View style={{ zIndex: 0, flex: 1 }}>
           {response?.isLoading ? (
-            // <View style={{ height: '100vh' }}>
-            //   <LoadingSpinner size={'large'} />
-            // </View>
-            <TableSkeleton columnCount={5} />
+            <View style={{ height: '72vh' }}>
+              <TableSkeleton columnCount={5} />
+            </View>
           ) : !_.isEmpty(filteredData) ? (
             isEdit ? (
               !_.isEmpty(filteredEditableData) ? (
@@ -1369,6 +1385,7 @@ export const OrderDetailsScreen: React.FC = () => {
           ) : (
             <EmptyView
               image={SVGS.NoProducts}
+              minHeight={'72vh'}
               header={
                 filterEmpty
                   ? 'Sorry, we couldn’t find any orders.'
@@ -1486,4 +1503,3 @@ const styles = StyleSheet.create({
     width: '85%',
   },
 });
-

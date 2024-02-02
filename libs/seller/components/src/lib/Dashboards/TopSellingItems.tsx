@@ -105,6 +105,8 @@ export const TopSellingItems: React.FC<Props> = ({ data, columnConfig, headerTex
         }}
         columns={columns}
         data={getRowCellDataMap(data) ?? []}
+        minHeight={330}
+        maxHeight={330}
       />
     </View>
   );
@@ -118,6 +120,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#DFE0E0',
     borderRadius: 8,
+    minWidth: 420,
+    flexBasis: '36%',  
   },
   header: {
     justifyContent: 'space-between',

@@ -3,6 +3,13 @@ import { ThemeContext, globalStyles } from '@zonofi/shared';
 import * as React from 'react';
 import './styles.css';
 import Icon from 'react-native-easy-icon';
+import {
+  dispatch,
+  getChannelListSearchQuery,
+  resetUpdateChannelListForUnread,
+  updateChannelListSearchQuery,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 interface IChannelsSidePanelSearchProps {
   test?: any;
@@ -12,6 +19,14 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
   IChannelsSidePanelSearchProps
 > = (props) => {
   const { theme } = React.useContext(ThemeContext);
+  const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
+
+  React.useEffect(() => {
+    return () => {
+      dispatch(updateChannelListSearchQuery(''));
+      dispatch(resetUpdateChannelListForUnread());
+    };
+  }, []);
   return (
     <div
       style={{
@@ -42,11 +57,26 @@ export const ChannelsSidePanelSearch: React.FunctionComponent<
             width: 'auto',
           }}
           disableUnderline={true}
+          value={channelListSearchQuery}
+          onChange={(e) => {
+            dispatch(updateChannelListSearchQuery(e.target.value));
+          }}
           sx={{ ...theme.fontConfig.semiBold, fontSize: 14, color: '#808285' }}
           placeholder="    Search channel or folder"
           endAdornment={
-            <InputAdornment position="end" style={{ marginRight: 16 }}>
-              <Icon type="antdesign" size={20} name="search1" color="#BFC0C2" />
+            <InputAdornment
+              onClick={() => {
+                dispatch(updateChannelListSearchQuery(''));
+              }}
+              position="end"
+              style={{ marginRight: 16, cursor: 'pointer' }}
+            >
+              <Icon
+                type="antdesign"
+                size={20}
+                name={channelListSearchQuery === '' ? 'search1' : 'close'}
+                color="#BFC0C2"
+              />
             </InputAdornment>
           }
         />

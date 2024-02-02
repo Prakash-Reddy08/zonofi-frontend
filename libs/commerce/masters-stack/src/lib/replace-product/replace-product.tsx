@@ -7,6 +7,8 @@ import {
   colors,
   highlight,
   Modal as CustomModal,
+  SHARED_SVGS,
+  HoverToolTip,
 } from '@zonofi/shared';
 import { Modal } from 'react-bootstrap';
 import {
@@ -20,7 +22,7 @@ import {
 import { SVGS } from '@zonofi/commerce-design-system';
 import { StyleSheet } from 'react-native';
 import { TextInput } from 'react-native';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -43,12 +45,15 @@ import { isEmpty } from 'lodash';
 interface ReplaceProductProps {
   currentLineData: EditLineData;
   parentListData: EditLineData[];
+  isMapped?: boolean;
   poFileId: string;
   updateEditableData: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
+    poFileLineId?: string
   ) => void;
+  fromPODetails?: boolean;
 }
 
 const boxHeight = 350;
@@ -58,14 +63,19 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
   parentListData,
   poFileId,
   updateEditableData,
+  isMapped = true,
+  fromPODetails = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const ref = useRef(undefined) as any;
   const inputRef = useRef(null) as any;
+  const location = useLocation();
 
   const [searchParams] = useSearchParams();
-  const customerId = searchParams.get('customerId');
+  const customerId = searchParams.get('customerId')
+    ? searchParams.get('customerId')
+    : location.state?.customerId;
 
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -88,6 +98,12 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     useManualProductMappingMutation();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const roundUpToNearestMOQ = (oldQty: number, newMOQ: number) => {
+    newMOQ = Math.max(1, Math.floor(newMOQ));
+    oldQty = Math.max(0, Math.floor(oldQty));
+    const roundedQty = Math.ceil(oldQty / newMOQ) * newMOQ;
+    return Math.max(roundedQty, oldQty);
+  };
 
   const openSearch = () => {
     if (ref && ref.current) {
@@ -117,22 +133,58 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     )?.productVariants[0];
 
     if (currentSelectedProduct && customerId) {
-      manualMapping({
-        inviteId: customerId,
-        body: {
-          workspaceId: selectedPrincipal.sellerId,
-          POLines: [
-            {
-              POFileId: poFileId,
-              POLineId: currentLineData?.poFileLineId,
-              principleProductName: currentSelectedProduct?.name,
-              productVariantId: currentSelectedProduct?.productVariantId,
-              principalErpSku: currentSelectedProduct?.sku,
-              isOrderSubmitted: true,
-            },
-          ],
-        },
-      });
+      if (isMapped && !fromPODetails) {
+        manualMapping({
+          inviteId: customerId,
+          body: {
+            workspaceId: selectedPrincipal.sellerId,
+            POLines: [
+              {
+                POFileId: poFileId,
+                POLineId: currentLineData?.poFileLineId,
+                principleProductName: currentSelectedProduct?.name,
+                productVariantId: currentSelectedProduct?.productVariantId,
+                principalErpSku: currentSelectedProduct?.sku,
+                isOrderSubmitted: true,
+              },
+            ],
+          },
+        });
+      } else {
+        let disc = 0;
+        if (selectedProduct?.promotions) {
+          disc = selectedProduct?.promotions[0]?.discount
+            ? Number(selectedProduct?.promotions[0]?.discount)
+            : 0;
+        }
+        const qty = currentLineData?.uploadedQty ?? 0;
+
+        const systemModifiedQty = roundUpToNearestMOQ(
+          qty,
+          currentSelectedProduct?.minOrderQty
+        );
+
+        const updatedLineData: EditLineData = {
+          ...currentLineData,
+          skuCode: currentSelectedProduct?.sku,
+          productTitle: {
+            text: currentSelectedProduct?.name,
+            promotionId: 0,
+          },
+          pts: currentSelectedProduct?.price ?? 0 / 100 - disc,
+          productVariantId: currentSelectedProduct?.productVariantId,
+          newQty: systemModifiedQty,
+          orderedAmt: 0,
+          isEdited: true,
+        };
+        updateEditableData(
+          'findProduct',
+          currentLineData?.productVariantId,
+          updatedLineData,
+          currentLineData?.poFileLineId ?? ''
+        );
+      }
+
       setSelectedProduct(currentSelectedProduct);
     }
   };
@@ -165,7 +217,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
                 height: 100,
                 width: 100,
@@ -299,20 +351,20 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
               ? Number(selectedProduct?.promotions[0])
               : 0,
         },
+        minOrderQty: Number(mappingData?.packing),
         pts: selectedProduct?.price / 100 - disc,
-        // (selectedProduct?.price / 100 - disc) *
-        // (selectedProduct?.minOrderQty ?? selectedProduct?.promotions?.[0]?.minQtyASC),
         productVariantId: mappingData?.productVariantId,
         newQty: mappingData?.unitQuantity,
         orderedAmt: 0,
         isEdited: true,
       };
-
-      updateEditableData(
-        'updateLine',
-        currentLineData?.productVariantId,
-        updatedLineData
-      );
+      isMapped &&
+        updateEditableData(
+          'remapLine',
+          currentLineData?.productVariantId,
+          updatedLineData,
+          currentLineData?.poFileLineId ?? ''
+        );
 
       setOpen(false);
       setSearchedValue('');
@@ -340,7 +392,8 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
       updateEditableData(
         'updateLine',
         currentLineData?.productVariantId,
-        updatedLineData
+        updatedLineData,
+        currentLineData?.poFileLineId ?? ''
       );
 
       setOpen(false);
@@ -358,10 +411,13 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
     <View
       style={{
         marginHorizontal: 5,
+        marginLeft: isMapped ? 12 : 0,
       }}
     >
       <TouchableOpacity
-        onPress={() => setShowWarningModal(true)}
+        onPress={() => {
+          isMapped ? setShowWarningModal(true) : openSearch();
+        }}
         ref={ref}
         style={[
           open ? { ...styles.highlightButton } : { ...styles.button },
@@ -372,7 +428,52 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
           },
         ]}
       >
-        <Image source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }} />
+        {isMapped ? (
+          <HoverToolTip
+            icon={
+              <Image
+                source={{ uri: SVGS.ReplaceIcon, height: 18, width: 18 }}
+              />
+            }
+            color={'#808285'}
+            content={'Replace'}
+          />
+        ) : (
+          <View style={{ flexDirection: 'column' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  ...theme.fontConfig.medium,
+                  textAlign: 'right',
+                }}
+                nativeID={'find-product-text'}
+              >
+                Find Product
+              </Text>
+              <Icon
+                type="font-awesome5"
+                name="arrow-circle-right"
+                size={12}
+                style={{
+                  marginLeft: 6,
+                }}
+                color={colors.steelBlue.color}
+              />
+            </View>
+            <Text
+              style={{
+                color: theme.status.danger,
+                ...theme.fontConfig.bold,
+                textAlign: 'right',
+              }}
+              numberOfLines={2}
+              nativeID={'find-product-error-text'}
+            >
+              {currentLineData?.errorMsg}
+            </Text>
+          </View>
+        )}
       </TouchableOpacity>
 
       <Modal
@@ -420,7 +521,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
                 },
               ]}
             >
-              Replace Product
+              {isMapped ? 'Replace Product' : 'Find Product'}
             </Text>
             <Text
               style={{
@@ -439,7 +540,9 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
               ...theme.fontConfig.regular,
             }}
           >
-            {Strings.SUGGESTED_PRODUCTS}
+            {isMapped
+              ? Strings.SUGGESTED_PRODUCTS
+              : Strings.SUGGESTED_PRODUCTS?.replace('replace', 'map')}
           </Text>
           <View
             style={{

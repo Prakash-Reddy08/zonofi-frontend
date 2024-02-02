@@ -2,46 +2,51 @@
 
 import { SVGS } from '@zonofi/commerce-design-system';
 import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
-import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  CustomSvg,
+  Environment,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-
 export interface Buttons {
-  buttonName: string,
-  filePath: string,
-  svg: string,
+  buttonName: string;
+  filePath: string;
+  svg: string;
 }
 
 export interface CommonHeaderButtonDropdown {
   isCfa?: boolean;
-  data?: Buttons[],
-  title: string,
-  navigatePage: (item: any) => void,
+  data?: Buttons[];
+  title: string;
+  navigatePage: (item: any) => void;
 }
 
-export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = ({
-  data,
-  title,
-  isCfa = false,
-  navigatePage
-}) => {
+export const CommonHeaderButtonDropdown: React.FC<
+  CommonHeaderButtonDropdown
+> = ({ data, title, isCfa = false, navigatePage }) => {
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
 
   const [headerOpened, setHeaderOpened] = useState(false);
 
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   const onSelectItem = (item: Buttons) => {
     setHeaderOpened(false);
     navigatePage(item);
-  }
+  };
 
   return (
     <CustomPopUp
       icon={
         <>
-          {title} &nbsp;
+          {title}&nbsp;&nbsp;
           <CustomSvg
             svg={SVGS.DropDown}
             colors={{
@@ -61,10 +66,10 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
         alignItems: 'baseline',
         justifyContent: 'space-between',
         backgroundColor: isCfa
-          ? colors.steelBlue.color
+          ? theme.secondary
           : headerOpened
-            ? theme.dropDown.primary
-            : 'inherit',
+          ? theme.dropDown.primary
+          : 'inherit',
         borderRadius: 4,
       }}
       event="click"
@@ -83,27 +88,28 @@ export const CommonHeaderButtonDropdown: React.FC<CommonHeaderButtonDropdown> = 
             borderStyle: 'solid',
           }}
         >
-          {data && data?.map((item) => (
-            <Pressable onPress={() => onSelectItem(item)} style={[]}>
-              <View style={[styles.listItem]}>
-                <CustomSvg
-                  svg={item.svg}
-                  colors={{ fill: theme.text.primary }}
-                />
-                <Text
-                  style={[
-                    styles.listText,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
-                >
-                  {item.buttonName}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
+          {data &&
+            data?.map((item) => (
+              <Pressable onPress={() => onSelectItem(item)} style={[]}>
+                <View style={[styles.listItem]}>
+                  <CustomSvg
+                    svg={item.svg}
+                    colors={{ fill: theme.text.primary }}
+                  />
+                  <Text
+                    style={[
+                      styles.listText,
+                      {
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    {item.buttonName}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
         </View>
       }
     />

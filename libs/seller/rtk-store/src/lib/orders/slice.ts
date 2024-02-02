@@ -228,6 +228,7 @@ export const ordersSlice = createSlice({
               taxAmount: '',
               discount: '',
               total: '',
+              customerId: '',
               totalWithTax: 0,
               proratedPrice: '',
               status: '',

@@ -2,6 +2,8 @@ import ArrowDown from './pngs/arrowDown.png';
 import ArrowUp from './pngs/arrowUp.png';
 import ManKind from './pngs/mankind.png';
 import People from './pngs/people.png';
+import Upload from './pngs/upload.png';
+import Upload2X from './pngs/Upload2x.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
@@ -74,7 +76,6 @@ import Descending from './svgs/Decending.svg';
 import Search from './svgs/search.svg';
 import NoSearchResults from './svgs/NoSearchResults.svg';
 import Ticket from './svgs/ticket.svg';
-import WarningSymbol from './svgs/warning.svg';
 import DownArrow from './svgs/downArrow.svg';
 import ThreeDotsHorizontal from './svgs/three-dot-horizontal.svg';
 import BotLarge from './svgs/bot_large.svg';
@@ -118,6 +119,15 @@ import DownloadBlue from './svgs/downloadBlue.svg';
 import DownloadGrey from './svgs/downloadGrey.svg';
 import Replace from './svgs/replace.svg';
 import TimeLine from './svgs/timeline.svg';
+import Inventory from './svgs/inventory.svg';
+import InventoryBlue from './svgs/inventoryBlue.svg';
+import DetailsBlue from './svgs/detailsBlue.svg';
+import OtherInfoBlue from './svgs/otherInfoBlue.svg';
+import CFAblue from './svgs/CFAblue.svg';
+import InventoryGreen from './svgs/InventoryGreen.svg';
+import SmallDropdown from './svgs/smallDropdown.svg';
+import Location from './svgs/location.svg';
+import LocationBlue from './svgs/locationBlue.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -193,7 +203,6 @@ export const SVGS = {
   Search: Search,
   NoSearchResults: NoSearchResults,
   Ticket: Ticket,
-  WarningSymbol: WarningSymbol,
   DownArrow: DownArrow,
   ThreeDotsHorizontal: ThreeDotsHorizontal,
   BotLarge: BotLarge,
@@ -235,6 +244,15 @@ export const SVGS = {
   DTERPLarge: DTERPLarge,
   ReplaceIcon: Replace,
   TimeLine: TimeLine,
+  Inventory: Inventory,
+  InventoryBlue: InventoryBlue,
+  DetailsBlue: DetailsBlue,
+  OtherInfoBlue: OtherInfoBlue,
+  CFAblue: CFAblue,
+  InventoryGreen: InventoryGreen,
+  SmallDropdown: SmallDropdown,
+  Location: Location,
+  LocationBlue: LocationBlue,
 };
 
 export const PNGS = {
@@ -242,4 +260,6 @@ export const PNGS = {
   ArrowUp: ArrowUp,
   ManKind: ManKind,
   People: People,
+  Upload: Upload,
+  Upload2X: Upload2X,
 };

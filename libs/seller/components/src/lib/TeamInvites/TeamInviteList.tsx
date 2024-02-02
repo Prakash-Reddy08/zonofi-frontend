@@ -12,6 +12,7 @@ import {
   fontConfig,
   CustomPopUp,
   Button,
+  AddActionModal,
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
@@ -28,8 +29,11 @@ import {
   useUpdateTeamMemberInviteMutation,
   UserType,
   getUserData,
+  AssignedCustomer,
 } from '@zonofi/seller-rtk-store';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { AssignCustomerToTeamMember } from './AssignCustomerToTeamMember';
+import { isEmpty } from 'lodash';
 import WarningModal from '../Settings/warningModal';
 
 interface TeamInvitesListProps {
@@ -167,6 +171,7 @@ export interface ToastObj {
 export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   teamInvitesList,
   columnConfig,
+  fetchTeams,
 }) => {
   const [selectedTab, setSelectedTab] = useState(0);
   const currentTheme = useContext(ThemeContext);
@@ -183,11 +188,34 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
   const [toastMessage, setToastMessage] = useState<ToastObj>();
   const userType = useGetLoggedInUserType();
   const [openWarningModal, setOpenWarningModal] = useState(false);
+  const [openAddActionModal, setOpenAddActionModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
   const userId = useAppSelector(getUserData)?.id;
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
+
+  /* ... assigned customers to a team member related prps START ...*/
+  const [assignedCustomerToTeamMember, setAssignedCustomerToTeamMember] =
+    useState<{
+      teamMemberId: string;
+      name: string;
+      actionType: 'Remove' | 'Assign';
+      customerList: AssignedCustomer[];
+    }>({
+      teamMemberId: '',
+      actionType: 'Remove',
+      name: '',
+      customerList: [],
+    });
+  /* ... assigned customers to a team member related props END...*/
+
+  const toggleAssignedCustomerToMemberAction = () => {
+    setAssignedCustomerToTeamMember((prev) => ({
+      ...prev,
+      actionType: prev.actionType === 'Assign' ? 'Remove' : 'Assign',
+    }));
+  };
 
   React.useEffect(() => {
     if (toast) {
@@ -201,6 +229,20 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     </Text>
   );
 
+  React.useEffect(() => {
+    if (
+      !isEmpty(teamInvitesList) &&
+      assignedCustomerToTeamMember.teamMemberId
+    ) {
+      setAssignedCustomerToTeamMember((prev) => ({
+        ...prev,
+        customerList:
+          teamInvitesList.find(
+            (teamMember) => teamMember.id === prev.teamMemberId
+          )?.teamCustomers ?? [],
+      }));
+    }
+  }, [teamInvitesList]);
   React.useEffect(() => {
     setOpenWarningModal(false);
     if (
@@ -746,7 +788,15 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
         role: item?.teamMemberRole?.map((x) => x?.title).join(', '),
         divisionsCFALocation:
           item?.userType === UserType.MEMBER ? (
-            '-'
+            <Text
+              style={{
+                fontSize: 16,
+                ...theme.fontConfig.regular,
+                color: theme.text.primary,
+              }}
+            >
+              -
+            </Text>
           ) : item?.userType === UserType.CFA ? (
             <View style={styles.container3}>
               {renderItems(item?.cfas, item, 'supplierName', 20, 3)}
@@ -756,15 +806,23 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
               {renderItems(item?.divisions, item, 'name', 12, 6)}
             </View>
           ),
-        status: (
-          <>
-            <View style={{ minWidth: 140 }}>
-              {item?.inviteType !== 'teamowner' &&
-                renderMemberStatus(item?.inviteStatus)}
-            </View>
-            {}
-          </>
-        ),
+        customer: {
+          text: 'Assign',
+          value: item?.teamCustomers?.length,
+          onPress: () => {
+            setAssignedCustomerToTeamMember({
+              teamMemberId: item.id,
+              actionType: item?.teamCustomers?.length ? 'Remove' : 'Assign',
+              name: item?.name ?? '',
+              customerList: item?.teamCustomers ?? [],
+            });
+            setOpenAddActionModal(true);
+          },
+        },
+        status:
+          item?.inviteType !== 'teamowner'
+            ? renderMemberStatus(item?.inviteStatus)
+            : '',
         actions:
           isUserAllowedToUpdateTeamMember &&
           item?.inviteType !== 'teamowner' &&
@@ -781,6 +839,30 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
     '',
     () => {}
   );
+
+  const AddActionSubHeader = () => {
+    const firstText =
+      assignedCustomerToTeamMember.actionType === 'Assign'
+        ? 'to team member'
+        : 'from team member';
+    const textStyle = {
+      ...theme.fontConfig.regular,
+      fontSize: 14,
+      color: theme.text.tertiary,
+    };
+
+    return (
+      <div style={styles.addActionSubHeaderContainer}>
+        <div style={textStyle}>{firstText}</div>
+        <Avatar
+          size={24}
+          cfa={true}
+          title={assignedCustomerToTeamMember.name}
+        />
+        <div style={textStyle}>{assignedCustomerToTeamMember.name}</div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -832,6 +914,26 @@ export const TeamInvitesList: React.FC<TeamInvitesListProps> = ({
             : updateTeamMember(ActionType.DELETE_USER, selectedTeamMember);
         }}
       />
+      <AddActionModal
+        isOpen={openAddActionModal}
+        onClose={() => setOpenAddActionModal(false)}
+        headerText={
+          assignedCustomerToTeamMember.actionType === 'Assign'
+            ? 'Assign customers'
+            : 'Remove customers'
+        }
+        subHeader={<AddActionSubHeader />}
+      >
+        <AssignCustomerToTeamMember
+          assignedCustomerList={assignedCustomerToTeamMember.customerList}
+          teamMemberId={assignedCustomerToTeamMember.teamMemberId}
+          actionType={assignedCustomerToTeamMember.actionType}
+          toggleAssignedCustomerToMemberAction={
+            toggleAssignedCustomerToMemberAction
+          }
+          handlePostAction={fetchTeams}
+        />
+      </AddActionModal>
     </>
   );
 };
@@ -840,7 +942,6 @@ const styles = StyleSheet.create({
   profileContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: 185,
   },
 
   subContainer: {
@@ -964,5 +1065,10 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 10,
     marginLeft: 30,
+  },
+  addActionSubHeaderContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
   },
 });

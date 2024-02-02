@@ -1,6 +1,4 @@
-import { FC, Component, useEffect, useCallback, ReactNode } from 'react';
-import * as React from 'react';
-import { useAtom, Provider } from 'jotai';
+import React, { FC, Component, useEffect, useCallback, ReactNode } from 'react';
 import {
   BaseObjectsEvent,
   FileEvent,
@@ -9,31 +7,29 @@ import {
   SignalEvent,
   StatusEvent,
 } from 'pubnub';
-import { PubNubProvider, usePubNub } from 'pubnub-react';
+import { usePubNub } from 'pubnub-react';
+import { RetryOptions, Themes, UserEntity } from '../types';
+import { cloneDeep, set as setDeep } from 'lodash';
+import { setMessageDelivered } from '../helpers';
 import {
+  dispatch,
+  getAllMessages,
+  getUserData,
+  useAppSelector,
   MessageEnvelope,
   MessagePayload,
-  RetryOptions,
-  Themes,
-  UserEntity,
-} from '../types';
-import { cloneDeep, set as setDeep } from 'lodash';
-import {
-  CurrentChannelAtom,
-  ErrorFunctionAtom,
-  MessagesAtom,
-  MissingUserCallbackAtom,
-  RequestMissingUserAtom,
-  RetryFunctionAtom,
-  SubscribeChannelGroupsAtom,
-  SubscribeChannelsAtom,
-  ThemeAtom,
-  TypingIndicatorAtom,
-  TypingIndicatorTimeoutAtom,
-  UsersMetaAtom,
-} from '../state-atoms';
-import { getMediaUrl } from '../helpers';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+  updateTypingIndicator,
+  getTypingIndicators,
+  getAllUsersMetaData,
+  UserData,
+  addUserMetaData,
+  upsertMessage,
+  updateUnreadMessageCount,
+  getUnreadMesssageCount,
+  upsertThread,
+  getAllThreads,
+} from '@zonofi/seller-rtk-store';
+import { getPresignedUrl } from '@zonofi/comms-helpers';
 
 export interface ChatProps {
   children?: ReactNode;
@@ -105,6 +101,7 @@ export class Chat extends Component<ChatProps> {
       exponentialFactor: 1,
     },
     onError: (): void => void 0,
+    isThread: false,
   };
 
   static getDerivedStateFromError(error: Error): { error: Error } {
@@ -116,11 +113,7 @@ export class Chat extends Component<ChatProps> {
   }
 
   override render(): JSX.Element {
-    return (
-      <Provider>
-        <ChatInternal {...this.props}></ChatInternal>
-      </Provider>
-    );
+    return <ChatInternal {...this.props} />;
   }
 }
 
@@ -131,67 +124,30 @@ export class Chat extends Component<ChatProps> {
  */
 export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const pubnub = usePubNub();
-  const [, setMessages] = useAtom(MessagesAtom);
-  const [, setTheme] = useAtom(ThemeAtom);
-  const [, setErrorFunction] = useAtom(ErrorFunctionAtom);
-  const [, setRetryFunction] = useAtom(RetryFunctionAtom);
-  const [, setMissingUserCallback] = useAtom(MissingUserCallbackAtom);
-  const [, requestMissingUser] = useAtom(RequestMissingUserAtom);
-  const [, setTypingIndicator] = useAtom(TypingIndicatorAtom);
-  const [, setTypingIndicatorTimeout] = useAtom(TypingIndicatorTimeoutAtom);
-  const [usersMeta, setUsersMeta] = useAtom(UsersMetaAtom);
-  const [currentChannel, setCurrentChannel] = useAtom(CurrentChannelAtom);
-  const [channels, setChannels] = useAtom(SubscribeChannelsAtom);
-  const [channelGroups, setChannelGroups] = useAtom(SubscribeChannelGroupsAtom);
   const userData = useAppSelector(getUserData);
+  const messages = useAppSelector(getAllMessages);
+  const setMessages = (message: MessageEnvelope) => {
+    dispatch(upsertMessage(message));
+  };
+  const allThreads = Object.keys(useAppSelector(getAllThreads));
+  const typingIndicators = useAppSelector(getTypingIndicators);
+  const setTypingIndicator = useCallback(
+    (indicators: { [chnlId: string]: { [userId: string]: string | null } }) => {
+      dispatch(updateTypingIndicator(indicators));
+    },
+    []
+  );
+  const usersMeta = useAppSelector(getAllUsersMetaData);
+  const requestMissingUser = (user: UserData) => {
+    dispatch(addUserMetaData(user));
+  };
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
 
   /**
    * Destructure props to easily pass them to dependency arrays
    */
 
-  const {
-    children: childrenProp,
-    theme: themeProp = 'light',
-    currentChannel: currentChannelProp,
-    channels: channelsProp = [],
-    channelGroups: channelGroupsProp = [],
-    users: usersProp = [],
-    getUser: getUserProp,
-    typingIndicatorTimeout: typingIndicatorTimeoutProp = 10,
-    retryOptions: retryOptionsProp,
-    onMessage: onMessageProp,
-    onSignal: onSignalProp,
-    onMessageAction: onMessageActionProp,
-    onPresence: onPresenceProp,
-    onUser: onUserProp,
-    onChannel: onChannelProp,
-    onMembership: onMembershipProp,
-    onFile: onFileProp,
-    onStatus: onStatusProp,
-    onError: onErrorProp = () => null,
-  } = props;
-
-  /**
-   * Helpers
-   */
-
-  const retryOnError = useCallback(
-    async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
-      const { maxRetries, timeout, exponentialFactor } =
-        retryOptionsProp as RetryOptions;
-      for (let i = 0; i < maxRetries; i++) {
-        try {
-          return await fn();
-        } catch (error) {
-          if (maxRetries === i + 1) throw error;
-          await new Promise((resolve) =>
-            setTimeout(resolve, timeout * exponentialFactor ** i)
-          );
-        }
-      }
-    },
-    [retryOptionsProp]
-  );
+  const { currentChannel, children } = props;
 
   /**
    * Event handlers
@@ -208,7 +164,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
         if (msg?.media?.length) {
           const { media } = msg || {};
           const filePromises = media?.map(async (file) => {
-            const presignedUrl = await getMediaUrl(
+            const presignedUrl = await getPresignedUrl(
               msg?._id,
               message?.channel,
               pubnub.getUUID(),
@@ -221,226 +177,210 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           msg.media = allFiles;
         }
         message.message = msg;
-        if (!usersMeta.find((u) => u.id === message.publisher))
-          requestMissingUser(message.publisher);
-        setMessages((messages) => {
-          const messagesClone = cloneDeep(messages) || {};
-          messagesClone[message.channel] = messagesClone[message.channel] || [];
-          messagesClone[message.channel].push(message);
-          return messagesClone;
-        });
-        if (onMessageProp) onMessageProp(message);
+        if (!usersMeta?.[message.publisher] && message.message.user)
+          requestMissingUser(message.message.user);
+        setMessages(message);
+
+        const isThread = allThreads.includes(message.channel);
+        if (message.channel !== currentChannel) {
+          dispatch(
+            updateUnreadMessageCount({
+              [message.channel]: {
+                count: (unReadMessagesCount[message.channel]?.count || 0) + 1,
+              },
+            })
+          );
+          if (isThread) {
+            dispatch(
+              upsertThread({
+                [message.channel]: {
+                  latestMessage: message.message.text || message.message.type,
+                  latestMessageTimeToken: message.timetoken as string,
+                },
+              })
+            );
+          }
+        }
+        await setMessageDelivered(pubnub, message);
       } catch (e) {
-        onErrorProp(e as Error);
+        console.error(e);
       }
     },
-    [onErrorProp, onMessageProp, requestMissingUser, setMessages, usersMeta]
+    [allThreads, currentChannel, pubnub, unReadMessagesCount, usersMeta]
   );
 
   const handleSignalEvent = useCallback(
     (signal: SignalEvent) => {
       try {
         if (['typing_on', 'typing_off'].includes(signal.message.type)) {
-          if (!usersMeta.find((u) => u.id === signal.publisher))
-            requestMissingUser(signal.publisher);
-          setTypingIndicator((indicators) => {
-            const indicatorsClone = cloneDeep(indicators);
-            const value =
-              signal.message.type === 'typing_on' ? signal.timetoken : null;
-            setDeep(indicatorsClone, [signal.channel, signal.publisher], value);
-            return indicatorsClone;
-          });
+          if (!usersMeta?.[signal.publisher] && signal.message.user)
+            requestMissingUser(signal.message.user);
+          const indicatorsClone = cloneDeep(typingIndicators);
+          const value =
+            signal.message.type === 'typing_on' ? signal.timetoken : null;
+          setDeep(indicatorsClone, [signal.channel, signal.publisher], value);
+          setTypingIndicator(indicatorsClone);
         }
-
-        if (onSignalProp) onSignalProp(signal);
       } catch (e) {
-        onErrorProp(e as Error);
+        console.error(e);
       }
     },
-    [
-      onErrorProp,
-      onSignalProp,
-      requestMissingUser,
-      setTypingIndicator,
-      usersMeta,
-    ]
+    [setTypingIndicator, typingIndicators, usersMeta]
   );
 
-  const handlePresenceEvent = useCallback(
-    (event: PresenceEvent) => {
-      try {
-        if (onPresenceProp) onPresenceProp(event);
-      } catch (e) {
-        onErrorProp(e as Error);
-      }
-    },
-    [onPresenceProp, onErrorProp]
-  );
+  const handlePresenceEvent = useCallback((event: PresenceEvent) => {
+    try {
+      console.log(event);
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
-  const handleObjectsEvent = useCallback(
-    (event: BaseObjectsEvent) => {
-      try {
-        if (event.message.type === 'membership' && onMembershipProp)
-          onMembershipProp(event);
-        if (event.message.type === 'channel' && onChannelProp)
-          onChannelProp(event);
-        if (event.message.type === 'uuid' && onUserProp) onUserProp(event);
-      } catch (e) {
-        onErrorProp(e as Error);
-      }
-    },
-    [onMembershipProp, onChannelProp, onUserProp, onErrorProp]
-  );
+  const handleObjectsEvent = useCallback((event: BaseObjectsEvent) => {
+    try {
+      if (event.message.type === 'membership') console.log(event);
+      if (event.message.type === 'channel') console.log(event);
+      if (event.message.type === 'uuid') console.log(event);
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
   const handleAction = useCallback(
     (action: MessageActionEvent) => {
       try {
-        if (!usersMeta.find((u) => u.id === action.publisher))
-          requestMissingUser(action.publisher);
-        setMessages((messages) => {
-          if (!messages || !messages[action.channel]) return messages;
+        const { channel, event } = action;
+        const { type, value, actionTimetoken, messageTimetoken, uuid } =
+          action.data;
+        const messagesClone = cloneDeep(messages);
+        const message = messagesClone[channel]?.find(
+          (m) => m.timetoken === messageTimetoken
+        );
+        const actions = message?.actions?.[type]?.[value] || [];
 
-          const { channel, event } = action;
-          const { type, value, actionTimetoken, messageTimetoken, uuid } =
-            action.data;
-          const messagesClone = cloneDeep(messages);
-          const message = messagesClone[channel].find(
-            (m) => m.timetoken === messageTimetoken
+        if (message && event === 'added') {
+          const newActions = [...actions, { uuid, actionTimetoken }];
+          setDeep(message, ['actions', type, value], newActions);
+        }
+
+        if (message && event === 'removed') {
+          const newActions = actions.filter(
+            (a) => a.actionTimetoken !== actionTimetoken
           );
-          const actions = message?.actions?.[type]?.[value] || [];
-
-          if (message && event === 'added') {
-            const newActions = [...actions, { uuid, actionTimetoken }];
-            setDeep(message, ['actions', type, value], newActions);
-          }
-
-          if (message && event === 'removed') {
-            const newActions = actions.filter(
-              (a) => a.actionTimetoken !== actionTimetoken
-            );
-            newActions.length
-              ? setDeep(message, ['actions', type, value], newActions)
-              : delete message.actions?.[type]?.[value];
-          }
-
-          return messagesClone;
-        });
-
-        if (onMessageActionProp) onMessageActionProp(action);
+          newActions.length
+            ? setDeep(message, ['actions', type, value], newActions)
+            : delete message.actions?.[type]?.[value];
+        }
+        if (type === 'deleted' && unReadMessagesCount[channel]?.count !== 0) {
+          dispatch(
+            updateUnreadMessageCount({
+              [channel]: {
+                count: unReadMessagesCount[channel].count - 1,
+              },
+            })
+          );
+        }
+        setMessages(message);
       } catch (e) {
-        onErrorProp(e as Error);
+        console.error(e);
       }
     },
-    [
-      onErrorProp,
-      onMessageActionProp,
-      requestMissingUser,
-      setMessages,
-      usersMeta,
-    ]
+    [messages]
   );
 
   const handleFileEvent = useCallback(
     (event: FileEvent) => {
       try {
-        if (!usersMeta.find((u) => u.id === event.publisher))
-          requestMissingUser(event.publisher);
-        setMessages((messages) => {
-          const { file, message, ...payload } = event;
-          const newMessage = {
-            ...payload,
-            message: { file, message },
-            messageType: 4,
-          };
-          const messagesClone = cloneDeep(messages) || {};
-          messagesClone[newMessage.channel] =
-            messagesClone[newMessage.channel] || [];
-          // messagesClone[newMessage.channel].push(newMessage);
-          return messagesClone;
-        });
-
-        if (onFileProp) onFileProp(event);
+        const { file, message, ...payload } = event;
+        const newMessage = {
+          ...payload,
+          message: { file, message },
+          messageType: 4,
+        };
+        const messagesClone = cloneDeep(messages) || {};
+        messagesClone[newMessage.channel] =
+          messagesClone[newMessage.channel] || [];
+        // messagesClone[newMessage.channel].push(newMessage);
+        // setMessages(messagesClone);
+        // if (onFileProp) onFileProp(event);
       } catch (e) {
-        onErrorProp(e as Error);
+        console.error(e);
       }
     },
-    [onErrorProp, onFileProp, requestMissingUser, setMessages, usersMeta]
+    [messages]
   );
 
-  const handleStatusEvent = useCallback(
-    (event: StatusEvent) => {
-      try {
-        if (onStatusProp) onStatusProp(event);
-      } catch (e) {
-        onErrorProp(e as Error);
-      }
-    },
-    [onStatusProp, onErrorProp]
-  );
+  const handleStatusEvent = useCallback((event: StatusEvent) => {
+    try {
+      console.log(event);
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
 
   /**
    * Lifecycle: load updateable props
    */
 
-  useEffect(() => {
-    setUsersMeta(usersProp);
-  }, [usersProp, setUsersMeta]);
+  // useEffect(() => {
+  //   setUsersMeta(usersProp);
+  // }, [usersProp, setUsersMeta]);
 
-  useEffect(() => {
-    setTheme(themeProp);
-  }, [themeProp, setTheme]);
+  // useEffect(() => {
+  //   setTheme(themeProp);
+  // }, [themeProp, setTheme]);
 
-  useEffect(() => {
-    setCurrentChannel(currentChannelProp);
-  }, [currentChannelProp, setCurrentChannel]);
+  // useEffect(() => {
+  //   dispatch(updateCurrentChannel(currentChannelProp));
+  // }, [currentChannelProp]);
 
-  useEffect(() => {
-    setChannels(channelsProp);
-  }, [channelsProp, setChannels]);
+  // useEffect(() => {
+  //   setChannels(channelsProp);
+  // }, [channelsProp, setChannels]);
 
-  useEffect(() => {
-    setChannelGroups(channelGroupsProp);
-  }, [channelGroupsProp, setChannelGroups]);
+  // useEffect(() => {
+  //   setChannelGroups(channelGroupsProp);
+  // }, [channelGroupsProp, setChannelGroups]);
 
-  useEffect(() => {
-    setTypingIndicatorTimeout(typingIndicatorTimeoutProp);
-  }, [typingIndicatorTimeoutProp, setTypingIndicatorTimeout]);
+  // useEffect(() => {
+  //   setTypingIndicatorTimeout(typingIndicatorTimeoutProp);
+  // }, [typingIndicatorTimeoutProp, setTypingIndicatorTimeout]);
 
-  useEffect(() => {
-    setErrorFunction({ function: (error) => onErrorProp(error) });
-  }, [onErrorProp, setErrorFunction]);
+  // useEffect(() => {
+  //   setErrorFunction({ function: (error) => onErrorProp(error) });
+  // }, [onErrorProp, setErrorFunction]);
 
-  useEffect(() => {
-    setRetryFunction({ function: (fn) => retryOnError(fn) });
-  }, [retryOnError, setRetryFunction]);
+  // useEffect(() => {
+  //   setRetryFunction({ function: (fn) => retryOnError(fn) });
+  // }, [retryOnError, setRetryFunction]);
 
-  useEffect(() => {
-    if (getUserProp)
-      setMissingUserCallback({
-        function: (userId: string) => getUserProp(userId),
-      });
-  }, [getUserProp, setMissingUserCallback]);
+  // useEffect(() => {
+  //   if (getUserProp)
+  //     setMissingUserCallback({
+  //       function: (userId: string) => getUserProp(userId),
+  //     });
+  // }, [getUserProp, setMissingUserCallback]);
 
   /**
    * Lifecycle: use currentChannel for subscriptions when neither channels nor channelGroups is passed
    */
 
-  useEffect(() => {
-    if (!currentChannel) return;
-    if (
-      !channels.includes(currentChannel) &&
-      !channelsProp.length &&
-      !channelGroupsProp.length
-    ) {
-      setChannels([...channels, currentChannel]);
-    }
-  }, [
-    currentChannel,
-    channels,
-    channelsProp.length,
-    channelGroupsProp.length,
-    setChannels,
-  ]);
+  // useEffect(() => {
+  //   if (!currentChannel) return;
+  //   if (
+  //     !channels.includes(currentChannel) &&
+  //     !channelsProp.length &&
+  //     !channelGroupsProp.length
+  //   ) {
+  //     setChannels([...channels, currentChannel]);
+  //   }
+  // }, [
+  //   currentChannel,
+  //   channels,
+  //   channelsProp.length,
+  //   channelGroupsProp.length,
+  //   setChannels,
+  // ]);
 
   /**
    * Lifecycle: setup correct subscriptions based on channels and channelGroups
@@ -507,16 +447,9 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     };
 
     try {
-      const channelGroup = `${userData?.id}_CGD`;
-      const inboundChannel = `${userData?.id}_inbound_v1`;
-      pubnub.subscribe({
-        channels: [`${userData?.id}_zonofi_alerts`, inboundChannel],
-        channelGroups: [channelGroup],
-        withPresence: true,
-      });
       pubnub.addListener(listener);
     } catch (e) {
-      onErrorProp(e as Error);
+      console.error(e);
     }
 
     return () => {
@@ -533,22 +466,21 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     handleSignalEvent,
     handleFileEvent,
     handleStatusEvent,
-    onErrorProp,
-    userData?.id,
+    userData.id,
   ]);
 
   /**
    * Lifecycle: add telemetry config to PubNub instance
    */
 
-  useEffect(() => {
-    if (!pubnub) return;
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-    (pubnub as any)._config._addPnsdkSuffix(
-      'chat-components',
-      '__PLATFORM__/__VERSION__'
-    );
-  }, [pubnub]);
+  // useEffect(() => {
+  //   if (!pubnub) return;
 
-  return <>{childrenProp}</>;
+  //   (pubnub as any)._config._addPnsdkSuffix(
+  //     'chat-components',
+  //     '__PLATFORM__/__VERSION__'
+  //   );
+  // }, [pubnub]);
+
+  return <>{children}</>;
 };

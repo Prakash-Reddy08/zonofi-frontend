@@ -6,6 +6,7 @@ import {
   supportUsersSideBarIcon,
   reportsSideBarIcon,
   channelsSideBarIcon,
+  threadsSideBarIcon,
 } from './svgs/side-bar-icons';
 
 import Email from './svgs/email.svg';
@@ -41,6 +42,9 @@ import {
 import DocIcon from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
+import SmallDeleteIcon from './svgs/small-delete-icon.svg';
+import CreateIcon from './svgs/createIcon.svg';
+import WarningIcon from './svgs/warning.svg';
 import CloseIcon from './svgs/closeIcon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
@@ -52,6 +56,14 @@ import Bot from './svgs/bot.svg';
 import ViewDetailsIcon from './svgs/view-details-icon.svg';
 import InviteLinkIcon from './svgs/invite-link-icon.svg';
 import MoveChannelIcon from './svgs/move-channel-icon.svg';
+import CheckBoxDefault from './svgs/DefaultCheck.svg';
+import Neutral from './svgs/Neutral.svg';
+import WarningSymbol from './svgs/warning.svg';
+import HoverActive from './svgs/HoverActive.svg';
+import Default from './svgs/Default.svg';
+import DetailsGreen from './svgs/DetailsGreen.svg';
+import Details from './svgs/Details.svg';
+
 
 export const SHARED_SVGS = {
   CustomColumns,
@@ -80,6 +92,7 @@ export const SHARED_SVGS = {
   supportUsersSideBarIcon: supportUsersSideBarIcon,
   reportsSideBarIcon: reportsSideBarIcon,
   channelsSideBarIcon,
+  threadsSideBarIcon: threadsSideBarIcon,
   brandLogo,
   brandLogoWhite,
   brandLogoPoweredBy,
@@ -87,11 +100,16 @@ export const SHARED_SVGS = {
   KebabMenuIcon,
   CrossIcon,
   CheckBoxGreenSVG,
+  CheckBoxDefault,
   CheckBoxBlueSVG,
   ChechBoxGreySVG,
+  Neutral,
   DocIcon: DocIcon,
   UploadIcon: UploadIcon,
   DeleteIcon: DeleteIcon,
+  SmallDeleteIcon: SmallDeleteIcon,
+  CreateIcon: CreateIcon,
+  WarningIcon,
   CloseIcon,
   CopyIcon,
   Verified,
@@ -103,4 +121,9 @@ export const SHARED_SVGS = {
   ViewDetailsIcon: ViewDetailsIcon,
   MoveChannelIcon: MoveChannelIcon,
   InviteLinkIcon: InviteLinkIcon,
+  WarningSymbol,
+  HoverActive,
+  Default,
+  DetailsGreen: DetailsGreen,
+  Details: Details,
 };

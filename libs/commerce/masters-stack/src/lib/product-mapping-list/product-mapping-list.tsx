@@ -7,6 +7,7 @@ import {
   OrderImportSourceEnum,
   AllInclusiveTable,
   getFormattedAmount,
+  SHARED_SVGS,
   TogglePopUp,
   Strings,
   getConfigValue,
@@ -39,7 +40,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import { CustomHeader } from '@zonofi/seller-design-system';
-import _ from 'lodash';
+import _, { isArray } from 'lodash';
 import {
   useGetLoggedInUserType,
   useReactTableCell,
@@ -421,7 +422,7 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
         <View style={styles.warningModalContentSectionOne}>
           <View style={styles.warningModalIconContainer}>
             <Image
-              source={{ uri: SVGS.WarningSymbol }}
+              source={{ uri: SHARED_SVGS.WarningIcon }}
               style={{
                 height: 100,
                 width: 100,
@@ -832,32 +833,38 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
               if (!event?.data?.length) {
                 return;
               }
-              const eventData: MappingEventResponse = JSON.parse(event?.data);
-              console.log(eventData?.data);
-              if (eventData && eventData?.data?.length) {
-                const modifiedResponse = [...mappedResponse];
-                eventData?.data?.forEach((obj) => {
-                  const indexToUpdate = mappedResponse?.findIndex(
-                    (x) => x.id === obj?.id
-                  );
-                  if (indexToUpdate !== -1) {
-                    modifiedResponse[indexToUpdate] = {
-                      ...modifiedResponse[indexToUpdate],
-                      isMapped: true,
-                      productVariantId: obj?.productVariantId,
-                      pts: Number(obj?.pts) / 100,
-                      principalErpSku: obj?.principalErpSku ?? '',
-                      principalProductName: obj?.principalProductName ?? '',
-                      minQty: obj?.minQty ?? 0,
-                      currentStock: obj?.currentStock ?? 'NA',
-                      unitQuantity: obj?.unitQuantity,
-                      packSize: obj?.packing?.toString() ?? '',
-                      packing: obj?.packing ?? '0',
-                      quantity: obj?.quantity,
-                    };
-                  }
-                });
-                setMappedResponse(modifiedResponse);
+              const eventResponse: MappingEventResponse = JSON.parse(
+                event?.data
+              );
+              const eventData = eventResponse?.data;
+              if (isArray(eventData)) {
+                // Kafka Response
+                console.log('eventData: ', eventData);
+                if (eventData && eventData?.length) {
+                  const modifiedResponse = [...mappedResponse];
+                  eventData?.forEach((obj) => {
+                    const indexToUpdate = mappedResponse?.findIndex(
+                      (x) => x.id === obj?.id
+                    );
+                    if (indexToUpdate !== -1) {
+                      modifiedResponse[indexToUpdate] = {
+                        ...modifiedResponse[indexToUpdate],
+                        isMapped: true,
+                        productVariantId: obj?.productVariantId,
+                        pts: Number(obj?.pts) / 100,
+                        principalErpSku: obj?.principalErpSku ?? '',
+                        principalProductName: obj?.principalProductName ?? '',
+                        minQty: obj?.minQty ?? 0,
+                        currentStock: obj?.currentStock ?? 'NA',
+                        unitQuantity: obj?.unitQuantity,
+                        packSize: obj?.packing?.toString() ?? '',
+                        packing: obj?.packing ?? '0',
+                        quantity: obj?.quantity,
+                      };
+                    }
+                  });
+                  setMappedResponse(modifiedResponse);
+                }
               }
             },
             onclose() {
@@ -958,6 +965,8 @@ export const ProductMappingList: React.FC<ProductMappingListProps> = ({
           columns={columnsSet}
           data={getRowCellDataMap(sorter(sortBy, sortDirection, filteredData))}
           wrapperClassName="fixActionColumn"
+          minHeight={'77vh'}
+          maxHeight={'77vh'}
         />
       </View>
       <Modal

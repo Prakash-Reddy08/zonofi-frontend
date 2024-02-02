@@ -12,6 +12,7 @@ import {
   CfaOrderDetailsDefaultColumnKey,
   TogglePopUp,
   Strings,
+  ProductQuantityInfo,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import { LineData, OrderData } from '@zonofi/seller-rtk-store';
@@ -23,7 +24,11 @@ import {
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
-import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import {
+  ProtectedTouchableOpacity,
+  TextWithOffer,
+} from '@zonofi/seller-design-system';
+import { TexWithTruncate } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsListProps {
@@ -41,7 +46,7 @@ export interface OrderDetailsListProps {
   defaultSelectOrderItems: boolean;
 }
 
-interface QuantityInfo {
+export interface QuantityInfo {
   uploadedQty: number;
   orderedQty: number;
   minOrderQty: number;
@@ -65,98 +70,6 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
-
-  const getTitle = (mainText: string) =>
-    mainText?.length > 20 ? (
-      <CustomPopUp
-        icon={
-          <Text
-            style={{
-              color: theme.text.primary,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-              fontSize: 16,
-              padding: 0,
-              margin: 0,
-              marginBottom: 3,
-            }}
-          >
-            {titleTruncate(mainText ?? '-', 20)}
-          </Text>
-        }
-        arrow={true}
-        color={'#9399B0'}
-        event={'hover'}
-        content={
-          <span
-            style={{
-              color: colors.white.color,
-              ...theme.fontConfig.regular,
-            }}
-          >
-            {mainText}
-          </span>
-        }
-        padding={'10px'}
-        border={{
-          borderRadius: 3,
-        }}
-      />
-    ) : (
-      <Text
-        style={{
-          color: theme.text.primary,
-          fontFamily: theme.fontConfig.regular.fontFamily,
-          fontSize: 16,
-          padding: 0,
-          margin: 0,
-          marginBottom: 3,
-        }}
-      >
-        {mainText}
-      </Text>
-    );
-
-  const renderProductQtyInfo = (quantityInfo: QuantityInfo) => {
-    const { uploadedQty, minOrderQty, orderedQty } = quantityInfo;
-    const systemModifiedQty =
-      Math.ceil(uploadedQty / minOrderQty) * minOrderQty;
-    const uploadedQuantity = uploadedQty > 0 ? uploadedQty : '-';
-    if (orderedQty > systemModifiedQty || orderedQty < systemModifiedQty) {
-      return (
-        <TogglePopUp
-          heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`Order quantity has been modified from ${uploadedQuantity} to ${orderedQty}.`}
-          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
-          color={'#4481B4'}
-          contentStyles={{
-            fontSize: 15,
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            width: 240,
-            marginTop: 8,
-          }}
-          iconStyles={{ marginRight: -15 }}
-        />
-      );
-    } else if (systemModifiedQty > uploadedQty) {
-      return (
-        <TogglePopUp
-          heading={Strings.ORDER_QUANTITY_MODIFIED}
-          value={`The product failed to meet the minimum order quantity, as the system automatically adjusted the quantity from ${uploadedQuantity} to ${orderedQty}.`}
-          headingStyles={{ color: '#808285', fontSize: 10, marginTop: 6 }}
-          color={'#4481B4'}
-          contentStyles={{
-            fontSize: 15,
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            width: 240,
-            marginTop: 8,
-          }}
-          iconStyles={{ marginRight: -15 }}
-        />
-      );
-    } else return null;
-  };
 
   const renderImage = (item: LineData) => (
     <ProtectedTouchableOpacity
@@ -300,57 +213,19 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
             setSelectedId(Number(item?.productVariant?.id));
           },
         },
-        dtProductTitle: getTitle(item?.uploadedProductName ?? '-'),
-        productTitle: {
-          text: getTitle(item?.productVariant?.translations[0]?.name ?? '-'),
-          // <>
-          //   {item?.productVariant?.translations[0]?.name?.length > 20 ? (
-          //     <CustomPopUp
-          //       icon={
-          //         <p
-          //           style={{
-          //             fontSize: 16,
-          //             color: theme.text.primary,
-          //             fontFamily: theme.fontConfig.regular.fontFamily,
-          //             padding: 0,
-          //             margin: 0,
-          //             marginBottom: 3,
-          //           }}
-          //         >
-          //           {titleTruncate(
-          //             item?.productVariant?.translations[0]?.name ?? '-',
-          //             20
-          //           )}
-          //         </p>
-          //       }
-          //       arrow={true}
-          //       color={'#9399B0'}
-          //       event={'hover'}
-          //       content={
-          //         <span
-          //           style={{
-          //             color: colors.white.color,
-          //             fontSize: 16,
-          //             ...theme.fontConfig.regular,
-          //           }}
-          //         >
-          //           {item?.productVariant?.translations[0]?.name}
-          //         </span>
-          //       }
-          //       padding={'10px'}
-          //       border={{
-          //         borderRadius: 3,
-          //       }}
-          //     />
-          //   ) : (
-          //     item?.productVariant?.translations[0]?.name
-          //   )}
-          // </>
-          promotionId:
-            item?.promotionIds && !_.isEmpty(item?.promotionIds)
-              ? Number(item?.promotionIds[0])
-              : 0,
-        },
+        dtProductTitle: (
+          <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
+        ),
+        productTitle: (
+          <TextWithOffer
+            text={item?.productVariant?.translations[0]?.name ?? '-'}
+            promotionId={
+              item?.promotionIds && !_.isEmpty(item?.promotionIds)
+                ? Number(item?.promotionIds[0])
+                : 0
+            }
+          />
+        ),
         pts: getFormattedAmount(Number(item?.unitPrice)),
         tax: (
           <View style={{ flexDirection: 'column', alignItems: 'flex-end' }}>
@@ -390,16 +265,18 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
                 fontSize: 16,
                 fontFamily: theme.fontConfig.regular.fontFamily,
                 color: theme.text.primary,
+                marginRight: 2,
               }}
             >
               {item?.quantity}
             </Text>
-            {response?.data?.poFile?.importSource !== 'manual' &&
-              renderProductQtyInfo({
-                orderedQty: item?.quantity,
-                uploadedQty: item.uploadedQty ?? 0,
-                minOrderQty: item?.minOrderQty ?? 0,
-              })}
+            {response?.data?.poFile?.importSource !== 'manual' && (
+              <ProductQuantityInfo
+                orderedQty={item?.quantity ?? 0}
+                uploadedQty={item?.uploadedQty ?? 0}
+                minOrderQty={item?.minOrderQty ?? 0}
+              />
+            )}
           </View>
         ),
         orderedAmt: getFormattedAmount(Number(item?.proratedLinePriceWithTax)),
@@ -515,6 +392,8 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
         wrapperClassName="fixActionColumn"
         columns={columns}
         data={getRowCellDataMap(data ?? [])}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
       />
     </View>
   );

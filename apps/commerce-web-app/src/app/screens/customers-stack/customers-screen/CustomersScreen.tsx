@@ -1,18 +1,20 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import {
   CustomerSearchCard,
   CustomersData,
   CustomerDetailsDrawer,
   CfaSelectionModal,
+  CustomerAddDrawer,
 } from '@zonofi/commerce-masters-stack';
-import { View } from 'react-native';
+import { Pressable, StyleSheet, View, Text } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import {
+  useDrawer,
   useGetLoggedInUserType,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
@@ -38,15 +40,42 @@ import {
   updateSearchKey,
   updateSearchActive,
   CustomerData,
+  getConfigByDrawerKey,
+  useLazySearchCustomerQuery,
+  CustomerFormDetails,
+  AssignedTeamMember as MemberList,
 } from '@zonofi/seller-rtk-store';
-import { TableSkeleton, ThemeContext } from '@zonofi/shared';
+import {
+  AddActionModal,
+  AllInclusiveDrawer,
+  Avatar,
+  CustomPopUp,
+  CustomSvg,
+  Environment,
+  TableSkeleton,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchAndAddProductsHeader } from '@zonofi/commerce-order-stack';
+import { Hoverable } from 'react-native-web-hover';
+import { isEmpty } from 'lodash';
+import { SelectChangeEvent } from '@mui/material';
+import { AssignTeamMemberToCustomer } from '@zonofi/commerce-masters-stack';
+import Icon from 'react-native-easy-icon';
 
 interface SortBy {
   sortBy: string;
   sortDirection: string;
+}
+
+interface AssignedTeamMember {
+  customerId: string;
+  actionType: 'Remove' | 'Assign';
+  name: string;
+  memberList: MemberList[];
 }
 
 const Customers: React.FC = () => {
@@ -66,6 +95,8 @@ const Customers: React.FC = () => {
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
+  const [getCustomerDetails, getCustomerDetailsResponse] =
+    useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const [search, setSearch] = useState(false);
   const searchText = useAppSelector(getSearchKey);
@@ -85,15 +116,15 @@ const Customers: React.FC = () => {
   const [divisionFetch, divisonsResponse] = useLazyGetFilterDivisionsQuery();
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [sortBy, setSortBy] = useState('');
+
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
   const cfaSelectCustomerConfig = useAppSelector(
     getConfigByTableKey('cfaSelectCustomer')
   );
   const [sortDirection, setSortDirection] = useState('ASC');
-  const updateIsAdditional = (key: any, value: boolean) => {
-    console.log(123);
-  };
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -108,9 +139,44 @@ const Customers: React.FC = () => {
       : ''
   );
 
+  const [isOpenDrawer, setIsOpenDrawer] = useState<{
+    open: boolean;
+    type: 'edit' | 'details' | 'new';
+  }>({
+    open: false,
+    type: 'new',
+  });
+
   const isLedgerFlow = location.pathname.includes('ledgers/customers');
 
+  /* ... assigned team members to customer related props   START ...*/
+  const [openAddActionModal, setOpenAddActionModal] = React.useState(false);
+  const [assignedTeamMembers, setAssignedTeamMembers] =
+    useState<AssignedTeamMember>({
+      customerId: '',
+      actionType: 'Remove',
+      name: '',
+      memberList: [],
+    });
 
+  const onPressAssignAction = (assignedMember: AssignedTeamMember) => {
+    setAssignedTeamMembers({
+      customerId: assignedMember.customerId,
+      actionType: assignedMember.actionType,
+      name: assignedMember?.name ?? '',
+      memberList: assignedMember.memberList,
+    });
+
+    setOpenAddActionModal(true);
+  };
+
+  const toggleAssignedTeamMemberAction = () => {
+    setAssignedTeamMembers((prev) => ({
+      ...prev,
+      actionType: prev.actionType === 'Remove' ? 'Assign' : 'Remove',
+    }));
+  };
+  /* ... assigned team members to customer related END...*/
   const getCustDivisions = () => {
     divisionFetch({
       workspaceId: workspaceId,
@@ -142,6 +208,18 @@ const Customers: React.FC = () => {
   React.useEffect(() => {
     if (response.data?.customers?.length > 0) {
       setIsEmptyView(false);
+      if (
+        !isEmpty(response.data?.customers) &&
+        assignedTeamMembers.customerId
+      ) {
+        setAssignedTeamMembers((prev) => ({
+          ...prev,
+          memberList:
+            response.data?.customers?.find(
+              (customer) => customer.id === prev.customerId
+            )?.teamCustomers ?? [],
+        }));
+      }
     }
   }, [response]);
 
@@ -161,6 +239,7 @@ const Customers: React.FC = () => {
       workspaceId: workspaceId,
       includeCustomerGroupAssignments: 1,
       includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
       pageNo: pageNo,
       pageSize: pageSize,
     };
@@ -354,11 +433,17 @@ const Customers: React.FC = () => {
     listData = trimMobileNum(response?.data?.customers);
   }
 
-  const handleNavigate = () => {
-    // navigate(-1);
-  };
+  const customersColumnConfig = useMemo(() => {
+    if (isZonoDigital) {
+      const { customerName, ...rest } = columnConfig;
+      return rest;
+    } else {
+      const { customerSelection, ...rest } = columnConfig;
+      return rest;
+    }
+  }, [isZonoDigital]);
 
-  let selectedConfig = columnConfig;
+  let selectedConfig = customersColumnConfig;
   if (
     (cfaView || isLedgerFlow) &&
     (isCfaOrdersToManualOrderFlow ||
@@ -370,14 +455,159 @@ const Customers: React.FC = () => {
     selectedConfig = cfaColumnConfig;
   }
 
-  const columns = useReactTableCell(
-    selectedConfig,
-    setSortBy,
-    sortDirection,
-    setSortDirection,
-    SVGS.sortbyIcon,
-    handleNavigate
-  );
+  const goToUploadOrder = () => {
+    return navigateFunctions.navigateToUploadCustomers();
+  };
+
+  const CreateCustomerDropdown = () => {
+    return (
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            icon={
+              <>
+                <View
+                  style={{
+                    backgroundColor: '#E8F4FA',
+                    borderWidth: 2,
+                    borderColor: '#2C9AD9',
+                    borderRadius: 4,
+                    borderStyle: 'solid',
+                    padding: 8,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: '#2C9AD9',
+                      fontSize: 15,
+                      fontFamily: theme.fontConfig.bold.fontFamily,
+                      fontWeight: theme.fontConfig.semiBold.fontWeight,
+                    }}
+                  >
+                    + Add Customer&nbsp;
+                    <CustomSvg
+                      svg={SVGS.SmallDropdown}
+                      colors={{
+                        fill: '#2C9AD9',
+                      }}
+                    />
+                  </Text>
+                </View>
+              </>
+            }
+            iconStyles={{
+              padding: 10,
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: hovered ? '' : 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
+                style={{
+                  backgroundColor: theme.dropDown.background,
+                  borderWidth: 1,
+                  borderColor: colors.chineseWhite.primary,
+                  borderRadius: 6,
+                  borderStyle: 'solid',
+                }}
+              >
+                <Pressable
+                  onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
+                  style={[]}
+                >
+                  <View style={[styles.listItem]}>
+                    <Icon
+                      type={'feather'}
+                      name={'plus-circle'}
+                      size={18}
+                      style={{
+                        marginTop: 2,
+                        marginLeft: 3,
+                        fontWeight: 'bold',
+                      }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Add Customer
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable onPress={goToUploadOrder} style={[]}>
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Bulk Upload Customer
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
+            }
+          />
+        )}
+      </Hoverable>
+    );
+  };
+
+  const onClickEdit = (selectedCustomerId: number) => {
+    setIsOpenDrawer({
+      open: true,
+      type: 'edit',
+    });
+    getCustomerDetails({
+      workspaceId: workspaceId,
+      inviteId: selectedCustomerId?.toString(),
+      includeInactive: true,
+      includeCFA: true,
+    });
+  };
+
+  const AddActionSubHeader = () => {
+    const firstText =
+      assignedTeamMembers.actionType === 'Assign'
+        ? 'to team member'
+        : 'from team member';
+    const textStyle = {
+      ...theme.fontConfig.regular,
+      fontSize: 14,
+      color: theme.text.tertiary,
+    };
+
+    return (
+      <div style={styles.addActionSubHeaderContainer}>
+        <div style={textStyle}>{firstText}</div>
+        <Avatar size={24} cfa={true} title={assignedTeamMembers.name} />
+        <div style={textStyle}>{assignedTeamMembers.name}</div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -413,7 +643,7 @@ const Customers: React.FC = () => {
         <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading']}
-            right={['search', 'filter', 'break', 'pagination']}
+            right={['search', 'filter', 'other', 'break', 'pagination']}
             heading={{
               text: isCfaReturnsToManualOrUploadReturnFlow
                 ? 'Find customer & create return'
@@ -455,11 +685,14 @@ const Customers: React.FC = () => {
               placeholderText:
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
+            extraJSXElements={
+              isZonoDigital && !isLedgerFlow ? [<CreateCustomerDropdown />] : []
+            }
           />
           <AppliedSmartFilterView />
         </View>
         {response?.isFetching ? (
-          <View style={{ flex: 1, height: '100vh' }}>
+          <View style={{ height: '83vh' }}>
             <TableSkeleton
               // columnCount={Object?.keys(columnConfig)?.length}
               columnCount={5}
@@ -471,6 +704,7 @@ const Customers: React.FC = () => {
               image={PNGS.People}
               header={'No customers added'}
               subHeader={' '}
+              minHeight="84vh"
               action={{ text: 'Add Customer', function: () => {} }}
             />
           )
@@ -479,6 +713,7 @@ const Customers: React.FC = () => {
             image={SVGS.NoSearchResults}
             header={'No Search Results Found.'}
             subHeader={' '}
+            minHeight="84vh"
           />
         ) : (
           <View style={{ zIndex: -1, flex: 1 }}>
@@ -486,12 +721,11 @@ const Customers: React.FC = () => {
               customersList={listData}
               buildData={buildData}
               pageNo={pageNo}
-              columns={columns}
               setSortBy={setSortBy}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
-              setColumnConfig={updateIsAdditional}
+              //@ts-ignore
+              columnConfig={selectedConfig}
               navigate={navigate}
               isCfaOrdersToManualOrderFlow={isCfaOrdersToManualOrderFlow}
               isLedgerFlow={isLedgerFlow}
@@ -502,10 +736,32 @@ const Customers: React.FC = () => {
               setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
               setOpenSelectionModal={setOpenSelectionModal}
               setCreateReturnType={setCreateReturnType}
+              onClickEdit={isZonoDigital ? onClickEdit : undefined}
+              assignActionHandler={onPressAssignAction}
             />
           </View>
         )}
       </LinearGradient>
+      <AddActionModal
+        isOpen={openAddActionModal}
+        headerText={
+          assignedTeamMembers.actionType === 'Assign'
+            ? 'Assign team members'
+            : 'Remove team members'
+        }
+        subHeader={<AddActionSubHeader />}
+        onClose={() => setOpenAddActionModal(false)}
+      >
+        <AssignTeamMemberToCustomer
+          customerId={assignedTeamMembers.customerId}
+          actionType={assignedTeamMembers.actionType}
+          memberList={assignedTeamMembers.memberList}
+          toggleAssignedTeamMemberToCustomerAction={
+            toggleAssignedTeamMemberAction
+          }
+          handlePostAction={buildData}
+        />
+      </AddActionModal>
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
@@ -527,8 +783,36 @@ const Customers: React.FC = () => {
           setOpenSelectionModal(false);
         }}
       />
+      <CustomerAddDrawer
+        isOpenDrawer={isOpenDrawer}
+        setIsOpenDrawer={setIsOpenDrawer}
+        getCustomers={buildData}
+        customerDetailsResponse={getCustomerDetailsResponse?.data}
+        getCustomerDetailsResponseIsLoading={
+          getCustomerDetailsResponse?.isLoading
+        }
+      />
     </>
   );
 };
+
+const styles = StyleSheet.create({
+  listItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    cursor: 'pointer',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  listText: {
+    paddingLeft: 8,
+    fontSize: 16,
+  },
+  addActionSubHeaderContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
+  },
+});
 
 export const CustomersScreen = Customers;

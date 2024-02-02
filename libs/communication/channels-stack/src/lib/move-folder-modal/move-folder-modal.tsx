@@ -3,11 +3,12 @@ import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import Icon from 'react-native-easy-icon';
 import {
+  getAllFolders,
   getUserData,
   getWorkspace,
   useAppSelector,
   useCreateFolderMutation,
-  useLazyGetFoldersQuery,
+  useMoveFolderMutation,
 } from '@zonofi/seller-rtk-store';
 import { FolderNameInput } from '../folder-name-input/folder-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
@@ -18,6 +19,7 @@ export interface IMoveFolderModalProps {
   setModalOpen: (val: boolean) => void;
   isSubFolder?: boolean;
   selectedFolderData: selectedFolderType;
+  selectedMoveFolderId: string;
 }
 
 export const MoveFolderModal = (props: IMoveFolderModalProps) => {
@@ -25,9 +27,9 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
   const [folderName, setFolderName] = React.useState('');
   const [createClicked, setCreateClicked] = React.useState(false);
   const [selectedFolder, setSelectedFolder] = React.useState('');
-  const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
+  const foldersListData = Object.values(useAppSelector(getAllFolders));
 
-  const [createFolder, createFolderResponse] = useCreateFolderMutation();
+  const [moveFolder, moveFolderResponse] = useMoveFolderMutation();
   const inviteId = useAppSelector(getUserData).inviteId || '';
 
   const workspaceId = useAppSelector(getWorkspace).id;
@@ -35,19 +37,14 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
   const validationError = !folderName && createClicked;
 
   React.useEffect(() => {
-    if (createFolderResponse.isSuccess) {
+    if (moveFolderResponse.isSuccess) {
       props.setModalOpen(false);
     }
-  }, [createFolderResponse]);
+  }, [moveFolderResponse]);
 
   React.useEffect(() => {
     setFolderName(props.selectedFolderData.name);
   }, [props.selectedFolderData]);
-
-  React.useEffect(() => {
-    const payload = { inviteId, workspaceId };
-    getFolders(payload);
-  }, []);
 
   const handleCreateChannel = () => {
     const payload = {
@@ -58,10 +55,18 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
     const payload2 = {
       workspaceId: workspaceId,
       inviteId,
-      body: { name: folderName, parentId: selectedFolder },
+      body: {
+        childFolderIds: [props.selectedFolderData.id],
+        folderId: selectedFolder,
+      },
     };
-    createFolder(selectedFolder ? payload2 : payload);
+    moveFolder(selectedFolder ? payload2 : payload);
   };
+
+  React.useEffect(() => {
+    if (props.selectedMoveFolderId)
+      setSelectedFolder(props.selectedMoveFolderId);
+  }, [props.selectedMoveFolderId]);
 
   const moveButton = () => (
     <div
@@ -148,9 +153,7 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
           disableInput={true}
         />
         <MoveToFolder
-          folderListData={[
-            ...foldersListResponse.data.filter((item) => !item.parentId),
-          ]}
+          folderListData={[...foldersListData.filter((item) => !item.parentId)]}
           selectedFolder={selectedFolder}
           setSelectedFolder={setSelectedFolder}
         />

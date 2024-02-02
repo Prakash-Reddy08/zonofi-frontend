@@ -745,7 +745,7 @@ export interface ListOrderRequest {
 }
 
 export interface PoListOrderRequest {
-  customerId: string;
+  customerId?: string;
   pageNo?: number;
   pageSize?: number;
   sortBy?: string;
@@ -757,7 +757,12 @@ export interface PoListOrderRequest {
   includeSummary?: boolean;
   searchKey?: string;
   orderState?: string[];
-  filterParams?: string[];
+  filterParams?:
+    | {
+        customerIds?: string[];
+        divisionIds?: string[];
+      }
+    | string[];
   startDate?: string;
   endDate?: string;
 }
@@ -1021,6 +1026,7 @@ export interface PoFile {
   importSource: string;
   subTotal: string;
   subTotalWithTax: string;
+  customerName?: string;
   taxAmount: string;
   discount: string;
   total: string;
@@ -1032,6 +1038,7 @@ export interface PoFile {
   lines?: POLineData[];
   orderState?: string;
   createdBy?: string;
+  customerId: string;
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
@@ -1144,7 +1151,6 @@ export interface POLines {
   cancelledQuantity?: number;
   erpOrderNumber?: null | string;
   refOrderNumberL?: string;
-
   unitPriceWithTax?: string;
   discountedUnitPrice?: string;
   discountedUnitPriceWithTax?: string;
@@ -1182,6 +1188,7 @@ export interface POLines {
     invoiceLines?: never[];
   };
   uploadedQty?: number;
+  roundedAmount?: string;
   POFileId?: string;
   POLineId?: string;
   distributorErpSku?: string;
@@ -1274,6 +1281,7 @@ export interface PoOrderDetailsResponse {
   divisions: PODivision[];
   lines: POLines[];
   allStatus: PODetailStatus;
+  customerId: string;
   pofileId: string;
   status: string;
   skuCount: string;
@@ -1363,6 +1371,8 @@ export interface MappingData {
   offer_free?: string;
   status?: string;
   packing?: string;
+  orderId?: number;
+  uploadedQty?: number;
 }
 
 export interface DeletePoFileRequest {
@@ -1526,11 +1536,13 @@ export interface EditLineData {
   productTitle: ProductTitle;
   pts: number;
   uploadedQty: number;
-  multiMapping: string;
+  multiMapping?: string;
   orderedAmt: number;
+  orderNumber?: string;
   productVariantId: number;
   id: number | string;
   newQty?: number;
+  orderedQty?: number;
   poFileLineId?: string;
   isEdited: boolean;
   divisionId: string;
@@ -1541,7 +1553,17 @@ export interface EditLineData {
   orderLineId?: number;
   minOrderQty: number;
   remapped?: boolean;
+  unMapped?: boolean;
   deleted?: boolean;
+  moqError?: boolean;
+  status?: string;
+  tax?: string;
+  orderSaving?: string;
+  promotionIds?: string[];
+  orderId?: number;
+  packSize?: number;
+  distributorErpSku?: string;
+  errorMsg?: string;
 }
 
 export interface ProductTitle {
@@ -1676,7 +1698,7 @@ export interface MappingEventResponse {
   userId: string;
   entityType: string;
   eventStatus: string;
-  data: MappingEventData[];
+  data: MappingEventData[] | MappingEventData;
 }
 
 export interface MappingEventData {
@@ -1739,6 +1761,9 @@ export interface MappingEventData {
   refOrderNumber: string;
   schemeType: string;
   orderLine: OrderLine;
+
+  refreshCart: boolean;
+  isCompleted: boolean;
 }
 
 export interface OrderLine {
@@ -1816,7 +1841,6 @@ export interface OrderLogsData {
   updatedBy: string;
 }
 
-
 export interface OrderLogsResponse {
   orderId: number;
   orderLineId: number;
@@ -1843,4 +1867,26 @@ export interface Audit {
   sequence: number;
   sku: string;
   updatedBy: string;
+}
+
+interface UpdatePoFileLine {
+  quantity: number;
+  poFileLineId?: string;
+  orderId?: number;
+  productVariantId: number;
+  distributorProductName?: string;
+  principleProductName: string;
+  distributorErpSku?: string;
+  principalErpSku: string;
+}
+export interface UpdatePoFileRequest {
+  poFileId?: string;
+  lines: UpdatePoFileLine[];
+  customerId: string;
+  workpsaceId: string;
+}
+
+export interface UpdatePoFileResponse {
+  message: string;
+  errorsResponse: string[];
 }

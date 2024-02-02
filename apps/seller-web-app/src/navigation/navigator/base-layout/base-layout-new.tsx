@@ -1,5 +1,12 @@
 /* eslint-disable react/jsx-no-useless-fragment */
-import { ALL_ROUTES, Strings, ThemeContext, colors } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Environment,
+  Strings,
+  ThemeContext,
+  colors,
+  getConfigValue,
+} from '@zonofi/shared';
 import React, {
   MutableRefObject,
   useContext,
@@ -63,12 +70,42 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
   const selectedSidebarKey = useGetSelectedSidebarKey();
   const workspace = useAppSelector(getWorkspace);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(100);
+
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  useEffect(() => {
+    const handleResize = () => {
+      const newZoomLevel = (window.innerWidth / window.screen.width) * 100;
+      setZoomLevel(newZoomLevel);
+    };
+
+    handleResize(); // Initial calculation
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   const location = useLocation();
   const runTour = useMemo(() => {
     return location?.state?.runTour ?? false;
   }, []);
   const [tourSteps, setTourSteps] = useState<Step[]>([]);
+
+  const [activeStep, setActiveStep] = useState(0);
+
+  const handleJoyrideCallback = (data) => {
+    const { status, index } = data;
+
+    if (status === 'finished' || status === 'skipped') {
+      // Tour is finished or skipped, reset active step
+      setActiveStep(0);
+    } else {
+      // Update the active step
+      setActiveStep(index);
+    }
+  };
 
   const tour1 = useRef(null);
   const tour2 = useRef(null);
@@ -136,7 +173,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
                 textAlign: 'left',
               }}
             >
-              {Strings.TOUR_INTRO_TITLE}
+              {isPharmConnect
+                ? Strings.TOUR_INTRO_TITLE
+                : Strings.TOUR_INTRO_ZONO_DIGITAL_TITLE}
             </Text>
           </View>
         ),
@@ -254,9 +293,23 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
     ]);
   }, []);
 
+  const renderWrapperComponent = () => (
+    <>
+      {header && !configSettingsHeader && (
+        <AppHeader
+          selectedSidebarKey={selectedSidebarKey}
+          toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
+        />
+      )}
+      {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
+      {configSettingsHeader && <ConfigSettingsHeader />}
+      {component}
+    </>
+  );
+
   return (
     <LinearGradient
-      style={{ display: 'flex', flexDirection: 'row', flex: 1 }}
+      style={{ display: 'flex', flexDirection: 'row', flex: 1, height: '98%' }}
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
     >
       <PrimarySideBar
@@ -269,18 +322,24 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
         }}
         rightSidebarTourRefs={{ dt_principal_selection: tour6 }}
       />
-
-      <View style={{ flex: 1 }}>
-        {header && !configSettingsHeader && (
-          <AppHeader
-            selectedSidebarKey={selectedSidebarKey}
-            toggleKeyboardShortcutsModal={() => setShowKeyboardShortcuts(true)}
-          />
-        )}
-        {settingsHeader && !configSettingsHeader && <SalesSettingsHeader />}
-        {configSettingsHeader && <ConfigSettingsHeader />}
-        {component}
-      </View>
+      {zoomLevel < 79 ? (
+        <div
+          style={{
+            flex: 1,
+            minHeight: '100vh',
+          }}
+        >
+          {renderWrapperComponent()}
+        </div>
+      ) : (
+        <View
+          style={{
+            flex: 1,
+          }}
+        >
+          {renderWrapperComponent()}
+        </View>
+      )}
 
       {loggedInUserType === 'distributor' ? (
         <Joyride
@@ -295,12 +354,18 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
               zIndex: 9999999999,
               primaryColor: '#22415A',
             },
+            buttonNext: {
+              backgroundColor: theme.secondary,
+            },
+            spotlight:
+              activeStep === 1
+                ? {
+                    padding: '12px 0 12px 0',
+                    marginTop: -12,
+                  }
+                : {},
           }}
-          // callback={(data) => {
-          //   if (data.action === 'reset') {
-          //     dispatch(updateRunTour(false));
-          //   }
-          // }}
+          callback={handleJoyrideCallback}
         />
       ) : null}
 
@@ -311,6 +376,8 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
         />
       )}
     </LinearGradient>
+
+    // </div>
   );
 };
 

@@ -1,16 +1,19 @@
+import { WorkspaceRoleEntry } from "../auth";
+
 export enum ListInputItemOptions {
   customers = 'Customers',
   status = 'status',
   routes = 'Routes',
   products = 'products',
   teamMembers = 'teamMembers',
-  schemeActiveStatus = 'status ',
+  schemeActiveStatus = 'status ', 
   schemeType = 'Scheme Type',
   divisions = 'Divisions',
   headDivision = 'Head Divisions',
   activeStatus = 'Status ',
   cfaStatus = 'CFA_Status',
   states = 'States',
+  cities = 'Cities',
   groups = 'Groups',
   customerStatus = 'Status',
   onboardingStatus = 'Onboarding Status',
@@ -34,7 +37,12 @@ export enum ListInputItemOptions {
   multiMapping = 'Multi Mapping',
   modifiedQty = 'Modified Quantity',
   teamMemberType = 'Type',
-  importSource = 'Import Source',
+  importSource = 'Order Import Source',
+  poImportSource = 'Order Imported From',
+  view = 'View',
+  alphabets = 'By Alphabets',
+  poOrderStatus = 'Order Status  ', 
+  orderNumber = 'Order Number'
 }
 
 export enum StringInputItemOptions {
@@ -211,7 +219,7 @@ export interface TeamMember {
   endDate?: string;
   startDate?: string;
   workspaceRole?: any;
-  workspaceRoles?: any;
+  workspaceRoles?: WorkspaceRoleEntry[];
   workspace?: any;
   firstName: string;
   lastName: string;
@@ -240,9 +248,20 @@ export interface TeamMember {
     companyName: string;
   };
   teamMemberRole: TeamMemberRole[];
+  role: 'MEMBER' | 'ADMIN' | null;
   cfas: Cfas[];
   divisions: Division_[];
   assignedCustomers?: string;
+  teamCustomers?: AssignedCustomer[];
+}
+
+export interface AssignedCustomer {
+  customerCode: string;
+  id: string;
+  name: string;
+  phone: string;
+  state: string;
+  teamMemberId: string;
 }
 
 interface CustomerGroup {
@@ -375,6 +394,9 @@ export interface TranslationsResponseData {
 
 export interface TeamMembersRequest {
   workspaceId: string;
+  includePendingInvites: boolean;
+  includeInactive: boolean;
+  includeTeamCustomersMapping?: boolean;
 }
 
 export interface OrderFilterRequest {
@@ -389,6 +411,7 @@ export interface OrderFilterRequest {
   includeCustomer?: boolean;
   includeStatus?: boolean;
   includeCFA?: boolean;
+  includeTeamCustomersMapping?: boolean;
   includeDivision?: boolean;
   searchKeyword?: string;
   startDate: string;

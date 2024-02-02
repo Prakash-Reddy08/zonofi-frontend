@@ -58,7 +58,7 @@ const data = [
 
 const cardinal = curveCardinal.tension(0);
 
-export const SalesReportChart = () => {
+export const SalesReportChart = ({minWidth}) => {
   const { theme } = useContext(ThemeContext);
   const [selectedDateId, setSelectedDateId] = useState<string>(
     ReportsDateSelectionOptionsArray[2].label
@@ -76,6 +76,7 @@ export const SalesReportChart = () => {
     <WrapperChartComponent
       headerText="Sales Report"
       showSort={false}
+      containerStyles={{minWidth, flexBasis: '36%', }}
       component={
         <ResponsiveContainer width={'100%'} height={300} debounce={50}>
           <AreaChart

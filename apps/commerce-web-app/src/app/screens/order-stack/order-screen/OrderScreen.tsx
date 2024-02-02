@@ -122,7 +122,9 @@ export const OrderScreen: React.FC = () => {
   const [poList, setPOList] = useState<PoFile[]>([]);
 
   const orderColumnConfig = UseTableConfigSelector('Orders');
-  const trackPoColumnConfig = useAppSelector(getConfigByTableKey('trackPO'));
+  const trackPoColumnConfig = useAppSelector(
+    getConfigByTableKey('customerTrackPO')
+  );
 
   //TODO: whole screen has to be revamped
   const [sortBy, setSortBy] = useState('orderDate');
@@ -214,9 +216,12 @@ export const OrderScreen: React.FC = () => {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
         headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
-        status: getSelectedIds(ListInputItemOptions.orderStatus),
+        status:  getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
-        importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
+        importSource:
+          selectedTab === 1
+            ? getSelectedIds(ListInputItemOptions.poImportSource)[0]
+            : getSelectedIds(ListInputItemOptions.importSource)[0],
       },
     };
     fetchOrderFilters(body);
@@ -259,7 +264,7 @@ export const OrderScreen: React.FC = () => {
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             customerIds: getSelectedIds(ListInputItemOptions.customers),
-            importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
+            importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
           },
           includeProductInfo: true,
           includeCFA: true,
@@ -292,10 +297,12 @@ export const OrderScreen: React.FC = () => {
   };
   const fetchOrders = () => {
     if (!_.isEmpty(searchTerm)) {
-      if (selectedTab === 0) {
-        getOrders('search');
-      } else {
-        fetchPoList('search');
+      if (searchTerm?.length > 2) {
+        if (selectedTab === 0) {
+          getOrders('search');
+        } else {
+          fetchPoList('search');
+        }
       }
     } else {
       if (!cartModal && selectedTab === 0) {
@@ -317,6 +324,8 @@ export const OrderScreen: React.FC = () => {
     cartModal,
     searchTerm,
     selectedTab,
+    poPageNo,
+    poPageSize,
     Object.keys(appliedFilters)?.length && appliedFilters,
     selectedPrincipal.sellerId,
     ...tabDependencies[selectedTab],
@@ -333,7 +342,7 @@ export const OrderScreen: React.FC = () => {
   }, [orderSearchResponse]);
 
   useEffect(() => {
-    setFilteredData(poOrderSearchResponse?.data?.files);
+    // setFilteredData(poOrderSearchResponse?.data?.files);
   }, [poOrderSearchResponse]);
 
   const fetchPoList = (type?: string) => {
@@ -356,11 +365,13 @@ export const OrderScreen: React.FC = () => {
           ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
           : endDate,
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
+        importSource: getSelectedIds(ListInputItemOptions.poImportSource)[0],
         filterParams: [
           ...getSelectedIds(ListInputItemOptions.cfa),
           ...getSelectedIds(ListInputItemOptions.divisions),
         ],
       },
+
       dispatchFilters: Object.keys(appliedFilters)?.length === 0 ? true : false,
     };
     if (type === 'search') {
@@ -624,7 +635,7 @@ export const OrderScreen: React.FC = () => {
 
   useEffect(() => {
     if (responsePo?.isSuccess && !responsePo?.isUninitialized) {
-      if (responsePo?.data?.files?.length !== 0) {
+      if (responsePo?.data?.files) {
         setPOList(responsePo?.data?.files);
       }
     }
@@ -641,6 +652,12 @@ export const OrderScreen: React.FC = () => {
     }
   }, [poOrderEnterResponse]);
 
+  const listIputItems = [
+    ListInputItemOptions.cfa,
+    ListInputItemOptions.headDivision,
+    ListInputItemOptions.orderStatus,
+  ];
+
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
       <SummaryCardHeader heading={'Orders'} cards={cards} />
@@ -649,6 +666,8 @@ export const OrderScreen: React.FC = () => {
           marginTop: 0,
           borderRadius: 4,
           flex: 1,
+          overflow: 'hidden',
+          height: '100%',
         }}
       >
         <View style={{ paddingHorizontal: 20 }}>
@@ -665,18 +684,13 @@ export const OrderScreen: React.FC = () => {
             filter={{
               listInputItemOptions:
                 loggedInUserType === 'distributor'
-                  ? [
-                      ListInputItemOptions.cfa,
-                      ListInputItemOptions.headDivision,
-                      ListInputItemOptions.orderStatus,
-                      ListInputItemOptions.importSource,
-                    ]
+                  ? selectedTab === 1
+                    ? [...listIputItems, ListInputItemOptions.poImportSource]
+                    : [...listIputItems, ListInputItemOptions.importSource]
                   : [
-                      ListInputItemOptions.cfa,
-                      ListInputItemOptions.headDivision,
-                      ListInputItemOptions.orderStatus,
+                      ...listIputItems,
                       ListInputItemOptions.customers,
-                      ListInputItemOptions.importSource
+                      ListInputItemOptions.importSource,
                     ],
               stringInputItemOptions: [],
             }}
@@ -685,13 +699,13 @@ export const OrderScreen: React.FC = () => {
               startRecord: getPaginationField('startRecord'),
               endRecord: getPaginationField('endRecord'),
               totalRecords: getPaginationField('totalRecords'),
-              setPageNo: selectedTab === 0 ? setPageNo : setPoPageNo,
-              pageNo: selectedTab === 0 ? pageNo : poPageNo,
+              setPageNo: selectedTab === 1 ? setPoPageNo : setPageNo,
+              pageNo: selectedTab === 1 ? poPageNo : pageNo,
               lastPage: Math.ceil(
                 getPaginationField('totalRecords') /
-                  (selectedTab === 0 ? pageSize : poPageSize)
+                  (selectedTab === 1 ? poPageSize : pageSize)
               ),
-              pageSize: selectedTab === 0 ? pageSize : poPageSize,
+              pageSize: selectedTab === 1 ? poPageSize : pageSize,
               setPageSize: onSelectPage,
             }}
             tabs={{
@@ -718,7 +732,7 @@ export const OrderScreen: React.FC = () => {
                     key:
                       selectedTab === 0
                         ? userTypeConfigMap[loggedInUserType]
-                        : 'trackPO',
+                        : 'customerTrackPO',
                     toggleColumn: val.key,
                   })
                 );
@@ -756,10 +770,12 @@ export const OrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {selectedTab === 0 ? (
             response?.isLoading || ordersEnterlistResponse?.isLoading ? (
-              <TableSkeleton
-                // columnCount={Object?.keys(columnConfig)?.length}
-                columnCount={5}
-              />
+              <View style={{ height: '72vh' }}>
+                <TableSkeleton
+                  // columnCount={Object?.keys(columnConfig)?.length}
+                  columnCount={5}
+                />
+              </View>
             ) : !_.isEmpty(ordersList) ? (
               <OrdersList
                 //@ts-ignore
@@ -784,10 +800,12 @@ export const OrderScreen: React.FC = () => {
               />
             )
           ) : responsePo?.isLoading || poOrderEnterResponse?.isLoading ? (
-            <TableSkeleton
-              // columnCount={Object?.keys(columnConfig)?.length}
-              columnCount={5}
-            />
+            <View style={{ height: '72vh' }}>
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
+              />
+            </View>
           ) : !_.isEmpty(poList) ? (
             <PoOrdersList
               navigate={navigate}
@@ -802,6 +820,7 @@ export const OrderScreen: React.FC = () => {
           ) : (
             <EmptyView
               image={SVGS.NoProducts}
+              minHeight={'75vh'}
               header={
                 filterEmptyPO
                   ? 'Sorry, we couldn’t find any Track PO’s.'

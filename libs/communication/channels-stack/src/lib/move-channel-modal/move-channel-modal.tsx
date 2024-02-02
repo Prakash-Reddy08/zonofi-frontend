@@ -1,19 +1,18 @@
 import { Modal } from '@mui/material';
 import { GradientButton, PlainButton, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
-import EmojiPicker, { Emoji } from 'emoji-picker-react';
-// import './styles.css';
+import EmojiPicker from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
 import {
-  CreateChannelRequest,
+  upsertChannel,
   dispatch,
+  getAllChannels,
+  getAllFolders,
   getUserData,
   getWorkspace,
-  updateCurrentChannel,
   useAppSelector,
-  useCreateChannelMutation,
-  useLazyGetFoldersQuery,
   useMoveChannelMutation,
+  getSelectedPrincipalAccount,
 } from '@zonofi/seller-rtk-store';
 import { ChannelNameInput } from '../channel-name-input/channel-name-input';
 import { MoveToFolder } from '../move-to-folder/move-to-folder';
@@ -22,6 +21,7 @@ export type selectedChannelType = {
   id: string;
   name: string;
   emojiId: string;
+  folderId: string | undefined;
 };
 
 export interface IMoveChannelModalProps {
@@ -32,54 +32,69 @@ export interface IMoveChannelModalProps {
 }
 
 export const MoveChannelModal = (props: IMoveChannelModalProps) => {
+  const {
+    modalOpen,
+    selectedChannelData,
+    selectedFolderIdForCreateChannel,
+    setModalOpen,
+  } = props;
   const { theme } = React.useContext(ThemeContext);
   const [channelName, setChannelName] = React.useState('');
   const [createClicked, setCreateClicked] = React.useState(false);
   const [selectedFolder, setSelectedFolder] = React.useState('');
 
-  const [getFolders, foldersListResponse] = useLazyGetFoldersQuery();
+  const foldersListData = Object.values(useAppSelector(getAllFolders));
+  const allChannels = useAppSelector(getAllChannels);
 
   const [moveChannel, moveChannelResponse] = useMoveChannelMutation();
   const inviteId = useAppSelector(getUserData).inviteId;
   const workspaceId = useAppSelector(getWorkspace).id;
 
   const validationError = !channelName && createClicked;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const sellerWorkspaceId = selectedPrincipal.workspaceId;
 
   React.useEffect(() => {
-    if (moveChannelResponse.isSuccess) {
-      props.setModalOpen(false);
-      dispatch(updateCurrentChannel(moveChannelResponse?.data));
+    if (selectedFolderIdForCreateChannel) {
+      setSelectedFolder(selectedFolderIdForCreateChannel);
     }
-  }, [moveChannelResponse]);
+  }, [selectedFolderIdForCreateChannel]);
 
   React.useEffect(() => {
-    if (props.selectedFolderIdForCreateChannel) {
-      setSelectedFolder(props.selectedFolderIdForCreateChannel);
+    if (selectedChannelData.id) {
+      setChannelName(selectedChannelData.name);
     }
-  }, [props.selectedFolderIdForCreateChannel]);
-
-  React.useEffect(() => {
-    const payload = { inviteId, workspaceId };
-    getFolders(payload);
-  }, []);
-
-  React.useEffect(() => {
-    if (props.selectedChannelData.id) {
-      setChannelName(props.selectedChannelData.name);
-    }
-  }, [props.selectedChannelData]);
+  }, [selectedChannelData]);
 
   const handleMoveChannel = () => {
     const payload = {
       workspaceId: workspaceId,
       inviteId: inviteId ? inviteId : '',
+      sellerWorkspaceId:
+        sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+
       body: {
-        channelIds: [props.selectedChannelData.id],
+        channelIds: [selectedChannelData.id],
         folderId: selectedFolder,
+        inviteId: inviteId ? inviteId : '',
+        workspaceId: workspaceId,
+
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       },
     };
     moveChannel(payload);
   };
+
+  React.useEffect(() => {
+    if (moveChannelResponse.isSuccess) {
+      setModalOpen(false);
+      const channel = allChannels[selectedChannelData.id];
+
+      dispatch(upsertChannel({ ...channel, folderId: selectedFolder }));
+    }
+  }, [moveChannelResponse]);
 
   const moveButton = () => (
     <div
@@ -172,10 +187,7 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
           Divisions
         </div> */}
       </div>
-      <div
-        style={{ cursor: 'pointer' }}
-        onClick={() => props.setModalOpen(false)}
-      >
+      <div style={{ cursor: 'pointer' }} onClick={() => setModalOpen(false)}>
         {' '}
         <Icon type="antdesign" name="closecircle" color="#808285" size={32} />
       </div>
@@ -209,7 +221,7 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
         />
         {/* {emojiInput()} */}
         <MoveToFolder
-          folderListData={[...foldersListResponse.data]}
+          folderListData={foldersListData}
           selectedFolder={selectedFolder}
           setSelectedFolder={setSelectedFolder}
         />
@@ -219,7 +231,7 @@ export const MoveChannelModal = (props: IMoveChannelModalProps) => {
   };
   return (
     <Modal
-      open={props.modalOpen}
+      open={modalOpen}
       onClose={() => {}}
       style={{
         display: 'flex',

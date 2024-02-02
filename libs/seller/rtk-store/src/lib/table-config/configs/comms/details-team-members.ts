@@ -4,8 +4,15 @@ export const commsDetailsTeamMembersConfig: Record<
   CommsDetailsTeamMembersColumnKey,
   ColumnConfig
 > = {
-  teamMemberName: { name: 'Team Members', field: 'avatarNameStatus' },
+  teamMemberName: {
+    name: 'Team Members',
+    field: 'avatarNameStatus',
+  },
+  type: { name: 'Type' },
   city: { name: 'City' },
   state: { name: 'State' },
-  added: { name: '' },
+  role: { name: 'Role In Channel', isComponent: true },
+  // mobile: { name: 'Mobile' },
+  // status: { name: 'Status' },
+  action: { name: '' },
 };

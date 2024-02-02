@@ -8,7 +8,7 @@ import { ReactComponent as Eye } from './eye.svg';
 import { ReactComponent as CopyIcon } from './copy.svg';
 import { ReactComponent as DeleteIcon } from './delete.svg';
 import { ReactComponent as EditIcon } from './edit.svg';
-import { ReactComponent as ReplyArrow } from './reply.svg';
+import { ReactComponent as ForwardArrow } from './forward.svg';
 import { ReactComponent as ShareIcon } from './share.svg';
 import { ReactComponent as EmojiIcon } from './emoji.svg';
 import { ReactComponent as AddButton } from './add-button.svg';
@@ -23,6 +23,10 @@ import { ReactComponent as XCircleIcon } from './x-circle.svg';
 import { ReactComponent as DownloadIcon } from './download.svg';
 import { ReactComponent as DoneTick } from './done.svg';
 import { ReactComponent as CloseCross } from './close.svg';
+import { ReactComponent as CheckboxChecked } from './checkbox-checked.svg';
+import { ReactComponent as CheckboxNeutral } from './checkbox-neutral.svg';
+import { ReactComponent as CheckboxUnchecked } from './checkbox-unchecked.svg';
+import { ReactComponent as ReplyArrow } from './reply.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -35,7 +39,7 @@ export const COMMS_SVGS = {
   CopyIcon,
   DeleteIcon,
   EditIcon,
-  ReplyArrow,
+  ForwardArrow,
   ShareIcon,
   EmojiIcon,
   AddButton,
@@ -50,4 +54,8 @@ export const COMMS_SVGS = {
   DownloadIcon,
   DoneTick,
   CloseCross,
+  CheckboxChecked,
+  CheckboxNeutral,
+  CheckboxUnchecked,
+  ReplyArrow,
 };

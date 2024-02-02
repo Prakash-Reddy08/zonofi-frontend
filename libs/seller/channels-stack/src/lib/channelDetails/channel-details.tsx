@@ -21,10 +21,10 @@ import {
   useDeleteChannelMutation,
   useLazyGetChannelMembersQuery,
   useLazyGetWorkspaceQuery,
-  useLeaveChannelMutation,
+  useLeaveChannelOldMutation,
   useMakeMemberAsAdminMutation,
   User,
-  useRemoveChannelMemberMutation,
+  useRemoveChannelMemberOldMutation,
   Channel,
 } from '@zonofi/seller-rtk-store';
 import ChannelMemberItem from './channelMemberItem';
@@ -77,8 +77,8 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
   const [fetchChannelMembers] = useLazyGetChannelMembersQuery();
   const [addMemberAsAdmin] = useMakeMemberAsAdminMutation();
-  const [removeMemberChannel] = useRemoveChannelMemberMutation();
-  const [leaveChannel, leaveChannelResponse] = useLeaveChannelMutation();
+  const [removeMemberChannel] = useRemoveChannelMemberOldMutation();
+  const [leaveChannel, leaveChannelResponse] = useLeaveChannelOldMutation();
   const [changeChannelAccessType] = useChangeAccessTypeMutation();
   const [deleteChannel, deleteChannelResponse] = useDeleteChannelMutation();
 
@@ -178,8 +178,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
     return (
       <View>
         {isWeb() && (
-
-          <TouchableOpacity >
+          <TouchableOpacity>
             <View>
               <Avatar.Text
                 size={36}
@@ -194,7 +193,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
                   style={[
                     {
                       flexDirection: 'row',
-                      backgroundColor: theme.communication.sideListBackground
+                      backgroundColor: theme.communication.sideListBackground,
                     },
                   ]}
                 >
@@ -300,7 +299,11 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
           <View>
             {channelDetails?.description ? (
               <Text
-                style={[fonts.regular, styles.textStyle, { color: theme.text.primary }]}
+                style={[
+                  fonts.regular,
+                  styles.textStyle,
+                  { color: theme.text.primary },
+                ]}
               >
                 {_.startCase(_.camelCase(channelDetails?.description))}
               </Text>
@@ -439,7 +442,6 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
               : 0,
           padding: 20,
           backgroundColor: theme.communication.sideListBackground,
-
         }}
       >
         {renderHeader()}
@@ -532,8 +534,12 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
   };
 
   return (
-    <TouchableOpacity style={{ flex: 1, backgroundColor: theme.communication.sideListBackground }}>
-      
+    <TouchableOpacity
+      style={{
+        flex: 1,
+        backgroundColor: theme.communication.sideListBackground,
+      }}
+    >
       <Header
         channelType={channelType}
         title={_.startCase(
@@ -567,7 +573,7 @@ export const ChannelDetails: React.FC<ChannelDetailsProps> = ({
         onCloseChannelDetails={() => onCloseChannelDetails()}
       />
       <ScrollView>{renderContent()}</ScrollView>
-      
+
       {selectedItem?.user?.id !== workspaceData.userId &&
         role === 'admin' &&
         showModal && (

@@ -1,7 +1,17 @@
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import React from 'react';
 import { Avatar } from '../avatar';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  commsSlice,
+  dispatch,
+  getCurrentChannel,
+  getWorkspaceId,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { actionToastContent } from '@zonofi/shared';
+import { ChannelType } from '@zonofi/shared';
+import { Emoji } from 'emoji-picker-react';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;
@@ -10,45 +20,84 @@ interface WelcomeMessageProps {
 export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
   addCustomerModal,
 }) => {
-  const channelName = useAppSelector(getCurrentChannel)?.channelName;
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = channel?.id;
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const hasActions = channel?.type === ChannelType.CUSTOMER;
+
   const actions = [
-    {
-      icon: <COMMS_SVGS.AddCustomer />,
-      text: 'Add Customers',
-      onPress: addCustomerModal,
-    },
     {
       icon: <COMMS_SVGS.LinkIcon />,
       text: 'Copy Invite Link',
-      onPress: () => {},
+      onPress: () => {
+        const protocol =
+          window.location.hostname === 'localhost' ? 'http' : 'https';
+        const string = `${protocol}://${window.location.host}/channels/invite?channelId=${channelId}&principalWorkspaceId=${workspaceId}`;
+        Clipboard.setString(string);
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'copied',
+          entity: 'link',
+        });
+        dispatch(
+          commsSlice.actions.updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+          })
+        );
+      },
     },
   ];
 
+  if (channel?.role === 'ADMIN') {
+    actions.unshift({
+      icon: <COMMS_SVGS.AddCustomer />,
+      text: 'Add Customers',
+      onPress: addCustomerModal,
+    });
+  }
+
   return (
     <div className="pn-msg-welcome">
-      <Avatar size="large" id={channelName} />
+      <Avatar
+        size="large"
+        title={channel?.channelName}
+        id={channel?.id}
+        emoji={channel?.emojiId}
+      />
       <div className="pn-msg-welcome__header">
         Welcome to
         <span className="pn-msg-welcome__header__highlight">
-          &nbsp;{channelName}&nbsp;
+          &nbsp;{channel?.channelName}&nbsp;
         </span>{' '}
         channel!
       </div>
       <div className="pn-msg-welcome__subText">
-        This is the very beginning of the {channelName} channel. You can use{' '}
-        <span className="pn-msg-welcome__subText__highlight">
-          @customername
-        </span>{' '}
-        to address them.
+        This is the very beginning of the &nbsp;
+        <Emoji unified={channel?.emojiId} size={16} />
+        &nbsp;
+        {channel?.channelName} channel.
+        {hasActions && (
+          <>
+            {' '}
+            You can use{' '}
+            <span className="pn-msg-welcome__subText__highlight">
+              @customername
+            </span>{' '}
+            to address them.
+          </>
+        )}
       </div>
-      <div className="pn-msg-welcome__actions">
-        {actions.map(({ icon, onPress, text }) => (
-          <div className="pn-msg-welcome__actions__button" onClick={onPress}>
-            <span className="pn-msg-welcome__actions__icon">{icon}</span>
-            <span>{text}</span>
-          </div>
-        ))}
-      </div>
+      {hasActions && (
+        <div className="pn-msg-welcome__actions">
+          {actions.map(({ icon, onPress, text }) => (
+            <div className="pn-msg-welcome__actions__button" onClick={onPress}>
+              <span className="pn-msg-welcome__actions__icon">{icon}</span>
+              <span>{text}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

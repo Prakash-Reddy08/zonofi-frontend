@@ -1,4 +1,4 @@
-import { DrawerTab, SVGS, TabNavigator } from '@zonofi/commerce-design-system';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   getActivePOOrderLines,
   getPrincipalWorkspaceDetails,
@@ -7,9 +7,19 @@ import {
   useAppSelector,
   useGetProductsListMutation,
   useUpdateActiveOrderItemMutation,
+  useUpdateProductLockByCfaMutation,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { Button, colors, LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import _ from 'lodash';
+import {
+  Button,
+  colors,
+  LoadingSpinner,
+  ThemeContext,
+  TabNavigator,
+  DrawerTab,
+  getConfigValue,
+  Environment,
+} from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import Drawer from 'react-modern-drawer';
 import { StyleSheet, View, Text, Modal } from 'react-native';
@@ -17,6 +27,7 @@ import ProductCfaList from '../product-cfa-list/product-cfa-list';
 import ProductDetails from '../product-details/product-details';
 import ProductOtherDetails from '../product-other-details/product-other-details';
 import { AddToCart } from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 const emptyState = {
   title: '',
@@ -46,6 +57,7 @@ const emptyState = {
   collections: [],
   MRP: '',
   packingInfo: '',
+  isActiveForOrder: true,
 };
 
 export interface ProductDetailsDrawerProps {
@@ -55,6 +67,7 @@ export interface ProductDetailsDrawerProps {
   includeSku?: boolean;
   showAddToCart?: boolean;
   selectedSku?: string;
+  fetchProducts?: () => void;
 }
 
 export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
@@ -64,6 +77,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   includeSku = false,
   showAddToCart = true,
   selectedSku,
+  fetchProducts,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -77,6 +91,29 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [selectedTab, setSelectedTab] = useState(0);
   const [addToCart, addToCartResponse] = useUpdateActiveOrderItemMutation();
+  const [updateProductLock, productLockResponse] =
+    useUpdateProductLockByCfaMutation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [isActiveOrder, setIsActiveOrder] = useState(true);
+
+  useEffect(() => {
+    if (productLockResponse?.isSuccess) {
+      setIsActiveOrder(!isActiveOrder);
+      setTimeout(() => {
+        fetchProducts && fetchProducts();
+      }, 1000);
+    }
+  }, [productLockResponse]);
+  const locationId = productDetails?.cfa ? productDetails?.cfa[0]?.cfaId : '';
+
+  useEffect(() => {
+    const isActiveForOrder = productDetails?.isActiveForOrderCfaIds
+      ? productDetails.isActiveForOrderCfaIds?.includes(locationId)
+      : true;
+    setIsActiveOrder(isActiveForOrder);
+  }, [productDetails]);
+
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const orderLines = useAppSelector(getActivePOOrderLines);
 
@@ -185,6 +222,7 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         stock: data?.stock,
         ZINS: data?.ZINS,
         minRemShelfLife: data?.minRemShelfLife ?? 0,
+        isActiveForOrderCfaIds: data?.isActiveForOrderCfaIds ?? undefined,
       });
     }
   }, [submitResponse?.data?.products]);
@@ -216,7 +254,15 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           focused={focus}
           text="Details"
           icon={
-            focus ? <img src={SVGS.DetailsGreen} /> : <img src={SVGS.Details} />
+            focus ? (
+              isPharmConnect ? (
+                <img src={SVGS.DetailsGreen} />
+              ) : (
+                <img src={SVGS.DetailsBlue} />
+              )
+            ) : (
+              <img src={SVGS.Details} />
+            )
           }
         />
       ),
@@ -224,6 +270,20 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <ProductDetails
           productDetails={productDetails}
           enableIcon={enableIcon}
+          isActiveForOrder={isActiveOrder}
+          lockProduct={() => {
+            selectedId &&
+              updateProductLock({
+                workspaceId: workspaceId,
+                body: {
+                  cfaId: productDetails?.cfa
+                    ? productDetails?.cfa[0]?.cfaId
+                    : '',
+                  productVariantId: selectedId?.toString(),
+                  isActiveForOrder: !isActiveOrder,
+                },
+              });
+          }}
         />
       ),
     },
@@ -234,7 +294,11 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
           text="Other Info"
           icon={
             focus ? (
-              <img src={SVGS.OtherInfoGreen} />
+              isPharmConnect ? (
+                <img src={SVGS.OtherInfoGreen} />
+              ) : (
+                <img src={SVGS.OtherInfoBlue} />
+              )
             ) : (
               <img src={SVGS.OtherInfo} />
             )
@@ -253,7 +317,17 @@ export const ProductDetailsDrawer: React.FC<ProductDetailsDrawerProps> = ({
         <DrawerTab
           focused={focus}
           text="CFAs"
-          icon={focus ? <img src={SVGS.CFAGreen} /> : <img src={SVGS.CFA} />}
+          icon={
+            focus ? (
+              isPharmConnect ? (
+                <img src={SVGS.CFAGreen} />
+              ) : (
+                <img src={SVGS.CFAblue} />
+              )
+            ) : (
+              <img src={SVGS.CFA} />
+            )
+          }
         />
       ),
       tabView: (

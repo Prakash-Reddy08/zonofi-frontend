@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 10,
     flexDirection: 'row',
+    maxWidth: '110vw',
     justifyContent: 'space-between',
   },
   left: {

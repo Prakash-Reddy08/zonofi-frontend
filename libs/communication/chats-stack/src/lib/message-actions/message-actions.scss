@@ -21,8 +21,17 @@
   position: absolute;
   right: var(--msg__actions__right);
   top: var(--msg__actions__top);
+  flex-direction: row;
+  align-items: center;
 
   & > * {
     margin: var(--msg__actions__margin);
+    color: var(--msg__actions__color);
+
+    &:hover {
+      color: var(--msg__actions--hover__color);
+      background: var(--chat--light__hover--2);
+      border-radius: 4px;
+    }
   }
 }

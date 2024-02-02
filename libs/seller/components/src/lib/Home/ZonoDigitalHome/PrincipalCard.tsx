@@ -2,11 +2,14 @@ import { CartButton } from '@zonofi/seller-design-system';
 import {
   Principal,
   dispatch,
+  getWorkspace,
   updateHeaderVisible,
   updatePrincipalWorkspaceDetails,
   updateSelectedPrincipal,
+  useAppSelector,
   useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
+  useLazyGetDocumentsQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -31,6 +34,7 @@ import { useNavigate } from 'react-router-dom';
 import Popup from 'reactjs-popup';
 import { SVGS } from '../../Assets';
 import './style.css';
+import _ from 'lodash';
 
 interface Props {
   principal: Principal;
@@ -138,6 +142,27 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
   );
   const [isAvatarTextHover, setIsAvatarTextHover] = useState(false);
   const [isPrincipalCardHover, setIsPrincipalCardHover] = useState(false);
+
+  const [getPrincipalProfile, principalProfileResponse] =
+    useLazyGetDocumentsQuery();
+
+  const ledgerStripGradientColors =
+    ledgerClosingBalance === 0
+      ? ['#D4D8DE00', '#B8BEC933']
+      : ledgerClosingBalance < 0
+      ? ['#E9FFED1A', '#43ff6433']
+      : ['#FFCCD000', '#FFCCD0'];
+
+  const fetchProfile = () => {
+    getPrincipalProfile({
+      sequenceNo: '1',
+      subType: 'passport_photo',
+      entityId: principal?.principalWorkspaceId,
+      workspaceId: principal?.principalWorkspaceId,
+      documentType: 'customer',
+    });
+  };
+
   useEffect(() => {
     fetchCartSummary({
       sellerWorkspaceId: principal?.principalWorkspaceId ?? '',
@@ -161,6 +186,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         customerWorkspaceId: principal.clientWorkspaceId,
       },
     });
+    fetchProfile();
   }, []);
 
   const updateSelectedPrincipalData = () => {
@@ -412,9 +438,9 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         ]}
       >
         <View style={[styles.flexRow, { width: '60%' }]}>
-          {principal?.profilePic?.length > 0 ? (
+          {!_.isEmpty(principalProfileResponse?.data) ? (
             <Image
-              source={{ uri: principal?.profilePic }}
+              source={{ uri: principalProfileResponse?.data[0]?.url }}
               style={{
                 width: 40,
                 height: 40,
@@ -471,15 +497,14 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
         <div
           style={{
             ...styles.flexRow,
-            background: `transparent linear-gradient(270deg, ${
-              isPrincipalCardHover ? '#FFCCD000' : '#D4D8DE00'
-            } 0%, ${isPrincipalCardHover ? '#FFCCD0' : '#B8BEC933 '} 100%)`,
+            background: `transparent linear-gradient(270deg, ${ledgerStripGradientColors[0]} 0%, ${ledgerStripGradientColors[1]} 100%)`,
             flex: 1,
             paddingLeft: 20,
             paddingBlock: 10,
           }}
         >
           <Text
+            numberOfLines={1}
             style={{
               ...theme.fontConfig.regular,
               color: colors.eerieBlack.teritiary,
@@ -491,9 +516,12 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
           <Text
             style={{
               ...theme.fontConfig.semiBold,
-              color: isPrincipalCardHover
-                ? colors.persianRed.color
-                : colors.eerieBlack.color,
+              color:
+                ledgerClosingBalance === 0
+                  ? colors.eerieBlack.color
+                  : ledgerClosingBalance < 0
+                  ? colors.zonoDigitalGreen.color
+                  : colors.persianRed.color,
               fontSize: 16,
             }}
           >

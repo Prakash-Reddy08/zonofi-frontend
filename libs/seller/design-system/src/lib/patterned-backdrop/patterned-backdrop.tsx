@@ -26,9 +26,11 @@ export const PatternedBackdrop: React.FC<PatternedBackdropProps> = ({
   return (
     <ImageBackground
       // @ts-ignore
-      source={SHARED_SVGS.ZonoDigitalBgLogo}
+      source={
+        isPharmConnect ? Z_SVGS.PharmarackLogo : SHARED_SVGS.ZonoDigitalBgLogo
+      }
       style={styles.background}
-      resizeMode="contain"
+      resizeMode={isPharmConnect ? 'repeat' : 'contain'}
     >
       <View style={styles.outerContainer}>
         {children}

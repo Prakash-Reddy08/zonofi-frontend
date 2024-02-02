@@ -10,6 +10,7 @@ export const SUPER_ADMIN_ROUTES: any = {
 
 export const USERS_LIST: any = {
   USERS: '/support/users',
+  MANAGE_ACCESS: '/support/users/access',
 };
 
 export type allRoutesType = {
@@ -105,6 +106,11 @@ export const ALL_ROUTES: any = {
     path: '/admin/communication',
     permissions: ['channel_read'],
     method: () => '/admin/communication',
+  },
+  THREAD_BASE_ROUTE: {
+    path: '/admin/thread',
+    permissions: [],
+    method: () => '/admin/thread',
   },
   CONVERSATION_SCREEN: { path: '/channels', permissions: ['channel_read'] },
   CHANNELS_DETAILS_SCREEN: {
@@ -335,6 +341,14 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   INVOICES_LIST_CFA: '/admin/invoices',
+  CHANNEL_INVITE_ACCEPT: {
+    path: '/channels/invite',
+    // method: (id: string, inviteId: string, principalName: string) =>
+    //   `/admin/principal/${principalName
+    //     .split(' ')
+    //     .join('-')}/invoices/details?id=${id}&inviteId=${inviteId}`,
+    // permissions: ['invoice_read'],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -454,6 +468,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/workspace-config',
     permissions: ['settings_write'],
   },
+
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };
 
@@ -475,6 +490,9 @@ export const PERMISSIONS_LIST = {
   },
   CHANNELS: {
     permissions: ['channel_read'],
+  },
+  THREADS: {
+    permissions: [],
   },
 
   // PRINCIPAL SETTINGS CASES

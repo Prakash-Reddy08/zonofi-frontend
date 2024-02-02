@@ -23,7 +23,7 @@ interface AppSectionProps {
 }
 export const AppSection: React.FC<AppSectionProps> = ({ channnelList }) => {
   const { theme } = React.useContext(ThemeContext);
-  const currentChannelId:string = useAppSelector(getCurrentChannelId);
+  const currentChannelId: string = useAppSelector(getCurrentChannelId);
   const [open, setOpen] = React.useState(false);
   const getAppChannelItem = (channel: Channel) => {
     switch (channel.appId) {
@@ -104,7 +104,7 @@ export const AppSection: React.FC<AppSectionProps> = ({ channnelList }) => {
       >
         <ListItemIcon style={listItemIconStyle}>
           <Icon
-            name="caretdown"
+            name={open ? 'caretdown' : 'caretright'}
             style={{ marginRight: 8 }}
             size={8}
             color={colors.grey.color}
@@ -124,7 +124,7 @@ export const AppSection: React.FC<AppSectionProps> = ({ channnelList }) => {
                   : {}),
               }}
               onClick={(e) => {
-                dispatch(updateCurrentChannel(channel.item));
+                dispatch(updateCurrentChannel(channel.item.id));
               }}
             >
               <ListItemIcon style={listItemIconStyle}>

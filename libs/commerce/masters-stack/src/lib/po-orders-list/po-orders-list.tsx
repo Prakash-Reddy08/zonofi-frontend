@@ -12,7 +12,7 @@ import {
   ColumnConfig,
   getFormattedAmount,
   ThemeContext,
-  OrderStatusTags
+  OrderStatusTags,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -28,7 +28,7 @@ export interface PoOrdersListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
-  handleNavigate: (value: string) => void;
+  handleNavigate: (id: string, customerId: string) => void;
 }
 
 export const PoOrdersList: React.FC<PoOrdersListProps> = ({
@@ -92,16 +92,28 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
                 marginBottom: 3,
                 textDecorationLine: 'underline',
               }}
-              onPress={() => handleNavigate(item.id)}
+              onPress={() => handleNavigate(item.id, item?.customerId)}
             >
               {itemNumber}
             </Text>
-            <OrderTypeTag type={item.importSource} category="Order" />
+            <OrderTypeTag
+              type={item.importSource}
+              category="Order"
+              showInfo={false}
+            />
           </View>
         ),
         orderDate: moment(item.uploadedDate).format('DD/MM/YYYY HH:mm:ss'),
         skuCount: item.skuCount,
-        orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
+        customerName: {
+          companyName: item?.customerName,
+          profilePic: '',
+          status: '',
+          isHyperLink: false,
+          onClick: () => {},
+          textOverflowLimit: 25,
+        },
+        orderedValue: getFormattedAmount(Number(item.totalWithTax)),
         orderedBy: item?.createdBy,
         discount: getFormattedAmount(Number(item.discount)),
         invoicedAmount: getFormattedAmount(Number(item.invoice?.totalAmount)),
@@ -110,7 +122,11 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
         invoicedItems: item?.invoice?.totalItems,
         status: (
           <OrderStatusTags
-            orderStatus={getStatus(item.orderState ?? '')}
+            orderStatus={getStatus(
+              item.orderState === 'MAPPED' || item.orderState === 'MAPPING'
+                ? 'DRAFT'
+                : item.orderState ?? ''
+            )}
             inList={true}
           />
         ),
@@ -154,6 +170,8 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
       wrapperClassName="fixActionColumn"
       columns={columns}
       data={getRowCellDataMap(data ?? [])}
+      minHeight={'76vh'}
+      maxHeight={'76vh'}
     />
   );
 };

@@ -1,5 +1,5 @@
 import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { NativeSyntheticEvent } from 'react-native';
@@ -24,10 +24,12 @@ interface AddToOrderProps {
   setOrderData?: (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData
+    updatedLineData: EditLineData,
+    poFileLineId?: string
   ) => void;
   showDelete?: boolean;
   alignment?: FlexAlignType | undefined;
+  fromPoDetails?: boolean;
 }
 
 export const AddToOrder: React.FC<AddToOrderProps> = ({
@@ -36,6 +38,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
   setOrderData,
   showDelete = true,
   alignment,
+  fromPoDetails = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -78,7 +81,12 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       minOrderQty: productMOQ,
     };
     setOrderData &&
-      setOrderData('addLine', productInOrder?.productVariantId, newLineData);
+      setOrderData(
+        'addLine',
+        productInOrder?.productVariantId,
+        newLineData,
+        productInOrder?.poFileLineId
+      );
   };
 
   const onIncrement = () => {
@@ -89,42 +97,71 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
       // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
     }
     setOrderData &&
-      setOrderData('updateLine', productInOrder?.productVariantId, newLineData);
+      setOrderData(
+        'updateLine',
+        productInOrder?.productVariantId,
+        newLineData,
+        productInOrder?.poFileLineId
+      );
   };
 
   const onDecrement = () => {
     const newLineData: EditLineData = { ...productInOrder, isEdited: true };
-    if (
-      productInOrder?.newQty &&
-      productInOrder?.newQty !== 0 &&
-      !(productInOrder?.newQty - productMOQ < productMOQ)
-    ) {
-      newLineData.newQty = productInOrder?.newQty - productMOQ;
-      // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
-    }
-    if (newLineData.newQty === 0) {
+
+    if (productInOrder?.newQty && productInOrder?.newQty <= productMOQ) {
       setOrderData &&
-        setOrderData(
-          'deleteLine',
-          productInOrder?.productVariantId,
-          newLineData
-        );
+        setOrderData('errorLine', productInOrder?.productVariantId, {
+          ...newLineData,
+          moqError: true,
+        });
+
+      setTimeout(() => {
+        setOrderData &&
+          setOrderData('errorLine', productInOrder?.productVariantId, {
+            ...newLineData,
+            moqError: false,
+          });
+      }, 2500);
     } else {
-      setOrderData &&
-        setOrderData(
-          'updateLine',
-          productInOrder?.productVariantId,
-          newLineData
-        );
+      if (
+        productInOrder?.newQty &&
+        productInOrder?.newQty !== 0 &&
+        !(productInOrder?.newQty - productMOQ < productMOQ)
+      ) {
+        newLineData.newQty = productInOrder?.newQty - productMOQ;
+        // newLineData.orderedAmt = productInOrder?.pts * newLineData?.newQty;
+      }
+      if (newLineData.newQty === 0) {
+        setOrderData &&
+          setOrderData(
+            'deleteLine',
+            productInOrder?.productVariantId,
+            newLineData,
+            productInOrder?.poFileLineId
+          );
+      } else {
+        setOrderData &&
+          setOrderData(
+            'updateLine',
+            productInOrder?.productVariantId,
+            newLineData,
+            productInOrder?.poFileLineId
+          );
+      }
     }
   };
 
   const onDelete = () => {
     setOrderData &&
-      setOrderData('deleteLine', productInOrder?.productVariantId, {
-        ...productInOrder,
-        isEdited: true,
-      });
+      setOrderData(
+        'deleteLine',
+        productInOrder?.productVariantId,
+        {
+          ...productInOrder,
+          isEdited: true,
+        },
+        productInOrder?.poFileLineId
+      );
   };
 
   const onEditQty = () => {
@@ -139,14 +176,16 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
         setOrderData(
           'deleteLine',
           productInOrder?.productVariantId,
-          productInOrder
+          productInOrder,
+          productInOrder?.poFileLineId
         );
     } else {
       setOrderData &&
         setOrderData(
           'updateLine',
           productInOrder?.productVariantId,
-          newLineData
+          newLineData,
+          productInOrder?.poFileLineId
         );
     }
   };
@@ -162,53 +201,84 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
           <Text style={[theme.fontConfig.regular, styles.uomText]}>
             {product?.baseUom}
           </Text>
-          <View
-            style={[
-              styles.counterContainer,
-              {
-                borderColor: '#DFE0E0',
-              },
-            ]}
-          >
-            <TouchableOpacity
-              style={{
-                flex: 1,
-              }}
-              onPress={() => onDecrement()}
-            >
-              <Icon
-                type="antdesign"
-                name="minus"
-                color={theme?.table.underline}
-                size={20}
-                style={[styles.incrementButtons]}
-              />
-            </TouchableOpacity>
-            <TextInput
-              value={value}
-              onChangeText={(val) => {
-                if (isFinite(Number(val)) && Number(val) >= 0) {
-                  setValue(val);
-                }
-              }}
-              onBlur={onEditQty}
+          <View style={{ flexDirection: 'column' }}>
+            <View
               style={[
-                styles.inputBox,
+                styles.counterContainer,
                 {
-                  backgroundColor: theme?.addToCart?.input,
-                  fontSize: 14,
+                  borderColor: '#DFE0E0',
                 },
               ]}
-            />
-            <TouchableOpacity style={{ flex: 1 }} onPress={() => onIncrement()}>
-              <Icon
-                type="antdesign"
-                name="plus"
-                size={20}
-                color={theme?.table.underline}
-                style={[styles.incrementButtons]}
+            >
+              <TouchableOpacity
+                style={{
+                  flex: 1,
+                }}
+                onPress={() => onDecrement()}
+              >
+                <Icon
+                  type="antdesign"
+                  name="minus"
+                  color={theme?.table.underline}
+                  size={20}
+                  style={[styles.incrementButtons]}
+                />
+              </TouchableOpacity>
+
+              <TextInput
+                value={value}
+                onChangeText={(val) => {
+                  if (isFinite(Number(val)) && Number(val) >= 0) {
+                    setValue(val);
+                  }
+                }}
+                onBlur={onEditQty}
+                style={[
+                  styles.inputBox,
+                  {
+                    backgroundColor: theme?.addToCart?.input,
+                    fontSize: 14,
+                  },
+                ]}
               />
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={{ flex: 1 }}
+                onPress={() => onIncrement()}
+              >
+                <Icon
+                  type="antdesign"
+                  name="plus"
+                  size={20}
+                  color={theme?.table.underline}
+                  style={[styles.incrementButtons]}
+                />
+              </TouchableOpacity>
+            </View>
+
+            {productInOrder?.moqError && (
+              <View
+                style={{
+                  backgroundColor: theme.status.danger,
+                  borderRadius: 4,
+                  paddingHorizontal: '0.5vw',
+                  paddingVertical: '0.2vh',
+                  alignItems: 'center',
+                  position: 'absolute',
+                  top: '80%',
+                }}
+              >
+                <Text
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    fontSize: 10,
+                    color: colors.white.color,
+                    textAlign: 'center',
+                  }}
+                >
+                  Qty can’t be below product MOQ
+                </Text>
+              </View>
+            )}
           </View>
           {showDelete ? (
             <TouchableOpacity
@@ -224,7 +294,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             </TouchableOpacity>
           ) : null}
         </View>
-      ) : (
+      ) : fromPoDetails ? null : (
         <Pressable
           onPress={onAdd}
           disabled={false}

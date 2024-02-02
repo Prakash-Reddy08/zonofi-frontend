@@ -1,0 +1,200 @@
+:root {
+  --forward__display: flex;
+  --forward__position: absolute;
+  --forward__coordinates: 0 0 0 25vw;
+  --forward__background: var(--chat--light__background--1);
+  --forward__padding: 32px;
+  --forward__overflow: scroll;
+
+  --forward__heading__font: normal normal bold 20px/25px var(--chat__fontFamily);
+  --forward__heading__color: var(--chat--light__color--1);
+  --forward__sub-heading__font: normal normal 400 14px/20px
+    var(--chat__fontFamily);
+  --forward__sub-heading__color: var(--chat--light__color--2);
+  --forward__message__border: 1px solid var(--chat--light__border--1);
+  --forward__message__borderRadius: 4px;
+  --forward__message__marker: var(--chat--light__color--3);
+
+  --msg__bubble__edit--focus__outline: none;
+  --forward__message__background: transparent;
+  --forward__message__textArea__border: 1px solid transparent;
+  --forward__message__borderRadius: 4px;
+  --forward__message__boxShadow: none;
+  --forward__message__color: var(--chat--light__color--1);
+  --forward__message__fontFamily: var(--chat__fontFamily);
+  --forward__message__fontSize: 14px;
+  --forward__message__lineHeight: 28px;
+  --forward__message__outline: none;
+  --forward__message__padding: 0px 12px;
+  --forward__message__margin: 8px 16px;
+  --forward__message__resize: none;
+  --forward__message__width: 100%;
+  --forward__message__border: 1px solid var(--chat--light__border--1);
+
+  --forward__original__padding: 10px 8px;
+
+  --forward__button__padding: 8px 20px;
+  --forward__button__background: var(--chat--light__hover--1);
+  --forward__button-disabled__background: var(--chat--light__color--3);
+  --forward__button__color: var(--chat--light__background--1);
+  --forward__button-disabled__color: var(--chat--light__color--2);
+  --forward__button__font: normal normal 600 14px/21px var(--chat__fontFamily);
+
+  --forward__container__margin: 12px 0 18px 0;
+  --forward__container__options__padding: 10px 16px;
+  --forward__container__options__gap: 8px;
+
+  --forward__list__padding: 0 16px;
+  --forward__list__item__font: normal normal normal 14px/20px
+    var(--chat__fontFamily);
+  --forward__list__item__fontBold: normal normal bold 14px/20px
+    var(--chat__fontFamily);
+  --forward__list__item__color: var(--chat--light__color--1);
+}
+
+.pn-forward {
+  display: var(--forward__display);
+  flex-direction: column;
+  flex: 1;
+  position: var(--forward__position);
+  inset: var(--forward__coordinates);
+  z-index: -1;
+  background: var(--forward__background);
+  padding: var(--forward__padding);
+  justify-content: space-between;
+  overflow: var(--forward__overflow);
+
+  &__header {
+    display: var(--forward__display);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+
+    &__text {
+      font: var(--forward__heading__font);
+      color: var(--forward__heading__color);
+    }
+
+    &__subText {
+      font: var(--forward__sub-heading__font);
+      color: var(--forward__sub-heading__color);
+    }
+  }
+
+  &__message {
+    border: var(--forward__message__border);
+    border-radius: var(--forward__message__borderRadius);
+
+    &__textarea {
+      border: var(--forward__message__textArea__border);
+      box-shadow: var(--forward__message__boxShadow);
+      box-sizing: border-box;
+      color: var(--forward__message__color);
+      font-family: var(--forward__message__fontFamily);
+      font-size: var(--forward__message__fontSize);
+      line-height: var(--forward__message__lineHeight);
+      margin: var(--forward__message__margin);
+      outline: var(--forward__message__outline);
+      resize: var(--forward__message__resize);
+      width: var(--forward__message__width);
+    }
+
+    &__divider {
+      border: var(--forward__message__border);
+    }
+  }
+
+  &__original {
+    display: flex;
+    padding: var(--forward__original__padding);
+
+    &__message {
+      display: flex;
+      flex-direction: column;
+    }
+
+    &__marker {
+      width: 4px;
+      background: var(--forward__message__marker);
+      margin-right: 6px;
+    }
+  }
+
+  &__button {
+    border-radius: var(--forward__message__borderRadius);
+    padding: var(--forward__button__padding);
+    background: var(--forward__button__background);
+    align-self: flex-end;
+    cursor: pointer;
+
+    &__text {
+      color: var(--forward__button__color);
+      font: var(--forward__button__font);
+    }
+
+    &__disabled {
+      background: var(--forward__button-disabled__background);
+
+      &__text {
+        color: var(--forward__button-disabled__color);
+      }
+    }
+  }
+
+  &__container {
+    border: var(--forward__message__border);
+    border-radius: var(--forward__message__borderRadius);
+    display: flex;
+    flex: 1;
+    margin: var(--forward__container__margin);
+    flex-direction: column;
+
+    &__options {
+      display: flex;
+      align-items: center;
+      padding: var(--forward__container__options__padding);
+      gap: var(--forward__container__options__gap);
+    }
+
+    &__header {
+      display: flex;
+      align-items: center;
+      padding: var(--forward__container__options__padding);
+      gap: var(--forward__container__options__gap);
+    }
+
+    &__list {
+      padding: var(--forward__list__padding);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+
+      &__item {
+        display: flex;
+        align-items: center;
+        font: var(--forward__list__item__font);
+        color: var(--forward__list__item__color);
+        gap: 4px;
+      }
+
+      &__folder {
+        cursor: pointer;
+        font: var(forward__list__item__fontBold);
+        margin-left: 24px;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+      }
+
+      &__root-channel {
+        margin-left: 24px;
+      }
+
+      &__child {
+        margin-left: 8px;
+      }
+    }
+  }
+}

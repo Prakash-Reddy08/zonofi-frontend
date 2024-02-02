@@ -91,7 +91,7 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
           </View>
         ),
         batchAndExpiryDate: (
-          <View style={{ flexDirection: 'column', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
             <Text
               style={{
                 color: theme.text.primary,
@@ -108,9 +108,9 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
             >
-              {!_.isNull(item?.batchExpiryDate) &&
-              !_.isUndefined(item?.batchExpiryDate)
-                ? formatDate(item?.batchExpiryDate)
+              {!_.isNull(item?.expiryDate) &&
+              !_.isUndefined(item?.expiryDate)
+                ? formatDate(item?.expiryDate)
                 : '-'}
             </Text>
           </View>
@@ -142,10 +142,12 @@ export const InvoiceDetailsList: React.FC<InvoiceDetailsListProps> = ({
   );
 
   return (
-    <View style={{ flex: 1, height: '90vh' }}>
+    <View style={{ flex: 1 }}>
       <AllInclusiveTable
         columns={columns}
         data={getRowCellDataMap(invoiceLineData ?? []) ?? []}
+        minHeight={'72vh'}
+        maxHeight={'72vh'}
       />
       <InvoiceDetailsDrawer
         open={isOpenDrawer}

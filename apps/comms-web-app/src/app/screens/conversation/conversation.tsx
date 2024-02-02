@@ -4,36 +4,40 @@ import {
   ChatHeader,
   MessageInput,
   MessageList,
-  TypingIndicator,
 } from '@zonofi/communication-chats-stack';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import emojiData from '@emoji-mart/data';
-import Picker from '@emoji-mart/react';
 import { ChannelDetailsTabs } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface ConversationProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
-  addCustomerModal: () => void;
+  addCustomerModal?: () => void;
+  isThread?: boolean;
+  currentChannelId: string;
+  canType: boolean;
 }
 
 export const Conversation: React.FC<ConversationProps> = ({
-  addCustomerModal,
+  canType,
+  currentChannelId,
   openDetailsDrawer,
+  addCustomerModal,
+  isThread,
 }) => {
-  const currentChannel = useAppSelector(getCurrentChannel);
   return (
-    <Chat
-      theme="light"
-      currentChannel={currentChannel?.id}
-      channels={[currentChannel?.id]}
-    >
-      <ChatHeader openDetailsDrawer={openDetailsDrawer} />
-      <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
-      <TypingIndicator />
-      {!['principal', 'app']?.includes(currentChannel?.type) && (
+    <Chat theme="light" currentChannel={currentChannelId}>
+      {!_.isEmpty(currentChannelId) && (
+        <ChatHeader openDetailsDrawer={openDetailsDrawer} isThread={isThread} />
+      )}
+      <MessageList
+        fetchMessages={25}
+        addCustomerModal={addCustomerModal}
+        isThread={isThread}
+        channel={currentChannelId}
+      />
+      {currentChannelId && (
         <MessageInput
-          senderInfo={true}
-          emojiPicker={<Picker data={emojiData} />}
+          hidden={currentChannelId && !canType}
+          isThread={isThread}
         />
       )}
     </Chat>

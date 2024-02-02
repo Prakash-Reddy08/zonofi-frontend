@@ -9,9 +9,9 @@ import { ThreadTypesEnum } from '@zonofi/shared';
 import { channelsApi } from '../channels';
 import { RootState } from '../root';
 import { threadsApi } from './api';
-import { Thread } from './model';
+import { ThreadOld } from './model';
 
-export const threadsAdapter = createEntityAdapter<Thread>({
+export const threadsAdapter = createEntityAdapter<ThreadOld>({
   selectId: (thread) => thread?.id,
 });
 
@@ -25,7 +25,7 @@ export const threadsSlice = createSlice({
     //updateThread: threadsAdapter.upsertOne,
     removeThread: threadsAdapter.removeOne,
     updateThreads: threadsAdapter.upsertMany,
-    addThreads(state, action: PayloadAction<Thread[]>) {
+    addThreads(state, action: PayloadAction<ThreadOld[]>) {
       threadsAdapter.upsertMany(state, action.payload);
       return state;
     },
@@ -86,7 +86,7 @@ export const threadsSlice = createSlice({
       }
     );
     builder.addMatcher(
-      channelsApi.endpoints.removeChannelMember.matchFulfilled,
+      channelsApi.endpoints.removeChannelMemberOld.matchFulfilled,
       (state, action) => {
         if (action.payload?.channelType === 'TH') {
           threadsSlice.caseReducers.updateThread(
@@ -97,7 +97,7 @@ export const threadsSlice = createSlice({
       }
     );
     builder.addMatcher(
-      channelsApi.endpoints.leaveChannel.matchFulfilled,
+      channelsApi.endpoints.leaveChannelOld.matchFulfilled,
       (state, action) => {
         if (action.payload?.channelType === 'TH') {
           threadsSlice.caseReducers.updateThread(
@@ -145,7 +145,7 @@ export const {
 
 const getThread = (channel: any, type: string) => {
   return {
-    payload: channel as Thread,
+    payload: channel as ThreadOld,
     type: type,
   };
 };

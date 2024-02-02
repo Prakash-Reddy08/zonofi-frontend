@@ -8,3 +8,6 @@ export * from './chat-header';
 export * from './message-options-menu';
 export * from './message-preview';
 export * from './message-actions';
+export * from './forward-message';
+export * from './text-input';
+export * from './avatar';

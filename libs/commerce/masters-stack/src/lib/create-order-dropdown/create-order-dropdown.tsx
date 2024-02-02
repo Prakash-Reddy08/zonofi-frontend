@@ -61,13 +61,45 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
     <CustomPopUp
       icon={
         <>
-          Create Order&nbsp;&nbsp;
-          <CustomSvg
-            svg={SVGS.DropDown}
-            colors={{
-              fill: isCfa ? colors.white.color : colors.steelBlue.color,
-            }}
-          />
+          {isPharmConnect ? (
+            <>
+              Create Order&nbsp;&nbsp;
+              <CustomSvg
+                svg={SVGS.DropDown}
+                colors={{
+                  fill: isCfa ? colors.white.color : colors.steelBlue.color,
+                }}
+              />
+            </>
+          ) : (
+            <View
+              style={{
+                backgroundColor: '#E8F4FA',
+                borderWidth: 2,
+                borderColor: '#2C9AD9',
+                borderRadius: 4,
+                borderStyle: 'solid',
+                padding: 8,
+              }}
+            >
+              <Text
+                style={{
+                  color: '#2C9AD9',
+                  fontSize: 15,
+                  fontFamily: theme.fontConfig.bold.fontFamily,
+                  fontWeight: theme.fontConfig.semiBold.fontWeight,
+                }}
+              >
+                Create Order&nbsp;&nbsp;
+                <CustomSvg
+                  svg={SVGS.SmallDropdown}
+                  colors={{
+                    fill: '#2C9AD9',
+                  }}
+                />
+              </Text>
+            </View>
+          )}
         </>
       }
       iconStyles={{
@@ -121,27 +153,27 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
               </Text>
             </View>
           </Pressable>
-          {isPharmConnect && (
-            <Pressable onPress={goToUploadOrder} style={[]}>
-              <View style={[styles.listItem]}>
-                <CustomSvg
-                  svg={SVGS.UploadIcon}
-                  colors={{ fill: theme.text.primary }}
-                />
-                <Text
-                  style={[
-                    styles.listText,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
-                >
-                  Upload File
-                </Text>
-              </View>
-            </Pressable>
-          )}
+          {/* {isPharmConnect && ( */}
+          <Pressable onPress={goToUploadOrder} style={[]}>
+            <View style={[styles.listItem]}>
+              <CustomSvg
+                svg={SVGS.UploadIcon}
+                colors={{ fill: theme.text.primary }}
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Upload File
+              </Text>
+            </View>
+          </Pressable>
+          {/* )} */}
           {isPharmConnect && userType === 'distributor' && (
             <Pressable onPress={goToRecommendedProducts} style={[]}>
               <View style={[styles.listItem]}>

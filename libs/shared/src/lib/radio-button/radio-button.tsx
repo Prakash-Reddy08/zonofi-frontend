@@ -9,12 +9,14 @@ export interface RadioButtonProps {
   text: string;
   isSelected: boolean;
   onPress: () => void;
+  size?: number;
 }
 
 export const RadioButton: React.FC<RadioButtonProps> = ({
   text,
   isSelected,
   onPress,
+  size
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
@@ -22,13 +24,14 @@ export const RadioButton: React.FC<RadioButtonProps> = ({
       <Icon
         type="ionicon"
         name={isSelected ? 'radio-button-on' : 'radio-button-off'}
-        size={16}
+        size={size ? size : 16}
         color={isSelected ? '#6BBE4D' : '#707070'}
+        style={{marginRight: 4}}
       />
       <Text
         style={[
           theme.fontConfig.regular,
-          { color: theme.text.primary, fontSize: 14 },
+          { color: theme.text.primary, fontSize: 14, marginBottom: 2 },
         ]}
       >
         {text}

@@ -55,7 +55,9 @@ export const ChannelNameInput = (props: IChannelNameInputProps) => {
         label="Channel Name"
         style={{ width: '100%' }}
         onChange={(e) => {
-          if (channelName.length < 24) {
+          const maxLength = 24;
+
+          if (e.target.value.length <= maxLength) {
             setChannelName(e.target.value);
             setCreateClicked(false);
           }

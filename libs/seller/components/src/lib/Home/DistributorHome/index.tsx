@@ -251,6 +251,8 @@ export const DistributorHome: React.FC = () => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
+        maxHeight: '100vh',
+        maxWidth: '110vw',
         paddingHorizontal: 15,
         paddingVertical: 8,
       }}
@@ -270,12 +272,15 @@ export const DistributorHome: React.FC = () => {
           style={{
             paddingBottom: 12,
             flexDirection: 'row',
-            justifyContent: 'space-between',
+            justifyContent: 'flex-start',
+            flexWrap: 'wrap',
           }}
         >
           <CustomerInfoCard />
           {summary.map((details, index) => {
-            return <DisplayCard cardInfo={details} key={index} />;
+            return (
+              <DisplayCard cardInfo={details} key={index} selected={index} />
+            );
           })}
         </View>
         {pendingInvites.length ? (
@@ -355,11 +360,13 @@ export const DistributorHome: React.FC = () => {
             >
               Connected Principals ({linkedWorkspaces?.length ?? 0}){' '}
             </Text>
-            <div className={'principalCardContainer'}>
-              {linkedWorkspaces?.map((item) => (
-                <PrincipalCard principal={item} />
+            <View
+              style={{ flexDirection: 'row', flexWrap: 'wrap', width: '100%',}}
+            >
+              {linkedWorkspaces?.map((item, index) => (
+                <PrincipalCard principal={item} selected={index} />
               ))}
-            </div>
+            </View>
           </View>
         )}
       </Animated.ScrollView>

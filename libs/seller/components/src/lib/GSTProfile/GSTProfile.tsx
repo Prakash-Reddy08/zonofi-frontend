@@ -11,6 +11,7 @@ import {
   LinearGradientCard,
   getConfigValue,
   colors,
+  Environment,
 } from '@zonofi/shared';
 import {
   useUpdateWorkspaceCredentialsMutation,
@@ -73,12 +74,16 @@ export const GSTProfile: React.FC = () => {
     flexWrap: 'wrap',
   };
 
+  const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
   const renderButton = () => {
     const gradientColor =
       isSaveActive &&
       gstDetails?.gstPassword?.length > 0 &&
       gstDetails?.gstUsername?.length > 0
-        ? ['#4481B4', '#22415A']
+        ? isPharmconnect
+          ? ['#4481B4', '#22415A']
+          : [theme.secondary, theme.secondary]
         : ['#999', '#999'];
     return (
       <View style={styles.saveViewWeb}>
@@ -124,7 +129,7 @@ export const GSTProfile: React.FC = () => {
           fontSize: 16,
           color: theme.text.primary,
           fontFamily: theme.fontConfig.semiBold.fontFamily,
-          marginBottom: 2,
+          marginBottom: 6,
         }}
       >
         GST Portal Credentials
@@ -136,6 +141,7 @@ export const GSTProfile: React.FC = () => {
             {
               color: '#808285',
               fontFamily: theme.fontConfig.regular.fontFamily,
+              marginBottom: 5,
             },
           ]}
         >
@@ -236,7 +242,9 @@ export const GSTProfile: React.FC = () => {
             <Image
               source={{
                 uri: gstDetails.isSandBox
-                  ? SVGS.CheckBoxBlueSVG
+                  ? isPharmconnect
+                    ? SVGS.CheckBoxBlueSVG
+                    : SVGS.CheckboxskyBlue
                   : SVGS.CheckBox,
               }}
               style={{ height: 20, width: 20 }}

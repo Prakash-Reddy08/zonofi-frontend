@@ -1,3 +1,5 @@
+import { Location } from '../cfa';
+
 export interface Products {
   total: number;
   startRecord: number;
@@ -12,6 +14,57 @@ export interface Products {
   status?: string;
   statusCode?: number;
   input?: Input;
+}
+
+interface DropdownInputProps{
+  value: string;
+  label: string;
+};
+
+export interface ProductFormDetails {
+  id?: number;
+  productId?: number;
+  productVariantId?: number;
+  title: string;
+  sku: string;
+  description: string;
+  upc: string;
+  hsn: string;
+  headDivision: DropdownInputProps
+  division: DropdownInputProps
+  collection: string;
+  pts: string;
+  ptr: string;
+  mrp: string;
+  tax: DropdownInputProps
+  uom: string;
+  packSize: string;
+  boxQty: string;
+  currentStock: string;
+  cfaInventory: string;
+  sales: string;
+  inventoryDays: string;
+  sortOrder: string;
+  minOrderQty: string;
+  maxOrderQty: string;
+  qtyMultiplier: string;
+  conditions: string;
+  zins: boolean;
+  shelfLife: string;
+  grossWeight: string;
+  netWeight: string;
+  volume: string;
+  cfas?: Location[];
+  manufacturingDate?: string;
+  expiryDate: string;
+  warrentyInformation?: string;
+
+  expiryBeforeAfter: DropdownInputProps;
+  period: DropdownInputProps;
+  erpId?: string;
+  erpUOM?: string;
+  erpEAN?: string;
+  erpPriceUOM?: string;
 }
 
 export interface CfaSummary {
@@ -83,13 +136,13 @@ export interface ProductVariants {
   productId: number;
   name: string;
   shortName: string;
-  shortDescription: null;
+  shortDescription: string | null;
   productVariantId: number;
   ean: string;
   erpId: any;
   saleUOM: string;
   hsnCode: null | string;
-  baseUom: null;
+  baseUom: null | string;
   warrentyInformation: string;
   condition: string;
   packSize: number;
@@ -116,6 +169,12 @@ export interface ProductVariants {
   productInOrder: boolean;
   margin: any;
   minRemShelfLife?: number;
+  isActiveForOrderCfaIds: string[];
+
+  manufacturingDate: string;
+  expiryDate: string;
+  bestBeforeOrAfter: string;
+  bestAfter: string;
 }
 
 export interface Promotion {
@@ -177,6 +236,11 @@ export interface CreateProductRequest {
   parentSku: string;
   name: string;
   productVariants: ProductVariantList[];
+  divisionCFACodes?: {
+    cfaCode: string;
+    divisionCode: string;
+    isActive: boolean;
+  }[];
   customFields: any;
   productAttributes: ProductAttribute[];
 }
@@ -188,8 +252,8 @@ export interface ProductVariantList {
   shortName: string;
   shortDescription: string;
   listPrice: number;
-  taxCategoryId: number;
-  ean: string;
+  taxCategoryId?: number;
+  taxCategoryCode?: string;
   hsnCode: string;
   baseUom: string;
   packSize: number;
@@ -204,6 +268,33 @@ export interface ProductVariantList {
   facets: FacetListObj[];
   MRP?: number;
   upcCode?: null | string;
+
+  taxCategory?: ProductsTaxCategory;
+  enabled?: boolean;
+  price: number;
+  ZINS?: boolean;
+  PTR?: number;
+  collections?: string[];
+  isSpecial?: string;
+  stock?: number;
+  sales?: number;
+  promotions?: Promotion[];
+  packingInfo?: any;
+  minRemShelfLife?: number;
+
+  id?: number;
+  productId?: number;
+  productVariantId?: number;
+
+  manufacturingDate: string;
+  expiryDate: string;
+  bestBeforeOrAfter: string;
+  bestAfter: string;
+  
+  ean: string;
+  erpId: string;
+  erpUOM: string;
+  erpPriceUOM: string;
 }
 
 export interface FacetListObj {
@@ -363,6 +454,7 @@ export interface ProductDetailsInputData {
   sales?: number;
   packingInfo?: any;
   minRemShelfLife?: number;
+  isActiveForOrderCfaIds?: string[];
 }
 
 export interface facetDataObj {
@@ -413,6 +505,7 @@ export interface Divisions {
   updatedDate: string;
   headDivisionId?: any;
   divisionId?: any;
+  divisionCode?: string;
 }
 
 export interface AddDivisionsToProductResponse {
@@ -450,6 +543,7 @@ export interface Cfa {
   email: string;
   cfaCode?: string;
   minOrderQty: number;
+  cfaId: string;
 }
 
 export interface CfaState {
@@ -514,4 +608,9 @@ export interface UpdateRecommendedProductRequest {
     stock: number;
     sales: number;
   };
+}
+export interface ProductLockRequest {
+  cfaId: string;
+  productVariantId: string;
+  isActiveForOrder: boolean;
 }
