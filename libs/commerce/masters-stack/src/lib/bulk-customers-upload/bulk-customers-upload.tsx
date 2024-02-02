@@ -7,6 +7,7 @@ import {
   ThemeContext,
   checkIsValidFile,
   colors,
+  downloadFile,
   getCSVDocumentAsync,
   getDocumentAsync,
   getFileSize,
@@ -70,6 +71,13 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
       return newObj;
     });
   }
+
+  const downloadSampleCsv = () => {
+    downloadFile(
+      `https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Customer-Masters_CSV.csv`,
+      'SampleCustomerUploadFile.csv'
+    );
+  };
 
   useEffect(() => {
     if (uploadedFileDetails) {
@@ -262,7 +270,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
             >
               1. Download the CSV file format here.
             </Text>
-            <View
+            <TouchableOpacity
               style={{
                 backgroundColor: '#33A7E814',
                 flexDirection: 'row',
@@ -273,6 +281,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                 marginLeft: 10,
                 borderRadius: 3,
               }}
+              onPress={downloadSampleCsv}
             >
               <View>
                 {' '}
@@ -284,7 +293,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                   style={styles.uploadIcon}
                 />
               </View>
-              <TouchableOpacity disabled={true}>
+              <TouchableOpacity>
                 <Text
                   style={{
                     color: '#33A7E8',
@@ -297,7 +306,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                   Download Format
                 </Text>
               </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           </View>
           <Text
             style={{
