@@ -197,7 +197,7 @@ export const AllInclusiveTable = (props: any) => {
         <thead
           style={{
             position: 'sticky',
-            top: 0,
+            top: -2,
             zIndex: 99,
             backgroundColor: theme.dropDown.background,
           }}
@@ -237,7 +237,7 @@ export const AllInclusiveTable = (props: any) => {
             const evenRow = index % 2 === 0;
             const isSelected = currentActiveIndex === index;
             const fixedRowStyles = index === 0 &&
-              isFixed && { position: 'sticky', zIndex: 9999, top: 49 };
+              isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td>
