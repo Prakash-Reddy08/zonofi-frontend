@@ -2,19 +2,24 @@ import React, { useState } from 'react';
 import { isEqual } from 'lodash';
 import type { MessageListProps } from './message-list';
 import {
+  findThreadIdByUUID,
   setMessageSeen,
   useMessageListCore,
 } from '@zonofi/communication-components';
-import { MessageType } from '@zonofi/shared';
+import { ALL_ROUTES, MessageType } from '@zonofi/shared';
 import { MessageActions } from '../message-actions';
 import {
   MessageEnvelope,
   MessagePayload,
+  dispatch,
   getCurrentChannelId,
   store,
+  updateCurrentChannel,
+  updateCurrentThread,
 } from '@zonofi/seller-rtk-store';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
 import { MessageContent } from '../message-content/';
+import { useNavigate } from 'react-router-dom';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
@@ -80,6 +85,8 @@ function Item({
     reactionsPicker,
   } = listProps;
 
+  const navigate = useNavigate();
+
   const [isEdit, setIsEdit] = useState(false);
   const [addThreadMembersDrawerOpen, setAddThreadMembersDrawerOpen] =
     useState(false);
@@ -95,6 +102,16 @@ function Item({
   const currentChannel = getCurrentChannelId(store.getState());
 
   setMessageSeen(pubnub, envelope, currentChannel);
+
+  const ownThread = findThreadIdByUUID(actions, pubnub.getUUID());
+
+  const navigateToThread = () => {
+    if (ownThread) {
+      dispatch(updateCurrentThread(ownThread));
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      dispatch(updateCurrentChannel(''));
+    }
+  };
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
@@ -112,6 +129,11 @@ function Item({
           setAddThreadMembersDrawerOpen={setAddThreadMembersDrawerOpen}
         />
       </div>
+      {ownThread && (
+        <div className="pn-msg__view-thread" onClick={navigateToThread}>
+          View Thread
+        </div>
+      )}
       <AddThreadMembers
         messageEnvelope={envelope}
         open={addThreadMembersDrawerOpen}

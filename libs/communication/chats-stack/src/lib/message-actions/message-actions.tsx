@@ -106,11 +106,6 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             sType: message.type,
             type: MessageType.ISSUE,
           };
-          pubnub.addMessageAction({
-            channel: channel,
-            messageTimetoken: timetoken as string,
-            action: { type: 'thread', value: threadId },
-          });
           pubnub.publish(
             {
               channel: threadId,
@@ -135,6 +130,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
               );
             }
           );
+          pubnub.addMessageAction({
+            channel: channel,
+            messageTimetoken: timetoken as string,
+            action: { type: 'thread', value: threadId },
+          });
         }
         if (currentChannel.type === 'principal') {
           navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
