@@ -79,9 +79,9 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
 
   const requiredActions = React.useMemo(() => {
     const actions = [];
-    if (currentChannel?.type === 'principal') {
-      actions.push('leave');
-    }
+    // if (currentChannel?.type === 'principal') {
+    actions.push('leave');
+    // }
     if (currentChannel?.role === 'ADMIN') {
       actions.push('delete');
     }
