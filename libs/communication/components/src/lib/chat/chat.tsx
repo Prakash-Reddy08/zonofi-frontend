@@ -186,8 +186,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           dispatch(
             updateUnreadMessageCount({
               [message.channel]: {
-                count: unReadMessagesCount[message.channel].count + 1,
-                type: isThread ? 'TH' : '',
+                count: (unReadMessagesCount[message.channel]?.count || 0) + 1,
               },
             })
           );
@@ -250,13 +249,11 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const handleAction = useCallback(
     (action: MessageActionEvent) => {
       try {
-        if (!messages || !messages[action.channel]) return messages;
-
         const { channel, event } = action;
         const { type, value, actionTimetoken, messageTimetoken, uuid } =
           action.data;
         const messagesClone = cloneDeep(messages);
-        const message = messagesClone[channel].find(
+        const message = messagesClone[channel]?.find(
           (m) => m.timetoken === messageTimetoken
         );
         const actions = message?.actions?.[type]?.[value] || [];
@@ -273,6 +270,15 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
           newActions.length
             ? setDeep(message, ['actions', type, value], newActions)
             : delete message.actions?.[type]?.[value];
+        }
+        if (type === 'deleted' && unReadMessagesCount[channel]?.count !== 0) {
+          dispatch(
+            updateUnreadMessageCount({
+              [channel]: {
+                count: unReadMessagesCount[channel].count - 1,
+              },
+            })
+          );
         }
         setMessages(message);
       } catch (e) {

@@ -1,9 +1,8 @@
 import { useRef, useEffect } from 'react';
 import {
-  mediaApi,
-  Media,
   MessagePayload,
   MessageEnvelope,
+  MessageAction,
 } from '@zonofi/seller-rtk-store';
 import {
   channelsApi,
@@ -17,10 +16,11 @@ import {
   getThreadsSorted,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
+import _ from 'lodash';
 
 export const getNameInitials = (name: string): string => {
   if (!name || !name.length) return '';
-  const nameSplit = name.split(' ');
+  const nameSplit = name.split(' ').filter((x) => !_.isEmpty(x));
   const initials =
     nameSplit.length === 1
       ? nameSplit[0].substring(0, 2)
@@ -250,11 +250,16 @@ export const getPredefinedColor = (uuid: string): string => {
   return colors[sum % colors.length];
 };
 
-export const usePrevious = <T>(value: T): T => {
-  const ref = useRef<T>(value);
+export const usePrevious = <T>(value: T): T | undefined => {
+  const ref = useRef<T>();
+  const isInitialRender = useRef(true);
 
   useEffect(() => {
-    ref.current = value;
+    if (!isInitialRender.current) {
+      ref.current = value;
+    } else {
+      isInitialRender.current = false;
+    }
   }, [value]);
 
   return ref.current;
@@ -314,3 +319,21 @@ export const extractLinks = (text: string) => {
   const urlRegex = /(https?:\/\/[^\s]+)/g;
   return text.match(urlRegex) || [];
 };
+
+export function findThreadIdByUUID(action: MessageAction, uuid: string) {
+  const threadIds = Object.keys(action?.['thread'] || {});
+
+  for (let i = 0; i < threadIds.length; i++) {
+    const threadId = threadIds[i];
+    const actions = action?.['thread'][threadId];
+
+    for (let j = 0; j < actions.length; j++) {
+      const action = actions[j];
+      if (action.uuid === uuid) {
+        return threadId;
+      }
+    }
+  }
+
+  return null;
+}

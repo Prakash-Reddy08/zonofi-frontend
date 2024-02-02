@@ -282,10 +282,10 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
 
   useEffect(() => {
     if (!messages?.length || scrolledBottom) return;
-    if (messages.length - prevMessages.length !== 1) return;
+    if (messages.length - prevMessages?.length !== 1) return;
     if (
       Number(messages.slice(-1)[0]?.timetoken) >
-      Number(prevMessages.slice(-1)[0]?.timetoken)
+      Number(prevMessages?.slice(-1)[0]?.timetoken)
     )
       setUnreadMessages((unread) => unread + 1);
   }, [messages, prevMessages, scrolledBottom]);

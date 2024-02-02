@@ -20,6 +20,7 @@ import {
   getToken,
   store,
   updatePOFileLineByEvent,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomPopUp,
@@ -34,7 +35,7 @@ import {
   TogglePopUp,
   Strings,
 } from '@zonofi/shared';
-import _, { isEmpty } from 'lodash';
+import _, { isArray, isEmpty } from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
 import FindAndMapProduct from '../find-and-map-product/find-and-map-product';
 import ProductDetailsDrawer from '../product-details-drawer/product-details-drawer';
@@ -56,10 +57,12 @@ export const OrdersCart: React.FC = () => {
 
   const miniCartState = useAppSelector(getCartModalState);
   const extendedCartState = useAppSelector(getExtendedCartState);
+  const userId = useAppSelector(getUserData)?.id;
   const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const [productDetailsModalOpen, setProductDetailsModalOpen] = useState(false);
   const [activeProductDetailsId, setActiveProductDetailsId] = useState(0);
+  const [cfaUpdatedPoFileId, setCfaUpdatedPoFileId] = useState('');
   const getCustomerId = () => {
     let customerId = null;
     if (selectedPrincipal.isCfa && selectedCustomer?.id) {
@@ -327,7 +330,7 @@ export const OrdersCart: React.FC = () => {
                       remappedContent={isDev ? renderFindProduct() : null}
                       isMapped={
                         (line.status === OrderStatusEnum.MAPPED ||
-                        line.status === OrderStatusEnum.ORDER_CREATED) &&
+                          line.status === OrderStatusEnum.ORDER_CREATED) &&
                         !_.isUndefined(line?.uploadedQty)
                       }
                       isQtyInfo={true}
@@ -409,7 +412,7 @@ export const OrdersCart: React.FC = () => {
                   isMapped={
                     (line.status === OrderStatusEnum.MAPPED ||
                       line.status === OrderStatusEnum.ORDER_CREATED) &&
-                      !_.isUndefined(line?.uploadedQty)
+                    !_.isUndefined(line?.uploadedQty)
                   }
                 />
               </View>
@@ -512,7 +515,9 @@ export const OrdersCart: React.FC = () => {
     const fetchData = async () => {
       try {
         await fetchEventSource(
-          getConfigValue('API_ENDPOINT') + 'communication/listen',
+          getConfigValue('API_ENDPOINT') +
+            'communication/listen?userId=' +
+            userId,
           {
             headers: {
               Accept: 'text/event-stream',
@@ -537,34 +542,50 @@ export const OrdersCart: React.FC = () => {
               if (!event?.data?.length) {
                 return;
               }
-              const eventData: MappingEventResponse = JSON.parse(event?.data);
-              if (eventData && eventData?.data?.length) {
-                eventData?.data?.forEach((obj) => {
-                  console.log('obj: ', obj);
-                  let poFileIndex = activePOOrderList?.findIndex(
-                    (poFile) => poFile?.id === obj?.poFileId
-                  );
-                  if (
-                    poFileIndex !== -1 &&
-                    activePOOrderList &&
-                    activePOOrderList[poFileIndex] &&
-                    activePOOrderList[poFileIndex]?.lines
-                  ) {
-                    let poFileLineIndex = activePOOrderList[
-                      poFileIndex
-                    ]?.lines?.findIndex((line) => line?.id === obj?.id);
+              const eventResponse: MappingEventResponse = JSON.parse(
+                event?.data
+              );
+              const eventData = eventResponse?.data;
+              if (isArray(eventData)) {
+                // Kafka Response
+                console.log('eventData: ', eventData);
+                if (eventData && eventData?.length) {
+                  eventData?.forEach((obj) => {
+                    console.log('obj: ', obj);
+                    let poFileIndex = activePOOrderList?.findIndex(
+                      (poFile) => poFile?.id === obj?.poFileId
+                    );
+                    if (
+                      poFileIndex !== -1 &&
+                      activePOOrderList &&
+                      activePOOrderList[poFileIndex] &&
+                      activePOOrderList[poFileIndex]?.lines
+                    ) {
+                      let poFileLineIndex = activePOOrderList[
+                        poFileIndex
+                      ]?.lines?.findIndex((line) => line?.id === obj?.id);
 
-                    if (poFileLineIndex !== undefined && poFileLineIndex >= 0) {
-                      dispatch(
-                        updatePOFileLineByEvent({
-                          mappingEventData: obj,
-                          poFileIndex: poFileIndex,
-                          poFileLineIndex: poFileLineIndex,
-                        })
-                      );
+                      if (
+                        poFileLineIndex !== undefined &&
+                        poFileLineIndex >= 0
+                      ) {
+                        dispatch(
+                          updatePOFileLineByEvent({
+                            mappingEventData: obj,
+                            poFileIndex: poFileIndex,
+                            poFileLineIndex: poFileLineIndex,
+                          })
+                        );
+                      }
                     }
-                  }
-                });
+                  });
+                }
+              } else if (typeof eventData === 'object') {
+                // CFA Updated the PO
+                console.log('eventData: ', eventData);
+                if (eventData?.refreshCart) {
+                  setCfaUpdatedPoFileId(eventData?.poFileId);
+                }
               }
             },
             onclose() {
@@ -605,11 +626,15 @@ export const OrdersCart: React.FC = () => {
         cartData={activePOOrder}
         cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
+        cfaUpdatedPoFileId={cfaUpdatedPoFileId}
+        setCfaUpdatedPoFileId={setCfaUpdatedPoFileId}
       />
       <ExtendedOrdersCart
         cartData={activePOOrder}
         cartsummary={cartSummary}
         getGroupedLineData={getGroupedData}
+        cfaUpdatedPoFileId={cfaUpdatedPoFileId}
+        setCfaUpdatedPoFileId={setCfaUpdatedPoFileId}
       />
       <ProductDetailsDrawer
         open={productDetailsModalOpen}

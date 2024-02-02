@@ -245,11 +245,11 @@ export const communicationApi = Api.injectEndpoints({
         ];
 
         if (principalWorkspaceId) {
-          queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
+          // queryParams.push(`principalWorkspaceId=${principalWorkspaceId}`);
         }
 
         return {
-          url: `hub/communication-v2/api/channels/${workspaceId}?${queryParams.join(
+          url: `hub/communication-v2/api/channels/${sellerWorkspaceId}?${queryParams.join(
             '&'
           )}`,
           method: 'GET',

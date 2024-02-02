@@ -19,6 +19,36 @@ export interface CustomerFormDetails {
   teamMember: string;
   id?: string;
   country?: string;
+
+  firmName: string;
+  cfa: {
+    label: string;
+    value: string;
+  };
+  headDivisions: {
+    label: string;
+    value: string;
+  };
+  divisions: {
+    label: string;
+    value: string;
+  };
+  creditLimit: string;
+  creditLimitPeriod: {
+    label: string;
+    value: string;
+  };
+  address1: string;
+  address2: string;
+  shippingAddress1: string;
+  shippingAddress2: string;
+  shippingPin: string;
+  shippingCity: string;
+  shippingState: {
+    label: string;
+    value: string;
+  };
+  shippingCountry: string;
 }
 
 export interface InviteIds {

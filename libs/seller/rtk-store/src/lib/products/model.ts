@@ -16,6 +16,11 @@ export interface Products {
   input?: Input;
 }
 
+interface DropdownInputProps{
+  value: string;
+  label: string;
+};
+
 export interface ProductFormDetails {
   id?: number;
   productId?: number;
@@ -25,22 +30,13 @@ export interface ProductFormDetails {
   description: string;
   upc: string;
   hsn: string;
-  headDivision: {
-    value: string;
-    label: string;
-  };
-  division: {
-    value: string;
-    label: string;
-  };
+  headDivision: DropdownInputProps
+  division: DropdownInputProps
   collection: string;
   pts: string;
   ptr: string;
   mrp: string;
-  tax: {
-    value: string;
-    label: string;
-  };
+  tax: DropdownInputProps
   uom: string;
   packSize: string;
   boxQty: string;
@@ -52,7 +48,6 @@ export interface ProductFormDetails {
   minOrderQty: string;
   maxOrderQty: string;
   qtyMultiplier: string;
-  expiry: string;
   conditions: string;
   zins: boolean;
   shelfLife: string;
@@ -61,7 +56,15 @@ export interface ProductFormDetails {
   volume: string;
   cfas?: Location[];
   manufacturingDate?: string;
+  expiryDate: string;
   warrentyInformation?: string;
+
+  expiryBeforeAfter: DropdownInputProps;
+  period: DropdownInputProps;
+  erpId?: string;
+  erpUOM?: string;
+  erpEAN?: string;
+  erpPriceUOM?: string;
 }
 
 export interface CfaSummary {
@@ -167,6 +170,11 @@ export interface ProductVariants {
   margin: any;
   minRemShelfLife?: number;
   isActiveForOrderCfaIds: string[];
+
+  manufacturingDate: string;
+  expiryDate: string;
+  bestBeforeOrAfter: string;
+  bestAfter: string;
 }
 
 export interface Promotion {
@@ -246,7 +254,6 @@ export interface ProductVariantList {
   listPrice: number;
   taxCategoryId?: number;
   taxCategoryCode?: string;
-  ean: string;
   hsnCode: string;
   baseUom: string;
   packSize: number;
@@ -278,6 +285,16 @@ export interface ProductVariantList {
   id?: number;
   productId?: number;
   productVariantId?: number;
+
+  manufacturingDate: string;
+  expiryDate: string;
+  bestBeforeOrAfter: string;
+  bestAfter: string;
+  
+  ean: string;
+  erpId: string;
+  erpUOM: string;
+  erpPriceUOM: string;
 }
 
 export interface FacetListObj {
