@@ -364,6 +364,23 @@
   &__nonImage {
     color: var(--msg__bubble__color);
   }
+
+  &__view-thread {
+    font-family: var(--msg__fontFamily);
+    font-size: 12px;
+    color: var(--chat--light__color--2);
+    cursor: pointer;
+    margin-left: 50px;
+    margin-top: 6px;
+
+    &:hover {
+      background: var(--msg-list__background);
+      padding: 4px;
+      border-radius: 8px;
+      border: var(--msg__reaction--hover__border);
+      width: fit-content;
+    }
+  }
 }
 
 /* ************************

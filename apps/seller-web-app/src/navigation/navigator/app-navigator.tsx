@@ -69,8 +69,9 @@ const Navigator: React.FC = () => {
   useEffect(() => {
     if (userId) {
       const newPubnub = new PubNub({
-        publishKey: 'pub-c-03b2a2d2-188f-4eaf-8871-fd9a5c969e3b',
-        subscribeKey: 'sub-c-b591f5ea-228c-11eb-bca3-12c13681665f',
+        publishKey: 'pub-c-dee0079a-1b86-4aaa-bb3b-23fc1003cd4f',
+        subscribeKey: 'sub-c-b41fd847-13c4-4a79-8285-19a3e383643c',
+        secretKey: 'sec-c-MzViNGQzZjYtMWQzNi00ZTA1LWI2ZGYtYjU1MTg2OWEyYzNi',
         userId: userId,
       });
       setPubnub(newPubnub);
