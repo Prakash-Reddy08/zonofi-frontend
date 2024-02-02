@@ -128,8 +128,8 @@ export const AllInclusiveTable = (props: any) => {
   const getCellStyle = (evenRow: boolean, isSelected: boolean, row: any) => {
     const styleObj = {
       textAlign: 'left',
-      paddingLeft: 8,
-      paddingRight: 16,
+      paddingLeft: 12,
+      paddingRight: 20,
       backgroundColor: row?.original?.isParent
         ? '#cbdceb'
         : isSelected
