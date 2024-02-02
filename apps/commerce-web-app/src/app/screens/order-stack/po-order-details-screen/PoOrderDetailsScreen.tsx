@@ -698,7 +698,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
     const fetchData = async () => {
       try {
         await fetchEventSource(
-          getConfigValue('API_ENDPOINT') + 'communication/listen',
+          getConfigValue('API_ENDPOINT') +
+            'communication/listen?customerId=' +
+            response?.data?.customerId,
           {
             headers: {
               Accept: 'text/event-stream',
@@ -753,7 +755,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
       ctrl.abort();
     };
   }, [isEdit]);
-  console.log('success', showWarningModal)  
 
   return (
     <LinearGradient
