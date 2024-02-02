@@ -1372,6 +1372,7 @@ export interface MappingData {
   status?: string;
   packing?: string;
   orderId?: number;
+  uploadedQty?: number;
 }
 
 export interface DeletePoFileRequest {
