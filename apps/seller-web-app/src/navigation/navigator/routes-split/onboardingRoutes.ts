@@ -11,12 +11,14 @@ import {
   TeamMemberAcceptInviteScreen,
   WorkspaceSuccessScreen,
   TermsAndConditionsLayout as TermsAndPoliciesLayout,
+  OnboardingScreen,
 } from '../../../screens';
 
 const onboardingRoutes = [
   {
     value: '/onboarding',
-    element: InviteLoadingScreen,
+    element: OnboardingScreen,
+    // element: InviteLoadingScreen,
     permissions: [],
   },
   {
