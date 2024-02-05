@@ -50,7 +50,10 @@ export const MessageThread: React.FC<MessageThreadProps> = ({
       <div className="view-thread" onClick={navigateToThread}>
         <span className="view-thread__replyCount">{`${messageCount} replies`}</span>
         <span className="view-thread__lastReply">
-          {`Last reply ${displayDateTime(thread.latestMessageTimeToken)}`}
+          {`Last reply ${
+            thread?.latestMessageTimeToken &&
+            displayDateTime(thread?.latestMessageTimeToken)
+          }`}
         </span>
         <span className="view-thread__text">View Thread</span>
       </div>
