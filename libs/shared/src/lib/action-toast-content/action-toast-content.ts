@@ -1,6 +1,9 @@
+import { MultiToastType } from '../types';
+
 export type toastDataType = {
   actionPerformed: 'created' | 'moved' | 'edited' | 'deleted' | 'copied';
-  entity: 'folder' | 'channel' | 'link';
+  entity: 'folder' | 'channel' | 'link' | 'message';
+  status?: MultiToastType;
 };
 
 function toTitleCase(str: string) {
@@ -12,6 +15,7 @@ function toTitleCase(str: string) {
 export type ActionToastContent = {
   title: string;
   description: string;
+  type: MultiToastType;
 };
 
 export const actionToastContent = (
@@ -23,5 +27,6 @@ export const actionToastContent = (
   return {
     title: `${entity} ${actionPerformed}`,
     description: `${entity} has been successfully ${actionPerformed}`,
+    type: toastData.status || MultiToastType.SUCCESS,
   };
 };

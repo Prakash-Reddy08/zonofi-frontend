@@ -1,5 +1,6 @@
 import {
   Channel,
+  ChannelMemberRole,
   StoredFolder,
   getAllChannels,
   getAllFolders,
@@ -19,7 +20,7 @@ export interface ChannelListItem {
   isRoot: boolean;
   parentId?: string;
   unReadMessagesCount?: number;
-  role?: 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
+  role?: ChannelMemberRole;
   colorCode?: string;
   shadeVariation?: string;
 }

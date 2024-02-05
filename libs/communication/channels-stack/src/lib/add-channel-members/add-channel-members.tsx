@@ -10,6 +10,7 @@ import {
   useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
+  MultiToastType,
   SHARED_SVGS,
   ThemeContext,
   actionToastContent,
@@ -18,11 +19,10 @@ import {
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Modal } from 'react-bootstrap';
-
 import { AddChannelMembersModalContent } from '../add-channel-members-modal-content/add-channel-members-modal-content';
 import { SkipModal } from '../skip-modal/skip-modal';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { MultiToast, MultiToastType } from '@zonofi/seller-design-system';
+import { MultiToast } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface AddChannelMembersProps {
@@ -126,6 +126,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
                   visibility: true,
                   title: actionToastContentData.title,
                   description: actionToastContentData.description,
+                  type: MultiToastType.SUCCESS,
                 })
               );
             }}
@@ -139,8 +140,7 @@ export const AddChannelMembers: React.FC<AddChannelMembersProps> = ({
               {
                 open: actionToastData.visibility,
                 onClose: () => dispatch(updateActionToastDataVisibility(false)),
-                toastType: MultiToastType.SUCCESS,
-                onButtonClick: () => {},
+                toastType: actionToastData.type,
                 title: actionToastData.title,
                 description: actionToastData.description,
                 showButton: false,

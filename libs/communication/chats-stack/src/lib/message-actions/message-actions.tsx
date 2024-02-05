@@ -9,6 +9,7 @@ import {
   getUnreadMesssageCount,
   getUserData,
   getWorkspaceId,
+  updateActionToastData,
   updateCurrentChannel,
   updateUnreadMessageCount,
   useAppSelector,
@@ -16,7 +17,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ForwardMessage } from '../forward-message';
 import { usePubNub } from 'pubnub-react';
-import { ALL_ROUTES, ChannelType, MessageType } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  ChannelType,
+  MessageType,
+  MultiToastType,
+  actionToastContent,
+} from '@zonofi/shared';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 import { Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
@@ -65,6 +72,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           end: Number(timetoken),
         },
         () => {
+          const actionsContent = actionToastContent({
+            actionPerformed: 'deleted',
+            entity: 'message',
+            status: MultiToastType.SUCCESS,
+          });
           if (unReadMessagesCount[channel]?.count !== 0) {
             dispatch(
               updateUnreadMessageCount({
@@ -74,10 +86,19 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
               })
             );
           }
+          dispatch(
+            updateActionToastData({ ...actionsContent, visibility: true })
+          );
         }
       );
     } catch (error) {
-      console.error(error);
+      const actionsContent = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'message',
+        status: MultiToastType.ERROR,
+      });
+      setOpenWarningModal(false);
+      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
     }
   };
   const currentChannel = useAppSelector(getCurrentChannel);

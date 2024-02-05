@@ -151,7 +151,7 @@ export const {
   updateChannelsPropsById,
   replaceChannels,
   modifyAndUpdateChannels,
-  removeChannel,
+  // removeChannel,
 } = channelsSlice.actions;
 
 export const getChannelsSliceState = (
