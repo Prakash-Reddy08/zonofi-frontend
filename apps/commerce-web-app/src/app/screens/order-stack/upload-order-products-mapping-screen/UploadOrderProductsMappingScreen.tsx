@@ -94,8 +94,13 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         );
         setErrorMessage(msg);
         setTicketCreated(true);
-      } else {
+      } else if (
+        errData?.message?.includes('Product mapping failed') ||
+        errData?.message?.includes('Uploaded File parsing failed')
+      ) {
         setErrorMessage(errData?.message);
+      } else {
+        setErrorMessage('Something went wrong!');
       }
       setRedirectToMapping(false);
       setUploadErrorModal(true);
