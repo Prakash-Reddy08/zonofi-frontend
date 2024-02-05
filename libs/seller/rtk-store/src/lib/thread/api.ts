@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import { Api } from '../api';
-import { CreateIssueThread, Thread } from './model';
+import { CreateIssueThread, SearchThreadsResponse, Thread } from './model';
 import { upsertThread, updateCurrentThread } from './slice';
 
 export const threadApi = Api.injectEndpoints({
@@ -38,7 +38,23 @@ export const threadApi = Api.injectEndpoints({
           .catch((error) => console.log(error));
       },
     }),
+    searchThreads: builder.query<
+      SearchThreadsResponse,
+      {
+        searchKey: string;
+        sellerWorkspaceId: string;
+      }
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
-export const { useCreateIssueThreadMutation } = threadApi;
+export const { useCreateIssueThreadMutation, useLazySearchThreadsQuery } =
+  threadApi;

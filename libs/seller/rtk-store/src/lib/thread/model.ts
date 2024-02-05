@@ -40,3 +40,21 @@ export interface ThreadMember {
   isWebNotificationEnabled: boolean;
   customerId?: string;
 }
+export interface ThreadMemberItem {
+  id: string;
+  firstName: string;
+  lastName: string | null;
+  contentType: string | null;
+  mobile: string;
+  city: string | null;
+  email: string | null;
+  userType: string | null;
+  profilePic: string | null;
+  subtitle: string | null;
+  address: string | null;
+}
+export interface SearchThreadsResponse {
+  issueThread: any[];
+  groupThread: any[];
+  members: ThreadMemberItem[];
+}

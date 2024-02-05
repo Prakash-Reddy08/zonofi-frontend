@@ -7,11 +7,13 @@ export const THREAD_FEATURE_KEY = 'thread';
 export interface ThreadState {
   currentThreadId: string;
   threads: Record<string, ChannelMetadata>;
+  isCreateNewThread: boolean;
 }
 
 export const initialThreadState: ThreadState = {
   currentThreadId: '',
   threads: {},
+  isCreateNewThread: false,
 };
 
 export const threadSlice = createSlice({
@@ -36,15 +38,21 @@ export const threadSlice = createSlice({
         }
       }
     },
+    updateIsCreateNewThread(state, action: PayloadAction<boolean>) {
+      state.isCreateNewThread = action.payload;
+    },
     clearAllThreadsData(state) {
-      state.currentThreadId = '';
-      state.threads = {};
+      state = initialThreadState;
     },
   },
 });
 
-export const { updateCurrentThread, upsertThread, clearAllThreadsData } =
-  threadSlice.actions;
+export const {
+  updateCurrentThread,
+  upsertThread,
+  updateIsCreateNewThread,
+  clearAllThreadsData,
+} = threadSlice.actions;
 
 export const getThreadSliceState = (rootState: RootState): ThreadState =>
   rootState[THREAD_FEATURE_KEY];
@@ -61,4 +69,9 @@ export const getAllThreads = createSelector(getThreadSliceState, (state) =>
 export const getCurrentThread = createSelector(
   getThreadSliceState,
   (state) => state.threads[state.currentThreadId]
+);
+
+export const getIsCreateNewThread = createSelector(
+  getThreadSliceState,
+  (state) => state.isCreateNewThread
 );
