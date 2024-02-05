@@ -201,7 +201,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                   ...fontConfig.default.segoeBold,
                   fontSize: 12,
                   backgroundColor: colors.white.color,
-                  color: colors.black.opacity80
+                  color: colors.black.opacity80,
                 }
               : {
                   ...fontConfig.default.segoeRegular,
@@ -239,6 +239,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
             <View
               style={{
                 flexDirection: 'row',
+                alignItems: 'baseline',
               }}
             >
               <Text
@@ -269,10 +270,8 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
                     Styles.textInput,
                     textInputStyles,
                     {
-                      marginTop: -7,
                       marginRight: 6,
                       paddingLeft: 0,
-                      paddingTop: 1,
                     },
                   ]}
                 >
@@ -340,7 +339,7 @@ export const FloatingTextInput: React.FC<FloatingTextInputProps> = ({
         {isCopy && disabled && !_.isEmpty(value) && (
           <TouchableOpacity
             onPress={() => handleCopy(value)}
-            style={{ height: 20, width: 20, marginTop: -3 }}
+            style={{ height: 20, width: 20, marginTop: '-6px' }}
           >
             <Image source={{ uri: Z_SVGS.Copy }} style={Styles.iconStyles} />
           </TouchableOpacity>

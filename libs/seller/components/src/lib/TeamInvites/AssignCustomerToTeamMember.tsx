@@ -24,8 +24,11 @@ import {
   AddMemberButton,
   AppliedSmartFilterView,
   CustomHeader,
+  EmptyView,
   HeaderFeatures,
   SearchCard,
+  Z_PNGS,
+  Z_SVGS,
 } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
@@ -425,18 +428,21 @@ export const AssignCustomerToTeamMember: React.FC<
         />
       </View>
       <AppliedSmartFilterView />
-      <div
-        style={{
-          height: 'auto',
-          overflowY: 'auto',
+
+      <AllInclusiveTable
+        data={getRowCellDataMap(data ?? [])}
+        columns={addActionTableConfig}
+        tableContainerStyles={{
           zIndex: -1,
         }}
-      >
-        <AllInclusiveTable
-          data={getRowCellDataMap(data ?? [])}
-          columns={addActionTableConfig}
+      />
+      {actionType === 'Remove' && data?.length === 0 && (
+        <EmptyView
+          subHeader={''}
+          image={Z_PNGS.PeopleGray}
+          header={'No Customer Assigned'}
         />
-      </div>
+      )}
     </LinearGradientCard>
   );
 };

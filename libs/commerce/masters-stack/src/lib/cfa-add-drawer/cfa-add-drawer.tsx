@@ -219,7 +219,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         id: cfaResponse?.id,
       });
     }
-  }, [cfaResponse]);
+  }, [cfaResponse, getCfaResponseIsLoading]);
 
   useEffect(() => {
     if (getStatesAPIResponse?.isSuccess) {

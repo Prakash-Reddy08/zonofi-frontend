@@ -138,7 +138,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   }, [OPTIONS]);
 
   useEffect(() => {
-    setSelectedOption(requiredOptions[0][0]);
+    setSelectedOption(requiredOptions?.[0]?.[0]);
   }, [requiredOptions]);
 
   const forwardMessage = async (channel: string, type: string) => {
@@ -262,7 +262,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
             {`${_.startCase(_.camelCase(selectedOption))} Name`}
           </div>
           <div className="pn-forward__message__divider" />
-          {OPTIONS[selectedOption].renderFunction}
+          {OPTIONS[selectedOption]?.renderFunction}
         </div>
         <div
           className={`pn-forward__button ${
