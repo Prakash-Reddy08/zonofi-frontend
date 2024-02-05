@@ -9,6 +9,7 @@ import {
   GradientButton,
   LoadingSpinner,
   MessageType,
+  PlainButton,
   SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
@@ -42,6 +43,7 @@ import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import Icon from 'react-native-easy-icon';
 import { publishMessage } from '@zonofi/comms-helpers';
+import { GradiantButton } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface AddThreadMembersTableProps {
@@ -96,6 +98,8 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
   const [threadMemberList, setThreadMemberList] = useState<string[]>([]);
 
   const [createIssue, response] = useCreateIssueThreadMutation();
+
+  const isStartThreadDisabled = threadMemberList.length === 0;
 
   useEffect(() => {
     const { message, actions, channel, timetoken } = messageEnvelope;
@@ -373,25 +377,33 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
         }}
       >
         <div
-          style={{ cursor: 'pointer', marginRight: 24 }}
+          style={{
+            cursor: isStartThreadDisabled ? 'not-allowed' : 'pointer',
+            marginRight: 24,
+          }}
           onClick={() =>
+            !isStartThreadDisabled &&
             createIssue({
               ...addPayload,
               customerInviteIds: threadMemberList,
             })
           }
         >
-          <GradientButton
-            text={
-              response.isLoading ? (
-                <>
-                  <LoadingSpinner color="white" size={6} /> Starting{' '}
-                </>
-              ) : (
-                'Start Thread'
-              )
-            }
-          ></GradientButton>
+          {isStartThreadDisabled ? (
+            <PlainButton textColor="black" color="grey" text={'Start Thread'} />
+          ) : (
+            <GradientButton
+              text={
+                response.isLoading ? (
+                  <>
+                    <LoadingSpinner color="white" size={6} /> Starting{' '}
+                  </>
+                ) : (
+                  'Start Thread'
+                )
+              }
+            ></GradientButton>
+          )}
         </div>
       </div>
       <div>
