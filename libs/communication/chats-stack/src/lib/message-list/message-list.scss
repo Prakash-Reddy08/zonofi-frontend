@@ -173,6 +173,8 @@
   height: var(--msg__height);
   padding: var(--msg__padding);
   position: relative;
+  display: flex;
+  flex-direction: column;
 
   &:hover {
     background: var(--msg--hover__background);
