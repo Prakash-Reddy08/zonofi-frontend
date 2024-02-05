@@ -24,6 +24,8 @@ import { MessageListItem } from './message-item';
 import './message-list.scss';
 import { WelcomeMessage } from './welcome-message';
 import _ from 'lodash';
+import { displayDateTime } from '@zonofi/comms-helpers';
+import Icon from 'react-native-easy-icon';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -237,6 +239,12 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     scrolledBottom,
   ]);
 
+  const messageItemScrollToBottom = () => {
+    if (scrolledBottom) {
+      scrollToBottom();
+    }
+  };
+
   const messageItemProps = {
     addReaction,
     emojiPickerShown,
@@ -256,11 +264,24 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     pubnub,
     reactingToMessage,
     removeReaction,
-    scrollToBottom,
+    scrollToBottom: messageItemScrollToBottom,
     scrolledBottom,
     setEmojiPickerShown,
     users,
   };
+
+  const groupedMessages = messages.reduce((acc, message) => {
+    const date = new Date(Number(message.timetoken) / 10000)
+      .toISOString()
+      .split('T')[0];
+    const dateKey = new Date(date).getTime() + '0000';
+    if (!acc[dateKey]) {
+      acc[dateKey] = [];
+    }
+    const mes = { ...message, isFirstOfDate: acc[dateKey].length === 0 };
+    acc[dateKey].push(mes);
+    return acc;
+  }, {});
 
   return (
     <div className={`pn-msg-list pn-msg-list--light`}>
@@ -290,15 +311,31 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
             {!isThread && (!props.fetchMessages || !fetchingMessages) && (
               <WelcomeMessage addCustomerModal={props.addCustomerModal} />
             )}
-
-            {messages &&
-              messages.map((m) => (
-                <MessageListItem
-                  key={m.timetoken}
-                  envelope={m}
-                  {...messageItemProps}
-                />
-              ))}
+            {Object.keys(groupedMessages).map((date) => (
+              <React.Fragment key={date}>
+                {groupedMessages[date].map((message) => (
+                  <React.Fragment key={message.timetoken}>
+                    {message.isFirstOfDate && (
+                      <div className="pn-msg__dateSeparator">
+                        <div className="pn-msg__dateSeparator__line" />
+                        <div className="pn-msg__dateSeparator__text">
+                          {displayDateTime(date, 'date')}
+                          <Icon
+                            type="entypo"
+                            name="chevron-small-down"
+                            size={12}
+                            color={'#808285'}
+                            style={{ marginLeft: 5 }}
+                          />
+                        </div>
+                        <div className="pn-msg__dateSeparator__line" />
+                      </div>
+                    )}
+                    <MessageListItem envelope={message} {...messageItemProps} />
+                  </React.Fragment>
+                ))}
+              </React.Fragment>
+            ))}
           </>
         )}
 

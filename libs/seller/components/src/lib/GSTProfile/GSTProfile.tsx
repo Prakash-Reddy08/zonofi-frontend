@@ -77,11 +77,14 @@ export const GSTProfile: React.FC = () => {
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const renderButton = () => {
-    const gradientColor = isSaveActive
-      ? isPharmconnect
-        ? ['#4481B4', '#22415A']
-        : [theme.secondary, theme.secondary]
-      : ['#999', '#999'];
+    const gradientColor =
+      isSaveActive &&
+      gstDetails?.gstPassword?.length > 0 &&
+      gstDetails?.gstUsername?.length > 0
+        ? isPharmconnect
+          ? ['#4481B4', '#22415A']
+          : [theme.secondary, theme.secondary]
+        : ['#999', '#999'];
     return (
       <View style={styles.saveViewWeb}>
         <LinearGradient
@@ -93,7 +96,13 @@ export const GSTProfile: React.FC = () => {
           <Button
             uppercase={false}
             style={[styles.button]}
-            disabled={!isSaveActive}
+            disabled={
+              !(
+                isSaveActive &&
+                gstDetails?.gstPassword?.length > 0 &&
+                gstDetails?.gstUsername?.length > 0
+              )
+            }
             onPress={saveGSTProfile}
           >
             <Text

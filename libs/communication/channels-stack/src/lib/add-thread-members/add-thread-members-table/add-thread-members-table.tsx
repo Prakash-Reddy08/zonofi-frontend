@@ -18,10 +18,8 @@ import {
   AddChannelMemberRequest,
   ChannelCustomer,
   CreateIssueThread,
-  CustomerData,
   MessageEnvelope,
   TeamMember,
-  dispatch,
   getChannelMemberRoleLoader,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
@@ -29,27 +27,21 @@ import {
   getUser,
   getUserData,
   getWorkspaceId,
-  upsertMessage,
-  upsertThread,
-  useAddChannelMemberMutation,
   useAppSelector,
   useChangeChannelMemberRoleMutation,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
 
 import { TouchableOpacity, Image, Text } from 'react-native';
-import { MenuItem, OutlinedInput, Select } from '@mui/material';
-import { style } from 'd3';
+import { MenuItem, Select } from '@mui/material';
 import { Spinner } from 'react-bootstrap';
 import { AddMemberButton } from '../../add-member-button/add-member-button';
 import { AddThreadMemberButton } from '../add-thread-member-button';
-import { string } from 'prop-types';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
-import Pubnub from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import Icon from 'react-native-easy-icon';
-import typescript from 'react-native-svg';
+import { publishMessage } from '@zonofi/comms-helpers';
 
 /* eslint-disable-next-line */
 export interface AddThreadMembersTableProps {
@@ -115,32 +107,9 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
           sType: message.type,
           type: MessageType.ISSUE,
         };
-        pubnub.publish(
-          {
-            channel: threadId,
-            message: updatedMessage,
-          },
-          () => {
-            dispatch(
-              upsertThread({
-                [threadId]: {
-                  latestMessage: message.text || message.type,
-                  latestMessageTimeToken: Date.now() + '0000',
-                },
-              })
-            );
-            dispatch(
-              upsertMessage({
-                currentChannel: threadId,
-                message: updatedMessage,
-                timetoken: Date.now() + '0000',
-                publisher: uuid,
-              })
-            );
-          }
-        );
+        publishMessage(pubnub, threadId, updatedMessage, uuid, true);
         pubnub.addMessageAction({
-          channel: channel,
+          channel: channel || '',
           messageTimetoken: timetoken as string,
           action: { type: 'thread', value: threadId },
         });

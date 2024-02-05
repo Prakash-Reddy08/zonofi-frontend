@@ -1,0 +1,43 @@
+.view-thread {
+  display: flex;
+  cursor: pointer;
+  margin-left: 50px;
+  margin-top: 6px;
+  width: 30%;
+  align-items: center;
+
+  &__replyCount {
+    font: normal normal 600 14px/19px var(--chat__fontFamily);
+    letter-spacing: -0.14px;
+    color: var(--chat--light__hover--1);
+    margin-right: 10px;
+  }
+
+  &__text {
+    color: var(--chat--light__color--2);
+    font: normal normal normal 12px/16px var(--chat__fontFamily);
+    display: none;
+  }
+
+  &__lastReply {
+    color: var(--chat--light__color--2);
+    font: normal normal normal 12px/16px var(--chat__fontFamily);
+    display: flex;
+  }
+
+  &:hover {
+    background: var(--msg-list__background);
+    padding: 4px;
+    border-radius: 8px;
+    border: var(--msg__reaction--hover__border);
+    align-items: center;
+
+    .view-thread__lastReply {
+      display: none;
+    }
+
+    .view-thread__text {
+      display: flex;
+    }
+  }
+}

@@ -6,25 +6,41 @@ import {
   getWorkspaceId,
   persistor,
   updateUnreadMessageCount,
+  upsertThread,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { AppNavigator } from './navigation/app-navigator';
 import { usePubNub } from 'pubnub-react';
-import { useGetUnreadMessageCount } from '@zonofi/shared';
+import {
+  useGetAllChannelsMetaData,
+  useGetUnreadMessageCount,
+} from '@zonofi/shared';
 
 function App(): JSX.Element {
   const pubnub = usePubNub();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const sellerWorkspaceId = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.principalWorkspaceId;
 
   const { unreadMessages } = useGetUnreadMessageCount(
     pubnub,
-    selectedPrincipalAccount?.principalWorkspaceId || workspaceId || ''
+    sellerWorkspaceId || workspaceId || ''
   );
 
   useEffect(() => {
     dispatch(updateUnreadMessageCount(unreadMessages));
   }, [unreadMessages]);
+
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    pubnub,
+    sellerWorkspaceId || workspaceId || '',
+    'issuethread'
+  );
+
+  useEffect(() => {
+    dispatch(upsertThread(channelMetadata));
+  }, [channelMetadata]);
 
   return (
     <PersistGate loading={null} persistor={persistor}>

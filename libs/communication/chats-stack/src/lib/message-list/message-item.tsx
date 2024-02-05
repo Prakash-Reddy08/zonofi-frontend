@@ -1,52 +1,26 @@
 import React, { useState } from 'react';
 import { isEqual } from 'lodash';
-import type { MessageListProps } from './message-list';
 import {
   findThreadIdByUUID,
   setMessageSeen,
   useMessageListCore,
 } from '@zonofi/communication-components';
-import { ALL_ROUTES, MessageType } from '@zonofi/shared';
+import { MessageType } from '@zonofi/shared';
 import { MessageActions } from '../message-actions';
 import {
   MessageEnvelope,
-  MessagePayload,
-  dispatch,
   getCurrentChannelId,
   store,
-  updateCurrentChannel,
-  updateCurrentThread,
 } from '@zonofi/seller-rtk-store';
 import { AddThreadMembers } from '@zonofi/comms-channels-stack';
-import { MessageContent } from '../message-content/';
-import { useNavigate } from 'react-router-dom';
+import { MessageContent } from '../message-content';
+import { MessageThread } from '../message-thread';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
-  | 'addReaction'
-  | 'emojiPickerShown'
-  | 'getTime'
-  | 'getUser'
-  | 'isOwnMessage'
-  | 'pubnub'
-  | 'reactingToMessage'
-  | 'removeReaction'
-  | 'scrolledBottom'
-  | 'setEmojiPickerShown'
-  | 'users'
+  'isOwnMessage' | 'pubnub' | 'users'
 > & {
   envelope: MessageEnvelope;
-  handleOpenReactions?: (e: React.MouseEvent, tt) => void;
-  listProps?: Pick<
-    MessageListProps,
-    | 'bubbleRenderer'
-    | 'enableReactions'
-    | 'extraActionsRenderer'
-    | 'fileRenderer'
-    | 'filter'
-    | 'messageRenderer'
-    | 'reactionsPicker'
-  >;
   scrollToBottom: () => void;
 };
 
@@ -58,35 +32,7 @@ export const MessageListItem = React.memo(Item, (prev, next) => {
   return true;
 });
 
-function Item({
-  addReaction,
-  emojiPickerShown,
-  envelope,
-  getTime,
-  getUser,
-  handleOpenReactions,
-  isOwnMessage,
-  listProps,
-  pubnub,
-  reactingToMessage,
-  removeReaction,
-  scrollToBottom,
-  scrolledBottom,
-  setEmojiPickerShown,
-  users,
-}: ItemProps) {
-  const {
-    bubbleRenderer,
-    enableReactions,
-    extraActionsRenderer,
-    fileRenderer,
-    filter,
-    messageRenderer,
-    reactionsPicker,
-  } = listProps;
-
-  const navigate = useNavigate();
-
+function Item({ envelope, isOwnMessage, pubnub, scrollToBottom }: ItemProps) {
   const [isEdit, setIsEdit] = useState(false);
   const [addThreadMembersDrawerOpen, setAddThreadMembersDrawerOpen] =
     useState(false);
@@ -96,7 +42,7 @@ function Item({
   if (deleted) return null;
   const uuid = envelope.uuid || envelope.publisher || '';
   const currentUserClass = isOwnMessage(uuid) ? 'pn-msg--own' : '';
-  const message = envelope.message as MessagePayload;
+  const message = envelope.message;
   const isOwn = isOwnMessage(uuid);
   const isIssueThread = message?.type === MessageType.ISSUE;
   const currentChannel = getCurrentChannelId(store.getState());
@@ -104,14 +50,6 @@ function Item({
   setMessageSeen(pubnub, envelope, currentChannel);
 
   const ownThread = findThreadIdByUUID(actions, pubnub.getUUID());
-
-  const navigateToThread = () => {
-    if (ownThread) {
-      dispatch(updateCurrentThread(ownThread));
-      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-      dispatch(updateCurrentChannel(''));
-    }
-  };
 
   return (
     <div className={`pn-msg ${currentUserClass}`} key={envelope.timetoken}>
@@ -121,6 +59,7 @@ function Item({
           envelope={envelope}
           isEdit={isEdit}
           onCloseEdit={() => setIsEdit(false)}
+          scrollToBottom={scrollToBottom}
         />
         <MessageActions
           envelope={envelope}
@@ -130,10 +69,11 @@ function Item({
         />
       </div>
       {ownThread && (
-        <div className="pn-msg__view-thread" onClick={navigateToThread}>
-          View Thread
-        </div>
-      )}
+        <MessageThread
+          threadId={ownThread?.threadId}
+          timeToken={ownThread?.timeToken}
+        />
+      )}{' '}
       <AddThreadMembers
         messageEnvelope={envelope}
         open={addThreadMembersDrawerOpen}
@@ -143,11 +83,7 @@ function Item({
         tabSelection="customers"
         displayMessage={
           <div className="pn-msg__current">
-            <MessageContent
-              envelope={envelope}
-              isEdit={false}
-              onCloseEdit={() => {}}
-            />
+            <MessageContent envelope={envelope} isEdit={false} />
           </div>
         }
       />

@@ -138,7 +138,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             )}
           </div>
           <div style={styles.text}>
-            {displayDateTime(tab.latestMessageTimeToken || '0', true)}
+            {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
           </div>
         </div>
 
