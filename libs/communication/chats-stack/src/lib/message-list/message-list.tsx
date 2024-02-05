@@ -26,6 +26,7 @@ import { WelcomeMessage } from './welcome-message';
 import _ from 'lodash';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import Icon from 'react-native-easy-icon';
+import { useLocation } from 'react-router-dom';
 
 export type MessageListProps = CommonMessageListProps & {
   /** Option to pass in a component that will be used for picking message reactions. For more details, refer to the Message Reactions section in the docs. */
@@ -73,6 +74,8 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   } = useMessageListCore(props);
 
   if (messages?.length) console.log(messages);
+
+  const location = useLocation();
 
   const lastMessageUniqueReactions = Object.keys(
     messages.slice(-1)[0]?.actions?.['reaction'] || {}
@@ -283,6 +286,9 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     return acc;
   }, {});
 
+  const entityIsChannels = location.pathname.split('/')[2] === 'communication';
+  const entityName = entityIsChannels ? 'Channel' : 'Thread';
+
   return (
     <div className={`pn-msg-list pn-msg-list--light`}>
       {unreadMessages > 0 && (
@@ -304,7 +310,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         </span>
 
         {_.isEmpty(channel) ? (
-          <div className="pn-msg__empty">Please select a Channel</div>
+          <div className="pn-msg__empty">Please select a {entityName}</div>
         ) : (
           <>
             <div className="pn-msg-list__spacer" />
