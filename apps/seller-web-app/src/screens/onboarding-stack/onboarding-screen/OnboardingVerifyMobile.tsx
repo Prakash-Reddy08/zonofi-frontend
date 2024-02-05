@@ -19,8 +19,7 @@ import {
 import {
   getOtp,
   useAppSelector,
-  useSendOTPMutation,
-  useVerifyOTPPrincipalInviteMutation,
+  useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 
 interface OnboardingVerifyMobileProps {
@@ -48,8 +47,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
 
   const otpFromStore = useAppSelector(getOtp);
 
-  const [verifyMobile, verifyMobileResponse] =
-    useVerifyOTPPrincipalInviteMutation();
+  const [verifyMobile, verifyMobileResponse] = useVerifyOTPMutation();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -88,7 +86,6 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
 
   useEffect(() => {
     if (verifyMobileResponse?.isSuccess && verifyMobileResponse?.data) {
-      console.log(verifyMobileResponse?.data);
       onMobileVerified();
     }
   }, [verifyMobileResponse]);
@@ -222,7 +219,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
         disabled={isOTPInputEmpty || locked}
         variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text="Verify"
+        text={verifyMobileResponse?.isLoading ? 'Please Wait...' : 'Verify'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonOuter}
         textStyle={[
@@ -248,6 +245,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   message: {
     marginBottom: 30,

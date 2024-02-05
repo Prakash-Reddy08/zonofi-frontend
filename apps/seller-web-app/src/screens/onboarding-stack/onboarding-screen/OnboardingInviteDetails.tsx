@@ -19,6 +19,27 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
 
+  const formatNumber = (mobileNumber: string) => {
+    return (
+      mobileNumber?.slice(0, 6) +
+      '*'.repeat(3) +
+      '*'.repeat(2) +
+      mobileNumber?.slice(-3)
+    );
+  };
+  const formatEmail = (email: string) => {
+    let username = email?.split('@')[0];
+    if (username?.length > 3) {
+      return (
+        username.slice(0, 3) +
+        '*'.repeat(username?.length - 6) +
+        username.slice(-4) +
+        email.slice(email.indexOf('@'))
+      );
+    }
+    return email;
+  };
+
   const renderItem = (heading: string, info: string, width: string) => {
     return (
       <View style={[styles.detailsItem, { width: width }]}>
@@ -108,7 +129,11 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
             inviteDetails?.buyer?.customerCode,
             '48%'
           )}
-          {renderItem('GST Number', inviteDetails?.inviteDetails?.gstin, '48%')}
+          {renderItem(
+            'GST Number',
+            formatNumber(inviteDetails?.inviteDetails?.gstin),
+            '48%'
+          )}
         </View>
         <View style={styles.detailsRow2}>
           {renderItem('Firm Name', inviteDetails?.buyer?.name, '100%')}
@@ -116,10 +141,14 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
         <View style={styles.detailsRow3}>
           {renderItem(
             'Mobile Number',
-            '+91 ' + inviteDetails?.buyer?.phone?.slice(3),
+            formatNumber('+91 ' + inviteDetails?.buyer?.phone?.slice(3)),
             '48%'
           )}
-          {renderItem('Email Id', inviteDetails?.buyer?.email, '48%')}
+          {renderItem(
+            'Email Id',
+            formatEmail(inviteDetails?.buyer?.email),
+            '48%'
+          )}
         </View>
       </View>
       <View style={styles.button}>
@@ -156,6 +185,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 55,
     paddingVertical: 45,
     borderRadius: 10,
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   logos: {
     flexDirection: 'row',

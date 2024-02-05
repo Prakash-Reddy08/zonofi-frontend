@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     paddingVertical: 20,
     textAlign: 'center',
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   errorMsg: {
     color: colors.persianRed.color,

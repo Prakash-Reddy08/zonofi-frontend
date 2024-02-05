@@ -19,7 +19,7 @@ import {
 import {
   getEmailOtp,
   useAppSelector,
-  useVerifyOTPPrincipalInviteMutation,
+  useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 
 interface OnboardingVerifyEmailProps {
@@ -47,8 +47,7 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
 
   const otpFromStore = useAppSelector(getEmailOtp);
 
-  const [verifyEmail, verifyEmailResponse] =
-    useVerifyOTPPrincipalInviteMutation();
+  const [verifyEmail, verifyEmailResponse] = useVerifyOTPMutation();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -87,12 +86,9 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
 
   useEffect(() => {
     if (verifyEmailResponse?.isSuccess && verifyEmailResponse?.data) {
-      console.log(verifyEmailResponse?.data);
       onContactsVerified();
     }
   }, [verifyEmailResponse]);
-
-  console.log('otpFromStore: ', otpFromStore);
 
   return (
     <View style={styles.root}>
@@ -221,7 +217,7 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
         disabled={isOTPInputEmpty || locked}
         variant={!isOTPInputEmpty && !locked ? 'gradient' : 'plain'}
         gradientColors={Object.values(colors.darkBlueLinearGradient)}
-        text="Verify"
+        text={verifyEmailResponse?.isLoading ? 'Please Wait...' : 'Verify'}
         plainColor={colors.chineseWhite.primary}
         outerStyle={styles.buttonOuter}
         textStyle={[
@@ -247,6 +243,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    boxShadow: 'rgba(0, 0, 0, 0.05) 0px 0px 20px 20px',
   },
   message: {
     marginBottom: 30,

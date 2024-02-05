@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
-import { LoadingSpinner, colors } from '@zonofi/shared';
+import { colors } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActivityIndicator } from 'react-native-paper';
 import {
@@ -10,6 +10,7 @@ import {
   logOut,
   updateIsInvite,
   useAppSelector,
+  useLazyGetInviteGSTDetailsQuery,
   useLazyGetInviteByTokenQuery,
   useSendOTPMutation,
 } from '@zonofi/seller-rtk-store';
@@ -20,6 +21,7 @@ import { OnboardingVerifyMobile } from './OnboardingVerifyMobile';
 import { OnboardingVerifyEmail } from './OnboardingVerifyEmail';
 import { Text, View } from 'react-native';
 import { OnboardingMessageLoadingScreen } from './OnboardingMessageLoadingScreen.tsx';
+import { OnboardingMergeWorkspaces } from './OnboardingMergeWorkspaces';
 
 export type screens =
   | 'details'
@@ -28,6 +30,7 @@ export type screens =
   | 'addMobile'
   | 'verifyEmail'
   | 'addEmail'
+  | 'mergeWorkspaces'
   | 'loading';
 
 export const OnboardingScreen: React.FC = () => {
@@ -38,16 +41,21 @@ export const OnboardingScreen: React.FC = () => {
   const [inviteDetails, setInviteDetails] = useState<CustomerInviteResponse>();
   const [screen, setScreen] = useState<screens>('details');
   const [loadingMessage, setLoadingMessage] = useState('');
-  const [fetchInviteDetails, inviteDetailsResponse] =
-    useLazyGetInviteByTokenQuery();
 
   const [sendOtpMobile, sendOtpMobileResponse] = useSendOTPMutation();
   const [sendOtpEmail, sendOtpEmailResponse] = useSendOTPMutation();
+  const [fetchInviteDetails, inviteDetailsResponse] =
+    useLazyGetInviteByTokenQuery();
+  const [getWorkspaceByGST, getWorkspaceByGSTResponse] =
+    useLazyGetInviteGSTDetailsQuery();
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   const onContactsVerified = () => {
-    setLoadingMessage('Verified! Navigating to dashboard...');
+    getWorkspaceByGST({
+      gstNumber: inviteDetails?.inviteDetails?.gstin,
+    });
+    setLoadingMessage('Verified! Please wait while we validate the details...');
     setScreen('loading');
   };
 
@@ -118,6 +126,17 @@ export const OnboardingScreen: React.FC = () => {
     }
   }, [sendOtpEmailResponse]);
 
+  useEffect(() => {
+    if (
+      getWorkspaceByGSTResponse?.isSuccess &&
+      getWorkspaceByGSTResponse?.data &&
+      getWorkspaceByGSTResponse?.data?.length !== 0
+    ) {
+      console.log('workspace exists');
+      setScreen('mergeWorkspaces');
+    }
+  }, [getWorkspaceByGSTResponse]);
+
   console.log('inviteDetails: ', inviteDetails);
 
   return (
@@ -143,6 +162,13 @@ export const OnboardingScreen: React.FC = () => {
         />
       ) : screen === 'addEmail' ? (
         <>Add Email</>
+      ) : screen === 'mergeWorkspaces' ? (
+        <OnboardingMergeWorkspaces
+          email={getWorkspaceByGSTResponse?.data?.[0]?.email}
+          phone={getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone}
+          gstNumber={inviteDetails?.inviteDetails?.gstin}
+          inviteId={inviteDetails?.inviteId}
+        />
       ) : screen === 'loading' ? (
         <OnboardingMessageLoadingScreen loadingMessage={loadingMessage} />
       ) : screen === 'expired' ? (
