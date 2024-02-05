@@ -153,27 +153,27 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
               </Text>
             </View>
           </Pressable>
-          {isPharmConnect && (
-            <Pressable onPress={goToUploadOrder} style={[]}>
-              <View style={[styles.listItem]}>
-                <CustomSvg
-                  svg={SVGS.UploadIcon}
-                  colors={{ fill: theme.text.primary }}
-                />
-                <Text
-                  style={[
-                    styles.listText,
-                    {
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
-                >
-                  Upload File
-                </Text>
-              </View>
-            </Pressable>
-          )}
+          {/* {isPharmConnect && ( */}
+          <Pressable onPress={goToUploadOrder} style={[]}>
+            <View style={[styles.listItem]}>
+              <CustomSvg
+                svg={SVGS.UploadIcon}
+                colors={{ fill: theme.text.primary }}
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Upload File
+              </Text>
+            </View>
+          </Pressable>
+          {/* )} */}
           {isPharmConnect && userType === 'distributor' && (
             <Pressable onPress={goToRecommendedProducts} style={[]}>
               <View style={[styles.listItem]}>
