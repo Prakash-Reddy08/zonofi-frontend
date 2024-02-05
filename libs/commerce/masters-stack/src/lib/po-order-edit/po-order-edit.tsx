@@ -73,10 +73,9 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
     if (status === 'ORDER_CREATED') {
       return 'AddingItems';
     } else if (
-      (status === 'MAPPED' || status === 'MAPPING') &&
-      orderStatus === 'MAPPED'
+      (status === 'MAPPED' || status === 'MAPPING')
     ) {
-      return 'DRAFT';
+      return 'MAPPED';
     } else {
       return status;
     }
