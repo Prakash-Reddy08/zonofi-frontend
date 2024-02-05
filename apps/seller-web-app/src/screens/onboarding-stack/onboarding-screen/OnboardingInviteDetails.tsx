@@ -1,9 +1,6 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { SVGS } from '@zonofi/seller-components';
-import {
-  CustomerInviteResponse,
-  useSendOTPMutation,
-} from '@zonofi/seller-rtk-store';
+import { CustomerInviteResponse } from '@zonofi/seller-rtk-store';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { Image, Text, TouchableOpacity } from 'react-native';
@@ -11,18 +8,16 @@ import { StyleSheet, View } from 'react-native';
 
 interface OnboardingInviteScreen {
   inviteDetails: CustomerInviteResponse;
-  setScreen: (val: number) => any;
+  acceptInvite: () => any;
 }
 
 export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
   inviteDetails,
-  setScreen,
+  acceptInvite,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
-
-  const [sendOtp, sendOtpResponse] = useSendOTPMutation();
 
   const renderItem = (heading: string, info: string, width: string) => {
     return (
@@ -43,25 +38,8 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
     );
   };
 
-  const onAccept = () => {
-    sendOtp({
-      authChannel: 'mobile',
-      mobile: inviteDetails?.buyer?.phone,
-      inviteId: inviteDetails?.inviteId,
-    });
-  };
-
-  useEffect(() => {
-    if (sendOtpResponse?.isSuccess && sendOtpResponse?.data) {
-      // Go to verify OTP
-    //   setScreen(1);
-    }
-  }, [sendOtpResponse]);
-
   const isBtnDisabled = useMemo(() => {
-    return (
-      inviteDetails?.buyer?.phone?.length === 0 || sendOtpResponse?.isLoading
-    );
+    return false;
   }, [inviteDetails]);
 
   return (
@@ -148,10 +126,8 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
         <Button
           disabled={isBtnDisabled}
           variant={isBtnDisabled ? 'plain' : 'gradient'}
-          text={
-            sendOtpResponse?.isLoading ? 'Sending OTP...' : 'Verify & Accept'
-          }
-          onPress={isBtnDisabled ? () => {} : onAccept}
+          text={'Verify & Accept'}
+          onPress={isBtnDisabled ? () => {} : acceptInvite}
           plainColor={colors.chineseWhite.primary}
           gradientColors={Object.values(theme.gradientButton)}
           textStyle={[
