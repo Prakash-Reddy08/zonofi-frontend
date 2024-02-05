@@ -330,7 +330,7 @@ export function findThreadIdByUUID(action: MessageAction, uuid: string) {
     for (let j = 0; j < actions.length; j++) {
       const action = actions[j];
       if (action.uuid === uuid) {
-        return threadId;
+        return { threadId, timeToken: action.actionTimetoken as string };
       }
     }
   }
