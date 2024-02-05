@@ -97,7 +97,6 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const [highlight, setHighlight] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [activeModalType, setActiveModalType] = useState('');
-  console.log('fromPoDetails', fromPoDetails);
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
     if (selectedIds && selectedIds.length > 0) {
