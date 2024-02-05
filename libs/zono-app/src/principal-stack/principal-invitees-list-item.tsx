@@ -90,6 +90,7 @@ export const PrincipalInviteesListItem: React.FC<
           globalStyles.poppinMedium14,
           globalStyles.mT12,
           globalStyles.mH20,
+          globalStyles.pB10,
           {
             color: colors['lightTheme'].charcoal,
           },

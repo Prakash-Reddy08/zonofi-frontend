@@ -67,6 +67,7 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
+          globalStyles.alignItemsCenter,
           globalStyles.pH16,
           globalStyles.pB20,
           { width: ACTUAL_WIDTH },
@@ -122,13 +123,19 @@ export const OrderDetailsAccordion: React.FC<OrderDetailsAccordionProps> = ({
               <Icon
                 name="down"
                 type="antdesign"
-                color={colors['lightTheme'].crayolaBlue}
+                color={
+                  UltimateConfig.APP_NAME === AppName.PHARMCONNECT
+                    ? colors['lightTheme'].crayolaBlue
+                    : colors['lightTheme'].textFour
+                }
                 size={12}
               />
             </Animated.View>
           </AccordionTouchable>
         </View>
-        <CheckoutButton onPress={onPress} />
+        <View>
+          <CheckoutButton onPress={onPress} />
+        </View>
       </View>
       <AccordionT animatedRef={animatedRef} height={height} open={open}>
         <View style={[globalStyles.pH12, globalStyles.pB10]}>

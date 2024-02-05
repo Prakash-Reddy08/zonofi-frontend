@@ -2,6 +2,8 @@ import { getSortField, useAppSelector } from '@zonofi/seller-rtk-store';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
+import UltimateConfig from 'react-native-ultimate-config';
+import { AppName } from '../types';
 
 interface FilterSelectionSortItemProps {
   selectedFilter: number;
@@ -22,7 +24,9 @@ export const FilterSelectionSortItem: React.FC<
         {
           backgroundColor:
             selectedFilter === 0
-              ? colors['lightTheme'].brandiesBlue10PercentOpacity
+              ? UltimateConfig.APP === AppName.PHARMCONNECT
+                ? colors['lightTheme'].brandiesBlue10PercentOpacity
+                : colors['lightTheme'].lightseaBlue
               : 'transparent',
         },
       ]}

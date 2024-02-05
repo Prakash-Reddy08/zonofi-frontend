@@ -36,7 +36,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {item.sku}
+              {`${Strings.SKU_X.replace('X', item?.sku?.toString())}`}
             </Text>
             {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
               <NewTag
@@ -98,7 +98,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {Strings.PACK_SIZE}
+              {UltimateConfig.APP === AppName.PHARMCONNECT
+                ? Strings.PACK_SIZE
+                : Strings.MOQ}
             </Text>
             <Text
               style={[
@@ -119,7 +121,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 { color: colors['lightTheme'].grey },
               ]}
             >
-              {Strings.MARGIN}
+              {UltimateConfig.APP === AppName.PHARMCONNECT
+                ? Strings.MARGIN
+                : Strings.TAX_CATEGORY}
             </Text>
             <Text
               style={[

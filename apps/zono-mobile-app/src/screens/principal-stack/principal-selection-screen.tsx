@@ -217,8 +217,9 @@ export const PrincipalSelectionScreen: React.FC<
             />
             <Text
               style={[
-                globalStyles.montserratAlternatesMedium20,
-
+                UltimateConfig.APP === AppName.PHARMCONNECT
+                  ? globalStyles.montserratAlternatesMedium20
+                  : globalStyles.HelveticaNeueMedium20,
                 globalStyles.mT16,
                 { color: colors['lightTheme'].textPrimary },
               ]}

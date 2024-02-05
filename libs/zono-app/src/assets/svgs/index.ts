@@ -105,6 +105,7 @@ import ConnectedDots from './connected-dots.svg';
 import YellowSearch from './search_yellow.svg';
 import ArrowDiagonalUp from './arrow_diagonal_up.svg';
 import HomeBanner from './home-banner.svg';
+import HomeCart from './homeCart.svg';
 import GalleryUpload from './gallery_upload.svg';
 import CameraUpload from './camera_upload.svg';
 import Rocket from './rocket.svg';
@@ -114,6 +115,8 @@ import ZonoLogo from './zono-logo.svg';
 import ZonoHorizontal from './zono-horizontal.svg';
 import ShoppingBagZono from './shopping-bag-zono.svg';
 import MapPin from './map_pin.svg';
+import ZonoGrey from './zonoGrey.svg';
+import CartGrey from './cartGrey.svg';
 import { AppName } from '../../types';
 
 export const SVGS = {
@@ -214,6 +217,7 @@ export const SVGS = {
   YellowSearch: YellowSearch,
   ArrowDiagonalUp: ArrowDiagonalUp,
   HomeBanner: HomeBanner,
+  HomeCart: HomeCart,
   GalleryUpload: GalleryUpload,
   CameraUpload: CameraUpload,
   Rocket: Rocket,
@@ -225,4 +229,6 @@ export const SVGS = {
   SkyBlueAvatarIcon: SkyBlueAvatarIcon,
   BellStraightSkyBlue: BellStraightSkyBlue,
   MapPin: MapPin,
+  ZonoGrey: ZonoGrey,
+  CartGrey: CartGrey,
 };

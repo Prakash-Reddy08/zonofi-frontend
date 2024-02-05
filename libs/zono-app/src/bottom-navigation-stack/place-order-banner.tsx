@@ -83,7 +83,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
           colors={Object.values(colors['lightTheme'].pinkPeachGradient)}
           style={[
             globalStyles.pH20,
-            globalStyles.pV20,
+            globalStyles.pV10,
             globalStyles.flexRowAlCenterJcSpaceBetn,
             globalStyles.borderRd10,
             globalStyles.mT12,
@@ -119,12 +119,15 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
               ]}
               textStyle={[
                 globalStyles.poppinMedium10,
-                { color: colors['lightTheme'].textTertiary },
+                globalStyles.pT3,
+                {
+                  color: colors['lightTheme'].textTertiary,
+                },
               ]}
             />
           </View>
-          <View style={[globalStyles.mH60]}>
-            <SVGS.HomeBanner />
+          <View style={[globalStyles.mH30]}>
+            <SVGS.HomeCart />
           </View>
         </LinearGradient>
       )}
