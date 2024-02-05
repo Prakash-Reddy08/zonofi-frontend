@@ -4,12 +4,12 @@ import {
   AllInclusiveTable,
   ColumnConfig,
   ColumnKey,
-  getFormattedAmount,
   ThemeContext,
   OrderStatusTags,
+  ProductQuantityInfo,
 } from '@zonofi/shared';
 import { TouchableOpacity, View, Image, Text } from 'react-native';
-import { EditLineData, POLines } from '@zonofi/seller-rtk-store';
+import { EditLineData } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { ReplaceProduct } from '../replace-product/replace-product';
@@ -125,15 +125,23 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
         orderSaving: item?.orderSaving,
         uploadedQty: item.uploadedQty,
         orderedQty: item?.orderNumber ? (
-          <Text
-            style={{
-              color: theme.text.primary,
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
-            }}
-          >
-            {item?.uploadedQty}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <ProductQuantityInfo
+              orderedQty={item?.orderedQty ?? 0}
+              uploadedQty={item?.uploadedQty ?? 0}
+              minOrderQty={item?.minOrderQty ?? 0}
+            />
+            <Text
+              style={{
+                color: theme.text.primary,
+                fontSize: 16,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                marginLeft: 20
+              }}
+            >
+              {item?.orderedQty}
+            </Text>
+          </View>
         ) : (
           <View
             style={{
@@ -142,13 +150,29 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
             }}
           >
             {item?.skuCode?.length > 0 && (
-              <AddToOrder
-                product={item as any}
-                productInOrder={item}
-                setOrderData={updateEditableData}
-                showDelete={false}
-                fromPoDetails={true}
-              />
+              <View style={{ flexDirection: 'row' }}>
+                <View
+                  style={{
+                    marginRight: -10,
+                    alignSelf: 'center',
+                    zIndex: 420000,
+                  }}
+                >
+                  <ProductQuantityInfo
+                    orderedQty={item?.orderedQty ?? 0}
+                    uploadedQty={item?.uploadedQty ?? 0}
+                    minOrderQty={item?.minOrderQty ?? 0}
+                  />
+                </View>
+                <AddToOrder
+                  product={item as any}
+                  productInOrder={item}
+                  setOrderData={updateEditableData}
+                  showDelete={false}
+                  fromPoDetails={true}
+                  alignment={'center'}
+                />
+              </View>
             )}
 
             {item?.poFileLineId && (

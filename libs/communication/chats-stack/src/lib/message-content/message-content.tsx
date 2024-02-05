@@ -9,17 +9,18 @@ interface MessageContentProps {
   isOwn?: boolean;
   envelope: MessageEnvelope;
   isEdit: boolean;
-  onCloseEdit: () => void;
+  onCloseEdit?: () => void;
+  scrollToBottom?: () => void;
 }
 
 export const MessageContent: React.FC<MessageContentProps> = ({
   envelope,
   isEdit,
   onCloseEdit,
+  scrollToBottom,
 }) => {
+  const { message, actions } = envelope;
   const uuid = envelope.uuid || envelope.publisher || '';
-  const message = envelope.message;
-  const actions = envelope.actions;
   const user = message?.user;
   const userName = user?.fName;
   const editedText = (
@@ -32,6 +33,8 @@ export const MessageContent: React.FC<MessageContentProps> = ({
   const isForwarded = isIssueThread
     ? message.sType === MessageType.FORWARD
     : message?.type === MessageType.FORWARD;
+
+  const messageType = isIssueThread ? message?.sType : message?.type;
 
   return (
     <>
@@ -52,11 +55,11 @@ export const MessageContent: React.FC<MessageContentProps> = ({
             delivered={receivers?.length || 0}
           />
           <DisplayMessage
-            messageType={message?.type as MessageType}
-            channel={envelope.channel}
+            messageType={messageType}
             isEdit={isEdit}
             envelope={envelope}
             onCloseEdit={onCloseEdit}
+            scrollToBottom={scrollToBottom}
           />
         </div>
         {isForwarded && (
@@ -64,7 +67,6 @@ export const MessageContent: React.FC<MessageContentProps> = ({
             <MessageContent
               envelope={message.data as MessageEnvelope}
               isEdit={false}
-              onCloseEdit={() => {}}
             />
           </div>
         )}

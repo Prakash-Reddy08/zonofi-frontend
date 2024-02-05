@@ -436,7 +436,7 @@ export const AssignCustomerToTeamMember: React.FC<
           zIndex: -1,
         }}
       />
-      {data?.length === 0 && (
+      {actionType === 'Remove' && data?.length === 0 && (
         <EmptyView
           subHeader={''}
           image={Z_PNGS.PeopleGray}

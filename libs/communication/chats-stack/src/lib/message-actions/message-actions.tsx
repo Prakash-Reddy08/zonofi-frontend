@@ -6,10 +6,10 @@ import {
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  getUnreadMesssageCount,
   getWorkspaceId,
   updateCurrentChannel,
-  upsertMessage,
-  upsertThread,
+  updateUnreadMessageCount,
   useAppSelector,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -20,6 +20,7 @@ import { WarningModal } from '@zonofi/comms-channels-stack';
 import { Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
+import { publishMessage } from '@zonofi/comms-helpers';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -37,18 +38,47 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const navigate = useNavigate();
   const pubnub = usePubNub();
-  const { message, actions } = envelope;
+  const uuid = pubnub.getUUID();
+  const { message, actions, channel, timetoken } = envelope;
   const handleCopy = async (text: string) => {
     navigator.clipboard.writeText(text);
   };
-  const onDeleteMessage = () =>
-    pubnub.addMessageAction({
-      channel: envelope.channel,
-      messageTimetoken: envelope.timetoken as string,
-      action: { type: 'deleted', value: '.' },
-    });
+  const msgThreads = Object.values(actions?.['thread'] || {});
+  const ownThread = msgThreads
+    .flatMap((x) => x)
+    .find((val) => val.uuid === uuid);
+  const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
 
-  const channel = useAppSelector(getCurrentChannel);
+  const onDeleteMessage = () => {
+    try {
+      pubnub.addMessageAction({
+        channel: envelope.channel,
+        messageTimetoken: envelope.timetoken as string,
+        action: { type: 'deleted', value: '.' },
+      });
+      pubnub.deleteMessages(
+        {
+          channel: channel,
+          start: Number(timetoken) - 1,
+          end: Number(timetoken),
+        },
+        () => {
+          if (unReadMessagesCount[channel]?.count !== 0) {
+            dispatch(
+              updateUnreadMessageCount({
+                [channel]: {
+                  count: unReadMessagesCount[channel].count - 1,
+                },
+              })
+            );
+          }
+        }
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  const currentChannel = useAppSelector(getCurrentChannel);
   const [openForwardModal, setOpenForwardModal] = useState(false);
   const [createIssue, response] = useCreateIssueThreadMutation();
   const selectedPrincipalId = useAppSelector(
@@ -61,7 +91,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       sellerWorkspaceId: selectedPrincipalId || workspaceId,
       message: message.text || message.type,
       messageId: message._id,
-      channelId: envelope.channel,
+      channelId: channel,
     });
   };
 
@@ -70,41 +100,19 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       if (response.isSuccess && response.data) {
         if (!_.isArray(response.data)) {
           const threadId = response.data.id;
+          const updatedMessage = {
+            ...message,
+            sType: message.type,
+            type: MessageType.ISSUE,
+          };
+          publishMessage(pubnub, threadId, updatedMessage, uuid, true);
           pubnub.addMessageAction({
-            channel: envelope.channel,
-            messageTimetoken: envelope.timetoken as string,
+            channel: channel,
+            messageTimetoken: timetoken as string,
             action: { type: 'thread', value: threadId },
           });
-          pubnub.publish({
-            channel: threadId,
-            message: {
-              ...message,
-              sType: message.type,
-              type: MessageType.ISSUE,
-            },
-          });
-          dispatch(
-            upsertThread({
-              [threadId]: {
-                latestMessage: message.text || message.type,
-                latestMessageTimeToken: Date.now() + '0000',
-              },
-            })
-          );
-          dispatch(
-            upsertMessage({
-              currentChannel: threadId,
-              message: {
-                ...message,
-                sType: message.type,
-                type: MessageType.ISSUE,
-              },
-              timetoken: Date.now() + '0000',
-              publisher: pubnub.getUUID(),
-            })
-          );
         }
-        if (channel.type === 'principal') {
+        if (currentChannel.type === 'principal') {
           navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
           dispatch(updateCurrentChannel(''));
         }
@@ -120,10 +128,14 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         <Tooltip title={'Copy Message'}>
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
         </Tooltip>
-        <Tooltip title={'Create Thread'}>
-          <COMMS_SVGS.ReplyArrow onClick={createIssueThread} />
+        {!ownThread && (
+          <Tooltip title={'Create Thread'}>
+            <COMMS_SVGS.ReplyArrow onClick={createIssueThread} />
+          </Tooltip>
+        )}
+        <Tooltip title={'Forward Message'}>
+          <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
         </Tooltip>
-        {/* <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} /> */}
       </div>
     ),
     customer: (
@@ -137,18 +149,19 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
         </Tooltip>
         {/* <COMMS_SVGS.ShareIcon /> */}
-        <Tooltip title={'Create Thread'}>
-          <COMMS_SVGS.ReplyArrow
-            onClick={() => {
-              // createIssueThread();
-              setAddThreadMembersDrawerOpen(true);
-            }}
-          />
-        </Tooltip>
+        {!ownThread && (
+          <Tooltip title={'Create Thread'}>
+            <COMMS_SVGS.ReplyArrow
+              onClick={() => {
+                setAddThreadMembersDrawerOpen(true);
+              }}
+            />
+          </Tooltip>
+        )}
         <Tooltip title={'Forward Message'}>
           <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
         </Tooltip>
-        {isOwn && !actions?.['thread'] && (
+        {isOwn && msgThreads.length === 0 && (
           <Tooltip title={'Delete Message'}>
             <COMMS_SVGS.DeleteIcon
               onClick={() => {
@@ -157,19 +170,6 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             />
           </Tooltip>
         )}
-        {/* {reactionsPicker && message?.type !== 'welcome' ? (
-            <div
-              className="pn-msg__reactions-toggle"
-              title="Add a reaction"
-              onClick={(e) => {
-                emojiPickerShown && reactingToMessage === envelope.timetoken
-                  ? setEmojiPickerShown(false)
-                  : handleOpenReactions(e, envelope.timetoken);
-              }}
-            >
-              <COMMS_SVGS.EmojiIcon />
-            </div>
-          ) : null} */}
         <WarningModal
           open={openWarningModal}
           heading={'Warning'}
@@ -192,7 +192,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   return (
     <>
-      {msgActions[channel?.type]}
+      {msgActions[currentChannel?.type]}
       <ForwardMessage
         openModal={openForwardModal}
         onClose={() => setOpenForwardModal(false)}

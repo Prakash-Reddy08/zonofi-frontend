@@ -42,7 +42,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = (props) => {
   const threadProps: ChatHeaderComponentProps = {
     ...props,
     id: thread?.id,
-    title: thread?.title,
+    title: thread?.title || thread?.description,
     showSubText: false,
     showDetails: true,
   };

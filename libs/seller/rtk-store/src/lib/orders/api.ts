@@ -151,6 +151,9 @@ export const ordersApi = Api.injectEndpoints({
                     return 'Waiting For CNF';
                   case 'AddingItems':
                     return 'In-Cart';
+                  case 'Mapped':
+                  case 'Mapping':
+                    return 'Draft';
                   default:
                     return status;
                 }
@@ -164,7 +167,6 @@ export const ordersApi = Api.injectEndpoints({
                     value: getStatus(status),
                     selected: false,
                   })) || [];
-              console.log('statusInputItems', statusInputItems);
               dispatch(
                 addListInputItems({
                   inputItems: statusInputItems,

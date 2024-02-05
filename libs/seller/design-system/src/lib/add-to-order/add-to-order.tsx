@@ -1,5 +1,5 @@
 import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
-import { ThemeContext, colors, getFormattedAmount } from '@zonofi/shared';
+import { ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { NativeSyntheticEvent } from 'react-native';

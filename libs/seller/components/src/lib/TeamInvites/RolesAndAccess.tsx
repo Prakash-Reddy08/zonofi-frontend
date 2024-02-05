@@ -258,7 +258,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    minWidth: 430,
     width: '100%',
     height: 42,
     marginTop: 6,

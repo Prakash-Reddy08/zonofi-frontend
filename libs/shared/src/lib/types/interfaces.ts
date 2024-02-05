@@ -26,6 +26,7 @@ export interface DrawerInput {
   required: boolean;
   label: string;
   placeholder?: string;
+  prefixType?: 'mobile' | 'currency';
 }
 
 export interface DrawerBlock {

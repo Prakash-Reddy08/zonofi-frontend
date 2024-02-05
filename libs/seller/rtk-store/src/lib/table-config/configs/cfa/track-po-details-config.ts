@@ -35,21 +35,6 @@ export const cfaTrackPODetailsConfig: Record<
     alignment: 'flex-end',
     sortField: 'tax',
   },
-  orderSaving: {
-    name: 'Order Saving',
-    alignment: 'flex-end',
-    sortField: 'orderSavings',
-  },
-  roundedAmount: {
-    name: 'Rounded Amt',
-    sortField: 'roundedAmount',
-    alignment: 'flex-end',
-  },
-  packSize: {
-    name: 'Pack Size',
-    alignment: 'flex-end',
-    sortField: 'packSize',
-  },
   uploadedQty: {
     name: 'Uploaded Qty',
     alignment: 'flex-end',
@@ -59,6 +44,21 @@ export const cfaTrackPODetailsConfig: Record<
     name: 'Ordered Qty',
     alignment: 'flex-end',
     sortField: 'orderedQuantity',
+  },
+  roundedAmount: {
+    name: 'Rounded Amt',
+    sortField: 'roundedAmount',
+    alignment: 'flex-end',
+  },
+  orderSaving: {
+    name: 'Order Saving',
+    alignment: 'flex-end',
+    sortField: 'orderSavings',
+  },
+  packSize: {
+    name: 'Pack Size',
+    alignment: 'flex-end',
+    sortField: 'packSize',
   },
   coNo: {
     name: 'Co No.',

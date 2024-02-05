@@ -13,6 +13,7 @@ import {
   Button,
   colors,
   SHARED_SVGS,
+  getConfigValue,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -37,6 +38,7 @@ import {
   UpdatedLine,
   useUpdatePoFileMutation,
   showToast,
+  getToken,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -69,6 +71,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import { fetchEventSource } from '@microsoft/fetch-event-source';
 
 export const PoOrderDetailsScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -283,7 +286,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       return renderWarningModal({
         type: 'success',
         title: 'Success',
-        description: 'Order has been updated successfully.',
+        description: 'PO has been updated successfully.',
         singleBtn: true,
         btnLeftText: '',
         btnLeftOnClick: undefined,
@@ -354,11 +357,10 @@ export const PoOrderDetailsScreen: React.FC = () => {
   useEffect(() => {
     if (
       updatePOFileResponse?.isSuccess &&
-      _.isEmpty(updatePOFileResponse?.data?.errorsResponse)
+      _.isEmpty(updatePOFileResponse?.data?.errorsResponse?.flat())
     ) {
       setIsEdit(false);
       fetch(getPayload());
-
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
       setActiveModalType('saveSuccess');
@@ -527,21 +529,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     };
   }, []);
 
-  const disableSaveChanges = useMemo(() => {
-    if (editableData?.length === 0) {
-      return true;
-    }
-    if (response?.data?.lines?.length !== editableData?.length) {
-      return false;
-    }
-    for (let i = 0; i < editableData?.length; i++) {
-      if (editableData[i].isEdited) {
-        return false;
-      }
-    }
-    return false;
-  }, [editableData]);
-
   useEffect(() => {
     if (searchKey.length !== 0) {
       let searchTerm = searchKey?.toLowerCase();
@@ -659,8 +646,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   };
 
-  console.log('editableData', editableData);
-
   const renderSearchCard = (item: POLines, searchKey: string) => {
     return (
       <PODetailsSearchCard
@@ -688,6 +673,72 @@ export const PoOrderDetailsScreen: React.FC = () => {
       poFileId: response?.data?.pofileId,
     });
 
+  const accessToken = useAppSelector(getToken);
+
+  useEffect(() => {
+    console.log('useEffect running');
+    let ctrl = new AbortController();
+    const fetchData = async () => {
+      try {
+        await fetchEventSource(
+          getConfigValue('API_ENDPOINT') +
+            'communication/listen?customerId=' +
+            response?.data?.customerId,
+          {
+            headers: {
+              Accept: 'text/event-stream',
+              Authorization: 'Bearer ' + accessToken,
+            },
+            signal: ctrl.signal,
+            onopen: async (res) => {
+              console.log('connection established');
+              console.log('res: ', res);
+              const contentType = res.headers.get('content-type');
+              console.log('contentType: ', contentType);
+              if (!contentType && !contentType?.includes('text/event-stream')) {
+                console.log('Content type is not event stream');
+                console.log('aborting connection');
+                ctrl.abort();
+              }
+            },
+            onmessage(event) {
+              console.log('received event');
+              console.log('event: ', event);
+            },
+            onclose() {
+              console.log('Connection closed by the server');
+              console.log('aborting connection');
+              ctrl.abort();
+              // New instance of ctrl will discard the earlier connection completely
+              ctrl = new AbortController();
+            },
+            onerror(err) {
+              console.log('onerror triggered');
+              console.log('err', err);
+              throw new Error(err);
+            },
+          }
+        );
+      } catch (error) {
+        console.log('error: ', error);
+        console.log('aborting connection');
+        ctrl.abort();
+        // New instance of ctrl will discard the earlier connection completely
+        ctrl = new AbortController();
+        // fetchData();
+      }
+    };
+
+    if (isEdit && loggedInUserType === 'cfa') {
+      fetchData();
+    }
+
+    return () => {
+      console.log('aborting connection');
+      ctrl.abort();
+    };
+  }, [isEdit]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -710,7 +761,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         fromPoDetails={!response?.data?.lines?.every((x) => x?.refOrderNumberL)}
         setIsEdit={setIsEdit}
         isEdit={isEdit}
-        disableSaveChanges={disableSaveChanges}
+        disableSaveChanges={!editableData?.some((x) => x?.isEdited)}
         onSaveChanges={onSaveChanges}
       />
       <PoOrderDetailsSummary

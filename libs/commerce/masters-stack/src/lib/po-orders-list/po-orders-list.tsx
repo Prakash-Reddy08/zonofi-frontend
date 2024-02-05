@@ -113,7 +113,7 @@ export const PoOrdersList: React.FC<PoOrdersListProps> = ({
           onClick: () => {},
           textOverflowLimit: 25,
         },
-        orderedValue: getFormattedAmount(Math.round(Number(item.totalWithTax))),
+        orderedValue: getFormattedAmount(Number(item.totalWithTax)),
         orderedBy: item?.createdBy,
         discount: getFormattedAmount(Number(item.discount)),
         invoicedAmount: getFormattedAmount(Number(item.invoice?.totalAmount)),

@@ -1,5 +1,9 @@
 import { useRef, useEffect } from 'react';
-import { MessagePayload, MessageEnvelope } from '@zonofi/seller-rtk-store';
+import {
+  MessagePayload,
+  MessageEnvelope,
+  MessageAction,
+} from '@zonofi/seller-rtk-store';
 import {
   channelsApi,
   dispatch,
@@ -315,3 +319,21 @@ export const extractLinks = (text: string) => {
   const urlRegex = /(https?:\/\/[^\s]+)/g;
   return text.match(urlRegex) || [];
 };
+
+export function findThreadIdByUUID(action: MessageAction, uuid: string) {
+  const threadIds = Object.keys(action?.['thread'] || {});
+
+  for (let i = 0; i < threadIds.length; i++) {
+    const threadId = threadIds[i];
+    const actions = action?.['thread'][threadId];
+
+    for (let j = 0; j < actions.length; j++) {
+      const action = actions[j];
+      if (action.uuid === uuid) {
+        return { threadId, timeToken: action.actionTimetoken as string };
+      }
+    }
+  }
+
+  return null;
+}
