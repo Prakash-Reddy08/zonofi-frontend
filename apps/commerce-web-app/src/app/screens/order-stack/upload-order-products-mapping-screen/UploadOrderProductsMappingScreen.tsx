@@ -79,7 +79,6 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   useEffect(() => {
     if (uploadFileResponse?.isError) {
       let errData = (uploadFileResponse?.error as any)?.data;
-      console.log('errData', errData)
       if (
         errData?.message?.stack?.includes(
           'PO File with same name already exists\n'
