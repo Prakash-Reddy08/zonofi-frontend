@@ -9,6 +9,8 @@ import {
   CustomerInviteResponse,
   PrincipalInviteObject,
   CustomerInviteRequest,
+  InvitePrincipalDetails,
+  MergeWorkspacesByGSTRequest,
 } from './model';
 
 export const inviteApi = Api.injectEndpoints({
@@ -139,6 +141,28 @@ export const inviteApi = Api.injectEndpoints({
         };
       },
     }),
+    getInviteGSTDetails: builder.query<
+      InvitePrincipalDetails[],
+      {
+        gstNumber: string;
+      }
+    >({
+      query(arg) {
+        return {
+          url: 'invite/gst/' + arg?.gstNumber,
+          method: 'GET',
+        };
+      },
+    }),
+    mergeWorkspacesByGST: builder.mutation<any, MergeWorkspacesByGSTRequest>({
+      query(args) {
+        return {
+          url: 'invite/update/gst',
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -152,4 +176,6 @@ export const {
   useReInviteCustomerMutation,
   useInviteUploadedCustomerMutation,
   useLazyGetInviteByTokenQuery,
+  useLazyGetInviteGSTDetailsQuery,
+  useMergeWorkspacesByGSTMutation,
 } = inviteApi;
