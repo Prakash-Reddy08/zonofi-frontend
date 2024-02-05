@@ -68,10 +68,12 @@ function Item({ envelope, isOwnMessage, pubnub, scrollToBottom }: ItemProps) {
           setAddThreadMembersDrawerOpen={setAddThreadMembersDrawerOpen}
         />
       </div>
-      <MessageThread
-        threadId={ownThread?.threadId}
-        timeToken={ownThread?.timeToken}
-      />
+      {ownThread && (
+        <MessageThread
+          threadId={ownThread?.threadId}
+          timeToken={ownThread?.timeToken}
+        />
+      )}{' '}
       <AddThreadMembers
         messageEnvelope={envelope}
         open={addThreadMembersDrawerOpen}
