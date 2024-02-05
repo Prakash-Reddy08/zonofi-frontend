@@ -1,4 +1,8 @@
-import { DownloadReturnOrderBody, getToken, store } from '@zonofi/seller-rtk-store';
+import {
+  DownloadReturnOrderBody,
+  getToken,
+  store,
+} from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/shared';
 
 export const downloadReturnOrder = async ({
@@ -24,14 +28,17 @@ export const downloadReturnOrder = async ({
     sortDirection: 'DESC',
   };
 
-  fetch(`${baseUrl}claims/return-orders/download/${workspaceId}`, {
-    method: 'post',
-    body: JSON.stringify(body),
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-  })
+  fetch(
+    `${baseUrl}hub/claims/return-orders/download/${workspaceId}?sellerWorkspaceId=${workspaceId}`,
+    {
+      method: 'post',
+      body: JSON.stringify(body),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  )
     .then((response) => {
       if (!response.ok) {
         throw new Error('Api failed');
