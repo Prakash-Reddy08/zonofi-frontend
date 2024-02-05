@@ -139,7 +139,7 @@ export const PoOrderEditList: React.FC<PoOrderEditListProps> = ({
                 marginLeft: 20
               }}
             >
-              {item?.uploadedQty}
+              {item?.orderedQty}
             </Text>
           </View>
         ) : (

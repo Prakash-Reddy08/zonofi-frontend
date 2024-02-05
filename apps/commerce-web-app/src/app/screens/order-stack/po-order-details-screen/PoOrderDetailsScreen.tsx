@@ -646,8 +646,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   };
 
-  console.log('editableData', editableData);
-
   const renderSearchCard = (item: POLines, searchKey: string) => {
     return (
       <PODetailsSearchCard
