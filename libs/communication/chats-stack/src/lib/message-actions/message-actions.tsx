@@ -7,6 +7,7 @@ import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUnreadMesssageCount,
+  getUserData,
   getWorkspaceId,
   updateCurrentChannel,
   updateUnreadMessageCount,
@@ -48,6 +49,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     .flatMap((x) => x)
     .find((val) => val.uuid === uuid);
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const userData = useAppSelector(getUserData);
 
   const onDeleteMessage = () => {
     try {
@@ -94,6 +96,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       channelId: channel,
     });
   };
+
+  const isPrinicpalTeamMember =
+    userData.inviteUserType === 'Member' || userData.inviteUserType === 'CFA';
 
   useEffect(() => {
     try {
@@ -149,7 +154,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
         </Tooltip>
         {/* <COMMS_SVGS.ShareIcon /> */}
-        {!ownThread && (
+        {!ownThread && isPrinicpalTeamMember && (
           <Tooltip title={'Create Thread'}>
             <COMMS_SVGS.ReplyArrow
               onClick={() => {

@@ -73,7 +73,7 @@ function Item({ envelope, isOwnMessage, pubnub, scrollToBottom }: ItemProps) {
           threadId={ownThread?.threadId}
           timeToken={ownThread?.timeToken}
         />
-      )}{' '}
+      )}
       <AddThreadMembers
         messageEnvelope={envelope}
         open={addThreadMembersDrawerOpen}

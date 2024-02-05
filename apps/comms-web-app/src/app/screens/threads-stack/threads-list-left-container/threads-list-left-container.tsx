@@ -10,7 +10,7 @@ import {
   resetUpdateChannelListForUnread,
   updateChannelListSearchQuery,
 } from '@zonofi/seller-rtk-store';
-import { updateChannelListForSearchQueryHelper } from 'libs/seller/rtk-store/src/lib/channel/helpers/use-update-channel-list-search-query';
+import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   createButton: {
@@ -48,14 +48,12 @@ export const ThreadsListLeftContainer: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
-
   React.useEffect(() => {
     return () => {
       dispatch(updateChannelListSearchQuery(''));
       dispatch(resetUpdateChannelListForUnread());
     };
   }, []);
-
 
   const CreateButton = () => {
     return (
@@ -94,7 +92,7 @@ export const ThreadsListLeftContainer: React.FC = () => {
       }}
     >
       <ThreadsSidePanelHeader />
-      <ChannelsSidePanelSearch />
+      <ThreadsSidePanelSearch />
       <ThreadsSidePanelList />
       {/* <CreateButton /> */}
     </div>
