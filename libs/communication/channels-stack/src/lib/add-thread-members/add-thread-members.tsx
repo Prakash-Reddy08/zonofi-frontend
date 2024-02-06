@@ -3,49 +3,19 @@ import {
   useAppSelector,
   useLazyGetAllLocationsQuery,
   useLazyGetFilterDivisionsQuery,
-  ListInputItemOptions,
   getConfigByTableKey,
-  useAddChannelMemberMutation,
-  useLazyGetCustomerListSearchQuery,
-  CustomerData,
   TeamMember,
-  getSearchKey,
   getAppliedFilters,
   useLazyFilterTeamMembersListQuery,
-  getUser,
-  getUserData,
   getCurrentChannel,
-  getPrincipalWorkspaceDetails,
-  dispatch,
-  clearAppliedFilter,
-  updateSearchKey,
-  updateSearchActive,
   ChannelCustomer,
   MessageEnvelope,
 } from '@zonofi/seller-rtk-store';
-import {
-  GradientButton,
-  RadioButton,
-  TableSkeleton,
-  ThemeContext,
-  getSelectedFilterIds,
-  globalStyles,
-} from '@zonofi/shared';
+import { RadioButton, ThemeContext, globalStyles } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { Modal } from 'react-bootstrap';
-
-// import { AddChannelMembersModalContent } from '../add-channel-members-modal-content/add-channel-members-modal-content';
-import { SkipModal } from '../skip-modal/skip-modal';
-import Clipboard from '@react-native-clipboard/clipboard';
-import {
-  AppliedSmartFilterView,
-  CustomHeader,
-  MultiToast,
-  MultiToastType,
-} from '@zonofi/seller-design-system';
+import { CustomHeader } from '@zonofi/seller-design-system';
 import { AddThreadMembersHeader } from './add-thread-members-header/add-thread-members-header';
-import _ from 'lodash';
-import AddChannelMembersTable from '../add-channel-members-table/add-channel-members-table';
 import { View, Text } from 'react-native';
 import AddThreadMembersTable from './add-thread-members-table/add-thread-members-table';
 
@@ -63,33 +33,15 @@ const OPTIONS = [
   //   { value: 'teamMembers', label: 'Add Team Members' },
 ];
 
-enum Alphabets {
-  'A-C' = 'a-c',
-  'D-F' = 'd-f',
-  'G-I' = 'g-i',
-  'J-L' = 'j-l',
-  'M-P' = 'm-p',
-  'Q-S' = 'q-s',
-  'T-V' = 't-v',
-  'W-Z' = 'w-z',
-}
-enum View_ {
-  NOT_ADDED = 'notAdded',
-  ADDED = 'alreadyAdded',
-}
-
 export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
   open,
   onClose,
-  //   isNewThread = false,
-  tabSelection,
   displayMessage,
   messageEnvelope,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchDivisions] = useLazyGetFilterDivisionsQuery();
   const [fetchCfa] = useLazyGetAllLocationsQuery();
-  const [skipModal, setSkipModal] = React.useState<boolean>(false);
   const [selectedType, setSelectedType] = React.useState<string>('customers');
 
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -106,12 +58,6 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
   const teamConfig = useAppSelector(getConfigByTableKey('commsTeamMembers'));
   const [channelMemberList, setChannelMemberList] = useState<string[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [addChannelMember, addResponse] = useAddChannelMemberMutation();
-  const [fetchCustomers, customersResponse] =
-    useLazyGetCustomerListSearchQuery();
-  const [fetchCustomerFilters, customerFiltersResponse] =
-    useLazyGetCustomerListSearchQuery();
-  const [isCustomPagination, setIsCustomPagination] = useState(false);
 
   const [filteredCustomersList, setFilterdCustomersList] = useState<
     ChannelCustomer[]
@@ -119,26 +65,13 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const onSelectPage = (pageSize: number) => {
-    setPageSize(pageSize);
-    setPageNo(1);
-  };
   const [filteredTeamMembers, setFilteredTeamMembers] = useState<TeamMember[]>(
     []
   );
-  const searchTerm = useAppSelector(getSearchKey);
 
   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const [fetchTeamMember, teamMemberResponse] =
-    useLazyFilterTeamMembersListQuery();
-
-  const userId = useAppSelector(getUser).id;
-  const inviteId = useAppSelector(getUserData)?.inviteId;
-  const channel = useAppSelector(getCurrentChannel);
-  const sellerWorkspaceId = useAppSelector(
-    getPrincipalWorkspaceDetails
-  )?.sellerId;
+  const [fetchTeamMember] = useLazyFilterTeamMembersListQuery();
 
   //   React.useEffect(() => {
   //     if (props.tabSelection) {

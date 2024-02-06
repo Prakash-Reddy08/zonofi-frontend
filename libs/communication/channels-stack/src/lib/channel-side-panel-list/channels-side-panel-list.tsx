@@ -26,12 +26,14 @@ import {
   getAllFolders,
   updateUnreadMessageCount,
   StoredFolder,
+  ChannelMemberRole,
 } from '@zonofi/seller-rtk-store';
 import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import {
+  MultiToastType,
   SHARED_SVGS,
   ThemeContext,
   actionToastContent,
@@ -84,7 +86,7 @@ interface Item {
   isRoot: boolean;
   parentId?: string;
   unReadMessagesCount?: number;
-  role?: 'ADMIN' | 'MEMBER' | null;
+  role?: ChannelMemberRole;
   colorCode?: string;
   shadeVariation?: string;
 }
@@ -593,6 +595,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
           })
         );
       },

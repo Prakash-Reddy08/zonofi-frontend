@@ -39,6 +39,7 @@ import {
   useUpdatePoFileMutation,
   showToast,
   getToken,
+  MappingEventResponse,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -646,8 +647,6 @@ export const PoOrderDetailsScreen: React.FC = () => {
     }
   };
 
-  console.log('editableData', editableData);
-
   const renderSearchCard = (item: POLines, searchKey: string) => {
     return (
       <PODetailsSearchCard
@@ -706,6 +705,69 @@ export const PoOrderDetailsScreen: React.FC = () => {
             onmessage(event) {
               console.log('received event');
               console.log('event: ', event);
+              if (event?.data !== '') {
+                const eventResponse: MappingEventResponse = JSON.parse(
+                  event?.data
+                );
+                const eventData = eventResponse?.data;
+                if (isArray(eventData)) {
+                  // Kafka Response
+                  console.log('eventData: ', eventData);
+                  if (eventData && eventData?.length) {
+                    eventData?.forEach((obj) => {
+                      console.log('obj: ', obj);
+                      const updatedLine = {
+                        sequence: obj?.sequence?.toString(),
+                        productVariant: {
+                          sku: obj?.principalErpSku,
+                          translations: [{ name: obj?.distributorProductName }],
+                        },
+                        erpOrderNumber: '',
+                        distributorProductName: obj?.uploadedProductName,
+                        refOrderNumber: obj?.refOrderNumber,
+                        orderId: obj?.orderLine?.orderId,
+                        status: obj?.status,
+                        packSize: obj?.packSize,
+                        uploadedQty: obj?.quantity,
+                        quantity: obj?.orderLine?.quantity,
+                        MOQ: obj?.moq,
+                        roundedAmount: '',
+                        discountedLinePriceWithTax: obj?.orderLine
+                          ?.discountedLinePriceWithTax
+                          ? (
+                              obj?.orderLine?.discountedLinePriceWithTax / 100
+                            )?.toString()
+                          : '',
+                        unitPrice: obj?.pts,
+                        linePriceWithTax: obj?.orderLine?.linePriceWithTax
+                          ? (obj?.orderLine?.linePriceWithTax / 100)?.toString()
+                          : '',
+                        linePrice: obj?.orderLine?.linePrice
+                          ? (obj?.orderLine?.linePrice / 100)?.toString()
+                          : '',
+                        discountedLinePrice: obj?.orderLine?.discountedLinePrice
+                          ? (
+                              obj?.orderLine?.discountedLinePrice / 100
+                            )?.toString()
+                          : '',
+                        divisionName: obj?.divisionName,
+                        cfa: '',
+                      };
+                      setFilteredData((prevState) => {
+                        if (prevState) {
+                          return prevState?.map((line) => {
+                            if (line?.poFileLineId === obj?.id) {
+                              return updatedLine;
+                            }
+                            return line;
+                          });
+                        }
+                        return [];
+                      });
+                    });
+                  }
+                }
+              }
             },
             onclose() {
               console.log('Connection closed by the server');
@@ -727,11 +789,11 @@ export const PoOrderDetailsScreen: React.FC = () => {
         ctrl.abort();
         // New instance of ctrl will discard the earlier connection completely
         ctrl = new AbortController();
-        // fetchData();
+        fetchData();
       }
     };
 
-    if (isEdit && loggedInUserType === 'cfa') {
+    if (loggedInUserType === 'cfa') {
       fetchData();
     }
 
@@ -739,8 +801,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
       console.log('aborting connection');
       ctrl.abort();
     };
-  }, [isEdit]);
-
+  }, []);
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}

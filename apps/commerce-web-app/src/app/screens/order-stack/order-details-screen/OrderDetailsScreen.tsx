@@ -16,6 +16,7 @@ import {
   Modal,
   Button,
   SHARED_SVGS,
+  MultiToastType,
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -75,7 +76,6 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   MultiToast,
-  MultiToastType,
   Toast,
   ToastType,
 } from '@zonofi/seller-design-system';

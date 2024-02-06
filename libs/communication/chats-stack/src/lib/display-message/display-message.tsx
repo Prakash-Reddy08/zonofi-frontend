@@ -44,12 +44,26 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   const channelType = currentChannel?.type as ChannelType;
   const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {});
   const messageUpdated = actions?.['updated'] || {};
-  const editTimeToken = Object.values(messageUpdated)?.[0]?.[0].actionTimetoken;
-  const editedText = Object.keys(messageUpdated)?.[0];
-  const initialText = editedText || message?.text;
 
-  const [text, setText] = useState(initialText);
+  const editTimeToken = Object.values(messageUpdated)?.[0]?.[0].actionTimetoken;
+
+  const editedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
+
+  const initialText = message?.text;
+
+  const [text, setText] = useState(message?.text);
+
   const [mediaIds, setMediaIds] = useState<string[]>(initialMediaIds);
+
+  React.useEffect(() => {
+
+    if (editedText && editedText !== text) {
+      setText(editedText);
+    }
+  }, [editedText, text]);
+
 
   const media = useMemo(
     () => message?.media?.filter((f) => !mediaIds?.includes(f._id)),

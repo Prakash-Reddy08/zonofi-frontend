@@ -1,4 +1,4 @@
-import { MessageType, OrderStatusEnum } from '@zonofi/shared';
+import { MessageType, OrderStatusEnum, PnGcmMessageType } from '@zonofi/shared';
 
 export interface MessageEnvelope {
   channel?: string;
@@ -75,6 +75,7 @@ export interface MessagePayload {
    */
   sSts?: string;
   system?: boolean;
+  pn_gcm?: PnGcm;
 }
 
 export interface Media {
@@ -180,4 +181,34 @@ export interface UserAvatar {
   isLoading: boolean;
   contentType: string;
   storageStatus: string;
+}
+
+export interface PnGcm {
+  data: Data;
+  android: Android;
+}
+
+interface Android {
+  priority: string;
+  importance: string;
+}
+
+interface Data {
+  notification: Notification;
+  eventDate: string;
+  eventId: string;
+  messageType: PnGcmMessageType;
+  inviteId: string;
+  customerName: string;
+  addInfo: AddInfoChannelInfo | any;
+}
+
+export interface AddInfoChannelInfo {
+  channelName: string;
+  channelId: string;
+}
+
+interface Notification {
+  title: string;
+  body: string;
 }
