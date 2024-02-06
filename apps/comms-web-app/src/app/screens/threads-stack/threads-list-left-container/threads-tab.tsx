@@ -13,6 +13,7 @@ import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateCurrentThread,
+  updateIsCreateNewThread,
   updateUnreadMessageCount,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
@@ -89,6 +90,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
 
   const onPress = () => {
     const threadId = tab.id;
+    dispatch(updateIsCreateNewThread(false));
     dispatch(updateCurrentThread(threadId));
     dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
     getChannelDetails({
