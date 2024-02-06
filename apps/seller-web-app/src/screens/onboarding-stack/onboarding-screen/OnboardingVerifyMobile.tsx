@@ -31,6 +31,7 @@ interface OnboardingVerifyMobileProps {
   mobileNumber: string;
   onMobileVerified: (isLogin: boolean) => any;
   isLogin: boolean;
+  onError: (errMsg: string) => any;
 }
 
 const CELL_COUNT = 4;
@@ -40,6 +41,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
   mobileNumber,
   onMobileVerified,
   isLogin,
+  onError,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -55,8 +57,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
   const otpFromStore = useAppSelector(getOtp);
 
   const [verifyMobile, verifyMobileResponse] = useVerifyOTPMutation();
-  const [getUserPermissions, getUserPermissionsResponse] =
-    useLazyGetUserPermissionsQuery();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -110,19 +111,10 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
       } else {
         onMobileVerified(false);
       }
+    } else if (verifyMobileResponse?.isError) {
+      onError((verifyMobileResponse?.error as any)?.data?.message);
     }
   }, [verifyMobileResponse]);
-
-  useEffect(() => {
-    if (
-      getUserPermissionsResponse?.isSuccess &&
-      getUserPermissionsResponse?.data
-    ) {
-      onMobileVerified(isLogin);
-    }
-  }, [getUserPermissionsResponse]);
-
-  console.log('getUserPermissionsResponse: ', getUserPermissionsResponse);
 
   return (
     <View style={styles.root}>

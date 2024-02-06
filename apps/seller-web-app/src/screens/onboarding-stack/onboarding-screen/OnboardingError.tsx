@@ -35,7 +35,7 @@ export const OnboardingError: React.FC<{
 const styles = StyleSheet.create({
   root: {
     backgroundColor: colors.white.color,
-    minWidth: 450,
+    width: 450,
     minHeight: 450,
     borderRadius: 10,
     paddingHorizontal: 30,
