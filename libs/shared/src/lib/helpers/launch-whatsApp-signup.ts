@@ -1,0 +1,58 @@
+import ReactPixel from 'react-facebook-pixel';
+
+// Facebook Login with JavaScript SDK
+function launchWhatsAppSignup() {
+  // Conversion tracking code
+//   ReactPixel.trackCustom('WhatsAppOnboardingStart', {
+//     appId: '3246686405552397',
+//     feature: 'whatsapp_embedded_signup',
+//   });
+
+  // Launch Facebook login
+  // @ts-ignore
+  FB.login(
+    function (response: any) {
+      if (response.authResponse) {
+        const code = response.authResponse.code;
+        // The returned code must be transmitted to your backend,
+        // which will perform a server-to-server call from there to our servers for an access token
+        console.log('embed signpup code ', code);
+      } else {
+        console.log('User cancelled login or did not fully authorize.');
+      }
+    },
+    {
+      config_id: '702761898638017', // configuration ID goes here
+      response_type: 'code', // must be set to 'code' for System User access token
+      override_default_response_type: true, // when true, any response types passed in the "response_type" will take precedence over the default types
+      //   extras: {
+      //     setup: {
+      //       business: {
+      //         name: 'Acme Inc.',
+      //         email: 'johndoe@acme.com',
+      //         phone: {
+      //           code: 1,
+      //           number: '6505551234',
+      //         },
+      //         website: 'https://www.acme.com',
+      //         address: {
+      //           streetAddress1: '1 Acme Way',
+      //           city: 'Acme Town',
+      //           state: 'CA',
+      //           zipPostal: '94000',
+      //           country: 'US',
+      //         },
+      //         timezone: 'UTC-08:00',
+      //       },
+      //       phone: {
+      //         displayName: 'Acme Inc',
+      //         category: 'ENTERTAIN',
+      //         description: 'Acme Inc. is a leading entertainment company.',
+      //       },
+      //     },
+      //   },
+    }
+  );
+}
+
+export { launchWhatsAppSignup };
