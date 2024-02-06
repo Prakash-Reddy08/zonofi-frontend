@@ -116,6 +116,11 @@ export const OnboardingScreen: React.FC = () => {
     });
   };
 
+  const onError = (errMsg) => {
+    setErrorMessage(errMsg);
+    setScreen('error');
+  };
+
   useEffect(() => {
     if (!isUndefined(token)) {
       if (isAuthenticated) {
@@ -141,15 +146,16 @@ export const OnboardingScreen: React.FC = () => {
   useEffect(() => {
     if (sendOtpMobileResponse?.isSuccess && sendOtpMobileResponse?.data) {
       setScreen('verifyMobile');
-    } else if (sendOtpMobileResponse.isError && sendOtpMobileResponse.error) {
-      setErrorMessage((sendOtpMobileResponse?.error as any)?.data?.message);
-      setScreen('error');
+    } else if (sendOtpMobileResponse?.isError) {
+      onError((sendOtpMobileResponse?.error as any)?.data?.message);
     }
   }, [sendOtpMobileResponse]);
 
   useEffect(() => {
     if (sendOtpEmailResponse?.isSuccess && sendOtpEmailResponse?.data) {
       setScreen('verifyEmail');
+    } else if (sendOtpEmailResponse?.isError) {
+      onError((sendOtpEmailResponse?.error as any)?.data?.message);
     }
   }, [sendOtpEmailResponse]);
 
@@ -165,6 +171,8 @@ export const OnboardingScreen: React.FC = () => {
         console.log('no workspace available');
         navigate('/firmDetails');
       }
+    } else if (getWorkspaceByGSTResponse?.isError) {
+      onError((getWorkspaceByGSTResponse?.error as any)?.data?.message);
     }
   }, [getWorkspaceByGSTResponse]);
 
@@ -181,6 +189,8 @@ export const OnboardingScreen: React.FC = () => {
         authChannel: 'mobile',
         mobile: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
       });
+    } else if (acceptPrincipalInviteResponse?.isError) {
+      onError((acceptPrincipalInviteResponse?.error as any)?.data?.message);
     }
   }, [acceptPrincipalInviteResponse]);
 
@@ -190,14 +200,8 @@ export const OnboardingScreen: React.FC = () => {
       sendOtpMobileLoginResponse?.data
     ) {
       setScreen('verifyMobile');
-    } else if (
-      sendOtpMobileLoginResponse.isError &&
-      sendOtpMobileLoginResponse.error
-    ) {
-      setErrorMessage(
-        (sendOtpMobileLoginResponse?.error as any)?.data?.message
-      );
-      setScreen('error');
+    } else if (sendOtpMobileLoginResponse?.isError) {
+      onError((sendOtpMobileLoginResponse?.error as any)?.data?.message);
     }
   }, [sendOtpMobileLoginResponse]);
 
@@ -235,6 +239,7 @@ export const OnboardingScreen: React.FC = () => {
           }
           onMobileVerified={onMobileVerified}
           isLogin={loginMobileNumber ? true : false}
+          onError={onError}
         />
       ) : screen === 'addMobile' ? (
         <OnboardingAddMobile />
@@ -242,6 +247,7 @@ export const OnboardingScreen: React.FC = () => {
         <OnboardingVerifyEmail
           email={inviteDetails?.buyer?.email}
           onContactsVerified={onContactsVerified}
+          onError={onError}
         />
       ) : screen === 'addEmail' ? (
         <>Add Email</>
@@ -252,6 +258,7 @@ export const OnboardingScreen: React.FC = () => {
           gstNumber={inviteDetails?.inviteDetails?.gstin}
           inviteId={inviteDetails?.inviteId}
           onMergeSuccess={onMergeSuccess}
+          onError={onError}
         />
       ) : screen === 'loading' ? (
         <OnboardingMessageLoadingScreen loadingMessage={loadingMessage} />
