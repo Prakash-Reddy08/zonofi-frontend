@@ -206,6 +206,7 @@ interface Data {
 export interface AddInfoChannelInfo {
   channelName: string;
   channelId: string;
+  emojiId: string;
 }
 
 interface Notification {
