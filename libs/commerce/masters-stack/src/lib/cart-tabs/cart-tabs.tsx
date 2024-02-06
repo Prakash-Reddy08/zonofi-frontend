@@ -2,9 +2,11 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { getSelectedCartTab, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
+  Environment,
   OrderImportSourceEnum,
   ThemeContext,
   colors,
+  getConfigValue,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext } from 'react';
@@ -33,6 +35,8 @@ export const CartTabs: React.FC<CartTabsProps> = ({
 
   const selectedTab = useAppSelector(getSelectedCartTab);
 
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
   const countBadge = (count: number, id: OrderImportSourceEnum) => {
     const badgeStyles =
       id === OrderImportSourceEnum.UPLOAD
@@ -60,31 +64,45 @@ export const CartTabs: React.FC<CartTabsProps> = ({
     } else return null;
   };
 
-  const tabDetails = [
-    {
-      icon: SVGS.SearchPropertyLarge,
-      title: 'Manual Order',
-      type: OrderImportSourceEnum.MANUAL,
-    },
-    {
-      icon: SVGS.UploadFileLarge,
-      title: 'Upload Order',
-      total: uploadOrders,
-      type: OrderImportSourceEnum.UPLOAD,
-    },
-    {
-      icon: SVGS.BotLarge,
-      title: 'Email Order',
-      total: emailOrders,
-      type: OrderImportSourceEnum.EMAIL,
-    },
-    {
-      icon: SVGS.DTERPLarge,
-      title: 'DT-ERP',
-      total: dterpOrders,
-      type: OrderImportSourceEnum.DTERP,
-    },
-  ];
+  const tabDetails = isZonoDigital
+    ? [
+        {
+          icon: SVGS.SearchPropertyLarge,
+          title: 'Manual Order',
+          type: OrderImportSourceEnum.MANUAL,
+        },
+        {
+          icon: SVGS.UploadFileLarge,
+          title: 'Upload Order',
+          total: uploadOrders,
+          type: OrderImportSourceEnum.UPLOAD,
+        },
+      ]
+    : [
+        {
+          icon: SVGS.SearchPropertyLarge,
+          title: 'Manual Order',
+          type: OrderImportSourceEnum.MANUAL,
+        },
+        {
+          icon: SVGS.UploadFileLarge,
+          title: 'Upload Order',
+          total: uploadOrders,
+          type: OrderImportSourceEnum.UPLOAD,
+        },
+        {
+          icon: SVGS.BotLarge,
+          title: 'Email Order',
+          total: emailOrders,
+          type: OrderImportSourceEnum.EMAIL,
+        },
+        {
+          icon: SVGS.DTERPLarge,
+          title: 'DT-ERP',
+          total: dterpOrders,
+          type: OrderImportSourceEnum.DTERP,
+        },
+      ];
 
   const tabButton = (
     id: OrderImportSourceEnum,

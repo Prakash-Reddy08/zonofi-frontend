@@ -214,25 +214,43 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitDivision = () => {
+    let body: any = {
+      name: activeDivision?.name,
+      companyCode: companyCode,
+      code: activeDivision?.code,
+      headDivisionCode: activeDivision?.headDivision?.value,
+    };
+
+    if (activeDivision?.id !== '') {
+      body = {
+        ...body,
+        id: activeDivision?.id,
+      };
+    }
+
     createOrUpdateDivisionAPI({
       workspaceId: selectedPrincipal?.sellerId,
-      body: {
-        name: activeDivision?.name,
-        companyCode: companyCode,
-        code: activeDivision?.code,
-        headDivisionCode: activeDivision?.headDivision?.value,
-      },
+      body: body,
     });
   };
 
   const onSubmitHeadDivision = () => {
+    let body: any = {
+      name: activeHeadDivision?.name,
+      code: activeHeadDivision?.code,
+      companyCode: companyCode,
+    };
+
+    if (activeHeadDivision?.id !== '') {
+      body = {
+        ...body,
+        id: activeHeadDivision?.id,
+      };
+    }
+
     createHeadDivisionAPI({
       workspaceId: selectedPrincipal?.sellerId,
-      body: {
-        name: activeHeadDivision?.name,
-        code: activeHeadDivision?.code,
-        companyCode: companyCode,
-      },
+      body: body,
     });
   };
 

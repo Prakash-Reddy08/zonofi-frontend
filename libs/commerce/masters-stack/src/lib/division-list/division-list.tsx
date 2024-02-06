@@ -13,7 +13,10 @@ import React, { useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { ActivityIndicator } from 'react-native-paper';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 
 /* eslint-disable-next-line */
@@ -49,6 +52,8 @@ export const DivisionList: React.FC<DivisionListProps> = ({
 
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
+  const loggedInUserType = useGetLoggedInUserType();
+
   const getRowCellDataMap = (data: Division[]) => {
     return data.map((division, index) => {
       return {
@@ -57,56 +62,57 @@ export const DivisionList: React.FC<DivisionListProps> = ({
         headerDivisionName: division?.headDivision?.name,
         headerDivisionCode: division?.headDivision?.code,
         noOfCustomers: division?.numberOfCustomer || '-',
-        action: (
-          <Hoverable
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              backgroundColor: 'transparent',
-              justifyContent: 'flex-end',
-            }}
-          >
-            {({ hovered }) => (
-              <TouchableOpacity
-                style={[
-                  {
-                    display: 'flex',
-                    flexDirection: 'row',
-                    paddingVertical: 8,
-                    paddingHorizontal: 15,
-                    borderRadius: 4,
-                    backgroundColor: hovered ? '#4481B41F' : 'inherit',
-                    alignItems: 'center'
-                  },
-                ]}
-                onPress={() => onClickEdit && onClickEdit(division?.id)}
-              >
-                <CustomSvg
-                  svg={SVGS.CreateIcon}
-                  colors={{
-                    fill: isPharmconnect
-                      ? colors.steelBlue.color
-                      : theme.secondary,
-                  }}
-                />
-                <Text
+        action:
+          loggedInUserType === 'principal' ? (
+            <Hoverable
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                backgroundColor: 'transparent',
+                justifyContent: 'flex-end',
+              }}
+            >
+              {({ hovered }) => (
+                <TouchableOpacity
                   style={[
                     {
-                      fontSize: 16,
-                      marginLeft: 5,
-                      color: isPharmconnect
-                        ? colors.steelBlue.color
-                        : theme.secondary,
-                      ...theme.fontConfig.regular,
+                      display: 'flex',
+                      flexDirection: 'row',
+                      paddingVertical: 8,
+                      paddingHorizontal: 15,
+                      borderRadius: 4,
+                      backgroundColor: hovered ? '#4481B41F' : 'inherit',
+                      alignItems: 'center',
                     },
                   ]}
+                  onPress={() => onClickEdit && onClickEdit(division?.id)}
                 >
-                  Edit
-                </Text>
-              </TouchableOpacity>
-            )}
-          </Hoverable>
-        ),
+                  <CustomSvg
+                    svg={SVGS.CreateIcon}
+                    colors={{
+                      fill: isPharmconnect
+                        ? colors.steelBlue.color
+                        : theme.secondary,
+                    }}
+                  />
+                  <Text
+                    style={[
+                      {
+                        fontSize: 16,
+                        marginLeft: 5,
+                        color: isPharmconnect
+                          ? colors.steelBlue.color
+                          : theme.secondary,
+                        ...theme.fontConfig.regular,
+                      },
+                    ]}
+                  >
+                    Edit
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+          ) : null,
       };
     });
   };
