@@ -28,7 +28,10 @@ export const useGetUnreadMessageCount = (
     async (workspaceId) => {
       try {
         let hasNextPage = true;
-        const filter = workspaceId ? `custom.sid == "${workspaceId}"` : '';
+        const exceptInbound = `channel.id != "${uuidRef?.current}_inbound_v1"`;
+        const filter = `${
+          workspaceId ? `custom.sid == "${workspaceId}" && ` : ''
+        }${exceptInbound}`;
         while (hasNextPage) {
           const response = await pubnub.objects.getMemberships({
             uuid: uuidRef.current,

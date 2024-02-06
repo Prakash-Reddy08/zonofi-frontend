@@ -3,6 +3,7 @@ import './message-actions.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   MessageEnvelope,
+  MessagePayload,
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -126,10 +127,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
       if (response.isSuccess && response.data) {
         if (!_.isArray(response.data)) {
           const threadId = response.data.id;
-          const updatedMessage = {
+          const updatedMessage: MessagePayload = {
             ...message,
             sType: message.type,
             type: MessageType.ISSUE,
+            chnType: 'TH',
           };
           publishMessage(pubnub, threadId, updatedMessage, uuid, true);
           pubnub.addMessageAction({

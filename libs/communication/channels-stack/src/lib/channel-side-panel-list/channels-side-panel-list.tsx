@@ -709,7 +709,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const onChannelPress = (channelId: string) => {
     dispatch(updateCurrentChannel(channelId));
-    dispatch(updateUnreadMessageCount({ [channelId]: { count: 0, type: '' } }));
+    dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
 
     const channel = channelListData[channelId];
     if (!channel?.channelMembers) {
