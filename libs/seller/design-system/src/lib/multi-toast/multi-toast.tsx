@@ -1,15 +1,14 @@
 import React, { useEffect } from 'react';
-import { LinearGradientCard, ThemeContext, colors } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  MultiToastType,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 
-export enum MultiToastType {
-  WARNING = 'WARNING',
-  DANGER = 'DANGER',
-  SUCCESS = 'SUCCESS',
-  ERROR = 'ERROR',
-}
 export interface MultiToastProps {
   toastsInfoList: ToastsInfoList[];
   closeAfterTimeout?: boolean;

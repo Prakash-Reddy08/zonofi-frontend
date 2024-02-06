@@ -12,7 +12,7 @@ export enum ChannelAccessType {
   Private = 'PVT',
   Public = 'ALL',
 }
-export enum MessageTypeEnum {
+export enum PnGcmMessageType {
   TIMELINE = 'TMLN',
   TEXT_MESSAGE = '',
   CHANNEL_MEMBER_CREATED = 'CLMC',
@@ -353,7 +353,7 @@ export enum OrderStatusEnum {
   DISPATCHED = 'DISPATCHED',
   PARSING_FAILED = 'PARSING_FAILED',
   MAPPING_FAILED = 'MAPPING_FAILED',
-  DRAFT = 'DRAFT'
+  DRAFT = 'DRAFT',
 }
 
 export enum HeadDivisionsEnum {
@@ -534,4 +534,11 @@ export enum ChannelDetailsTabs {
 export enum AssignAction {
   TO_CUSTOMER = 'AssignTeamMemberToCustomer',
   TO_TEAM_MEMBER = 'AssignCustomerToTeamMember',
+}
+
+export enum MultiToastType {
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
 }

@@ -3,6 +3,7 @@ import {
   ListingPageBaseLayout,
   ThemeContext,
   globalStyles,
+  MultiToastType,
 } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
@@ -12,7 +13,7 @@ import {
   ChannelDetailsDrawer,
   ChannelInviteAcceptModal,
 } from '@zonofi/comms-channels-stack';
-import { MultiToast, MultiToastType } from '@zonofi/seller-design-system';
+import { MultiToast } from '@zonofi/seller-design-system';
 import {
   dispatch,
   getActionToastData,
@@ -135,7 +136,6 @@ export const ChannelsListScreen: React.FC = () => {
               open: actionToastData.visibility,
               onClose: () => dispatch(updateActionToastDataVisibility(false)),
               toastType: MultiToastType.SUCCESS,
-              onButtonClick: () => {},
               title: actionToastData.title,
               description: actionToastData.description,
               showButton: false,
