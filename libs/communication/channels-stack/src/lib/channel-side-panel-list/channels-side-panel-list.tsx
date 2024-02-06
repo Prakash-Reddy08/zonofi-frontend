@@ -242,7 +242,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               callback: (event, item) => {
                 console.log('Save As > Option 1 clicked', event, item);
                 setSelectedMoveFolderId(subfolder.id);
-                selectedFolderData.id
+                selectedFolderData.id !== ''
                   ? setMoveFolderModalOpen(true)
                   : setMoveChannelModalOpen(true);
                 setRightClickPopoverOpen(false);
@@ -278,7 +278,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               console.log('Save As > Option 1 clicked', event, item);
               setSelectedMoveFolderId(folder.id);
 
-              setMoveChannelModalOpen(true);
+              selectedFolderData.id !== ''
+                ? setMoveFolderModalOpen(true)
+                : setMoveChannelModalOpen(true);
               setRightClickPopoverOpen(false);
             },
           });
@@ -318,8 +320,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           callback: (event, item) => {
             console.log('Save As > Option 1 clicked', event, item);
             setSelectedMoveFolderId(folder.id);
+            selectedFolderData.id !== ''
+              ? setMoveFolderModalOpen(true)
+              : setMoveChannelModalOpen(true);
 
-            setMoveChannelModalOpen(true);
             setRightClickPopoverOpen(false);
           },
           items: children,
@@ -387,7 +391,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           console.log('Save As > Option 1 clicked', event, item);
           setSelectedMoveFolderId('');
 
-          setMoveChannelModalOpen(true);
+          selectedFolderData.id !== ''
+            ? setMoveFolderModalOpen(true)
+            : setMoveChannelModalOpen(true);
           setRightClickPopoverOpen(false);
         },
         items: [],
