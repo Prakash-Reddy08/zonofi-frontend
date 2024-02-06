@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PatternedBackdrop } from '@zonofi/seller-design-system';
-import { colors } from '@zonofi/shared';
+import { ALL_ROUTES, colors } from '@zonofi/shared';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActivityIndicator } from 'react-native-paper';
 import {
@@ -13,19 +13,22 @@ import {
   useLazyGetInviteGSTDetailsQuery,
   useLazyGetInviteByTokenQuery,
   useSendOTPMutation,
+  useAcceptPrincipalInviteMutation,
+  useLazyGetWorkspaceQuery,
+  authenticate,
 } from '@zonofi/seller-rtk-store';
 import { OnboardingInviteScreen } from './OnboardingInviteDetails';
 import { isEmpty, isUndefined } from 'lodash';
-import { OnboardingExpiredInvite } from './OnboardingExpiredInvite';
 import { OnboardingVerifyMobile } from './OnboardingVerifyMobile';
 import { OnboardingVerifyEmail } from './OnboardingVerifyEmail';
-import { Text, View } from 'react-native';
 import { OnboardingMessageLoadingScreen } from './OnboardingMessageLoadingScreen.tsx';
 import { OnboardingMergeWorkspaces } from './OnboardingMergeWorkspaces';
+import { OnboardingAddMobile } from './OnboardingAddMobile';
+import { OnboardingError } from './OnboardingError';
 
 export type screens =
   | 'details'
-  | 'expired'
+  | 'error'
   | 'verifyMobile'
   | 'addMobile'
   | 'verifyEmail'
@@ -41,13 +44,19 @@ export const OnboardingScreen: React.FC = () => {
   const [inviteDetails, setInviteDetails] = useState<CustomerInviteResponse>();
   const [screen, setScreen] = useState<screens>('details');
   const [loadingMessage, setLoadingMessage] = useState('');
+  const [loginMobileNumber, setLoginMobileNumber] = useState<string>();
+  const [errorMessage, setErrorMessage] = useState<string>();
 
   const [sendOtpMobile, sendOtpMobileResponse] = useSendOTPMutation();
+  const [sendOtpMobileLogin, sendOtpMobileLoginResponse] = useSendOTPMutation();
   const [sendOtpEmail, sendOtpEmailResponse] = useSendOTPMutation();
   const [fetchInviteDetails, inviteDetailsResponse] =
     useLazyGetInviteByTokenQuery();
   const [getWorkspaceByGST, getWorkspaceByGSTResponse] =
     useLazyGetInviteGSTDetailsQuery();
+  const [acceptPrincipalInvite, acceptPrincipalInviteResponse] =
+    useAcceptPrincipalInviteMutation();
+  const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
@@ -76,8 +85,12 @@ export const OnboardingScreen: React.FC = () => {
     }
   };
 
-  const onMobileVerified = () => {
-    if (inviteDetails?.buyer?.email?.length > 0) {
+  const onMobileVerified = (isLogin: boolean) => {
+    if (isLogin) {
+      setLoadingMessage('Redirecting to dashboard...');
+      setScreen('loading');
+      fetchWorkspaces();
+    } else if (inviteDetails?.buyer?.email?.length > 0) {
       // Email exists
       sendOtpEmail({
         authChannel: 'email',
@@ -91,6 +104,16 @@ export const OnboardingScreen: React.FC = () => {
       // Add email
       setScreen('addEmail');
     }
+  };
+
+  const onMergeSuccess = () => {
+    setLoadingMessage('Please Wait. Merging workspaces...');
+    setScreen('loading');
+    acceptPrincipalInvite({
+      inviteId: inviteDetails?.inviteId,
+      workspaceId:
+        getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+    });
   };
 
   useEffect(() => {
@@ -110,13 +133,17 @@ export const OnboardingScreen: React.FC = () => {
       setInviteDetails(inviteDetailsResponse?.data);
     } else if (inviteDetailsResponse?.isError) {
       dispatch(updateIsInvite(false));
-      setScreen('expired');
+      setScreen('error');
+      setErrorMessage('Invite link expired!');
     }
   }, [inviteDetailsResponse]);
 
   useEffect(() => {
     if (sendOtpMobileResponse?.isSuccess && sendOtpMobileResponse?.data) {
       setScreen('verifyMobile');
+    } else if (sendOtpMobileResponse.isError && sendOtpMobileResponse.error) {
+      setErrorMessage((sendOtpMobileResponse?.error as any)?.data?.message);
+      setScreen('error');
     }
   }, [sendOtpMobileResponse]);
 
@@ -129,13 +156,66 @@ export const OnboardingScreen: React.FC = () => {
   useEffect(() => {
     if (
       getWorkspaceByGSTResponse?.isSuccess &&
-      getWorkspaceByGSTResponse?.data &&
-      getWorkspaceByGSTResponse?.data?.length !== 0
+      getWorkspaceByGSTResponse?.data
     ) {
-      console.log('workspace exists');
-      setScreen('mergeWorkspaces');
+      if (getWorkspaceByGSTResponse?.data?.length !== 0) {
+        console.log('workspace exists');
+        setScreen('mergeWorkspaces');
+      } else {
+        console.log('no workspace available');
+        navigate('/firmDetails');
+      }
     }
   }, [getWorkspaceByGSTResponse]);
+
+  useEffect(() => {
+    if (
+      acceptPrincipalInviteResponse?.isSuccess &&
+      acceptPrincipalInviteResponse?.data
+    ) {
+      console.log('invite accepted');
+      setLoadingMessage('Sending OTP to existing mobile number');
+      setScreen('loading');
+      setLoginMobileNumber(getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone);
+      sendOtpMobileLogin({
+        authChannel: 'mobile',
+        mobile: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
+      });
+    }
+  }, [acceptPrincipalInviteResponse]);
+
+  useEffect(() => {
+    if (
+      sendOtpMobileLoginResponse?.isSuccess &&
+      sendOtpMobileLoginResponse?.data
+    ) {
+      setScreen('verifyMobile');
+    } else if (
+      sendOtpMobileLoginResponse.isError &&
+      sendOtpMobileLoginResponse.error
+    ) {
+      setErrorMessage(
+        (sendOtpMobileLoginResponse?.error as any)?.data?.message
+      );
+      setScreen('error');
+    }
+  }, [sendOtpMobileLoginResponse]);
+
+  useEffect(() => {
+    if (workspacesResponse.isSuccess && workspacesResponse.data) {
+      if (!isEmpty(workspacesResponse.data)) {
+        dispatch(authenticate());
+      }
+    }
+  }, [workspacesResponse]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(ALL_ROUTES.HOME_PAGE.path, {
+        state: { runTour: true },
+      });
+    }
+  }, [isAuthenticated]);
 
   console.log('inviteDetails: ', inviteDetails);
 
@@ -150,11 +230,14 @@ export const OnboardingScreen: React.FC = () => {
         />
       ) : screen === 'verifyMobile' ? (
         <OnboardingVerifyMobile
-          mobileNumber={inviteDetails?.buyer?.phone}
+          mobileNumber={
+            loginMobileNumber ? loginMobileNumber : inviteDetails?.buyer?.phone
+          }
           onMobileVerified={onMobileVerified}
+          isLogin={loginMobileNumber ? true : false}
         />
       ) : screen === 'addMobile' ? (
-        <>Add Mobile</>
+        <OnboardingAddMobile />
       ) : screen === 'verifyEmail' ? (
         <OnboardingVerifyEmail
           email={inviteDetails?.buyer?.email}
@@ -168,11 +251,12 @@ export const OnboardingScreen: React.FC = () => {
           phone={getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone}
           gstNumber={inviteDetails?.inviteDetails?.gstin}
           inviteId={inviteDetails?.inviteId}
+          onMergeSuccess={onMergeSuccess}
         />
       ) : screen === 'loading' ? (
         <OnboardingMessageLoadingScreen loadingMessage={loadingMessage} />
-      ) : screen === 'expired' ? (
-        <OnboardingExpiredInvite />
+      ) : screen === 'error' ? (
+        <OnboardingError message={errorMessage} />
       ) : null}
     </PatternedBackdrop>
   );
