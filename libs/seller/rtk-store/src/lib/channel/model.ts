@@ -48,8 +48,10 @@ export interface Channel {
   channelMembers?: ChannelMembers;
   lastMessageTimeToken: number;
   unReadMessagesCount: number;
-  role: 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
+  role: ChannelMemberRole;
 }
+
+export type ChannelMemberRole = 'ADMIN' | 'MEMBER' | 'CUSTOMERADMIN' | null;
 
 export interface ChannelMembers {
   customers: ChannelCustomer[];

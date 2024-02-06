@@ -330,7 +330,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal }) => {
 
   const createOrderDropDownList = isPharmConnect
     ? allcreateOrderDropDownList
-    : [allcreateOrderDropDownList[0]];
+    : allcreateOrderDropDownList.slice(0, 2);
 
   const popupContent = (
     <View

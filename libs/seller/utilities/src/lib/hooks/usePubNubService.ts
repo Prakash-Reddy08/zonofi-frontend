@@ -38,7 +38,7 @@ import {
 } from '../types';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
-import { MessageTypeEnum } from '@zonofi/shared';
+import { PnGcmMessageType } from '@zonofi/shared';
 import { useFCMService } from './useFCMService';
 
 export const usePubNubService = () => {
@@ -309,13 +309,15 @@ export const usePubNubService = () => {
           },
           eventDate: moment().toDate().toDateString(),
           eventId: uuidv4(),
-          messageType: MessageTypeEnum.TEXT_MESSAGE,
+          messageType: PnGcmMessageType.TEXT_MESSAGE,
           addInfo: {
             channelId: entity.cId,
             type: entity.type,
             text: entity.text,
             senderId: entity.sId,
           } as MessageAdditionalInfo,
+          inviteId: '',
+          customerName: '',
         },
         android: {
           priority: 'high',
@@ -365,14 +367,14 @@ export const usePubNubService = () => {
   const realTimeMessagesStack: {
     [K: string]: (message: PubNubMessage, timeToken: number) => void;
   } = {
-    [MessageTypeEnum.TEXT_MESSAGE]: processTextMessages,
-    [MessageTypeEnum.TEXT]: processTextMessages,
-    [MessageTypeEnum.TIMELINE]: processTimeLineMessages,
-    [MessageTypeEnum.CHANNEL_MEMBER_CREATED]: processChannelMemberCreated,
-    [MessageTypeEnum.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,
-    [MessageTypeEnum.CHANNEL_MEMBER_UPDATED]: processChannelMemberUpdated,
-    [MessageTypeEnum.WORK_SPACE_INVITE_SENT]: processWorkspaceInvite,
-    [MessageTypeEnum.WORK_SPACE_MEMBER_REMOVED]: processWorkspaceMemberRemoved,
+    [PnGcmMessageType.TEXT_MESSAGE]: processTextMessages,
+    [PnGcmMessageType.TEXT]: processTextMessages,
+    [PnGcmMessageType.TIMELINE]: processTimeLineMessages,
+    [PnGcmMessageType.CHANNEL_MEMBER_CREATED]: processChannelMemberCreated,
+    [PnGcmMessageType.CHANNEL_MEMBER_REMOVED]: processChannelMemberRemoved,
+    [PnGcmMessageType.CHANNEL_MEMBER_UPDATED]: processChannelMemberUpdated,
+    [PnGcmMessageType.WORK_SPACE_INVITE_SENT]: processWorkspaceInvite,
+    [PnGcmMessageType.WORK_SPACE_MEMBER_REMOVED]: processWorkspaceMemberRemoved,
   };
 
   return {

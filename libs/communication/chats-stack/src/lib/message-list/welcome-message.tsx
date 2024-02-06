@@ -9,7 +9,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { actionToastContent } from '@zonofi/shared';
+import { MultiToastType, actionToastContent } from '@zonofi/shared';
 import { ChannelType } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
 
@@ -43,6 +43,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
           })
         );
       },
