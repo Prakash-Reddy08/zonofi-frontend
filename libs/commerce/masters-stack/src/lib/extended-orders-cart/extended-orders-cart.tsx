@@ -303,17 +303,17 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
           renderSearchCard={renderSearchCard}
           getSearch={(text) => setSearchKey(text)}
         />
-        {isPharmConnect && (
-          <View style={styles.zIndexNeg}>
-            <CartTabs
-              variant="separated"
-              uploadOrders={uploadOrders.length}
-              emailOrders={emailOrders.length}
-              dterpOrders={dterpOrders.length}
-              onChangeTab={onChangeTab}
-            />
-          </View>
-        )}
+        {/* {isPharmConnect && ( */}
+        <View style={styles.zIndexNeg}>
+          <CartTabs
+            variant="separated"
+            uploadOrders={uploadOrders.length}
+            emailOrders={emailOrders.length}
+            dterpOrders={dterpOrders.length}
+            onChangeTab={onChangeTab}
+          />
+        </View>
+        {/* )} */}
         <View
           style={[
             { backgroundColor: theme.primary },
