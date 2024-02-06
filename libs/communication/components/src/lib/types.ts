@@ -1,4 +1,4 @@
-import { MessageType } from '@zonofi/shared';
+import { MessagePayload } from '@zonofi/seller-rtk-store';
 import {
   UUIDMetadataObject,
   ChannelMetadataObject,
@@ -46,77 +46,12 @@ export interface MessageEnvelope {
   };
 }
 
-// export interface MessagePayload {
-//   id: string;
-//   type?: string;
-//   text?: string;
-//   sender?: UUIDMetadataObject<ObjectCustom>;
-//   attachments?: Array<ImageAttachment | LinkAttachment>;
-//   createdAt?: string;
-//   files?: MessageFile[];
-//   [key: string]: unknown;
-// }
-
 export interface PubNubMessage {
   entity: MessagePayload;
   type: 'ChatMessage';
   pn_gcm: PnGcm;
 }
 
-export interface MessagePayload {
-  status?: string;
-  text?: string;
-  /**
-   * Channel Id.
-   */
-  cId: string;
-  /**
-   *  sender Id.
-   */
-  sId: string;
-  /**
-   *  message type.
-   */
-  type: MessageType;
-  /**
-   *  repliedFor.
-   */
-  rFor?: string;
-  _id: string;
-  media?: Media[];
-  data?: OrderMessage | ClaimMessage | DownloadMessage;
-  /**
-   *  Created At.
-   */
-  cAt: number;
-  user?: UserData;
-  /**
-   *  Invite Id.
-   */
-  iId?: string;
-  isInDB?: boolean;
-  /**
-   * channel Type.
-   */
-  chnType: string;
-  /**
-   *  version.
-   */
-  _v: number;
-  /**
-   *  Thread id.
-   */
-  thId?: string;
-  /**
-   *  SubType.
-   */
-  sType?: string;
-  /**
-   *  storage status.
-   */
-  sSts?: string;
-  system?: boolean;
-}
 export enum MessageContentType {
   TEXT = 'text',
   IMAGE = 'image',

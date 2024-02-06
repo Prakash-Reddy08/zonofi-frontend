@@ -101,7 +101,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           email: userDetails?.email,
           id: userDetails?.id,
         },
-        chnType: 'M',
+        chnType: isThread ? 'TH' : 'M',
         _v: 2,
       } as MessagePayload;
       setLoader(true);

@@ -1,4 +1,4 @@
-import { actionToastContent } from '@zonofi/shared';
+import { MultiToastType, actionToastContent } from '@zonofi/shared';
 import { Api } from '../api';
 import {
   AddChannelMemberRequest,
@@ -89,6 +89,7 @@ export const communicationApi = Api.injectEndpoints({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
+              type: MultiToastType.SUCCESS,
             })
           );
         });
@@ -112,6 +113,7 @@ export const communicationApi = Api.injectEndpoints({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
+              type: MultiToastType.SUCCESS,
             })
           );
         });
@@ -143,6 +145,7 @@ export const communicationApi = Api.injectEndpoints({
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
           })
         );
       },
@@ -170,6 +173,7 @@ export const communicationApi = Api.injectEndpoints({
                 visibility: true,
                 title: actionToastContentData.title,
                 description: actionToastContentData.description,
+                type: MultiToastType.SUCCESS,
               })
             );
         });
@@ -198,6 +202,7 @@ export const communicationApi = Api.injectEndpoints({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
+              type: MultiToastType.SUCCESS,
             })
           );
         });
@@ -226,6 +231,7 @@ export const communicationApi = Api.injectEndpoints({
               visibility: true,
               title: actionToastContentData.title,
               description: actionToastContentData.description,
+              type: MultiToastType.SUCCESS,
             })
           );
         });

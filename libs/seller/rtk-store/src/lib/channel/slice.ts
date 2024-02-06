@@ -4,7 +4,7 @@ import { ChannelListResponse, StoredFolder, Folder, Channel } from './model';
 import { communicationApi } from './api';
 import { updateChannelListForUnreadHelper } from './helpers/use-update-channel-list-for-unread';
 import { updateChannelListForSearchQueryHelper } from './helpers/use-update-channel-list-search-query';
-import { UnreadMessageCount } from '@zonofi/shared';
+import { MultiToastType, UnreadMessageCount } from '@zonofi/shared';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -12,6 +12,7 @@ export interface ActionToastDataType {
   visibility: boolean;
   title: string;
   description: string;
+  type: MultiToastType;
 }
 
 interface UpdateChannelListForUnreadParams {
@@ -54,6 +55,7 @@ export const initialCommsState: CommsState = {
     visibility: false,
     title: '',
     description: '',
+    type: MultiToastType.SUCCESS,
   },
 };
 
@@ -181,9 +183,6 @@ export const commsSlice = createSlice({
           state.channels[updatedChannel.id] = updatedChannel as Channel;
         }
       }
-      // if (state.isUnreadSwitchEnabled) {
-      //   updateChannelListForUnread(true);
-      // }
     },
     removeChannel(state, action: PayloadAction<string>) {
       const channelId = action.payload;
@@ -210,6 +209,7 @@ export const commsSlice = createSlice({
         visibility: false,
         title: '',
         description: '',
+        type: MultiToastType.SUCCESS,
       };
     },
   },
@@ -268,6 +268,7 @@ export const {
   updateChannelListForUnread,
   resetUpdateChannelListForUnread,
   updateChannelMemberRoleLoader,
+  removeChannel,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>

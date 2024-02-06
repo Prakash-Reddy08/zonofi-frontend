@@ -1710,6 +1710,7 @@ export interface MappingEventData {
   principalErpSku: string;
   principalProductName: string;
   distributorProductName: string;
+  uploadedProductName: string;
   errorMessage: string;
   sku: string;
   moq: number;
@@ -1761,6 +1762,8 @@ export interface MappingEventData {
   headDivisionName: string;
   refOrderNumber: string;
   schemeType: string;
+  isQuantityUpdated: boolean;
+  isMultiMappingAvailable: boolean;
   orderLine: OrderLine;
 
   refreshCart: boolean;

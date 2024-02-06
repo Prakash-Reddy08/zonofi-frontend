@@ -6,8 +6,8 @@ import {
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import {
-  Channel,
   ChannelCustomer,
+  ChannelMemberRole,
   ChannelTeamMember,
   ListInputItemOptions,
   dispatch,
@@ -33,8 +33,19 @@ interface Tab {
 
 type Tabs = Record<string, Tab>;
 
+interface ChannelCommon {
+  id: string;
+  name: string;
+  type: string;
+  customers?: ChannelCustomer[];
+  teamMembers?: ChannelTeamMember[];
+  role?: ChannelMemberRole;
+  icon?: string;
+  path?: string;
+}
+
 export interface IChannelMemberDetailsProps {
-  channelData: Channel;
+  channelData: ChannelCommon;
   onOpenAddChannelMembers: (val: string) => void;
 }
 
@@ -59,7 +70,7 @@ export default function ChannelMemberDetails(
     getConfigByTableKey('commsDetailsTeamMembers')
   );
 
-  const { customers, teamMembers } = channelData?.channelMembers || {};
+  const { customers, teamMembers } = channelData || {};
 
   const searchCustomer: (x: ChannelCustomer) => boolean = (x) =>
     (x?.companyName

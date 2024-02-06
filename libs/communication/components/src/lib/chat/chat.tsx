@@ -27,9 +27,14 @@ import {
   updateUnreadMessageCount,
   getUnreadMesssageCount,
   upsertThread,
-  getAllThreads,
+  upsertChannel,
+  removeChannel,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  AddInfoChannelInfo,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
+import { PnGcmMessageType } from '@zonofi/shared';
 
 export interface ChatProps {
   children?: ReactNode;
@@ -129,7 +134,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const setMessages = (message: MessageEnvelope) => {
     dispatch(upsertMessage(message));
   };
-  const allThreads = Object.keys(useAppSelector(getAllThreads));
   const typingIndicators = useAppSelector(getTypingIndicators);
   const setTypingIndicator = useCallback(
     (indicators: { [chnlId: string]: { [userId: string]: string | null } }) => {
@@ -142,6 +146,10 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     dispatch(addUserMetaData(user));
   };
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId =
+    selectedPrincipal?.principalWorkspaceId || workspaceId || '';
 
   /**
    * Destructure props to easily pass them to dependency arrays
@@ -161,52 +169,89 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
     ) => {
       try {
         const msg = message?.message as MessagePayload;
-        if (msg?.media?.length) {
-          const { media } = msg || {};
-          const filePromises = media?.map(async (file) => {
-            const presignedUrl = await getPresignedUrl(
-              msg?._id,
-              message?.channel,
-              pubnub.getUUID(),
-              file,
-              'get'
-            );
-            return { ...file, cUrl: presignedUrl };
-          });
-          const allFiles = await Promise.all(filePromises);
-          msg.media = allFiles;
-        }
-        message.message = msg;
-        if (!usersMeta?.[message.publisher] && message.message.user)
-          requestMissingUser(message.message.user);
-        setMessages(message);
+        const { cId, sId, chnType } = msg;
+        if (msg?.pn_gcm) {
+          const pnData = msg?.pn_gcm?.data;
+          const { messageType, addInfo } = pnData;
+          const { channelName, emojiId } = addInfo as AddInfoChannelInfo;
+          if (sId === sellerWorkspaceId) {
+            if (messageType === PnGcmMessageType.CHANNEL_MEMBER_CREATED) {
+              if (chnType !== 'TH') {
+                dispatch(
+                  upsertChannel({
+                    id: cId,
+                    channelName,
+                    emojiId,
+                    type: chnType,
+                  })
+                );
+              } else {
+                dispatch(
+                  upsertThread({
+                    [cId]: {
+                      id: cId,
+                      title: channelName,
+                      type: chnType,
+                      latestMessage: channelName,
+                      latestMessageTimeToken: Date.now() + '0000',
+                    },
+                  })
+                );
+              }
+            } else if (
+              messageType === PnGcmMessageType.CHANNEL_MEMBER_REMOVED
+            ) {
+              dispatch(removeChannel(cId));
+            }
+          }
+        } else {
+          if (msg?.media?.length) {
+            const { media } = msg || {};
+            const filePromises = media?.map(async (file) => {
+              const presignedUrl = await getPresignedUrl(
+                msg?._id,
+                message?.channel,
+                pubnub.getUUID(),
+                file,
+                'get'
+              );
+              return { ...file, cUrl: presignedUrl };
+            });
+            const allFiles = await Promise.all(filePromises);
+            msg.media = allFiles;
+          }
+          message.message = msg;
+          if (!usersMeta?.[message.publisher] && message.message.user)
+            requestMissingUser(message.message.user);
+          setMessages(message);
 
-        const isThread = allThreads.includes(message.channel);
-        if (message.channel !== currentChannel) {
-          dispatch(
-            updateUnreadMessageCount({
-              [message.channel]: {
-                count: (unReadMessagesCount[message.channel]?.count || 0) + 1,
-              },
-            })
-          );
-          if (isThread) {
+          if (message.channel !== currentChannel) {
             dispatch(
-              upsertThread({
+              updateUnreadMessageCount({
                 [message.channel]: {
-                  latestMessage: message.message.text || message.message.type,
-                  latestMessageTimeToken: message.timetoken as string,
+                  count: (unReadMessagesCount[message.channel]?.count || 0) + 1,
+                  type: chnType === 'TH' ? 'TH' : '',
                 },
               })
             );
+            if (chnType === 'TH') {
+              dispatch(
+                upsertThread({
+                  [message.channel]: {
+                    latestMessage: message.message.text || message.message.type,
+                    latestMessageTimeToken: message.timetoken as string,
+                  },
+                })
+              );
+            }
           }
+          setMessageDelivered(pubnub, message);
         }
-        await setMessageDelivered(pubnub, message);
       } catch (e) {
         console.error(e);
       }
     },
-    [allThreads, currentChannel, pubnub, unReadMessagesCount, usersMeta]
+    [currentChannel, pubnub, sellerWorkspaceId, unReadMessagesCount, usersMeta]
   );
 
   const handleSignalEvent = useCallback(
@@ -285,7 +330,7 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
         console.error(e);
       }
     },
-    [messages]
+    [messages, unReadMessagesCount]
   );
 
   const handleFileEvent = useCallback(
@@ -317,110 +362,6 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
       console.error(e);
     }
   }, []);
-
-  /**
-   * Lifecycle: load updateable props
-   */
-
-  // useEffect(() => {
-  //   setUsersMeta(usersProp);
-  // }, [usersProp, setUsersMeta]);
-
-  // useEffect(() => {
-  //   setTheme(themeProp);
-  // }, [themeProp, setTheme]);
-
-  // useEffect(() => {
-  //   dispatch(updateCurrentChannel(currentChannelProp));
-  // }, [currentChannelProp]);
-
-  // useEffect(() => {
-  //   setChannels(channelsProp);
-  // }, [channelsProp, setChannels]);
-
-  // useEffect(() => {
-  //   setChannelGroups(channelGroupsProp);
-  // }, [channelGroupsProp, setChannelGroups]);
-
-  // useEffect(() => {
-  //   setTypingIndicatorTimeout(typingIndicatorTimeoutProp);
-  // }, [typingIndicatorTimeoutProp, setTypingIndicatorTimeout]);
-
-  // useEffect(() => {
-  //   setErrorFunction({ function: (error) => onErrorProp(error) });
-  // }, [onErrorProp, setErrorFunction]);
-
-  // useEffect(() => {
-  //   setRetryFunction({ function: (fn) => retryOnError(fn) });
-  // }, [retryOnError, setRetryFunction]);
-
-  // useEffect(() => {
-  //   if (getUserProp)
-  //     setMissingUserCallback({
-  //       function: (userId: string) => getUserProp(userId),
-  //     });
-  // }, [getUserProp, setMissingUserCallback]);
-
-  /**
-   * Lifecycle: use currentChannel for subscriptions when neither channels nor channelGroups is passed
-   */
-
-  // useEffect(() => {
-  //   if (!currentChannel) return;
-  //   if (
-  //     !channels.includes(currentChannel) &&
-  //     !channelsProp.length &&
-  //     !channelGroupsProp.length
-  //   ) {
-  //     setChannels([...channels, currentChannel]);
-  //   }
-  // }, [
-  //   currentChannel,
-  //   channels,
-  //   channelsProp.length,
-  //   channelGroupsProp.length,
-  //   setChannels,
-  // ]);
-
-  /**
-   * Lifecycle: setup correct subscriptions based on channels and channelGroups
-   */
-
-  // useEffect(() => {
-  //   if (!channels.length && !channelGroups.length) return;
-
-  //   const currentSubscriptions = pubnub.getSubscribedChannels();
-  //   const currentGroups = pubnub.getSubscribedChannelGroups();
-
-  //   try {
-  //     const newChannels = channels.filter(
-  //       (c) => !currentSubscriptions.includes(c)
-  //     );
-  //     const oldChannels = currentSubscriptions.filter(
-  //       (c) => !channels.includes(c)
-  //     );
-
-  //     const newGroups = channelGroups.filter((c) => !currentGroups.includes(c));
-  //     const oldGroups = currentGroups.filter((c) => !channelGroups.includes(c));
-
-  //     if (newChannels.length || newGroups.length) {
-  //       pubnub.subscribe({
-  //         channels: newChannels,
-  //         channelGroups: newGroups,
-  //         withPresence: enablePresenceProp,
-  //       });
-  //     }
-
-  //     if (oldChannels.length || oldGroups.length) {
-  //       pubnub.unsubscribe({
-  //         channels: oldChannels,
-  //         channelGroups: oldGroups,
-  //       });
-  //     }
-  //   } catch (e) {
-  //     onErrorProp(e as Error);
-  //   }
-  // }, [channels, channelGroups, enablePresenceProp, onErrorProp, pubnub]);
 
   /**
    * Lifecycle: setup event listeners

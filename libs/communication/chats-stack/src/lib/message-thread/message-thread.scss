@@ -6,6 +6,12 @@
   width: 30%;
   align-items: center;
 
+  &__contents {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
   &__replyCount {
     font: normal normal 600 14px/19px var(--chat__fontFamily);
     letter-spacing: -0.14px;
@@ -25,18 +31,28 @@
     display: flex;
   }
 
+  &__arrow {
+    display: none;
+  }
+
   &:hover {
     background: var(--msg-list__background);
     padding: 4px;
     border-radius: 8px;
     border: var(--msg__reaction--hover__border);
     align-items: center;
+    box-shadow: 0px 3px 4px var(--chat--light-shadow);
+    justify-content: space-between;
 
     .view-thread__lastReply {
       display: none;
     }
 
     .view-thread__text {
+      display: flex;
+    }
+
+    .view-thread__arrow {
       display: flex;
     }
   }

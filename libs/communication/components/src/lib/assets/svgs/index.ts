@@ -27,6 +27,7 @@ import { ReactComponent as CheckboxChecked } from './checkbox-checked.svg';
 import { ReactComponent as CheckboxNeutral } from './checkbox-neutral.svg';
 import { ReactComponent as CheckboxUnchecked } from './checkbox-unchecked.svg';
 import { ReactComponent as ReplyArrow } from './reply.svg';
+import { ReactComponent as RightArrow } from './right-arrow.svg';
 
 export const COMMS_SVGS = {
   Airplane,
@@ -58,4 +59,5 @@ export const COMMS_SVGS = {
   CheckboxNeutral,
   CheckboxUnchecked,
   ReplyArrow,
+  RightArrow,
 };
