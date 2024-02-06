@@ -74,34 +74,35 @@ export interface InviteDetails {
 }
 
 export interface InvitePrincipalDetails {
-  id: string
-  inviteId: string
-  name: string
-  email: string
-  companyName: string
-  gstin: string
-  businessPAN: string
-  distributorCode: string
-  postalCode: any
-  physicalAddress: PhysicalAddress
-  shippingAddress: any
-  distributorChannel: any
-  CSTNumber: any
-  telephone: any
-  token: string
-  cityId: any
-  districtId: any
-  cityName: any
-  createdDate: string
-  updatedDate: string
-  dlExpiry: string
-  dlNumber: string
-  grossCreditLimit: any
-  creditLimitPeriod: any
-  tags: string
-  fulfillmentLocationCode: any
-  countryId: any
-  stateId: any
+  id: string;
+  inviteId: string;
+  name: string;
+  email: string;
+  companyName: string;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: any;
+  physicalAddress: PhysicalAddress;
+  shippingAddress: any;
+  distributorChannel: any;
+  CSTNumber: any;
+  telephone: any;
+  token: string;
+  cityId: any;
+  districtId: any;
+  cityName: any;
+  createdDate: string;
+  updatedDate: string;
+  dlExpiry: string;
+  dlNumber: string;
+  grossCreditLimit: any;
+  creditLimitPeriod: any;
+  tags: string;
+  fulfillmentLocationCode: any;
+  countryId: any;
+  stateId: any;
+  invite?: Invite;
 }
 
 interface PhysicalAddress {
@@ -217,4 +218,27 @@ export interface PrincipalInviteObject {
   countryId: string | null;
   email: string | null;
   cityName: string | null;
+}
+
+interface Invite {
+  id: string;
+  phone: string;
+  phone2: string;
+  inviteType: string;
+  userType: any;
+  isActive: boolean;
+  isArchive: boolean;
+  senderUserId: string;
+  invitedUserId: string;
+  senderWorkspaceId: string;
+  invitedWorkspaceId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+}
+
+export interface MergeWorkspacesByGSTRequest {
+  phone: string;
+  inviteId: string;
+  email: string;
 }
