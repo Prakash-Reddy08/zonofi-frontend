@@ -173,6 +173,8 @@
   height: var(--msg__height);
   padding: var(--msg__padding);
   position: relative;
+  display: flex;
+  flex-direction: column;
 
   &:hover {
     background: var(--msg--hover__background);
@@ -365,20 +367,20 @@
     color: var(--msg__bubble__color);
   }
 
-  &__view-thread {
-    font-family: var(--msg__fontFamily);
-    font-size: 12px;
-    color: var(--chat--light__color--2);
-    cursor: pointer;
-    margin-left: 50px;
-    margin-top: 6px;
+  &__dateSeparator {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
 
-    &:hover {
-      background: var(--msg-list__background);
-      padding: 4px;
-      border-radius: 8px;
-      border: var(--msg__reaction--hover__border);
-      width: fit-content;
+    &__text {
+      font: normal normal 600 12px/28px var(--msg__fontFamily);
+      color: var(--msg__author__details__color);
+      margin: 0 10px;
+    }
+    &__line {
+      flex: 1;
+      border: none;
+      border-top: 1px solid var(--chat--light__border--2);
     }
   }
 }

@@ -7,11 +7,10 @@ import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUnreadMesssageCount,
+  getUserData,
   getWorkspaceId,
   updateCurrentChannel,
   updateUnreadMessageCount,
-  upsertMessage,
-  upsertThread,
   useAppSelector,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
@@ -22,6 +21,7 @@ import { WarningModal } from '@zonofi/comms-channels-stack';
 import { Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import _ from 'lodash';
+import { publishMessage } from '@zonofi/comms-helpers';
 
 interface MessageActionsProps {
   envelope: MessageEnvelope;
@@ -49,6 +49,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     .flatMap((x) => x)
     .find((val) => val.uuid === uuid);
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const userData = useAppSelector(getUserData);
 
   const onDeleteMessage = () => {
     try {
@@ -96,6 +97,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     });
   };
 
+  const isPrinicpalTeamMember =
+    userData.inviteUserType === 'Member' || userData.inviteUserType === 'CFA';
+
   useEffect(() => {
     try {
       if (response.isSuccess && response.data) {
@@ -106,30 +110,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             sType: message.type,
             type: MessageType.ISSUE,
           };
-          pubnub.publish(
-            {
-              channel: threadId,
-              message: updatedMessage,
-            },
-            () => {
-              dispatch(
-                upsertThread({
-                  [threadId]: {
-                    latestMessage: message.text || message.type,
-                    latestMessageTimeToken: Date.now() + '0000',
-                  },
-                })
-              );
-              dispatch(
-                upsertMessage({
-                  currentChannel: threadId,
-                  message: updatedMessage,
-                  timetoken: Date.now() + '0000',
-                  publisher: uuid,
-                })
-              );
-            }
-          );
+          publishMessage(pubnub, threadId, updatedMessage, uuid, true);
           pubnub.addMessageAction({
             channel: channel,
             messageTimetoken: timetoken as string,
@@ -157,7 +138,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             <COMMS_SVGS.ReplyArrow onClick={createIssueThread} />
           </Tooltip>
         )}
-        {/* <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} /> */}
+        <Tooltip title={'Forward Message'}>
+          <COMMS_SVGS.ForwardArrow onClick={() => setOpenForwardModal(true)} />
+        </Tooltip>
       </div>
     ),
     customer: (
@@ -171,7 +154,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
         </Tooltip>
         {/* <COMMS_SVGS.ShareIcon /> */}
-        {!ownThread && (
+        {!ownThread && isPrinicpalTeamMember && (
           <Tooltip title={'Create Thread'}>
             <COMMS_SVGS.ReplyArrow
               onClick={() => {

@@ -157,7 +157,7 @@ export const ReplaceProduct: React.FC<ReplaceProductProps> = ({
             ? Number(selectedProduct?.promotions[0]?.discount)
             : 0;
         }
-        const qty = currentLineData?.orderedQty ?? 0;
+        const qty = currentLineData?.uploadedQty ?? 0;
 
         const systemModifiedQty = roundUpToNearestMOQ(
           qty,

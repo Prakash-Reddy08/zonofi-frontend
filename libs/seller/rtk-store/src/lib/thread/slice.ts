@@ -8,12 +8,16 @@ export interface ThreadState {
   currentThreadId: string;
   threads: Record<string, ChannelMetadata>;
   isCreateNewThread: boolean;
+  tempThreadsData: Record<string, ChannelMetadata>;
+  threadListSearchQuery: string;
 }
 
 export const initialThreadState: ThreadState = {
   currentThreadId: '',
   threads: {},
   isCreateNewThread: false,
+  threadListSearchQuery: '',
+  tempThreadsData: {},
 };
 
 export const threadSlice = createSlice({
@@ -37,12 +41,34 @@ export const threadSlice = createSlice({
           state.threads[thId] = newThread as ChannelMetadata;
         }
       }
+      state.tempThreadsData = state.threads;
     },
     updateIsCreateNewThread(state, action: PayloadAction<boolean>) {
       state.isCreateNewThread = action.payload;
     },
     clearAllThreadsData(state) {
       state = initialThreadState;
+    },
+    updateThreadListSearchQuery(state, action: PayloadAction<string>) {
+      const keywordToFilter = action.payload;
+      const tempThreadsData = state.tempThreadsData;
+
+      // Filter the threads based on the description
+      const filteredThreads = Object.keys(tempThreadsData).reduce(
+        (result: Record<string, ChannelMetadata>, threadId) => {
+          const description = tempThreadsData[threadId]?.description;
+          if (
+            description &&
+            description?.toLowerCase().includes(keywordToFilter.toLowerCase())
+          ) {
+            result[threadId] = tempThreadsData[threadId];
+          }
+          return result;
+        },
+        {}
+      );
+      state.threads = filteredThreads;
+      state.threadListSearchQuery = action.payload;
     },
   },
 });
@@ -52,6 +78,7 @@ export const {
   upsertThread,
   updateIsCreateNewThread,
   clearAllThreadsData,
+  updateThreadListSearchQuery,
 } = threadSlice.actions;
 
 export const getThreadSliceState = (rootState: RootState): ThreadState =>
@@ -74,4 +101,9 @@ export const getCurrentThread = createSelector(
 export const getIsCreateNewThread = createSelector(
   getThreadSliceState,
   (state) => state.isCreateNewThread
+);
+
+export const getThreadListSearchQuery = createSelector(
+  getThreadSliceState,
+  (state) => state?.threadListSearchQuery
 );

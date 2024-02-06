@@ -1,4 +1,4 @@
-export const displayDateTime = (timestamp: string, short?: boolean) => {
+export const displayDateTime = (timestamp: string, type?: 'short' | 'date') => {
   const dateTime = new Date(parseInt(timestamp) / 10000);
   const dt = dateTime.toISOString();
   const date = new Date(dt);
@@ -28,23 +28,24 @@ export const displayDateTime = (timestamp: string, short?: boolean) => {
     year: '2-digit',
   };
 
-  if (short) {
-    if (isToday) {
-      return date.toLocaleString('en-US', timeOptions);
-    }
-    if (isYesterday) {
-      return 'Yesterday';
-    }
-    return date.toLocaleString('en-US', dateOptions);
+  switch (type) {
+    case 'short':
+      if (isToday) return date.toLocaleString('en-US', timeOptions);
+      if (isYesterday) return 'Yesterday';
+      return date.toLocaleString('en-US', dateOptions);
+    case 'date':
+      if (isToday) return 'Today';
+      if (isYesterday) return 'Yesterday';
+      return date.toLocaleString('en-US', dateOptions);
+    default:
+      if (isToday || isYesterday)
+        return (
+          (isToday ? 'Today at ' : 'Yesterday at ') +
+          date.toLocaleString('en-US', timeOptions)
+        );
+      return `${date.toLocaleString(
+        'en-US',
+        dateOptions
+      )} at ${date.toLocaleString('en-US', timeOptions)}`;
   }
-  if (isToday || isYesterday) {
-    return (
-      (isToday ? 'Today at ' : 'Yesterday at ') +
-      date.toLocaleString('en-US', timeOptions)
-    );
-  }
-  return `${date.toLocaleString('en-US', dateOptions)} at ${date.toLocaleString(
-    'en-US',
-    timeOptions
-  )}`;
 };

@@ -10,6 +10,7 @@ import {
   updateChannelListSearchQuery,
   updateIsCreateNewThread,
 } from '@zonofi/seller-rtk-store';
+import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   createButton: {
@@ -56,7 +57,6 @@ export const ThreadsListLeftContainer: React.FC = () => {
 
   const CreateThreadButton = () => {
     const createThreadHandler = () => {
-      console.log('create Thread Handle');
       dispatch(updateIsCreateNewThread(true));
     };
 
@@ -87,7 +87,7 @@ export const ThreadsListLeftContainer: React.FC = () => {
       }}
     >
       <ThreadsSidePanelHeader />
-      <ChannelsSidePanelSearch />
+      <ThreadsSidePanelSearch />
       <ThreadsSidePanelList />
       <CreateThreadButton />
     </div>

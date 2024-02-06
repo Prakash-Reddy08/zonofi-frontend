@@ -27,9 +27,7 @@ interface DisplayMessageProps {
   isEdit: boolean;
   envelope: MessageEnvelope;
   onCloseEdit?: () => void;
-  channel: string;
   scrollToBottom?: () => void;
-  scrolledBottom?: boolean;
 }
 
 export const DisplayMessage: React.FC<DisplayMessageProps> = ({
@@ -37,16 +35,13 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   isEdit,
   envelope,
   onCloseEdit,
-  channel,
   scrollToBottom,
-  scrolledBottom,
 }) => {
   const pubnub = usePubNub();
-  const actions = envelope.actions;
+  const { message, actions, channel, timetoken } = envelope;
   const currentChannel = useAppSelector(getAllChannels)?.[channel];
   const appId = currentChannel?.appId as AppId;
   const channelType = currentChannel?.type as ChannelType;
-  const message = envelope.message;
   const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {});
   const messageUpdated = actions?.['updated'] || {};
   const editTimeToken = Object.values(messageUpdated)?.[0]?.[0].actionTimetoken;
@@ -94,8 +89,8 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 
   const deleteMediaAction = async (mediaId: string) => {
     await pubnub.addMessageAction({
-      channel: envelope?.channel || '',
-      messageTimetoken: String(envelope?.timetoken),
+      channel: channel || '',
+      messageTimetoken: String(timetoken),
       action: { type: 'deletedMedia', value: mediaId },
     });
   };
@@ -105,14 +100,14 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       if (text !== initialText) {
         if (editedText) {
           await pubnub.removeMessageAction({
-            channel: envelope?.channel || '',
-            messageTimetoken: String(envelope?.timetoken),
+            channel: channel || '',
+            messageTimetoken: String(timetoken),
             actionTimetoken: String(editTimeToken),
           });
         }
         await pubnub.addMessageAction({
-          channel: envelope?.channel || '',
-          messageTimetoken: String(envelope?.timetoken),
+          channel: channel || '',
+          messageTimetoken: String(timetoken),
           action: { type: 'updated', value: text },
         });
       }
@@ -173,12 +168,6 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   const renderImageMessages = (file?: Media[]) => {
-    // let files: Media[] = [];
-    // if (localFiles?.[message?._id]) {
-    //   files = localFiles?.[message?._id];
-    // } else if (message?.media) {
-    //   files = message?.media;
-    // }
     const files = file || media || [];
 
     return (
@@ -200,9 +189,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 }`}
                 src={path || cUrl}
                 onClick={() => !isEdit && openFileInNewTab(path || cUrl, name)}
-                onLoad={() => {
-                  if (scrolledBottom) scrollToBottom();
-                }}
+                onLoad={scrollToBottom}
               />
               {isEdit ? (
                 <RemoveButton id={_id} isImage={true} />
@@ -229,9 +216,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
                 isEdit ? 'pn-msg__media-edit' : ''
               }`}
               onClick={() => !isEdit && openFileInNewTab(path || cUrl, name)}
-              onLoad={() => {
-                if (scrolledBottom) scrollToBottom();
-              }}
+              onLoad={scrollToBottom}
             >
               {cntType === 'application/pdf' && (
                 <COMMS_SVGS.PdfIcon className="pn-msg__document__icon" />
