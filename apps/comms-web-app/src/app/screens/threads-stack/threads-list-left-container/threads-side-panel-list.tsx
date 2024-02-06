@@ -1,13 +1,32 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { ThreadsTab } from './threads-tab';
+import { usePubNub } from 'pubnub-react';
+import { useGetAllChannelsMetaData } from '@zonofi/shared';
 import {
+  dispatch,
   getAllThreads,
+  getSelectedPrincipalAccount,
   getUnreadMesssageCount,
+  getWorkspaceId,
+  upsertThread,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
 export const ThreadsSidePanelList: React.FC = () => {
+  const pubnub = usePubNub();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const sellerWorkspaceId = useAppSelector(
+    getSelectedPrincipalAccount
+  )?.principalWorkspaceId;
+  const { channelMetadata } = useGetAllChannelsMetaData(
+    pubnub,
+    sellerWorkspaceId || workspaceId,
+    'issuethread'
+  );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  useEffect(() => {
+    dispatch(upsertThread(channelMetadata));
+  }, [channelMetadata]);
   const allThreads = useAppSelector(getAllThreads);
 
   const threadData = useMemo(

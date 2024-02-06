@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import './message-thread.scss';
 import { usePubNub } from 'pubnub-react';
 import { displayDateTime } from '@zonofi/comms-helpers';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 
 interface MessageThreadProps {
   threadId: string;
@@ -48,14 +49,19 @@ export const MessageThread: React.FC<MessageThreadProps> = ({
   if (threadId) {
     return (
       <div className="view-thread" onClick={navigateToThread}>
-        <span className="view-thread__replyCount">{`${messageCount} replies`}</span>
-        <span className="view-thread__lastReply">
-          {`Last reply ${
-            thread?.latestMessageTimeToken &&
-            displayDateTime(thread?.latestMessageTimeToken)
-          }`}
+        <span className="view-thread__contents">
+          <span className="view-thread__replyCount">{`${messageCount} replies`}</span>
+          <span className="view-thread__lastReply">
+            {thread?.latestMessageTimeToken &&
+              `Last reply ${displayDateTime(
+                thread?.latestMessageTimeToken
+              ).toLowerCase()}`}
+          </span>
+          <span className="view-thread__text">View Thread</span>
         </span>
-        <span className="view-thread__text">View Thread</span>
+        <span className="view-thread__arrow">
+          <COMMS_SVGS.RightArrow />
+        </span>
       </div>
     );
   }

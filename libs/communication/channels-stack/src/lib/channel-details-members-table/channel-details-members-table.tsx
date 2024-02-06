@@ -106,7 +106,7 @@ export const ChannelDetailsMembersTable: React.FC<
             city: item.cityName || '-',
             state: item.stateName,
             action:
-              channel.role === 'ADMIN' ? (
+              channel?.role === 'ADMIN' ? (
                 <img
                   src={SHARED_SVGS.DeleteIcon}
                   alt=""
@@ -140,7 +140,7 @@ export const ChannelDetailsMembersTable: React.FC<
             state: item?.stateName,
             role: item.role === 'ADMIN' ? 'Admin' : 'Member',
             action:
-              channel.role === 'ADMIN' || channel?.role === 'CUSTOMERADMIN' ? (
+              channel?.role === 'ADMIN' || channel?.role === 'CUSTOMERADMIN' ? (
                 <img
                   src={SHARED_SVGS.DeleteIcon}
                   alt=""

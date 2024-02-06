@@ -9,6 +9,9 @@ import * as React from 'react';
 import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-details';
 import ChannelMemberDetails from '../channel-member-details/channel-member-details';
 import {
+  ChannelCustomer,
+  ChannelMemberRole,
+  ChannelTeamMember,
   getAllFolders,
   getCurrentChannel,
   getCurrentThread,
@@ -40,6 +43,17 @@ interface WarningModalState {
   state: channelActions;
 }
 
+interface ChannelCommon {
+  id: string;
+  name: string;
+  type: string;
+  customers?: ChannelCustomer[];
+  teamMembers?: ChannelTeamMember[];
+  role?: ChannelMemberRole;
+  icon?: string;
+  path?: string;
+}
+
 export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   const {
     onClose,
@@ -53,7 +67,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
     open: false,
     state: 'delete',
   });
-  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const [getChannelDetails, channelDetails] = useLazyGetChannelDetailsQuery();
   const channel = useAppSelector(getCurrentChannel);
   const thread = useAppSelector(getCurrentThread);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -62,9 +76,15 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
     selectedPrincipal.principalWorkspaceId || workspaceId;
   const folderList = useAppSelector(getAllFolders);
 
-  const currentChannel = React.useMemo(() => {
+  const currentChannel: ChannelCommon = React.useMemo(() => {
     if (isThread) {
-      return { id: thread?.id, name: thread?.title || '' };
+      return {
+        id: thread?.id,
+        name: thread?.title || '',
+        type: thread?.type || 'TH',
+        customers: channelDetails?.data?.customers,
+        teamMembers: channelDetails?.data?.teamMembers,
+      };
     } else {
       return {
         id: channel?.id,
@@ -73,15 +93,15 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
         type: channel?.type,
         icon: channel?.emojiId,
         path: getChannelPath(folderList, channel?.folderId || '').join(' / '),
+        customers: channelDetails?.data?.customers,
+        teamMembers: channelDetails?.data?.teamMembers,
       };
     }
-  }, [channel, isThread, thread, folderList]);
+  }, [channel, isThread, thread, folderList, channelDetails]);
 
   const requiredActions = React.useMemo(() => {
     const actions = [];
-    // if (currentChannel?.type === 'principal') {
     actions.push('leave');
-    // }
     if (currentChannel?.role === 'ADMIN') {
       actions.push('delete');
     }
@@ -232,7 +252,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
       component: (
         <ChannelMemberDetails
           onOpenAddChannelMembers={props.onOpenAddChannelMembers}
-          channelData={channel}
+          channelData={currentChannel}
         />
       ),
     },
