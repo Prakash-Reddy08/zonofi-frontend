@@ -962,6 +962,7 @@ export interface FileUploadOutput {
   file: File;
   lastModified: number;
   size: number;
+  data: any;
 }
 
 interface CartButton {
