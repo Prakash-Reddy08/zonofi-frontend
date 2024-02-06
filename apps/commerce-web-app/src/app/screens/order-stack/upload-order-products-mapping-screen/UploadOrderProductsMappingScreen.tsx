@@ -172,12 +172,19 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    const base64Data = fileData?.data;
-    const workbook = XLSX.read(base64Data, { type: 'base64' });
-    const sheetName = workbook.SheetNames[0];
-    const sheet = workbook.Sheets[sheetName];
-    const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-    setExcelData(jsonData);
+    if (
+      fileData?.type === DocumentMimeTypes.XLSX ||
+      fileData?.type === DocumentMimeTypes.CSV ||
+      fileData?.type === DocumentMimeTypes.TXT ||
+      fileData?.type === DocumentMimeTypes.XLS
+    ) {
+      const base64Data = fileData?.data;
+      const workbook = XLSX.read(base64Data, { type: 'base64' });
+      const sheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+      setExcelData(jsonData);
+    }
   }, [fileData]);
 
   const renderPreview = () => {
@@ -192,7 +199,11 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     const headerIndex = excelData[0]?.length > 1 ? 0 : 1;
     const paddedHeader = padRow(excelData[0], maxCells);
     return (
-      <ScrollView style={styles.container}>
+      <ScrollView
+        style={styles.container}
+        showsVerticalScrollIndicator={true}
+        showsHorizontalScrollIndicator={true}
+      >
         <View style={styles.tableContainer}>
           <View style={styles.tableHeader}>
             {paddedHeader.map((header, index) => (
@@ -409,7 +420,6 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
             cancelUpload={cancelUpload}
             preview={getPreview()}
           />
-      
         </View>
       )}
       {redirectToMapping && (
@@ -493,36 +503,41 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
   container: {
-    flex: 1,
+    marginLeft: 30,
+    width: '99.5%',
   },
   tableContainer: {
     flexDirection: 'column',
-    margin: 10,
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 5,
-    overflow: 'hidden',
+    width: '101.5%',
+    borderColor: 'transparent',
+    overflow: 'scroll',
   },
   tableHeader: {
     flexDirection: 'row',
-    backgroundColor: '#f0f0f0',
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
+    width: '100%',
+    borderLeftWidth: 1,
+    borderLeftColor: '#ccc',
   },
   headerCell: {
     flex: 1,
     padding: 10,
     textAlign: 'center',
-    borderRightWidth: 1,
-    borderRightColor: '#ccc',
+    borderWidth: 1,
+    borderLeftWidth: 0,
+    borderColor: '#ccc',
+    maxWidth: 145,
+    minWidth: 145,
+    backgroundColor: '#f0f0f0',
   },
   tableBody: {
     flexDirection: 'column',
+    width: '100%',
+    borderLeftWidth: 1,
+    borderColor: '#ccc',
   },
   row: {
     flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
   },
   cell: {
     flex: 1,
@@ -530,5 +545,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     borderRightWidth: 1,
     borderRightColor: '#ccc',
+    maxWidth: 145,
+    minWidth: 145,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
   },
 });
