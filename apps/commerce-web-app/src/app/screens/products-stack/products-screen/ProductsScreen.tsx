@@ -53,6 +53,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
+import useGenerateProductScreenExportData from './use-generate-product-screen-export-data';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -89,7 +90,7 @@ export const ProductsScreen: React.FC = () => {
   });
   const [selectedId, setSelectedId] = useState(0);
   const [selectedIds, setSelectedIds] = useState([]);
-  const [selectedRows, setSelectedRows] = useState([]);
+  const [selectedRows, setSelectedRows] = useState<ProductVariants[]>([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
   const [toast, setToast] = useState(false);
   const [skuCode, setSkuCode] = useState('');
@@ -566,10 +567,12 @@ export const ProductsScreen: React.FC = () => {
 
   const headerRight: HeaderFeatures[] =
     selectedTab === 1
-      ? ['search']
+      ? ['export', 'search']
       : cfaView
-      ? ['search', 'filter', 'pagination']
-      : ['search', 'filter', 'other', 'break', 'pagination'];
+      ? ['export', 'search', 'filter', 'pagination']
+      : ['export', 'search', 'filter', 'other', 'break', 'pagination'];
+
+  const exportData = useGenerateProductScreenExportData({ selectedRows });
 
   return (
     <>
@@ -689,6 +692,7 @@ export const ProductsScreen: React.FC = () => {
                   ]
                 : []
             }
+            exportData={{ data: exportData }}
           />
           <AppliedSmartFilterView />
         </View>

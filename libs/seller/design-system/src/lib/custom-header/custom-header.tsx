@@ -29,6 +29,7 @@ import _ from 'lodash';
 import { Z_SVGS } from '../assets';
 import { CalendarComponent } from '../date-range-calender-view/date-range-calender-view';
 import AddMembersButton from './add-members-button';
+import ExportButton from '../export-button/export-button';
 
 export type HeaderFeatures =
   | 'heading'
@@ -42,7 +43,8 @@ export type HeaderFeatures =
   | 'share'
   | 'add-members'
   | 'break'
-  | 'msg';
+  | 'msg'
+  | 'export';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 
@@ -98,6 +100,9 @@ export interface CustomHeaderProps {
     searchKeyboardHandler?: boolean;
     searchActiveScreen?: string;
   };
+  exportData?: {
+    data: Array<any>;
+  };
   share?: JSX.Element;
   extraJSXElements?: React.ReactChild[];
   iconViewColor?: string;
@@ -125,6 +130,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   headingStyle = {},
   addMembersContent,
   extraMessage,
+  exportData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -177,6 +183,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           setSelectedTab={tabs.setSelectedTab}
         />
       ) : null,
+    },
+    {
+      id: 'export',
+      content: exportData ? <ExportButton data={exportData.data} /> : null,
     },
     {
       id: 'search',

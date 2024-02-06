@@ -39,3 +39,4 @@ export * from './lib/upload-options/upload-options';
 export * from './lib/add-to-order/add-to-order';
 export * from './lib/add-member-button/add-member-button';
 export * from './lib/push-notification-pop-up/push-notification-pop-up';
+export * from './lib/export-button/export-button';
