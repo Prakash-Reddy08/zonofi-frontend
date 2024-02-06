@@ -456,11 +456,10 @@ export const customersApi = Api.injectEndpoints({
       AssignTeamMemberOrCustomerRequest
     >({
       query(arg) {
-        const { workspaceId, ...params } = arg;
         return {
           url: `team-member/customer/${arg.workspaceId}`,
           method: 'POST',
-          body: params,
+          body: arg,
         };
       },
     }),
