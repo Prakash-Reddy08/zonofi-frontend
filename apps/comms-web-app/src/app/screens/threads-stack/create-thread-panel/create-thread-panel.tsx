@@ -16,6 +16,7 @@ import {
 } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import './style.scss';
+import { isEmpty } from 'lodash';
 
 const dummyData: ThreadMemberItem[] = [
   {
@@ -324,10 +325,13 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
   searchCard: {
     position: 'absolute',
+    display: 'flex',
+    flexDirection: 'column',
     top: '100px',
     left: '45px',
     width: '810px',
-    height: '405px',
+    minHeight: '200px',
+    maxHeight: '405px',
     background: '#FFFFFF 0% 0% no-repeat padding-box',
     boxShadow: '0px 3px 12px #0000001F',
     borderRadius: '0px 0px 8px 8px',
@@ -360,6 +364,11 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     backgroundColor: theme.secondary,
     color: theme.primary,
     cursor: 'pointer',
+  },
+  searchText: {
+    ...theme.fontConfig.medium,
+    color: theme.text.primary,
+    fontSize: 18,
   },
 });
 
@@ -401,7 +410,13 @@ export const CreateThreadPanel: React.FC = () => {
   const showSearchCard = toInputIsFocused || searchCardHoveredOrFocused;
   const searchCardTopPosition =
     useResizeObserver(headerRef)?.contentRect?.height + 10;
-
+  const inValideSearchText = resSearchThreads.isError
+    ? 'Error!'
+    : resSearchThreads.isFetching || resSearchThreads.isLoading
+    ? 'Loading...'
+    : isEmpty(resSearchThreads.data?.members)
+    ? 'No Search Match'
+    : '';
   /*action handler */
   const onClearToTextInput = (isFocus = true) => {
     if (toTextInputRef.current) {
@@ -522,7 +537,7 @@ export const CreateThreadPanel: React.FC = () => {
     if (toTextInputValue.length > 1) {
       searchThreadsMember({
         searchKey: toTextInputValue,
-        sellerWorkspaceId: sellerWorkspaceId ?? workpsaceId,
+        sellerWorkspaceId: sellerWorkspaceId ? sellerWorkspaceId : workpsaceId,
       });
     }
   }, [toTextInputValue]);
@@ -612,7 +627,7 @@ export const CreateThreadPanel: React.FC = () => {
             </div>
           </div>
         </div>
-        {showSearchCard && toTextInputValue.length > 0 && (
+        {toTextInputValue.length > 0 && (
           <div
             style={{ ...styles.searchCard, top: searchCardTopPosition }}
             onMouseEnter={() => setSearchCardHoveredOrFocused(true)}
@@ -621,26 +636,45 @@ export const CreateThreadPanel: React.FC = () => {
             onFocus={() => setSearchCardHoveredOrFocused(true)}
             onBlur={() => setSearchCardHoveredOrFocused(false)}
           >
-            {dummyData.map((member, index) => {
-              const isMemberAdded = threadMembers.find(
-                (currentMember) => currentMember.id === member.id
-              );
-              return (
-                <div className="search-line">
-                  <div className="search-left-section">
-                    <Avatar
-                      title={member.firstName || ''}
-                      id={member.id}
-                      size={'mini'}
-                    />
-                    <div key={index} style={styles.normalText}>
-                      {member.firstName ?? ''}
-                    </div>
-                  </div>
-                  {getSearchCardLineItemAction(member, Boolean(isMemberAdded))}
+            {resSearchThreads.isError ||
+              resSearchThreads.isFetching ||
+              resSearchThreads.isLoading ||
+              (isEmpty(filteredData) && (
+                <div
+                  className={`flex1-all-center ${
+                    resSearchThreads.isError ? 'error' : ''
+                  }`}
+                  style={styles.searchText}
+                >
+                  {inValideSearchText}
                 </div>
-              );
-            })}
+              ))}
+            {resSearchThreads.isSuccess &&
+              !isEmpty(filteredData) &&
+              filteredData?.map((member, index) => {
+                const isMemberAdded = threadMembers.find(
+                  (currentMember) => currentMember.id === member.id
+                );
+                return (
+                  <div className="search-line">
+                    <div className="search-left-section">
+                      <Avatar
+                        title={member.firstName || ''}
+                        id={member.id}
+                        size={'mini'}
+                      />
+                      <div key={index} style={styles.normalText}>
+                        {member.firstName ?? ''}
+                      </div>
+                    </div>
+                    {/* search-right-section */}
+                    {getSearchCardLineItemAction(
+                      member,
+                      Boolean(isMemberAdded)
+                    )}
+                  </div>
+                );
+              })}
           </div>
         )}
       </header>

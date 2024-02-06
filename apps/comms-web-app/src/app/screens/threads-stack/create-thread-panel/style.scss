@@ -57,3 +57,13 @@
   flex-wrap: wrap;
   flex: 1;
 }
+
+.flex1-all-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+.error {
+  color: red !important;
+}
