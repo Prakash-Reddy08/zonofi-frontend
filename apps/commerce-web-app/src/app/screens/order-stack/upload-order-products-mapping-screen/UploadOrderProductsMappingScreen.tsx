@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import base64 from 'base-64';
 import {
   Button,
   CFA_COMMERCE_APP_ROUTES,
@@ -26,10 +25,17 @@ import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';
 import { ProductsMappingScreen } from '../products-mapping-screen/ProductsMappingScreen';
 import { useNavigate } from 'react-router-dom';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import XLSX from 'xlsx';
+import * as XLSX from 'xlsx';
 import IframeComm from 'react-iframe-comm';
 interface fileData {
   uri: string;
@@ -49,12 +55,12 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
   const [ticketCreated, setTicketCreated] = useState(false);
+  const [excelData, setExcelData] = useState([]);
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
     type: '',
     data: '',
   });
-  const [preview, setPreview] = useState(null);
 
   const navigate = useNavigate();
 
@@ -164,85 +170,84 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
       </View>
     );
   };
-  function getValidBase64String(str) {
-    // Remove any whitespace characters from the string
-    const trimmedStr = str.trim();
 
-    // Regular expression to match valid Base64 characters
-    const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
-
-    // Check if the string is already a valid Base64 string
-    if (base64Regex.test(trimmedStr)) {
-      return trimmedStr;
-    }
-
-    // Attempt to fix padding if missing
-    const missingPadding = 4 - (trimmedStr.length % 4);
-    const paddedStr = trimmedStr + '='.repeat(missingPadding);
-
-    // Check if the padded string is valid Base64
-    if (base64Regex.test(paddedStr)) {
-      return paddedStr;
-    }
-
-    // If the string is still not valid Base64, return null
-    return null;
-  }
-
-  const decodeBase64AndSetPreview = () => {
-    if (fileData?.uri !== '') {
-      try {
-        console.log('uri', fileData?.uri)
-
-        const binaryString = base64.decode(fileData?.uri);
-        console.log('Blob content:', binaryString);
-        const byteArray = new Uint8Array(binaryString.length);
-        for (let i = 0; i < binaryString.length; i++) {
-          byteArray[i] = binaryString.charCodeAt(i);
-        }
-        const blob = new Blob([byteArray]);
-
-  
-        const url = URL.createObjectURL(blob);
-        setPreview(url);
-        console.log(url, 'url')
-      } catch (error) {
-        console.error('Error decoding Base64 string:', error);
-      }
-    };
-    }
-   
-
-  const renderXlsxPreview = () => {
-    const base64Data = fileData?.uri;
+  useEffect(() => {
+    const base64Data = fileData?.data;
     const workbook = XLSX.read(base64Data, { type: 'base64' });
-    const htmlContent = XLSX.write(workbook, {
-      bookType: 'html',
-      bookSST: true,
-      type: 'base64',
-    });
-    const attributes = {
-      srcDoc: htmlContent,
-      width: '100%',
-      height: '100%',
-      frameBorder: 0,
+    const sheetName = workbook.SheetNames[0];
+    const sheet = workbook.Sheets[sheetName];
+    const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+    setExcelData(jsonData);
+  }, [fileData]);
+
+  const renderPreview = () => {
+    const maxCells = Math.max(...excelData.map((row) => row.length));
+    const padRow = (row, maxCells) => {
+      const paddedRow = [...row];
+      while (paddedRow.length < maxCells) {
+        paddedRow.push('');
+      }
+      return paddedRow;
     };
+    const headerIndex = excelData[0]?.length > 1 ? 0 : 1;
+    const paddedHeader = padRow(excelData[0], maxCells);
     return (
-      <div style={{ width: 500, minHeight: 600 }}>
-        {preview && <img src={preview} alt="Preview" />}
-      </div>
+      <ScrollView style={styles.container}>
+        <View style={styles.tableContainer}>
+          <View style={styles.tableHeader}>
+            {paddedHeader.map((header, index) => (
+              <Text
+                key={index}
+                style={[
+                  styles.headerCell,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  },
+                ]}
+              >
+                {header}
+              </Text>
+            ))}
+          </View>
+          <View style={styles.tableBody}>
+            {excelData.slice(1).map((row, rowIndex) => (
+              <View key={rowIndex} style={[styles.row]}>
+                {padRow(row, maxCells).map((cell, cellIndex) => (
+                  <Text
+                    key={cellIndex}
+                    style={[
+                      styles.cell,
+                      {
+                        color: theme.text.primary,
+                        fontFamily:
+                          headerIndex === rowIndex + 1
+                            ? theme.fontConfig.semiBold.fontFamily
+                            : theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    {cell}
+                  </Text>
+                ))}
+              </View>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
     );
   };
-  useEffect(() => {
-    decodeBase64AndSetPreview();
-  }, [fileData]);
 
   const getPreview = () => {
     switch (fileData?.type) {
       case DocumentMimeTypes.PDF:
         return renderPdfPreview(fileData?.uri);
       case DocumentMimeTypes.XLSX:
-        return renderXlsxPreview();
+      case DocumentMimeTypes.CSV:
+      case DocumentMimeTypes.TXT:
+      case DocumentMimeTypes.XLS:
+        return renderPreview();
+
       default:
         return null;
     }
@@ -395,15 +400,16 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
         redirectToMapping={redirectToMapping}
       />
       {!redirectToMapping && (
-        <View>
+        <View style={{ flexDirection: 'row' }}>
           <UploadOrderScreen
             fileUploaded={fileUploaded}
             uploadedFileDetails={uploadedFileDetails}
             openFileSelector={openFileSelector}
             uploadFile={uploadFile}
             cancelUpload={cancelUpload}
+            preview={getPreview()}
           />
-          {getPreview()}
+      
         </View>
       )}
       {redirectToMapping && (
@@ -485,5 +491,44 @@ const styles = StyleSheet.create({
   },
   ticketId: {
     textDecorationLine: 'underline',
+  },
+  container: {
+    flex: 1,
+  },
+  tableContainer: {
+    flexDirection: 'column',
+    margin: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 5,
+    overflow: 'hidden',
+  },
+  tableHeader: {
+    flexDirection: 'row',
+    backgroundColor: '#f0f0f0',
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+  },
+  headerCell: {
+    flex: 1,
+    padding: 10,
+    textAlign: 'center',
+    borderRightWidth: 1,
+    borderRightColor: '#ccc',
+  },
+  tableBody: {
+    flexDirection: 'column',
+  },
+  row: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+  },
+  cell: {
+    flex: 1,
+    padding: 10,
+    textAlign: 'center',
+    borderRightWidth: 1,
+    borderRightColor: '#ccc',
   },
 });

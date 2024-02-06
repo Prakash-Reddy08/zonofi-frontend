@@ -22,6 +22,7 @@ export interface UploadOrderScreenProps {
   openFileSelector: () => void;
   uploadFile: () => void;
   cancelUpload: () => void;
+  preview: JSX.Element;
 }
 
 export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
@@ -30,6 +31,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   openFileSelector,
   uploadFile,
   cancelUpload,
+  preview,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -311,6 +313,17 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
             ]}
           />
         </View>
+        <View
+          style={{
+            backgroundColor: theme.drawer.background,
+            width: '35%',
+            zIndex: 999999,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {fileUploaded && preview}
+        </View>
       </View>
       <Modal
         open={cancelUploadWarningModal}
@@ -338,13 +351,17 @@ const styles = StyleSheet.create({
     paddingVertical: '2%',
     borderRadius: 6,
     flex: 1,
-    textAlign: 'center',
     minHeight: '89vh',
+    maxHeight: '89vh',
+    flexDirection: 'row',
+    textAlign: 'center',
+    justifyContent: 'flex-end',
   },
   contentMain: {
     width: '40%',
     height: '100%',
     alignSelf: 'center',
+
     flexDirection: 'column',
     justifyContent: 'space-between',
     minHeight: '80vh',
@@ -377,7 +394,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'column',
-    borderRadius: 8
+    borderRadius: 8,
   },
   nextStep: {
     color: '#9295A5',
