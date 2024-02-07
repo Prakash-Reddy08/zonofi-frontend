@@ -718,7 +718,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
 
     const channel = channelListData[channelId];
-    if (!channel?.channelMembers) {
+    if (!channel?.customers && !channel?.teamMembers) {
       getChannelDetails({
         channelId,
         workspaceId,
@@ -1005,19 +1005,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     getChannels(payload);
   }, [selectedPrincipal]);
 
-  React.useEffect(() => {
-    if (
-      channelListResponse?.isSuccess &&
-      channelListResponse?.data &&
-      channelListResponse?.data?.rootChannels?.length
-    ) {
-      const { rootChannels } = channelListResponse.data;
-      const appSectionList =
-        rootChannels?.filter((channel) => channel.type === 'app') ?? [];
-      setAppChannelList(appSectionList);
-    }
-  }, [channelListResponse]);
-
   const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
   return (
@@ -1050,7 +1037,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               );
             })
           : nestedChannelsList?.map(channelItem)}
-        <AppSection channnelList={appChannelList} />
+        <AppSection />
       </List>
       <MoveFolderModal
         modalOpen={moveFolderModalOpen}

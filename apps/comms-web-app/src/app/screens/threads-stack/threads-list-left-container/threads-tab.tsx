@@ -9,10 +9,11 @@ import {
 } from '@zonofi/shared';
 import {
   dispatch,
-  getCurrentThreadId,
+  getCurrentChannelId,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateCurrentThread,
+  updateIsCreateNewThread,
+  updateCurrentChannel,
   updateUnreadMessageCount,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
@@ -82,14 +83,15 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
 export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
-  const currentThread = useAppSelector(getCurrentThreadId);
+  const currentThread = useAppSelector(getCurrentChannelId);
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const onPress = () => {
     const threadId = tab.id;
-    dispatch(updateCurrentThread(threadId));
+    dispatch(updateIsCreateNewThread(false));
+    dispatch(updateCurrentChannel(threadId));
     dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
     getChannelDetails({
       channelId: threadId,
@@ -107,7 +109,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
       onClick={onPress}
     >
       <Avatar
-        title={tab.title || tab.description || tab.id}
+        title={tab.channelName || tab.description || tab.id}
         id={tab.id}
         size={'mini'}
       />
@@ -131,7 +133,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             }}
           >
             <div style={styles.textBlack}>
-              {titleTruncate(tab.title || tab.description, 15)}
+              {titleTruncate(tab.channelName || tab.description, 15)}
             </div>
             {tab.unreadCount > 0 && (
               <div style={styles.unreadCount}>{tab.unreadCount}</div>
@@ -145,7 +147,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
         <div style={{ ...globalStyles.flexColumn }}>
           {/* <div style={styles.text}>{tab.description || ''}</div> */}
           <div style={{ ...styles.text, fontSize: 12 }}>
-            {tab.latestMessage || ''}
+            {titleTruncate(tab.latestMessage || '', 20)}
           </div>
         </div>
       </div>

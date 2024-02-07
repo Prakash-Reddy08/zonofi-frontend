@@ -1,7 +1,6 @@
 import { CustomAvatar } from '@zonofi/seller-components';
 import {
   clearAllChannelData,
-  clearAllThreadsData,
   clearUnreadData,
   dispatch,
   getLinkedWorkspaces,
@@ -103,7 +102,6 @@ const PrincipalSelectionDropDownButton = ({
                 })
               );
               dispatch(clearAllChannelData());
-              dispatch(clearAllThreadsData());
               dispatch(clearUnreadData());
               navigate(
                 location.pathname.replace(

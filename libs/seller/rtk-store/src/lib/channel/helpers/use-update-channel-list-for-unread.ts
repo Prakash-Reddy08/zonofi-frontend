@@ -1,8 +1,5 @@
-import React from 'react';
 import { StoredFolder } from '../model';
 import { CommsState } from '../slice';
-import { getUnreadMesssageCount } from '../../message';
-import { useAppSelector } from '../../root';
 import { UnreadMessageCount } from '@zonofi/shared';
 
 interface UseUpdateChannelListForUnreadProps {

@@ -530,22 +530,20 @@ export type CFATrackPODetailsColumnKey =
   | 'dtProductTitle'
   | 'uploadedQty';
 
-export type TrackPOEditColumnKey = 
-| 'sequence'
-| 'skuCode'
-| 'dtProductTitle'
-| 'productTitle'
-| 'orderNo'
-| 'status'
-| 'pts'
-| 'orderedAmt'
-| 'tax'
-| 'orderSaving'
-| 'packSize'
-| 'uploadedQty'
-| 'orderedQty'
-;
-
+export type TrackPOEditColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'packSize'
+  | 'uploadedQty'
+  | 'orderedQty';
 
 export type CartColumnKey =
   | 'skuCode'
@@ -1372,8 +1370,8 @@ export interface ChannelMetadata {
   description?: string;
   latestMessage?: string;
   latestMessageTimeToken?: string;
-  title?: string;
-  type?: string;
+  channelName: string;
+  type: string;
 }
 
 export interface UnreadMessageCount {
