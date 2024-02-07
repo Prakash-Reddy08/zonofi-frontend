@@ -85,23 +85,6 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
     }
   }, [uploadedFileDetails]);
 
-  const renderPdfPreview = (uri: string) => {
-    const attributes = {
-      src: `${uri}`,
-      width: '100%',
-      height: '100%',
-      frameBorder: 0,
-    };
-    return (
-      <View style={{ width: 500, minHeight: 600 }}>
-        <IframeComm
-          attributes={{ ...attributes }}
-          handleReceiveMessage={() => {}}
-        />
-      </View>
-    );
-  };
-
   const renderCancelUploadModal = () => {
     return (
       <View>
@@ -369,7 +352,9 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
             ]}
           />
         </Animated.View>
-        {fileUploaded && <ExcelPreview fileData={fileData} />}
+        {fileUploaded && _.isEmpty(error) && (
+          <ExcelPreview fileData={fileData} />
+        )}
       </View>
       <Modal
         open={cancelUploadWarningModal}
