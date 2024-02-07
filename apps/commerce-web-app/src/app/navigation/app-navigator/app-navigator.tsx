@@ -32,7 +32,6 @@ import {
   DivisionScreen,
   PaymentDetailsScreen,
   CustomersBulkUploadScreen,
-  EmbedWASignupPage,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -136,7 +135,7 @@ export const AppNavigator = () => {
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
-            EmbedWASignupPage
+            ProductsScreen
           ),
         }))
       )}

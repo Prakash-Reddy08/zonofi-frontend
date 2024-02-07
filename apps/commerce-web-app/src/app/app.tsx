@@ -14,7 +14,6 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { AppNavigator } from './navigation';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
-import { loadFacebookSDK } from '@zonofi/shared';
 
 const App = ({
   token,
@@ -55,10 +54,6 @@ const App = ({
       );
     }
   }, [principalWorkspaceId]);
-
-  React.useEffect(() => {
-    loadFacebookSDK();
-  }, []);
   
   return (
     <SafeAreaView style={{ height: '100%' }}>
