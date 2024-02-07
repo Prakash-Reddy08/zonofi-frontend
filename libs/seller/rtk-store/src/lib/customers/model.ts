@@ -866,4 +866,5 @@ export interface AssignTeamMemberOrCustomerRequest {
 export interface DeleteTeamMemberOrCustomerRequest {
   customerId: string;
   teamMemberId: string;
+  workspaceId: string;
 }
