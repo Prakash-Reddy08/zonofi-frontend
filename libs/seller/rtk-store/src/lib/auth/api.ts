@@ -140,11 +140,8 @@ export const userApi = Api.injectEndpoints({
         });
       },
     }),
-    getUserPermissions: build.mutation<
-      UserPermissionsResponse[],
-      UserPermissionsRequest
-    >({
-      query: (UserPermissionsRequest) => {
+    getUserPermissions: build.query<UserPermissionsResponse[], void>({
+      query: () => {
         return {
           url: 'workspaces/roles/details',
           method: 'GET',
@@ -254,7 +251,7 @@ export const {
   useRegenerateTokenMutation,
   useLogoutMutation,
   useLazyUserSubscriptionQuery,
-  useGetUserPermissionsMutation,
+  useLazyGetUserPermissionsQuery,
   useSubscribeAppMutation,
   useGetMappedWorkspacesForSupportUserMutation,
 } = userApi;

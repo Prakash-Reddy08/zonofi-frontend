@@ -1,10 +1,15 @@
 import React, { useContext, useMemo } from 'react';
 import { SVGS } from '@zonofi/seller-components';
-import { CustomerInviteResponse } from '@zonofi/seller-rtk-store';
+import {
+  CustomerInviteResponse,
+  dispatch,
+  updateIsInvite,
+} from '@zonofi/seller-rtk-store';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
 import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { Image, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet, View } from 'react-native';
+import { useNavigate } from 'react-router-dom';
 
 interface OnboardingInviteScreen {
   inviteDetails: CustomerInviteResponse;
@@ -18,8 +23,10 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const connectedPOD = useGetConnectedPOD();
+  const navigate = useNavigate();
 
   const formatNumber = (mobileNumber: string) => {
+    return mobileNumber;
     return (
       mobileNumber?.slice(0, 6) +
       '*'.repeat(3) +
@@ -28,6 +35,7 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
     );
   };
   const formatEmail = (email: string) => {
+    return email;
     let username = email?.split('@')[0];
     if (username?.length > 3) {
       return (
@@ -152,6 +160,24 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
         </View>
       </View>
       <View style={styles.button}>
+        <TouchableOpacity
+          style={[styles.loginBtn]}
+          onPress={() => {
+            dispatch(updateIsInvite(false));
+            navigate('/login');
+          }}
+        >
+          <Text
+            style={[
+              styles.loginBtnText,
+              {
+                ...theme.fontConfig.bold,
+              },
+            ]}
+          >
+            Go to Login
+          </Text>
+        </TouchableOpacity>
         <Button
           disabled={isBtnDisabled}
           variant={isBtnDisabled ? 'plain' : 'gradient'}
@@ -168,13 +194,13 @@ export const OnboardingInviteScreen: React.FC<OnboardingInviteScreen> = ({
           ]}
           outerStyle={styles.buttonOuter}
         />
-        <Text style={[styles.tandc, { color: colors.gray.primary }]}>
-          {Strings.AGREE_T_AND_C}
-          <TouchableOpacity onPress={() => {}}>
-            <Text style={styles.tandcLink}>Terms & Conditions</Text>
-          </TouchableOpacity>
-        </Text>
       </View>
+      <Text style={[styles.tandc, { color: colors.gray.primary }]}>
+        {Strings.AGREE_T_AND_C}
+        <TouchableOpacity onPress={() => {}}>
+          <Text style={styles.tandcLink}>Terms & Conditions</Text>
+        </TouchableOpacity>
+      </Text>
     </View>
   );
 };
@@ -248,14 +274,31 @@ const styles = StyleSheet.create({
     display: 'flex',
   },
   button: {
-    justifyContent: 'center',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    // justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  buttonOuter: {
+    marginLeft: 5,
+    flex: 1,
   },
   buttonText: {
     fontSize: 16,
     textAlign: 'center',
   },
-  buttonOuter: {
-    marginBottom: 10,
+  loginBtn: {
+    marginRight: 5,
+    border: '1px solid #5281B0',
+    borderRadius: 10,
+    flex: 1,
+    justifyContent: 'center',
+  },
+  loginBtnText: {
+    color: '#5281B0',
+    textAlign: 'center',
+    fontSize: 16,
   },
   tandc: {
     fontSize: 13,

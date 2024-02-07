@@ -39,7 +39,7 @@ import {
   useAddMfaChannelMutation,
   useAppSelector,
   useGetMappedWorkspacesForSupportUserMutation,
-  useGetUserPermissionsMutation,
+  useLazyGetUserPermissionsQuery,
   useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useVerifyOTPMutation,
@@ -71,7 +71,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
 
   const [getMappedWorkspacesForSupportUser] =
     useGetMappedWorkspacesForSupportUserMutation();
-  const [getUserPermissions] = useGetUserPermissionsMutation();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const ref = useBlurOnFulfill({ value: otp, cellCount: CELL_COUNT });
 
@@ -225,9 +225,7 @@ export const AddAuthChannelForm: React.FC<any> = () => {
         navigateToFunc(SUPER_ADMIN_ROUTES.ROLES_LIST);
       } else {
         if (!['support', 'admin'].includes(verifyOtpResponse?.data?.role)) {
-          getUserPermissions({
-            roleSlugs: verifyOtpResponse?.data?.workspaceRoles || [],
-          });
+          getUserPermissions();
         }
         fetchWorkspaces();
       }

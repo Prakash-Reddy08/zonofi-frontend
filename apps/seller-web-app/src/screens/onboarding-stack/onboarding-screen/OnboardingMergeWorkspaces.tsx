@@ -10,7 +10,9 @@ export const OnboardingMergeWorkspaces: React.FC<{
   email: string;
   phone: string;
   inviteId: string;
-}> = ({ gstNumber, email, inviteId, phone }) => {
+  onMergeSuccess: () => any;
+  onError: (errMsg: string) => any;
+}> = ({ gstNumber, email, inviteId, phone, onMergeSuccess, onError }) => {
   const [mergeWorkspaces, mergeWorkspacesResponse] =
     useMergeWorkspacesByGSTMutation();
 
@@ -25,6 +27,9 @@ export const OnboardingMergeWorkspaces: React.FC<{
   useEffect(() => {
     if (mergeWorkspacesResponse?.isSuccess && mergeWorkspacesResponse?.data) {
       console.log('merged');
+      onMergeSuccess();
+    } else if (mergeWorkspacesResponse?.isError) {
+      onError((mergeWorkspacesResponse?.error as any)?.data?.message);
     }
   }, [mergeWorkspacesResponse]);
 
