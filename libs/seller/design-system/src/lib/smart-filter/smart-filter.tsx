@@ -43,8 +43,10 @@ import {
 import { Picker } from '@react-native-picker/picker';
 import {
   CustomSvg,
+  Environment,
   ThemeContext,
   colors,
+  getConfigValue,
   textInputValidate,
 } from '@zonofi/shared';
 import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
@@ -96,6 +98,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   const optionOnlyKeyList = ['Scheme Status', 'Scheme Type', 'By Alphabets'];
   const optionNumOfColumnKeyList = ['By Alphabets'];
   const scrollViewRef = useRef() as any;
+  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const importSource = [
     {
@@ -104,19 +107,22 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
       selected: false,
       eitherOr: true,
     },
-    {
-      id: 'e-mail',
-      value: 'Email Order',
-      selected: false,
-      eitherOr: true,
-    },
-
-    {
-      id: 'dt-erp',
-      value: 'DT-ERP Order',
-      selected: false,
-      eitherOr: true,
-    },
+    ...(isPharmConnect
+      ? [
+          {
+            id: 'e-mail',
+            value: 'Email Order',
+            selected: false,
+            eitherOr: true,
+          },
+          {
+            id: 'dt-erp',
+            value: 'DT-ERP Order',
+            selected: false,
+            eitherOr: true,
+          },
+        ]
+      : []),
   ];
 
   useEffect(() => {
@@ -196,7 +202,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                     eitherOr: true,
                   },
-                  ...importSource
+                  ...importSource,
                 ],
               })
             );
@@ -208,7 +214,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 inputItems: importSource,
               })
             );
-            break;  
+            break;
           case ListInputItemOptions.distributors:
             workspaceId &&
               customersList({
@@ -490,10 +496,22 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 inputItems: [
                   { id: 'MAPPED', value: 'Mapped', selected: false },
                   { id: 'UNMAPPED', value: 'Un Mapped', selected: false },
-                  { id: 'PRODUCT_NOT_FOUND', value: 'Product Not Found', selected: false },
+                  {
+                    id: 'PRODUCT_NOT_FOUND',
+                    value: 'Product Not Found',
+                    selected: false,
+                  },
                   { id: 'LOCKED', value: 'Locked', selected: false },
-                  { id: 'MAPPING_FAILED', value: 'Mapping Failed', selected: false },
-                  { id: 'ORDER_SUBMITTED', value: 'Order Submitted', selected: false },
+                  {
+                    id: 'MAPPING_FAILED',
+                    value: 'Mapping Failed',
+                    selected: false,
+                  },
+                  {
+                    id: 'ORDER_SUBMITTED',
+                    value: 'Order Submitted',
+                    selected: false,
+                  },
                   { id: 'ORDER_CREATED', value: 'In Cart', selected: false },
                 ],
               })
