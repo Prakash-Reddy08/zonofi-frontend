@@ -52,7 +52,7 @@ export const CreateChannelModal = (props: ICreateChannelModalProps) => {
       props.setCreateModalOpen(false);
       const channel = createChannelResponse?.data;
       dispatch(updateCurrentChannel(channel?.id));
-      dispatch(upsertChannel(channel));
+      dispatch(upsertChannel({ [channel.id]: channel }));
     }
   }, [createChannelResponse]);
 

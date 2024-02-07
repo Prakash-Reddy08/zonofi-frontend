@@ -14,7 +14,6 @@ import {
   removeEvents,
   selectWorkspace,
   updateCurrentChannel,
-  updateCurrentThread,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -122,7 +121,6 @@ export const SideBarLeft: React.FC<SideBarLeftProps> = ({ tourRefs }) => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       dispatch(updateCurrentChannel(''));
-      dispatch(updateCurrentThread(''));
       dispatch(clearAllMessageData());
     };
 
