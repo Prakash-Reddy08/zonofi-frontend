@@ -6,16 +6,17 @@ import {
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import {
-  Channel,
   ChannelCustomer,
   ChannelTeamMember,
   ListInputItemOptions,
   dispatch,
   getConfigByTableKey,
+  getCurrentChannel,
   getSearchKey,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import ChannelDetailsMembersTable from '../channel-details-members-table/channel-details-members-table';
 
@@ -34,14 +35,14 @@ interface Tab {
 type Tabs = Record<string, Tab>;
 
 export interface IChannelMemberDetailsProps {
-  channelData: Channel;
   onOpenAddChannelMembers: (val: string) => void;
 }
 
 export default function ChannelMemberDetails(
   props: IChannelMemberDetailsProps
 ) {
-  const { channelData, onOpenAddChannelMembers } = props;
+  const { onOpenAddChannelMembers } = props;
+  const channelData = useAppSelector(getCurrentChannel);
   const [selectedTab, setSelectedTab] = React.useState<string>('customer');
   const searchTerm = useAppSelector(getSearchKey);
   const [filteredCustomers, setFilteredCustomers] = React.useState<
@@ -59,7 +60,7 @@ export default function ChannelMemberDetails(
     getConfigByTableKey('commsDetailsTeamMembers')
   );
 
-  const { customers, teamMembers } = channelData?.channelMembers || {};
+  const { customers, teamMembers } = channelData || {};
 
   const searchCustomer: (x: ChannelCustomer) => boolean = (x) =>
     (x?.companyName
@@ -111,7 +112,7 @@ export default function ChannelMemberDetails(
 
   const requiredTabs = React.useMemo(() => {
     const tabs =
-      channelData?.type === 'principal'
+      channelData?.type === ChannelTypeEnum.PRINCIPAL
         ? ['teamMember']
         : ['customer', 'teamMember'];
     setSelectedTab(tabs[0]);

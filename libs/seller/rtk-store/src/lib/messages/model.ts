@@ -1,4 +1,4 @@
-import { MessageTypeEnum } from '@zonofi/shared';
+import { PnGcmMessageType } from '@zonofi/shared';
 
 export interface PubNubMessage {
   entity: Message;
@@ -71,7 +71,7 @@ export enum MessageContentType {
   CLMA = 'CLMA',
 }
 
-export interface PnGcm {
+interface PnGcm {
   data: PnGcmData;
   android?: Android;
 }
@@ -82,13 +82,13 @@ interface DownloadMessage {
   id: string;
   workspaceId: string;
 }
-export interface PnGcmData {
+interface PnGcmData {
   notification: Notification | string;
   eventDate: string;
   eventId: string;
   eventType?: EventType;
-  messageType: MessageTypeEnum;
-  messageSubType?: MessageTypeEnum;
+  messageType: PnGcmMessageType;
+  messageSubType?: PnGcmMessageType;
   inviteId?: string;
   customerName?: string;
   workspace?: MessageWorkspace;
@@ -116,7 +116,7 @@ export interface MessageWorkspace {
   id: string;
   name: string;
 }
-export interface Android {
+interface Android {
   priority: string;
   importance: string;
 }

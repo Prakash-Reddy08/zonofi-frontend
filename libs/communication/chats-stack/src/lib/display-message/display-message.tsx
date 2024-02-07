@@ -1,7 +1,6 @@
 import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import {
   AppId,
-  ChannelType,
   MessageType,
   downloadFile,
   openFileInNewTab,
@@ -9,9 +8,10 @@ import {
 import React, { useMemo, useState } from 'react';
 import './display-message.scss';
 import {
+  ChannelTypeEnum,
   Media,
   MessageEnvelope,
-  getAllChannels,
+  getAllChannelsAndThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -39,17 +39,29 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const { message, actions, channel, timetoken } = envelope;
-  const currentChannel = useAppSelector(getAllChannels)?.[channel];
+  const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const appId = currentChannel?.appId as AppId;
-  const channelType = currentChannel?.type as ChannelType;
+  const channelType = currentChannel?.type;
   const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {});
   const messageUpdated = actions?.['updated'] || {};
-  const editTimeToken = Object.values(messageUpdated)?.[0]?.[0].actionTimetoken;
-  const editedText = Object.keys(messageUpdated)?.[0];
-  const initialText = editedText || message?.text;
 
-  const [text, setText] = useState(initialText);
+  const editTimeToken = Object.values(messageUpdated)?.[0]?.[0].actionTimetoken;
+
+  const editedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
+
+  const initialText = message?.text;
+
+  const [text, setText] = useState(message?.text);
+
   const [mediaIds, setMediaIds] = useState<string[]>(initialMediaIds);
+
+  React.useEffect(() => {
+    if (editedText && editedText !== text) {
+      setText(editedText);
+    }
+  }, [editedText, text]);
 
   const media = useMemo(
     () => message?.media?.filter((f) => !mediaIds?.includes(f._id)),
@@ -246,7 +258,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   switch (channelType) {
-    case ChannelType.APP: {
+    case ChannelTypeEnum.APP: {
       if (
         currentChannel.appId === AppId.order ||
         currentChannel.appId === AppId.claim

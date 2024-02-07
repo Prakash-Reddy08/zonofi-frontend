@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { Api } from '../api';
 import { CreateIssueThread, SearchThreadsResponse, Thread } from './model';
-import { upsertThread, updateCurrentThread } from './slice';
+import { updateCurrentChannel, upsertChannel } from '../channel';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -23,17 +23,17 @@ export const threadApi = Api.injectEndpoints({
             } else {
               thread = data;
             }
+            const { id, channelName } = thread;
             dispatch(
-              upsertThread({
-                [thread?.id]: {
-                  id: thread?.id,
-                  title: thread?.channelName,
-                  latestMessage: thread?.channelName,
+              upsertChannel({
+                [id]: {
+                  ...thread,
+                  latestMessage: channelName,
                   latestMessageTimeToken: Date.now() + '0000',
                 },
               })
             );
-            dispatch(updateCurrentThread(thread?.id));
+            dispatch(updateCurrentChannel(id));
           })
           .catch((error) => console.log(error));
       },

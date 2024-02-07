@@ -9,11 +9,7 @@ import {
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '../threads-list-left-container';
 import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
-import {
-  getCurrentThreadId,
-  getIsCreateNewThread,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getIsCreateNewThread, useAppSelector } from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
@@ -50,13 +46,12 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.alignSelfStretch,
     ...globalStyles.flex1,
     ...globalStyles.flexColumn,
-  }
+  },
 });
 
 export const ThreadsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
-  const threadId = useAppSelector(getCurrentThreadId);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
@@ -85,9 +80,7 @@ export const ThreadsListScreen: React.FC = () => {
               <CreateThreadPanel />
             ) : (
               <Conversation
-                isThread={true}
                 openDetailsDrawer={openChannelDetails}
-                currentChannelId={threadId}
                 canType={true}
               />
             )}
