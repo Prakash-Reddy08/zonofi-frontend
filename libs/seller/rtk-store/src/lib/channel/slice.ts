@@ -12,6 +12,7 @@ import { MultiToastType, UnreadMessageCount } from '@zonofi/shared';
 import {
   updateChannelListForSearchQueryHelper,
   updateChannelListForUnreadHelper,
+  getChannelsAndFolders,
 } from './helpers';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
@@ -121,33 +122,9 @@ export const commsSlice = createSlice({
       state.channelListSearchQuery = action.payload;
     },
     addChannelsAndFolders(state, action: PayloadAction<ChannelListResponse>) {
-      const convertFolderToStoredFolder = (folder: Folder): StoredFolder => ({
-        ...folder,
-        channels: folder.channels?.map((channel) => channel.id) || [],
-        subFolders: folder.subFolders?.map(convertFolderToStoredFolder),
-      });
+      const { folders, channels } = getChannelsAndFolders(action.payload);
 
-      const getFolders = (
-        folders: Folder[] | undefined,
-        parentId: string | null = null
-      ): Folder[] => {
-        if (!folders) return [];
-
-        return folders.flatMap((folder) => [
-          { ...folder, parentId },
-          ...getFolders(folder.subFolders, folder.id),
-        ]);
-      };
-
-      const { folders, rootChannels } = action.payload;
-      const allFolders = getFolders(folders);
-      const storedFolders = allFolders.map(convertFolderToStoredFolder);
-      const nestedChannels = allFolders.flatMap(
-        (folder) => folder.channels || []
-      );
-      const allChannels = [...nestedChannels, ...rootChannels];
-
-      allChannels.forEach((channel) => {
+      channels.forEach((channel) => {
         const targetState =
           channel.type === 'app' ? state.appChannels : state.channels;
 
@@ -162,7 +139,7 @@ export const commsSlice = createSlice({
       });
 
       state.folders = Object.fromEntries(
-        storedFolders.map((folder) => [folder.id, folder])
+        folders.map((folder) => [folder.id, folder])
       );
       state.tempFolderData = state.folders;
     },
