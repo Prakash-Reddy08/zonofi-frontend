@@ -10,6 +10,7 @@ import {
   ThemeContext,
   colors,
   getDocumentAsync,
+  TexWithTruncate,
 } from '@zonofi/shared';
 import {
   dispatch,
@@ -27,7 +28,6 @@ import { useNavigate } from 'react-router-dom';
 import { UploadOrderHeader } from '@zonofi/commerce-order-stack';
 import {
   Image,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -35,8 +35,6 @@ import {
 } from 'react-native';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
-import * as XLSX from 'xlsx';
-import IframeComm from 'react-iframe-comm';
 interface fileData {
   uri: string;
   type: string;
@@ -153,117 +151,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
     dispatch(updateHeaderVisible(false));
     navigateFunctions.navigateToManualOrderFromCreateOrderDropdown();
   };
-
-  const renderPdfPreview = (uri: string) => {
-    const attributes = {
-      src: `${uri}`,
-      width: '100%',
-      height: '100%',
-      frameBorder: 0,
-    };
-    return (
-      <View style={{ width: 500, minHeight: 600 }}>
-        <IframeComm
-          attributes={{ ...attributes }}
-          handleReceiveMessage={() => {}}
-        />
-      </View>
-    );
-  };
-
-  useEffect(() => {
-    if (
-      fileData?.type === DocumentMimeTypes.XLSX ||
-      fileData?.type === DocumentMimeTypes.CSV ||
-      fileData?.type === DocumentMimeTypes.TXT ||
-      fileData?.type === DocumentMimeTypes.XLS
-    ) {
-      const base64Data = fileData?.data;
-      const workbook = XLSX.read(base64Data, { type: 'base64' });
-      const sheetName = workbook.SheetNames[0];
-      const sheet = workbook.Sheets[sheetName];
-      const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-      setExcelData(jsonData);
-    }
-  }, [fileData]);
-
-  const renderPreview = () => {
-    const maxCells = Math.max(...excelData.map((row) => row.length));
-    const padRow = (row, maxCells) => {
-      const paddedRow = [...row];
-      while (paddedRow.length < maxCells) {
-        paddedRow.push('');
-      }
-      return paddedRow;
-    };
-    const headerIndex = excelData[0]?.length > 1 ? 0 : 1;
-    const paddedHeader = padRow(excelData[0], maxCells);
-    return (
-      <ScrollView
-        style={styles.container}
-        showsVerticalScrollIndicator={true}
-        showsHorizontalScrollIndicator={true}
-      >
-        <View style={styles.tableContainer}>
-          <View style={styles.tableHeader}>
-            {paddedHeader.map((header, index) => (
-              <Text
-                key={index}
-                style={[
-                  styles.headerCell,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                  },
-                ]}
-              >
-                {header}
-              </Text>
-            ))}
-          </View>
-          <View style={styles.tableBody}>
-            {excelData.slice(1).map((row, rowIndex) => (
-              <View key={rowIndex} style={[styles.row]}>
-                {padRow(row, maxCells).map((cell, cellIndex) => (
-                  <Text
-                    key={cellIndex}
-                    style={[
-                      styles.cell,
-                      {
-                        color: theme.text.primary,
-                        fontFamily:
-                          headerIndex === rowIndex + 1
-                            ? theme.fontConfig.semiBold.fontFamily
-                            : theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    {cell}
-                  </Text>
-                ))}
-              </View>
-            ))}
-          </View>
-        </View>
-      </ScrollView>
-    );
-  };
-
-  const getPreview = () => {
-    switch (fileData?.type) {
-      case DocumentMimeTypes.PDF:
-        return renderPdfPreview(fileData?.uri);
-      case DocumentMimeTypes.XLSX:
-      case DocumentMimeTypes.CSV:
-      case DocumentMimeTypes.TXT:
-      case DocumentMimeTypes.XLS:
-        return renderPreview();
-
-      default:
-        return null;
-    }
-  };
-
+ 
   const renderUploadErrorModal = () => {
     return (
       <View>
@@ -418,7 +306,7 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
             openFileSelector={openFileSelector}
             uploadFile={uploadFile}
             cancelUpload={cancelUpload}
-            preview={getPreview()}
+            fileData={fileData}
           />
         </View>
       )}
@@ -526,8 +414,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderLeftWidth: 0,
     borderColor: '#ccc',
-    maxWidth: 145,
-    minWidth: 145,
+    minWidth: 100,
     backgroundColor: '#f0f0f0',
   },
   tableBody: {
@@ -545,8 +432,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     borderRightWidth: 1,
     borderRightColor: '#ccc',
-    maxWidth: 145,
-    minWidth: 145,
+    minWidth: 100,
     borderBottomWidth: 1,
     borderBottomColor: '#ccc',
   },

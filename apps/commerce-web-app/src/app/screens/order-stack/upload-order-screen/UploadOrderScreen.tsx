@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   ThemeContext,
@@ -9,12 +9,19 @@ import {
   Modal,
   checkIsValidFile,
   SHARED_SVGS,
+  ExcelPreview,
 } from '@zonofi/shared';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
+import IframeComm from 'react-iframe-comm';
+interface fileData {
+  uri: string;
+  type: string;
+  data: any;
+}
 
 export interface UploadOrderScreenProps {
   fileUploaded: boolean;
@@ -22,7 +29,7 @@ export interface UploadOrderScreenProps {
   openFileSelector: () => void;
   uploadFile: () => void;
   cancelUpload: () => void;
-  preview: JSX.Element;
+  fileData: fileData;
 }
 
 export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
@@ -31,7 +38,7 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   openFileSelector,
   uploadFile,
   cancelUpload,
-  preview,
+  fileData,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -42,6 +49,27 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  const animations = () => {
+    if (fileUploaded) {
+      Animated.timing(slideAnim, {
+        toValue: -200,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
+    } else {
+      Animated.timing(slideAnim, {
+        toValue: 0, // center
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
+  useEffect(() => {
+    animations();
+  }, [fileUploaded]);
 
   useEffect(() => {
     if (uploadedFileDetails) {
@@ -56,6 +84,23 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
       }
     }
   }, [uploadedFileDetails]);
+
+  const renderPdfPreview = (uri: string) => {
+    const attributes = {
+      src: `${uri}`,
+      width: '100%',
+      height: '100%',
+      frameBorder: 0,
+    };
+    return (
+      <View style={{ width: 500, minHeight: 600 }}>
+        <IframeComm
+          attributes={{ ...attributes }}
+          handleReceiveMessage={() => {}}
+        />
+      </View>
+    );
+  };
 
   const renderCancelUploadModal = () => {
     return (
@@ -151,7 +196,18 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
           },
         ]}
       >
-        <View style={styles.contentMain}>
+        <Animated.View
+          style={[
+            styles.contentMain,
+            {
+              transform: [
+                {
+                  translateX: slideAnim,
+                },
+              ],
+            },
+          ]}
+        >
           <View style={styles.contentSectionOne}>
             <Text
               style={[
@@ -312,18 +368,8 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
               },
             ]}
           />
-        </View>
-        <View
-          style={{
-            backgroundColor: theme.drawer.background,
-            width: '35%',
-            zIndex: 999999,
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          {fileUploaded && preview}
-        </View>
+        </Animated.View>
+        {fileUploaded && <ExcelPreview fileData={fileData} />}
       </View>
       <Modal
         open={cancelUploadWarningModal}
@@ -355,7 +401,7 @@ const styles = StyleSheet.create({
     maxHeight: '89vh',
     flexDirection: 'row',
     textAlign: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
   },
   contentMain: {
     width: '40%',

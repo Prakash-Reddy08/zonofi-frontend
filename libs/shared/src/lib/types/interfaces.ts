@@ -965,6 +965,7 @@ export interface FileUploadOutput {
   data: any;
 }
 
+
 interface CartButton {
   background: string;
   iconColor: string;
@@ -983,6 +984,16 @@ export enum CurrentTheme {
   light = 'light',
   dark = 'dark',
   zonoDigital = 'zonoDigital',
+}
+
+export enum DocumentMimeTypes {
+  PDF = 'application/pdf',
+  JPEG = 'image/jpeg',
+  PNG = 'image/png',
+  XLS = 'application/vnd.ms-excel',
+  XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  CSV = 'text/csv',
+  TXT = 'text/plain',
 }
 
 export interface TagStyle {
