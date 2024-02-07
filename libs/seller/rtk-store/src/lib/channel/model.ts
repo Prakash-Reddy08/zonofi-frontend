@@ -38,7 +38,7 @@ export interface Channel {
   profilePic: null;
   updatedBy: null;
   workspaceId: string;
-  description: null;
+  description: string;
   ownerId: null;
   appId: string;
   type: string;
@@ -125,22 +125,26 @@ export interface ChannelDetails {
   createdAt: string;
   updatedAt: string;
   channelName: string;
-  linkedWorkspaceId: null;
+  linkedWorkspaceId: string;
   accessType: string;
   profilePic: null;
   updatedBy: null;
   emojiId: string;
-  description: null;
+  description: string;
   ownerId: null;
-  isDefault: boolean;
+  isDefault?: boolean;
   appId: string;
   channelType: string;
-  channelSubType: null;
+  channelSubType?: string;
   customerId: null;
   workspaceId: string;
   folderId: string;
-  customers: ChannelCustomer[];
-  teamMembers: ChannelTeamMember[];
+  role?: ChannelMemberRole;
+  customers?: ChannelCustomer[];
+  teamMembers?: ChannelTeamMember[];
+  latestMessage?: string;
+  latestMessageTimeToken?: string;
+  type: string;
 }
 
 export interface ChannelCustomer {
@@ -191,4 +195,11 @@ export interface ChannelMedia {
   filename: string;
   type: string;
   file: string;
+}
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
 }

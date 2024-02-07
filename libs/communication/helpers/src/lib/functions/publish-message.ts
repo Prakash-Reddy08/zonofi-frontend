@@ -1,11 +1,11 @@
 import {
   dispatch,
-  upsertThread,
   getAllChannels,
   store,
   Media,
   upsertMessage,
   MessagePayload,
+  upsertChannel,
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
 
@@ -33,8 +33,9 @@ const updateLatestMessageInChannelMetaData = async (
 
     if (isThread) {
       dispatch(
-        upsertThread({
+        upsertChannel({
           [channelId]: {
+            channelType: 'TH',
             latestMessage: message,
             latestMessageTimeToken: Date.now() + '0000',
           },

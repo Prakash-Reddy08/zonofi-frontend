@@ -293,23 +293,20 @@ export const AddChannelMembersModalContent = (
       const members = selectedIds?.map((id) => ({
         inviteId: id,
       }));
-      let updateMembers: ChannelMembers = {
-        customers: selectedType === 'customers' ? members : [],
-        teamMembers: selectedType === 'teamMembers' ? members : [],
-      };
-      if (channel.channelMembers) {
-        const existingMembers = channel.channelMembers;
-        const { customers, teamMembers } = existingMembers;
-        updateMembers = {
-          customers: [...updateMembers.customers, ...customers],
-          teamMembers: [...updateMembers.teamMembers, ...teamMembers],
-        };
-      }
+      const { customers, teamMembers } = channel;
       setChannelMemberList((prev) => [...prev, ...selectedIds]);
       dispatch(
         upsertChannel({
-          ...channel,
-          channelMembers: updateMembers,
+          [channel.id]: {
+            customers: [
+              ...(selectedType === 'customers' ? members : []),
+              ...(customers||[]),
+            ],
+            teamMembers: [
+              ...(selectedType === 'teamMembers' ? members : []),
+              ...(teamMembers||[]),
+            ],
+          },
         })
       );
       setSelectedIds([]);
@@ -453,7 +450,6 @@ export const AddChannelMembersModalContent = (
             setChannelMemberList={setChannelMemberList}
             setSelectedIds={setSelectedIds}
             selectedIds={selectedIds}
-            handleNavigate={() => {}}
           />
         )}
       </div>

@@ -1,6 +1,5 @@
 import {
   AddChannelMemberRequest,
-  ChannelMembers,
   dispatch,
   getCurrentChannel,
   getUser,
@@ -90,24 +89,21 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
 
   useEffect(() => {
     if (addResponse?.isSuccess) {
+      const { customers, teamMembers } = channel;
       const member = { inviteId: memberId };
-      let updateMembers: ChannelMembers = {
-        customers: type === 'customers' ? [member] : [],
-        teamMembers: type === 'teamMembers' ? [member] : [],
-      };
-      if (channel.channelMembers) {
-        const existingMembers = channel.channelMembers;
-        const { customers, teamMembers } = existingMembers;
-        updateMembers = {
-          customers: [...updateMembers.customers, ...customers],
-          teamMembers: [...updateMembers.teamMembers, ...teamMembers],
-        };
-      }
       addMember(memberId);
       dispatch(
         upsertChannel({
-          ...channel,
-          channelMembers: updateMembers,
+          [channel.id]: {
+            customers: [
+              ...(type === 'customers' ? [member] : []),
+              ...(customers || []),
+            ],
+            teamMembers: [
+              ...(type === 'teamMembers' ? [member] : []),
+              ...(teamMembers || []),
+            ],
+          },
         })
       );
     } else {
@@ -117,21 +113,16 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
 
   useEffect(() => {
     if (removeResponse?.isSuccess) {
-      if (channel?.channelMembers) {
-        const existingMembers = channel.channelMembers;
-        const { customers, teamMembers } = existingMembers;
-        const updatedMembers = {
-          customers: customers.filter((x) => x.inviteId !== memberId),
-          teamMembers: teamMembers.filter((x) => x.inviteId !== memberId),
-        };
-        removeMember(memberId);
-        dispatch(
-          upsertChannel({
-            ...channel,
-            channelMembers: updatedMembers,
-          })
-        );
-      }
+      const { customers, teamMembers } = channel;
+      removeMember(memberId);
+      dispatch(
+        upsertChannel({
+          [channel.id]: {
+            customers: customers?.filter((x) => x.inviteId !== memberId),
+            teamMembers: teamMembers?.filter((x) => x.inviteId !== memberId),
+          },
+        })
+      );
     }
   }, [removeResponse]);
 

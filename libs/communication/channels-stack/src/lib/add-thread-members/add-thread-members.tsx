@@ -88,7 +88,7 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
     //   if (!_.isUndefined(viewId) || !_.isUndefined(alphabetsId)) {
     //     setFilters(customersResponse?.data?.customers ?? []);
     //   } else {
-    setFilterdCustomersList(currentChannel?.channelMembers?.customers ?? []);
+    setFilterdCustomersList(currentChannel?.customers ?? []);
     // }
     // }
   }, [currentChannel]);
@@ -111,34 +111,6 @@ export const AddThreadMembers: React.FC<AddThreadMembersProps> = ({
     pageNo,
     pageSize,
   ]);
-
-  //   useEffect(() => {
-  //     if (addResponse?.isSuccess) {
-  //       const members = selectedIds?.map((id) => ({
-  //         inviteId: id,
-  //       }));
-  //       let updateMembers: ChannelMembers = {
-  //         customers: selectedType === 'customers' ? members : [],
-  //         teamMembers: selectedType === 'teamMembers' ? members : [],
-  //       };
-  //       if (channel.channelMembers) {
-  //         const existingMembers = channel.channelMembers;
-  //         const { customers, teamMembers } = existingMembers;
-  //         updateMembers = {
-  //           customers: [...updateMembers.customers, ...customers],
-  //           teamMembers: [...updateMembers.teamMembers, ...teamMembers],
-  //         };
-  //       }
-  //       setChannelMemberList((prev) => [...prev, ...selectedIds]);
-  //       dispatch(
-  //         upsertChannel({
-  //           ...channel,
-  //           channelMembers: updateMembers,
-  //         })
-  //       );
-  //       setSelectedIds([]);
-  //     }
-  //   }, [addResponse]);
 
   return (
     <Modal

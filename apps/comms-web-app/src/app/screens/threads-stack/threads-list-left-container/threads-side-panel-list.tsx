@@ -8,7 +8,7 @@ import {
   getSelectedPrincipalAccount,
   getUnreadMesssageCount,
   getWorkspaceId,
-  upsertThread,
+  upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
@@ -25,9 +25,9 @@ export const ThreadsSidePanelList: React.FC = () => {
   );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   useEffect(() => {
-    dispatch(upsertThread(channelMetadata));
+    dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
-  const allThreads = useAppSelector(getAllThreads);
+  const allThreads = Object.values(useAppSelector(getAllThreads));
 
   const threadData = useMemo(
     () =>

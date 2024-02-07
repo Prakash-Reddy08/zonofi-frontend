@@ -161,7 +161,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         '.pn-msg-welcome'
       ) as HTMLDivElement;
       const firstMessage = listRef.current?.querySelector(
-        '.pn-msg'
+        '.pn-msg__dateSeparator' || '.pn-msg'
       ) as HTMLDivElement;
       await fetchHistory();
       if (listRef.current?.scroll)
