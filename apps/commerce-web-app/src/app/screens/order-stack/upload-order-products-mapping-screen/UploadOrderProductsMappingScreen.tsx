@@ -10,7 +10,6 @@ import {
   ThemeContext,
   colors,
   getDocumentAsync,
-  TexWithTruncate,
 } from '@zonofi/shared';
 import {
   dispatch,
@@ -20,7 +19,6 @@ import {
   updateHeaderVisible,
   useAppSelector,
   useUploadOrderFileMutation,
-  DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
 import { UploadOrderScreen } from '../upload-order-screen/UploadOrderScreen';
 import { ProductsMappingScreen } from '../products-mapping-screen/ProductsMappingScreen';
@@ -53,7 +51,6 @@ export const UploadOrderProductsMappingScreen: React.FC = () => {
   const [uploadErrorModal, setUploadErrorModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState<any>('');
   const [ticketCreated, setTicketCreated] = useState(false);
-  const [excelData, setExcelData] = useState([]);
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
     type: '',

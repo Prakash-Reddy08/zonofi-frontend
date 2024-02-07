@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import {
   StyleProp,
@@ -8,6 +8,7 @@ import {
   ScrollView,
   TouchableOpacity,
   useWindowDimensions,
+  Animated,
 } from 'react-native';
 import { TexWithTruncate } from '../text-with-truncate/text-with-truncate';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -18,8 +19,6 @@ interface FileData {
   type: string;
   data?: any;
 }
-
-/* eslint-disable-next-line */
 export interface ExcelPreviewProps {
   fileData: FileData;
   containerStyle?: StyleProp<ViewStyle>;
@@ -35,6 +34,21 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
   const [extended, setExtended] = useState(false);
   const windowWidth = useWindowDimensions().width;
   const windowHeight = useWindowDimensions().height;
+
+  const animatedWidth = new Animated.Value(0);
+
+  const animations = () => {
+    Animated.timing(animatedWidth, {
+      toValue: extended ? 1 : 0,
+      duration: 120,
+      useNativeDriver: false,
+    }).start();
+  };
+
+  React.useEffect(() => {
+    animations();
+  }, [extended]);
+
   React.useEffect(() => {
     if (
       fileData?.type === DocumentMimeTypes.XLSX ||
@@ -50,7 +64,6 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
       setExcelData(jsonData);
     }
   }, [fileData]);
-
 
   const renderPreview = () => {
     let filteredExcelData: string[][] = [];
@@ -82,7 +95,7 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
 
     return (
       <ScrollView
-        style={styles.container}
+        style={[styles.container, { marginLeft: extended ? 48 : 0 }]}
         showsVerticalScrollIndicator={true}
         showsHorizontalScrollIndicator={true}
       >
@@ -109,7 +122,7 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
                   >
                     <TexWithTruncate
                       title={header}
-                      truncateValue={30}
+                      truncateValue={extended ? 40 : 30}
                       fontFamily={theme.fontConfig.semiBold.fontFamily}
                     />
                   </th>
@@ -140,7 +153,7 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
                               ? theme.fontConfig.semiBold.fontFamily
                               : theme.fontConfig.regular.fontFamily
                           }
-                          truncateValue={25}
+                          truncateValue={extended ? 40 : 25}
                         />
                       </td>
                     );
@@ -154,51 +167,111 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
     );
   };
 
-  return (
-    <View
-      style={{
-        backgroundColor: theme.drawer.background,
-        width: extended ? '96%' : '35%',
-        zIndex: 9999999,
-        display: 'flex',
-        position: 'absolute',
-        top: 0,
-        bottom: 0,
-        left: 'auto',
-        right: 0,
-        flexDirection: 'row',
-        borderLeftWidth: 0.5,
-        borderLeftColor: '#DFE0E0',
-        borderStyle: 'solid',
-        elevation: 3, // Android elevation
-        shadowColor: '#00000029',
-        shadowOffset: {
-          width: 0,
-          height: 3,
-        },
-        shadowOpacity: 0.6,
-        shadowRadius: 6,
-      }}
-    >
-      <TouchableOpacity
-        style={{
-          position: 'absolute',
-          left: -40,
-          top: windowHeight / 2 - 358 / 2,
-        }}
-        onPress={() => setExtended(!extended)}
+  const renderPdfPreview = () => {
+    return (
+      <View
+        style={[
+          { width: '97.5%', height: '100%' },
+          { marginLeft: extended ? 48 : 0 },
+        ]}
       >
-        <SHARED_SVGS.ExtendedIcon />
-      </TouchableOpacity>
-      {renderPreview()}
-    </View>
+        <iframe
+          src={fileData?.uri}
+          width="100%"
+          height="100%"
+          title="Example Iframe"
+          className=''
+          style={{ margin: 0, borderWidth: 0 }}
+        ></iframe>
+      </View>
+    );
+  };
+
+  return (
+    <Animated.View
+      style={[
+        styles.container1,
+        {
+          backgroundColor: theme.drawer.background,
+          width: animatedWidth.interpolate({
+            inputRange: [0, 1],
+            outputRange: ['35%', '100%'],
+          }),
+        },
+      ]}
+    >
+      <div
+        style={{
+          cursor: 'pointer',
+          position: 'absolute',
+          left: extended ? 0 : -40,
+          top: windowHeight / 2 - 358 / 2,
+          transform: extended ? 'scaleX(-1)' : 'none',
+          transition: 'transform 0.3s ease',
+        }}
+        onClick={() => setExtended(!extended)}
+      >
+        <SHARED_SVGS.ExtendedIcon
+          text={extended ? ' ' : 'EXTENDED PREV'}
+          extended={true}
+        />
+      </div>
+      {extended && (
+        <TouchableOpacity onPress={() => setExtended(!extended)}>
+          <p
+            style={{
+              whiteSpace: 'nowrap',
+              top: windowHeight / 2 - 214 / 2,
+              transform: 'rotate(270deg)',
+              ...styles.shotendText,
+            }}
+          >
+            SHORTEND PREV
+          </p>
+        </TouchableOpacity>
+      )}
+      {fileData?.type === DocumentMimeTypes?.PDF
+        ? renderPdfPreview()
+        : renderPreview()}
+    </Animated.View>
   );
 };
 
-export default ExcelPreview
+export default ExcelPreview;
 
 const styles = StyleSheet.create({
   container: {
     width: '99.5%',
+  },
+  container1: {
+    zIndex: 9999999,
+    display: 'flex',
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 'auto',
+    right: 0,
+    flexDirection: 'row',
+    borderLeftWidth: 0.5,
+    borderLeftColor: '#DFE0E0',
+    borderStyle: 'solid',
+    elevation: 3, // Android elevation
+    shadowColor: '#00000029',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+  },
+  shotendText: {
+    position: 'absolute',
+    left: -40,
+    zIndex: 900000000,
+    fontSize: 12,
+    fontFamily: 'SegoeUI-Bold, Segoe UI',
+    fontWeight: '700',
+    color: '#fff',
+    letterSpacing: '0.12em',
   },
 });
