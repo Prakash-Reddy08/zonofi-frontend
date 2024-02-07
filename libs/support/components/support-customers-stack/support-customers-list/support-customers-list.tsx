@@ -15,7 +15,7 @@ import {
   updateSelectedPrincipal,
   updateUser,
   useAppSelector,
-  useGetUserPermissionsMutation,
+  useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
   useLoginOnBehalfMutation,
   WorkspaceRoleEntry,
@@ -32,7 +32,6 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
 }) => {
   const [onLoginOnBehalf, onLoginOnBehalfResponse] = useLoginOnBehalfMutation();
   const [fetchWorkspaces, workspaceResponse] = useLazyGetWorkspaceQuery();
-  const [fetchUserPermissions] = useGetUserPermissionsMutation();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedUserData, setSelectedUserData] = useState<WorkspaceRoleEntry>({
     startDate: '',

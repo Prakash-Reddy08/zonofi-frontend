@@ -43,7 +43,7 @@ import {
   updateUserRoles,
   updateLoginTime,
   useGetMappedWorkspacesForSupportUserMutation,
-  useGetUserPermissionsMutation,
+  useLazyGetUserPermissionsQuery,
 } from '@zonofi/seller-rtk-store';
 import OtpLockMessage from '../otp-lock-message/otp-lock-message';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -103,7 +103,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
   const [getMappedWorkspacesForSupportUser] =
     useGetMappedWorkspacesForSupportUserMutation();
-  const [getUserPermissions] = useGetUserPermissionsMutation();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -186,9 +186,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateFunction(SUPER_ADMIN_ROUTES.ROLES_LIST);
         } else {
           if (!['support', 'admin'].includes(verifyUserResponse?.data?.role)) {
-            getUserPermissions({
-              roleSlugs: verifyUserResponse?.data?.workspaceRoles || [],
-            });
+            getUserPermissions();
           }
           fetchWorkspaces();
         }

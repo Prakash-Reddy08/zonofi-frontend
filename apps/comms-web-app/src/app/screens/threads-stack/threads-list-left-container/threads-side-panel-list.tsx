@@ -53,6 +53,7 @@ export const ThreadsSidePanelList: React.FC = () => {
         flexDirection: 'column',
         justifyContent: 'flex-start',
         overflowY: 'auto',
+        overflowX: 'hidden',
       }}
     >
       {threadData.map((tab) => (

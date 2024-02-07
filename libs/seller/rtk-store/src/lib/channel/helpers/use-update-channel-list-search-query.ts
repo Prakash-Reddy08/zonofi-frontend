@@ -1,4 +1,3 @@
-import React from 'react';
 import { StoredFolder } from '../model';
 import { CommsState } from '../slice';
 
