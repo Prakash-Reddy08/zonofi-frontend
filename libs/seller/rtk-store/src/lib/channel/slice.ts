@@ -172,8 +172,14 @@ export const commsSlice = createSlice({
       const data = action.payload;
 
       for (const cId in data) {
+        const oldData = {
+          ...state.channels,
+          ...state.appChannels,
+          ...state.threads,
+        }[cId];
         const newData = data[cId];
-        const { type, channelType } = newData;
+        const updatedData = { ...(oldData || {}), ...newData };
+        const { type, channelType } = updatedData;
         const targetState =
           type === ChannelTypeEnum.APP
             ? state.appChannels
@@ -181,10 +187,7 @@ export const commsSlice = createSlice({
             ? state.threads
             : state.channels;
 
-        const oldData = targetState[cId];
-        targetState[cId] = oldData
-          ? { ...oldData, ...newData }
-          : (newData as ChannelDetails);
+        targetState[cId] = updatedData as ChannelDetails;
       }
 
       state.tempThreadsData = state.threads;

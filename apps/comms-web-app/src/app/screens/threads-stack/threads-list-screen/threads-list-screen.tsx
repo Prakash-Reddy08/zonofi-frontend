@@ -79,10 +79,7 @@ export const ThreadsListScreen: React.FC = () => {
             {isCreateNewThread ? (
               <CreateThreadPanel />
             ) : (
-              <Conversation
-                openDetailsDrawer={openChannelDetails}
-                canType={true}
-              />
+              <Conversation openDetailsDrawer={openChannelDetails} />
             )}
           </section>
         </div>

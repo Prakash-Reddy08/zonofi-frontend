@@ -145,6 +145,7 @@ export interface ChannelDetails {
   latestMessage?: string;
   latestMessageTimeToken?: string;
   type: string;
+  isActive: boolean;
 }
 
 export interface ChannelCustomer {

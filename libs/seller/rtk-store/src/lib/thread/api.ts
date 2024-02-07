@@ -1,6 +1,11 @@
 import _ from 'lodash';
 import { Api } from '../api';
-import { CreateIssueThread, SearchThreadsResponse, Thread } from './model';
+import {
+  CreateIssueThread,
+  SearchThreadsResponse,
+  Thread,
+  UpdateThreadStateResponse,
+} from './model';
 import { updateCurrentChannel, upsertChannel } from '../channel';
 
 export const threadApi = Api.injectEndpoints({
@@ -53,8 +58,43 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    updateThreadState: builder.mutation<
+      UpdateThreadStateResponse,
+      {
+        sellerWorkspaceId: string;
+        isActive: boolean;
+        channelId: string;
+      }
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/threads`,
+          method: 'PUT',
+          body: arg,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            const { id, isActive } = data;
+            dispatch(
+              upsertChannel({
+                [id]: {
+                  isActive,
+                },
+              })
+            );
+            dispatch(updateCurrentChannel(id));
+          })
+          .catch((error) => console.log(error));
+      },
+    }),
   }),
 });
 
-export const { useCreateIssueThreadMutation, useLazySearchThreadsQuery } =
-  threadApi;
+export const {
+  useCreateIssueThreadMutation,
+  useLazySearchThreadsQuery,
+  useUpdateThreadStateMutation,
+} = threadApi;

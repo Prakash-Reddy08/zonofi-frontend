@@ -58,3 +58,12 @@ export interface SearchThreadsResponse {
   groupThread: any[];
   members: ThreadMemberItem[];
 }
+
+export interface UpdateThreadStateResponse {
+  id: string;
+  isActive: boolean;
+  customerId: null;
+  workspaceId: null;
+  folderId: null;
+  updatedAt: string;
+}

@@ -277,7 +277,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const groupedMessages = messages.reduce((acc, message) => {
     const date = new Date(Number(message.timetoken) / 10000).toLocaleDateString(
       'en-US',
-      { timeZone }
+      timeZone ? { timeZone } : {}
     );
     const dateKey = new Date(date).getTime() + '0000';
     if (!acc[dateKey]) {

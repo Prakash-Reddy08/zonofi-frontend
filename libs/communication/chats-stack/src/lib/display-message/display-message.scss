@@ -195,6 +195,11 @@
       position: absolute;
       top: 4px;
       right: 4px;
+
+      &:hover {
+        border: 1px solid var(--chat--light__hover--1);
+        background: var(--chat--light__hover--2);
+      }
     }
 
     &__document {

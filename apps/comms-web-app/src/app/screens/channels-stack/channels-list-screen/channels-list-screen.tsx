@@ -104,11 +104,6 @@ export const ChannelsListScreen: React.FC = () => {
             <Conversation
               openDetailsDrawer={openChannelDetails}
               addCustomerModal={() => setOpenModal(true)}
-              canType={
-                !(
-                  [ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[]
-                )?.includes(channel?.type)
-              }
             />
           </div>
         </div>
