@@ -52,16 +52,16 @@ export const UploadOrderScreen: React.FC<UploadOrderScreenProps> = ({
   const slideAnim = useRef(new Animated.Value(0)).current;
 
   const animations = () => {
-    if (fileUploaded) {
+    if (fileUploaded && _.isEmpty(error)) {
       Animated.timing(slideAnim, {
         toValue: -200,
-        duration: 170,
+        duration: 150,
         useNativeDriver: true,
       }).start();
     } else {
       Animated.timing(slideAnim, {
         toValue: 0, // center
-        duration: 170,
+        duration: 150,
         useNativeDriver: true,
       }).start();
     }
