@@ -15,7 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, colors } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
-import _, { chain } from 'lodash';
+import _ from 'lodash';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 
@@ -87,9 +87,9 @@ export const AppSection: React.FC = () => {
     padding: 8,
   };
 
-  const appChannelList = appChannels.map((channel) =>
-    getAppChannelItem(channel)
-  ).filter(ch => !_.isNull(chain));
+  const appChannelList = appChannels
+    .map((channel) => getAppChannelItem(channel))
+    .filter((ch) => !_.isNull(ch));
 
   return (
     <div>
@@ -111,29 +111,28 @@ export const AppSection: React.FC = () => {
       </ListItemButton>
       <Collapse in={open} timeout="auto" unmountOnExit>
         <List component="div" disablePadding>
-          {appChannelList
-            .map((channel) => (
-              <ListItemButton
-                sx={{
-                  pl: 4,
-                  ...(channel?.id === currentChannelId
-                    ? { background: '#E0F1FF' }
-                    : {}),
-                }}
-                onClick={(e) => {
-                  dispatch(updateCurrentChannel(channel?.id || ''));
-                }}
-              >
-                <ListItemIcon style={listItemIconStyle}>
-                  <Emoji size={16} unified={channel?.emojiCode || ''} />
-                </ListItemIcon>
-                <ListItemText
-                  disableTypography={true}
-                  style={listItemTextStyle}
-                  primary={channel?.name}
-                />
-              </ListItemButton>
-            ))}
+          {appChannelList.map((channel) => (
+            <ListItemButton
+              sx={{
+                pl: 4,
+                ...(channel?.id === currentChannelId
+                  ? { background: '#E0F1FF' }
+                  : {}),
+              }}
+              onClick={(e) => {
+                dispatch(updateCurrentChannel(channel?.id || ''));
+              }}
+            >
+              <ListItemIcon style={listItemIconStyle}>
+                <Emoji size={16} unified={channel?.emojiCode || ''} />
+              </ListItemIcon>
+              <ListItemText
+                disableTypography={true}
+                style={listItemTextStyle}
+                primary={channel?.name}
+              />
+            </ListItemButton>
+          ))}
         </List>
       </Collapse>
     </div>
