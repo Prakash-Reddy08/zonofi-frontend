@@ -28,6 +28,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
+  ColumnConfig,
   CustomFooter,
   RadioButton,
   TableSkeleton,
@@ -41,6 +42,7 @@ import { Text, View } from 'react-native';
 import AddChannelMembersTable from '../add-channel-members-table/add-channel-members-table';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface IAddChannelMembersModalContentProps {
   onClose: () => void;
@@ -77,6 +79,8 @@ export const AddChannelMembersModalContent = (
   const [selectedType, setSelectedType] = React.useState<string>('customers');
   const customersConfig = useAppSelector(getConfigByTableKey('commsCustomers'));
   const teamConfig = useAppSelector(getConfigByTableKey('commsTeamMembers'));
+  const loggedInUser = useGetLoggedInUserType();
+
   const [channelMemberList, setChannelMemberList] = useState<string[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [addChannelMember, addResponse] = useAddChannelMemberMutation();
@@ -113,6 +117,16 @@ export const AddChannelMembersModalContent = (
   const sellerWorkspaceId = useAppSelector(
     getPrincipalWorkspaceDetails
   )?.sellerId;
+
+  const newTeamConfig: Record<any, ColumnConfig> = {};
+  if (loggedInUser === 'distributor') {
+    const configKeys = Object.keys(teamConfig || {});
+    configKeys.forEach((item) => {
+      if (item !== 'role' && teamConfig) {
+        newTeamConfig[item] = teamConfig[item];
+      }
+    });
+  }
 
   React.useEffect(() => {
     if (props.tabSelection) {
@@ -397,7 +411,15 @@ export const AddChannelMembersModalContent = (
                   height: 35,
                 }}
               >
-                {OPTIONS.map(({ value, label }) => (
+                {OPTIONS.filter((item) => {
+                  if (
+                    loggedInUser === 'distributor' &&
+                    item.value === 'customers'
+                  ) {
+                    return false;
+                  }
+                  return true;
+                }).map(({ value, label }) => (
                   <div style={{ ...globalStyles.pR16 }}>
                     <RadioButton
                       text={label}
@@ -441,7 +463,11 @@ export const AddChannelMembersModalContent = (
           <AddChannelMembersTable
             // @ts-ignore
             columnConfig={
-              selectedType === 'customers' ? customersConfig : teamConfig
+              selectedType === 'customers'
+                ? customersConfig
+                : loggedInUser === 'principal'
+                ? teamConfig
+                : newTeamConfig
             }
             type={selectedType}
             customersList={filteredCustomersList ?? []}
