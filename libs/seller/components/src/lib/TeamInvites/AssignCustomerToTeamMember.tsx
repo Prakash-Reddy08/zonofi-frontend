@@ -421,7 +421,7 @@ export const AssignCustomerToTeamMember: React.FC<
                   fontSize: 16,
                 }}
               >
-                Assign Members
+                Assign Customers
               </Text>
             </div>,
           ]}
