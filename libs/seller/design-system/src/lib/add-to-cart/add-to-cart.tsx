@@ -235,7 +235,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
       if (value < qtyMultiplier) {
         setMoqError(true);
         setIsEdit(false);
-        setQuantity(product.quantity.toString());
+        setQuantity(product.quantity?.toString());
       } else if (value !== product.quantity) {
         sendPostRequest(value);
       }
@@ -397,7 +397,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           'Quantity cannot be below the Minimum Order Quantity (MOQ)'
       ) {
         setMoqError(true);
-        setQuantity(product.quantity.toString());
+        setQuantity(product.quantity?.toString());
       }
       dispatchToast(
         `${(response?.error as any)?.data?.message?.message}`,
@@ -579,14 +579,14 @@ export const AddToCart: React.FC<AddToCartProps> = ({
               }
             }}
             onBlur={() => {
-              if (quantity !== product.quantity.toString()) {
+              if (quantity !== product.quantity?.toString()) {
                 updateQuantity(quantity);
               }
             }}
             editable={!isLoading}
             onKeyPress={handleKeyPress}
             onFocus={() => setIsEdit(true)}
-            value={isEdit ? quantity : product.quantity.toString()}
+            value={isEdit ? quantity : product.quantity?.toString()}
             style={[
               styles.inputBox,
               {
