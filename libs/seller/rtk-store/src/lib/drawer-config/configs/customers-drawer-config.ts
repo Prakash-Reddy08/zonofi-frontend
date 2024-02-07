@@ -152,17 +152,17 @@ export const CustomersDrawerConfig: Record<
               },
             ],
           },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'upDownCountry',
-                label: 'Up/Down Country (Optional)',
-                required: false,
-                placeholder: 'Select',
-              },
-            ],
-          },
+          // {
+          //   inputs: [
+          //     {
+          //       inputType: 'dropdownInput',
+          //       name: 'upDownCountry',
+          //       label: 'Up/Down Country (Optional)',
+          //       required: false,
+          //       placeholder: 'Select',
+          //     },
+          //   ],
+          // },
         ],
       },
       {
@@ -178,11 +178,11 @@ export const CustomersDrawerConfig: Record<
                 placeholder: 'Enter Limit',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'creditLimitPeriod',
                 label: 'Credit Limit Period',
                 required: false,
-                placeholder: 'Select',
+                placeholder: '',
               },
             ],
           },

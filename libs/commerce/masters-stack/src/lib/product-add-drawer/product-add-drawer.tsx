@@ -102,6 +102,14 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const periodOptions = useMemo(() => {
     return [
       {
+        label: '1 Months',
+        value: '1 Months',
+      },
+      {
+        label: '2 Months',
+        value: '2 Months',
+      },
+      {
         label: '3 Months',
         value: '3 Months',
       },
@@ -113,7 +121,30 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         label: '9 Months',
         value: '9 Months',
       },
+      {
+        label: '12 Months',
+        value: '12 Months',
+      },
+      {
+        label: '15 Months',
+        value: '15 Months',
+      },
+      {
+        label: '18 Months',
+        value: '18 Months',
+      },
     ];
+  }, []);
+
+  const qtyMultiplierOptions = useMemo(() => {
+    let newArray = [];
+    for (let i = 1; i <= 20; i++) {
+      newArray.push({
+        label: i.toString(),
+        value: i.toString(),
+      });
+    }
+    return newArray;
   }, []);
 
   const detailsInitialState: ProductFormDetails = useMemo(() => {
@@ -387,18 +418,29 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const onSave = () => {
     let divisionCFACodes: any[] = [];
 
-    if (productDetails?.cfas?.length) {
-      productDetails?.cfas?.forEach((cfa) => {
-        divisionCFACodes?.push({
-          cfaCode: cfa?.fulfillmentLocationCode,
-          divisionCode: productDetails?.division?.value,
-          isActive: cfa?.isActive,
+    const oldProductDetails = productDetailsResponse[0]?.productVariants[0];
+
+    if (
+      oldProductDetails?.division?.[0]?.divisionCode !==
+      productDetails?.division?.value
+    ) {
+      if (productDetails?.cfas?.length) {
+        productDetails?.cfas?.forEach((cfa) => {
+          divisionCFACodes?.push({
+            cfaCode: cfa?.fulfillmentLocationCode,
+            divisionCode: productDetails?.division?.value,
+            isActive: cfa?.isActive,
+          });
         });
-      });
-    } else {
-      divisionCFACodes?.push({
-        divisionCode: productDetails?.division?.value,
-      });
+      } else {
+        divisionCFACodes?.push({
+          divisionCode: productDetails?.division?.value,
+        });
+      }
+    } else if (
+      oldProductDetails?.division?.[0]?.divisionCode ===
+      productDetails?.division?.value
+    ) {
     }
 
     let productVariant: ProductVariantList = {
@@ -610,6 +652,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     tax: taxOptions,
     expiryBeforeAfter: expiryBeforeAfterOptions,
     period: periodOptions,
+    qtyMultiplier: qtyMultiplierOptions,
   };
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
@@ -709,7 +752,24 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         grossWeight: details?.grossWeight?.toString(),
         netWeight: details?.netWeight?.toString(),
         volume: details?.volume?.toString(),
-        cfas: [], //details?.cfas,
+        cfas: details?.cfas?.map((cfa) => {
+          return {
+            fulfillmentLocationCode: cfa?.fulfillmentLocationCode,
+            supplierName: cfa?.supplierName,
+            divisionData: [],
+            id: cfa?.id,
+            physicalAddress: cfa?.physicalAddress,
+            fulfillmentAddress: cfa?.fulfillmentAddress,
+            GSTNumber: cfa?.GSTNumber,
+            PAN: cfa?.businessPan,
+            state: cfa?.state?.name,
+            postalCode: cfa?.postalCode,
+            numberOfCustomers: 0,
+            numberOfDivisions: 0,
+            phone: cfa?.phone,
+            isActive: cfa?.isActive,
+          };
+        }),
         manufacturingDate: details?.manufacturingDate,
         expiryDate: details?.expiryDate,
         expiryBeforeAfter: {

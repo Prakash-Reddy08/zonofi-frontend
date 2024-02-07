@@ -11,6 +11,8 @@ import {
   Button,
   OrderStatusTags,
   SHARED_SVGS,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   View,
@@ -97,6 +99,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const [highlight, setHighlight] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [activeModalType, setActiveModalType] = useState('');
+
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
     if (selectedIds && selectedIds.length > 0) {
@@ -644,6 +648,48 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             )}
           </>
         )}
+        {isCfaView &&
+        isZonoDigital &&
+        (status === OrderStatusEnum.APPROVED_BY_CFA ||
+          status === OrderStatusEnum.APPROVED) ? (
+          <TouchableOpacity
+            style={[
+              {
+                flexDirection: 'row',
+                alignItems: 'center',
+                borderRadius: 4,
+                paddingVertical: 8,
+                paddingHorizontal: 12,
+                minWidth: 120,
+                justifyContent: 'center',
+                backgroundColor: !_.isUndefined(selectedIds) && selectedIds?.length > 0
+                ? '#4481B4' : colors.grey.primary,
+              },
+            ]}
+            onPress={() => {}}
+            disabled={!_.isUndefined(selectedIds) && selectedIds?.length > 0}
+          >
+            <Text
+              style={{
+                ...theme.fontConfig.bold,
+                fontSize: 16,
+                color:
+                  !_.isUndefined(selectedIds) && selectedIds?.length > 0
+                    ? colors.white.color
+                    : '#eee',
+              }}
+            >
+              Confirm {`(${selectedIds?.length})`}
+            </Text>
+            <Icon
+              type="material"
+              name="check-circle"
+              color={colors.white.color}
+              size={16}
+              style={{ marginLeft: 8 }}
+            />
+          </TouchableOpacity>
+        ) : null}
       </View>
       <Modal
         open={showModal}
