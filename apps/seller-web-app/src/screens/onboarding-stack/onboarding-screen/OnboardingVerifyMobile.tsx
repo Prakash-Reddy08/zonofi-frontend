@@ -108,6 +108,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
           console.log('calling user permissions');
           getUserPermissions();
         }
+        onMobileVerified(isLogin);
       } else {
         onMobileVerified(false);
       }
