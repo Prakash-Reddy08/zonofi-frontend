@@ -1,10 +1,8 @@
 export interface CustomerFormDetails {
   name: string;
-  companyName: string;
   code: string;
   mobile: string;
   email: string;
-  address: string;
   pin: string;
   state: {
     label: string;
@@ -33,7 +31,7 @@ export interface CustomerFormDetails {
     value: string;
   };
   shippingCountry: string;
-  cfa: any[];
+  cfa: CustomerSearchCFA[];
 }
 
 export interface InviteIds {
@@ -681,6 +679,7 @@ export interface CustomerSearchResponse {
   distributorCode: string;
   postalCode: string;
   physicalAddress: { address1: string; address2: string };
+  shippingAddress: { shippingAddress1: string; shippingAddress2: string };
   token: string;
   cityId: string;
   districtId: string;
@@ -706,6 +705,8 @@ export interface CustomerSearchResponse {
     isoCode: string | null;
     gstStateCode: string;
   };
+  grossCreditLimit: number;
+  creditLimitPeriod: number;
 }
 
 export interface CustomerSearchCFA {
@@ -826,14 +827,14 @@ export interface CreateCustomerPhysicalAddress {
 }
 
 export interface CreateCustomerCfa {
-  divisionCodes: CreateCustomerDivisionCode[];
+  cfaCode?: string;
+  salesOrg?: string;
+  divisionCodes?: CreateCustomerDivisionCode[];
 }
 
 export interface CreateCustomerDivisionCode {
   code?: string;
-  isActive?: string;
-  cfaCode?: string;
-  salesOrg?: string;
+  isActive?: boolean;
 }
 
 export interface AssignedMemberListRequest {
