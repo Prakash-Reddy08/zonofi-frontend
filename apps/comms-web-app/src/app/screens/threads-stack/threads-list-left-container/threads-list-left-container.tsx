@@ -89,7 +89,7 @@ export const ThreadsListLeftContainer: React.FC = () => {
       <ThreadsSidePanelHeader />
       <ThreadsSidePanelSearch />
       <ThreadsSidePanelList />
-      <CreateThreadButton />
+      {/* <CreateThreadButton /> */}
     </div>
   );
 };

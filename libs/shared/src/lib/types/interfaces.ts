@@ -1372,6 +1372,7 @@ export interface ChannelMetadata {
   latestMessageTimeToken?: string;
   channelName: string;
   type: string;
+  isActive: boolean;
 }
 
 export interface UnreadMessageCount {
