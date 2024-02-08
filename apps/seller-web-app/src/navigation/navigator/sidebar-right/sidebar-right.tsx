@@ -8,7 +8,6 @@ import {
   getSelectedPrincipalAccount,
   getWorkspace,
   updateCurrentChannel,
-  updateCurrentThread,
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
@@ -89,7 +88,6 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
       dispatch(updateCurrentChannel(''));
-      dispatch(updateCurrentThread(''));
       dispatch(clearAllMessageData());
     };
 

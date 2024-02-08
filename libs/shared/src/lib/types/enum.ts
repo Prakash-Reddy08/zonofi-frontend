@@ -519,12 +519,6 @@ export enum AppId {
   scheme = 'SCHEMEAPP',
 }
 
-export enum ChannelType {
-  PRINCIPAL = 'principal',
-  CUSTOMER = 'customer',
-  APP = 'app',
-}
-
 export enum ChannelDetailsTabs {
   ABOUT = 'about',
   MEDIA = 'media',

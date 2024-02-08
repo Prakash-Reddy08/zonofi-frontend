@@ -1,20 +1,17 @@
 import {
-  AddChannelMemberRequest,
-  ChannelMembers,
-  dispatch,
   getCurrentChannel,
   getUser,
   getUserData,
   getWorkspaceId,
-  useAddChannelMemberMutation,
   useAppSelector,
-  upsertChannel,
   useRemoveChannelMemberMutation,
   getSelectedPrincipalAccount,
   RemoveChannelMemberRequest,
   useCreateIssueThreadMutation,
   CreateIssueThread,
   MessageEnvelope,
+  upsertChannel,
+  dispatch,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { useContext, useEffect, useState } from 'react';
@@ -95,26 +92,7 @@ export const AddThreadMemberButton: React.FC<AddThreadMemberButtonProps> = ({
 
   useEffect(() => {
     if (response?.isSuccess) {
-      //   const member = { inviteId: memberId };
-      //   let updateMembers: ChannelMembers = {
-      //     customers: type === 'customers' ? [member] : [],
-      //     teamMembers: type === 'teamMembers' ? [member] : [],
-      //   };
-      //   if (channel.channelMembers) {
-      //     const existingMembers = channel.channelMembers;
-      //     const { customers, teamMembers } = existingMembers;
-      //     updateMembers = {
-      //       customers: [...updateMembers.customers, ...customers],
-      //       teamMembers: [...updateMembers.teamMembers, ...teamMembers],
-      //     };
-      //   }
       addMember(memberId);
-      //   dispatch(
-      //     upsertChannel({
-      //       ...channel,
-      //       channelMembers: updateMembers,
-      //     })
-      //   );
     } else {
       setOpenWarningModal(false);
     }
@@ -122,21 +100,17 @@ export const AddThreadMemberButton: React.FC<AddThreadMemberButtonProps> = ({
 
   useEffect(() => {
     if (removeResponse?.isSuccess) {
-      if (channel?.channelMembers) {
-        const existingMembers = channel.channelMembers;
-        const { customers, teamMembers } = existingMembers;
-        const updatedMembers = {
-          customers: customers.filter((x) => x.inviteId !== memberId),
-          teamMembers: teamMembers.filter((x) => x.inviteId !== memberId),
-        };
-        removeMember(memberId);
-        dispatch(
-          upsertChannel({
+      const { customers, teamMembers } = channel;
+      removeMember(memberId);
+      dispatch(
+        upsertChannel({
+          [channel.id]: {
             ...channel,
-            channelMembers: updatedMembers,
-          })
-        );
-      }
+            customers: customers?.filter((x) => x.inviteId !== memberId),
+            teamMembers: teamMembers?.filter((x) => x.inviteId !== memberId),
+          },
+        })
+      );
     }
   }, [removeResponse]);
 

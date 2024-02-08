@@ -11,3 +11,4 @@ export * from './message-actions';
 export * from './forward-message';
 export * from './text-input';
 export * from './avatar';
+export * from './thread-footer';
