@@ -42,7 +42,8 @@ export type HeaderFeatures =
   | 'share'
   | 'add-members'
   | 'break'
-  | 'msg';
+  | 'msg'
+  | 'customComponent';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 
@@ -100,6 +101,7 @@ export interface CustomHeaderProps {
   };
   share?: JSX.Element;
   extraJSXElements?: React.ReactChild[];
+  customComponents?: React.ReactChild[];
   iconViewColor?: string;
   iconSize?: number;
   headingStyle?: any;
@@ -120,6 +122,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   pagination,
   share,
   extraJSXElements,
+  customComponents,
   iconViewColor = colors.transparent.color,
   iconSize = 30,
   headingStyle = {},
@@ -321,6 +324,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'add-members',
       content: <AddMembersButton addMembersContent={addMembersContent} />,
+    },
+    {
+      id: 'customComponent',
+      content: customComponents,
     },
     {
       id: 'break',

@@ -1,0 +1,587 @@
+import React, { useContext, useEffect, useState } from 'react';
+import {
+  Text,
+  View,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
+
+import _ from 'lodash';
+import {
+  ThemeContext,
+  LinearGradientCard,
+  AllInclusiveTable,
+  colors,
+  CustomSvg,
+  CustomPopUp,
+  CFA_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
+  ALL_ROUTES_VARIABLES,
+} from '@zonofi/shared';
+
+import {
+  useAppSelector,
+  getWorkspaceId,
+  useLazyGetNotificationsQuery,
+  useUpdateNotificationsMutation,
+  PartyType,
+  NotificationType,
+  AppId,
+  Notification_,
+  getConfigByTableKey,
+  useLazyGetBulkImportsQuery,
+  getWorkspace,
+  useLazyGetBulkImportDataQuery,
+  useLazyGetuploadedFileDataQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  useGetLoggedInUserType,
+  useReactTableCell,
+} from '@zonofi/seller-utilities';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { useJsonToCsv } from 'react-json-csv';
+import {
+  CustomerSearchCard,
+  UploadHeader,
+} from '@zonofi/commerce-masters-stack';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { Hoverable } from 'react-native-web-hover';
+import Popup from 'reactjs-popup';
+import Icon from 'react-native-easy-icon';
+import { Pressable } from 'react-native';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+
+export const UploadedBulkFileView: React.FC = () => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [getNotifications, notificationsResponse] =
+    useLazyGetNotificationsQuery();
+  const [updateNotifications] = useUpdateNotificationsMutation();
+  const currentTheme = useContext(ThemeContext);
+  const { theme } = currentTheme;
+  const userType = useGetLoggedInUserType();
+
+  const [pageNo, setPageNo] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [totalCount, setTotalCount] = useState(0);
+  const [startRecord, setStartRecord] = useState(0);
+  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
+    useState(false);
+  const [selectedId, setSelectedId] = useState('');
+  const [endRecord, setEndRecord] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
+
+  const [searchParams] = useSearchParams();
+  const id = searchParams.get('id');
+  const entity = searchParams.get('entity');
+  const fileName = searchParams.get('fileName');
+  const status = searchParams.get('status');
+
+  const [formattedData, setFormattedData] = useState([]);
+
+  const [fetchRecords, recordsResponse] = useLazyGetBulkImportDataQuery();
+
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
+
+  const [showSearchCard, setShowSearchCard] = useState(true);
+  const [searchData, setSearchData] = useState([]);
+
+  const [selectedTab, setSelectedTab] = useState(0);
+  const { saveAsCsv } = useJsonToCsv();
+
+  const headers: any = {};
+
+  const res = [
+    {
+      fileName: 'cfaMasters.csv',
+      timeOfUpload: '27/04/2024 11:23 am',
+      taskType: 'Cfa Master',
+      noOfRecords: '20',
+      processed: '15',
+      uploaded: '10',
+      failed: '3',
+      taskStatus: 'Uploading',
+    },
+    {
+      fileName: 'productMasters.csv',
+      timeOfUpload: '27/04/2024 11:23 am',
+      taskType: 'Product Master',
+      noOfRecords: '20',
+      processed: '15',
+      uploaded: '10',
+      failed: '3',
+      taskStatus: 'Failed',
+    },
+    {
+      fileName: 'customersMasters.csv',
+      timeOfUpload: '27/04/2024 11:23 am',
+      taskType: 'Customer Master',
+      noOfRecords: '20',
+      processed: '15',
+      uploaded: '10',
+      failed: '3',
+      taskStatus: 'Success',
+    },
+    {
+      fileName: 'customersMasters.csv',
+      timeOfUpload: '27/04/2024 11:23 am',
+      taskType: 'Customer Master',
+      noOfRecords: '20',
+      processed: '15',
+      uploaded: '10',
+      failed: '3',
+      taskStatus: 'Success',
+    },
+  ];
+
+  const [editableData, setEditableData] = useState<any>([
+    {
+      fileName: 'cfaMasters.csv',
+      timeOfUpload: '27/04/2024 11:23 am',
+      taskType: 'Cfa Master',
+      noOfRecords: '20',
+      processed: '15',
+      uploaded: '10',
+      failed: '3',
+      taskStatus: 'Uploading',
+    },
+    {
+      fileName: 'productMasters.csv',
+      timeOfUpload: '27/04/2024 11:23 am',
+      taskType: 'Product Master',
+      noOfRecords: '20',
+      processed: '15',
+      uploaded: '10',
+      failed: '3',
+      taskStatus: 'Failed',
+    },
+    {
+      fileName: 'customersMasters.csv',
+      timeOfUpload: '27/04/2024 11:23 am',
+      taskType: 'Customer Master',
+      noOfRecords: '20',
+      processed: '15',
+      uploaded: '10',
+      failed: '3',
+      taskStatus: 'Success',
+    },
+    {
+      fileName: 'customersMasters.csv',
+      timeOfUpload: '27/04/2024 11:23 am',
+      taskType: 'Customer Master',
+      noOfRecords: '20',
+      processed: '15',
+      uploaded: '10',
+      failed: '3',
+      taskStatus: 'Success',
+    },
+  ]);
+
+  const columnConfig = useAppSelector(
+    getConfigByTableKey(
+      entity === 'CFA_MASTER' ? 'bulkCfaUpload' : 'bulkDivisionUpload'
+    )
+  );
+  const selectedConfig: any = {
+    rowNo: { name: 'Row No' },
+    ...columnConfig,
+    taskStatus: { name: 'Task Status' },
+  };
+
+  const [sortBy, setSortBy] = useState('');
+  const [sortDirection, setSortDirection] = useState('ASC');
+
+  const navigate = useNavigate();
+
+  const workspaceDetails = useAppSelector(getWorkspace);
+
+  const companyCode = workspaceDetails?.code;
+
+  const handleNavigate = () => {
+    // navigate(-1);
+  };
+
+  const Processing = 0;
+
+  const Failed = formattedData?.filter((i) => !i?.isMsgConsumed)?.length;
+
+  const tabs = [
+    `All (${formattedData?.length})`,
+    `Processing (${Processing})`,
+    `Failed (${Failed})`,
+  ];
+
+  const columns = useReactTableCell(
+    selectedConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.sortbyIcon,
+    handleNavigate
+  );
+
+  React.useEffect(() => {
+    getNotifications({ workspaceId });
+  }, []);
+
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+  useEffect(() => {
+    if (fileDataResponse?.isSuccess) {
+      const csvArray = fileDataResponse?.data?.records?.map(function (el) {
+        const val = Object.assign({}, el);
+        const emptyKeys =
+          Object.keys(val)?.filter(
+            (key) => val[key] === '' || val[key] === null
+          ) ?? [];
+        Object.keys(val).map(function (key) {
+          if (
+            // !Array.isArray(val[key]) &&
+            // !emptyKeys.includes(key) &&
+            key?.toLowerCase() !== 'workspaceid'
+          ) {
+            // val[key] = val[key];
+            headers[key] = _.startCase(key);
+          }
+        });
+
+        return val;
+      });
+
+      const csvReport = {
+        data: csvArray ?? [],
+        fields: headers,
+        filename: 'uploadedFile',
+      };
+
+      saveAsCsv({ ...csvReport });
+    }
+  }, [fileDataResponse]);
+
+  useEffect(() => {
+    const filteredData =
+      selectedTab === 0
+        ? formattedData
+        : selectedTab === 1
+        ? []
+        : formattedData?.filter((i) => !i?.isMsgConsumed);
+    setEditableData(filteredData);
+  }, [selectedTab, formattedData]);
+
+  const renderSearchCard = (item: any, searchKey: string) => {
+    return (
+      <CustomerSearchCard
+        companyName={item?.companyName ?? '-'}
+        customerCode={item?.distributorCode}
+        mobile={item?.phone ?? '-'}
+        status={item?.status ?? '-'}
+        cityName={item?.cityName ?? '-'}
+        isActive={item?.isActive === 1 ? true : false}
+        showViewDetail={false}
+      />
+    );
+  };
+
+  const getCustomerSearchList = (eventType: any) => {
+    return;
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+    getCustomerSearchList('keyEnter');
+    // buildData()
+  };
+
+  useEffect(() => {
+    fetchRecords({
+      entity: entity,
+      uploadBatchId: id,
+    });
+  }, [id]);
+
+  const getTaskTag = (status) => {
+    switch (status?.toLowerCase()) {
+      case 'processing':
+        return (
+          <View
+            style={{
+              padding: 2,
+              backgroundColor: '#CBC3E3',
+              borderRadius: 4,
+              paddingHorizontal: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#5100C6', fontSize: 12, fontWeight: 'bold' }}
+            >
+              {status}
+            </Text>
+          </View>
+        );
+      case 'uploading':
+        return (
+          <View
+            style={{
+              padding: 2,
+              backgroundColor: '#d6d4fa',
+              borderRadius: 4,
+              paddingHorizontal: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#3356E8', fontSize: 12, fontWeight: 'bold' }}
+            >
+              {status}
+            </Text>
+          </View>
+        );
+      case 'failed':
+        return (
+          <View
+            style={{
+              padding: 2,
+              backgroundColor: '#FFD6D2',
+              borderRadius: 4,
+              paddingHorizontal: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#C93631', fontSize: 12, fontWeight: 'bold' }}
+            >
+              {status}
+            </Text>
+          </View>
+        );
+      case 'success':
+        return (
+          <View
+            style={{
+              padding: 2,
+              backgroundColor: '#E0FFD2',
+              borderRadius: 4,
+              paddingHorizontal: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#4F9E52', fontSize: 12, fontWeight: 'bold' }}
+            >
+              {status}
+            </Text>
+          </View>
+        );
+      default:
+        return <View style={{}}>-</View>;
+    }
+  };
+
+  const getRowCellDataMap = (data: any[]) => {
+    return data?.map((item: any, index: any) => {
+      console.log('item', item);
+      return entity === 'CFA_MASTER'
+        ? {
+            rowNo: index + 1,
+            cfaName: {
+              companyName: item?.supplierName,
+              profilePic: item?.profilePic,
+              status: '',
+              textOverflowLimit: 40,
+              isHyperLink: false,
+              swapIcon: true,
+            },
+            cfaCode: item?.fulfillmentLocationCode
+              ? item?.fulfillmentLocationCode
+              : '',
+            mobileNumber: item?.mobileNumber
+              ? item?.mobileNumber
+              : item?.phone
+              ? item?.phone
+              : '',
+            emailId: item?.email ? item?.email : '',
+            postalCode: item?.postalCode ? item?.postalCode : '',
+            stateCode: item?.stateCode ? item?.stateCode : '',
+            countryCode: item?.country ? item?.country : '',
+            cityName: item?.cityName ? item?.cityName : '',
+            taskStatus: item?.status ? getTaskTag(item?.status) : '',
+          }
+        : {
+            rowNo: index + 1,
+            code: item?.code,
+            divisionName: item?.divisionName,
+            headerDivision: item?.headDivisionCode,
+            taskStatus: item?.status ? getTaskTag(item?.status) : '',
+          };
+    });
+  };
+
+  useEffect(() => {
+    if (recordsResponse?.isSuccess) {
+      const newParsedArray = recordsResponse?.data?.records?.map((i) => {
+        const newObj = {
+          ...i,
+          entityObj: JSON.parse(i?.entityObj),
+          status: i?.isMsgConsumed ? 'SUCCESS' : 'FAILED',
+        };
+        return { ...newObj.entityObj?.data, status: newObj.status };
+      });
+      setFormattedData(newParsedArray);
+      setEditableData(newParsedArray);
+    }
+  }, [recordsResponse]);
+
+  console.log('editableData', editableData);
+
+  return (
+    <>
+      <UploadHeader
+        goBack={() => navigate(-1)}
+        goBackText={`${fileName}`}
+        redirectToMapping={false}
+        showDownload={true}
+        handleDownload={() =>
+          getUploadedFileData({
+            uploadBatchId: id,
+            companyCode: companyCode,
+          })
+        }
+      />
+      <LinearGradientCard cardStyle={[styles.modalContent]}>
+        <>
+          <View
+            style={{
+              paddingVertical: 5,
+              paddingHorizontal: 12,
+              backgroundColor: '#FFFFFF',
+            }}
+          >
+            <CustomHeader
+              left={['tabs']}
+              right={['search', 'filter', 'break', 'pagination']}
+              headingStyle={{
+                fontSize: 16,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+              }}
+              pagination={{
+                startRecord: startRecord,
+                endRecord: endRecord,
+                totalRecords: totalCount,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(totalCount / pageSize),
+                pageSize: pageSize,
+                setPageSize: onSelectPage,
+              }}
+              filter={{
+                listInputItemOptions: [],
+              }}
+              search={{
+                handleKeyEnter: handleKeyEnter,
+                renderSearchCard: renderSearchCard,
+                searchData: searchData ?? [],
+                showSearchCard: showSearchCard,
+              }}
+              tabs={{
+                setSelectedTab: setSelectedTab,
+                selectedTab: selectedTab,
+                tabContent: tabs,
+              }}
+            />
+            <AppliedSmartFilterView />
+          </View>
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(editableData ?? []) ?? []}
+            wrapperClassName="fixActionColumn"
+          />
+        </>
+      </LinearGradientCard>
+    </>
+  );
+};
+const styles = StyleSheet.create({
+  modalContent: {
+    marginLeft: 10,
+    // marginTop: 10,
+    // paddingHorizontal: 20,
+    width: '98.6%',
+    maxHeight: '89.5vh',
+    height: '99%',
+    borderRadius: 4,
+    position: 'relative',
+    zIndex: 0,
+  },
+  listItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    cursor: 'pointer',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  listText: {
+    paddingLeft: 8,
+    fontSize: 16,
+  },
+  text2: {
+    fontSize: 14,
+    color: '#808285',
+    marginBottom: 20,
+  },
+  flexRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  container: {
+    borderRadius: 5,
+    marginTop: 20,
+    width: '85.5%',
+    marginBottom: '2%',
+  },
+
+  linearGradient: {
+    borderRadius: 5,
+    marginBottom: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 56,
+    width: 281,
+  },
+  button: {
+    height: 56,
+    borderRadius: 6,
+    justifyContent: 'center',
+  },
+  notificationsContainer: {
+    // height: 364,
+    width: '98%',
+    display: 'flex',
+    borderRadius: 4,
+    borderColor: '#DFE0E0',
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderStyle: 'solid',
+    marginBottom: 20,
+  },
+  paddingRow: {
+    paddingLeft: 8,
+    paddingVertical: 6,
+    paddingRight: 12,
+  },
+  popupContainer: {
+    shadowColor: colors.black.color,
+    shadowOpacity: 0.29,
+    shadowRadius: 12,
+    shadowOffset: { height: 4, width: 0 },
+    backgroundColor: colors.white.color,
+    borderWidth: 1,
+    borderColor: '#C9CCD680',
+    borderRadius: 4,
+    paddingVertical: 6,
+    minWidth: 100,
+  },
+});

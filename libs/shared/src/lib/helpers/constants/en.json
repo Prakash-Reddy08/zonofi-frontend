@@ -707,6 +707,7 @@
   "UPLOAD_ORDER_DESC": "To create an order, please upload the order file that you downloaded from the ERP system",
   "UPLOAD_ORDER_FILE_TYPES": "xls, xlsx, csv, txt & pdf file of maximum 5 mb size is supported.",
   "UPLOAD_CUSTOMER_FILE_TYPES": "xls, xlsx, csv file of maximum 5 mb size is supported.",
+  "UPLOAD_CSV_FILE_TYPES": "csv file of maximum 5 mb size is supported.",
   "PRODUCTS_MAPPING": "Products Mapping",
   "PRODUCTS_MAPPING_DESC": "We are matching the products to be ordered",
   "SKU_COUNT": "SKU Count",

@@ -23,6 +23,7 @@ export interface WarningModalProps {
   warningTextStyles?: any;
   contentTextStyles?: any;
   singleButton?: boolean;
+  icon?: string;
 }
 
 export const MessageModal: React.FC<WarningModalProps> = ({
@@ -42,6 +43,7 @@ export const MessageModal: React.FC<WarningModalProps> = ({
   warningTextStyles,
   contentTextStyles,
   singleButton,
+  icon,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -61,7 +63,7 @@ export const MessageModal: React.FC<WarningModalProps> = ({
         <View style={{ padding: 30, marginTop: contentMarginTop }}>
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
             <Image
-              source={{ uri: singleButton ? SVGS.Tick : SVGS.InfoIcon }}
+              source={{ uri: icon === 'info' ? SVGS.InfoIcon : SVGS.Tick }}
               style={{
                 height: 100,
                 width: 100,
