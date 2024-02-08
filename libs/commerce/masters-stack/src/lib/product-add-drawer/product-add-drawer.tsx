@@ -271,19 +271,43 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       >
         {productDetails?.cfas?.map((cfa) => {
           return (
-            <AvatarNameStatus
-              companyName={cfa?.supplierName}
-              onClick={() => {}}
-              profilePic={''}
-              textOverflowLimit={40}
-              status={cfa?.fulfillmentLocationCode}
-              isHyperLink={false}
-              rootStyle={{
-                marginTop: 10,
-                marginBottom: 10,
+            <div
+              style={{
                 display: 'flex',
+                alignItems: 'center',
               }}
-            />
+            >
+              <AvatarNameStatus
+                companyName={cfa?.supplierName}
+                onClick={() => {}}
+                profilePic={''}
+                textOverflowLimit={40}
+                status={cfa?.fulfillmentLocationCode}
+                isHyperLink={false}
+                rootStyle={{
+                  marginTop: 10,
+                  marginBottom: 10,
+                  display: 'flex',
+                }}
+              />
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: theme.status.success,
+                  fontSize: 14,
+                  display: 'flex',
+                }}
+              >
+                Added
+                <Icon
+                  name="delete"
+                  type="antdesign"
+                  size={14}
+                  style={{ marginLeft: 4 }}
+                  color={colors.persianRed.color}
+                />
+              </span>
+            </div>
           );
         })}
       </div>
@@ -369,23 +393,18 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           ) : (
             cfaSearchAPIResponse?.data?.cfas?.map((cfa) => {
               return (
-                <MenuItem
+                <div
                   key={cfa?.id}
-                  value={cfa?.id}
                   onClick={() => onSelectCfa(cfa)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: 10,
+                    paddingLeft: 15,
+                    paddingRight: 15,
+                  }}
                 >
-                  <Checkbox
-                    checked={
-                      productDetails?.cfas?.filter(
-                        (selectedCfa) => selectedCfa?.id === cfa?.id
-                      )?.length !== 0
-                    }
-                    style={{
-                      padding: 0,
-                      paddingRight: 6,
-                    }}
-                    size="small"
-                  />
                   <AvatarNameStatus
                     companyName={cfa?.supplierName}
                     onClick={() => {}}
@@ -394,7 +413,42 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                     status={cfa?.fulfillmentLocationCode}
                     isHyperLink={false}
                   />
-                </MenuItem>
+                  <div>
+                    {productDetails?.cfas?.filter(
+                      (selectedCfa) => selectedCfa?.id === cfa?.id
+                    )?.length !== 0 ? (
+                      <span
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          color: theme.status.success,
+                          fontSize: 14,
+                          display: 'flex',
+                        }}
+                      >
+                        Added
+                        <Icon
+                          name="delete"
+                          type="antdesign"
+                          size={14}
+                          style={{ marginLeft: 4 }}
+                          color={colors.persianRed.color}
+                        />
+                      </span>
+                    ) : (
+                      <span
+                        onClick={() => onSelectCfa(cfa)}
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          color: '#33A7E8',
+                          cursor: 'pointer',
+                          fontSize: 14,
+                        }}
+                      >
+                        + Add
+                      </span>
+                    )}
+                  </div>
+                </div>
               );
             })
           )}

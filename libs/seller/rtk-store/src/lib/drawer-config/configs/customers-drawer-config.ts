@@ -65,55 +65,6 @@ export const CustomersDrawerConfig: Record<
         ],
       },
       {
-        sectionName: 'Linking',
-        blocks: [
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'cfa',
-                label: 'CFA',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'headDivisions',
-                label: 'Sales Organisation / Head Division',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'divisions',
-                label: 'Divisions',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'teamMember',
-                label: 'Assign to Team Member',
-                required: false,
-                placeholder: 'Select',
-              },
-            ],
-          },
-        ],
-      },
-      {
         sectionName: 'Licence Details',
         blocks: [
           {
@@ -318,5 +269,8 @@ export const CustomersDrawerConfig: Record<
         ],
       },
     ],
+  },
+  link: {
+    tabName: 'CFA/Team Member',
   },
 };

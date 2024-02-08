@@ -16,28 +16,12 @@ export interface CustomerFormDetails {
   dlNumber: string;
   dlExpiry: string;
   upDownCountry: string;
-  teamMember: string;
   id?: string;
   country?: string;
 
   firmName: string;
-  cfa: {
-    label: string;
-    value: string;
-  };
-  headDivisions: {
-    label: string;
-    value: string;
-  };
-  divisions: {
-    label: string;
-    value: string;
-  };
   creditLimit: string;
-  creditLimitPeriod: {
-    label: string;
-    value: string;
-  };
+  creditLimitPeriod: string;
   address1: string;
   address2: string;
   shippingAddress1: string;
@@ -49,6 +33,7 @@ export interface CustomerFormDetails {
     value: string;
   };
   shippingCountry: string;
+  cfa: any[];
 }
 
 export interface InviteIds {
@@ -711,7 +696,7 @@ export interface CustomerSearchResponse {
   dlNumber: string;
   dlExpiry: string;
   customerGroups: CustomerGroups[];
-  cfa: CustomerSearchCFA;
+  cfa: CustomerSearchCFA[];
   stateDetails?: {
     id: string;
     createdDate: string | null;

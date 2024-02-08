@@ -788,9 +788,8 @@ const Customers: React.FC = () => {
         setIsOpenDrawer={setIsOpenDrawer}
         getCustomers={buildData}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
-        getCustomerDetailsResponseIsLoading={
-          getCustomerDetailsResponse?.isLoading
-        }
+        getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
+        getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
       />
     </>
   );
