@@ -548,10 +548,10 @@ export const CfaList: React.FC<CfaListProps> = ({
   }
 
   return (
-    <div
+    <View
       style={{
         flex: 1,
-        overflowY: 'auto',
+        overflow: 'scroll',
       }}
     >
       <ReactTable
@@ -566,7 +566,7 @@ export const CfaList: React.FC<CfaListProps> = ({
         rowBorder={true}
         margin={true}
       />
-    </div>
+    </View>
   );
 };
 
