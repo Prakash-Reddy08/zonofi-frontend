@@ -11,6 +11,7 @@ import {
 import {
   Location,
   Product,
+  ProductDivisionSummary,
   ProductFormDetails,
   ProductVariantList,
   dispatch,
@@ -25,10 +26,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
-import Icon from 'react-native-easy-icon';
-import { isEmpty } from 'lodash';
-import { Checkbox, MenuItem, SelectChangeEvent } from '@mui/material';
+import { SelectChangeEvent } from '@mui/material';
 import dayjs from 'dayjs';
+import {
+  ProductDrawerCfaSection,
+  arraysAreEqual,
+} from './product-drawer-cfa-section';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -41,6 +44,7 @@ interface ProductAddDrawerProps {
   getProducts: () => any;
   productDetailsResponse: Product[];
   productDetailsResponseIsLoading: boolean;
+  productDetailsDivisionSummary: ProductDivisionSummary;
 }
 
 export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
@@ -49,13 +53,13 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   getProducts,
   productDetailsResponse,
   productDetailsResponseIsLoading,
+  productDetailsDivisionSummary,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
-  const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
     useLazyGetHeadDivisionsQuery();
@@ -147,6 +151,63 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     return newArray;
   }, []);
 
+  const uomOptions = useMemo(() => {
+    return [
+      {
+        label: 'DZ',
+        value: 'DZ',
+      },
+      {
+        label: 'PC',
+        value: 'PC',
+      },
+      {
+        label: 'CSE',
+        value: 'CSE',
+      },
+      {
+        label: 'KG',
+        value: 'KG',
+      },
+      {
+        label: 'GM',
+        value: 'GM',
+      },
+      {
+        label: 'M',
+        value: 'M',
+      },
+      {
+        label: 'CM',
+        value: 'CM',
+      },
+      {
+        label: 'PU',
+        value: 'PU',
+      },
+      {
+        label: 'PCK',
+        value: 'PCK',
+      },
+      {
+        label: 'PH',
+        value: 'PH',
+      },
+      {
+        label: 'STR',
+        value: 'STR',
+      },
+      {
+        label: 'VLS',
+        value: 'VLS',
+      },
+      {
+        label: 'BTL',
+        value: 'BTL',
+      },
+    ];
+  }, []);
+
   const detailsInitialState: ProductFormDetails = useMemo(() => {
     return {
       id: 0,
@@ -173,7 +234,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         value: '',
         label: '',
       },
-      uom: '',
+      uom: {
+        value: '',
+        label: '',
+      },
       packSize: '',
       boxQty: '',
       currentStock: '',
@@ -228,233 +292,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     show: false,
     message: '',
   });
-  const [cfaSearchKey, setCfaSearchKey] = useState('');
-  const onCfaSearch = (searchedKey: string) => {
-    cfaSearchAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      searchKey: searchedKey,
-    });
-  };
-
-  const renderSelectedCfas = useMemo(() => {
-    if (productDetails?.division?.value === '') {
-      return (
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <span
-            style={{
-              fontSize: 16,
-              ...theme.fontConfig.regular,
-            }}
-          >
-            Select a Division First
-          </span>
-        </div>
-      );
-    }
-    return (
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          overflowY: 'auto',
-          padding: 20,
-        }}
-      >
-        {productDetails?.cfas?.map((cfa) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <AvatarNameStatus
-                companyName={cfa?.supplierName}
-                onClick={() => {}}
-                profilePic={''}
-                textOverflowLimit={40}
-                status={cfa?.fulfillmentLocationCode}
-                isHyperLink={false}
-                rootStyle={{
-                  marginTop: 10,
-                  marginBottom: 10,
-                  display: 'flex',
-                }}
-              />
-              <span
-                style={{
-                  ...theme.fontConfig.semiBold,
-                  color: theme.status.success,
-                  fontSize: 14,
-                  display: 'flex',
-                }}
-              >
-                Added
-                <Icon
-                  name="delete"
-                  type="antdesign"
-                  size={14}
-                  style={{ marginLeft: 4 }}
-                  color={colors.persianRed.color}
-                />
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    );
-  }, [productDetails?.cfas, productDetails?.division, productDetails]);
-
-  const renderCfaSearch = () => {
-    if (productDetails?.division?.value === '') {
-      return null;
-    }
-    return (
-      <div
-        style={{
-          height: 35,
-          borderBottomColor: '#00000029',
-          borderBottomWidth: 1,
-          borderBottomStyle: 'solid',
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'center',
-          position: 'relative',
-          paddingTop: 10,
-          paddingLeft: 20,
-          paddingRight: 20,
-          paddingBottom: 5,
-        }}
-      >
-        <input
-          type="text"
-          placeholder="Add atleast one CFA to this product"
-          onChange={(e) => {
-            onCfaSearch(e.target.value);
-            setCfaSearchKey(e.target.value);
-          }}
-          value={cfaSearchKey}
-          style={{
-            width: '100%',
-            border: 'none',
-            fontSize: 15,
-            ...theme.fontConfig.regular,
-          }}
-        />
-        {cfaSearchKey ? (
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            color={theme.text.primary}
-            size={20}
-            style={{ marginRight: 5 }}
-            onPress={() => {
-              setCfaSearchKey('');
-            }}
-          />
-        ) : null}
-        <Icon
-          type={'feather'}
-          name={'search'}
-          size={20}
-          style={{ marginRight: 10 }}
-          color={colors.gray.primary}
-        />
-        <div
-          style={{
-            display: isEmpty(cfaSearchKey) ? 'none' : 'block',
-            flex: 1,
-            position: 'absolute',
-            top: '100%',
-            border: '1px solid #C9CCD680',
-            borderRadius: 4,
-            boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-            height: '35vh',
-            width: '90%',
-            backgroundColor: colors.white.color,
-            overflowY: 'auto',
-            zIndex: 1,
-          }}
-        >
-          {cfaSearchAPIResponse?.isLoading ? (
-            <LoadingSpinner
-              size={'small'}
-              containerStyle={{ flex: 1, height: '100%' }}
-            />
-          ) : (
-            cfaSearchAPIResponse?.data?.cfas?.map((cfa) => {
-              return (
-                <div
-                  key={cfa?.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: 10,
-                    paddingLeft: 15,
-                    paddingRight: 15,
-                  }}
-                >
-                  <AvatarNameStatus
-                    companyName={cfa?.supplierName}
-                    onClick={() => {}}
-                    profilePic={''}
-                    textOverflowLimit={40}
-                    status={cfa?.fulfillmentLocationCode}
-                    isHyperLink={false}
-                  />
-                  <div>
-                    {productDetails?.cfas?.filter(
-                      (selectedCfa) => selectedCfa?.id === cfa?.id
-                    )?.length !== 0 ? (
-                      <span
-                        style={{
-                          ...theme.fontConfig.semiBold,
-                          color: theme.status.success,
-                          fontSize: 14,
-                          display: 'flex',
-                        }}
-                      >
-                        Added
-                        <Icon
-                          name="delete"
-                          type="antdesign"
-                          size={14}
-                          style={{ marginLeft: 4 }}
-                          color={colors.persianRed.color}
-                        />
-                      </span>
-                    ) : (
-                      <span
-                        onClick={() => onSelectCfa(cfa)}
-                        style={{
-                          ...theme.fontConfig.semiBold,
-                          color: '#33A7E8',
-                          cursor: 'pointer',
-                          fontSize: 14,
-                        }}
-                      >
-                        + Add
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-    );
-  };
 
   const onCloseAddProductDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -471,10 +308,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const onSave = () => {
     let divisionCFACodes: any[] = [];
 
-    const oldProductDetails = productDetailsResponse[0]?.productVariants[0];
-
     if (
-      oldProductDetails?.division?.[0]?.divisionCode !==
+      productDetailsDivisionSummary?.divisionCode !==
       productDetails?.division?.value
     ) {
       if (productDetails?.cfas?.length) {
@@ -491,9 +326,31 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         });
       }
     } else if (
-      oldProductDetails?.division?.[0]?.divisionCode ===
+      productDetailsDivisionSummary?.divisionCode ===
       productDetails?.division?.value
     ) {
+      let editedCfas = productDetails?.cfas;
+      let existingCfas =
+        productDetailsResponse?.[0]?.productVariants?.[0]?.cfas;
+      if (
+        editedCfas &&
+        existingCfas &&
+        !arraysAreEqual(editedCfas, existingCfas)
+      ) {
+        if (productDetails?.cfas?.length) {
+          productDetails?.cfas?.forEach((cfa) => {
+            divisionCFACodes?.push({
+              cfaCode: cfa?.fulfillmentLocationCode,
+              divisionCode: productDetails?.division?.value,
+              isActive: cfa?.isActive,
+            });
+          });
+        } else {
+          divisionCFACodes?.push({
+            divisionCode: productDetails?.division?.value,
+          });
+        }
+      }
     }
 
     let productVariant: ProductVariantList = {
@@ -504,7 +361,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       shortDescription: productDetails?.description,
       taxCategoryCode: productDetails?.tax?.value,
       hsnCode: productDetails?.hsn,
-      baseUom: productDetails?.uom,
+      baseUom: productDetails?.uom?.value,
       packSize: Number(productDetails?.packSize),
       minOrderQty: Number(productDetails?.minOrderQty),
       maxOrderQty: Number(productDetails?.maxOrderQty),
@@ -556,7 +413,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         customFields: {},
         productAttributes: [
           {
-            baseUom: productDetails?.uom ?? '0',
+            baseUom: productDetails?.uom?.value ?? '0',
             packSize: Number(productDetails?.packSize),
           },
         ],
@@ -658,30 +515,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     });
   };
 
-  const onSelectCfa = (selectedCfa: Location) => {
-    setFormEdited(true);
-    setProductDetails((prevState) => {
-      if (prevState?.cfas?.length) {
-        const exists = prevState?.cfas?.filter(
-          (cfa) => cfa?.id === selectedCfa?.id
-        );
-        if (exists?.length === 0) {
-          return {
-            ...prevState,
-            cfas: [...prevState?.cfas, selectedCfa],
-          };
-        } else {
-          return prevState;
-        }
-      } else {
-        return {
-          ...prevState,
-          cfas: [selectedCfa],
-        };
-      }
-    });
-  };
-
   const onOpenHeadDivisionDropdown = () => {
     listHeadDivisionAPI(selectedPrincipal.sellerId);
   };
@@ -706,6 +539,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     expiryBeforeAfter: expiryBeforeAfterOptions,
     period: periodOptions,
     qtyMultiplier: qtyMultiplierOptions,
+    uom: uomOptions,
   };
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
@@ -737,10 +571,11 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     onChangeDate: onChangeDate,
     customSectionComponent: {
       cfa: (
-        <>
-          {renderCfaSearch()}
-          {renderSelectedCfas}
-        </>
+        <ProductDrawerCfaSection
+          productDetails={productDetails}
+          setFormEdited={setFormEdited}
+          setProductDetails={setProductDetails}
+        />
       ),
     },
     dropdownLoading: {
@@ -788,7 +623,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           value: details?.taxCategory?.name,
           label: details?.taxCategory?.name,
         },
-        uom: details?.baseUom?.toString() ?? '',
+        uom: {
+          label: details?.baseUom?.toString() ?? '',
+          value: details?.baseUom?.toString() ?? '',
+        },
         packSize: details?.packSize?.toString(),
         boxQty: '',
         currentStock: details?.stock?.toString() ?? '',
@@ -810,7 +648,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
             fulfillmentLocationCode: cfa?.fulfillmentLocationCode,
             supplierName: cfa?.supplierName,
             divisionData: [],
-            id: cfa?.id,
+            id: cfa?.cfaId,
             physicalAddress: cfa?.physicalAddress,
             fulfillmentAddress: cfa?.fulfillmentAddress,
             GSTNumber: cfa?.GSTNumber,

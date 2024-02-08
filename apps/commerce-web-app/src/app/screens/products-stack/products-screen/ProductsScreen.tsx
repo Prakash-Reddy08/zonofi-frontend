@@ -802,6 +802,9 @@ export const ProductsScreen: React.FC = () => {
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         productDetailsResponse={productDetailsAPIResponse?.data?.products}
+        productDetailsDivisionSummary={
+          productDetailsAPIResponse?.data?.divisionSummary[0]
+        }
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
       />
     </>
