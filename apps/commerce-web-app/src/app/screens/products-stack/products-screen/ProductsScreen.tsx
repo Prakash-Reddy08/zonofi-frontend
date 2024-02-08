@@ -466,11 +466,14 @@ export const ProductsScreen: React.FC = () => {
                     flexDirection: 'row',
                     paddingHorizontal: 15,
                     paddingVertical: 10,
+                    alignItems: 'center',
                   }}
                 >
-                  <CustomSvg
-                    svg={SVGS.AddCircle}
-                    colors={{ fill: theme.text.primary }}
+                  <Icon
+                    type={'feather'}
+                    name={'plus-circle'}
+                    size={18}
+                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
                   />
                   <Text
                     style={{
