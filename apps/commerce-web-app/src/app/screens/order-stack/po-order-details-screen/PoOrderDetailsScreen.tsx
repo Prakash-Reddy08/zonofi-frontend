@@ -826,6 +826,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         isEdit={isEdit}
         disableSaveChanges={!editableData?.some((x) => x?.isEdited)}
         onSaveChanges={onSaveChanges}
+        coPopUpRef={undefined}
       />
       <PoOrderDetailsSummary
         summary={response?.data}

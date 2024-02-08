@@ -13,6 +13,8 @@ import {
   TogglePopUp,
   Strings,
   ProductQuantityInfo,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import { Image, View, Text } from 'react-native';
 import { LineData, OrderData } from '@zonofi/seller-rtk-store';
@@ -70,6 +72,17 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
   const { theme } = currentTheme;
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
+  const checkboxDisable = (item: any) => {
+    if (loggedInUserType === 'principal') {
+      return true;
+    }
+    if (isZonoDigital && loggedInUserType === 'cfa' && item?.erpOrderNumber) {
+      return true;
+    }
+    return false;
+  };
 
   const renderImage = (item: LineData) => (
     <ProtectedTouchableOpacity
@@ -82,8 +95,9 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
       style={{
         paddingRight: 20,
         paddingLeft: 5,
+        opacity: checkboxDisable(item) ? 0.5 : 1,
       }}
-      disabled={loggedInUserType === 'principal' || false}
+      disabled={checkboxDisable(item)}
     >
       <Image
         source={{
@@ -343,7 +357,12 @@ export const OrderDetailsList: React.FC<OrderDetailsListProps> = ({
     if (loggedInUserType === 'principal') {
       return;
     }
-    const temp = data?.map((x: any) => x?.id);
+    let temp = [];
+    if (isZonoDigital && loggedInUserType === 'cfa') {
+      temp = data?.filter((y) => !y.erpOrderNumber)?.map((x: any) => x?.id);
+    } else {
+      temp = data?.map((x: any) => x?.id);
+    }
     if (selectedIds?.length !== 0) {
       setSelectedIds([]);
     } else {

@@ -1,4 +1,4 @@
-import React, { Children, useContext, useState } from 'react';
+import React, { Children, Ref, useContext, useState } from 'react';
 import {
   colors,
   CustomSvg,
@@ -33,6 +33,7 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
+import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsHeaderProps {
@@ -59,6 +60,10 @@ export interface OrderDetailsHeaderProps {
   multiMappingAvailable?: boolean;
   showOrderLogs?: boolean;
   fromPoDetails?: boolean;
+  onConfirmOrder?: (coNo: string) => any;
+  unconfirmedLines?: boolean;
+  isConfirming?: boolean;
+  coPopUpRef: Ref<any>
 }
 
 interface HoverableButtonProps {
@@ -92,6 +97,10 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   multiMappingAvailable,
   showOrderLogs = true,
   fromPoDetails = false,
+  onConfirmOrder = () => {},
+  unconfirmedLines,
+  isConfirming,
+  coPopUpRef
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -651,44 +660,14 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         {isCfaView &&
         isZonoDigital &&
         (status === OrderStatusEnum.APPROVED_BY_CFA ||
-          status === OrderStatusEnum.APPROVED) ? (
-          <TouchableOpacity
-            style={[
-              {
-                flexDirection: 'row',
-                alignItems: 'center',
-                borderRadius: 4,
-                paddingVertical: 8,
-                paddingHorizontal: 12,
-                minWidth: 120,
-                justifyContent: 'center',
-                backgroundColor: !_.isUndefined(selectedIds) && selectedIds?.length > 0
-                ? '#4481B4' : colors.grey.primary,
-              },
-            ]}
-            onPress={() => {}}
-            disabled={!_.isUndefined(selectedIds) && selectedIds?.length > 0}
-          >
-            <Text
-              style={{
-                ...theme.fontConfig.bold,
-                fontSize: 16,
-                color:
-                  !_.isUndefined(selectedIds) && selectedIds?.length > 0
-                    ? colors.white.color
-                    : '#eee',
-              }}
-            >
-              Confirm {`(${selectedIds?.length})`}
-            </Text>
-            <Icon
-              type="material"
-              name="check-circle"
-              color={colors.white.color}
-              size={16}
-              style={{ marginLeft: 8 }}
-            />
-          </TouchableOpacity>
+          status === OrderStatusEnum.APPROVED ||
+          (status === OrderStatusEnum.CONFIRMED && unconfirmedLines)) ? (
+          <ConfirmOrderButton
+            selectedIds={selectedIds || []}
+            onConfirmOrder={onConfirmOrder}
+            isConfirming={isConfirming}
+            coPopUpRef={coPopUpRef}
+          />
         ) : null}
       </View>
       <Modal
