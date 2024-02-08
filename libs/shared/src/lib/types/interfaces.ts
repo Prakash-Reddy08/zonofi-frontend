@@ -355,10 +355,22 @@ export type CfaCustomersColumnKey =
   | 'gstNumber'
   | 'inCart';
 
+export type BulkImportsColumnKey =
+  | 'sNO'
+  | 'fileName'
+  | 'timeOfUpload'
+  | 'taskType'
+  | 'noOfRecords'
+  | 'processed'
+  | 'uploaded'
+  | 'failed'
+  | 'taskStatus'
+  | 'actions';
+
 export type BulkCustomersColumnKey =
   | 'customerName'
   | 'customerCode'
-  | 'actionEdit'
+  | 'actions'
   | 'actionLocking'
   | 'customerPhone'
   | 'emailId'
@@ -366,7 +378,6 @@ export type BulkCustomersColumnKey =
   | 'cstNumber'
   | 'dlNumber'
   | 'dlExpiry'
-  | 'distributorChannel'
   | 'shippingAddress1'
   | 'shippingAddress2'
   | 'companyName'
@@ -376,10 +387,29 @@ export type BulkCustomersColumnKey =
   | 'stateCode'
   | 'countryCode'
   | 'cityName'
-  | 'mobileNumber'
-  | 'companyCode'
-  | 'alternativeMobile'
   | 'cfa';
+
+export type BulkCfaCoulmnkey =
+  | 'cfaName'
+  | 'cfaCode'
+  | 'mobileNumber'
+  | 'emailId'
+  | 'postalCode'
+  | 'stateCode'
+  | 'countryCode'
+  | 'cityName'
+  | 'actions';
+
+export type BulkDivisionColumnkey =
+  | 'divisionName'
+  | 'code'
+  | 'headerDivision'
+  | 'actions';
+
+export type BulkHeadDivisionColumnKey =
+  | 'headerDivisionName'
+  | 'code'
+  | 'actions';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
@@ -530,22 +560,20 @@ export type CFATrackPODetailsColumnKey =
   | 'dtProductTitle'
   | 'uploadedQty';
 
-export type TrackPOEditColumnKey = 
-| 'sequence'
-| 'skuCode'
-| 'dtProductTitle'
-| 'productTitle'
-| 'orderNo'
-| 'status'
-| 'pts'
-| 'orderedAmt'
-| 'tax'
-| 'orderSaving'
-| 'packSize'
-| 'uploadedQty'
-| 'orderedQty'
-;
-
+export type TrackPOEditColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'packSize'
+  | 'uploadedQty'
+  | 'orderedQty';
 
 export type CartColumnKey =
   | 'skuCode'
@@ -762,7 +790,11 @@ export type TableKey =
   | 'bulkCustomerUpload'
   | 'cfaAddProductToOrder'
   | 'headDivisions'
-  | 'trackPoEdit';
+  | 'trackPoEdit'
+  | 'bulkCfaUpload'
+  | 'bulkUploadImportsConfig'
+  | 'bulkDivisionUpload'
+  | 'bulkHeadDivisionUpload';
 
 export type BankAccountColumnKey =
   | 'bankName'

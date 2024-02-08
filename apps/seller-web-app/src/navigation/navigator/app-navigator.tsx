@@ -60,6 +60,7 @@ import zonoMoneyRoutes from './routes-split/zonoMoneyRoutes';
 import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
+import { UploadedBulkFileView } from '../../screens/BulkImports/uploadedImportView';
 
 const Navigator: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -505,6 +506,18 @@ const AppNavigator: React.FC<AppNavigatorProps> = ({ pubnub }) => {
                     component={permissions(
                       [...ALL_ROUTES.HIERARCHY_SEGMENTATION.permissions],
                       HierarchySegmentationLayout
+                    )}
+                  />
+                }
+              />
+              <Route
+                key={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
+                path={ALL_ROUTES.BULK_IMPORT_DETAILS.path}
+                element={
+                  <BaseLayout
+                    component={permissions(
+                      [...ALL_ROUTES.BULK_IMPORT_DETAILS.permissions],
+                      UploadedBulkFileView
                     )}
                   />
                 }

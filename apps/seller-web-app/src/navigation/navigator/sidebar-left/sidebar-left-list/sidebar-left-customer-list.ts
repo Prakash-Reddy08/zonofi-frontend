@@ -88,6 +88,8 @@ export const getSidebarLeftCustomerList = (
         ALL_ROUTES.PAYMENTS.path,
         ALL_ROUTES.CONFIGURATIONS.path,
         ALL_ROUTES.IMPORTS.path,
+        ALL_ROUTES.BULK_IMPORTS.path,
+        ALL_ROUTES.BULK_IMPORT_DETAILS.path,
         ALL_ROUTES.NOTIFICATIONS.path,
         ALL_ROUTES.WORKSPACE_SETTINGS.path,
       ],

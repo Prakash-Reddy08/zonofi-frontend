@@ -44,6 +44,7 @@ import {
 import { getUserPermissions, useAppSelector } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { BulkUploadScreen } from '@zonofi/commerce-masters-stack';
 
 export const AppNavigator = () => {
   const location = useLocation();
@@ -380,39 +381,39 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.CUSTOMER_BULK_FILE_UPLOAD].map((path) => ({
           path,
-          element: permissionWrapper([], ProductsBulkUploadScreen),
+          element: permissionWrapper([], BulkUploadScreen),
         }))
       )}
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.PRODUCTS_BULK_FILE_UPLOAD].map((path) => ({
           path,
-          element: permissionWrapper([], ProductsBulkUploadScreen),
+          element: permissionWrapper([], BulkUploadScreen),
         }))
       )}
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.DIVISIONS_BULK_FILE_UPLOAD].map((path) => ({
           path,
-          element: permissionWrapper([], ProductsBulkUploadScreen),
+          element: permissionWrapper([], BulkUploadScreen),
         }))
       )}
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.HEAD_DIVISIONS_BULK_FILE_UPLOAD].map(
           (path) => ({
             path,
-            element: permissionWrapper([], ProductsBulkUploadScreen),
+            element: permissionWrapper([], BulkUploadScreen),
           })
         )
       )}
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.SCHEMES_BULK_FILE_UPLOAD].map((path) => ({
           path,
-          element: permissionWrapper([], ProductsBulkUploadScreen),
+          element: permissionWrapper([], BulkUploadScreen),
         }))
       )}
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD].map((path) => ({
           path,
-          element: permissionWrapper([], ProductsBulkUploadScreen),
+          element: permissionWrapper([], BulkUploadScreen),
         }))
       )}
     </>

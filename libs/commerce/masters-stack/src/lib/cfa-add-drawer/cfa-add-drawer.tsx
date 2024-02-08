@@ -32,6 +32,9 @@ interface CfaAddDrawerProps {
   getCfas: () => any;
   cfaResponse: LocationDetails;
   getCfaResponseIsLoading: boolean;
+  bulkCfaEdit?: boolean;
+  currentBulkEdit?: any;
+  handleBulkEdit?: (val: any) => any;
 }
 
 export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
@@ -40,6 +43,9 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   getCfas,
   cfaResponse,
   getCfaResponseIsLoading,
+  bulkCfaEdit,
+  currentBulkEdit,
+  handleBulkEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -71,6 +77,8 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   const [cfaDetails, setCfaDetails] =
     useState<CfaFormDetails>(detailsInitialState);
   const [formEdited, setFormEdited] = useState(false);
+  const [bulkEditRow, setBulkEditRow] =
+    useState<CfaFormDetails>(currentBulkEdit);
   const [errorModal, setErrorModal] = useState({
     show: false,
     message: '',
@@ -98,6 +106,9 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       getCfas();
     } else {
       setCfaDetails(detailsInitialState);
+      if (bulkCfaEdit) {
+        setBulkEditRow(detailsInitialState);
+      }
     }
   };
 
@@ -112,6 +123,14 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         [name]: e.target.value,
       };
     });
+    if (bulkCfaEdit) {
+      setBulkEditRow((prevState: any) => {
+        return {
+          ...prevState,
+          [name]: e.target.value,
+        };
+      });
+    }
   };
 
   const dropdownOptions = {
@@ -140,12 +159,20 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         [name]: selectedOption,
       };
     });
+    if (bulkCfaEdit) {
+      setBulkEditRow((prevState: any) => {
+        return {
+          ...prevState,
+          [name]: selectedOption,
+        };
+      });
+    }
   };
 
   const { tabs } = useDrawer({
     drawerConfig,
     onChange,
-    formDetails: cfaDetails,
+    formDetails: bulkCfaEdit ? bulkEditRow : cfaDetails,
     dropdownOptions: {
       state: dropdownOptions?.state,
     },
@@ -191,6 +218,25 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     });
   };
 
+  const onBulkEditSave = () => {
+    const editedCfa: any = {
+      cfaName: bulkEditRow?.name,
+      cfaCode: bulkEditRow?.code,
+      fulfillmentAddress: bulkEditRow?.address,
+      GSTNumber: bulkEditRow?.gstNumber,
+      businessPan: bulkEditRow?.businessPan,
+      pinCode: bulkEditRow?.pin,
+      state: bulkEditRow?.state?.label,
+      country: bulkEditRow?.country,
+      city: bulkEditRow?.city,
+      mobileNumber: bulkEditRow?.phone ?? '',
+      email: bulkEditRow?.email ?? '',
+    };
+    handleBulkEdit && handleBulkEdit(editedCfa);
+    onCloseAddCfaDrawer(true);
+    setFormEdited(false);
+  };
+
   useEffect(() => {
     if (cfaResponse) {
       setStateOptions([
@@ -220,6 +266,35 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       });
     }
   }, [cfaResponse, getCfaResponseIsLoading]);
+
+  useEffect(() => {
+    if (bulkCfaEdit) {
+      // setStateOptions([
+      //   {
+      //     value: currentBulkEdit?.state?.value ?? '',
+      //     label: currentBulkEdit?.state?.label ?? '',
+      //   },
+      // ]);
+      setBulkEditRow({
+        name: currentBulkEdit?.name,
+        code: currentBulkEdit?.code,
+        phone: currentBulkEdit?.phone,
+        email: currentBulkEdit.email,
+        address: currentBulkEdit?.address,
+        pin: currentBulkEdit?.pin,
+        city: currentBulkEdit?.city,
+        state: {
+          value: currentBulkEdit?.state?.value,
+          label: currentBulkEdit?.state?.label,
+        },
+        country: currentBulkEdit?.country,
+        divisions: currentBulkEdit?.divisions ?? '',
+        customers: currentBulkEdit?.customers ?? '',
+        businessPan: currentBulkEdit?.businessPan ?? '',
+        gstNumber: currentBulkEdit?.gstNumber ?? '',
+      });
+    }
+  }, [bulkCfaEdit, currentBulkEdit]);
 
   useEffect(() => {
     if (getStatesAPIResponse?.isSuccess) {
@@ -286,7 +361,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         btnIsLoading={createCfaAPIResponse?.isLoading}
         btnText={createCfaAPIResponse?.isLoading ? 'Please Wait...' : 'Save'}
         isBtnDisabled={false}
-        onSubmit={onSave}
+        onSubmit={bulkCfaEdit ? onBulkEditSave : onSave}
         tabs={tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}
