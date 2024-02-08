@@ -31,7 +31,6 @@ import {
   CustomersGroupsScreen,
   DivisionScreen,
   PaymentDetailsScreen,
-  CustomersBulkUploadScreen,
   ProductsBulkUploadScreen,
 } from '../../screens';
 import {
