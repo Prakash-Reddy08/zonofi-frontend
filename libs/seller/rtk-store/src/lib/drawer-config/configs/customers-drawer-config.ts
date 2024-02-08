@@ -196,7 +196,7 @@ export const CustomersDrawerConfig: Record<
                 placeholder: 'Select',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'country',
                 label: 'Country',
                 required: true,
@@ -258,7 +258,7 @@ export const CustomersDrawerConfig: Record<
                 placeholder: 'Select',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'shippingCountry',
                 label: 'Country',
                 required: false,
@@ -271,6 +271,6 @@ export const CustomersDrawerConfig: Record<
     ],
   },
   link: {
-    tabName: 'CFA/Team Member',
+    tabName: 'CFA',
   },
 };
