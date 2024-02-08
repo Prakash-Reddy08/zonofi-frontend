@@ -548,22 +548,25 @@ export const CfaList: React.FC<CfaListProps> = ({
   }
 
   return (
-    <View
+    <div
       style={{
         flex: 1,
-        height: '100vh',
+        overflowY: 'auto',
       }}
     >
       <ReactTable
         columns={columns}
         data={data ? data : []}
+        tableStyle={{
+          display: ' table',
+        }}
         isCustomer={false}
         navigation={() => {}}
         padding={5}
         rowBorder={true}
         margin={true}
       />
-    </View>
+    </div>
   );
 };
 
