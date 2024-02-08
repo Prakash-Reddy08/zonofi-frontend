@@ -3,11 +3,13 @@ import ReactPixel from 'react-facebook-pixel';
 // Facebook Login with JavaScript SDK
 function launchWhatsAppSignup() {
   const loginCallback = (response: any) => {
+    console.log('initial response ', response)
     if (response.authResponse) {
-      const code = response.authResponse.code;
+      const code = response?.authResponse?.code;
       // The returned code must be transmitted to your backend,
       // which will perform a server-to-server call from there to our servers for an access token
-      console.log('embed signpup code ', code);
+      console.log('embed signpup code ', code,);
+      console.log('authResponse => ', response?.authResponse)
     } else {
       console.log('User cancelled login or did not fully authorize.');
     }

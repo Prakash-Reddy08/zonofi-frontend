@@ -76,7 +76,7 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
             fontFamily: theme.fontConfig.regular.fontFamily,
           }}
         >
-          Start getting latest order updates and create order through whatsapp
+          Let's start taking orders from customers through whatsapp
         </Text>
         <TouchableOpacity onPress={launchWhatsAppSignup} style={styles.button}>
           <Text style={styles.buttonText}>Login with Facebook</Text>
