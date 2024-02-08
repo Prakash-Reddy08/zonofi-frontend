@@ -33,6 +33,7 @@ export const threadApi = Api.injectEndpoints({
               upsertChannel({
                 [id]: {
                   ...thread,
+                  isActive: true,
                   latestMessage: channelName,
                   latestMessageTimeToken: Date.now() + '0000',
                 },

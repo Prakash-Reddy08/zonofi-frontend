@@ -6,6 +6,7 @@ import {
   ChannelTypeEnum,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  getUserData,
   getWorkspaceId,
   useAppSelector,
   useUpdateThreadStateMutation,
@@ -23,8 +24,17 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 }) => {
   const loggedInUserType = useGetLoggedInUserType();
   const channel = useAppSelector(getCurrentChannel);
-  const { id, isActive, emojiId, channelName, type, customers, teamMembers } =
-    channel;
+  const uuid = useAppSelector(getUserData).id;
+  const {
+    id,
+    isActive,
+    emojiId,
+    channelName,
+    type,
+    customers,
+    teamMembers,
+    ownerId,
+  } = channel;
   const title = titleTruncate(channelName, 50);
   const isApp = type !== ChannelTypeEnum.APP;
   const isThread = type === ChannelTypeEnum.THREAD;
@@ -63,7 +73,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
       </div>
       {isApp && (
         <div className="pn-header__right">
-          {isThread && (
+          {isThread && uuid === ownerId && (
             <span className="pn-header__right__action" onClick={onPress}>
               {isActive ? 'End Thread' : 'Re-open Thread'}
             </span>
