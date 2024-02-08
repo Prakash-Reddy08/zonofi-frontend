@@ -84,6 +84,10 @@ export const BulkUploadView = (props: UploadCustomerScreenProps) => {
       Linking.openURL(
         'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/CFA-Master_CSV.csv'
       );
+    } else if (screen === 'Divisions') {
+      Linking.openURL(
+        'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Division-Master_CSV.csv'
+      );
     }
   };
 
