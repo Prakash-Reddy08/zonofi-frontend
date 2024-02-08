@@ -760,7 +760,8 @@ export type TableKey =
   | 'bulkCustomerUpload'
   | 'cfaAddProductToOrder'
   | 'headDivisions'
-  | 'trackPoEdit';
+  | 'trackPoEdit'
+  | 'listCfaConfig';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -819,6 +820,18 @@ export type CommsDetailsTeamMembersColumnKey =
   // | 'mobile'
   // | 'status'
   | 'action';
+
+export type CFAListColumnKey =
+  | 'cfaName'
+  | 'status'
+  | 'mobile'
+  | 'cfaCode'
+  | 'city'
+  | 'state'
+  | 'pincode'
+  | 'divisions'
+  | 'customers'
+  | 'options';
 
 export interface ColumnConfig {
   name: string;

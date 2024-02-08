@@ -15,6 +15,7 @@ import {
   UpdateProps,
   dispatch,
   getAppliedFilters,
+  getConfigByTableKey,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -58,6 +59,13 @@ export const CfaScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+  const columnConfig = useAppSelector(getConfigByTableKey('listCfaConfig'));
+
+  const cfaListColumnConfig = React.useMemo(() => {
+    const { options, ...rest } = columnConfig;
+    return isZonoDigital ? columnConfig : rest;
+  }, [isZonoDigital]);
+
   const [isOpenDrawer, setIsOpenDrawer] = useState<{
     open: boolean;
     type: 'edit' | 'details' | 'new';
@@ -416,10 +424,10 @@ export const CfaScreen: React.FC = () => {
               ? searchEnterResponse?.data?.cfas ?? []
               : response?.data?.cfas ?? []
           }
+          columnConfig={cfaListColumnConfig}
           setSortBy={setSortBy}
           sortDirection={sortDirection}
           setSortDirection={setSortDirection}
-          sortBy={sortBy}
           onClickEdit={onClickEdit}
         />
       ) : (
