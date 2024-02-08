@@ -1,6 +1,5 @@
 // UnreadSwitch.tsx
-import { styled } from '@mui/material';
-import React, { useState, ChangeEvent } from 'react';
+import React from 'react';
 import Switch from 'react-js-switch';
 
 interface UnreadSwitchProps {

@@ -1,48 +1,16 @@
 import * as React from 'react';
 import { ThemeContext, colors, globalStyles } from '@zonofi/shared';
-import { styled } from '@mui/material/styles';
-import { Switch } from '@mui/material';
 import {
-  getIsUnreadSwitchEnabled,
+  dispatch,
+  getViewOpenThreadsState,
+  toggleViewOpenThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import Switch from 'react-js-switch';
 
-export interface IThreadsSidePanelHeaderProps {
-  test?: any;
-}
-
-export const ThreadsSidePanelHeader = (props: IThreadsSidePanelHeaderProps) => {
+export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
-  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
-
-  const SwitchButton = styled(Switch)(
-    ({ theme, value = { isUnreadSwitchEnabled } }) => ({
-      padding: 8,
-      '& .MuiSwitch-track': {
-        borderRadius: 22 / 2,
-        '&::before, &::after': {
-          content: '""',
-          position: 'absolute',
-          top: '50%',
-          transform: 'translateY(-50%)',
-          width: 16,
-          height: 16,
-        },
-        '&::before': {
-          left: 12,
-        },
-        '&::after': {
-          right: 12,
-        },
-      },
-      '& .MuiSwitch-thumb': {
-        boxShadow: 'none',
-        width: 16,
-        height: 16,
-        margin: 2,
-      },
-    })
-  );
+  const switchState = useAppSelector(getViewOpenThreadsState);
 
   return (
     <div
@@ -82,8 +50,13 @@ export const ThreadsSidePanelHeader = (props: IThreadsSidePanelHeaderProps) => {
           Open
         </div>
         <div style={{ marginLeft: 0 }}>
-          {' '}
-          <SwitchButton checked={isUnreadSwitchEnabled} onChange={() => {}} />
+          <Switch
+            value={switchState}
+            backgroundColor={{ off: '#BFC0C2', on: '#3498db' }}
+            borderColor={{ off: '#BFC0C2', on: '#3498db' }}
+            size={30}
+            onChange={() => dispatch(toggleViewOpenThreads())}
+          />
         </div>
       </div>
     </div>

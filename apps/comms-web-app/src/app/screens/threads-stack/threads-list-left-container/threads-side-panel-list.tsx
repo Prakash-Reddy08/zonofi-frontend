@@ -7,7 +7,9 @@ import {
   getAllThreads,
   getSelectedPrincipalAccount,
   getUnreadMesssageCount,
+  getViewOpenThreadsState,
   getWorkspaceId,
+  updateCurrentChannel,
   upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -27,11 +29,14 @@ export const ThreadsSidePanelList: React.FC = () => {
   useEffect(() => {
     dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
+  const switchState = useAppSelector(getViewOpenThreadsState);
+
   const allThreads = Object.values(useAppSelector(getAllThreads));
 
   const threadData = useMemo(
     () =>
       allThreads
+        ?.filter((thread) => (switchState ? thread.isActive !== false : thread))
         .map((thread) => ({
           ...thread,
           unreadCount: unReadMessagesCount?.[thread.id]?.count || 0,
@@ -41,8 +46,12 @@ export const ThreadsSidePanelList: React.FC = () => {
             Number(b.latestMessageTimeToken || '0') -
             Number(a.latestMessageTimeToken || '0')
         ),
-    [allThreads, unReadMessagesCount]
+    [allThreads, switchState, unReadMessagesCount]
   );
+
+  useEffect(() => {
+    if (switchState) dispatch(updateCurrentChannel(''));
+  }, [switchState]);
 
   return (
     <div
