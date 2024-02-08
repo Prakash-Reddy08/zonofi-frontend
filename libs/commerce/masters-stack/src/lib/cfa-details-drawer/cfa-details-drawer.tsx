@@ -109,7 +109,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         city: {
           id: response?.data?.cfa?.city?.id ?? '',
           cityCode: response?.data?.cfa?.city?.cityCode ?? '',
-          name: response?.data?.cfa?.city?.name ?? '',
+          name: response?.data?.cfa?.cityName ?? '',
           isoCode: response?.data?.cfa?.city?.isoCode ?? '',
         },
         state: {

@@ -54,27 +54,25 @@ export const ChannelDetailsMembersTable: React.FC<
 
   useEffect(() => {
     if (removeResponse?.isSuccess) {
-      if (channel?.channelMembers) {
-        const existingMembers = channel.channelMembers;
-        const { customers, teamMembers } = existingMembers;
-        const updatedMembers = {
-          customers: customers.filter((x) => x.inviteId !== selectedMember.id),
-          teamMembers: teamMembers.filter(
-            (x) => x.inviteId !== selectedMember.id
-          ),
-        };
-        dispatch(
-          upsertChannel({
+      const { customers, teamMembers } = channel;
+      dispatch(
+        upsertChannel({
+          [channel.id]: {
             ...channel,
-            channelMembers: updatedMembers,
-          })
-        );
-        setOpenWarningModal(false);
-      } else {
-        setOpenWarningModal(false);
-      }
+            customers: customers?.filter(
+              (x) => x.inviteId !== selectedMember.id
+            ),
+            teamMembers: teamMembers?.filter(
+              (x) => x.inviteId !== selectedMember.id
+            ),
+          },
+        })
+      );
+      setOpenWarningModal(false);
+    } else {
+      setOpenWarningModal(false);
     }
-  }, [removeResponse]);
+  }, [channel, removeResponse, selectedMember.id]);
 
   const removeMember = (type: string, id: string) => {
     const payload: RemoveChannelMemberRequest = {

@@ -470,7 +470,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: 'team-member/customer',
+          url: `team-member/customer/${arg.workspaceId}`,
           method: 'Delete',
           body: arg,
         };

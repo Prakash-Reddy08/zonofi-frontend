@@ -54,7 +54,7 @@ export type ProductDrawerKey = 'details' | 'inventory' | 'cfa';
 
 export type DivisionDrawerKey = 'details';
 
-export type CustomerDrawerKey = 'details' | 'address';
+export type CustomerDrawerKey = 'details' | 'address' | 'link';
 
 export type CFADrawerKey = 'details';
 
@@ -530,22 +530,20 @@ export type CFATrackPODetailsColumnKey =
   | 'dtProductTitle'
   | 'uploadedQty';
 
-export type TrackPOEditColumnKey = 
-| 'sequence'
-| 'skuCode'
-| 'dtProductTitle'
-| 'productTitle'
-| 'orderNo'
-| 'status'
-| 'pts'
-| 'orderedAmt'
-| 'tax'
-| 'orderSaving'
-| 'packSize'
-| 'uploadedQty'
-| 'orderedQty'
-;
-
+export type TrackPOEditColumnKey =
+  | 'sequence'
+  | 'skuCode'
+  | 'dtProductTitle'
+  | 'productTitle'
+  | 'orderNo'
+  | 'status'
+  | 'pts'
+  | 'orderedAmt'
+  | 'tax'
+  | 'orderSaving'
+  | 'packSize'
+  | 'uploadedQty'
+  | 'orderedQty';
 
 export type CartColumnKey =
   | 'skuCode'
@@ -1372,8 +1370,9 @@ export interface ChannelMetadata {
   description?: string;
   latestMessage?: string;
   latestMessageTimeToken?: string;
-  title?: string;
-  type?: string;
+  channelName: string;
+  type: string;
+  isActive: boolean;
 }
 
 export interface UnreadMessageCount {

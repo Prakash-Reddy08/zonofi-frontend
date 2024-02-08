@@ -9,11 +9,13 @@ import {
 import { usePrevious, isFilePayload, setMessageDelivered } from '../helpers';
 import { MessageType } from '@zonofi/shared';
 import {
+  ChannelTypeEnum,
   MessageEnvelope,
   MessagePayload,
   addUserMetaData,
   dispatch,
   getAllUsersMetaData,
+  getCurrentChannel,
   getCurrentChannelMessages,
   getCurrentChannelPagination,
   updateChannelPagination,
@@ -62,7 +64,8 @@ export interface CommonMessageListProps {
  */
 export const useMessageListCore = (props: CommonMessageListProps) => {
   const pubnub = usePubNub();
-  const { isThread, channel } = props;
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const channel = currentChannel?.id;
   const prevChannel = usePrevious(channel);
   const users = useAppSelector(getAllUsersMetaData);
   const requestMissingUser = (user: UserData) => {
@@ -314,6 +317,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     unreadMessages,
     users,
     initMessagesLoaded,
-    isThread,
+    isThread: currentChannel?.type === ChannelTypeEnum.THREAD,
   };
 };

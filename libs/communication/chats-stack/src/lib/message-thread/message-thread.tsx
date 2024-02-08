@@ -2,7 +2,6 @@ import {
   dispatch,
   getAllThreads,
   updateCurrentChannel,
-  updateCurrentThread,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ALL_ROUTES } from '@zonofi/shared';
@@ -24,7 +23,7 @@ export const MessageThread: React.FC<MessageThreadProps> = ({
   const navigate = useNavigate();
   const pubnub = usePubNub();
   const [messageCount, setMessageCount] = useState(0);
-  const thread = useAppSelector(getAllThreads).find((x) => x.id === threadId);
+  const thread = useAppSelector(getAllThreads)?.[threadId];
 
   const getMessageCount = async () => {
     const response = await pubnub.messageCounts({
@@ -36,9 +35,8 @@ export const MessageThread: React.FC<MessageThreadProps> = ({
 
   const navigateToThread = () => {
     if (threadId) {
-      dispatch(updateCurrentThread(threadId));
+      dispatch(updateCurrentChannel(threadId));
       navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-      dispatch(updateCurrentChannel(''));
     }
   };
 

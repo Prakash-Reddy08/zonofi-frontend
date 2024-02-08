@@ -1,5 +1,5 @@
 import {
-  Channel,
+  ChannelDetails,
   ChannelMemberRole,
   StoredFolder,
   getAllChannels,
@@ -32,7 +32,7 @@ export const useGetNestedChannelList = (): ChannelListItem[] => {
   const channelListSearchQuery = useAppSelector(getChannelListSearchQuery);
   const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
-  const convertChannelToListItem = (chnl: Channel): ChannelListItem => {
+  const convertChannelToListItem = (chnl: ChannelDetails): ChannelListItem => {
     return {
       iconId: chnl?.emojiId,
       id: chnl?.id,

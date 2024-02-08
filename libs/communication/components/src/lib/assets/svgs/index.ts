@@ -1,5 +1,6 @@
 import { ReactComponent as Airplane } from './airplane.svg';
 import { ReactComponent as InfoIcon } from './info.svg';
+import { ReactComponent as InfoIconReverse } from './info_reverse.svg';
 import { ReactComponent as MemberIcon } from './user.svg';
 import { ReactComponent as AddCustomer } from './add-user.svg';
 import { ReactComponent as LinkIcon } from './link.svg';
@@ -32,6 +33,7 @@ import { ReactComponent as RightArrow } from './right-arrow.svg';
 export const COMMS_SVGS = {
   Airplane,
   InfoIcon,
+  InfoIconReverse,
   MemberIcon,
   AddCustomer,
   LinkIcon,

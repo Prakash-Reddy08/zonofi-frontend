@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ErrorVariants,
   LinearGradientCard,
@@ -150,6 +150,8 @@ export const OrderDetailsScreen: React.FC = () => {
 
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const defaultSelectOrderItems = useAppSelector(getDefaultSelectOrderItems);
+
+  const coPopUpRef = useRef<any>();
 
   const invoiceFilterItems = [
     { id: 'invoiced', value: 'Invoiced', selected: false, eitherOr: true },
@@ -1165,6 +1167,55 @@ export const OrderDetailsScreen: React.FC = () => {
     }
   }, [isEdit]);
 
+  const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
+
+  const onConfirmOrder = (coNo: string) => {
+    const orderLines = [];
+    selectedIds?.forEach((item: number) => {
+      console.log('item: ', item);
+      const selectedLine = response?.data?.lines?.find(
+        (line) => line?.id === item
+      );
+      orderLines?.push({
+        sku: selectedLine?.productVariant?.sku,
+        erpOrderNumber: coNo,
+      });
+    });
+    console.log('orderLines: ', orderLines);
+    updateCoNumber({
+      body: [
+        {
+          status: 'Confirmed',
+          // distributorCode: '',
+          refOrderNumber: response?.data?.refOrderNumber?.toString(),
+          orderLine: orderLines,
+        },
+      ],
+      workspaceId: workspaceId,
+    });
+  };
+
+  useEffect(() => {
+    if (updateCoNumberResponse?.isSuccess && updateCoNumberResponse?.data) {
+      console.log('updateCoNumberResponse: ', updateCoNumberResponse);
+      fetch(getPayload());
+      setSelectedIds([]);
+      coPopUpRef?.current?.close();
+    }
+  }, [updateCoNumberResponse]);
+
+  const unconfirmedLines = useMemo(() => {
+    let temp = false;
+    if (response?.data?.lines?.length) {
+      response?.data?.lines?.forEach((line) => {
+        if (!line?.erpOrderNumber) {
+          temp = true;
+        }
+      });
+    }
+    return temp;
+  }, [response, response?.data]);
+
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
@@ -1196,6 +1247,10 @@ export const OrderDetailsScreen: React.FC = () => {
         disableSaveChanges={disableSaveChanges}
         multiMappingAvailable={multiMappingAvailable}
         openAuditLogs={setOpenAuditLogs}
+        onConfirmOrder={onConfirmOrder}
+        unconfirmedLines={unconfirmedLines}
+        isConfirming={updateCoNumberResponse?.isLoading}
+        coPopUpRef={coPopUpRef}
       />
       <MultiToast
         toastsInfoList={[

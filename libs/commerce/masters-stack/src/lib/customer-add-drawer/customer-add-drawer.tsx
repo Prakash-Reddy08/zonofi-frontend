@@ -24,6 +24,8 @@ import {
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
+import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -35,7 +37,8 @@ interface CustomerAddDrawerProps {
   setIsOpenDrawer: (val: any) => any;
   getCustomers: () => any;
   customerDetailsResponse: CustomerSearchResponse;
-  getCustomerDetailsResponseIsLoading: boolean;
+  getCustomerDetailsIsLoading: boolean;
+  getCustomerDetailsIsError: boolean;
 }
 
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
@@ -43,8 +46,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   setIsOpenDrawer,
   getCustomers,
   customerDetailsResponse,
-  getCustomerDetailsResponseIsLoading,
+  getCustomerDetailsIsLoading,
+  getCustomerDetailsIsError,
 }) => {
+  console.log('getCustomerDetailsIsLoading: ', getCustomerDetailsIsLoading);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -68,26 +73,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       dlNumber: '',
       dlExpiry: '',
       upDownCountry: '',
-      teamMember: '',
       country: '',
       firmName: '',
-      cfa: {
-        label: '',
-        value: '',
-      },
-      headDivisions: {
-        label: '',
-        value: '',
-      },
-      divisions: {
-        label: '',
-        value: '',
-      },
       creditLimit: '',
-      creditLimitPeriod: {
-        label: '',
-        value: '',
-      },
+      creditLimitPeriod: '',
       address1: '',
       address2: '',
       shippingAddress1: '',
@@ -99,6 +88,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         value: '',
       },
       shippingCountry: '',
+      cfa: [],
     };
   }, []);
 
@@ -121,7 +111,22 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     useCreateCustomerMutation();
 
   const workspaceId = useAppSelector(getWorkspaceId);
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+
+  const linkCustomComponent = () => {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          flex: 1,
+        }}
+      >
+        <CustomerDrawerCfaSection selectedCfas={customerDetails?.cfa} />
+        <CustomerDrawerTeamSection />
+      </div>
+    );
+  };
 
   const onOpenStatesDropdown = () => {
     getStatesAPI();
@@ -230,6 +235,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     dropdownLoading: {
       state: getStatesAPIResponse?.isLoading,
     },
+    customSectionComponent: {
+      link: linkCustomComponent(),
+    },
   });
 
   const onSave = () => {
@@ -304,7 +312,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         dlNumber: details?.dlNumber,
         dlExpiry: details?.dlExpiry,
         upDownCountry: '',
-        teamMember: '',
 
         firmName: '',
         address1: '',
@@ -319,26 +326,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           value: '',
         },
         shippingCountry: '',
-        cfa: {
-          label: '',
-          value: '',
-        },
-        headDivisions: {
-          label: '',
-          value: '',
-        },
-        divisions: {
-          label: '',
-          value: '',
-        },
         creditLimit: '',
-        creditLimitPeriod: {
-          label: '',
-          value: '',
-        },
+        creditLimitPeriod: '',
+        cfa: details?.cfa,
       });
     }
-  }, [customerDetailsResponse]);
+  }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
 
   useEffect(() => {
     if (getStatesAPIResponse?.isSuccess) {
@@ -399,13 +392,13 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddCustomerDrawer}
         type={isOpenDrawer?.type}
-        isLoading={getCustomerDetailsResponseIsLoading}
-        isError={false}
+        isLoading={getCustomerDetailsIsLoading}
+        isError={getCustomerDetailsIsError}
         btnIsLoading={createCustomerAPIResponse?.isLoading}
         btnText={
           createCustomerAPIResponse?.isLoading ? 'Please Wait...' : 'Save'
         }
-        isBtnDisabled={false}
+        isBtnDisabled={!formEdited}
         onSubmit={onSave}
         tabs={tabs}
         formEdited={formEdited}

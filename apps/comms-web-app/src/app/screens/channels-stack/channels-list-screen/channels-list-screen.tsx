@@ -22,6 +22,7 @@ import {
   getInviteChannelData,
   updateInviteChannelData,
   getCurrentChannel,
+  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 
 export const ChannelsListScreen: React.FC = () => {
@@ -103,8 +104,6 @@ export const ChannelsListScreen: React.FC = () => {
             <Conversation
               openDetailsDrawer={openChannelDetails}
               addCustomerModal={() => setOpenModal(true)}
-              currentChannelId={channel?.id}
-              canType={!['principal', 'app']?.includes(channel?.type)}
             />
           </div>
         </div>
