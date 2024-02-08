@@ -141,7 +141,7 @@ export const ConfirmOrderButton: React.FC<{
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
           />
-          <span
+          {/* <span
             style={{
               ...theme.fontConfig.regular,
               fontSize: 12,
@@ -197,7 +197,7 @@ export const ConfirmOrderButton: React.FC<{
                 Upload only PNG, JPEG, PDF format and max file size is 2 MB
               </span>
             </div>
-          </div>
+          </div> */}
 
           <div
             style={{

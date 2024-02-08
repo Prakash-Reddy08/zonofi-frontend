@@ -10,6 +10,7 @@ import {
 } from '@zonofi/shared';
 import { SelectChangeEvent } from '@mui/material';
 import {
+  CreateCustomerCfa,
   CreateCustomerRequest,
   CustomerFormDetails,
   CustomerSearchResponse,
@@ -25,7 +26,7 @@ import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
-import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
+// import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -49,7 +50,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   getCustomerDetailsIsLoading,
   getCustomerDetailsIsError,
 }) => {
-  console.log('getCustomerDetailsIsLoading: ', getCustomerDetailsIsLoading);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -57,7 +57,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     return {
       id: '',
       name: '',
-      companyName: '',
       code: '',
       mobile: '',
       email: '',
@@ -73,7 +72,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       dlNumber: '',
       dlExpiry: '',
       upDownCountry: '',
-      country: '',
       firmName: '',
       creditLimit: '',
       creditLimitPeriod: '',
@@ -87,7 +85,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         label: '',
         value: '',
       },
-      shippingCountry: '',
+      shippingCountry: 'IN',
+      country: 'IN',
       cfa: [],
     };
   }, []);
@@ -122,8 +121,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           flex: 1,
         }}
       >
-        <CustomerDrawerCfaSection selectedCfas={customerDetails?.cfa} />
-        <CustomerDrawerTeamSection />
+        <CustomerDrawerCfaSection
+          setFormEdited={setFormEdited}
+          customerDetails={customerDetails}
+          setCustomerDetails={setCustomerDetails}
+        />
+        {/* <CustomerDrawerTeamSection /> */}
       </div>
     );
   };
@@ -238,18 +241,42 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     customSectionComponent: {
       link: linkCustomComponent(),
     },
+    disabledInputs: {
+      country: true,
+      shippingCountry: true,
+    },
   });
 
   const onSave = () => {
-    if (!requiredInputsValidator()) {
+    const validation = requiredInputsValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorInputName + ' is a required field',
+      });
       return;
     }
+
+    const cfa: CreateCustomerCfa[] = customerDetails?.cfa?.map((cfa) => {
+      return {
+        divisionCodes: cfa?.divisions?.map((division) => {
+          return {
+            code: division?.code,
+            isActive: division?.isActive,
+          };
+        }),
+        cfaCode: cfa?.cfaCode,
+        salesOrg: cfa?.salesOrg,
+      };
+    });
+
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '+91' + customerDetails?.mobile,
       customerDetails: {
         name: customerDetails?.name,
-        companyName: customerDetails?.companyName,
+        companyName: customerDetails?.firmName,
         telephone: '+91' + customerDetails?.mobile,
         email: customerDetails?.email,
         CSTNumber: customerDetails?.cst,
@@ -260,14 +287,21 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           : '',
         distributorCode: customerDetails?.code,
         physicalAddress: {
-          address1: customerDetails?.address,
-          address2: '',
+          address1: customerDetails?.address1,
+          address2: customerDetails?.address2,
+        },
+        shippingAddress: {
+          shippingAddress1: customerDetails?.shippingAddress1,
+          shippingAddress2: customerDetails?.shippingAddress2,
         },
         postalCode: customerDetails?.pin,
         stateCode: customerDetails?.state?.value,
         countryCode: 'IN',
         cityName: customerDetails?.city,
+        grossCreditLimit: Number(customerDetails?.creditLimit),
+        creditLimitPeriod: Number(customerDetails?.creditLimitPeriod),
       },
+      cfa: cfa,
     };
     if (customerDetails?.id !== '') {
       newCustomer = {
@@ -296,11 +330,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       setCustomerDetails({
         id: details?.id,
         name: details?.name,
-        companyName: details?.name,
         code: details?.distributorCode,
         mobile: details?.telephone?.substring(3),
         email: details?.email,
-        address: details?.physicalAddress?.address1,
         pin: details?.postalCode,
         state: {
           value: details?.stateDetails?.stateCode ?? '',
@@ -313,21 +345,21 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         dlExpiry: details?.dlExpiry,
         upDownCountry: '',
 
-        firmName: '',
-        address1: '',
-        address2: '',
-        country: '',
-        shippingAddress1: '',
-        shippingAddress2: '',
+        firmName: details?.companyName,
+        address1: details?.physicalAddress?.address1,
+        address2: details?.physicalAddress?.address2,
+        country: 'IN',
+        shippingAddress1: details?.shippingAddress?.shippingAddress1,
+        shippingAddress2: details?.shippingAddress?.shippingAddress2,
         shippingPin: '',
         shippingCity: '',
         shippingState: {
           label: '',
           value: '',
         },
-        shippingCountry: '',
-        creditLimit: '',
-        creditLimitPeriod: '',
+        shippingCountry: 'IN',
+        creditLimit: details?.grossCreditLimit?.toString(),
+        creditLimitPeriod: details?.creditLimitPeriod?.toString(),
         cfa: details?.cfa,
       });
     }

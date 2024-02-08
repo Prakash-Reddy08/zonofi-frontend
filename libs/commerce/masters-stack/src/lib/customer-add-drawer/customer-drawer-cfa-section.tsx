@@ -1,4 +1,5 @@
 import {
+  CustomerFormDetails,
   CustomerSearchCFA,
   Location,
   getPrincipalWorkspaceDetails,
@@ -16,8 +17,10 @@ import React, { useContext, useMemo, useState } from 'react';
 import Icon from 'react-native-easy-icon';
 
 export const CustomerDrawerCfaSection: React.FC<{
-  selectedCfas: CustomerSearchCFA[];
-}> = ({ selectedCfas }) => {
+  setFormEdited: (val: boolean) => any;
+  customerDetails: CustomerFormDetails;
+  setCustomerDetails: (val: CustomerFormDetails) => void;
+}> = ({ setFormEdited, customerDetails, setCustomerDetails }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -34,7 +37,26 @@ export const CustomerDrawerCfaSection: React.FC<{
   };
 
   const onSelectCfa = (selectedCfa: Location) => {
-    // setFormEdited(true);
+    setFormEdited(true);
+    console.log(selectedCfa);
+    let updatedCfas = [...customerDetails?.cfa];
+    updatedCfas?.push({
+      cfaCode: selectedCfa?.fulfillmentLocationCode,
+      divisions: selectedCfa?.divisionData,
+      id: selectedCfa?.id,
+      name: selectedCfa?.supplierName,
+      salesOrg: '',
+    });
+    setCustomerDetails({ ...customerDetails, cfa: updatedCfas });
+  };
+
+  const onDeleteCfa = (id: string) => {
+    setFormEdited(true);
+    console.log(id);
+    let updatedCfas = customerDetails?.cfa?.filter((cfa) => {
+      cfa?.id !== id;
+    });
+    setCustomerDetails({ ...customerDetails, cfa: updatedCfas });
   };
 
   const renderCfaSearch = () => {
@@ -42,9 +64,7 @@ export const CustomerDrawerCfaSection: React.FC<{
       <div
         style={{
           height: 35,
-          borderBottomColor: '#00000029',
-          borderBottomWidth: 1,
-          borderBottomStyle: 'solid',
+          borderBottom: '1px solid #00000029',
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
@@ -63,6 +83,8 @@ export const CustomerDrawerCfaSection: React.FC<{
             width: '100%',
             border: 'none',
             fontSize: 15,
+            paddingTop: 5,
+            paddingBottom: 5,
             ...theme.fontConfig.regular,
           }}
         />
@@ -72,7 +94,7 @@ export const CustomerDrawerCfaSection: React.FC<{
             name={'close'}
             color={theme.text.primary}
             size={20}
-            style={{ marginRight: 5 }}
+            style={{ marginRight: 5, paddingTop: 5, paddingBottom: 5 }}
             onPress={() => {
               setCfaSearchKey('');
             }}
@@ -82,7 +104,7 @@ export const CustomerDrawerCfaSection: React.FC<{
           type={'feather'}
           name={'search'}
           size={20}
-          style={{ marginRight: 10 }}
+          style={{ marginRight: 10, paddingTop: 5, paddingBottom: 5 }}
           color={colors.gray.primary}
         />
         <div
@@ -107,11 +129,10 @@ export const CustomerDrawerCfaSection: React.FC<{
               containerStyle={{ flex: 1, height: '100%' }}
             />
           ) : (
-            cfaSearchAPIResponse?.data?.cfas?.map((cfa) => {
+            cfaSearchAPIResponse?.data?.cfas?.map((searchedCfa) => {
               return (
                 <div
-                  key={cfa?.id}
-                  onClick={() => onSelectCfa(cfa)}
+                  key={searchedCfa?.id}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -122,16 +143,16 @@ export const CustomerDrawerCfaSection: React.FC<{
                   }}
                 >
                   <AvatarNameStatus
-                    companyName={cfa?.supplierName}
+                    companyName={searchedCfa?.supplierName}
                     onClick={() => {}}
                     profilePic={''}
                     textOverflowLimit={40}
-                    status={cfa?.fulfillmentLocationCode}
+                    status={searchedCfa?.fulfillmentLocationCode}
                     isHyperLink={false}
                   />
                   <div>
-                    {selectedCfas?.filter(
-                      (selectedCfa) => selectedCfa?.id === cfa?.id
+                    {customerDetails?.cfa?.filter(
+                      (selectedCfa) => selectedCfa?.id === searchedCfa?.id
                     )?.length !== 0 ? (
                       <span
                         style={{
@@ -146,13 +167,14 @@ export const CustomerDrawerCfaSection: React.FC<{
                           name="delete"
                           type="antdesign"
                           size={14}
-                          style={{ marginLeft: 4 }}
+                          style={{ marginLeft: 6 }}
                           color={colors.persianRed.color}
+                          onPress={() => onDeleteCfa(searchedCfa?.id)}
                         />
                       </span>
                     ) : (
                       <span
-                        onClick={() => onSelectCfa(cfa)}
+                        onClick={() => onSelectCfa(searchedCfa)}
                         style={{
                           ...theme.fontConfig.semiBold,
                           color: '#33A7E8',
@@ -184,7 +206,7 @@ export const CustomerDrawerCfaSection: React.FC<{
           padding: 10,
         }}
       >
-        {selectedCfas?.map((cfa) => {
+        {customerDetails?.cfa?.map((cfa) => {
           return (
             <div
               style={{
@@ -219,8 +241,9 @@ export const CustomerDrawerCfaSection: React.FC<{
                   name="delete"
                   type="antdesign"
                   size={14}
-                  style={{ marginLeft: 4 }}
+                  style={{ marginLeft: 6 }}
                   color={colors.persianRed.color}
+                  onPress={() => onDeleteCfa(cfa?.id)}
                 />
               </span>
             </div>
@@ -228,13 +251,13 @@ export const CustomerDrawerCfaSection: React.FC<{
         })}
       </div>
     );
-  }, [selectedCfas]);
+  }, [customerDetails]);
 
   return (
     <div
       style={{
         flex: 1,
-        borderBottom: '1px solid #00000029',
+        // borderBottom: '1px solid #00000029',
         margin: 20,
         marginTop: 8,
       }}
