@@ -1,6 +1,7 @@
 import Pubnub from 'pubnub';
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { ChannelMetadata } from '../types';
+import _ from 'lodash';
 
 export const useGetAllChannelsMetaData = (
   pubnub: Pubnub,
@@ -49,6 +50,9 @@ export const useGetAllChannelsMetaData = (
                   channelCustom['latestMessageTimeToken'] =
                     new Date(channel?.updated).getTime().toString() + '0000';
                 }
+                if (_.isUndefined(channelCustom['isActive'])) {
+                  channelCustom['isActive'] = true;
+                }
                 newMetadata[item.channel.id] = {
                   id: item.channel.id,
                   channelName: (channelCustom['title'] ||
@@ -58,7 +62,7 @@ export const useGetAllChannelsMetaData = (
                   latestMessageTimeToken: channelCustom[
                     'latestMessageTimeToken'
                   ] as string,
-                  isActive: (channelCustom['isActive'] as boolean) || true,
+                  isActive: channelCustom['isActive'] as boolean,
                 };
               }
             });

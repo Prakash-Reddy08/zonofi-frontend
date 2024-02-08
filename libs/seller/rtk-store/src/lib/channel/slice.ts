@@ -50,6 +50,7 @@ export interface CommsState {
   tempThreadsData: Record<string, ChannelDetails>;
   threadListSearchQuery: string;
   isCreateNewThread: boolean;
+  isThreadOpenSwitch: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -76,6 +77,7 @@ export const initialCommsState: CommsState = {
   tempThreadsData: {},
   threadListSearchQuery: '',
   isCreateNewThread: false,
+  isThreadOpenSwitch: false,
 };
 
 export const commsSlice = createSlice({
@@ -213,6 +215,9 @@ export const commsSlice = createSlice({
       state.threads = filteredThreads;
       state.threadListSearchQuery = action.payload;
     },
+    toggleViewOpenThreads(state) {
+      state.isThreadOpenSwitch = !state.isThreadOpenSwitch;
+    },
     removeChannel(state, action: PayloadAction<string>) {
       const channelId = action.payload;
       const allChannels = Object.entries({ ...state.channels });
@@ -308,6 +313,7 @@ export const {
   removeChannel,
   updateThreadListSearchQuery,
   updateIsCreateNewThread,
+  toggleViewOpenThreads,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -384,4 +390,9 @@ export const getAllChannelsAndThreads = createSelector(
 export const getIsCreateNewThread = createSelector(
   getCommsSliceState,
   (state) => state.isCreateNewThread
+);
+
+export const getViewOpenThreadsState = createSelector(
+  getCommsSliceState,
+  (state) => state.isThreadOpenSwitch
 );
