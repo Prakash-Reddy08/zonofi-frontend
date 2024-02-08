@@ -558,7 +558,7 @@ export const CfaList: React.FC<CfaListProps> = ({
         columns={columns}
         data={data ? data : []}
         tableStyle={{
-          display: ' table',
+          display: 'table',
         }}
         isCustomer={false}
         navigation={() => {}}
