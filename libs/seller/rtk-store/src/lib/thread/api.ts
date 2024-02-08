@@ -6,7 +6,11 @@ import {
   Thread,
   UpdateThreadStateResponse,
 } from './model';
-import { updateCurrentChannel, upsertChannel } from '../channel';
+import {
+  ChannelTypeEnum,
+  updateCurrentChannel,
+  upsertChannel,
+} from '../channel';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -34,6 +38,7 @@ export const threadApi = Api.injectEndpoints({
                 [id]: {
                   ...thread,
                   isActive: true,
+                  type: ChannelTypeEnum.THREAD,
                   latestMessage: channelName,
                   latestMessageTimeToken: Date.now() + '0000',
                 },

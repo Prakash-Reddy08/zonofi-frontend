@@ -188,9 +188,11 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
                     latestMessage: channelName,
                     latestMessageTimeToken: Date.now() + '0000',
                     type:
-                      loggedInUserType === 'distributor'
-                        ? 'principal'
-                        : 'customer',
+                      chnType !== 'TH'
+                        ? loggedInUserType === 'distributor'
+                          ? 'principal'
+                          : 'customer'
+                        : 'TH',
                   },
                 })
               );
