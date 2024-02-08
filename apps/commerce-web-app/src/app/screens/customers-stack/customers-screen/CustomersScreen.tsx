@@ -592,8 +592,8 @@ const Customers: React.FC = () => {
   const AddActionSubHeader = () => {
     const firstText =
       assignedTeamMembers.actionType === 'Assign'
-        ? 'to team member'
-        : 'from team member';
+        ? 'to customer'
+        : 'from customer';
     const textStyle = {
       ...theme.fontConfig.regular,
       fontSize: 14,
@@ -788,9 +788,8 @@ const Customers: React.FC = () => {
         setIsOpenDrawer={setIsOpenDrawer}
         getCustomers={buildData}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
-        getCustomerDetailsResponseIsLoading={
-          getCustomerDetailsResponse?.isLoading
-        }
+        getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
+        getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
       />
     </>
   );

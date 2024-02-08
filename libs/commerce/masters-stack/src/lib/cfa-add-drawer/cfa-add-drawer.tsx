@@ -66,7 +66,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         label: '',
         value: '',
       },
-      country: '',
+      country: 'IN',
       divisions: '',
       customers: '',
       businessPan: '',
@@ -187,6 +187,9 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
     ],
+    disabledInputs: {
+      country: true,
+    },
   });
 
   const onSave = () => {
@@ -198,7 +201,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       businessPan: cfaDetails?.businessPan,
       postalCode: cfaDetails?.pin,
       stateCode: cfaDetails?.state?.value,
-      country: cfaDetails?.country,
+      country: 'IN',
       workspaceId: workspaceId,
       cityName: cfaDetails?.city,
       phone: cfaDetails?.phone ?? '',
@@ -257,7 +260,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
           label: cfaResponse?.state?.name ?? '',
           value: cfaResponse?.state?.stateCode ?? '',
         },
-        country: cfaResponse?.country,
+        country: 'IN',
         divisions: cfaResponse?.numberOfDivisions?.toString() ?? '',
         customers: cfaResponse?.numberOfCustomers?.toString() ?? '',
         businessPan: cfaResponse?.businessPan,

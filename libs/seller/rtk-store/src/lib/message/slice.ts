@@ -2,6 +2,7 @@ import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { Media, MessageEnvelope, UserData } from './model';
 import { UnreadMessageCount } from '@zonofi/shared';
+import _ from 'lodash';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
@@ -108,17 +109,19 @@ export const msgSlice = createSlice({
       const unreadMessageCount = { ...state.unreadMessageCount };
 
       Object.entries(payload).forEach(([chId, data]) => {
-        const oldData = unreadMessageCount?.[chId];
-        unreadMessageCount[chId] = oldData
-          ? { ...oldData, ...data }
-          : ({ ...data } as UnreadMessageCount);
+        if (!chId.includes('inbound_v1')) {
+          const oldData = unreadMessageCount?.[chId];
+          unreadMessageCount[chId] = oldData
+            ? { ...oldData, ...data }
+            : ({ ...data } as UnreadMessageCount);
+        }
       });
 
       const channelUnread = Object.values(unreadMessageCount).filter(
-        (x) => x.type === '' && x.count > 0
+        (x) => (_.isUndefined(x.type) || x.type !== 'TH') && x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
-        (x) => x.type !== '' && x.count > 0
+        (x) => x.type === 'TH' && x.count > 0
       ).length;
 
       state.unreadMessageCount = unreadMessageCount;

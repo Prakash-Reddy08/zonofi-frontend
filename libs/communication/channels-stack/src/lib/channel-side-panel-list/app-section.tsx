@@ -6,63 +6,59 @@ import {
   ListItemText,
 } from '@mui/material';
 import {
-  Channel,
+  ChannelDetails,
   dispatch,
   getCurrentChannelId,
   updateCurrentChannel,
   useAppSelector,
+  getAllAppChannels,
 } from '@zonofi/seller-rtk-store';
-
 import { ThemeContext, colors } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
+import _ from 'lodash';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 
-interface AppSectionProps {
-  channnelList: Channel[];
-}
-export const AppSection: React.FC<AppSectionProps> = ({ channnelList }) => {
+export const AppSection: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannelId: string = useAppSelector(getCurrentChannelId);
-  const [open, setOpen] = React.useState(false);
-  const getAppChannelItem = (channel: Channel) => {
-    switch (channel.appId) {
+  const appChannels = Object.values(useAppSelector(getAllAppChannels));
+  const [open, setOpen] = React.useState(true);
+  const getAppChannelItem = (channel: ChannelDetails) => {
+    const { appId, id } = channel;
+    switch (appId) {
       case 'CLMAPP01':
         return {
+          id,
           name: 'Returns',
           emojiCode: '1f519',
-          item: channel,
         };
       case 'LERAPP01':
         return {
+          id,
           name: 'Ledger',
           emojiCode: '1f4d6',
-          item: channel,
         };
       case 'ORDAPP01':
         return {
+          id,
           name: 'Orders',
           emojiCode: '1f4e6',
-          item: channel,
         };
       case 'PRODUCTAPP':
         return {
+          id,
           name: 'Catalogue & Schemes',
           emojiCode: '1f389',
-          item: channel,
         };
       case 'SCHEMEAPP':
         return {
+          id,
           name: 'Catalogue & Schemes',
           emojiCode: '1f389',
-          item: channel,
         };
       default:
-        return {
-          name: 'Custom',
-          emojiCode: '',
-          item: channel,
-        };
+        return null;
     }
   };
   const listItemTextStyle: React.CSSProperties = {
@@ -91,9 +87,9 @@ export const AppSection: React.FC<AppSectionProps> = ({ channnelList }) => {
     padding: 8,
   };
 
-  const appChannelList = channnelList.map((channel) =>
-    getAppChannelItem(channel)
-  );
+  const appChannelList = appChannels
+    .map((channel) => getAppChannelItem(channel))
+    .filter((ch) => !_.isNull(ch));
 
   return (
     <div>
@@ -119,21 +115,21 @@ export const AppSection: React.FC<AppSectionProps> = ({ channnelList }) => {
             <ListItemButton
               sx={{
                 pl: 4,
-                ...(channel?.item?.id === currentChannelId
+                ...(channel?.id === currentChannelId
                   ? { background: '#E0F1FF' }
                   : {}),
               }}
               onClick={(e) => {
-                dispatch(updateCurrentChannel(channel.item.id));
+                dispatch(updateCurrentChannel(channel?.id || ''));
               }}
             >
               <ListItemIcon style={listItemIconStyle}>
-                <Emoji size={16} unified={channel.emojiCode} />
+                <Emoji size={16} unified={channel?.emojiCode || ''} />
               </ListItemIcon>
               <ListItemText
                 disableTypography={true}
                 style={listItemTextStyle}
-                primary={channel.name}
+                primary={channel?.name}
               />
             </ListItemButton>
           ))}

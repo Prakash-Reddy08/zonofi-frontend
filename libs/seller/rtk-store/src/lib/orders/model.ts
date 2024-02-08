@@ -94,6 +94,13 @@ export interface PrincipalWorkspaceDetails {
 export interface CreateOrderRequest {
   orderId?: number;
   status: string;
+
+  distributorCode?: string;
+  refOrderNumber?: string;
+  orderLine?: {
+    sku: string;
+    erpOrderNumber: string;
+  }[];
 }
 export interface ActiveOrder {
   orders: Order[];
@@ -151,6 +158,7 @@ export interface OrderLine {
     promotionCode: string;
     promotionId: number;
   }[];
+  erpOrderNumber: string;
 }
 
 export interface ActiveOrderSummary {
@@ -1709,6 +1717,7 @@ export interface MappingEventData {
   principalErpSku: string;
   principalProductName: string;
   distributorProductName: string;
+  uploadedProductName: string;
   errorMessage: string;
   sku: string;
   moq: number;
@@ -1760,6 +1769,8 @@ export interface MappingEventData {
   headDivisionName: string;
   refOrderNumber: string;
   schemeType: string;
+  isQuantityUpdated: boolean;
+  isMultiMappingAvailable: boolean;
   orderLine: OrderLine;
 
   refreshCart: boolean;

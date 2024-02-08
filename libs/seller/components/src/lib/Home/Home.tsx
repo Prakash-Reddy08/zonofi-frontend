@@ -41,6 +41,7 @@ import {
   getSelectedPrincipal,
   getPrincipalWorkspaceDetails,
   useLazyGetLatestOrdersDetailsQuery,
+  useLazyGetUserPermissionsQuery,
 } from '@zonofi/seller-rtk-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
@@ -63,6 +64,7 @@ const Home = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [fetchWorkspace] = useLazyGetWorkspaceQuery();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
   const [fetchTeamInvites, teamInvitesResponse] = useLazyGetTeamInviteQuery();
   const [fetchPrincipalInvites, fetchPrincipalInvitesResponse] =
     useLazyGetPrincipalInviteQuery();
@@ -296,6 +298,7 @@ const Home = () => {
 
   React.useEffect(() => {
     fetchWorkspace();
+    getUserPermissions();
     fetchTeamInvites();
     if (selectedLinkedWorkSpace?.principalWorkspaceId) {
       loadOrders();

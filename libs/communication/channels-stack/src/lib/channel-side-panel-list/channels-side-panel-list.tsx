@@ -26,12 +26,14 @@ import {
   getAllFolders,
   updateUnreadMessageCount,
   StoredFolder,
+  ChannelMemberRole,
 } from '@zonofi/seller-rtk-store';
 import {
   useGetIsUserPermitted,
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import {
+  MultiToastType,
   SHARED_SVGS,
   ThemeContext,
   actionToastContent,
@@ -84,7 +86,7 @@ interface Item {
   isRoot: boolean;
   parentId?: string;
   unReadMessagesCount?: number;
-  role?: 'ADMIN' | 'MEMBER' | null;
+  role?: ChannelMemberRole;
   colorCode?: string;
   shadeVariation?: string;
 }
@@ -242,7 +244,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               callback: (event, item) => {
                 console.log('Save As > Option 1 clicked', event, item);
                 setSelectedMoveFolderId(subfolder.id);
-                selectedFolderData.id
+                selectedFolderData.id !== ''
                   ? setMoveFolderModalOpen(true)
                   : setMoveChannelModalOpen(true);
                 setRightClickPopoverOpen(false);
@@ -278,7 +280,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               console.log('Save As > Option 1 clicked', event, item);
               setSelectedMoveFolderId(folder.id);
 
-              setMoveChannelModalOpen(true);
+              selectedFolderData.id !== ''
+                ? setMoveFolderModalOpen(true)
+                : setMoveChannelModalOpen(true);
               setRightClickPopoverOpen(false);
             },
           });
@@ -318,8 +322,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           callback: (event, item) => {
             console.log('Save As > Option 1 clicked', event, item);
             setSelectedMoveFolderId(folder.id);
+            selectedFolderData.id !== ''
+              ? setMoveFolderModalOpen(true)
+              : setMoveChannelModalOpen(true);
 
-            setMoveChannelModalOpen(true);
             setRightClickPopoverOpen(false);
           },
           items: children,
@@ -387,7 +393,9 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
           console.log('Save As > Option 1 clicked', event, item);
           setSelectedMoveFolderId('');
 
-          setMoveChannelModalOpen(true);
+          selectedFolderData.id !== ''
+            ? setMoveFolderModalOpen(true)
+            : setMoveChannelModalOpen(true);
           setRightClickPopoverOpen(false);
         },
         items: [],
@@ -587,6 +595,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
             visibility: true,
             title: actionToastContentData.title,
             description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
           })
         );
       },
@@ -706,10 +715,10 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
 
   const onChannelPress = (channelId: string) => {
     dispatch(updateCurrentChannel(channelId));
-    dispatch(updateUnreadMessageCount({ [channelId]: { count: 0, type: '' } }));
+    dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
 
     const channel = channelListData[channelId];
-    if (!channel?.channelMembers) {
+    if (!channel?.customers && !channel?.teamMembers) {
       getChannelDetails({
         channelId,
         workspaceId,
@@ -996,19 +1005,6 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     getChannels(payload);
   }, [selectedPrincipal]);
 
-  React.useEffect(() => {
-    if (
-      channelListResponse?.isSuccess &&
-      channelListResponse?.data &&
-      channelListResponse?.data?.rootChannels?.length
-    ) {
-      const { rootChannels } = channelListResponse.data;
-      const appSectionList =
-        rootChannels?.filter((channel) => channel.type === 'app') ?? [];
-      setAppChannelList(appSectionList);
-    }
-  }, [channelListResponse]);
-
   const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
 
   return (
@@ -1041,7 +1037,7 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
               );
             })
           : nestedChannelsList?.map(channelItem)}
-        <AppSection channnelList={appChannelList} />
+        <AppSection />
       </List>
       <MoveFolderModal
         modalOpen={moveFolderModalOpen}

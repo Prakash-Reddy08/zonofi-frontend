@@ -4,6 +4,7 @@ import * as React from 'react';
 import Icon from 'react-native-easy-icon';
 import {
   getAllFolders,
+  getSelectedPrincipalAccount,
   getUserData,
   getWorkspace,
   useAppSelector,
@@ -35,6 +36,9 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
   const workspaceId = useAppSelector(getWorkspace).id;
 
   const validationError = !folderName && createClicked;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+
+  const sellerWorkspaceId = selectedPrincipal.workspaceId;
 
   React.useEffect(() => {
     if (moveFolderResponse.isSuccess) {
@@ -50,14 +54,21 @@ export const MoveFolderModal = (props: IMoveFolderModalProps) => {
     const payload = {
       workspaceId: workspaceId,
       inviteId,
-      body: { name: folderName },
+      body: {
+        name: folderName,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
+      },
     };
     const payload2 = {
       workspaceId: workspaceId,
       inviteId,
+
       body: {
         childFolderIds: [props.selectedFolderData.id],
         folderId: selectedFolder,
+        sellerWorkspaceId:
+          sellerWorkspaceId === '' ? workspaceId : sellerWorkspaceId,
       },
     };
     moveFolder(selectedFolder ? payload2 : payload);

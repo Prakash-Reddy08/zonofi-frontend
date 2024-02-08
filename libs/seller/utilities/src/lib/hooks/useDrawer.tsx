@@ -484,9 +484,15 @@ export const useDrawer = ({
           icon={
             tabIcons ? (
               focus ? (
-                <img src={tabIcons[index].focused} />
-              ) : (
+                tabIcons[index] ? (
+                  <img src={tabIcons[index].focused} />
+                ) : (
+                  <img src={SHARED_SVGS.DetailsGreen} />
+                )
+              ) : tabIcons[index] ? (
                 <img src={tabIcons[index].icon} />
+              ) : (
+                <img src={SHARED_SVGS.Details} />
               )
             ) : focus ? (
               <img src={SHARED_SVGS.DetailsGreen} />
@@ -502,6 +508,8 @@ export const useDrawer = ({
 
   const requiredInputsValidator = () => {
     let isValid = true;
+    let inputName = '';
+    let inputLabel = '';
 
     for (const key of Object.keys(drawerConfig)) {
       const tabKey = key as DrawerKey;
@@ -511,18 +519,21 @@ export const useDrawer = ({
         for (const block of section?.blocks || []) {
           for (const input of block?.inputs || []) {
             if (input?.required) {
-              const inputName = input?.name;
+              inputName = input?.name;
+              inputLabel = input?.label;
               const inputType = input?.inputType;
               const enteredValue =
                 inputType === 'textInput'
                   ? formDetails[inputName]
                   : // : inputType === 'dropdownInput'
                     // ? formDetails[inputName]?.value
-                    '';
+                    'valid';
 
               if (!enteredValue || enteredValue.length === 0) {
                 isValid = false;
                 setErrorInput(inputName);
+              } else {
+                setErrorInput('');
               }
             }
             if (!isValid) {
@@ -541,8 +552,14 @@ export const useDrawer = ({
         break;
       }
     }
-    return isValid;
+    return {
+      isValid: isValid,
+      errorInput: inputName,
+      errorInputName: inputLabel,
+    };
   };
+
+  console.log('required fieled missing: ', errorInput);
 
   return { tabs, requiredInputsValidator };
 };

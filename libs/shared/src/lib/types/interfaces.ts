@@ -54,7 +54,7 @@ export type ProductDrawerKey = 'details' | 'inventory' | 'cfa';
 
 export type DivisionDrawerKey = 'details';
 
-export type CustomerDrawerKey = 'details' | 'address';
+export type CustomerDrawerKey = 'details' | 'address' | 'link';
 
 export type CFADrawerKey = 'details';
 
@@ -1405,8 +1405,9 @@ export interface ChannelMetadata {
   description?: string;
   latestMessage?: string;
   latestMessageTimeToken?: string;
-  title?: string;
-  type?: string;
+  channelName: string;
+  type: string;
+  isActive: boolean;
 }
 
 export interface UnreadMessageCount {

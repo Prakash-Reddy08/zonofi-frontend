@@ -54,30 +54,9 @@ export type MessageInputProps = CommonMessageInputProps & {
 export const MessageInput: FC<MessageInputProps> = (
   props: MessageInputProps
 ) => {
-  const {
-    actionsAfterInput,
-    disabled,
-    draftMessage,
-    emojiPicker,
-    extraActionsRenderer,
-    fileUpload,
-    hideSendButton,
-    onBeforeSend,
-    onChange,
-    onKeyPress,
-    onSend,
-    placeholder,
-    sendButton,
-    senderInfo,
-    typingIndicator,
-    filePreviewRenderer,
-    isThread,
-    hidden,
-    ...otherTextAreaProps
-  } = props;
+  const { disabled, draftMessage, typingIndicator, hidden } = props;
 
   const {
-    clearInput,
     file,
     setFile,
     isValidInputText,
@@ -91,11 +70,7 @@ export const MessageInput: FC<MessageInputProps> = (
     setMessageType,
   } = useMessageInputCore({
     draftMessage,
-    senderInfo,
-    onSend,
-    onBeforeSend,
     typingIndicator,
-    isThread,
   });
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -155,11 +130,11 @@ export const MessageInput: FC<MessageInputProps> = (
   /* Renderers
   */
 
-  return !hidden ? (
+  return (
     <div
       className={`pn-msg-input pn-msg-input--light ${
         disabled ? 'pn-msg-input--disabled' : ''
-      }`}
+      } ${hidden ? 'pn-msg-input--hidden' : ''}`}
     >
       <div className="pn-msg-input__wrapper">
         <TextInput
@@ -199,5 +174,5 @@ export const MessageInput: FC<MessageInputProps> = (
         />
       ) : null}
     </div>
-  ) : null;
+  );
 };

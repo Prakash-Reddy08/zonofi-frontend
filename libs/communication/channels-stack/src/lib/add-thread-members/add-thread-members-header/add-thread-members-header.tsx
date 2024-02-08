@@ -1,8 +1,6 @@
 import { ListItemIcon, ListItemText } from '@mui/material';
 import {
-  Channel,
   getAllChannels,
-  getAllFolders,
   getCurrentChannelId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -37,8 +35,7 @@ export const AddThreadMembersHeader: React.FC<AddThreadMembersHeaderProps> = ({
   const { theme } = useContext(ThemeContext);
   const channel = useAppSelector(getCurrentChannelId);
   const channelListData = useAppSelector(getAllChannels);
-  const folderList = useAppSelector(getAllFolders);
-  const currentChannelData: Channel = channelListData[channel];
+  const currentChannelData = channelListData[channel];
 
   const listItemTextStyle: React.CSSProperties = {
     display: 'flex',
@@ -84,8 +81,8 @@ export const AddThreadMembersHeader: React.FC<AddThreadMembersHeaderProps> = ({
           <ListItemText
             disableTypography={true}
             style={listItemTextStyle}
-            primary={<>{currentChannelData?.channelName}</>}
-          />{' '}
+            primary={<span>{currentChannelData?.channelName}</span>}
+          />
         </div>
       </div>
       <div

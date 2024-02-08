@@ -483,10 +483,11 @@ export const customersApi = Api.injectEndpoints({
       AssignTeamMemberOrCustomerRequest
     >({
       query(arg) {
+        const { workspaceId, ...params } = arg;
         return {
-          url: 'team-member/customer',
+          url: `team-member/customer/${arg.workspaceId}`,
           method: 'POST',
-          body: arg,
+          body: params,
         };
       },
     }),
@@ -496,7 +497,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: 'team-member/customer',
+          url: `team-member/customer/${arg.workspaceId}`,
           method: 'Delete',
           body: arg,
         };

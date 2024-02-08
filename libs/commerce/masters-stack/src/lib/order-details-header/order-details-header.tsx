@@ -1,4 +1,4 @@
-import React, { Children, useContext, useState } from 'react';
+import React, { Children, Ref, useContext, useState } from 'react';
 import {
   colors,
   CustomSvg,
@@ -11,6 +11,8 @@ import {
   Button,
   OrderStatusTags,
   SHARED_SVGS,
+  getConfigValue,
+  Environment,
 } from '@zonofi/shared';
 import {
   View,
@@ -31,6 +33,7 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
+import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
 
 /* eslint-disable-next-line */
 export interface OrderDetailsHeaderProps {
@@ -57,6 +60,10 @@ export interface OrderDetailsHeaderProps {
   multiMappingAvailable?: boolean;
   showOrderLogs?: boolean;
   fromPoDetails?: boolean;
+  onConfirmOrder?: (coNo: string) => any;
+  unconfirmedLines?: boolean;
+  isConfirming?: boolean;
+  coPopUpRef: Ref<any>
 }
 
 interface HoverableButtonProps {
@@ -90,6 +97,10 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   multiMappingAvailable,
   showOrderLogs = true,
   fromPoDetails = false,
+  onConfirmOrder = () => {},
+  unconfirmedLines,
+  isConfirming,
+  coPopUpRef
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -97,7 +108,8 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   const [highlight, setHighlight] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [activeModalType, setActiveModalType] = useState('');
-  console.log('fromPoDetails', fromPoDetails);
+
+  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const renderReorderButton = (icon: any, id: number, content?: string) => {
     if (selectedIds && selectedIds.length > 0) {
@@ -645,6 +657,18 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
             )}
           </>
         )}
+        {isCfaView &&
+        isZonoDigital &&
+        (status === OrderStatusEnum.APPROVED_BY_CFA ||
+          status === OrderStatusEnum.APPROVED ||
+          (status === OrderStatusEnum.CONFIRMED && unconfirmedLines)) ? (
+          <ConfirmOrderButton
+            selectedIds={selectedIds || []}
+            onConfirmOrder={onConfirmOrder}
+            isConfirming={isConfirming}
+            coPopUpRef={coPopUpRef}
+          />
+        ) : null}
       </View>
       <Modal
         open={showModal}

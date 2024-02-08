@@ -65,55 +65,6 @@ export const CustomersDrawerConfig: Record<
         ],
       },
       {
-        sectionName: 'Linking',
-        blocks: [
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'cfa',
-                label: 'CFA',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'headDivisions',
-                label: 'Sales Organisation / Head Division',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'divisions',
-                label: 'Divisions',
-                required: true,
-                placeholder: 'Select',
-              },
-            ],
-          },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'teamMember',
-                label: 'Assign to Team Member',
-                required: false,
-                placeholder: 'Select',
-              },
-            ],
-          },
-        ],
-      },
-      {
         sectionName: 'Licence Details',
         blocks: [
           {
@@ -152,17 +103,17 @@ export const CustomersDrawerConfig: Record<
               },
             ],
           },
-          {
-            inputs: [
-              {
-                inputType: 'dropdownInput',
-                name: 'upDownCountry',
-                label: 'Up/Down Country (Optional)',
-                required: false,
-                placeholder: 'Select',
-              },
-            ],
-          },
+          // {
+          //   inputs: [
+          //     {
+          //       inputType: 'dropdownInput',
+          //       name: 'upDownCountry',
+          //       label: 'Up/Down Country (Optional)',
+          //       required: false,
+          //       placeholder: 'Select',
+          //     },
+          //   ],
+          // },
         ],
       },
       {
@@ -178,11 +129,11 @@ export const CustomersDrawerConfig: Record<
                 placeholder: 'Enter Limit',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'creditLimitPeriod',
                 label: 'Credit Limit Period',
                 required: false,
-                placeholder: 'Select',
+                placeholder: '',
               },
             ],
           },
@@ -245,7 +196,7 @@ export const CustomersDrawerConfig: Record<
                 placeholder: 'Select',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'country',
                 label: 'Country',
                 required: true,
@@ -307,7 +258,7 @@ export const CustomersDrawerConfig: Record<
                 placeholder: 'Select',
               },
               {
-                inputType: 'dropdownInput',
+                inputType: 'textInput',
                 name: 'shippingCountry',
                 label: 'Country',
                 required: false,
@@ -318,5 +269,8 @@ export const CustomersDrawerConfig: Record<
         ],
       },
     ],
+  },
+  link: {
+    tabName: 'CFA',
   },
 };

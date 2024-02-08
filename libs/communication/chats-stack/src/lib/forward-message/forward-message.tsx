@@ -54,14 +54,14 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   const user = message?.user;
   const userName = envelope.message?.['userName'] || user?.fName;
   const channelsList = useGetNestedChannelList();
-  const threadList: ChannelListItem[] = useAppSelector(getAllThreads).map(
-    (x) => ({
-      id: x.id,
-      name: x.title || x.description,
-      isFolder: false,
-      isRoot: true,
-    })
-  );
+  const threadList: ChannelListItem[] = Object.values(
+    useAppSelector(getAllThreads)
+  ).map((x) => ({
+    id: x.id,
+    name: x.channelName || x.description,
+    isFolder: false,
+    isRoot: true,
+  }));
   const [selectedOption, setSelectedOption] = useState('channel');
   const [selectedIds, setSelectedIds] = useState<
     { id: string; type: string }[]

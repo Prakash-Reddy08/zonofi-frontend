@@ -41,8 +41,21 @@
   }
 
   &__right {
+    display: var(--header__display);
+    flex-direction: var(--header__flexDirection);
+    align-items: var(--header__alignItems);
+
     &__button {
       margin: 0px 4px;
+    }
+
+    &__action {
+      border: 1px solid var(--chat--light__hover--1);
+      border-radius: 74px;
+      font: normal normal 600 14px/20px var(--header__fontFamily);
+      color: var(--chat--light__hover--1);
+      padding: 6px 20px;
+      cursor: pointer;
     }
   }
 }

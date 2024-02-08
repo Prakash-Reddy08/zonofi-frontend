@@ -2,20 +2,28 @@ import React, { useEffect, useState } from 'react';
 import './message-actions.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
+  ChannelTypeEnum,
   MessageEnvelope,
+  MessagePayload,
   dispatch,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUnreadMesssageCount,
+  getUserData,
   getWorkspaceId,
-  updateCurrentChannel,
+  updateActionToastData,
   updateUnreadMessageCount,
   useAppSelector,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
 import { ForwardMessage } from '../forward-message';
 import { usePubNub } from 'pubnub-react';
-import { ALL_ROUTES, ChannelType, MessageType } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  MessageType,
+  MultiToastType,
+  actionToastContent,
+} from '@zonofi/shared';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 import { Tooltip } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
@@ -48,6 +56,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     .flatMap((x) => x)
     .find((val) => val.uuid === uuid);
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
+  const userData = useAppSelector(getUserData);
 
   const onDeleteMessage = () => {
     try {
@@ -63,19 +72,34 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           end: Number(timetoken),
         },
         () => {
+          const actionsContent = actionToastContent({
+            actionPerformed: 'deleted',
+            entity: 'message',
+            status: MultiToastType.SUCCESS,
+          });
           if (unReadMessagesCount[channel]?.count !== 0) {
             dispatch(
               updateUnreadMessageCount({
                 [channel]: {
-                  count: unReadMessagesCount[channel].count - 1,
+                  count: unReadMessagesCount[channel]?.count - 1,
                 },
               })
             );
           }
+          setOpenWarningModal(false);
+          dispatch(
+            updateActionToastData({ ...actionsContent, visibility: true })
+          );
         }
       );
     } catch (error) {
-      console.error(error);
+      const actionsContent = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'message',
+        status: MultiToastType.ERROR,
+      });
+      setOpenWarningModal(false);
+      dispatch(updateActionToastData({ ...actionsContent, visibility: true }));
     }
   };
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -95,15 +119,19 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     });
   };
 
+  const isPrinicpalTeamMember =
+    userData.inviteUserType === 'Member' || userData.inviteUserType === 'CFA';
+
   useEffect(() => {
     try {
       if (response.isSuccess && response.data) {
         if (!_.isArray(response.data)) {
           const threadId = response.data.id;
-          const updatedMessage = {
+          const updatedMessage: MessagePayload = {
             ...message,
             sType: message.type,
             type: MessageType.ISSUE,
+            chnType: 'TH',
           };
           publishMessage(pubnub, threadId, updatedMessage, uuid, true);
           pubnub.addMessageAction({
@@ -112,18 +140,15 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             action: { type: 'thread', value: threadId },
           });
         }
-        if (currentChannel.type === 'principal') {
-          navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-          dispatch(updateCurrentChannel(''));
-        }
+        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
       }
     } catch (e) {
       console.error(e);
     }
   }, [response]);
 
-  const msgActions: { [key in ChannelType]: JSX.Element } = {
-    principal: (
+  const msgActions: { [key in ChannelTypeEnum]: JSX.Element } = {
+    [ChannelTypeEnum.PRINCIPAL]: (
       <div className="pn-msg__actions">
         <Tooltip title={'Copy Message'}>
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
@@ -138,7 +163,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         </Tooltip>
       </div>
     ),
-    customer: (
+    [ChannelTypeEnum.CUSTOMER]: (
       <div className="pn-msg__actions">
         {isOwn && (
           <Tooltip title={'Edit Message'}>
@@ -149,7 +174,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
         </Tooltip>
         {/* <COMMS_SVGS.ShareIcon /> */}
-        {!ownThread && (
+        {!ownThread && isPrinicpalTeamMember && (
           <Tooltip title={'Create Thread'}>
             <COMMS_SVGS.ReplyArrow
               onClick={() => {
@@ -187,7 +212,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         />
       </div>
     ),
-    app: null,
+    [ChannelTypeEnum.APP]: null,
+    [ChannelTypeEnum.THREAD]: null,
   };
 
   return (
