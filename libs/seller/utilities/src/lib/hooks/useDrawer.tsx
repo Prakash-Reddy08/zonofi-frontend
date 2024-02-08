@@ -484,9 +484,15 @@ export const useDrawer = ({
           icon={
             tabIcons ? (
               focus ? (
-                <img src={tabIcons[index].focused} />
-              ) : (
+                tabIcons[index] ? (
+                  <img src={tabIcons[index].focused} />
+                ) : (
+                  <img src={SHARED_SVGS.DetailsGreen} />
+                )
+              ) : tabIcons[index] ? (
                 <img src={tabIcons[index].icon} />
+              ) : (
+                <img src={SHARED_SVGS.Details} />
               )
             ) : focus ? (
               <img src={SHARED_SVGS.DetailsGreen} />
