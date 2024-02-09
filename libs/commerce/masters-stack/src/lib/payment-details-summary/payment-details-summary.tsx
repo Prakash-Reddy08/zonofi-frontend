@@ -1,11 +1,8 @@
 import {
-  CustomerInviteResponse,
   InvPayment,
-  Invoice,
   OfflinePaymentDetails,
 } from '@zonofi/seller-rtk-store';
 import {
-  LoadingSpinner,
   ThemeContext,
   DetailsItem,
   currencyFormat,
@@ -269,9 +266,9 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
 
   const upperSection: SummaryItem[] = [
     {
-      id: 'OrderReferenceAmount',
-      header: 'Order Reference Amount',
-      value: '',
+      id: 'paymentReferenceAmount',
+      header: 'Payment Reference Amount',
+      value: paymentDetails?.paymentRefAmount ?? '-',
       size: 1.5,
       bold: true,
       list: (
@@ -281,7 +278,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
             fontFamily: theme.fontConfig.regular.fontFamily,
             fontSize: 12,
           }}
-        >{`Paymentd On ${invoiceDate}`}</Text>
+        >{``}</Text>
       ),
     },
     {

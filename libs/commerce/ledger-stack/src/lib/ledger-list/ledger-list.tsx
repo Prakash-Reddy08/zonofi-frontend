@@ -21,6 +21,7 @@ export interface LedgerListProps {
   setSortBy: (value: string) => void;
   sortDirection: string;
   setSortDirection: (value: string) => void;
+  setSelectedId: (value: string) => void;
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (value: string) => void;
 }
@@ -33,6 +34,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
   setSortDirection,
   columnConfig,
   handleNavigate,
+  setSelectedId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -68,7 +70,12 @@ export const LedgerList: React.FC<LedgerListProps> = ({
           : '-',
         documentType: getDocType(ledger?.transactionType),
         credited: (
-          <Text style={{ color: theme.orderStatusTags.cancelled.text, ...textStyle }}>
+          <Text
+            style={{
+              color: theme.orderStatusTags.cancelled.text,
+              ...textStyle,
+            }}
+          >
             {' '}
             {getFormattedAmount(ledger?.creditAmount)}
           </Text>
@@ -76,7 +83,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         debited: (
           <Text
             style={{
-              color: colors.middleGreen.color ,
+              color: colors.middleGreen.color,
               ...textStyle,
             }}
           >
@@ -91,7 +98,10 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         action:
           ledger.paymentId && ledger?.transactionType !== 'CN' ? (
             <TouchableOpacity
-              onPress={() => handleNavigate(ledger.paymentId ?? '')}
+              onPress={() => {
+                setSelectedId(ledger?.id);
+                handleNavigate(ledger.paymentId ?? '');
+              }}
             >
               <Image
                 resizeMode="contain"

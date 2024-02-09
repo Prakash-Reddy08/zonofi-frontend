@@ -42,6 +42,8 @@ import {
   clearAppliedFilter,
   getSelectedCustomerDetails,
   PartyAccountBook,
+  useLazyGetConfigDetailsQuery,
+  ConfigModule,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -107,6 +109,7 @@ export const LedgerScreen: React.FC = () => {
   const [fetchSearch, searchResponse] = useGetCustomerLedgerMutation();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [summaryData, setSummaryData] = useState<PrincipalLedgerResponse>();
+  const [toPaymentDetails, setToPaymentDetails] = useState(false);
 
   const [selectedFilter, setSelectedFilter] = React.useState<
     Map<string, string>
@@ -126,6 +129,9 @@ export const LedgerScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [openCalender, setOpenCalender] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
+  const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+
 
   const [dateSelectionRange, setDateSelectionRange] = useState(
     location.state?.dateSelectionRange ?? defaultDateRange
@@ -139,6 +145,7 @@ export const LedgerScreen: React.FC = () => {
 
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
+
   const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
   const navigateToPaymentDetails = (id: string) => {
     navigate(`${location.pathname}/paymentDetails/${id}`, {
@@ -149,6 +156,16 @@ export const LedgerScreen: React.FC = () => {
       },
     });
   };
+
+  useEffect(() => { 
+    if (!isCfaOrPrincipalView) {
+      getConfigDetails({
+        workspaceId: workspaceId,
+        module: '',
+        rollback: false,
+      })
+    }
+  },[])
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -421,9 +438,6 @@ export const LedgerScreen: React.FC = () => {
       })
     );
 
-    return () => {
-      dispatch(clearAppliedFilter());
-    };
   }, []);
 
   useEffect(() => {
@@ -578,9 +592,13 @@ export const LedgerScreen: React.FC = () => {
                 isSales={isCfaOrPrincipalView}
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
+                setSelectedId={setSelectedId}
                 setSortDirection={setSortDirection}
                 columnConfig={getModifiedConfig(ledgerColumnConfig)}
-                handleNavigate={navigateToPaymentDetails}
+                handleNavigate={(id) => {
+                  setToPaymentDetails(true);
+                    navigateToPaymentDetails(id);
+                }}
               />
             ) : (
               <EmptyView
@@ -592,7 +610,6 @@ export const LedgerScreen: React.FC = () => {
             )}
           </>
         )}
-        
       </LinearGradientCard>
     </View>
   );
