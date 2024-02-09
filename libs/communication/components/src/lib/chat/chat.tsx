@@ -31,6 +31,8 @@ import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   AddInfoChannelInfo,
+  updateChannelListForUnread,
+  getIsUnreadSwitchEnabled,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
 import { PnGcmMessageType } from '@zonofi/shared';
@@ -156,10 +158,22 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
    */
 
   const { currentChannel, children } = props;
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
   /**
    * Event handlers
    */
+
+  React.useEffect(() => {
+    if (isUnreadSwitchEnabled) {
+      dispatch(
+        updateChannelListForUnread({
+          unReadMessagesCount,
+          switchValue: isUnreadSwitchEnabled,
+        })
+      );
+    }
+  }, [unReadMessagesCount]);
 
   const handleMessage = useCallback(
     async (

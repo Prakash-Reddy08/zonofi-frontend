@@ -90,6 +90,7 @@ export * from './lib/tab-navigator/tab-navigator';
 export * from './lib/drawer-tab/drawer-tab';
 export * from './lib/pubnub';
 export * from './lib/switch/switch';
-export * from './lib/text-with-truncate/text-with-truncate'
+export * from './lib/text-with-truncate/text-with-truncate';
 export * from './lib/hover-tool-tip/hover-tool-tip';
 export * from './lib/product-quantity-info/product-quantity-info';
+export * from './lib/multi-toast/multi-toast';

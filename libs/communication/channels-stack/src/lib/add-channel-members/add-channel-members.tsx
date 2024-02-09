@@ -16,13 +16,13 @@ import {
   actionToastContent,
   colors,
   globalStyles,
+  MultiToast,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Modal } from 'react-bootstrap';
 import { AddChannelMembersModalContent } from '../add-channel-members-modal-content/add-channel-members-modal-content';
 import { SkipModal } from '../skip-modal/skip-modal';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { MultiToast } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface AddChannelMembersProps {

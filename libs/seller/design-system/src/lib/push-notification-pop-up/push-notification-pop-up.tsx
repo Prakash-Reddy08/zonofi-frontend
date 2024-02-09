@@ -4,14 +4,12 @@ import { View } from 'react-native';
 import { toast } from 'react-toastify';
 import { ToastContainer } from 'react-toastify';
 import {
-  CFA_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   colors,
   fontConfig,
 } from '@zonofi/shared';
 import 'react-toastify/dist/ReactToastify.css';
-import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import {
   EntityEnum,
   getSelectedPrincipalAccount,
@@ -26,6 +24,7 @@ interface triggerToastProps {
   orderId: string | undefined;
   entityName: string | undefined;
   inviteId: string | undefined;
+  loggedInUserType: string;
 }
 
 export const triggerToast = ({
@@ -52,8 +51,8 @@ export const ToastContent: React.FC<any> = ({
   orderId,
   entityName,
   inviteId,
+  loggedInUserType,
 }: triggerToastProps) => {
-  const loggedInUserType = useGetLoggedInUserType();
   const selectedPrincipalName =
     useAppSelector(getSelectedPrincipalAccount).spaceName ?? '';
   return (

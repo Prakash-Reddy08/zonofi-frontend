@@ -1,3 +1,8 @@
+interface DropdownInputProps {
+  value: string[];
+  label: string[];
+}
+
 export interface CustomerFormDetails {
   name: string;
   code: string;
@@ -32,6 +37,7 @@ export interface CustomerFormDetails {
   };
   shippingCountry: string;
   cfa: CustomerSearchCFA[];
+  division: DropdownInputProps;
 }
 
 export interface InviteIds {
@@ -679,7 +685,13 @@ export interface CustomerSearchResponse {
   distributorCode: string;
   postalCode: string;
   physicalAddress: { address1: string; address2: string };
-  shippingAddress: { shippingAddress1: string; shippingAddress2: string };
+  shippingAddress: {
+    shippingAddress1: string;
+    shippingAddress2: string;
+    pincode: string;
+    city: string;
+    state: string;
+  };
   token: string;
   cityId: string;
   districtId: string;
@@ -819,6 +831,10 @@ export interface CreateCustomerDetails {
 export interface CreateCustomerShippingAddress {
   shippingAddress1: string;
   shippingAddress2: string;
+  city: string;
+  state: string;
+  pincode: string;
+  countryCode: string;
 }
 
 export interface CreateCustomerPhysicalAddress {

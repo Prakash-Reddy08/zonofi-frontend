@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import Pubnub from 'pubnub';
+import { ChannelTypeEnum } from '../types';
 
 interface ChannelMetaData {
   type: string;
@@ -49,10 +50,15 @@ export const useGetUnreadMessageCount = (
                 const lastMessageTimeToken = String(
                   item['custom']['last_message_time_token'] || '0'
                 );
-                const messageType = String(item['custom']['type'] || '');
+                const channelCustom = (item?.channel as any)?.['custom'] || {};
+                const channelType = ['issuethread', 'customerthread'].includes(
+                  channelCustom['type']
+                )
+                  ? (ChannelTypeEnum.THREAD as string)
+                  : '';
 
                 newChannelMetaData[channelId] = {
-                  type: messageType,
+                  type: channelType,
                   lastMessageTimeToken: lastMessageTimeToken,
                 };
               }
