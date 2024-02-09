@@ -16,6 +16,7 @@ import {
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { PaymentDetailsHeader } from '@zonofi/commerce-masters-stack';
 import { Header } from '@zonofi/commerce-design-system';
 import { ROUTES } from '../../../navigation';
 import LinearGradient from 'react-native-linear-gradient';
@@ -62,17 +63,15 @@ export const PaymentDetailsScreen: React.FC = () => {
           marginTop: checkSales ? 20 : 10,
         }}
       >
-        <Header
-          title={Strings.PAYMENT_DETAIL}
-          navBack={() => {
+        <PaymentDetailsHeader
+          title={response?.data?.paymentRefCode}
+          goBack={() => {
             navigate(goBackPath, { state: location.state });
           }}
           totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
-          allowDateFilter={false}
-          allowFilter={false}
-          allowSearch={false}
-          allowPagination={false}
         />
+        {/* Strings.PAYMENT_DETAIL */}
+        
         {response?.isLoading ? (
           <LoadingSpinner size={'large'} />
         ) : (

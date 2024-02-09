@@ -114,3 +114,4 @@ export * from './lib/cfa-add-drawer/cfa-add-drawer';
 export * from './lib/po-order-edit/po-order-edit';
 export * from './lib/bulk-uploads/uploadBulkScreen';
 export * from './lib/bulk-uploads/bulk-cfas-upload';
+export * from './lib/payment-details-header/payment-details.header';
