@@ -271,6 +271,6 @@ export const CustomersDrawerConfig: Record<
     ],
   },
   link: {
-    tabName: 'CFA',
+    tabName: 'CFA/Division',
   },
 };
