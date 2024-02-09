@@ -64,6 +64,10 @@ import {
   headDivisionConfig,
   trackPoEditConfig,
   listCfaConfig,
+  bulkCfaUploadConfig,
+  bulkImportsConfig,
+  bulkDivisionUploadConfig,
+  bulkHeadDivisionUploadConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -136,6 +140,10 @@ export const initialTableConfigState: TableConfig = {
     headDivisions: headDivisionConfig,
     trackPoEdit: trackPoEditConfig,
     listCfaConfig: listCfaConfig,
+    bulkCfaUpload: bulkCfaUploadConfig,
+    bulkUploadImportsConfig: bulkImportsConfig,
+    bulkDivisionUpload: bulkDivisionUploadConfig,
+    bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
   },
 };
 

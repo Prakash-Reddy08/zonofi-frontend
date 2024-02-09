@@ -25,3 +25,7 @@ export * from './bulk-customer-upload-config';
 export * from './head-division-config';
 export * from './track-po-edit-config';
 export * from './list-cfa-config';
+export * from './bulk-cfa-upload-config';
+export * from './bulk-imports-config';
+export * from './bulk-division-upload-config';
+export * from './bulk-head-division-upload-config';

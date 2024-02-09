@@ -58,6 +58,14 @@
   border-left-color: #dfe0e0; */
 }
 
+.fixActionColumn2 .generic-table thead th:nth-last-child(1),
+.fixActionColumn2 .generic-table tbody td:nth-last-child(1) {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  min-width: 100px !important;
+}
+
 *:focus {
   outline: none;
 }

@@ -564,7 +564,7 @@ const Customers: React.FC = () => {
                         },
                       ]}
                     >
-                      Bulk Upload Customer
+                      Bulk Upload
                     </Text>
                   </View>
                 </Pressable>

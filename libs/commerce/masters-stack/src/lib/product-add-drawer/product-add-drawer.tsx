@@ -395,7 +395,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
               return (
                 <div
                   key={cfa?.id}
-                  onClick={() => onSelectCfa(cfa)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
