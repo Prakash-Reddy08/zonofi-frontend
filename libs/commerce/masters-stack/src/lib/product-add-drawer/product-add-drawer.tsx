@@ -309,6 +309,16 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   };
 
   const onSave = () => {
+    const validation = requiredInputsValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorInputName + ' is a required field',
+      });
+      return;
+    }
+
     let divisionCFACodes: any[] = [];
 
     if (
@@ -547,7 +557,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
-  const { tabs } = useDrawer({
+  const { tabs, requiredInputsValidator } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: productDetails,
