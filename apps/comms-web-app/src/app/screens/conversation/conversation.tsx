@@ -6,13 +6,9 @@ import {
   MessageList,
   ThreadFooter,
 } from '@zonofi/communication-chats-stack';
-import { ChannelDetailsTabs } from '@zonofi/shared';
+import { ChannelDetailsTabs, ChannelTypeEnum } from '@zonofi/shared';
 import _ from 'lodash';
-import {
-  ChannelTypeEnum,
-  getCurrentChannel,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ConversationProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
@@ -25,7 +21,13 @@ export const Conversation: React.FC<ConversationProps> = ({
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { id: currentChannelId, type, isActive } = channel || {};
-  const isClosedThread = type === ChannelTypeEnum.THREAD && !isActive;
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
+
+  const isClosedThread = threadTypes.includes(type) && !isActive;
 
   const canType = useMemo(
     () =>
@@ -34,7 +36,7 @@ export const Conversation: React.FC<ConversationProps> = ({
       !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
         type
       ),
-    [currentChannelId, isActive, type]
+    [currentChannelId, isClosedThread, type]
   );
 
   return (

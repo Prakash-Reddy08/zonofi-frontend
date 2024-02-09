@@ -791,6 +791,7 @@ export type TableKey =
   | 'cfaAddProductToOrder'
   | 'headDivisions'
   | 'trackPoEdit'
+  | 'listCfaConfig'
   | 'bulkCfaUpload'
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
@@ -853,6 +854,18 @@ export type CommsDetailsTeamMembersColumnKey =
   // | 'mobile'
   // | 'status'
   | 'action';
+
+export type CFAListColumnKey =
+  | 'cfaName'
+  | 'status'
+  | 'mobile'
+  | 'cfaCode'
+  | 'city'
+  | 'state'
+  | 'pincode'
+  | 'divisions'
+  | 'customers'
+  | 'options';
 
 export interface ColumnConfig {
   name: string;

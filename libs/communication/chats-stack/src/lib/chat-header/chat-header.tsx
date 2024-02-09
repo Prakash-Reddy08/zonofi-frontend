@@ -3,7 +3,6 @@ import './chat-header.scss';
 import { Avatar } from '../avatar';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  ChannelTypeEnum,
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
@@ -11,7 +10,11 @@ import {
   useAppSelector,
   useUpdateThreadStateMutation,
 } from '@zonofi/seller-rtk-store';
-import { ChannelDetailsTabs, titleTruncate } from '@zonofi/shared';
+import {
+  ChannelDetailsTabs,
+  titleTruncate,
+  ChannelTypeEnum,
+} from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
@@ -37,7 +40,14 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   } = channel;
   const title = titleTruncate(channelName, 50);
   const isApp = type !== ChannelTypeEnum.APP;
-  const isThread = type === ChannelTypeEnum.THREAD;
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
+
+  const isThread = threadTypes.includes(type);
+
   const subText = useMemo(
     () =>
       loggedInUserType === 'distributor'

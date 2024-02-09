@@ -1,5 +1,10 @@
 import * as React from 'react';
-import { ColumnConfig, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  ColumnConfig,
+  ThemeContext,
+  globalStyles,
+  ChannelTypeEnum,
+} from '@zonofi/shared';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -16,7 +21,6 @@ import {
   updateSearchActive,
   updateSearchKey,
   useAppSelector,
-  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import ChannelDetailsMembersTable from '../channel-details-members-table/channel-details-members-table';
 

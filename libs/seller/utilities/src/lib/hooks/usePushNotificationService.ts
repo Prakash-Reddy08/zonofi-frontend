@@ -6,6 +6,7 @@ import {
 } from 'firebase/messaging';
 import { getConfigValue } from '@zonofi/shared';
 import { triggerToast } from '@zonofi/seller-design-system';
+import { useGetLoggedInUserType } from '../functions';
 
 interface CustomMessagePayload {
   from: string;
@@ -40,6 +41,8 @@ interface CustomData {
 }
 
 export const usePushNotificationService = () => {
+  const loggedInUserType = useGetLoggedInUserType();
+
   const getClientToken = async (messaging: Messaging) => {
     return getToken(messaging, {
       vapidKey: getConfigValue('FIREBASE_VAPID_KEY'),
@@ -81,6 +84,7 @@ export const usePushNotificationService = () => {
             entityName: payload?.data?.entityName,
             orderId: payload?.data?.orderId,
             inviteId: payload?.data?.inviteId,
+            loggedInUserType: loggedInUserType,
           });
       });
     }

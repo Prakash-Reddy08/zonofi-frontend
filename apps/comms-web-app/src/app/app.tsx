@@ -34,8 +34,7 @@ function App(): JSX.Element {
 
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    sellerWorkspaceId || workspaceId || '',
-    'issuethread'
+    sellerWorkspaceId || workspaceId || ''
   );
 
   useEffect(() => {

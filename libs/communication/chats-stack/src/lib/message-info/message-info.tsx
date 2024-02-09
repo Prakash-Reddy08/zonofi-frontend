@@ -3,11 +3,8 @@ import React from 'react';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import _ from 'lodash';
-import {
-  getAllChannels,
-  useAppSelector,
-  ChannelTypeEnum,
-} from '@zonofi/seller-rtk-store';
+import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ChannelTypeEnum } from '@zonofi/shared';
 
 interface MessageInfoProps {
   userName: string;

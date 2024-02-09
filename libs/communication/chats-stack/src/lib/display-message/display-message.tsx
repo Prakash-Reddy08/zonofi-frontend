@@ -4,13 +4,14 @@ import {
   MessageType,
   downloadFile,
   openFileInNewTab,
+  ChannelTypeEnum,
 } from '@zonofi/shared';
 import React, { useMemo, useState } from 'react';
 import './display-message.scss';
 import {
-  ChannelTypeEnum,
   Media,
   MessageEnvelope,
+  OrderMessage,
   getAllChannelsAndThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -21,6 +22,7 @@ import {
 import { TextInput } from '../text-input';
 import { usePubNub } from 'pubnub-react';
 import Parser from 'html-react-parser';
+import { OrderCard } from '../order-card';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -51,9 +53,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
 
-  const initialText = message?.text;
+  const initialText = message?.text || '';
 
-  const [text, setText] = useState(message?.text);
+  const [text, setText] = useState(message?.text || '');
 
   const [mediaIds, setMediaIds] = useState<string[]>(initialMediaIds);
 
@@ -265,8 +267,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       ) {
         return (
           <OrderMessageCard
-            //@ts-ignore
-            messageData={envelope.message.data?.addInfo}
+            messageData={(envelope.message.data as OrderMessage)?.addInfo}
             appId={appId}
           />
         );
@@ -279,6 +280,17 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       }
       return <div> App Channel Message</div>;
     }
+    case ChannelTypeEnum.CUSTOMERTHREAD:
+      return (
+        <div className="pn-msg__wrapper">
+          {renderTextMessage()}
+          {envelope.message.data && (
+            <OrderCard
+              data={(envelope.message.data as OrderMessage)?.addInfo}
+            />
+          )}
+        </div>
+      );
     default:
       switch (messageType) {
         case MessageType.IMAGE:
