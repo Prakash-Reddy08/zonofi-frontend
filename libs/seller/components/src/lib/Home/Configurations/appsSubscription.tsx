@@ -79,7 +79,7 @@ export const AppsSubscription: React.FC<AppsSubscriptionProps> = () => {
           Let's start taking orders from customers through whatsapp
         </Text>
         <TouchableOpacity onPress={launchWhatsAppSignup} style={styles.button}>
-          <Text style={styles.buttonText}>Login with Facebook</Text>
+          <Text numberOfLines={1} style={styles.buttonText}>Login with Facebook</Text>
         </TouchableOpacity>
       </>
     );
