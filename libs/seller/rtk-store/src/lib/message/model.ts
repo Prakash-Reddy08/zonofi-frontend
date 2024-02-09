@@ -118,24 +118,63 @@ export interface Media {
 }
 
 export interface OrderMessage {
+  docNumber: null;
+  status: string;
+  cfaId: string;
+  isUserEvent: boolean;
+  eventType: string;
+  entityName: string;
+  userId: string;
+  customerWorkspaceId: string;
+  sellerDetails: BuyerDetailsClass;
+  workspaceId: string;
+  buyerDetails: BuyerDetailsClass;
+  entityId: string;
+  addInfo: OrderMessageAddInfo;
+}
+
+export interface OrderMessageAddInfo {
   status: OrderStatusEnum;
   totalWithTax: number;
   refOrderNumber: string;
-  suggestedOrderNumber: string;
-  principalWorkspaceId: string;
+  cfaId: string;
+  orderValue: number;
+  ownerDetails: OwnerDetailsClass;
   orderId: number;
-  profilePic: any;
-  generationType: string;
-  eventStatus: string;
-  eventTimestamp: string;
-  itemCount: number;
-  erpOrderNumber: string;
-  orderDate: string;
-  billingRefNumber: string;
-  orderSaving: number;
-  orderType: string;
   inviteId: string;
+  principalWorkspaceId: string;
   poNumber: string;
+  orderSaving: number;
+  eventTimestamp: null;
+  appId: string;
+  erpOrderNumber: null;
+  orderType: string;
+  userDetails: OwnerDetailsClass;
+  itemCount: number;
+  generationType: null;
+  orderDate: Date;
+  suggestedOrderNumber: null;
+}
+
+export interface OwnerDetailsClass {
+  city: null;
+  contentType: string;
+  firstName: string;
+  mobile: string;
+  lastName: null;
+  id: string;
+  userType: string;
+  address: null;
+  subtitle: null;
+  profilePic: null;
+  email: string;
+}
+
+export interface BuyerDetailsClass {
+  userIds: string[];
+  inviteId?: string;
+  workspace: string;
+  workspaceName: string;
 }
 
 export interface ClaimMessage {

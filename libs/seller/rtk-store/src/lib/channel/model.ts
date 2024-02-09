@@ -197,10 +197,3 @@ export interface ChannelMedia {
   type: string;
   file: string;
 }
-
-export enum ChannelTypeEnum {
-  APP = 'app',
-  PRINCIPAL = 'principal',
-  CUSTOMER = 'customer',
-  THREAD = 'TH',
-}
