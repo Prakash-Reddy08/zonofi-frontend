@@ -113,9 +113,13 @@ export const BulkUploadScreen = () => {
           <BulkCfas convertedData={convertedData} fileName={fileName} />
         ) : screen === 'Divisions' ? (
           <BulkDivisions convertedData={convertedData} fileName={fileName} />
-        ) : (
-          <View>Soon</View>
-        )}
+        ) : screen === 'Head Divisions' ? (
+          <BulkDivisions
+            convertedData={convertedData}
+            fileName={fileName}
+            screen={screen}
+          />
+        ) : null}
       </View>
       <MessageModal
         singleButton={true}
