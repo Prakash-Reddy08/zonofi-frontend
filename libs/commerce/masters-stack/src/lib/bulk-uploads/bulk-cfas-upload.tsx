@@ -465,7 +465,12 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
           text={`Upload ${editableData?.length} Cfas`}
           onPress={() => postCfas()}
           outerStyle={{ width: 150 }}
-          gradientColors={Object?.values(theme.gradientButton)}
+          disabled={editableData?.length === 0}
+          gradientColors={
+            editableData?.length === 0
+              ? [colors.grey.color, colors.grey.color]
+              : Object?.values(theme.gradientButton)
+          }
           plainColor={theme.disabledButton.background}
           textStyle={[
             theme.fontConfig.bold,

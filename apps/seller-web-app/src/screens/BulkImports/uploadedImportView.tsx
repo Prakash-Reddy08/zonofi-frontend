@@ -183,7 +183,11 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const columnConfig = useAppSelector(
     getConfigByTableKey(
-      entity === 'CFA_MASTER' ? 'bulkCfaUpload' : 'bulkDivisionUpload'
+      entity === 'CFA_MASTER'
+        ? 'bulkCfaUpload'
+        : entity === 'DIVISION_MASTER'
+        ? 'bulkDivisionUpload'
+        : 'bulkHeadDivisionUpload'
     )
   );
   const selectedConfig: any = {
@@ -383,40 +387,35 @@ export const UploadedBulkFileView: React.FC = () => {
 
   const getRowCellDataMap = (data: any[]) => {
     return data?.map((item: any, index: any) => {
-      console.log('item', item);
-      return entity === 'CFA_MASTER'
-        ? {
-            rowNo: index + 1,
-            cfaName: {
-              companyName: item?.supplierName,
-              profilePic: item?.profilePic,
-              status: '',
-              textOverflowLimit: 40,
-              isHyperLink: false,
-              swapIcon: true,
-            },
-            cfaCode: item?.fulfillmentLocationCode
-              ? item?.fulfillmentLocationCode
-              : '',
-            mobileNumber: item?.mobileNumber
-              ? item?.mobileNumber
-              : item?.phone
-              ? item?.phone
-              : '',
-            emailId: item?.email ? item?.email : '',
-            postalCode: item?.postalCode ? item?.postalCode : '',
-            stateCode: item?.stateCode ? item?.stateCode : '',
-            countryCode: item?.country ? item?.country : '',
-            cityName: item?.cityName ? item?.cityName : '',
-            taskStatus: item?.status ? getTaskTag(item?.status) : '',
-          }
-        : {
-            rowNo: index + 1,
-            code: item?.code,
-            divisionName: item?.divisionName,
-            headerDivision: item?.headDivisionCode,
-            taskStatus: item?.status ? getTaskTag(item?.status) : '',
-          };
+      return {
+        rowNo: index + 1,
+        cfaName: {
+          companyName: item?.supplierName,
+          profilePic: item?.profilePic,
+          status: '',
+          textOverflowLimit: 40,
+          isHyperLink: false,
+          swapIcon: true,
+        },
+        cfaCode: item?.fulfillmentLocationCode
+          ? item?.fulfillmentLocationCode
+          : '',
+        mobileNumber: item?.mobileNumber
+          ? item?.mobileNumber
+          : item?.phone
+          ? item?.phone
+          : '',
+        emailId: item?.email ? item?.email : '',
+        postalCode: item?.postalCode ? item?.postalCode : '',
+        stateCode: item?.stateCode ? item?.stateCode : '',
+        countryCode: item?.country ? item?.country : '',
+        cityName: item?.cityName ? item?.cityName : '',
+        taskStatus: item?.status ? getTaskTag(item?.status) : '',
+        code: item?.code,
+        divisionName: item?.divisionName,
+        headerDivision: item?.headDivisionCode,
+        headerDivisionName: item?.name,
+      };
     });
   };
 

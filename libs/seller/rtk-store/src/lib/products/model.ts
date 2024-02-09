@@ -37,7 +37,7 @@ export interface ProductFormDetails {
   ptr: string;
   mrp: string;
   tax: DropdownInputProps
-  uom: string;
+  uom: DropdownInputProps;
   packSize: string;
   boxQty: string;
   currentStock: string;
@@ -47,7 +47,7 @@ export interface ProductFormDetails {
   sortOrder: string;
   minOrderQty: string;
   maxOrderQty: string;
-  qtyMultiplier: string;
+  qtyMultiplier: DropdownInputProps;
   conditions: string;
   zins: boolean;
   shelfLife: string;
