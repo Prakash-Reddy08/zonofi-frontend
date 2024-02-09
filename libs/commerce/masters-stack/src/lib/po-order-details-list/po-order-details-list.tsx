@@ -90,7 +90,7 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
 
         coNo: item.erpOrderNumber ?? '-',
         dtProductTitle: (
-          <TexWithTruncate title={item?.distributorProductName ?? '-'} />
+          <TexWithTruncate title={item?.uploadedProductName ?? '-'} />
         ),
         productTitle: (
           <TextWithOffer
