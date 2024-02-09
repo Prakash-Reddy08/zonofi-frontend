@@ -22,6 +22,7 @@ import {
   getAppliedFilters,
   getConfigByDrawerKey,
   getConfigByTableKey,
+  getNavigateFunctions,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getSearchKey,
@@ -38,13 +39,14 @@ import {
   DivisionSearchCard,
   HeadDivisionList,
 } from '@zonofi/commerce-masters-stack';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
   HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { Hoverable } from 'react-native-web-hover';
 import { SelectChangeEvent } from '@mui/material';
 import Icon from 'react-native-easy-icon';
 
@@ -82,6 +84,15 @@ export const DivisionScreen: React.FC = () => {
     open: false,
     type: 'new',
   });
+  const headDivisionDrawerConfig = useAppSelector(
+    getConfigByDrawerKey('HeadDivisionDrawer')
+  );
+
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
+  const divisionDrawerConfig = useAppSelector(
+    getConfigByDrawerKey('DivisionDrawer')
+  );
   const [selectedDivisionDetails, setSelectedDivisionDetails] =
     useState<Division>();
   const [selectedHeadDivisionDetails, setSelectedHeadDivisionDetails] =
@@ -220,126 +231,134 @@ export const DivisionScreen: React.FC = () => {
     );
   };
 
+  const goToUploadHeadDivisions = () => {
+    return navigateFunctions.navigateToUploadHeadDivisions();
+  };
+
+  const goToUploadDivision = () => {
+    return navigateFunctions.navigateToUploadDivisions();
+  };
+
   const CreateDropdown = (props: { name: string; label: string }) => {
     return (
-      <CustomPopUp
-        icon={
-          <View
-            style={{
-              backgroundColor: '#E8F4FA',
-              borderWidth: 2,
-              borderColor: '#2C9AD9',
-              borderRadius: 4,
-              borderStyle: 'solid',
-              padding: 8,
-            }}
-          >
-            <Text
-              style={{
-                color: '#2C9AD9',
-                fontSize: 15,
-                fontFamily: theme.fontConfig.bold.fontFamily,
-                fontWeight: theme.fontConfig.semiBold.fontWeight,
-              }}
-            >
-              + Add {props.label}&nbsp;
-              <CustomSvg
-                svg={SVGS.SmallDropdown}
-                colors={{
-                  fill: '#2C9AD9',
-                }}
-              />
-            </Text>
-          </View>
-        }
-        iconStyles={{
-          padding: 10,
-          marginHorizontal: 2,
-          marginVertical: 4,
-          fontFamily: theme.fontConfig.bold.fontFamily,
-          color: colors.steelBlue.color,
-          cursor: 'pointer',
-          flexDirection: 'row',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          borderRadius: 4,
-        }}
-        event="click"
-        arrow={false}
-        position={['bottom left', 'bottom right']}
-        content={
-          <View
-            style={{
-              backgroundColor: theme.dropDown.background,
-              borderWidth: 1,
-              borderColor: colors.chineseWhite.primary,
-              borderRadius: 6,
-              borderStyle: 'solid',
-            }}
-          >
-            <Pressable
-              onPress={() => setIsOpenDrawer({ open: true, type: 'new' })}
-              style={[
-                {
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                  alignItems: 'center',
-                  display: 'flex',
-                  flexDirection: 'row',
-                },
-              ]}
-            >
-              <Icon
-                type={'feather'}
-                name={'plus-circle'}
-                size={18}
-                style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
-              />
-              <Text
-                style={[
-                  {
-                    paddingLeft: 8,
-                    fontSize: 16,
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
-              >
-                Add {props.label}
-              </Text>
-            </Pressable>
-            {/* <Pressable onPress={() => {}} style={[]}>
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            icon={
               <View
-                style={[
-                  {
-                    paddingHorizontal: 14,
-                    paddingVertical: 10,
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                  },
-                ]}
+                style={{
+                  backgroundColor: '#E8F4FA',
+                  borderWidth: 2,
+                  borderColor: '#2C9AD9',
+                  borderRadius: 4,
+                  borderStyle: 'solid',
+                  padding: 8,
+                }}
               >
-                <CustomSvg
-                  svg={SVGS.UploadIcon}
-                  colors={{ fill: theme.text.primary }}
-                />
                 <Text
-                  style={[
-                    {
-                      paddingLeft: 8,
-                      fontSize: 16,
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                    },
-                  ]}
+                  style={{
+                    color: '#2C9AD9',
+                    fontSize: 15,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                  }}
                 >
-                  Bulk Upload {label}
+                  + {props.label}&nbsp;
+                  <CustomSvg
+                    svg={SVGS.SmallDropdown}
+                    colors={{
+                      fill: '#2C9AD9',
+                    }}
+                  />
                 </Text>
               </View>
-            </Pressable> */}
-          </View>
-        }
-      />
+            }
+            iconStyles={{
+              padding: 10,
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: hovered ? '#4481B41F' : 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
+                style={{
+                  backgroundColor: theme.dropDown.background,
+                  borderWidth: 1,
+                  borderColor: colors.chineseWhite.primary,
+                  borderRadius: 6,
+                  borderStyle: 'solid',
+                }}
+              >
+                <Pressable
+                  onPress={() =>
+                    setIsOpenDrawer({
+                      open: true,
+                      type: 'new',
+                    })
+                  }
+                  style={{
+                    flexDirection: 'row',
+                    paddingHorizontal: 15,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                  }}
+                >
+                  <Icon
+                    type={'feather'}
+                    name={'plus-circle'}
+                    size={18}
+                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
+                  />
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      marginLeft: 5,
+                    }}
+                  >
+                    Add {props.label}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={
+                    props.name === 'headDivision'
+                      ? goToUploadHeadDivisions
+                      : goToUploadDivision
+                  }
+                  style={[]}
+                >
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Bulk Upload
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
+            }
+          />
+        )}
+      </Hoverable>
     );
   };
 
@@ -499,3 +518,42 @@ export const DivisionScreen: React.FC = () => {
     </>
   );
 };
+
+const styles = StyleSheet.create({
+  listItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    cursor: 'pointer',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  listText: {
+    paddingLeft: 8,
+    fontSize: 16,
+  },
+  buttonText: {
+    color: colors.white.color,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  button: {
+    paddingVertical: 10,
+    borderRadius: 10,
+    paddingHorizontal: 15,
+  },
+  headerContainer: {
+    marginVertical: 10,
+    paddingVertical: '1%',
+    borderRadius: 6,
+    flexDirection: 'row',
+  },
+  backIconStyle: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerNavigation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    fontSize: 22,
+  },
+});

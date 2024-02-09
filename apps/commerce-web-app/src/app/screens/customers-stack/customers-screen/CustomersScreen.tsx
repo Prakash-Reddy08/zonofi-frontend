@@ -564,7 +564,7 @@ const Customers: React.FC = () => {
                         },
                       ]}
                     >
-                      Bulk Upload Customer
+                      Bulk Upload
                     </Text>
                   </View>
                 </Pressable>
@@ -788,9 +788,8 @@ const Customers: React.FC = () => {
         setIsOpenDrawer={setIsOpenDrawer}
         getCustomers={buildData}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
-        getCustomerDetailsResponseIsLoading={
-          getCustomerDetailsResponse?.isLoading
-        }
+        getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
+        getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
       />
     </>
   );

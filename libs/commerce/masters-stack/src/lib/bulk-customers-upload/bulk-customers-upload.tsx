@@ -7,6 +7,7 @@ import {
   ThemeContext,
   checkIsValidFile,
   colors,
+  downloadFile,
   getCSVDocumentAsync,
   getDocumentAsync,
   getFileSize,
@@ -26,10 +27,12 @@ export interface FileUploadOutput {
 export interface UploadCustomerScreenProps {
   convertedData: any;
   setParsedData: (data: any) => void;
+  screen?: string;
+  onSubmit?: (data: any) => void;
 }
 
 export const BulkUpload = (props: UploadCustomerScreenProps) => {
-  const { convertedData, setParsedData } = props;
+  const { convertedData, setParsedData, screen, onSubmit } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
@@ -68,6 +71,13 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
       return newObj;
     });
   }
+
+  const downloadSampleCsv = () => {
+    downloadFile(
+      `https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Customer-Masters_CSV.csv`,
+      'SampleCustomerUploadFile.csv'
+    );
+  };
 
   useEffect(() => {
     if (uploadedFileDetails) {
@@ -119,13 +129,79 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
       setUploadedFileDetails({ name, type, size });
       const data = convertToObjects(fileUploadResult?.output[0]?.data);
 
-      const reformed = data?.map((i: any) => {
-        return {
-          ...i,
-          cfa: Object.keys(i?.cfa)?.length > 0 ? Object.values(i?.cfa) : [],
-        };
-      });
+      let reformed = data;
 
+      if (screen === 'Customers') {
+        reformed = data?.map((i: any) => {
+          const obj = {
+            ...i,
+            ...i?.customerDetails,
+            cfa: i?.cfa
+              ?.split(',')
+              ?.map((i: any) => ({ cfaCode: i, id: i, mainText: i })),
+          };
+          delete obj.customerDetails;
+          return obj;
+        });
+      } else if (screen === 'Products') {
+        reformed = data?.map((i: any) => {
+          return {
+            ...i,
+            divisionCFACodes:
+              Object?.keys(i?.divisionCFACodes)?.length > 0
+                ? Object?.values(i?.divisionCFACodes)
+                : [],
+            productVariants:
+              Object?.keys(i?.productVariants)?.length > 0
+                ? Object?.values(i?.productVariants)?.map((item: any) => ({
+                    ...item,
+                    facets:
+                      Object?.keys(item?.facets)?.length > 0
+                        ? Object?.values(item?.facets)?.map((item: any) => ({
+                            ...item,
+                            facetValues:
+                              Object?.keys(item?.facetValues)?.length > 0
+                                ? Object?.values(item?.facetValues)
+                                : [],
+                          }))
+                        : [],
+                  }))
+                : [],
+          };
+        });
+      } else if (screen === 'Schemes') {
+        reformed = data?.map((i: any) => {
+          const skus: any = [];
+          const stateCodes: any = [];
+          const obj: any = {};
+          Object.entries(i).forEach(([key, value]) => {
+            if (key?.match('skus') && value) {
+              skus.push(value);
+            } else if (key?.match('stateCodes') && value) {
+              stateCodes.push(value);
+            } else {
+              if (key === 'stateCodes' && !obj[key]) {
+                obj[key] = [];
+              } else if (key === 'customerCodes' && !obj[key]) {
+                obj[key] = [];
+              } else {
+                obj[key] = value;
+              }
+            }
+          });
+          if (!Object.keys(i)?.includes('batchNo')) {
+            obj['skus'] = [...skus];
+          }
+          obj['stateCodes'] = [...stateCodes];
+          return obj;
+        });
+      } else if (screen === 'Head Divisions') {
+        reformed = data;
+      } else if (screen === 'Divisions') {
+        reformed = data;
+      } else if (screen === 'Cfas') {
+        reformed = data;
+      }
       setFileData(reformed);
     } else {
       AlertMessage('Customer Upload Issue', 'Please upload csv file only');
@@ -194,7 +270,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
             >
               1. Download the CSV file format here.
             </Text>
-            <View
+            <TouchableOpacity
               style={{
                 backgroundColor: '#33A7E814',
                 flexDirection: 'row',
@@ -205,6 +281,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                 marginLeft: 10,
                 borderRadius: 3,
               }}
+              onPress={downloadSampleCsv}
             >
               <View>
                 {' '}
@@ -216,7 +293,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                   style={styles.uploadIcon}
                 />
               </View>
-              <TouchableOpacity disabled={true}>
+              <TouchableOpacity>
                 <Text
                   style={{
                     color: '#33A7E8',
@@ -229,7 +306,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                   Download Format
                 </Text>
               </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           </View>
           <Text
             style={{
@@ -240,7 +317,9 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
               fontWeight: '400',
             }}
           >
-            2. Fill in the customer data for each column in csv file and save.
+            {`2. Fill in the ${
+              screen ? screen : 'customer'
+            } data for each column in csv file and save.`}
           </Text>
           <Text
             style={{
@@ -394,7 +473,7 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                           },
                         ]}
                       >
-                        {Strings.UPLOAD_CUSTOMER_FILE_TYPES}
+                        {Strings.UPLOAD_CSV_FILE_TYPES}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -414,9 +493,13 @@ export const BulkUpload = (props: UploadCustomerScreenProps) => {
                     variant={
                       fileUploaded && _.isEmpty(error) ? 'gradient' : 'plain'
                     }
-                    text={'Import Customers'}
+                    text={`Import ${screen ? screen : 'Customers'}`}
                     onPress={() => {
-                      setParsedData(fileData);
+                      if (screen) {
+                        onSubmit && onSubmit(fileData);
+                        setParsedData(fileData);
+                        cancelUpload();
+                      }
                     }}
                     outerStyle={{ width: '80%' }}
                     gradientColors={Object.values(theme.gradientButton)}

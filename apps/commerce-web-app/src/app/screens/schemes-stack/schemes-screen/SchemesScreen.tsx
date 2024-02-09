@@ -7,6 +7,7 @@ import {
 import {
   Button,
   colors,
+  CustomPopUp,
   CustomSvg,
   Environment,
   getConfigValue,
@@ -33,6 +34,7 @@ import {
   useUpdateActiveOrderItemMutation,
   POLineData,
   getActiveManualPOOrderLines,
+  getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { View, StyleSheet, Text, Pressable } from 'react-native';
@@ -399,6 +401,111 @@ export const SchemesScreen: React.FC = () => {
     ? ['search', 'filter', 'calendar', 'pagination']
     : ['search', 'filter', 'calendar', 'other', 'break', 'pagination'];
 
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
+  const goToUploadScheme = () => {
+    return navigateFunctions.navigateToUploadSchemes();
+  };
+
+  const CreateSchemeDropdown = () => {
+    return (
+      <CustomPopUp
+        icon={
+          <>
+            Add Scheme&nbsp;
+            <CustomSvg
+              svg={SVGS.DropDown}
+              colors={{
+                fill: colors.steelBlue.color,
+              }}
+            />
+          </>
+        }
+        iconStyles={{
+          padding: 10,
+          marginHorizontal: 2,
+          marginVertical: 4,
+          fontFamily: theme.fontConfig.bold.fontFamily,
+          color: colors.steelBlue.color,
+          cursor: 'pointer',
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          borderRadius: 4,
+        }}
+        event="click"
+        arrow={false}
+        position={['bottom left', 'bottom right']}
+        content={
+          <View
+            style={{
+              backgroundColor: theme.dropDown.background,
+              borderWidth: 1,
+              borderColor: colors.chineseWhite.primary,
+              borderRadius: 6,
+              borderStyle: 'solid',
+            }}
+          >
+            <Pressable
+              // onPress={() => setIsOpenAddScheme(true)}
+              style={{
+                flexDirection: 'row',
+                paddingHorizontal: 15,
+                paddingVertical: 10,
+              }}
+            >
+              <CustomSvg
+                svg={SVGS.AddCircle}
+                colors={{
+                  fill: colors.steelBlue.color,
+                }}
+              />
+              <Text
+                style={{
+                  color: colors.steelBlue.color,
+                  fontSize: 16,
+                  marginLeft: 5,
+                  ...theme.fontConfig.bold,
+                }}
+              >
+                Add Scheme
+              </Text>
+            </Pressable>
+            <Pressable onPress={goToUploadScheme} style={[]}>
+              <View
+                style={[
+                  {
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                  },
+                ]}
+              >
+                <CustomSvg
+                  svg={SVGS.UploadIcon}
+                  colors={{ fill: theme.text.primary }}
+                />
+                <Text
+                  style={[
+                    {
+                      paddingLeft: 8,
+                      fontSize: 16,
+                      color: theme.text.primary,
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                    },
+                  ]}
+                >
+                  Bulk Upload
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        }
+      />
+    );
+  };
+
   return (
     <>
       <LinearGradientCard
@@ -456,34 +563,8 @@ export const SchemesScreen: React.FC = () => {
               searchKeyboardHandler: true,
             }}
             extraJSXElements={
-              isZonoDigital && userType === 'principal' && false
-                ? [
-                    <Pressable
-                      // onPress={() => setIsOpenAddScheme(true)}
-                      style={{
-                        flexDirection: 'row',
-                        paddingHorizontal: 15,
-                        paddingVertical: 10,
-                      }}
-                    >
-                      <CustomSvg
-                        svg={SVGS.AddCircle}
-                        colors={{
-                          fill: colors.steelBlue.color,
-                        }}
-                      />
-                      <Text
-                        style={{
-                          color: colors.steelBlue.color,
-                          fontSize: 16,
-                          marginLeft: 5,
-                          ...theme.fontConfig.bold,
-                        }}
-                      >
-                        Add Scheme
-                      </Text>
-                    </Pressable>,
-                  ]
+              isZonoDigital && userType === 'principal'
+                ? [<CreateSchemeDropdown />]
                 : []
             }
             iconViewColor={theme.table.linearGradient.primary}

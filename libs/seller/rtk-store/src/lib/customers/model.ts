@@ -1,10 +1,8 @@
 export interface CustomerFormDetails {
   name: string;
-  companyName: string;
   code: string;
   mobile: string;
   email: string;
-  address: string;
   pin: string;
   state: {
     label: string;
@@ -16,28 +14,12 @@ export interface CustomerFormDetails {
   dlNumber: string;
   dlExpiry: string;
   upDownCountry: string;
-  teamMember: string;
   id?: string;
   country?: string;
 
   firmName: string;
-  cfa: {
-    label: string;
-    value: string;
-  };
-  headDivisions: {
-    label: string;
-    value: string;
-  };
-  divisions: {
-    label: string;
-    value: string;
-  };
   creditLimit: string;
-  creditLimitPeriod: {
-    label: string;
-    value: string;
-  };
+  creditLimitPeriod: string;
   address1: string;
   address2: string;
   shippingAddress1: string;
@@ -49,6 +31,7 @@ export interface CustomerFormDetails {
     value: string;
   };
   shippingCountry: string;
+  cfa: CustomerSearchCFA[];
 }
 
 export interface InviteIds {
@@ -696,6 +679,7 @@ export interface CustomerSearchResponse {
   distributorCode: string;
   postalCode: string;
   physicalAddress: { address1: string; address2: string };
+  shippingAddress: { shippingAddress1: string; shippingAddress2: string };
   token: string;
   cityId: string;
   districtId: string;
@@ -711,7 +695,7 @@ export interface CustomerSearchResponse {
   dlNumber: string;
   dlExpiry: string;
   customerGroups: CustomerGroups[];
-  cfa: CustomerSearchCFA;
+  cfa: CustomerSearchCFA[];
   stateDetails?: {
     id: string;
     createdDate: string | null;
@@ -721,6 +705,8 @@ export interface CustomerSearchResponse {
     isoCode: string | null;
     gstStateCode: string;
   };
+  grossCreditLimit: number;
+  creditLimitPeriod: number;
 }
 
 export interface CustomerSearchCFA {
@@ -841,14 +827,14 @@ export interface CreateCustomerPhysicalAddress {
 }
 
 export interface CreateCustomerCfa {
-  divisionCodes: CreateCustomerDivisionCode[];
+  cfaCode?: string;
+  salesOrg?: string;
+  divisionCodes?: CreateCustomerDivisionCode[];
 }
 
 export interface CreateCustomerDivisionCode {
   code?: string;
-  isActive?: string;
-  cfaCode?: string;
-  salesOrg?: string;
+  isActive?: boolean;
 }
 
 export interface AssignedMemberListRequest {

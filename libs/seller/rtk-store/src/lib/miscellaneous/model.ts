@@ -66,4 +66,9 @@ export interface NavigateFunctions {
   navigateToCreateUploadReturn: () => void;
   navigateToCustomerCreateUploadReturn: () => void;
   navigateToUploadCustomers: () => void;
+  navigateToUploadProducts: () => void;
+  navigateToUploadDivisions: () => void;
+  navigateToUploadHeadDivisions: () => void;
+  navigateToUploadSchemes: () => void;
+  navigateToUploadCfa: () => void;
 }

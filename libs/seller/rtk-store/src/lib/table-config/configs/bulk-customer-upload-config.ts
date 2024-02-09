@@ -36,8 +36,8 @@ export const bulkCustomerUploadConfig: Record<
     name: 'DL Expiry',
     field: 'component',
   },
-  distributorChannel: {
-    name: 'Distributor Channel',
+  companyName: {
+    name: 'Company Name',
     field: 'component',
   },
   cfa: {
@@ -50,10 +50,6 @@ export const bulkCustomerUploadConfig: Record<
   },
   shippingAddress2: {
     name: 'Shipping Address 2',
-    field: 'component',
-  },
-  companyName: {
-    name: 'Company Name',
     field: 'component',
   },
   physicalAddress1: {
@@ -80,17 +76,11 @@ export const bulkCustomerUploadConfig: Record<
     name: 'City Name',
     field: 'component',
   },
-  mobileNumber: {
-    name: 'Mobile Number',
-    field: 'component',
-  },
-  companyCode: { name: 'Company Code', field: 'component' },
-  alternativeMobile: { name: 'Alternative Mobile', field: 'component' },
   actionLocking: {
     name: '',
     field: 'component',
   },
-  actionEdit: {
+  actions: {
     name: '',
     field: 'component',
   },

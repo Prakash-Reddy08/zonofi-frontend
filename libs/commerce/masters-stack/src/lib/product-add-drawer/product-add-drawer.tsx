@@ -102,6 +102,14 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const periodOptions = useMemo(() => {
     return [
       {
+        label: '1 Months',
+        value: '1 Months',
+      },
+      {
+        label: '2 Months',
+        value: '2 Months',
+      },
+      {
         label: '3 Months',
         value: '3 Months',
       },
@@ -113,7 +121,30 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         label: '9 Months',
         value: '9 Months',
       },
+      {
+        label: '12 Months',
+        value: '12 Months',
+      },
+      {
+        label: '15 Months',
+        value: '15 Months',
+      },
+      {
+        label: '18 Months',
+        value: '18 Months',
+      },
     ];
+  }, []);
+
+  const qtyMultiplierOptions = useMemo(() => {
+    let newArray = [];
+    for (let i = 1; i <= 20; i++) {
+      newArray.push({
+        label: i.toString(),
+        value: i.toString(),
+      });
+    }
+    return newArray;
   }, []);
 
   const detailsInitialState: ProductFormDetails = useMemo(() => {
@@ -240,19 +271,43 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       >
         {productDetails?.cfas?.map((cfa) => {
           return (
-            <AvatarNameStatus
-              companyName={cfa?.supplierName}
-              onClick={() => {}}
-              profilePic={''}
-              textOverflowLimit={40}
-              status={cfa?.fulfillmentLocationCode}
-              isHyperLink={false}
-              rootStyle={{
-                marginTop: 10,
-                marginBottom: 10,
+            <div
+              style={{
                 display: 'flex',
+                alignItems: 'center',
               }}
-            />
+            >
+              <AvatarNameStatus
+                companyName={cfa?.supplierName}
+                onClick={() => {}}
+                profilePic={''}
+                textOverflowLimit={40}
+                status={cfa?.fulfillmentLocationCode}
+                isHyperLink={false}
+                rootStyle={{
+                  marginTop: 10,
+                  marginBottom: 10,
+                  display: 'flex',
+                }}
+              />
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: theme.status.success,
+                  fontSize: 14,
+                  display: 'flex',
+                }}
+              >
+                Added
+                <Icon
+                  name="delete"
+                  type="antdesign"
+                  size={14}
+                  style={{ marginLeft: 4 }}
+                  color={colors.persianRed.color}
+                />
+              </span>
+            </div>
           );
         })}
       </div>
@@ -338,23 +393,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           ) : (
             cfaSearchAPIResponse?.data?.cfas?.map((cfa) => {
               return (
-                <MenuItem
+                <div
                   key={cfa?.id}
-                  value={cfa?.id}
-                  onClick={() => onSelectCfa(cfa)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: 10,
+                    paddingLeft: 15,
+                    paddingRight: 15,
+                  }}
                 >
-                  <Checkbox
-                    checked={
-                      productDetails?.cfas?.filter(
-                        (selectedCfa) => selectedCfa?.id === cfa?.id
-                      )?.length !== 0
-                    }
-                    style={{
-                      padding: 0,
-                      paddingRight: 6,
-                    }}
-                    size="small"
-                  />
                   <AvatarNameStatus
                     companyName={cfa?.supplierName}
                     onClick={() => {}}
@@ -363,7 +412,42 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
                     status={cfa?.fulfillmentLocationCode}
                     isHyperLink={false}
                   />
-                </MenuItem>
+                  <div>
+                    {productDetails?.cfas?.filter(
+                      (selectedCfa) => selectedCfa?.id === cfa?.id
+                    )?.length !== 0 ? (
+                      <span
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          color: theme.status.success,
+                          fontSize: 14,
+                          display: 'flex',
+                        }}
+                      >
+                        Added
+                        <Icon
+                          name="delete"
+                          type="antdesign"
+                          size={14}
+                          style={{ marginLeft: 4 }}
+                          color={colors.persianRed.color}
+                        />
+                      </span>
+                    ) : (
+                      <span
+                        onClick={() => onSelectCfa(cfa)}
+                        style={{
+                          ...theme.fontConfig.semiBold,
+                          color: '#33A7E8',
+                          cursor: 'pointer',
+                          fontSize: 14,
+                        }}
+                      >
+                        + Add
+                      </span>
+                    )}
+                  </div>
+                </div>
               );
             })
           )}
@@ -387,18 +471,29 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
   const onSave = () => {
     let divisionCFACodes: any[] = [];
 
-    if (productDetails?.cfas?.length) {
-      productDetails?.cfas?.forEach((cfa) => {
-        divisionCFACodes?.push({
-          cfaCode: cfa?.fulfillmentLocationCode,
-          divisionCode: productDetails?.division?.value,
-          isActive: cfa?.isActive,
+    const oldProductDetails = productDetailsResponse[0]?.productVariants[0];
+
+    if (
+      oldProductDetails?.division?.[0]?.divisionCode !==
+      productDetails?.division?.value
+    ) {
+      if (productDetails?.cfas?.length) {
+        productDetails?.cfas?.forEach((cfa) => {
+          divisionCFACodes?.push({
+            cfaCode: cfa?.fulfillmentLocationCode,
+            divisionCode: productDetails?.division?.value,
+            isActive: cfa?.isActive,
+          });
         });
-      });
-    } else {
-      divisionCFACodes?.push({
-        divisionCode: productDetails?.division?.value,
-      });
+      } else {
+        divisionCFACodes?.push({
+          divisionCode: productDetails?.division?.value,
+        });
+      }
+    } else if (
+      oldProductDetails?.division?.[0]?.divisionCode ===
+      productDetails?.division?.value
+    ) {
     }
 
     let productVariant: ProductVariantList = {
@@ -610,6 +705,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     tax: taxOptions,
     expiryBeforeAfter: expiryBeforeAfterOptions,
     period: periodOptions,
+    qtyMultiplier: qtyMultiplierOptions,
   };
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
@@ -709,7 +805,24 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         grossWeight: details?.grossWeight?.toString(),
         netWeight: details?.netWeight?.toString(),
         volume: details?.volume?.toString(),
-        cfas: [], //details?.cfas,
+        cfas: details?.cfas?.map((cfa) => {
+          return {
+            fulfillmentLocationCode: cfa?.fulfillmentLocationCode,
+            supplierName: cfa?.supplierName,
+            divisionData: [],
+            id: cfa?.id,
+            physicalAddress: cfa?.physicalAddress,
+            fulfillmentAddress: cfa?.fulfillmentAddress,
+            GSTNumber: cfa?.GSTNumber,
+            PAN: cfa?.businessPan,
+            state: cfa?.state?.name,
+            postalCode: cfa?.postalCode,
+            numberOfCustomers: 0,
+            numberOfDivisions: 0,
+            phone: cfa?.phone,
+            isActive: cfa?.isActive,
+          };
+        }),
         manufacturingDate: details?.manufacturingDate,
         expiryDate: details?.expiryDate,
         expiryBeforeAfter: {
