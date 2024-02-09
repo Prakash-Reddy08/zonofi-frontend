@@ -1250,6 +1250,7 @@ export interface POLines {
   productVariantId?: number;
   poFileLineId?: string;
   isOrderSubmitted?: boolean;
+  uploadedProductName?: string;
 }
 
 export interface ManualProductMappingRequest {
