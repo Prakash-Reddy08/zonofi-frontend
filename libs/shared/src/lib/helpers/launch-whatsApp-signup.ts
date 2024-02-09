@@ -56,12 +56,12 @@ function launchWhatsAppSignup() {
   if (FB && FB.login) {
     // JavaScript SDK configuration and setup
     // @ts-ignore
-    FB.init({
-      appId: '3246686405552397', // Facebook App ID
-      cookie: true, // enable cookies
-      xfbml: true, // parse social plugins on this page
-      version: 'v19.0', //Graph API version
-    });
+    // FB.init({
+    //   appId: '3246686405552397', // Facebook App ID
+    //   cookie: true, // enable cookies
+    //   xfbml: true, // parse social plugins on this page
+    //   version: 'v19.0', //Graph API version
+    // });
 
     // @ts-ignore
     FB.login(loginCallback, loginOptions);
