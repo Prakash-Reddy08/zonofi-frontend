@@ -411,8 +411,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       } else {
         if (module === ConfigModule.ORDER) {
           value = camelToKebab(value);
-        } else {
-          value = camelCase(value);
+        } else if (module === ConfigModule.CREDIT_LIMIT) {
+          value = convertCamelCaseToRegularCase(value).slice(2)
         }
       }
       hierarchy = x.hierarchy;

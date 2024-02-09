@@ -458,7 +458,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
         unMapped: false,
         deleted: false,
         moqError: false,
-        distributorProductName: line?.distributorProductName,
+        distributorProductName: line?.uploadedProductName,
         errorMsg: line?.errorMessage ?? '',
       }));
       setEditableData(filteredData_);
