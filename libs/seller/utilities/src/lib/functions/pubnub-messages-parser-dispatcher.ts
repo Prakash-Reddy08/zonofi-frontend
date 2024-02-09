@@ -173,7 +173,7 @@ const getMessageFromV1 = (message: any) => {
     _v: 2,
   } as Message;
   if (message.messageType === MessageContentType.ORDER) {
-    newMessage.data = getOrderItemsFromV1(message?.data);
+    newMessage.data = getOrderItemsFromV1(message?.data) as any;
   }
   if (message.messageType === MessageContentType.CLAIMS) {
     newMessage.data = getClaimItemsFromV1(message?.data);
@@ -198,7 +198,7 @@ const getOrderItemsFromV1 = (orderData: any) => {
     orderDate: orderData?.orderDate,
     billingRefNumber: orderData?.billingRefNumber,
     status: orderData?.status,
-  } as OrderMessage;
+  };
 };
 const getClaimItemsFromV1 = (claimData: any) => {
   return {
