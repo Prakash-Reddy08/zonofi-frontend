@@ -1,0 +1,130 @@
+:root {
+  --header-blue-background: #deefff;
+  --header-green-background: #c6ffc6;
+  --header-lavender-background: #e5deff;
+  --tag-green__background: #64e6ba1a;
+  --tag-green__text: #00c17f;
+  --tag-blue__background: #4481b41a;
+  --tag-blue__text: #4481b4;
+}
+
+.msg-card {
+  border: 1px solid var(--chat--light__border--3);
+  border-radius: 12px;
+  width: 80%;
+  flex-wrap: wrap;
+
+  &__header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 12px 12px 0 0;
+    gap: 12px;
+
+    &__text {
+      font: normal normal normal 14px/19px var(--chat__fontFamily);
+      color: var(--chat--light__color--1);
+    }
+
+    &__submitted {
+      background: var(--header-blue-background);
+    }
+
+    &__approved {
+      background: var(--header-green-background);
+    }
+
+    &__billed {
+      background: var(--header-lavender-background);
+    }
+  }
+
+  &__content {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    &__left {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: flex-start;
+
+      &__item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 4px;
+
+        &__key {
+          font: normal normal normal 14px/19px var(--chat__fontFamily);
+          color: var(--chat--light__color--2);
+        }
+
+        &__value {
+          font: normal normal normal 14px/19px var(--chat__fontFamily);
+          color: var(--chat--light__color--1);
+        }
+      }
+
+      &__buttons {
+        display: flex;
+        flex-direction: row;
+        gap: 12px;
+        margin: 4px 0;
+
+        &__container {
+          border: 1px solid var(--chat--light__border--3);
+          border-radius: 4px;
+          padding: 8px 12px;
+          cursor: pointer;
+        }
+
+        &__text {
+          font: normal normal 600 14px/19px var(--chat__fontFamily);
+          color: var(--chat--light__hover--1);
+        }
+      }
+    }
+
+    &__right {
+      &__tag {
+        border-radius: 4px;
+        padding: 2px 8px;
+
+        &__text {
+          font: normal normal bold 12px/16px var(--chat__fontFamily);
+          letter-spacing: 1.2px;
+          text-transform: uppercase;
+        }
+
+        &__submitted {
+          background: var(--tag-green__background);
+          color: var(--tag-green__text);
+        }
+
+        &__approved {
+          background: var(--tag-green__background);
+          color: var(--tag-green__text);
+        }
+
+        &__billed {
+          background: var(--tag-blue__background);
+          color: var(--tag-blue__text);
+        }
+      }
+    }
+  }
+
+  &__bell-icon {
+    height: 40px;
+    width: 40px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--chat--light__background--1);
+  }
+}

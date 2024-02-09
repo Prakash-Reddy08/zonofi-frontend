@@ -536,3 +536,12 @@ export enum MultiToastType {
   SUCCESS = 'SUCCESS',
   ERROR = 'ERROR',
 }
+
+export enum ChannelTypeEnum {
+  APP = 'app',
+  PRINCIPAL = 'principal',
+  CUSTOMER = 'customer',
+  THREAD = 'TH',
+  CUSTOMERTHREAD = 'CTH',
+  ISSUETHREAD = 'ITH',
+}

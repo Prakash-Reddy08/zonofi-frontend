@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   AppId,
-  CFA_COMMERCE_APP_ROUTES,
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   OrderImportSourceEnum,
@@ -19,17 +18,17 @@ import {
 import { Emoji } from 'emoji-picker-react';
 import Icon from 'react-native-easy-icon';
 import {
-  OrderMessage,
-  getNavigateFunctions,
+  OrderMessageAddInfo,
   getPrincipalWorkspaceDetails,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import moment from 'moment';
 
 interface OrderMessageCardProps {
   appId: AppId;
-  messageData: OrderMessage;
+  messageData: OrderMessageAddInfo;
 }
 
 interface OrderTypeConfig {
@@ -487,7 +486,9 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
               >
                 {`${
                   appId === AppId.order ? 'Order' : 'Return'
-                } Placed on 06/12/2023`}
+                } Placed on ${moment(messageData.orderDate).format(
+                  'DD/MM/YYYY'
+                )}`}
               </span>
             </div>
             <Tag
