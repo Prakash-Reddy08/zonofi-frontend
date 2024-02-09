@@ -1,3 +1,4 @@
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   CustomerFormDetails,
   CustomerSearchCFA,
@@ -162,12 +163,18 @@ export const CustomerDrawerCfaSection: React.FC<{
                           display: 'flex',
                         }}
                       >
+                        <img
+                          src={SVGS.Approval}
+                          style={{
+                            marginRight: 6,
+                          }}
+                        />
                         Added
                         <Icon
                           name="delete"
                           type="antdesign"
                           size={14}
-                          style={{ marginLeft: 6 }}
+                          style={{ marginHorizontal: 6 }}
                           color={colors.persianRed.color}
                           onPress={() => onDeleteCfa(searchedCfa?.id)}
                         />
@@ -236,6 +243,12 @@ export const CustomerDrawerCfaSection: React.FC<{
                   display: 'flex',
                 }}
               >
+                <img
+                  src={SVGS.Approval}
+                  style={{
+                    marginRight: 6,
+                  }}
+                />
                 Added
                 <Icon
                   name="delete"
