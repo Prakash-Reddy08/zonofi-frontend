@@ -280,13 +280,8 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   }, [cfaResponse, getCfaResponseIsLoading]);
 
   useEffect(() => {
+    setStateOptions([currentBulkEdit?.state]);
     if (bulkCfaEdit) {
-      // setStateOptions([
-      //   {
-      //     value: currentBulkEdit?.state?.value ?? '',
-      //     label: currentBulkEdit?.state?.label ?? '',
-      //   },
-      // ]);
       setBulkEditRow({
         name: currentBulkEdit?.name,
         code: currentBulkEdit?.code,
@@ -295,10 +290,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         address: currentBulkEdit?.address,
         pin: currentBulkEdit?.pin,
         city: currentBulkEdit?.city,
-        state: {
-          value: currentBulkEdit?.state?.value,
-          label: currentBulkEdit?.state?.label,
-        },
+        state: currentBulkEdit.state,
         country: currentBulkEdit?.country,
         divisions: currentBulkEdit?.divisions ?? '',
         customers: currentBulkEdit?.customers ?? '',
