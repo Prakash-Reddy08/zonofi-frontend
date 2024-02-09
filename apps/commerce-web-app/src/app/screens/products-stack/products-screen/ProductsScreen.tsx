@@ -10,6 +10,11 @@ import {
   getConfigValue,
   Environment,
   CustomSvg,
+  AllInclusiveDrawer,
+  ErrorVariants,
+  Modal,
+  WarningModal,
+  CustomPopUp,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
@@ -32,6 +37,12 @@ import {
   Products,
   updateSearchActive,
   clearAppliedFilter,
+  getConfigByDrawerKey,
+  ProductFormDetails,
+  usePostProductDetailsMutation,
+  ProductVariantList,
+  showToast,
+  getNavigateFunctions,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
@@ -53,6 +64,7 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-utilities';
 import { useLocation } from 'react-router-dom';
+import { Hoverable } from 'react-native-web-hover';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -77,6 +89,7 @@ export const ProductsScreen: React.FC = () => {
   const userType = useGetLoggedInUserType();
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
 
   const [activeResponse, setActiveResponse] = useState<Products>();
   const [pageNo, setPageNo] = useState(1);
@@ -378,6 +391,126 @@ export const ProductsScreen: React.FC = () => {
     }
   };
 
+  const goToUploadOrder = () => {
+    return navigateFunctions.navigateToUploadProducts();
+  };
+
+  const CreateProductDropdown = () => {
+    return (
+      <Hoverable>
+        {({ hovered }) => (
+          <CustomPopUp
+            icon={
+              <View
+                style={{
+                  backgroundColor: '#E8F4FA',
+                  borderWidth: 2,
+                  borderColor: '#2C9AD9',
+                  borderRadius: 4,
+                  borderStyle: 'solid',
+                  padding: 8,
+                }}
+              >
+                <Text
+                  style={{
+                    color: '#2C9AD9',
+                    fontSize: 15,
+                    fontFamily: theme.fontConfig.bold.fontFamily,
+                    fontWeight: theme.fontConfig.semiBold.fontWeight,
+                  }}
+                >
+                  + Add Products&nbsp;
+                  <CustomSvg
+                    svg={SVGS.SmallDropdown}
+                    colors={{
+                      fill: '#2C9AD9',
+                    }}
+                  />
+                </Text>
+              </View>
+            }
+            iconStyles={{
+              padding: 10,
+              marginHorizontal: 2,
+              marginVertical: 4,
+              fontFamily: theme.fontConfig.bold.fontFamily,
+              color: colors.steelBlue.color,
+              cursor: 'pointer',
+              flexDirection: 'row',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              borderRadius: 4,
+              backgroundColor: hovered ? '#4481B41F' : 'inherit',
+            }}
+            event="click"
+            arrow={false}
+            position={['bottom left', 'bottom right']}
+            content={
+              <View
+                style={{
+                  backgroundColor: theme.dropDown.background,
+                  borderWidth: 1,
+                  borderColor: colors.chineseWhite.primary,
+                  borderRadius: 6,
+                  borderStyle: 'solid',
+                }}
+              >
+                <Pressable
+                  onPress={() =>
+                    setIsOpenDrawer({
+                      open: true,
+                      type: 'new',
+                    })
+                  }
+                  style={{
+                    flexDirection: 'row',
+                    paddingHorizontal: 15,
+                    paddingVertical: 10,
+                    alignItems: 'center',
+                  }}
+                >
+                  <Icon
+                    type={'feather'}
+                    name={'plus-circle'}
+                    size={18}
+                    style={{ marginTop: 2, marginLeft: 3, fontWeight: 'bold' }}
+                  />
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      marginLeft: 5,
+                    }}
+                  >
+                    Add Product
+                  </Text>
+                </Pressable>
+                <Pressable onPress={goToUploadOrder} style={[]}>
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Bulk Upload
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
+            }
+          />
+        )}
+      </Hoverable>
+    );
+  };
+
   useEffect(() => {
     setPageNo(1);
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
@@ -644,49 +777,7 @@ export const ProductsScreen: React.FC = () => {
             iconViewColor={theme.table.linearGradient.primary}
             extraJSXElements={
               isZonoDigital && userType === 'principal'
-                ? [
-                    <Pressable
-                      onPress={() =>
-                        setIsOpenDrawer({
-                          open: true,
-                          type: 'new',
-                        })
-                      }
-                      style={{
-                        flexDirection: 'row',
-                        paddingHorizontal: 15,
-                        paddingVertical: 10,
-                      }}
-                    >
-                      <View
-                        style={{
-                          backgroundColor: '#E8F4FA',
-                          borderWidth: 2,
-                          borderColor: '#2C9AD9',
-                          borderRadius: 4,
-                          borderStyle: 'solid',
-                          padding: 8,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: '#2C9AD9',
-                            fontSize: 15,
-                            fontFamily: theme.fontConfig.bold.fontFamily,
-                            fontWeight: theme.fontConfig.semiBold.fontWeight,
-                          }}
-                        >
-                          + Add Products&nbsp;
-                          <CustomSvg
-                            svg={SVGS.SmallDropdown}
-                            colors={{
-                              fill: '#2C9AD9',
-                            }}
-                          />
-                        </Text>
-                      </View>
-                    </Pressable>,
-                  ]
+                ? [<CreateProductDropdown />]
                 : []
             }
           />
@@ -809,6 +900,17 @@ export const ProductsScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  listItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    cursor: 'pointer',
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  listText: {
+    paddingLeft: 8,
+    fontSize: 16,
+  },
   buttonText: {
     color: colors.white.color,
     fontSize: 16,

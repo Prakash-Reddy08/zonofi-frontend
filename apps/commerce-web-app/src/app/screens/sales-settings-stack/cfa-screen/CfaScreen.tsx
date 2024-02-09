@@ -14,6 +14,8 @@ import {
   Location,
   UpdateProps,
   dispatch,
+  getConfigByDrawerKey,
+  getNavigateFunctions,
   getAppliedFilters,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
@@ -77,6 +79,11 @@ export const CfaScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const navigateFunctions = useAppSelector(getNavigateFunctions);
+
+  const goToUploadCfa = () => {
+    return navigateFunctions.navigateToUploadCfa();
+  };
   const isPharmconnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const getData = (filter?: { isActive?: boolean; stateId: any }) => {
@@ -225,35 +232,33 @@ export const CfaScreen: React.FC = () => {
     return (
       <CustomPopUp
         icon={
-          <>
-            <View
+          <View
+            style={{
+              backgroundColor: '#E8F4FA',
+              borderWidth: 2,
+              borderColor: '#2C9AD9',
+              borderRadius: 4,
+              borderStyle: 'solid',
+              padding: 8,
+            }}
+          >
+            <Text
               style={{
-                backgroundColor: '#E8F4FA',
-                borderWidth: 2,
-                borderColor: '#2C9AD9',
-                borderRadius: 4,
-                borderStyle: 'solid',
-                padding: 8,
+                color: '#2C9AD9',
+                fontSize: 15,
+                fontFamily: theme.fontConfig.bold.fontFamily,
+                fontWeight: theme.fontConfig.semiBold.fontWeight,
               }}
             >
-              <Text
-                style={{
-                  color: '#2C9AD9',
-                  fontSize: 15,
-                  fontFamily: theme.fontConfig.bold.fontFamily,
-                  fontWeight: theme.fontConfig.semiBold.fontWeight,
+              + Add CFA&nbsp;
+              <CustomSvg
+                svg={SVGS.SmallDropdown}
+                colors={{
+                  fill: '#2C9AD9',
                 }}
-              >
-                + Add CFA&nbsp;
-                <CustomSvg
-                  svg={SVGS.SmallDropdown}
-                  colors={{
-                    fill: '#2C9AD9',
-                  }}
-                />
-              </Text>
-            </View>
-          </>
+              />
+            </Text>
+          </View>
         }
         iconStyles={{
           padding: 10,
@@ -310,7 +315,7 @@ export const CfaScreen: React.FC = () => {
                 Add CFA
               </Text>
             </Pressable>
-            <Pressable onPress={() => {}} style={[]}>
+            <Pressable onPress={goToUploadCfa} style={[]}>
               <View
                 style={[
                   {
@@ -335,7 +340,7 @@ export const CfaScreen: React.FC = () => {
                     },
                   ]}
                 >
-                  Bulk Upload CFA
+                  Bulk Upload
                 </Text>
               </View>
             </Pressable>

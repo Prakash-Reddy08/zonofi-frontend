@@ -157,6 +157,15 @@ export const ALL_ROUTES: any = {
   },
   SETTINGS: { path: '/admin/settings', permissions: ['settings_read'] },
   IMPORTS: { path: '/admin/imports', permissions: ['settings_write'] },
+  BULK_IMPORTS: {
+    path: '/admin/bulk/imports',
+    permissions: ['settings_write'],
+  },
+  BULK_IMPORT_DETAILS: {
+    path: '/admin/bulk/import/details',
+    permissions: ['settings_read'],
+    isSellerPath: true,
+  },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
@@ -506,6 +515,8 @@ export const ALL_ROUTES_VARIABLES = {
   TRACK_PO_VIEW_DETAILS: (id: string) => `/orders/poFiles/${id}`,
   LEDGERS_PAYMENT_DETAILS: (paymentId: string) => `/ledgers/${paymentId}`,
   HIERARCHY_GROUP: (id: string) => `/admin/hierarchy/group?id=${id}`,
+  BULK_IMPORT_DETAILS: (data: any) =>
+    `/admin/bulk/import/details?id=${data.id}&entity=${data.entity}&fileName=${data.fileName}&status=${data.status}`,
   HIERARCHY_SEGMENTATION: (name: string) =>
     `/admin/hierarchy/segmentation?name=${name}`,
   HIERARCHY_GROUP_CREATE: (data: {
