@@ -195,8 +195,8 @@ const styles = EStyleSheet.create({
     borderRadius: '4px',
     cursor: 'pointer',
     height: '40px',
-    width: '200px',
-    padding: '0 24px',
+    width: 'fit-content',
+    padding: 10,
   },
   buttonText: {
     color: '#fff',
