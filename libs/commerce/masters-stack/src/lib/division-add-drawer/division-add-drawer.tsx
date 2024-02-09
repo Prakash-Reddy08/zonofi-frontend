@@ -246,6 +246,15 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitDivision = () => {
+    const validation = divisiondrawer?.requiredInputsValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorInputName + ' is a required field',
+      });
+      return;
+    }
     let body: any = {
       name: activeDivision?.name,
       companyCode: companyCode,
@@ -267,6 +276,15 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitHeadDivision = () => {
+    const validation = headDivisiondrawer?.requiredInputsValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorInputName + ' is a required field',
+      });
+      return;
+    }
     let body: any = {
       name: activeHeadDivision?.name,
       code: activeHeadDivision?.code,
