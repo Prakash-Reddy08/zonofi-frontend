@@ -4,6 +4,7 @@ import {
   ThemeContext,
   globalStyles,
   MultiToastType,
+  MultiToast,
 } from '@zonofi/shared';
 import React, { useState } from 'react';
 import { ChannelsListLeftContainer } from '../index';
@@ -13,7 +14,6 @@ import {
   ChannelDetailsDrawer,
   ChannelInviteAcceptModal,
 } from '@zonofi/comms-channels-stack';
-import { MultiToast } from '@zonofi/seller-design-system';
 import {
   dispatch,
   getActionToastData,
@@ -21,13 +21,10 @@ import {
   useAppSelector,
   getInviteChannelData,
   updateInviteChannelData,
-  getCurrentChannel,
-  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 
 export const ChannelsListScreen: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
-  const channel = useAppSelector(getCurrentChannel);
   const [openModal, setOpenModal] = useState(false);
   const [detailsDrawerSelectedTab, setDetailsDrawerSelectedTab] =
     useState<ChannelDetailsTabs>(ChannelDetailsTabs.ABOUT);
@@ -104,11 +101,6 @@ export const ChannelsListScreen: React.FC = () => {
             <Conversation
               openDetailsDrawer={openChannelDetails}
               addCustomerModal={() => setOpenModal(true)}
-              canType={
-                !(
-                  [ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[]
-                )?.includes(channel?.type)
-              }
             />
           </div>
         </div>

@@ -7,9 +7,8 @@ import {
   UserData,
 } from '../types';
 import { usePrevious, isFilePayload, setMessageDelivered } from '../helpers';
-import { MessageType } from '@zonofi/shared';
+import { MessageType, ChannelTypeEnum } from '@zonofi/shared';
 import {
-  ChannelTypeEnum,
   MessageEnvelope,
   MessagePayload,
   addUserMetaData,
@@ -99,6 +98,12 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
   const [reactingToMessage, setReactingToMessage] = useState(null);
   const [emojiPickerShown, setEmojiPickerShown] = useState(false);
   const [initMessagesLoaded, setInitMessagesLoaded] = useState({});
+
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
 
   /*
   /* Helper functions
@@ -317,6 +322,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     unreadMessages,
     users,
     initMessagesLoaded,
-    isThread: currentChannel?.type === ChannelTypeEnum.THREAD,
+    isThread: threadTypes.includes(currentChannel?.type),
   };
 };

@@ -387,6 +387,33 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getBulkImports: builder.query<any, any>({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/allUploadedBatches`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    getBulkImportData: builder.query<any, any>({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/allRecordsOfUploadedBatch`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
+    getuploadedFileData: builder.query<any, any>({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/uploadedBatchFile`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
     assignCustomerGroups: builder.mutation<
       any,
       { workspaceId: string; body: any }
@@ -456,10 +483,11 @@ export const customersApi = Api.injectEndpoints({
       AssignTeamMemberOrCustomerRequest
     >({
       query(arg) {
+        const { workspaceId, ...params } = arg;
         return {
-          url: 'team-member/customer',
+          url: `team-member/customer/${arg.workspaceId}`,
           method: 'POST',
-          body: arg,
+          body: params,
         };
       },
     }),
@@ -469,7 +497,7 @@ export const customersApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: 'team-member/customer',
+          url: `team-member/customer/${arg.workspaceId}`,
           method: 'Delete',
           body: arg,
         };
@@ -506,6 +534,9 @@ export const {
   useLazyGetMessageHistoryQuery,
   useLazySearchCustomerQuery,
   useLazyGetCustomerSummaryQuery,
+  useLazyGetBulkImportsQuery,
+  useLazyGetBulkImportDataQuery,
+  useLazyGetuploadedFileDataQuery,
   useAddGroupsToCustomersMutation,
   useInActiveCustomerMutation,
   useAssignCustomerGroupsMutation,

@@ -1,6 +1,12 @@
 import React, { useContext } from 'react';
 import { ThemeContext, colors } from '@zonofi/shared';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   getPrincipalWorkspaceDetails,
   getSelectedCustomerDetails,
@@ -12,12 +18,16 @@ export interface UploadOrderHeaderProps {
   goBack: () => void;
   goBackText: string;
   redirectToMapping: boolean;
+  showDownload?: boolean;
+  handleDownload?: () => void;
 }
 
 export const UploadHeader: React.FC<UploadOrderHeaderProps> = ({
   goBack,
   goBackText,
   redirectToMapping,
+  showDownload,
+  handleDownload,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -166,6 +176,7 @@ export const UploadHeader: React.FC<UploadOrderHeaderProps> = ({
         styles.headerContainer,
         {
           backgroundColor: theme.dropDown.background,
+          justifyContent: 'space-between',
         },
       ]}
     >
@@ -190,6 +201,44 @@ export const UploadHeader: React.FC<UploadOrderHeaderProps> = ({
         </Text>
       </Pressable>
       {/* <View style={styles.headerProgress}>{renderProgressSteps()}</View> */}
+      {showDownload ? (
+        <TouchableOpacity
+          style={[
+            {
+              backgroundColor: 'white',
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-around',
+            },
+          ]}
+          onPress={handleDownload}
+        >
+          <Icon
+            type={'antdesign'}
+            name={'download'}
+            size={18}
+            style={{
+              marginTop: 2,
+              marginLeft: 3,
+              fontWeight: 'bold',
+              color: '#33A7E8',
+            }}
+          />
+          <Text
+            style={[
+              {
+                fontSize: 16,
+                marginLeft: 4,
+                color: '#33A7E8',
+                ...theme.fontConfig.regular,
+              },
+            ]}
+          >
+            Download
+          </Text>
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 };

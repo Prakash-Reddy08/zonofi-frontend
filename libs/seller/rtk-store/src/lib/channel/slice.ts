@@ -5,14 +5,19 @@ import {
   StoredFolder,
   Folder,
   ChannelDetails,
-  ChannelTypeEnum,
 } from './model';
 import { communicationApi } from './api';
-import { MultiToastType, UnreadMessageCount } from '@zonofi/shared';
+import {
+  MultiToastType,
+  UnreadMessageCount,
+  ChannelTypeEnum,
+} from '@zonofi/shared';
 import {
   updateChannelListForSearchQueryHelper,
   updateChannelListForUnreadHelper,
+  getChannelsAndFolders,
 } from './helpers';
+import _ from 'lodash';
 
 export const COMMUNICATION_FEATURE_KEY = 'commsData';
 
@@ -48,6 +53,8 @@ export interface CommsState {
   threads: Record<string, ChannelDetails>;
   tempThreadsData: Record<string, ChannelDetails>;
   threadListSearchQuery: string;
+  isCreateNewThread: boolean;
+  isThreadOpenSwitch: boolean;
 }
 
 export const initialCommsState: CommsState = {
@@ -73,6 +80,8 @@ export const initialCommsState: CommsState = {
   threads: {},
   tempThreadsData: {},
   threadListSearchQuery: '',
+  isCreateNewThread: false,
+  isThreadOpenSwitch: false,
 };
 
 export const commsSlice = createSlice({
@@ -119,33 +128,9 @@ export const commsSlice = createSlice({
       state.channelListSearchQuery = action.payload;
     },
     addChannelsAndFolders(state, action: PayloadAction<ChannelListResponse>) {
-      const convertFolderToStoredFolder = (folder: Folder): StoredFolder => ({
-        ...folder,
-        channels: folder.channels?.map((channel) => channel.id) || [],
-        subFolders: folder.subFolders?.map(convertFolderToStoredFolder),
-      });
+      const { folders, channels } = getChannelsAndFolders(action.payload);
 
-      const getFolders = (
-        folders: Folder[] | undefined,
-        parentId: string | null = null
-      ): Folder[] => {
-        if (!folders) return [];
-
-        return folders.flatMap((folder) => [
-          { ...folder, parentId },
-          ...getFolders(folder.subFolders, folder.id),
-        ]);
-      };
-
-      const { folders, rootChannels } = action.payload;
-      const allFolders = getFolders(folders);
-      const storedFolders = allFolders.map(convertFolderToStoredFolder);
-      const nestedChannels = allFolders.flatMap(
-        (folder) => folder.channels || []
-      );
-      const allChannels = [...nestedChannels, ...rootChannels];
-
-      allChannels.forEach((channel) => {
+      channels.forEach((channel) => {
         const targetState =
           channel.type === 'app' ? state.appChannels : state.channels;
 
@@ -160,7 +145,7 @@ export const commsSlice = createSlice({
       });
 
       state.folders = Object.fromEntries(
-        storedFolders.map((folder) => [folder.id, folder])
+        folders.map((folder) => [folder.id, folder])
       );
       state.tempFolderData = state.folders;
     },
@@ -193,19 +178,27 @@ export const commsSlice = createSlice({
       const data = action.payload;
 
       for (const cId in data) {
+        const oldData = {
+          ...state.channels,
+          ...state.appChannels,
+          ...state.threads,
+        }[cId];
         const newData = data[cId];
-        const { type, channelType } = newData;
+        const updatedData = { ...(oldData || {}), ...newData };
+        const { type, channelType } = updatedData;
+        const threadTypes = [
+          ChannelTypeEnum.THREAD,
+          ChannelTypeEnum.ISSUETHREAD,
+          ChannelTypeEnum.CUSTOMERTHREAD,
+        ] as string[];
         const targetState =
           type === ChannelTypeEnum.APP
             ? state.appChannels
-            : [type, channelType].includes(ChannelTypeEnum.THREAD)
+            : threadTypes.includes(type) || threadTypes.includes(channelType)
             ? state.threads
             : state.channels;
 
-        const oldData = targetState[cId];
-        targetState[cId] = oldData
-          ? { ...oldData, ...newData }
-          : (newData as ChannelDetails);
+        targetState[cId] = updatedData as ChannelDetails;
       }
 
       state.tempThreadsData = state.threads;
@@ -214,22 +207,34 @@ export const commsSlice = createSlice({
       const keywordToFilter = action.payload;
       const tempThreadsData = state.tempThreadsData;
 
-      // Filter the threads based on the description
-      const filteredThreads = Object.keys(tempThreadsData).reduce(
-        (result: Record<string, ChannelDetails>, threadId) => {
-          const description = tempThreadsData[threadId]?.description;
-          if (
-            description &&
-            description?.toLowerCase().includes(keywordToFilter.toLowerCase())
-          ) {
-            result[threadId] = tempThreadsData[threadId];
-          }
-          return result;
-        },
-        {}
-      );
-      state.threads = filteredThreads;
+      if (_.isEmpty(keywordToFilter)) {
+        state.threads = { ...tempThreadsData };
+      } else {
+        // Filter the threads based on the description
+        const filteredThreads = Object.keys(tempThreadsData).reduce(
+          (result: Record<string, ChannelDetails>, threadId) => {
+            const description = tempThreadsData[threadId]?.description;
+            const channelName = tempThreadsData[threadId]?.channelName;
+            if (
+              description
+                ?.toLowerCase()
+                ?.includes(keywordToFilter.toLowerCase()) ||
+              channelName
+                ?.toLowerCase()
+                ?.includes(keywordToFilter.toLowerCase())
+            ) {
+              result[threadId] = tempThreadsData[threadId];
+            }
+            return result;
+          },
+          {}
+        );
+        state.threads = filteredThreads;
+      }
       state.threadListSearchQuery = action.payload;
+    },
+    toggleViewOpenThreads(state) {
+      state.isThreadOpenSwitch = !state.isThreadOpenSwitch;
     },
     removeChannel(state, action: PayloadAction<string>) {
       const channelId = action.payload;
@@ -240,6 +245,9 @@ export const commsSlice = createSlice({
       state.channels = Object.fromEntries(filteredChannels);
       const newChannelId = Object.keys(state.channels)[0];
       state.currentChannelId = newChannelId;
+    },
+    updateIsCreateNewThread(state, action: PayloadAction<boolean>) {
+      state.isCreateNewThread = action.payload;
     },
     clearAllChannelData(state) {
       state.channels = {};
@@ -262,6 +270,7 @@ export const commsSlice = createSlice({
       state.threads = {};
       state.tempThreadsData = {};
       state.threadListSearchQuery = '';
+      state.isCreateNewThread = false;
     },
   },
   extraReducers: (builder) => {
@@ -321,6 +330,8 @@ export const {
   updateChannelMemberRoleLoader,
   removeChannel,
   updateThreadListSearchQuery,
+  updateIsCreateNewThread,
+  toggleViewOpenThreads,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -392,4 +403,14 @@ export const getThreadListSearchQuery = createSelector(
 export const getAllChannelsAndThreads = createSelector(
   getCommsSliceState,
   (state) => ({ ...state.channels, ...state.appChannels, ...state.threads })
+);
+
+export const getIsCreateNewThread = createSelector(
+  getCommsSliceState,
+  (state) => state.isCreateNewThread
+);
+
+export const getViewOpenThreadsState = createSelector(
+  getCommsSliceState,
+  (state) => state.isThreadOpenSwitch
 );

@@ -17,14 +17,21 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import {
+  dispatch,
   getOtp,
+  updateLoginTime,
+  updateUserRoles,
   useAppSelector,
+  useLazyGetUserPermissionsQuery,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 interface OnboardingVerifyMobileProps {
   mobileNumber: string;
-  onMobileVerified: () => any;
+  onMobileVerified: (isLogin: boolean) => any;
+  isLogin: boolean;
+  onError: (errMsg: string) => any;
 }
 
 const CELL_COUNT = 4;
@@ -33,6 +40,8 @@ const RESEND_COUNTER_SECONDS = 120;
 export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
   mobileNumber,
   onMobileVerified,
+  isLogin,
+  onError,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -48,6 +57,7 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
   const otpFromStore = useAppSelector(getOtp);
 
   const [verifyMobile, verifyMobileResponse] = useVerifyOTPMutation();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const numberRegexCheck = (otpCode: string) => {
     const numbers = otpCode.match(/\d+/g);
@@ -86,7 +96,24 @@ export const OnboardingVerifyMobile: React.FC<OnboardingVerifyMobileProps> = ({
 
   useEffect(() => {
     if (verifyMobileResponse?.isSuccess && verifyMobileResponse?.data) {
-      onMobileVerified();
+      if (isLogin) {
+        console.log('islogin');
+        !isEmpty(verifyMobileResponse?.data?.workspaceRoles) &&
+          dispatch(updateUserRoles(verifyMobileResponse?.data?.workspaceRoles));
+        dispatch(updateLoginTime(moment().valueOf()));
+        if (
+          verifyMobileResponse?.data?.role === null ||
+          !['support', 'admin'].includes(verifyMobileResponse?.data?.role)
+        ) {
+          console.log('calling user permissions');
+          getUserPermissions();
+        }
+        onMobileVerified(isLogin);
+      } else {
+        onMobileVerified(false);
+      }
+    } else if (verifyMobileResponse?.isError) {
+      onError((verifyMobileResponse?.error as any)?.data?.message);
     }
   }, [verifyMobileResponse]);
 

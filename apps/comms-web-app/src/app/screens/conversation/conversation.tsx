@@ -1,33 +1,52 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   Chat,
   ChatHeader,
   MessageInput,
   MessageList,
+  ThreadFooter,
 } from '@zonofi/communication-chats-stack';
-import { ChannelDetailsTabs } from '@zonofi/shared';
+import { ChannelDetailsTabs, ChannelTypeEnum } from '@zonofi/shared';
 import _ from 'lodash';
-import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface ConversationProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
   addCustomerModal?: () => void;
-  canType: boolean;
 }
 
 export const Conversation: React.FC<ConversationProps> = ({
-  canType,
   openDetailsDrawer,
   addCustomerModal,
 }) => {
-  const currentChannelId = useAppSelector(getCurrentChannelId);
+  const channel = useAppSelector(getCurrentChannel);
+  const { id: currentChannelId, type, isActive } = channel || {};
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
+
+  const isClosedThread = threadTypes.includes(type) && !isActive;
+
+  const canType = useMemo(
+    () =>
+      !_.isEmpty(currentChannelId) &&
+      !isClosedThread &&
+      !([ChannelTypeEnum.PRINCIPAL, ChannelTypeEnum.APP] as string[])?.includes(
+        type
+      ),
+    [currentChannelId, isClosedThread, type]
+  );
+
   return (
     <Chat theme="light" currentChannel={currentChannelId}>
       {!_.isEmpty(currentChannelId) && (
         <ChatHeader openDetailsDrawer={openDetailsDrawer} />
       )}
       <MessageList fetchMessages={25} addCustomerModal={addCustomerModal} />
-      <MessageInput hidden={!canType || _.isEmpty(currentChannelId)} />
+      <MessageInput hidden={!canType} />
+      {isClosedThread && <ThreadFooter />}
     </Chat>
   );
 };

@@ -117,11 +117,15 @@ export const msgSlice = createSlice({
         }
       });
 
+      const threadTypes = ['TH', 'C'];
+
       const channelUnread = Object.values(unreadMessageCount).filter(
-        (x) => (_.isUndefined(x.type) || x.type !== 'TH') && x.count > 0
+        (x) =>
+          (_.isUndefined(x.type) || !threadTypes.includes(x.type)) &&
+          x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
-        (x) => x.type === 'TH' && x.count > 0
+        (x) => threadTypes.includes(x.type) && x.count > 0
       ).length;
 
       state.unreadMessageCount = unreadMessageCount;

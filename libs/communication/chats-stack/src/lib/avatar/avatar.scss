@@ -8,6 +8,8 @@
   --avatar__background: var(--chat--light__background--1);
   --avatar__borderRadius: 90px;
   --avatar__fontFamily: var(--chat__fontFamily);
+  --avatar__x_mini__fontSize: 8px;
+  --avatar__x_mini__size: 20px;
   --avatar__mini__fontSize: 12px;
   --avatar__mini__size: 25px;
   --avatar__small__fontSize: 16px;
@@ -27,6 +29,12 @@
   justify-content: center;
   margin: var(--avatar__margin);
   font-family: var(--avatar__fontFamily);
+
+  &__x_mini {
+    // font-size: var(--avatar__mini__fontSize);
+    height: var(--avatar__x_mini__size);
+    width: var(--avatar__x_mini__size);
+  }
 
   &__mini {
     // font-size: var(--avatar__mini__fontSize);

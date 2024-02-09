@@ -3,14 +3,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button, ThemeContext, colors } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 
-export const OnboardingExpiredInvite: React.FC<any> = () => {
+export const OnboardingError: React.FC<{
+  message: string;
+}> = ({ message }) => {
   const navigate = useNavigate();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
     <View style={styles.root}>
       <Text style={[styles?.errorMsg, { ...theme.fontConfig.regular }]}>
-        Invite link expired!
+        {message}
       </Text>
       <Button
         text="Go to Login"
@@ -33,7 +35,7 @@ export const OnboardingExpiredInvite: React.FC<any> = () => {
 const styles = StyleSheet.create({
   root: {
     backgroundColor: colors.white.color,
-    minWidth: 450,
+    width: 450,
     minHeight: 450,
     borderRadius: 10,
     paddingHorizontal: 30,
@@ -48,7 +50,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    fontSize: 18
+    fontSize: 18,
   },
   buttonText: {
     fontSize: 16,

@@ -52,7 +52,7 @@ export const AddMemberButton: React.FC<AddMemberButtonProps> = ({
   };
 
   const onRemoveMember = () => {
-    deleteTeamMemberOrCustomer({ teamMemberId, customerId });
+    deleteTeamMemberOrCustomer({ teamMemberId, customerId, workspaceId });
   };
 
   const getAction = () => {
