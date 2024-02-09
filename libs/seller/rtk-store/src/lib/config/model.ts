@@ -12,7 +12,8 @@ export enum ConfigModule {
     INVOICE = 'Invoice',
     CUSTOMER = 'Customer',
     TAX = 'Tax',
-    MFA = 'Mfa'
+    MFA = 'Mfa',
+    CREDIT_LIMIT = 'Credit Limit'
 } 
 
 export interface ConfigSummaryRequest {
