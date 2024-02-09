@@ -188,7 +188,7 @@ export const ProductsDrawerConfig: Record<
           {
             inputs: [
               {
-                inputType: 'textInput',
+                inputType: 'dropdownInput',
                 name: 'uom',
                 label: 'Base Unit of Measurement',
                 required: true,
