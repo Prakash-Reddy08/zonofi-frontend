@@ -103,6 +103,7 @@ const Customers: React.FC = () => {
   const [pageSize, setPageSize] = useState(20);
   const pricipalWorkspaceDetails = useAppSelector(getPrincipalWorkspaceDetails);
   const cfaView = useGetLoggedInUserType() === 'cfa';
+  const loggedInUser = useGetLoggedInUserType();
   const [openSelectionModal, setOpenSelectionModal] = useState(false);
   const navigateFunctions = useAppSelector(getNavigateFunctions);
 
@@ -686,7 +687,9 @@ const Customers: React.FC = () => {
                 'Search by Customer Name, Customer Code, Mobile Number',
             }}
             extraJSXElements={
-              isZonoDigital && !isLedgerFlow ? [<CreateCustomerDropdown />] : []
+              isZonoDigital && loggedInUser === 'principal' && !isLedgerFlow
+                ? [<CreateCustomerDropdown />]
+                : []
             }
           />
           <AppliedSmartFilterView />
