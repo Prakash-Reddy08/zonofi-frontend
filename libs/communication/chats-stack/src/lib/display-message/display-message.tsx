@@ -282,7 +282,14 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     }
     case ChannelTypeEnum.CUSTOMERTHREAD:
       return (
-        <OrderCard data={(envelope.message.data as OrderMessage)?.addInfo} />
+        <div className="pn-msg__wrapper">
+          {renderTextMessage()}
+          {envelope.message.data && (
+            <OrderCard
+              data={(envelope.message.data as OrderMessage)?.addInfo}
+            />
+          )}
+        </div>
       );
     default:
       switch (messageType) {
