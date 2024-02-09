@@ -217,9 +217,6 @@ export const AddChannelMembersModalContent = (
     ListInputItemOptions.alphabets
   )[0];
 
-
-  console.log(cityIds,viewId, alphabetsId, 'check' )
-
   const fetchCustomersList = () => {
     const isAppliedFilter =
       !_.isUndefined(viewId) || !_.isUndefined(alphabetsId) || !_.isEmpty(cityIds);
