@@ -8,6 +8,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './order-drawer.scss';
 import { getFormattedAmount } from '@zonofi/shared';
+import { OrderActionButton } from './order-action-button';
 
 interface OrderDrawerProps {
   onClose: () => void;
@@ -73,7 +74,8 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
         onClose={onClose}
       />
       <div className="tab-container">
-        {tabs[selectedTab]}
+        <div className="selected-tab">{tabs[selectedTab]}</div>
+        <OrderActionButton />
       </div>
     </div>
   );
