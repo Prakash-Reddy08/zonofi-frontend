@@ -55,6 +55,7 @@ export interface CommsState {
   threadListSearchQuery: string;
   isCreateNewThread: boolean;
   isThreadOpenSwitch: boolean;
+  viewOrderDrawer: { state: boolean; orderId: number };
 }
 
 export const initialCommsState: CommsState = {
@@ -82,6 +83,10 @@ export const initialCommsState: CommsState = {
   threadListSearchQuery: '',
   isCreateNewThread: false,
   isThreadOpenSwitch: false,
+  viewOrderDrawer: {
+    state: false,
+    orderId: 0,
+  },
 };
 
 export const commsSlice = createSlice({
@@ -249,6 +254,12 @@ export const commsSlice = createSlice({
     updateIsCreateNewThread(state, action: PayloadAction<boolean>) {
       state.isCreateNewThread = action.payload;
     },
+    updateViewOrderDrawerState(
+      state,
+      action: PayloadAction<{ state: boolean; orderId: number }>
+    ) {
+      state.viewOrderDrawer = action.payload;
+    },
     clearAllChannelData(state) {
       state.channels = {};
       state.appChannels = {};
@@ -332,6 +343,7 @@ export const {
   updateThreadListSearchQuery,
   updateIsCreateNewThread,
   toggleViewOpenThreads,
+  updateViewOrderDrawerState,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -413,4 +425,9 @@ export const getIsCreateNewThread = createSelector(
 export const getViewOpenThreadsState = createSelector(
   getCommsSliceState,
   (state) => state.isThreadOpenSwitch
+);
+
+export const getViewOrderDrawerState = createSelector(
+  getCommsSliceState,
+  (state) => state.viewOrderDrawer
 );

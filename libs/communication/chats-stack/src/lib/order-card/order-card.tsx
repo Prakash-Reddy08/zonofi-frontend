@@ -32,11 +32,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
       value = value?.[key];
     }
 
-    return value;
+    return value || '';
   };
 
   const cardData = useMemo(() => {
-    const values = displayData[variant];
+    const values = displayData(data.orderId)[variant];
     const { header, information, tag, buttons } = values;
 
     return {

@@ -1,11 +1,15 @@
-export const displayData: {
+import { dispatch, updateViewOrderDrawerState } from '@zonofi/seller-rtk-store';
+
+export const displayData = (
+  id: number
+): {
   [key: string]: {
     header: { text: string; replace?: string[] };
     information: { key: string; value: string[]; type?: string }[];
     buttons: { text: string; onClick: () => void }[];
     tag: string;
   };
-} = {
+} => ({
   submitted: {
     header: {
       text: 'You have received new "<strong>Order</strong>" from <strong>X</strong> customer.',
@@ -16,7 +20,14 @@ export const displayData: {
       { key: 'SKU Count:', value: ['itemCount'] },
       { key: 'Order Type:', value: ['orderType'] },
     ],
-    buttons: [{ text: 'View Order', onClick: () => {} }],
+    buttons: [
+      {
+        text: 'View Order',
+        onClick: () => {
+          dispatch(updateViewOrderDrawerState({ state: true, orderId: id }));
+        },
+      },
+    ],
     tag: 'submitted',
   },
   approved: {
@@ -77,4 +88,4 @@ export const displayData: {
   //   buttons: [{ text: 'View Ledger', onClick: () => {} }],
   //   tag: 'unpaid',
   // },
-};
+});
