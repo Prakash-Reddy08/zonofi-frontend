@@ -13,7 +13,7 @@
 .order-drawer {
   border-radius: 4px;
   display: flex;
-  flex: 1;
+  height: 100%;
   flex-direction: column;
 
   .summary-card {
@@ -22,7 +22,6 @@
     padding: 16px 16px 0 16px;
     display: flex;
     flex-direction: column;
-    flex: 1;
     gap: 16px;
 
     &__header {
@@ -99,6 +98,18 @@
         }
       }
     }
+  }
+  
+  .tab-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1px;
+    gap: 8px;
+    padding-inline: 8px;
+    margin-top: 8px;
+    background-color: #f7f7f7;
+    overflow-x: hidden;
+    overflow-y: scroll;
   }
 
   .item {

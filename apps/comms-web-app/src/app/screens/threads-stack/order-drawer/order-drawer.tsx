@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { OrderSummary } from '@zonofi/comms-threads-stack';
+import { OrderSummary, ProductCard } from '@zonofi/comms-threads-stack';
 import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -45,9 +45,18 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
 
   const orderData = useMemo(() => response?.data, [response]);
 
+  const productsList = Array(10).fill(0);
+  const ProductDetails = () => (
+    <>
+      {productsList.map((item) => (
+        <ProductCard />
+      ))}
+    </>
+  );
+
   const tabs = {
     details: <div>details</div>,
-    products: <div>products</div>,
+    products: <ProductDetails />,
     statusHistory: <div>status history</div>,
   };
 
@@ -63,7 +72,9 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
         setSelectedTab={setSelectedTab}
         onClose={onClose}
       />
-      {tabs[selectedTab]}
+      <div className="tab-container">
+        {tabs[selectedTab]}
+      </div>
     </div>
   );
 };
