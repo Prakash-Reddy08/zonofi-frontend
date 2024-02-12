@@ -462,7 +462,7 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
           right={['search', 'filter', 'break', 'pagination']}
           heading={{
             text: `Imported ${editableData?.length} ${
-              editableData?.length > 1 ? 'Customers' : 'Customer'
+              editableData?.length > 1 ? 'CFAs' : 'CFA'
             }`,
           }}
           headingStyle={{
