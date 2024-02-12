@@ -356,6 +356,13 @@ export enum OrderStatusEnum {
   DRAFT = 'DRAFT',
 }
 
+export enum ReturnStatusEnum {
+  APPROVED = 'APPROVED',
+  SUBMITTED = 'SUBMITTED',
+  DRAFT = 'DRAFT',
+  INREVIEW = 'IN_REVIEW',
+}
+
 export enum HeadDivisionsEnum {
   MEDICINE = 'Medicine',
   SKIN_CARE = 'Skin Care',
