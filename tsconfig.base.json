@@ -49,6 +49,9 @@
       "@zonofi/communication-components": [
         "libs/communication/components/src/index.ts"
       ],
+      "@zonofi/comms-threads-stack": [
+        "libs/communication/threads-stack/src/index.ts"
+      ],
       "@zonofi/field-collection": ["libs/field-collection/src/index.ts"],
       "@zonofi/field-collection-auth-stack": [
         "libs/field-collection/auth-stack/src/index.ts"
