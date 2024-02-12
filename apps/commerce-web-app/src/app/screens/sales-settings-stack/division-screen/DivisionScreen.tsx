@@ -442,10 +442,10 @@ export const DivisionScreen: React.FC = () => {
                   ? [
                       <CreateDropdown
                         name={'headDivision'}
-                        label={'Head Division'}
+                        label={'Add New Head Division'}
                       />,
                     ]
-                  : [<CreateDropdown name="division" label="Division" />]
+                  : [<CreateDropdown name="division" label="Add New Division" />]
                 : []
             }
           />

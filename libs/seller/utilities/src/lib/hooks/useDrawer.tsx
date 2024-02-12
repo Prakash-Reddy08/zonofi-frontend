@@ -528,11 +528,12 @@ export const useDrawer = ({
               inputLabel = input?.label;
               const inputType = input?.inputType;
               const enteredValue =
-                inputType === 'textInput'
+                inputType === 'textInput' || inputType === 'datePicker'
                   ? formDetails[inputName]
-                  : // : inputType === 'dropdownInput'
-                    // ? formDetails[inputName]?.value
-                    'valid';
+                  : inputType === 'dropdownInput' ||
+                    inputType === 'checkboxDropdownInput'
+                  ? formDetails[inputName]?.value
+                  : 'valid';
 
               if (!enteredValue || enteredValue.length === 0) {
                 isValid = false;
@@ -563,8 +564,6 @@ export const useDrawer = ({
       errorInputName: inputLabel,
     };
   };
-
-  console.log('required fieled missing: ', errorInput);
 
   return { tabs, requiredInputsValidator };
 };

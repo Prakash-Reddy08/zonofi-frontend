@@ -9,6 +9,8 @@ import {
   colors,
 } from '@zonofi/shared';
 import {
+  Cfa,
+  CreateProductRequest,
   Location,
   Product,
   ProductDivisionSummary,
@@ -308,6 +310,25 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     }
   };
 
+  const isCfaEdited = (editedCfas: Location[], existingCfas: Cfa[]) => {
+    const existingIds = existingCfas?.map((cfa) => cfa?.cfaId);
+    const editedIds = editedCfas?.map((cfa) => cfa?.id);
+
+    if (existingIds.length !== editedIds.length) {
+      return true;
+    }
+    const sortedArr1 = existingIds.slice().sort();
+    const sortedArr2 = editedIds.slice().sort();
+
+    for (let i = 0; i < sortedArr1.length; i++) {
+      if (sortedArr1[i] !== sortedArr2[i]) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+
   const onSave = () => {
     const validation = requiredInputsValidator();
     if (!validation?.isValid) {
@@ -345,11 +366,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       let editedCfas = productDetails?.cfas;
       let existingCfas =
         productDetailsResponse?.[0]?.productVariants?.[0]?.cfas;
-      if (
-        editedCfas &&
-        existingCfas &&
-        !arraysAreEqual(editedCfas, existingCfas)
-      ) {
+      if (editedCfas && existingCfas && isCfaEdited(editedCfas, existingCfas)) {
         if (productDetails?.cfas?.length) {
           productDetails?.cfas?.forEach((cfa) => {
             divisionCFACodes?.push({
@@ -357,10 +374,6 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
               divisionCode: productDetails?.division?.value,
               isActive: cfa?.isActive,
             });
-          });
-        } else {
-          divisionCFACodes?.push({
-            divisionCode: productDetails?.division?.value,
           });
         }
       }
@@ -416,21 +429,27 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         productVariantId: productDetails?.productVariantId,
       };
     }
+    let createBody: CreateProductRequest = {
+      parentSku: productDetails?.sku,
+      name: productDetails?.title,
+      productVariants: [productVariant],
+      customFields: {},
+      productAttributes: [
+        {
+          baseUom: productDetails?.uom?.value ?? '0',
+          packSize: Number(productDetails?.packSize),
+        },
+      ],
+    };
+    if (divisionCFACodes?.length > 0) {
+      createBody = {
+        ...createBody,
+        divisionCFACodes: divisionCFACodes,
+      };
+    }
     createProduct({
       workspaceId: selectedPrincipal?.sellerId,
-      body: {
-        parentSku: productDetails?.sku,
-        name: productDetails?.title,
-        productVariants: [productVariant],
-        divisionCFACodes: divisionCFACodes,
-        customFields: {},
-        productAttributes: [
-          {
-            baseUom: productDetails?.uom?.value ?? '0',
-            packSize: Number(productDetails?.packSize),
-          },
-        ],
-      },
+      body: createBody,
     });
   };
 
@@ -611,6 +630,12 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           label: details?.division?.[0]?.name ?? '',
         },
       ]);
+      setHeadDivisionOptions([
+        {
+          value: details?.division?.[0]?.headDivision?.code ?? '',
+          label: details?.division?.[0]?.headDivision?.name ?? '',
+        },
+      ]);
       setProductDetails({
         id: details?.id,
         productId: details?.productId,
@@ -625,8 +650,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           label: details?.division?.[0]?.name ?? '',
         },
         headDivision: {
-          value: '',
-          label: '',
+          value: details?.division?.[0]?.headDivision?.code ?? '',
+          label: details?.division?.[0]?.headDivision?.name ?? '',
         },
         collection: '',
         pts: (details?.price / 100).toFixed(2),
@@ -661,7 +686,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         volume: details?.volume?.toString(),
         cfas: details?.cfas?.map((cfa) => {
           return {
-            fulfillmentLocationCode: cfa?.fulfillmentLocationCode,
+            fulfillmentLocationCode: cfa?.cfaCode || '',
             supplierName: cfa?.supplierName,
             divisionData: [],
             id: cfa?.cfaId,

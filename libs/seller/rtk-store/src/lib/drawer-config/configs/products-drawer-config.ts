@@ -198,7 +198,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'boxQty',
                 label: 'Quantity',
-                required: true,
+                required: false,
                 placeholder: 'Ex: 10',
               },
             ],
