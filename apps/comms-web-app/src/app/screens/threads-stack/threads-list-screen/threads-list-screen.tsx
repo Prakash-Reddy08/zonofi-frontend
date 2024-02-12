@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ListingPageBaseLayout,
   globalStyles,
   ThemeContext,
   ChannelDetailsTabs,
@@ -71,9 +70,11 @@ export const ThreadsListScreen: React.FC = () => {
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
 
   const orderDrawerState = useAppSelector(getViewOrderDrawerState);
-
+  const { state: orderDrawerOpen, orderId, customerId } = orderDrawerState;
   const closeOpenDrawer = () => {
-    dispatch(updateViewOrderDrawerState({ state: false, orderId: 0 }));
+    dispatch(
+      updateViewOrderDrawerState({ state: false, orderId: 0, customerId: '' })
+    );
   };
 
   return (
@@ -83,6 +84,7 @@ export const ThreadsListScreen: React.FC = () => {
         flexDirection: 'row',
         overflow: 'hidden',
         margin: 8,
+        gap: 4,
       }}
     >
       <div
@@ -122,14 +124,19 @@ export const ThreadsListScreen: React.FC = () => {
           }}
         />
       </div>
-      {orderDrawerState.state && (
+      {orderDrawerOpen && (
         <div
           style={{
             display: 'flex',
             width: '30%',
           }}
         >
-          <OrderDrawer onClose={closeOpenDrawer} />
+          <OrderDrawer
+            open={orderDrawerOpen}
+            orderId={orderId}
+            onClose={closeOpenDrawer}
+            customerId={customerId}
+          />
         </div>
       )}
     </div>

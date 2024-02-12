@@ -36,7 +36,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
   };
 
   const cardData = useMemo(() => {
-    const values = displayData(data.orderId)[variant];
+    const values = displayData(data.orderId, data.inviteId)[variant];
     const { header, information, tag, buttons } = values;
 
     return {

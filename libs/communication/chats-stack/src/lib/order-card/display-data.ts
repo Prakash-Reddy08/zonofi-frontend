@@ -1,7 +1,8 @@
 import { dispatch, updateViewOrderDrawerState } from '@zonofi/seller-rtk-store';
 
 export const displayData = (
-  id: number
+  id: number,
+  customerId: string
 ): {
   [key: string]: {
     header: { text: string; replace?: string[] };
@@ -24,7 +25,13 @@ export const displayData = (
       {
         text: 'View Order',
         onClick: () => {
-          dispatch(updateViewOrderDrawerState({ state: true, orderId: id }));
+          dispatch(
+            updateViewOrderDrawerState({
+              state: true,
+              orderId: id,
+              customerId: customerId,
+            })
+          );
         },
       },
     ],

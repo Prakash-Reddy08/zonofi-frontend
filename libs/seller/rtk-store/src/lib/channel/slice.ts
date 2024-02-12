@@ -55,7 +55,7 @@ export interface CommsState {
   threadListSearchQuery: string;
   isCreateNewThread: boolean;
   isThreadOpenSwitch: boolean;
-  viewOrderDrawer: { state: boolean; orderId: number };
+  viewOrderDrawer: { state: boolean; orderId: number; customerId: string };
 }
 
 export const initialCommsState: CommsState = {
@@ -86,6 +86,7 @@ export const initialCommsState: CommsState = {
   viewOrderDrawer: {
     state: false,
     orderId: 0,
+    customerId: '',
   },
 };
 
@@ -256,7 +257,11 @@ export const commsSlice = createSlice({
     },
     updateViewOrderDrawerState(
       state,
-      action: PayloadAction<{ state: boolean; orderId: number }>
+      action: PayloadAction<{
+        state: boolean;
+        orderId: number;
+        customerId: string;
+      }>
     ) {
       state.viewOrderDrawer = action.payload;
     },
