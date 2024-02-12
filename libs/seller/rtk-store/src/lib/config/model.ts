@@ -42,6 +42,11 @@ export interface ConfigDetailsRequest {
     rollback: boolean;
 }
 
+export enum CreditLimitStrategy {
+    DIVISON_CREDIT_LIMIT = 'Division credit limit',
+    OVER_ALL_CREDIT_LIMIT = 'Over all credit limit'
+}
+
 export interface Config {
     cfaApprovalRequired?: boolean;
     orderCutOffTime?: number;
@@ -49,6 +54,11 @@ export interface Config {
     priceCalculationStrategy?: string;
     distributorMargin?: number;
     MFA_workspace?: boolean;
+    displayCreditLimitOnCheckout?: boolean;
+    displayCreditLimitStrategy?: CreditLimitStrategy;
+    displayCreditLimitOnApproval?: boolean;
+
+
 }
 
 export interface ConfigDetailsResponse {
