@@ -28,6 +28,7 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   OrderImportSourceEnum,
+  getReturnStatusText,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -231,9 +232,9 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
                       connectedPOD.pod === 'pharmConnect'
                         ? 'Return # '
                         : 'Claim #'
-                    }${addInfo?.returnOrderNumber ?? ''} - ${toTitleCase(
-                      getClaimType(addInfo?.status ?? '', null) ?? ''
-                    )}`,
+                    }${
+                      addInfo?.returnOrderNumber ?? ''
+                    } - ${getReturnStatusText(addInfo?.status ?? '')}`,
                     45
                   )}
                 </Text>
