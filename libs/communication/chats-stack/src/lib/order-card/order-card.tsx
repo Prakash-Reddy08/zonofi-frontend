@@ -13,7 +13,7 @@ interface OrderCardProps {
 
 export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
   const variant = useMemo(() => {
-    switch (data?.orderType) {
+    switch (data?.status) {
       case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
         return 'submitted';
       case OrderStatusEnum.APPROVED:
@@ -23,7 +23,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
       default:
         return 'submitted';
     }
-  }, [data?.orderType]);
+  }, [data?.status]);
 
   const getValue = (keys: string[]) => {
     let value: any = data;
@@ -97,7 +97,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
             className={`msg-card__content__right__tag msg-card__content__right__tag__${variant}`}
           >
             <div className="msg-card__content__right__tag__text">
-              {cardData.tag}
+              {data?.status}
             </div>
           </div>
         </div>

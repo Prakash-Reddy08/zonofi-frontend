@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { OrderSummary } from '@zonofi/comms-threads-stack';
 import {
   getSelectedPrincipalAccount,
@@ -6,6 +6,8 @@ import {
   useAppSelector,
   useGetOrderDetailsMutation,
 } from '@zonofi/seller-rtk-store';
+import './order-drawer.scss';
+import { getFormattedAmount } from '@zonofi/shared';
 
 interface OrderDrawerProps {
   onClose: () => void;
@@ -23,6 +25,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   const [fetch, response] = useGetOrderDetailsMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const [selectedTab, setSelectedTab] = useState('details');
 
   useEffect(() => {
     if (open)
@@ -40,9 +43,27 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
       });
   }, [open]);
 
+  const orderData = useMemo(() => response?.data, [response]);
+
+  const tabs = {
+    details: <div>details</div>,
+    products: <div>products</div>,
+    statusHistory: <div>status history</div>,
+  };
+
   return (
-    <div style={{ borderRadius: 4 }}>
-      <OrderSummary />
+    <div className="order-drawer">
+      <OrderSummary
+        status={orderData?.status || ''}
+        skuCount={orderData?.skucount.toString() || ''}
+        schemeSavings={getFormattedAmount(Number(orderData?.discount))}
+        netOrderValue={getFormattedAmount(Number(orderData?.subTotalWithTax))}
+        tabs={Object.keys(tabs)}
+        selectedTab={selectedTab}
+        setSelectedTab={setSelectedTab}
+        onClose={onClose}
+      />
+      {tabs[selectedTab]}
     </div>
   );
 };

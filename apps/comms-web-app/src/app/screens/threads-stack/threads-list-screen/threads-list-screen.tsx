@@ -125,12 +125,7 @@ export const ThreadsListScreen: React.FC = () => {
         />
       </div>
       {orderDrawerOpen && (
-        <div
-          style={{
-            display: 'flex',
-            width: '30%',
-          }}
-        >
+        <div style={{ width: '30%' }}>
           <OrderDrawer
             open={orderDrawerOpen}
             orderId={orderId}

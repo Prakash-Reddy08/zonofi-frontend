@@ -153,6 +153,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         />
         <div className="pn-msg__bubble__edit__options">
           <COMMS_SVGS.CloseCross
+            className="cross-icon"
             onClick={() => {
               setText(editedText || message?.text);
               setMediaIds(initialMediaIds);
