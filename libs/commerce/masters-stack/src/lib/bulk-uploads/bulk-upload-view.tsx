@@ -9,6 +9,7 @@ import {
   colors,
   downloadFile,
   getCSVDocumentAsync,
+  getConfigValue,
   getDocumentAsync,
   getFileSize,
 } from '@zonofi/shared';
@@ -34,12 +35,23 @@ export interface FileUploadOutput {
 export interface UploadCustomerScreenProps {
   convertedData: any;
   setParsedData: (data: any) => void;
-  screen?: string;
+  screen:
+    | ''
+    | 'Cfas'
+    | 'Divisions'
+    | 'Head Divisions'
+    | 'Customers'
+    | 'Products'
+    | 'Schemes';
   setFileName: (str: any) => void;
 }
 
-export const BulkUploadView = (props: UploadCustomerScreenProps) => {
-  const { convertedData, setParsedData, screen, setFileName } = props;
+export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
+  convertedData,
+  setParsedData,
+  screen,
+  setFileName,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const textStyle = {
@@ -79,19 +91,20 @@ export const BulkUploadView = (props: UploadCustomerScreenProps) => {
     });
   }
 
+  const cfa_sample_file_url =
+    getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_CFA') || '';
+  const division_sample_file_url =
+    getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_DIVISION') || '';
+  const head_division_sample_file_url =
+    getConfigValue('BULK_UPLOAD_SAMPLE_FILE_URL_HEADDIVISION') || '';
+
   const downloadSampleCsv = () => {
     if (screen === 'Cfas') {
-      Linking.openURL(
-        'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/CFA-Master_CSV.csv'
-      );
+      Linking.openURL(cfa_sample_file_url);
     } else if (screen === 'Divisions') {
-      Linking.openURL(
-        'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Division-Master_CSV.csv'
-      );
+      Linking.openURL(division_sample_file_url);
     } else if (screen === 'Head Divisions') {
-      Linking.openURL(
-        'https://zono-digital-qa-templates.s3.ap-south-1.amazonaws.com/masters-data/Header-Division-Master_CSV.csv'
-      );
+      Linking.openURL(head_division_sample_file_url);
     }
   };
 

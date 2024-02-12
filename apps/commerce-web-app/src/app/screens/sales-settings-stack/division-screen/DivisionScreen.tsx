@@ -325,7 +325,7 @@ export const DivisionScreen: React.FC = () => {
                       marginLeft: 5,
                     }}
                   >
-                    Add {props.label}
+                    {props.label}
                   </Text>
                 </Pressable>
                 <Pressable
