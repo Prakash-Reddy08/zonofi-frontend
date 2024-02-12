@@ -31,55 +31,60 @@ export const SupportCustomersList: React.FC<CustomerListProps> = ({
   columns,
 }) => {
   const [onLoginOnBehalf, onLoginOnBehalfResponse] = useLoginOnBehalfMutation();
-  const [fetchWorkspaces, workspaceResponse] = useLazyGetWorkspaceQuery();
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedUserData, setSelectedUserData] = useState<WorkspaceRoleEntry>({
-    startDate: '',
-    endDate: '',
-    cfaId: '',
-    userType: '',
-    workspace: {
-      id: '',
-      spaceName: '',
-      code: null,
-      location: null,
-      address: null,
-      userId: '',
-      createdDate: '',
-      updatedDate: '',
-      updatedBy: null,
-      profilePic: null,
-      timeZone: '',
-      isBuyer: false,
-      isSeller: false,
-      defaultCurrencyCode: '',
-      isoLanguageCode: null,
-      isoCountryCode: '',
-    },
-    workspaceRole: {
-      id: '',
-      createdDate: '',
-      updatedDate: '',
-      title: '',
-      slug: '',
-      isActive: false,
-      description: '',
-      isSeller: false,
-      isBuyer: false,
-      parentRoleId: null,
-    },
-  });
+    const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
-  const mappedWorspaceData = useAppSelector(getMappingDataForSupportUser);
-  const navigate = useNavigate();
+    const [fetchWorkspaces, workspaceResponse] = useLazyGetWorkspaceQuery();
+    const [modalOpen, setModalOpen] = useState(false);
+    const [selectedUserData, setSelectedUserData] =
+      useState<WorkspaceRoleEntry>({
+        startDate: '',
+        endDate: '',
+        cfaId: '',
+        userType: '',
+        workspace: {
+          id: '',
+          spaceName: '',
+          code: null,
+          location: null,
+          address: null,
+          userId: '',
+          createdDate: '',
+          updatedDate: '',
+          updatedBy: null,
+          profilePic: null,
+          timeZone: '',
+          isBuyer: false,
+          isSeller: false,
+          defaultCurrencyCode: '',
+          isoLanguageCode: null,
+          isoCountryCode: '',
+        },
+        workspaceRole: {
+          id: '',
+          createdDate: '',
+          updatedDate: '',
+          title: '',
+          slug: '',
+          isActive: false,
+          description: '',
+          isSeller: false,
+          isBuyer: false,
+          parentRoleId: null,
+        },
+      });
 
-  useEffect(() => {
-    if (onLoginOnBehalfResponse.isSuccess) {
-      setTimeout(() => {
-        fetchWorkspaces();
-      }, 290);
-    }
-  }, [onLoginOnBehalfResponse]);
+    const mappedWorspaceData = useAppSelector(getMappingDataForSupportUser);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+      if (onLoginOnBehalfResponse.isSuccess) {
+        getUserPermissions();
+
+        setTimeout(() => {
+          fetchWorkspaces();
+        }, 290);
+      }
+    }, [onLoginOnBehalfResponse]);
 
   useEffect(() => {
     console.log(workspaceResponse, 'workspaceResponse');
