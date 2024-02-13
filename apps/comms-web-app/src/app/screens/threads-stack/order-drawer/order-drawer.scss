@@ -8,6 +8,8 @@
   --font-blue__color: #4481b4;
   --item--header__color: #808285;
   --item-green__color: #6bbe4e;
+  --shadow__color: #00000014;
+  --white__background: #ffffff;
 }
 
 .order-drawer {
@@ -17,12 +19,13 @@
   flex-direction: column;
 
   .summary-card {
-    background: #ffffff;
+    background: var(--white__background);
     border-radius: 4px 4px 0px 0px;
     padding: 16px 16px 0 16px;
     display: flex;
     flex-direction: column;
     gap: 16px;
+    box-shadow: 0px 3px 6px var(--shadow__color);
 
     &__header {
       display: flex;
@@ -105,7 +108,7 @@
     flex-direction: column;
     flex: 1px;
     padding-inline: 8px;
-    margin-top: 8px;
+    padding-top: 8px;
     background-color: #f7f7f7;
     overflow: hidden;
 
@@ -119,10 +122,42 @@
     }
   }
 
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+      background: var(--white__background);
+      box-shadow: 0px 3px 6px var(--shadow__color);
+      padding: 16px;
+
+      &_first {
+        gap: 20px;
+      }
+
+      &_second {
+        gap: 8px;
+      }
+    }
+  }
+
   .item {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: flex-start;
+    width: 180px;
+
+    &__row {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
 
     &__header {
       color: var(--item--header__color);
@@ -136,6 +171,17 @@
       &__green {
         color: var(--item-green__color);
       }
+    }
+
+    &__link {
+      display: flex;
+      flex-direction: row;
+      font: normal normal 600 14px/19px var(--font-family);
+      color: var(--font-blue__color);
+      text-decoration: underline;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
     }
   }
 

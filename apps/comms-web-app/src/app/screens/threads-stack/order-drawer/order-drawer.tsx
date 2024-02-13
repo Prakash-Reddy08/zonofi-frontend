@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { OrderSummary, ProductCard } from '@zonofi/comms-threads-stack';
+import {
+  OrderSummary,
+  ProductCard,
+  OrderDetails,
+} from '@zonofi/comms-threads-stack';
 import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
@@ -7,8 +11,14 @@ import {
   useGetOrderDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import './order-drawer.scss';
-import { getFormattedAmount } from '@zonofi/shared';
+import {
+  CFA_COMMERCE_ROUTES_VARIABLES,
+  CUSTOMER_COMMERCE_APP_ROUTES,
+  getFormattedAmount,
+} from '@zonofi/shared';
 import { OrderActionButton } from './order-action-button';
+import { useNavigate } from 'react-router-dom';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 interface OrderDrawerProps {
   onClose: () => void;
@@ -23,10 +33,12 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   orderId,
   customerId,
 }) => {
+  const navigate = useNavigate();
   const [fetch, response] = useGetOrderDetailsMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedTab, setSelectedTab] = useState('details');
+  const loggedInUserType = useGetLoggedInUserType();
 
   useEffect(() => {
     if (open)
@@ -55,8 +67,27 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
     </>
   );
 
+  const handleNavigate = () => {
+    if (loggedInUserType === 'distributor') {
+      navigate(
+        CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_VIEW_DETAILS.method(
+          orderData?.id,
+          selectedPrincipal?.spaceName
+        )
+      );
+    } else if (loggedInUserType === 'principal') {
+      navigate(
+        `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
+          orderData?.id
+        )}?customerId=${customerId}`
+      );
+    }
+  };
+
   const tabs = {
-    details: <div>details</div>,
+    details: (
+      <OrderDetails orderData={orderData} handleNavigate={handleNavigate} />
+    ),
     products: <ProductDetails />,
     statusHistory: <div>status history</div>,
   };
