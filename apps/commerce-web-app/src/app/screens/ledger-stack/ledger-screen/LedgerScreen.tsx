@@ -159,12 +159,13 @@ export const LedgerScreen: React.FC = () => {
     CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
 
   const getOutstandingList = (list: PartyAccountBook[]) =>
-    list?.filter((x) => x?.transactionType !== 'PYMNT' && x?.balance !== 0);
+    list?.filter((x) => x?.balance !== 0);
 
   const outstandingData =
-    loggedInUserType === 'distributor' && showCreditLimit
+    loggedInUserType === 'distributor' && showCreditLimit && selectedTab == 0
       ? getOutstandingList(divisionsResponse?.data?.partyAccountBook)
       : getOutstandingList(response.data?.partyAccountBook);
+
   const ledgerListData =
     loggedInUserType === 'cfa'
       ? response.data?.partyAccountBook
@@ -224,24 +225,32 @@ export const LedgerScreen: React.FC = () => {
       selectedCustomerDetails.id ||
       principalWorkspaceDetails?.inviteId;
     const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
+    const getFilters = (additional: any) =>
+      getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
+        ? JSON.stringify({
+            transactionType: getSelectedIds(
+              ListInputItemOptions.ledgerTransactionType
+            ),
+          })
+        : additional;
+
     return {
       sellerWorkspaceId,
       inviteId,
       startDate: formattedStartDate,
       endDate: formattedEndDate,
       filter:
-        getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
-          ? JSON.stringify({
-              transactionType: getSelectedIds(
-                ListInputItemOptions.ledgerTransactionType
-              ),
-            })
-          : '',
+        selectedTab == 0
+          ? getFilters('')
+          : getFilters(
+              JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] })
+            ),
     };
   }, [
     params,
     principalWorkspaceDetails,
     selectedCustomerDetails,
+    selectedTab,
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
@@ -354,7 +363,7 @@ export const LedgerScreen: React.FC = () => {
     firstCardConfig,
   ];
 
-  if (showCreditLimit) {
+  if (showCreditLimit && loggedInUserType === 'distributor') {
     cards = [
       {
         heading: 'Credit Limit',
@@ -502,11 +511,14 @@ export const LedgerScreen: React.FC = () => {
   useEffect(() => {
     dispatch(
       addListInputItems({
-        inputItems: ledgerTransactionFilterList,
+        inputItems:
+          selectedTab === 0
+            ? ledgerTransactionFilterList
+            : ledgerTransactionFilterList?.filter((x) => x?.id !== 'PYMNT'),
         key: ListInputItemOptions.ledgerTransactionType,
       })
     );
-  }, []);
+  }, [selectedTab]);
 
   useEffect(() => {
     if (isEmpty(selectedDateFilters)) {
