@@ -325,7 +325,7 @@ export const DivisionScreen: React.FC = () => {
                       marginLeft: 5,
                     }}
                   >
-                    Add {props.label}
+                    {props.label}
                   </Text>
                 </Pressable>
                 <Pressable
@@ -442,10 +442,10 @@ export const DivisionScreen: React.FC = () => {
                   ? [
                       <CreateDropdown
                         name={'headDivision'}
-                        label={'Head Division'}
+                        label={'Add New Head Division'}
                       />,
                     ]
-                  : [<CreateDropdown name="division" label="Division" />]
+                  : [<CreateDropdown name="division" label="Add New Division" />]
                 : []
             }
           />

@@ -74,8 +74,8 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw', paddingLeft: 10 }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
-                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >
@@ -93,8 +93,8 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
-                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >
@@ -112,23 +112,12 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <div
               style={{
-                backgroundColor: theme.table.tag,
-                padding: 6,
-                borderRadius: 4,
-                width: 'fit-content',
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
+                color: theme.text.primary,
               }}
             >
-              <div
-                style={{
-                  ...fontConfig.default.semiBold,
-                  fontSize: 10,
-                  color: colors.manatee.color,
-                  letterSpacing: 1,
-                  textTransform: 'uppercase',
-                }}
-              >
-                {data?.invoice?.docNumber}
-              </div>
+              {data?.invoice?.docNumber}
             </div>
           </div>
         );
@@ -142,8 +131,8 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
-                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >
@@ -161,8 +150,8 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
-                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >
@@ -180,8 +169,8 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
-                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >
@@ -199,8 +188,8 @@ export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
           <div style={{ width: '12vw' }}>
             <p
               style={{
-                fontFamily: theme.fontConfig.condensedRegular.fontFamily,
-                fontSize: 14,
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                fontSize: 16,
                 color: theme.text.primary,
               }}
             >

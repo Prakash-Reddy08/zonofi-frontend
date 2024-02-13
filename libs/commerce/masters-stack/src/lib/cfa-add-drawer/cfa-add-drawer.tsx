@@ -169,7 +169,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     }
   };
 
-  const { tabs } = useDrawer({
+  const { tabs, requiredInputsValidator } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: bulkCfaEdit ? bulkEditRow : cfaDetails,
@@ -193,6 +193,15 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   });
 
   const onSave = () => {
+    const validation = requiredInputsValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorInputName + ' is a required field',
+      });
+      return;
+    }
     let newCfa: CfaUpdateRequest = {
       supplierName: cfaDetails?.name,
       fulfillmentLocationCode: cfaDetails?.code,
@@ -271,13 +280,8 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   }, [cfaResponse, getCfaResponseIsLoading]);
 
   useEffect(() => {
+    setStateOptions([currentBulkEdit?.state]);
     if (bulkCfaEdit) {
-      // setStateOptions([
-      //   {
-      //     value: currentBulkEdit?.state?.value ?? '',
-      //     label: currentBulkEdit?.state?.label ?? '',
-      //   },
-      // ]);
       setBulkEditRow({
         name: currentBulkEdit?.name,
         code: currentBulkEdit?.code,
@@ -286,10 +290,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         address: currentBulkEdit?.address,
         pin: currentBulkEdit?.pin,
         city: currentBulkEdit?.city,
-        state: {
-          value: currentBulkEdit?.state?.value,
-          label: currentBulkEdit?.state?.label,
-        },
+        state: currentBulkEdit.state,
         country: currentBulkEdit?.country,
         divisions: currentBulkEdit?.divisions ?? '',
         customers: currentBulkEdit?.customers ?? '',

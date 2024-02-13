@@ -2,10 +2,10 @@ import { ColumnConfig, HeadDivisionColumnKey } from '@zonofi/shared';
 
 export const headDivisionConfig: Record<HeadDivisionColumnKey, ColumnConfig> = {
   name: {
-    name: 'Division Name',
+    name: 'Head Division Name',
   },
   code: {
-    name: 'Division Code',
+    name: 'Head Division Code',
   },
   action: {
     name: '',

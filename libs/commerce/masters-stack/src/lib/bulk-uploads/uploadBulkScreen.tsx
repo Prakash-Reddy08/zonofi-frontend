@@ -112,7 +112,11 @@ export const BulkUploadScreen = () => {
         ) : screen === 'Cfas' ? (
           <BulkCfas convertedData={convertedData} fileName={fileName} />
         ) : screen === 'Divisions' ? (
-          <BulkDivisions convertedData={convertedData} fileName={fileName} />
+          <BulkDivisions
+            convertedData={convertedData}
+            fileName={fileName}
+            screen={screen}
+          />
         ) : screen === 'Head Divisions' ? (
           <BulkDivisions
             convertedData={convertedData}

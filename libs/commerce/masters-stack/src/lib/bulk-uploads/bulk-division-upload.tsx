@@ -68,7 +68,17 @@ interface SortBy {
   screen?: string;
 }
 
-export const BulkDivisions = ({ convertedData, fileName, screen }: any) => {
+interface BulkDivisionsProps {
+  convertedData: any;
+  fileName: string;
+  screen: 'Divisions' | 'Head Divisions';
+}
+
+export const BulkDivisions: React.FC<BulkDivisionsProps> = ({
+  convertedData,
+  fileName,
+  screen,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -240,7 +250,13 @@ export const BulkDivisions = ({ convertedData, fileName, screen }: any) => {
           ? item?.headDivision?.label
           : '',
         actions: (
-          <View style={{ display: 'flex', flexDirection: 'row' }}>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+            }}
+          >
             <TouchableOpacity
               style={[
                 {
@@ -417,9 +433,7 @@ export const BulkDivisions = ({ convertedData, fileName, screen }: any) => {
           left={['heading', 'other']}
           right={['search', 'filter', 'break', 'pagination']}
           heading={{
-            text: `Imported ${editableData?.length} ${
-              editableData?.length > 1 ? 'Customers' : 'Customer'
-            }`,
+            text: `Imported ${editableData?.length} ${screen}`,
           }}
           headingStyle={{
             fontSize: 16,

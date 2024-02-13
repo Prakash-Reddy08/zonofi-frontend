@@ -266,6 +266,7 @@ export const useDrawer = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
               required={drawerInput?.required}
+              error={errorInput === drawerInput?.name || false}
             >
               <InputLabel id="multiple-checkbox-label" style={{ fontSize: 13 }}>
                 {drawerInput?.label}
@@ -276,6 +277,7 @@ export const useDrawer = ({
                 name={drawerInput?.name}
                 id={drawerInput?.name}
                 key={index}
+                required={drawerInput?.required}
                 value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
                   onOpenDropdown &&
@@ -361,6 +363,9 @@ export const useDrawer = ({
                     </MenuItem>
                   ))}
               </Select>
+              {errorInput === drawerInput?.name ? (
+                <FormHelperText>Required field</FormHelperText>
+              ) : null}
             </FormControl>
           );
         case 'datePicker':
@@ -523,11 +528,12 @@ export const useDrawer = ({
               inputLabel = input?.label;
               const inputType = input?.inputType;
               const enteredValue =
-                inputType === 'textInput'
+                inputType === 'textInput' || inputType === 'datePicker'
                   ? formDetails[inputName]
-                  : // : inputType === 'dropdownInput'
-                    // ? formDetails[inputName]?.value
-                    'valid';
+                  : inputType === 'dropdownInput' ||
+                    inputType === 'checkboxDropdownInput'
+                  ? formDetails[inputName]?.value
+                  : 'valid';
 
               if (!enteredValue || enteredValue.length === 0) {
                 isValid = false;
@@ -558,8 +564,6 @@ export const useDrawer = ({
       errorInputName: inputLabel,
     };
   };
-
-  console.log('required fieled missing: ', errorInput);
 
   return { tabs, requiredInputsValidator };
 };

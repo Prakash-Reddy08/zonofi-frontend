@@ -11,6 +11,7 @@ import {
   getWorkspace,
   getSearchKey,
   showToast,
+  useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import dayjs from 'dayjs';
@@ -77,18 +78,14 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [sortBy, setSortBy] = useState('');
-  const [isDisabled, setIsDisabled] = useState();
-  const [selected, setIsSelected] = useState<boolean>();
-  const [isEdit, setIsEdit] = useState<string>('');
+
   const searchText = useAppSelector(getSearchKey);
+  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
 
   const [pageNo, setPageNo] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
-    useState(false);
-  const [selectedId, setSelectedId] = useState('');
+
   const [endRecord, setEndRecord] = useState(0);
   const [pageSize, setPageSize] = useState(20);
 
@@ -106,7 +103,7 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
       label: '',
       value: '',
     },
-    country: '',
+    country: 'IN',
     divisions: '',
     customers: '',
     businessPan: '',
@@ -115,8 +112,6 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
 
   const [currentEditIndex, setCurrentEditIndex] = useState<any>();
 
-  const [editedBulkData, setEditedBulkData] = useState<any>();
-
   const [proceedModal, setProceedModal] = useState<boolean>(false);
 
   const [successModal, setSuccessModal] = useState<boolean>(false);
@@ -124,7 +119,12 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [searchData, setSearchData] = useState([]);
 
-  const [selectedCfas, setSelectedCfas] = useState({ cfas: [] });
+  const [stateOptions, setStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
 
   const [isOpenDrawer, setIsOpenDrawer] = useState<{
     open: boolean;
@@ -156,6 +156,18 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
   const goBack = () => {
     dispatch(updateHeaderVisible(true));
     navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+  };
+
+  const getStateOption = (obj: any, options: any) => {
+    if (options?.length > 0) {
+      return options?.filter(
+        (i: any) =>
+          i?.label?.replaceAll(' ', '')?.toLowerCase() ===
+          obj.label?.replaceAll(' ', '')?.toLowerCase()
+      )[0];
+    } else {
+      return {};
+    }
   };
 
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -257,7 +269,7 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
         emailId: item?.email ? item?.email : '',
         postalCode: item?.pinCode ? item?.pinCode : '',
         stateCode: item?.state ? item?.state : '',
-        countryCode: item?.country ? item?.country : '',
+        countryCode: 'IN',
         cityName: item?.city ? item?.city : '',
         actions: (
           <View style={{ display: 'flex', flexDirection: 'row' }}>
@@ -284,8 +296,11 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
                   address: item?.address,
                   pin: item?.pinCode,
                   city: item?.city,
-                  state: { value: item?.state, label: item?.state },
-                  country: item?.country,
+                  state: getStateOption(
+                    { value: item?.state, label: item?.state },
+                    stateOptions
+                  ),
+                  country: item?.country ?? 'IN',
                   divisions: item?.noOfDivisions ?? '',
                   customers: item?.noOfCustomers ?? '',
                   businessPan: item?.businessPan ?? '',
@@ -411,6 +426,28 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
     }
   }, [cfasResponse]);
 
+  useEffect(() => {
+    getStatesAPI();
+  }, []);
+
+  useEffect(() => {
+    if (getStatesAPIResponse?.isSuccess) {
+      let list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesAPIResponse?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.stateCode,
+          });
+        }
+      });
+      setStateOptions(list);
+    }
+  }, [getStatesAPIResponse]);
+
   return (
     <>
       <View
@@ -425,7 +462,7 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
           right={['search', 'filter', 'break', 'pagination']}
           heading={{
             text: `Imported ${editableData?.length} ${
-              editableData?.length > 1 ? 'Customers' : 'Customer'
+              editableData?.length > 1 ? 'CFAs' : 'CFA'
             }`,
           }}
           headingStyle={{

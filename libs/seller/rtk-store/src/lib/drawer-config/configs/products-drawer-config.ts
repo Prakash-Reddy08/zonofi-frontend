@@ -66,7 +66,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'dropdownInput',
                 name: 'headDivision',
-                label: 'Header Division',
+                label: 'Head Division',
                 required: false,
                 placeholder: 'Select',
               },
@@ -198,7 +198,7 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'boxQty',
                 label: 'Quantity',
-                required: true,
+                required: false,
                 placeholder: 'Ex: 10',
               },
             ],

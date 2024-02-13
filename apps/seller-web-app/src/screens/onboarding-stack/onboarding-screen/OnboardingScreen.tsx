@@ -182,13 +182,25 @@ export const OnboardingScreen: React.FC = () => {
       acceptPrincipalInviteResponse?.data
     ) {
       console.log('invite accepted');
-      setLoadingMessage('Sending OTP to existing mobile number');
-      setScreen('loading');
-      setLoginMobileNumber(getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone);
-      sendOtpMobileLogin({
-        authChannel: 'mobile',
-        mobile: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
-      });
+      // Check if existing and new number are same
+      if (
+        inviteDetails?.buyer?.phone ===
+        getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone
+      ) {
+        setLoadingMessage('Redirecting to dashboard...');
+        setScreen('loading');
+        fetchWorkspaces();
+      } else {
+        setLoadingMessage('Sending OTP to existing mobile number');
+        setScreen('loading');
+        setLoginMobileNumber(
+          getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone
+        );
+        sendOtpMobileLogin({
+          authChannel: 'mobile',
+          mobile: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
+        });
+      }
     } else if (acceptPrincipalInviteResponse?.isError) {
       onError((acceptPrincipalInviteResponse?.error as any)?.data?.message);
     }
