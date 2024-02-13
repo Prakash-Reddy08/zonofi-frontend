@@ -179,6 +179,8 @@ export const BulkDivisions: React.FC<BulkDivisionsProps> = ({
     setEditableData(convertedData);
   }, [convertedData]);
 
+  console.log('editableData: ', editableData);
+
   React.useEffect(() => {
     setPageNo(1);
   }, [searchText]);
@@ -244,10 +246,8 @@ export const BulkDivisions: React.FC<BulkDivisionsProps> = ({
           : '',
         headerDivisionName: item?.headerDivisionName ?? item?.name,
         code: item?.code ? item?.code : '',
-        headerDivision: item?.headerDivision
-          ? item?.headerDivision
-          : item?.headDivision?.label
-          ? item?.headDivision?.label
+        headerDivision: item?.headerDivisionCode
+          ? item?.headerDivisionCode
           : '',
         actions: (
           <View
@@ -369,10 +369,10 @@ export const BulkDivisions: React.FC<BulkDivisionsProps> = ({
             code: i?.code ? i?.code : '',
             isActive: true,
             stateCode: '',
-            headDivisionCode: i?.headerDivision
-              ? i?.headerDivision
-              : i?.headDivision?.value
-              ? i?.headDivision?.value
+            headDivisionCode: i?.headerDivisionCode
+              ? i?.headerDivisionCode
+              : i?.headerDivisionCode?.value
+              ? i?.headerDivisionCode?.value
               : '',
             isDefault: false,
           }
@@ -415,7 +415,11 @@ export const BulkDivisions: React.FC<BulkDivisionsProps> = ({
         })
       );
       setTimeout(() => {
-        navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST);
+        navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST, {
+          state: {
+            selectedTab: screen === 'Divisions' ? 1 : 0,
+          },
+        });
       }, 1500);
     }
   }, [cfasResponse]);

@@ -51,10 +51,6 @@ export const BulkUploadScreen = () => {
     ? workspaceDetails?.businessDetails?.legalName
     : workspaceDetails?.spaceName;
 
-  const setParsedData = (data: any) => {
-    setConvertedData(data);
-  };
-
   const screen = location?.pathname?.includes('customer')
     ? 'Customers'
     : location?.pathname?.includes('product')
@@ -105,7 +101,7 @@ export const BulkUploadScreen = () => {
         {convertedData?.length === 0 ? (
           <BulkUploadView
             convertedData={convertedData}
-            setParsedData={setParsedData}
+            setParsedData={setConvertedData}
             screen={screen}
             setFileName={setFileName}
           />
