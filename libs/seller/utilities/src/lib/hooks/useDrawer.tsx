@@ -564,18 +564,17 @@ export const useDrawer = ({
                 : 'valid';
             console.log('enteredValue: ', enteredValue);
             if (
-              (input?.required && !enteredValue) ||
-              enteredValue.length === 0
+              input?.required &&
+              (!enteredValue || enteredValue.length === 0)
             ) {
               invalidate('required', inputName, inputLabel);
             }
-            if (isValid && inputValueType) {
+            if (isValid && inputValueType && enteredValue) {
               if (inputValueType === 'integer' && isNaN(Number(enteredValue))) {
                 invalidate('invalid_value', inputName, inputLabel);
               } else if (
-                (inputValueType === 'mobileNumber' &&
-                  isNaN(Number(enteredValue))) ||
-                enteredValue?.length !== 10
+                inputValueType === 'mobileNumber' &&
+                (isNaN(Number(enteredValue)) || enteredValue?.length !== 10)
               ) {
                 invalidate('invalid_value', inputName, inputLabel);
               } else if (
@@ -584,9 +583,8 @@ export const useDrawer = ({
               ) {
                 invalidate('invalid_value', inputName, inputLabel);
               } else if (
-                (inputValueType === 'postalCode' &&
-                  isNaN(Number(enteredValue))) ||
-                enteredValue?.length !== 6
+                inputValueType === 'postalCode' &&
+                (isNaN(Number(enteredValue)) || enteredValue?.length !== 6)
               ) {
                 invalidate('invalid_value', inputName, inputLabel);
               }
