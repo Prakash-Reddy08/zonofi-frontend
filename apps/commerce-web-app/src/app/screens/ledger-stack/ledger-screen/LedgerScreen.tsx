@@ -108,7 +108,6 @@ export const LedgerScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const searchKey = useAppSelector(getSearchKey);
-  const loggedInUserType = useGetLoggedInUserType();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [selectedCustomer, setSelectedCustomer] =
     useState<CustomerRecordsEntity>();
@@ -144,6 +143,7 @@ export const LedgerScreen: React.FC = () => {
   const [dateSelectionRange, setDateSelectionRange] = useState(
     location.state?.dateSelectionRange ?? defaultDateRange
   );
+  const loggedInUserType = useGetLoggedInUserType();
   const [selectedTab, setSelectedTab] = useState(0);
   const startDate = moment(
     new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
@@ -159,24 +159,16 @@ export const LedgerScreen: React.FC = () => {
     CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
 
   const getOutstandingList = (list: PartyAccountBook[]) =>
-    list?.filter((x) => x?.balance !== 0);
+    list?.filter((x) => x?.balance !== 0 && x.transactionType !== 'PYMNT');
 
-  const outstandingData =
-    loggedInUserType === 'distributor' && showCreditLimit && selectedTab == 0
-      ? getOutstandingList(divisionsResponse?.data?.partyAccountBook)
-      : getOutstandingList(response.data?.partyAccountBook);
+  const outstandingData = getOutstandingList(response.data?.partyAccountBook);
 
   const ledgerListData =
-    loggedInUserType === 'cfa'
-      ? response.data?.partyAccountBook
-      : selectedTab === 1
-      ? outstandingData
+    selectedTab === 1
+      ? getOutstandingList(response.data?.partyAccountBook)
       : response.data?.partyAccountBook;
 
-  const tabs =
-    loggedInUserType === 'distributor' && showCreditLimit
-      ? ['All Divisions', `Outstanding (${outstandingData?.length ?? 0})`]
-      : ['All', 'Outstanding'];
+  const tabs = ['All', `Outstanding (${outstandingData?.length ?? 0})`];
 
   const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
   const navigateToPaymentDetails = (id: string) => {
@@ -192,7 +184,10 @@ export const LedgerScreen: React.FC = () => {
   useEffect(() => {
     if (!isCfaOrPrincipalView) {
       getConfigDetails({
-        workspaceId: principalWorkspaceDetails.sellerId,
+        workspaceId:
+          loggedInUserType === 'distributor'
+            ? principalWorkspaceDetails.sellerId
+            : workspaceId,
         module: ConfigModule.CREDIT_LIMIT,
         rollback: false,
       });
@@ -363,7 +358,7 @@ export const LedgerScreen: React.FC = () => {
     firstCardConfig,
   ];
 
-  if (showCreditLimit && loggedInUserType === 'distributor') {
+  if (showCreditLimit) {
     cards = [
       {
         heading: 'Credit Limit',
@@ -388,14 +383,18 @@ export const LedgerScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (loggedInUserType === 'distributor' && showCreditLimit) {
+    if (showCreditLimit) {
       const payloadData = {
         ...commonPayload,
+        startDate: moment(
+          new Date(moment().subtract(365, 'days').format('YYYY-MM-DD'))
+        ).format('YYYY-MM-DD'),
+        endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+          'YYYY-MM-DD'
+        ),
         searchKey: '',
         sortBy: sortBy,
         sortDirection: sortDirection,
-        pageSize,
-        pageNo: pageNo,
       };
       fetchDivisions(payloadData);
     }
@@ -415,7 +414,7 @@ export const LedgerScreen: React.FC = () => {
       includeOpeningBalance: true,
     };
     let payloadData =
-      loggedInUserType === 'distributor' && showCreditLimit && selectedTab === 0
+      showCreditLimit && selectedDivisionId !== 'all'
         ? {
             ...payload,
             divisionId: selectedDivisionId ?? '',
@@ -443,16 +442,16 @@ export const LedgerScreen: React.FC = () => {
 
   useEffect(() => {
     if (divisionsResponse?.data && divisionsResponse?.isSuccess) {
-      setDivisions(
+      const data =
         divisionsResponse?.data?.divisionData?.map((x) => ({
           id: x?.divisionId,
           name: x?.divisionName,
-        })) ?? []
-      );
-      !_.isEmpty(divisionsResponse?.data?.divisionData) &&
-        setSelectedDivisionId(
-          divisionsResponse?.data?.divisionData[0].divisionId
-        );
+        })) ?? [];
+
+      if (data?.length > 0) {
+        data?.unshift({ id: 'all', name: 'All' });
+      }
+      setDivisions(data);
     }
   }, [divisionsResponse]);
 
@@ -460,6 +459,7 @@ export const LedgerScreen: React.FC = () => {
     if (response?.isSuccess && response?.data?.partyAccountBook) {
       dispatch(updateListLength(response?.data?.partyAccountBook?.length));
     }
+
     if (
       ledgerTransactionResponse?.isSuccess &&
       ledgerTransactionResponse?.data?.records
@@ -594,7 +594,7 @@ export const LedgerScreen: React.FC = () => {
             <View style={{ paddingHorizontal: 12 }}>
               <CustomHeader
                 heading={{ text: '' }}
-                left={loggedInUserType === 'cfa' ? [] : ['tabs']}
+                left={showCreditLimit ? ['allDivisions', 'tabs'] : ['tabs']}
                 right={['search', 'filter', 'calendar', 'other', 'pagination']}
                 pagination={{
                   startRecord: isZonoIndiaV1
