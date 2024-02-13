@@ -144,6 +144,7 @@ export interface ChannelDetails {
   teamMembers?: ChannelTeamMember[];
   latestMessage?: string;
   latestMessageTimeToken?: string;
+  latestTransactionMessage?: string;
   type: string;
   isActive: boolean;
 }
