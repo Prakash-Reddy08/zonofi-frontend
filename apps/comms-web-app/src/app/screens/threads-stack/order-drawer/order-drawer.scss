@@ -4,6 +4,8 @@
   --tag-green__color: #00c17f;
   --tag-blue__background: #4481b41a;
   --tag-blue__color: #4481b4;
+  --tag-orange__background: #f089431a;
+  --tag-orange__text: #f08943;
   --font-black__color: #1d1d22;
   --font-blue__color: #4481b4;
   --item--header__color: #808285;
@@ -49,19 +51,22 @@
           text-transform: uppercase;
         }
 
-        &__submitted {
+        &__addingItems,
+        &__submitted,
+        &__approved,
+        &__confirmed {
           background: var(--tag-green__background);
-          color: var(--tag-green__color);
+          color: var(--tag-green__text);
         }
 
-        &__approved {
-          background: var(--tag-green__background);
-          color: var(--tag-green__color);
+        &__waitingForCNF {
+          background: var(--tag-orange__background);
+          color: var(--tag-orange__text);
         }
 
         &__billed {
           background: var(--tag-blue__background);
-          color: var(--tag-blue__color);
+          color: var(--tag-blue__text);
         }
       }
 
@@ -182,6 +187,49 @@
       align-items: center;
       gap: 4px;
       cursor: pointer;
+    }
+  }
+
+  .status-history {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+      background: var(--white__background);
+      box-shadow: 0px 3px 6px var(--shadow__color);
+      padding: 16px;
+      gap: 8px;
+
+      .date {
+        font: normal normal 600 12px/20px var(--font-family);
+        color: var(--font-black__color);
+      }
+
+      .log-item {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 2px;
+
+        &__text {
+          font: normal normal normal 14px/20px var(--font-family);
+          color: var(--item--header__color);
+        }
+
+        &__highlight {
+          font: normal normal normal 14px/20px var(--font-family);
+          color: var(--font-black__color);
+        }
+
+        &__footer {
+          font: normal normal normal 10px/20px var(--font-family);
+          color: var(--item--header__color);
+        }
+      }
     }
   }
 
