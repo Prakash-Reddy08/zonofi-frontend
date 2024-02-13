@@ -40,12 +40,14 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   const navigate = useNavigate();
   const [fetch, response] = useGetOrderDetailsMutation();
   const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
-  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedTab, setSelectedTab] = useState('details');
   const loggedInUserType = useGetLoggedInUserType();
-  const orderData = useMemo(() => response?.data, [response]);
+  const [isLoading, setIsLoading] = useState(true);
+  const orderData = useMemo(() => response?.data, [response?.data]);
+
+  const isMountedRef = React.useRef(true);
 
   const getOrder = () => {
     fetch({
@@ -65,7 +67,13 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   const ProductDetails = () => (
     <>
       {orderData?.lines?.map((orderline, index) => (
-        <ProductCard key={index} orderline={orderline} />
+        <ProductCard
+          key={index}
+          orderId={orderId}
+          customerId={customerId}
+          getOrder={getOrder}
+          orderline={orderline}
+        />
       ))}
     </>
   );
@@ -119,9 +127,22 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
     }
   }, [approveOrderResponse]);
 
+  React.useEffect(() => {
+    if (isMountedRef.current) {
+      if (response.isLoading) {
+        setIsLoading(true);
+      }
+
+      isMountedRef.current = false;
+    }
+    if (!isMountedRef.current) {
+      setIsLoading(false);
+    }
+  }, [response]);
+
   return (
     <div className="order-drawer">
-      {response?.isLoading ? (
+      {isLoading ? (
         <LoadingSpinner />
       ) : (
         <>
