@@ -27,6 +27,7 @@ export interface DrawerInput {
   label: string;
   placeholder?: string;
   prefixType?: 'mobile' | 'currency';
+  inputValueType?: 'integer' | 'email' | 'mobileNumber' | 'postalCode';
 }
 
 export interface DrawerBlock {
