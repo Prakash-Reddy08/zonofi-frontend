@@ -55,6 +55,7 @@ export interface CommsState {
   threadListSearchQuery: string;
   isCreateNewThread: boolean;
   isThreadOpenSwitch: boolean;
+  viewOrderDrawer: { state: boolean; orderId: number; customerId: string };
 }
 
 export const initialCommsState: CommsState = {
@@ -82,6 +83,11 @@ export const initialCommsState: CommsState = {
   threadListSearchQuery: '',
   isCreateNewThread: false,
   isThreadOpenSwitch: false,
+  viewOrderDrawer: {
+    state: false,
+    orderId: 0,
+    customerId: '',
+  },
 };
 
 export const commsSlice = createSlice({
@@ -90,6 +96,11 @@ export const commsSlice = createSlice({
   reducers: {
     updateCurrentChannel(state, action: PayloadAction<string>) {
       state.currentChannelId = action.payload;
+      state.viewOrderDrawer = {
+        state: false,
+        orderId: 0,
+        customerId: '',
+      };
     },
     updateChannelListForUnread(
       state,
@@ -249,6 +260,16 @@ export const commsSlice = createSlice({
     updateIsCreateNewThread(state, action: PayloadAction<boolean>) {
       state.isCreateNewThread = action.payload;
     },
+    updateViewOrderDrawerState(
+      state,
+      action: PayloadAction<{
+        state: boolean;
+        orderId: number;
+        customerId: string;
+      }>
+    ) {
+      state.viewOrderDrawer = action.payload;
+    },
     clearAllChannelData(state) {
       state.channels = {};
       state.appChannels = {};
@@ -271,6 +292,11 @@ export const commsSlice = createSlice({
       state.tempThreadsData = {};
       state.threadListSearchQuery = '';
       state.isCreateNewThread = false;
+      state.viewOrderDrawer = {
+        state: false,
+        orderId: 0,
+        customerId: '',
+      };
     },
   },
   extraReducers: (builder) => {
@@ -332,6 +358,7 @@ export const {
   updateThreadListSearchQuery,
   updateIsCreateNewThread,
   toggleViewOpenThreads,
+  updateViewOrderDrawerState,
 } = commsSlice.actions;
 
 export const getCommsSliceState = (rootState: RootState): CommsState =>
@@ -413,4 +440,9 @@ export const getIsCreateNewThread = createSelector(
 export const getViewOpenThreadsState = createSelector(
   getCommsSliceState,
   (state) => state.isThreadOpenSwitch
+);
+
+export const getViewOrderDrawerState = createSelector(
+  getCommsSliceState,
+  (state) => state.viewOrderDrawer
 );
