@@ -169,7 +169,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     }
   };
 
-  const { tabs, requiredInputsValidator } = useDrawer({
+  const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: bulkCfaEdit ? bulkEditRow : cfaDetails,
@@ -193,12 +193,12 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   });
 
   const onSave = () => {
-    const validation = requiredInputsValidator();
+    const validation = inputValidator();
     if (!validation?.isValid) {
       console.log('validation failed: ', validation);
       setErrorModal({
         show: true,
-        message: validation?.errorInputName + ' is a required field',
+        message: validation?.errorMessage,
       });
       return;
     }
