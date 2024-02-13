@@ -91,6 +91,7 @@ export interface Location {
   isActive: boolean;
   divisionData: DivisionDaum[];
   city?: string;
+  cityName?: string;
 }
 export interface DivisionDaum {
   id: string;
