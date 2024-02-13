@@ -1,6 +1,4 @@
 import {
-  ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   checkRouteType,
   LinearGradientCard,
   LoadingSpinner,
@@ -16,10 +14,14 @@ import {
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Header } from '@zonofi/commerce-design-system';
-import { ROUTES } from '../../../navigation';
+import {
+  PaymentDetailsHeader,
+  PaymentDetailsSummary,
+} from '@zonofi/commerce-masters-stack';
+
 import LinearGradient from 'react-native-linear-gradient';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { View } from 'react-native';
 
 export const PaymentDetailsScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -51,6 +53,18 @@ export const PaymentDetailsScreen: React.FC = () => {
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, paddingBottom: '0.2%' }}
     >
+      <View style={{marginHorizontal: 10}}>
+      <PaymentDetailsHeader
+        title={Strings.PAYMENT_DETAIL}
+        goBack={() => {
+          navigate(goBackPath, { state: location.state });
+        }}
+        totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
+      />
+      <PaymentDetailsSummary paymentDetails={response?.data} />
+      </View>
+    
+
       <LinearGradientCard
         cardStyle={{
           flex: 1,
@@ -60,19 +74,9 @@ export const PaymentDetailsScreen: React.FC = () => {
           borderRadius: 10,
           marginHorizontal: 10,
           marginTop: checkSales ? 20 : 10,
+
         }}
       >
-        <Header
-          title={Strings.PAYMENT_DETAIL}
-          navBack={() => {
-            navigate(goBackPath, { state: location.state });
-          }}
-          totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
-          allowDateFilter={false}
-          allowFilter={false}
-          allowSearch={false}
-          allowPagination={false}
-        />
         {response?.isLoading ? (
           <LoadingSpinner size={'large'} />
         ) : (
