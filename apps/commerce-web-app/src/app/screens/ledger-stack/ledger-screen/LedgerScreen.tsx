@@ -143,6 +143,7 @@ export const LedgerScreen: React.FC = () => {
   const [dateSelectionRange, setDateSelectionRange] = useState(
     location.state?.dateSelectionRange ?? defaultDateRange
   );
+  const loggedInUserType = useGetLoggedInUserType();
   const [selectedTab, setSelectedTab] = useState(0);
   const startDate = moment(
     new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
@@ -183,7 +184,10 @@ export const LedgerScreen: React.FC = () => {
   useEffect(() => {
     if (!isCfaOrPrincipalView) {
       getConfigDetails({
-        workspaceId: principalWorkspaceDetails.sellerId,
+        workspaceId:
+          loggedInUserType === 'distributor'
+            ? principalWorkspaceDetails.sellerId
+            : workspaceId,
         module: ConfigModule.CREDIT_LIMIT,
         rollback: false,
       });
@@ -380,13 +384,14 @@ export const LedgerScreen: React.FC = () => {
 
   useEffect(() => {
     if (showCreditLimit) {
-
       const payloadData = {
         ...commonPayload,
-        startDate: moment(new Date(
-          moment().subtract(365, 'days').format('YYYY-MM-DD')
-        )).format('YYYY-MM-DD'),
-        endDate:moment(new Date(moment().format('YYYY-MM-DD'))).format('YYYY-MM-DD'),
+        startDate: moment(
+          new Date(moment().subtract(365, 'days').format('YYYY-MM-DD'))
+        ).format('YYYY-MM-DD'),
+        endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+          'YYYY-MM-DD'
+        ),
         searchKey: '',
         sortBy: sortBy,
         sortDirection: sortDirection,
