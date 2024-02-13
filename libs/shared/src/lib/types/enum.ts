@@ -379,6 +379,7 @@ export enum OrderImportSourceEnum {
   EMAIL = 'e-mail',
   MANUAL = 'manual',
   DTERP = 'dt-erp',
+  WHATSAPP = 'whatsapp'
 }
 
 export enum ReturnsTooltipTagsEnum {
