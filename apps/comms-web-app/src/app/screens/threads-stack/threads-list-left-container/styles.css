@@ -2,3 +2,8 @@
     font: 'unset';
     background: red;
  }
+
+ .pn-avatar__mini{
+ margin-left: 11px;
+ color: black;
+ }

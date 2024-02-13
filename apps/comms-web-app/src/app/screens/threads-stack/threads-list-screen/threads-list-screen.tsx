@@ -18,6 +18,13 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.flexRow,
     height: '100%',
     width: '100%',
+    borderColor: '#BFC0C2',
+    borderStyle: 'solid',
+    borderLeftWidth: 1,
+    borderTopWidth: 1,
+    // borderBottomWidth: 1,
+    borderTopLeftRadius: 4,
+    // borderBottomLeftRadius: 4,
   },
   container: {
     ...globalStyles.flex22Percent,
@@ -64,12 +71,7 @@ export const ThreadsListScreen: React.FC = () => {
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
 
   return (
-    <ListingPageBaseLayout
-      colors={Object.values([
-        theme.table.linearGradient.primary,
-        theme.table.linearGradient.secondary,
-      ])}
-    >
+    <ListingPageBaseLayout colors={['']}>
       <main style={styles.main}>
         <div style={styles.container}>
           <section style={styles.leftSection}>
