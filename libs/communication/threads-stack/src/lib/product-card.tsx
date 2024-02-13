@@ -1,10 +1,20 @@
 import React from 'react';
-import { ThemeContext, Theme, colors, Tag } from '@zonofi/shared';
+import {
+  ThemeContext,
+  Theme,
+  colors,
+  Tag,
+  getFormattedAmount,
+} from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';
 import { Z_SVGS } from '@zonofi/seller-design-system';
+import { LineData } from '@zonofi/seller-rtk-store';
 
-interface ProductCard {}
+interface ProductCard {
+  orderline: LineData;
+}
+
 type stylekey =
   | 'container'
   | 'greyText'
@@ -44,7 +54,7 @@ const getStyles = (theme: Theme): Record<stylekey, React.CSSProperties> => ({
   },
 });
 
-export const ProductCard: React.FC<ProductCard> = () => {
+export const ProductCard: React.FC<ProductCard> = ({ orderline }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
   const tagStyle = {
@@ -101,7 +111,7 @@ export const ProductCard: React.FC<ProductCard> = () => {
               gap: 2,
             }}
           >
-            <div>SKU: 00437473843764</div>
+            <div>{`SKU: ${orderline.productVariant.sku}`}</div>
             <Tag
               label="OFFER APPLIED"
               style={tagStyle}
@@ -124,11 +134,13 @@ export const ProductCard: React.FC<ProductCard> = () => {
             ...styles.blackText,
           }}
         >
-          <div>Computer Sortex Single Boiled Rice</div>
-          <div>20</div>
+          <div>{orderline.productVariant.translations?.[0]?.name ?? ''}</div>
+          <div>{orderline.quantity ?? '0'}</div>
         </section>
       </section>
-      <section style={styles.greyText}>Price: ₹ 394.2 · MOQ: 10</section>
+      <section style={styles.greyText}>{`Price: ${getFormattedAmount(
+        Number(orderline.unitPrice ?? 0)
+      )} · MOQ: ${orderline.minOrderQty}`}</section>
       <div style={styles.divider} />
       <footer
         style={{
@@ -143,7 +155,9 @@ export const ProductCard: React.FC<ProductCard> = () => {
             gap: 2,
           }}
         >
-          <div style={styles.totalItemText}>Total: ₹ 3000.00</div>
+          <div style={styles.totalItemText}>{`Total: ${getFormattedAmount(
+            Number(orderline.linePriceWithTax ?? 0)
+          )}`}</div>
 
           <Icon
             type="antdesign"

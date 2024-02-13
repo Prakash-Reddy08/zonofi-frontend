@@ -61,8 +61,8 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   const productsList = Array(10).fill(0);
   const ProductDetails = () => (
     <>
-      {productsList.map((item) => (
-        <ProductCard />
+      {orderData?.lines?.map((orderline, index) => (
+        <ProductCard key={index} orderline={orderline} />
       ))}
     </>
   );
