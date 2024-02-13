@@ -49,6 +49,7 @@ import { useDrawer, useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import { Hoverable } from 'react-native-web-hover';
 import { SelectChangeEvent } from '@mui/material';
 import Icon from 'react-native-easy-icon';
+import { useLocation } from 'react-router-dom';
 
 export const DivisionScreen: React.FC = () => {
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
@@ -62,6 +63,7 @@ export const DivisionScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [showSearchCard, setShowSearchCard] = useState(true);
   const loggedInUserType = useGetLoggedInUserType();
+  const location = useLocation();
 
   const workspaceId = selectedPrincipal?.sellerId;
 
@@ -388,6 +390,12 @@ export const DivisionScreen: React.FC = () => {
     setSelectedHeadDivisionDetails(undefined);
   };
 
+  useEffect(() => {
+    if (location?.state && location?.state?.selectedTab === 0) {
+      setSelectedTab(0);
+    }
+  }, [location]);
+
   return (
     <>
       <LinearGradientCard
@@ -445,7 +453,12 @@ export const DivisionScreen: React.FC = () => {
                         label={'Add New Head Division'}
                       />,
                     ]
-                  : [<CreateDropdown name="division" label="Add New Division" />]
+                  : [
+                      <CreateDropdown
+                        name="division"
+                        label="Add New Division"
+                      />,
+                    ]
                 : []
             }
           />

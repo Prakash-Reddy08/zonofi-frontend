@@ -8,6 +8,6 @@ export const bulkDivisionUploadConfig: Record<
     name: 'Division Name',
   },
   code: { name: 'Code' },
-  headerDivision: { name: 'Header Division' },
+  headerDivision: { name: 'Header Division Code' },
   actions: { name: '', field: 'component' },
 };

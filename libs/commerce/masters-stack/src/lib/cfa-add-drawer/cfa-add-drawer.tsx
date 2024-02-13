@@ -239,6 +239,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       businessPan: bulkEditRow?.businessPan,
       pinCode: bulkEditRow?.pin,
       state: bulkEditRow?.state?.label,
+      stateCode: bulkEditRow?.state?.value,
       country: bulkEditRow?.country,
       city: bulkEditRow?.city,
       mobileNumber: bulkEditRow?.phone ?? '',

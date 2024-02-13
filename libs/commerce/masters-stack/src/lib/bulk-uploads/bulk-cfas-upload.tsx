@@ -34,6 +34,7 @@ import {
   ListInputItemOptions,
   Modal,
   SelectDropDown,
+  TableSkeleton,
   ThemeContext,
   colors,
   getConfigValue,
@@ -187,9 +188,37 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
     handleNavigate
   );
 
+  const parseData = async () => {
+    let temp = convertedData?.map((item: any) => {
+      console.log('item: ', item);
+      const selectedState = stateOptions?.find((state) => {
+        return (
+          state?.label?.toLowerCase()?.trim() ===
+          item?.state?.toString()?.toLowerCase()
+        );
+      });
+      if (selectedState) {
+        return {
+          ...item,
+          stateCode: selectedState?.value,
+          country: 'IN',
+        };
+      }
+      return {
+        ...item,
+        state: '-',
+        stateCode: '',
+        country: 'IN',
+      };
+    });
+    setEditableData(temp);
+  };
+
   useEffect(() => {
-    setEditableData(convertedData);
-  }, [convertedData]);
+    parseData();
+  }, [convertedData, stateOptions]);
+
+  console.log('editableData: ', editableData);
 
   useEffect(() => {
     setProceedModal(false);
@@ -376,26 +405,33 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
   };
 
   const postCfas = () => {
-    const cfas = editableData?.map((i: any) => {
-      console.log('i', i);
+    const cfas = editableData?.map((item: any) => {
       return {
         companyCode: companyCode,
-        fulfillmentLocationCode: i?.cfaCode
-          ? i?.cfaCode
-          : i?.code
-          ? i?.code
+        fulfillmentLocationCode: item?.cfaCode
+          ? item?.cfaCode
+          : item?.code
+          ? item?.code
           : '',
         GSTNumber: '',
-        supplierName: i?.cfaName ? i?.cfaName : i?.name ? i?.name : '',
+        supplierName: item?.cfaName
+          ? item?.cfaName
+          : item?.name
+          ? item?.name
+          : '',
         isActive: true,
-        stateCode: i?.state ? i?.state : i?.state?.value ? i?.state?.value : '',
-        cityName: i?.city ?? '',
-        email: i?.email ?? '',
+        stateCode: item?.stateCode,
+        cityName: item?.city ?? '',
+        email: item?.email ?? '',
         fulfillmentAddress: '',
         businessPan: '',
-        postalCode: i?.pinCode ? i?.pinCode : i?.pin ? i?.pin : '',
-        country: i?.country ?? '',
-        phone: i?.phone ? i?.phone : i?.mobileNumber ? i?.mobileNumber : '',
+        postalCode: item?.pinCode ? item?.pinCode : item?.pin ? item?.pin : '',
+        country: item?.country ?? '',
+        phone: item?.phone
+          ? item?.phone
+          : item?.mobileNumber
+          ? item?.mobileNumber
+          : '',
       };
     });
 
@@ -491,11 +527,15 @@ export const BulkCfas = ({ convertedData, fileName }: any) => {
         />
         <AppliedSmartFilterView />
       </View>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(editableData ?? []) ?? []}
-        wrapperClassName="fixActionColumn"
-      />
+      {getStatesAPIResponse?.isFetching ? (
+        <TableSkeleton columnCount={5} />
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={getRowCellDataMap(editableData ?? []) ?? []}
+          wrapperClassName="fixActionColumn"
+        />
+      )}
       <View style={{ marginTop: 15, alignSelf: 'flex-end' }}>
         <Button
           variant={'gradient'}
