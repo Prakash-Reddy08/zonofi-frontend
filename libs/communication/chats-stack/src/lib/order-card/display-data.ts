@@ -14,7 +14,7 @@ export const displayData = (
   addingItems: {
     header: {
       text: 'A new "<strong>Order</strong>" is created by <strong>X</strong> customer.',
-      replace: ['addInfo', 'ownerDetails', 'firstName'],
+      replace: ['buyerDetails', 'workspaceName'],
     },
     information: [
       { key: 'PO Number:', value: ['addInfo', 'poNumber'] },
@@ -27,7 +27,7 @@ export const displayData = (
   submitted: {
     header: {
       text: 'You have received new "<strong>Order</strong>" from <strong>X</strong> customer.',
-      replace: ['addInfo', 'ownerDetails', 'firstName'],
+      replace: ['buyerDetails', 'workspaceName'],
     },
     information: [
       { key: 'Order Number:', value: ['addInfo', 'refOrderNumber'] },
@@ -40,7 +40,7 @@ export const displayData = (
   approved: {
     header: {
       text: 'You have approved the “<strong>Order</strong>” of <strong>X</strong> customer.',
-      replace: ['addInfo', 'ownerDetails', 'firstName'],
+      replace: ['buyerDetails', 'workspaceName'],
     },
     information: [
       { key: 'Order Number:', value: ['addInfo', 'refOrderNumber'] },
@@ -100,7 +100,7 @@ export const displayData = (
       { key: 'Order Type:', value: ['addInfo', 'orderType'] },
       {
         key: 'Invoice Amount:',
-        value: ['addInfo', 'invoiceAmount'],
+        value: ['addInfo', 'totalWithTax'],
         type: 'amount',
       },
     ],

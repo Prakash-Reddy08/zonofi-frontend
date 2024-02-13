@@ -3,6 +3,7 @@ import {
   OrderSummary,
   ProductCard,
   OrderDetails,
+  OrderStatusHistory,
 } from '@zonofi/comms-threads-stack';
 import {
   getSelectedPrincipalAccount,
@@ -86,7 +87,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
           selectedPrincipal?.spaceName
         )
       );
-    } else if (loggedInUserType === 'principal') {
+    } else {
       navigate(
         `${CFA_COMMERCE_ROUTES_VARIABLES.ORDERS_VIEW_DETAILS(
           orderData?.id
@@ -114,7 +115,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
       <OrderDetails orderData={orderData} handleNavigate={handleNavigate} />
     ),
     products: <ProductDetails />,
-    statusHistory: <div>status history</div>,
+    statusHistory: <OrderStatusHistory orderId={orderId} />,
   };
 
   useEffect(() => {

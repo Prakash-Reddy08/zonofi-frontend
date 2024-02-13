@@ -44,9 +44,10 @@ import {
   OrderLogsTypes,
   UpdatePoFileRequest,
   UpdatePoFileResponse,
+  Audit,
 } from './model';
 import { ListInputItemOptions, addListInputItems } from '../filter';
-import { updateCartSummary, updatePOFile, updatePOFileLine } from './slice';
+import { updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
 import _ from 'lodash';
 
@@ -835,7 +836,10 @@ export const ordersApi = Api.injectEndpoints({
       }),
     }),
 
-    getOrdersLogs: builder.mutation<any, OrderLogsRequest>({
+    getOrdersLogs: builder.mutation<
+      { [key: string]: Audit[] },
+      OrderLogsRequest
+    >({
       query: (args) => ({
         url: `commerce-v2/order-logs`,
         method: 'POST',

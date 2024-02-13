@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { OrderStatusEnum } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import _ from 'lodash';
+import { getOrderCardVariant } from '@zonofi/comms-helpers';
 
 /* eslint-disable-next-line */
 export interface OrderSummaryProps {
@@ -25,18 +25,10 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
   setSelectedTab,
   onClose,
 }) => {
-  const statusVariant = useMemo(() => {
-    switch (status) {
-      case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
-        return 'submitted';
-      case OrderStatusEnum.APPROVED:
-        return 'approved';
-      case OrderStatusEnum.BILLED:
-        return 'billed';
-      default:
-        return 'submitted';
-    }
-  }, [status]);
+  const statusVariant = useMemo(
+    () => getOrderCardVariant(status || ''),
+    [status]
+  );
 
   const data = [
     { header: 'SKU Count', value: skuCount },
@@ -50,7 +42,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
         <span>
           <span className="text">Order Details</span>
           <span className={`tag tag__${statusVariant}`}>
-            <span className="tag__text">{status}</span>
+            <span className="tag__text">{statusVariant}</span>
           </span>
         </span>
         <COMMS_SVGS.CloseCross className="cross-icon" onClick={onClose} />
