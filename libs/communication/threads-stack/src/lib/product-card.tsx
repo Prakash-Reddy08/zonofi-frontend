@@ -10,6 +10,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import Icon from 'react-native-easy-icon';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { LineData } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 
 interface ProductCard {
   orderline: LineData;
@@ -112,18 +113,20 @@ export const ProductCard: React.FC<ProductCard> = ({ orderline }) => {
             }}
           >
             <div>{`SKU: ${orderline.productVariant.sku}`}</div>
-            <Tag
-              label="OFFER APPLIED"
-              style={tagStyle}
-              fontSize={8}
-              iconLeft={
-                <img
-                  src={Z_SVGS.DoubleTick}
-                  style={{ height: 12, width: 12 }}
-                  alt="double tick check"
-                />
-              }
-            />
+            {!isEmpty(orderline.promotionIds) && (
+              <Tag
+                label="OFFER APPLIED"
+                style={tagStyle}
+                fontSize={8}
+                iconLeft={
+                  <img
+                    src={Z_SVGS.DoubleTick}
+                    style={{ height: 12, width: 12 }}
+                    alt="double tick check"
+                  />
+                }
+              />
+            )}
           </div>
           <div>Quantity</div>
         </section>

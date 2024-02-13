@@ -1,7 +1,14 @@
 import React from 'react';
 import Icon from 'react-native-easy-icon';
 
-export const OrderActionButton = () => {
+interface OrderActionButton {
+  handleApprove: () => void;
+  handleReject: () => void;
+}
+export const OrderActionButton: React.FC<OrderActionButton> = ({
+  handleApprove,
+  handleReject,
+}) => {
   const [buttonColor, setButtonColor] = React.useState({
     approve: '#4481B4',
     reject: '#EA0500',
@@ -26,6 +33,7 @@ export const OrderActionButton = () => {
         className="button approve"
         onMouseEnter={onApproveMouseEnter}
         onMouseLeave={onApproveMouseLeave}
+        onClick={handleApprove}
       >
         <Icon
           color={buttonColor.approve}
@@ -40,6 +48,7 @@ export const OrderActionButton = () => {
         className="button reject"
         onMouseEnter={onRejectMouseEnter}
         onMouseLeave={onRejectMouseLeave}
+        onClick={handleReject}
       >
         <Icon
           color={buttonColor.reject}

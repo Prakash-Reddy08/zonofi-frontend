@@ -9,11 +9,14 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetOrderDetailsMutation,
+  useUpdateOrderByCfaMutation,
+  useUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import './order-drawer.scss';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  OrderStatusEnum,
   getFormattedAmount,
 } from '@zonofi/shared';
 import { OrderActionButton } from './order-action-button';
@@ -35,30 +38,29 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
 }) => {
   const navigate = useNavigate();
   const [fetch, response] = useGetOrderDetailsMutation();
+  const [approveOrder, approveOrderResponse] = useUpdateOrderMutation();
+  const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedTab, setSelectedTab] = useState('details');
   const loggedInUserType = useGetLoggedInUserType();
-
-  useEffect(() => {
-    if (open)
-      fetch({
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        orderId,
-        dispatchFilters: false,
-        body: {
-          includeInvoice: true,
-          includeTax: true,
-          includeCustomer: true,
-          includePromotions: true,
-          customerId,
-        },
-      });
-  }, [open]);
-
   const orderData = useMemo(() => response?.data, [response]);
 
-  const productsList = Array(10).fill(0);
+  const getOrder = () => {
+    fetch({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      orderId,
+      dispatchFilters: false,
+      body: {
+        includeInvoice: true,
+        includeTax: true,
+        includeCustomer: true,
+        includePromotions: true,
+        customerId,
+      },
+    });
+  };
+
   const ProductDetails = () => (
     <>
       {orderData?.lines?.map((orderline, index) => (
@@ -84,6 +86,20 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
     }
   };
 
+  const handleApprove = () => {
+    approveOrder({
+      workspaceId: workspaceId,
+      body: [
+        {
+          orderId: orderId,
+          status: OrderStatusEnum.APPROVED,
+        },
+      ],
+    });
+  };
+
+  const handleReject = () => {};
+
   const tabs = {
     details: (
       <OrderDetails orderData={orderData} handleNavigate={handleNavigate} />
@@ -91,6 +107,16 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
     products: <ProductDetails />,
     statusHistory: <div>status history</div>,
   };
+
+  useEffect(() => {
+    if (open) getOrder();
+  }, [open, orderId]);
+
+  React.useEffect(() => {
+    if (approveOrderResponse.isSuccess) {
+      getOrder();
+    }
+  }, [approveOrderResponse]);
 
   return (
     <div className="order-drawer">
@@ -106,8 +132,14 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
       />
       <div className="tab-container">
         <div className="selected-tab">{tabs[selectedTab]}</div>
-        <OrderActionButton />
       </div>
+      {loggedInUserType !== 'distributor' &&
+        orderData?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
+          <OrderActionButton
+            handleApprove={handleApprove}
+            handleReject={handleReject}
+          />
+        )}
     </div>
   );
 };
