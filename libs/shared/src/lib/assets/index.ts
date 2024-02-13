@@ -63,6 +63,7 @@ import HoverActive from './svgs/HoverActive.svg';
 import Default from './svgs/Default.svg';
 import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
+import CommsSearchIcon from './svgs/commsSearchIcon.svg';
 
 
 export const SHARED_SVGS = {
@@ -126,4 +127,5 @@ export const SHARED_SVGS = {
   Default,
   DetailsGreen: DetailsGreen,
   Details: Details,
+  CommsSearchIcon,
 };

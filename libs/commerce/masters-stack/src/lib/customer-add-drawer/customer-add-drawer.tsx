@@ -248,7 +248,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
-  const { tabs, requiredInputsValidator } = useDrawer({
+  const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: customerDetails,
@@ -286,12 +286,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   });
 
   const onSave = () => {
-    const validation = requiredInputsValidator();
+    const validation = inputValidator();
     if (!validation?.isValid) {
       console.log('validation failed: ', validation);
       setErrorModal({
         show: true,
-        message: validation?.errorInputName + ' is a required field',
+        message: validation?.errorMessage,
       });
       return;
     }

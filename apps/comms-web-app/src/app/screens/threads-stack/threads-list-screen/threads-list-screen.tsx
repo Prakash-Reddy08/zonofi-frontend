@@ -24,6 +24,13 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.flexRow,
     height: '100%',
     width: '100%',
+    borderColor: '#BFC0C2',
+    borderStyle: 'solid',
+    borderLeftWidth: 1,
+    borderTopWidth: 1,
+    // borderBottomWidth: 1,
+    borderTopLeftRadius: 4,
+    // borderBottomLeftRadius: 4,
   },
   container: {
     ...globalStyles.flex22Percent,
@@ -89,7 +96,6 @@ export const ThreadsListScreen: React.FC = () => {
     >
       <div
         style={{
-          background: theme.table.linearGradient.primary,
           borderRadius: 4,
           overflow: 'hidden',
           flex: 1,

@@ -45,6 +45,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
   const [filteredListData, setFilteredListData] = useState(
     listItemsData?.listItems ?? []
   );
+  const [select, setSelect] = useState(0)
 
   React.useEffect(() => {
     const filteredData = !_.isEmpty(searchText)
@@ -72,14 +73,15 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                   style={{
                     height: 35,
                     minWidth: 180,
+                    marginRight: 10,
                     justifyContent: 'space-between',
-                    borderTopLeftRadius: index === 0 ? 4 : 0,
-                    borderBottomLeftRadius: index === 0 ? 4 : 0,
-                    borderTopRightRadius: index === tabs?.length - 1 ? 4 : 0,
-                    borderBottomRightRadius: index === tabs?.length - 1 ? 4 : 0,
+                    borderTopLeftRadius: select === 42 ? 4 : 0,
+                    borderBottomLeftRadius: select === 42 ?  4 : 0,
+                    borderTopRightRadius: select === 42 ? 4 : 0,
+                    borderBottomRightRadius: select === 42 ? 4 : 0,
                     borderWidth: 1,
                     borderColor:
-                      selectedTab === index
+                    select === 42 
                         ? theme.selectedTab.color
                         : '#DFE0E0',
                     alignItems: 'center',
@@ -91,7 +93,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                   <View
                     style={{
                       borderColor:
-                        selectedTab === index
+                      select 
                           ? theme.selectedTab.color
                           : '#DFE0E040',
                     }}
@@ -99,7 +101,7 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
                     <Text
                       style={{
                         color:
-                          selectedTab === index
+                        select 
                             ? theme.selectedTab.color
                             : '#808285',
                         ...theme.fontConfig.bold,
@@ -122,10 +124,11 @@ export const SwitchTabs: React.FC<SwitchTabsProps> = ({
               }
               ref={popupRef}
               onOpen={() => {
-                setSelectedTab(index);
+                setSelect(42);
                 setShowDropdown(true);
               }}
               onClose={() => {
+                setSelect(0);
                 setShowDropdown(false);
               }}
               on={['click']}

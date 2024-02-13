@@ -1198,6 +1198,9 @@ export const OrderDetailsScreen: React.FC = () => {
       console.log('updateCoNumberResponse: ', updateCoNumberResponse);
       fetch(getPayload());
       setSelectedIds([]);
+      getOrderDetailsSummary(getPayload());
+      dispatch(updateSearchActive(false));
+      dispatch(updateSearchKey(''));
       coPopUpRef?.current?.close();
     }
   }, [updateCoNumberResponse]);

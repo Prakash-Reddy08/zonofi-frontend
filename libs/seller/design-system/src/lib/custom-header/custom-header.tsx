@@ -44,7 +44,7 @@ export type HeaderFeatures =
   | 'break'
   | 'msg'
   | 'customComponent'
-  ;
+  | 'allDivisions';
 
 export type AddMembersContent = { entity: string; onClick: () => void };
 interface ListItem {
@@ -181,6 +181,18 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             </Text>
           )}
         </View>
+      ) : null,
+    },
+    {
+      id: 'allDivisions',
+      content: tabs ? (
+        <SwitchTabs
+          tabs={['All Divisions']}
+          selectedTab={tabs.selectedTab}
+          setSelectedTab={tabs.setSelectedTab}
+          dropDownTabs={tabs.dropDownTabs ?? []}
+          listItemsData={listItemsDropDownData}
+        />
       ) : null,
     },
     {
