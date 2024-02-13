@@ -317,7 +317,7 @@ export enum Environment {
 }
 
 export enum OrderStatusEnum {
-  CREATED = 'Created',
+  CREATED = 'OrderCreated',
   ADDING_ITEMS = 'AddingItems',
   ARRANGING_PAYMENT = 'ArrangingPayment',
   PAYMENT_AUTHORIZED = 'PaymentAuthorized',
@@ -379,7 +379,7 @@ export enum OrderImportSourceEnum {
   EMAIL = 'e-mail',
   MANUAL = 'manual',
   DTERP = 'dt-erp',
-  WHATSAPP = 'whatsapp'
+  WHATSAPP = 'whatsapp',
 }
 
 export enum ReturnsTooltipTagsEnum {

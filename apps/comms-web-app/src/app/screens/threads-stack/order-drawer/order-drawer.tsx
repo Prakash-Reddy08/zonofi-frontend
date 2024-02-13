@@ -17,6 +17,7 @@ import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   OrderStatusEnum,
+  LoadingSpinner,
   getFormattedAmount,
 } from '@zonofi/shared';
 import { OrderActionButton } from './order-action-button';
@@ -120,26 +121,34 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
 
   return (
     <div className="order-drawer">
-      <OrderSummary
-        status={orderData?.status || ''}
-        skuCount={orderData?.skucount.toString() || ''}
-        schemeSavings={getFormattedAmount(Number(orderData?.discount))}
-        netOrderValue={getFormattedAmount(Number(orderData?.subTotalWithTax))}
-        tabs={Object.keys(tabs)}
-        selectedTab={selectedTab}
-        setSelectedTab={setSelectedTab}
-        onClose={onClose}
-      />
-      <div className="tab-container">
-        <div className="selected-tab">{tabs[selectedTab]}</div>
-      </div>
-      {loggedInUserType !== 'distributor' &&
-        orderData?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
-          <OrderActionButton
-            handleApprove={handleApprove}
-            handleReject={handleReject}
+      {response?.isLoading ? (
+        <LoadingSpinner />
+      ) : (
+        <>
+          <OrderSummary
+            status={orderData?.status || ''}
+            skuCount={orderData?.skucount.toString() || ''}
+            schemeSavings={getFormattedAmount(Number(orderData?.discount))}
+            netOrderValue={getFormattedAmount(
+              Number(orderData?.subTotalWithTax)
+            )}
+            tabs={Object.keys(tabs)}
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+            onClose={onClose}
           />
-        )}
+          <div className="tab-container">
+            <div className="selected-tab">{tabs[selectedTab]}</div>
+          </div>
+          {loggedInUserType !== 'distributor' &&
+            orderData?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER && (
+              <OrderActionButton
+                handleApprove={handleApprove}
+                handleReject={handleReject}
+              />
+            )}
+        </>
+      )}
     </div>
   );
 };

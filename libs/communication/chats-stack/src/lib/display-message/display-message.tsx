@@ -286,9 +286,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         <div className="pn-msg__wrapper">
           {renderTextMessage()}
           {envelope.message.data && (
-            <OrderCard
-              data={(envelope.message.data as OrderMessage)?.addInfo}
-            />
+            <OrderCard data={envelope.message.data as OrderMessage} />
           )}
         </div>
       );

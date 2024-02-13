@@ -1,5 +1,5 @@
 import { CreateOrderResponse } from '@zonofi/seller-rtk-store';
-import { getFormattedAmount } from '@zonofi/shared';
+import { OrderStatusEnum, getFormattedAmount } from '@zonofi/shared';
 import moment from 'moment';
 import React from 'react';
 import Icon from 'react-native-easy-icon';
@@ -72,18 +72,20 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
           </div>
         </div>
       </div>
-      <div className="card">
-        <div className="item__header">Link</div>
-        <div className="item__link" onClick={handleNavigate}>
-          <Icon
-            name="external-link-alt"
-            type="font-awesome5"
-            color="#4481B4"
-            size={14}
-          />
-          View in Orders
+      {orderData?.status !== OrderStatusEnum.ADDING_ITEMS && (
+        <div className="card">
+          <div className="item__header">Link</div>
+          <div className="item__link" onClick={handleNavigate}>
+            <Icon
+              name="external-link-alt"
+              type="font-awesome5"
+              color="#4481B4"
+              size={14}
+            />
+            View in Orders
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

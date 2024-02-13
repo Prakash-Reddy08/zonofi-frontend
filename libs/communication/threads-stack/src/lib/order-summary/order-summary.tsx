@@ -53,7 +53,7 @@ export const OrderSummary: React.FC<OrderSummaryProps> = ({
             <span className="tag__text">{status}</span>
           </span>
         </span>
-        <COMMS_SVGS.CloseCross onClick={onClose} />
+        <COMMS_SVGS.CloseCross className="cross-icon" onClick={onClose} />
       </div>
       <div className="item-container">
         {data.map(({ header, value, color }) => (

@@ -96,6 +96,11 @@ export const commsSlice = createSlice({
   reducers: {
     updateCurrentChannel(state, action: PayloadAction<string>) {
       state.currentChannelId = action.payload;
+      state.viewOrderDrawer = {
+        state: false,
+        orderId: 0,
+        customerId: '',
+      };
     },
     updateChannelListForUnread(
       state,
@@ -287,6 +292,11 @@ export const commsSlice = createSlice({
       state.tempThreadsData = {};
       state.threadListSearchQuery = '';
       state.isCreateNewThread = false;
+      state.viewOrderDrawer = {
+        state: false,
+        orderId: 0,
+        customerId: '',
+      };
     },
   },
   extraReducers: (builder) => {

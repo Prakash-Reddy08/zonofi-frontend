@@ -4,39 +4,47 @@ import './order-card.scss';
 import Parser from 'html-react-parser';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { displayData } from './display-data';
-import { OrderMessageAddInfo } from '@zonofi/seller-rtk-store';
+import { OrderMessage } from '@zonofi/seller-rtk-store';
 import { OrderStatusEnum, currencyFormat } from '@zonofi/shared';
 
 interface OrderCardProps {
-  data: OrderMessageAddInfo;
+  data: OrderMessage;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
   const variant = useMemo(() => {
-    switch (data?.status) {
+    switch (data?.addInfo?.status) {
+      case OrderStatusEnum.CREATED:
+        return 'addingItems';
       case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
         return 'submitted';
       case OrderStatusEnum.APPROVED:
         return 'approved';
+      case OrderStatusEnum.WAITING_FOR_CONFIRMATION:
+        return 'waitingForCNF';
+      case OrderStatusEnum.CONFIRMED:
+        return 'confirmed';
       case OrderStatusEnum.BILLED:
         return 'billed';
       default:
         return 'submitted';
     }
-  }, [data?.status]);
+  }, [data?.addInfo?.status]);
 
   const getValue = (keys: string[]) => {
-    let value: any = data;
+    let value = data;
 
     for (const key of keys) {
       value = value?.[key];
     }
 
-    return value || '';
+    return (value as unknown as string) || '-';
   };
 
   const cardData = useMemo(() => {
-    const values = displayData(data.orderId, data.inviteId)[variant];
+    const values = displayData(data?.addInfo?.orderId, data?.addInfo?.inviteId)[
+      variant
+    ];
     const { header, information, tag, buttons } = values;
 
     return {
@@ -47,13 +55,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
         key,
         value:
           type === 'amount'
-            ? currencyFormat.format(getValue(value) || '0')
+            ? currencyFormat.format(Number(getValue(value) || '0'))
             : getValue(value),
       })),
       tag,
       buttons,
     };
-  }, [variant]);
+  }, [data.addInfo, variant]);
 
   return (
     <div className="msg-card">
@@ -97,7 +105,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
             className={`msg-card__content__right__tag msg-card__content__right__tag__${variant}`}
           >
             <div className="msg-card__content__right__tag__text">
-              {data?.status}
+              {cardData.tag}
             </div>
           </div>
         </div>
