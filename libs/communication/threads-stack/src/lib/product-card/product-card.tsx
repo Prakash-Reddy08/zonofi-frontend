@@ -337,7 +337,7 @@ export const ProductCard: React.FC<ProductCard> = ({
                 }}
               >
                 <div style={styles.greyText}>Price</div>
-                <div style={styles.blackText}>
+                <div style={{ ...styles.blackText, paddingBlock: 10 }}>
                   {getFormattedAmount(Number(orderline.unitPrice ?? 0))}
                 </div>
               </section>
