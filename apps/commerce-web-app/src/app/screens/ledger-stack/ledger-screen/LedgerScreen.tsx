@@ -108,7 +108,6 @@ export const LedgerScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const searchKey = useAppSelector(getSearchKey);
-  const loggedInUserType = useGetLoggedInUserType();
   const appliedFilters = useAppSelector(getAppliedFilters);
   const [selectedCustomer, setSelectedCustomer] =
     useState<CustomerRecordsEntity>();
@@ -380,7 +379,7 @@ export const LedgerScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (loggedInUserType === 'distributor' && showCreditLimit) {
+    if (showCreditLimit) {
 
       const payloadData = {
         ...commonPayload,
