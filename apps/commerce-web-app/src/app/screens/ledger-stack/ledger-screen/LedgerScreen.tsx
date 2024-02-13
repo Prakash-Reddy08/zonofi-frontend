@@ -154,20 +154,23 @@ export const LedgerScreen: React.FC = () => {
 
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
+  const showCreditLimit =
+    configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
+    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
 
-  const outstandingData = response.data?.partyAccountBook?.filter(
-    (x) => x?.transactionType !== 'PYMNT' && x?.balance !== 0
-  );
+  const getOutstandingList = (list: PartyAccountBook[]) =>
+    list?.filter((x) => x?.transactionType !== 'PYMNT' && x?.balance !== 0);
+
+  const outstandingData =
+    loggedInUserType === 'distributor' && showCreditLimit
+      ? getOutstandingList(divisionsResponse?.data?.partyAccountBook)
+      : getOutstandingList(response.data?.partyAccountBook);
   const ledgerListData =
     loggedInUserType === 'cfa'
       ? response.data?.partyAccountBook
       : selectedTab === 1
       ? outstandingData
       : response.data?.partyAccountBook;
-
-  const showCreditLimit =
-    configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
-    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
 
   const tabs =
     loggedInUserType === 'distributor' && showCreditLimit
@@ -382,6 +385,8 @@ export const LedgerScreen: React.FC = () => {
         searchKey: '',
         sortBy: sortBy,
         sortDirection: sortDirection,
+        pageSize,
+        pageNo: pageNo,
       };
       fetchDivisions(payloadData);
     }
@@ -401,7 +406,7 @@ export const LedgerScreen: React.FC = () => {
       includeOpeningBalance: true,
     };
     let payloadData =
-      loggedInUserType === 'distributor' && showCreditLimit
+      loggedInUserType === 'distributor' && showCreditLimit && selectedTab === 0
         ? {
             ...payload,
             divisionId: selectedDivisionId ?? '',
@@ -491,6 +496,7 @@ export const LedgerScreen: React.FC = () => {
     sortDirection,
     searchKey,
     selectedDivisionId,
+    selectedTab,
   ]);
 
   useEffect(() => {

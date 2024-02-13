@@ -1,16 +1,7 @@
-import {
-  InvPayment,
-  OfflinePaymentDetails,
-} from '@zonofi/seller-rtk-store';
-import {
-  ThemeContext,
-  DetailsItem,
-  currencyFormat,
-} from '@zonofi/shared';
+import { OfflinePaymentDetails } from '@zonofi/seller-rtk-store';
+import { ThemeContext, DetailsItem, currencyFormat } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { View, Text } from 'react-native';
-import Popup from 'reactjs-popup';
-import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 export interface PaymentDetailsSummaryProps {
   paymentDetails: OfflinePaymentDetails;
@@ -33,11 +24,8 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [openModal, setOpenModal] = useState(false);
-  const [modal, setModal] = useState(false);
   const ref = useRef(null) as any;
-  const invoiceAmountPopupRef = useRef(null) as any;
-  const popupRef = useRef() as any;
+
   const [width, setWidth] = useState(0);
   const handleLayout = () => {
     ref.current?.measure((_x: any, _y: any, width: any, _height: any) => {
@@ -54,324 +42,34 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       .padStart(2, '0')}/${date.getFullYear()}`;
   };
 
-  const getContent = (header: string, text: string) => (
-    <View style={{ flexDirection: 'column' }}>
-      <Text
-        style={[
-          {
-            fontSize: 12,
-            color: theme.enableEdit ? theme.input.label : '#808285',
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-          },
-        ]}
-      >
-        {header}
-      </Text>
-      <Text
-        style={{
-          color: theme.text.primary,
-          fontSize: 16,
-          marginTop: 2,
-          fontFamily: theme.fontConfig.regular.fontFamily,
-        }}
-      >
-        {text}
-      </Text>
-    </View>
-  );
-
-  const renderContent = (paymentObj: InvPayment) => {
-    return (
-      <View
-        style={{
-          marginTop: 10,
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          width: '100%',
-        }}
-      >
-        {getContent('Received On', formatDate(paymentObj?.paymenDate))}
-        {getContent('Txn Id', paymentObj?.paymentRefCode)}
-        {getContent(
-          'Amount',
-          currencyFormat.format(paymentObj?.amountPaid).replace('₹', '₹ ')
-        )}
-      </View>
-    );
-  };
-
-  const renderRecivedAmount = () => (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <Text
-        style={{
-          fontSize: 16,
-          color: '#4F9E52',
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-          marginRight: 4,
-        }}
-      >
-        {!_.isUndefined(invoiceDetails?.paidAmount) &&
-        !_.isNull(invoiceDetails?.paidAmount)
-          ? currencyFormat
-              .format(Number(invoiceDetails?.paidAmount))
-              .replace('₹', '₹ ')
-          : '₹ 0.00'}
-      </Text>
-      {invoiceDetails?.payments?.length > 0 && (
-        <Popup
-          ref={popupRef}
-          trigger={
-            <View>
-              <Icon
-                name="info"
-                type="foundation"
-                size={16}
-                color={modal ? '#4481B4' : '#BFC0C2'}
-              />
-            </View>
-          }
-          open={modal}
-          onOpen={() => setModal(true)}
-          on={['focus', 'hover']}
-          onClose={() => setModal(false)}
-          position={['bottom left', 'bottom center']}
-          contentStyle={{ zIndex: 420000 }}
-        >
-          <View
-            style={{
-              backgroundColor: theme?.menu?.background,
-              borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-              height: 'auto',
-              minWidth: 372,
-              width: 'auto',
-              shadowColor: '#00000029',
-              shadowOffset: {
-                width: 0,
-                height: 3,
-              },
-              flexDirection: 'column',
-              shadowOpacity: 0.6,
-              shadowRadius: 6,
-              padding: 20,
-              borderRadius: 8,
-            }}
-          >
-            <Text
-              style={[
-                {
-                  fontSize: 12,
-                  color: '#808285',
-                  fontFamily: theme.fontConfig.semiBold.fontFamily,
-                },
-              ]}
-            >
-              RECEIVED AMOUNT
-            </Text>
-            <View style={{ flexDirection: 'column' }}>
-              {invoiceDetails?.payments.map((item) => renderContent(item))}
-            </View>
-          </View>
-        </Popup>
-      )}
-    </View>
-  );
-
-  const renderPaymentAmount = () => (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      <Text
-        style={{
-          fontSize: 16,
-          color: theme.text.primary,
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
-          marginRight: 4,
-        }}
-      >
-        {invoiceAmount}
-      </Text>
-      <Popup
-        ref={invoiceAmountPopupRef}
-        trigger={
-          <View>
-            <Icon
-              name="info"
-              type="foundation"
-              size={16}
-              color={openModal ? '#4481B4' : '#BFC0C2'}
-            />
-          </View>
-        }
-        open={openModal}
-        onOpen={() => setOpenModal(true)}
-        on={['focus', 'hover']}
-        onClose={() => setOpenModal(false)}
-        position={['bottom left', 'bottom center']}
-        contentStyle={{ zIndex: 420000 }}
-      >
-        <View
-          style={{
-            backgroundColor: theme?.menu?.background,
-            borderColor: theme.enableEdit ? 'transparent' : '#DFE0E0',
-            height: 153,
-            minWidth: 152,
-            width: 'auto',
-            shadowColor: '#00000029',
-            shadowOffset: {
-              width: 0,
-              height: 3,
-            },
-            flexDirection: 'column',
-            shadowOpacity: 0.6,
-            shadowRadius: 6,
-            padding: 12,
-            borderRadius: 8,
-          }}
-        >
-          <Text
-            style={[
-              {
-                fontSize: 12,
-                color: '#808285',
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-              },
-            ]}
-          >
-            INVOICE AMOUNT
-          </Text>
-          <View
-            style={{
-              flexDirection: 'column',
-              marginTop: 8,
-              height: '70%',
-              justifyContent: 'space-between',
-            }}
-          >
-            {getContent(
-              'Payment Amount',
-              currencyFormat
-                .format(invoiceDetails?.invoiceAmount)
-                .replace('₹', '₹ ')
-            )}
-            {getContent(
-              'Tax',
-              currencyFormat
-                .format(invoiceDetails?.taxApplied)
-                .replace('₹', '₹ ')
-            )}
-          </View>
-        </View>
-      </Popup>
-    </View>
-  );
-
   const upperSection: SummaryItem[] = [
     {
-      id: 'paymentReferenceAmount',
-      header: 'Payment Reference Amount',
-      value: paymentDetails?.paymentRefAmount ?? '-',
-      size: 1.5,
-      bold: true,
-      list: (
-        <Text
-          style={{
-            color: theme.enableEdit ? theme.input.label : '#808285',
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 12,
-          }}
-        >{``}</Text>
-      ),
+      id: 'paymentDate',
+      header: 'Payment Date',
+      value: formatDate(paymentDetails?.paymentDate) ?? '-',
+      size: 1,
     },
     {
-      id: 'receivedAmount',
-      header: 'Received Amount',
-      value: renderRecivedAmount(),
-      color: '#4F9E52',
-      list: (
-        <Text
-          style={{
-            color: theme.enableEdit ? theme.input.label : '#808285',
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 12,
-          }}
-        >
-          {invoiceDetails?.payments?.length > 0
-            ? `Last Received On ${formatDate(
-                invoiceDetails?.payments[invoiceDetails?.payments?.length - 1]
-                  .paymenDate
-              )}`
-            : ''}
-        </Text>
-      ),
-      size: 1.5,
+      id: 'paymentMode',
+      header: 'Payment Mode',
+      value: paymentDetails?.paymentMode ?? '-',
+      size: 1,
     },
     {
-      id: 'balanceAmount',
-      header: 'Balance Amount',
-      value: balanceAmount,
-      list: (
-        <Text
-          style={{
-            color: theme.enableEdit ? theme.input.label : '#808285',
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 12,
-          }}
-        >
-          {Math.floor(
-            Number(invoiceDetails?.invoiceAmount) -
-              Number(invoiceDetails?.paidAmount)
-          ) === 0
-            ? '-'
-            : dueDate?.length > 0 && `Due By ${dueDate}`}
-        </Text>
-      ),
-      size: 1.5,
-      color: '#F08943',
+      id: 'transactionReference',
+      header: 'Transaction Reference',
+      value: paymentDetails?.paymentRefCode ?? '-',
+      size: 1,
     },
     {
-      id: 'invoiceRaisedBy',
-      header: 'Payment Raised By',
-      value: paymentData?.seller?.name,
-      bold: true,
-      size: 1.5,
-      list: (
-        <Text
-          style={{
-            color: theme.enableEdit ? theme.input.label : '#808285',
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 12,
-          }}
-        >{`Phone No: +${paymentData?.seller?.phone?.slice(
-          1,
-          3
-        )} ${paymentData?.seller?.phone?.slice(
-          3,
-          paymentData?.seller?.phone?.length
-        )}`}</Text>
-      ),
-    },
-    {
-      id: 'lrNumber',
-      header: 'LR Number',
-      value: invoiceDetails?.LRNumber ?? '-',
-      size: 2,
-      list: (
-        <Text
-          style={{
-            color: theme.enableEdit ? theme.input.label : '#808285',
-            fontFamily: theme.fontConfig.regular.fontFamily,
-            fontSize: 12,
-          }}
-        >
-          {!_.isNull(invoiceDetails?.LRDate) &&
-          !_.isUndefined(invoiceDetails?.LRDate)
-            ? `LR Date ${formatDate(invoiceDetails?.LRDate)}`
-            : ''}
-        </Text>
-      ),
+      id: 'amountPaid',
+      header: 'Amount Paid',
+      value:
+        currencyFormat.format(Number(paymentDetails?.amountPaid ?? 0)) ??
+        '-',
+      size: 1,
     },
   ];
-
-  const itemWidth = 1500 / 8;
 
   const displayData = (item: SummaryItem) => {
     const bold = item.bold ?? false;
@@ -381,7 +79,7 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       <View
         key={item?.id}
         style={[
-          { width: 200 },
+          { width: 250 },
           item.id === 'netPaymentValue' && {
             borderRightWidth: 1,
             borderRightColor: theme.table.highlight,
@@ -410,9 +108,9 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
       style={{
         backgroundColor: theme.table.linearGradient.primary,
         borderRadius: 4,
-        marginVertical: 10,
+        marginTop: 10,
         padding: 8,
-        height: 92,
+        height: 72,
         width: '100%',
         maxWidth: '110vw',
       }}
@@ -421,8 +119,8 @@ export const PaymentDetailsSummary: React.FC<PaymentDetailsSummaryProps> = ({
         style={{
           flexDirection: 'row',
           alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          height: 82,
+          justifyContent: 'flex-start',
+          height: 72,
           width: '100%',
         }}
       >

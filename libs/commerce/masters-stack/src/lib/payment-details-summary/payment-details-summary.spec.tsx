@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import PoOrderDetailsList from './po-order-details-list';
+import PaymentDetailsSummary from './payment-details-summary';
 
-describe('PoOrderDetailsList', () => {
+describe('PaymentDetailsSummary', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<PoOrderDetailsList />);
+    const { baseElement } = render(<PaymentDetailsSummary />);
     expect(baseElement).toBeTruthy();
   });
 });

@@ -1,5 +1,10 @@
 import React, { useContext } from 'react';
-import { LinearGradientCard, ThemeContext } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  ThemeContext,
+  colors,
+  fontConfig,
+} from '@zonofi/shared';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { getStatus } from '../invoices-list/invoices-list';
@@ -47,16 +52,28 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
           <View style={{ marginLeft: 20 }}>{getStatus(status, theme)}</View>
         )}
         {totalRecords && (
-          <Text
+          <div
             style={{
-              marginLeft: 20,
-              color: theme.text.primary,
-              fontSize: 16,
-              fontFamily: theme.fontConfig.regular.fontFamily,
+              backgroundColor: theme.table.tag,
+              padding: 6,
+              borderRadius: 4,
+              width: 'fit-content',
+              marginLeft: 10,
+              marginTop: 4
             }}
           >
-            Total Records • {totalRecords}
-          </Text>
+            <div
+              style={{
+                ...fontConfig.default.semiBold,
+                fontSize: 10,
+                color: colors.manatee.color,
+                letterSpacing: 1,
+                textTransform: 'uppercase',
+              }}
+            >
+              {`Total Records • ${totalRecords}`}
+            </div>
+          </div>
         )}
       </View>
       <View style={styles.right}></View>
@@ -68,8 +85,8 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 4,
     marginTop: 10,
-    // marginHorizontal: 10,
-    height: 56,
+    maxHeight: 56,
+    minHeight: 56,
     alignItems: 'center',
     paddingHorizontal: 10,
     flexDirection: 'row',
