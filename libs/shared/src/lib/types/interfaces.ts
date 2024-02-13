@@ -1419,6 +1419,7 @@ export interface ChannelMetadata {
   description?: string;
   latestMessage?: string;
   latestMessageTimeToken?: string;
+  latestTransactionMessage?: string;
   channelName: string;
   type: string;
   isActive: boolean;

@@ -165,7 +165,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     ),
     [ChannelTypeEnum.CUSTOMER]: (
       <div className="pn-msg__actions">
-        {isOwn && (
+        {isOwn && msgThreads.length === 0 && (
           <Tooltip title={'Edit Message'}>
             <COMMS_SVGS.EditIcon onClick={onEditMessage} />
           </Tooltip>
