@@ -253,6 +253,7 @@ export interface CustomerInvoicesRequest {
   outstandingAmount?: string;
   includeOpeningBalance?: boolean;
   includeCredit?: boolean;
+  divisionId?: string;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];
