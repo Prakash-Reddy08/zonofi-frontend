@@ -121,4 +121,4 @@ jobs:
       - name: Publish Zono Digital PROD
         if: github.event.inputs.env == 'prod' && github.event.inputs.pod == 'zono-digital'
         run: |
-          yarn publish-commerce-web-app--${{ github.event.inputs.pod  }}:prod
+          yarn publish-commerce-web-app-${{ github.event.inputs.pod  }}:prod
