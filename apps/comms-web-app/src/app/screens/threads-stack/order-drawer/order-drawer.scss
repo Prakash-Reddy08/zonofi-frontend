@@ -123,14 +123,60 @@
       flex-direction: column;
       flex: 1;
       gap: 8px;
+      overflow: hidden;
+    }
+
+    .product-details-container {
+      display: flex;
+      position: relative;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
       overflow-y: scroll;
       overflow-x: hidden;
+    }
+
+    .product-search-card {
+      top: 50px;
+      left: 2px;
+      position: absolute;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow-y: scroll;
+      max-height: 70%;
+      width: 90%;
+      padding: 10px;
+      background: #f4f4f4;
+      box-shadow: 0px 6px 6px #00000014;
+      border-radius: 8px;
+
+      .product-search-card-line {
+        flex: 1;
+        display: flex;
+        box-shadow: 0px 3px 6px #00000014;
+      }
+
+      .product-search-line-data {
+        display: flex;
+        justify-content: space-between;
+      }
     }
   }
 
   .details {
     display: flex;
     flex-direction: column;
+    overflow: scroll;
     gap: 8px;
 
     .card {
@@ -195,7 +241,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-
+    overflow: hidden;
     .card {
       display: flex;
       flex-direction: column;
@@ -204,6 +250,7 @@
       box-shadow: 0px 3px 6px var(--shadow__color);
       padding: 16px;
       gap: 8px;
+      overflow: scroll;
 
       .date {
         font: normal normal 600 12px/20px var(--font-family);

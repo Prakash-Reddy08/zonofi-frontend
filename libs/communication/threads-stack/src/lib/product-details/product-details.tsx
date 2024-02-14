@@ -1,18 +1,23 @@
-import React from 'react';
+import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   CreateOrderResponse,
   EditLineData,
   LineData,
   UpdatedLine,
+  getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
+  useGetCfaProductsListMutation,
   useUpdateOrderByCfaMutation,
 } from '@zonofi/seller-rtk-store';
-import { ViewProductCard } from './view-product-card';
-import { LoadingSpinner, colors } from '@zonofi/shared';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { LoadingSpinner, OrderStatusEnum, colors } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
+import React from 'react';
 import Icon from 'react-native-easy-icon';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import { EditProductCard } from './edit-product-card';
+import { ProductSearchCard } from './product-search-card';
+import { ViewProductCard } from './view-product-card';
 
 interface ProductDetails {
   orderData: CreateOrderResponse;
@@ -61,22 +66,45 @@ export const ProductDetails: React.FC<ProductDetails> = ({
 }) => {
   const [editOrder, editOrderResponse] = useUpdateOrderByCfaMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+  const loggedInUserType = useGetLoggedInUserType();
   const [editableData, setEditableData] = React.useState<EditLineData[]>([]);
+  const [editSearchValue, setEditSearchValue] = React.useState('');
+  const [viewSearchValue, setViewSearchValue] = React.useState('');
+  const [productSearch, productSearchResponse] =
+    useGetCfaProductsListMutation();
   const [isEdit, setIsEdit] = React.useState(false);
+  const inputValue = React.useMemo(
+    () => (isEdit ? editSearchValue : viewSearchValue),
+    [isEdit, editSearchValue, viewSearchValue]
+  );
+
+  const filteredOrderLines = React.useMemo(
+    () =>
+      orderData?.lines?.filter(
+        (line) =>
+          line?.productVariant?.translations?.[0]?.name
+            ?.toLocaleLowerCase()
+            ?.includes(viewSearchValue.toLocaleLowerCase()) ||
+          line?.productVariant?.sku
+            ?.toLocaleLowerCase()
+            ?.includes(viewSearchValue.toLocaleLowerCase())
+      ),
+    [viewSearchValue, orderData?.lines]
+  );
 
   const updateEditableData = (
     actionType: string,
     productVariantId: number,
-    updatedLineData: EditLineData,
-    poFileLineId?: string
+    updatedLineData: EditLineData
   ) => {
     const selectedLineIndex = editableData?.findIndex(
-      (line) => line?.poFileLineId === poFileLineId
+      (line) => line?.productVariantId === productVariantId
     );
     switch (actionType) {
       case 'addLine':
         setEditableData((prevState) => {
-          return [...prevState, updatedLineData];
+          return [updatedLineData, ...prevState];
         });
         break;
       case 'updateLine':
@@ -91,7 +119,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
       case 'deleteLine':
         setEditableData((prevState) => {
           return prevState?.map((data) =>
-            data?.poFileLineId === poFileLineId
+            data?.productVariantId === productVariantId
               ? {
                   ...data,
                   isEdited: true,
@@ -144,6 +172,32 @@ export const ProductDetails: React.FC<ProductDetails> = ({
     });
   };
 
+  const getProductSearch = (searchKey: string) => {
+    productSearch({
+      workspaceId: isEmpty(selectedPrincipal?.principalWorkspaceId)
+        ? workspaceId
+        : selectedPrincipal?.principalWorkspaceId ?? '',
+      params: {
+        customerId: customerId,
+        pageSize: 20,
+      },
+      body: {
+        customerId: customerId,
+        searchKey: searchKey,
+        includeFacets: true,
+        includeDivisions: true,
+        includeCollections: true,
+        includeCfas: true,
+      },
+    });
+  };
+  const onSearchHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isEdit) {
+      setEditSearchValue(e.target.value);
+    } else {
+      setViewSearchValue(e.target.value);
+    }
+  };
   const editModeActions = () => {
     return (
       <div
@@ -203,24 +257,32 @@ export const ProductDetails: React.FC<ProductDetails> = ({
 
   React.useEffect(() => {
     setEditableData(getEditableMappedData(orderData?.lines ?? []));
-  }, [orderData.lines]);
+  }, [orderData?.lines]);
 
   React.useEffect(() => {
     if (editOrderResponse.isSuccess) {
       getOrder();
     }
   }, [editOrderResponse]);
+  React.useEffect(() => {
+    getProductSearch(editSearchValue);
+  }, [editSearchValue]);
+
   return (
-    <>
+    <main className="product-details-container">
       <section className="search-section">
         <input
           type="text"
           name="product search"
+          value={inputValue}
+          onChange={onSearchHandler}
           placeholder="Search SKU, product name"
         />
-        {isEdit ? editModeActions() : viewModeActions()}
+        {loggedInUserType !== 'distributor' &&
+          orderData?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER &&
+          (isEdit ? editModeActions() : viewModeActions())}
       </section>
-      <section className="selected-tab">
+      <section className="product-card">
         {editOrderResponse.isLoading ? (
           <LoadingSpinner />
         ) : isEdit ? (
@@ -234,11 +296,26 @@ export const ProductDetails: React.FC<ProductDetails> = ({
               />
             ))
         ) : (
-          orderData.lines.map((orderline, index) => (
+          filteredOrderLines?.map((orderline, index) => (
             <ViewProductCard key={index} orderline={orderline} />
           ))
         )}
       </section>
-    </>
+      {isEdit &&
+        editSearchValue &&
+        !isEmpty(productSearchResponse.data?.products) && (
+          <ProductSearchCard
+            productData={productSearchResponse.data?.products ?? []}
+            updateEditableData={updateEditableData}
+            editlines={editableData}
+            customerId={customerId}
+          />
+        )}
+      {editSearchValue && productSearchResponse.isLoading && (
+        <div className="product-search-card">
+          <LoadingSpinner />
+        </div>
+      )}
+    </main>
   );
 };
