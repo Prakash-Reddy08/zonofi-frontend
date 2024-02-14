@@ -45,11 +45,13 @@ export const OnboardingScreen: React.FC = () => {
   const [screen, setScreen] = useState<screens>('details');
   const [loadingMessage, setLoadingMessage] = useState('');
   const [loginMobileNumber, setLoginMobileNumber] = useState<string>();
+  const [loginEmail, setLoginEmail] = useState<string>();
   const [errorMessage, setErrorMessage] = useState<string>();
 
   const [sendOtpMobile, sendOtpMobileResponse] = useSendOTPMutation();
   const [sendOtpMobileLogin, sendOtpMobileLoginResponse] = useSendOTPMutation();
   const [sendOtpEmail, sendOtpEmailResponse] = useSendOTPMutation();
+  const [sendOtpEmailLogin, sendOtpEmailLoginResponse] = useSendOTPMutation();
   const [fetchInviteDetails, inviteDetailsResponse] =
     useLazyGetInviteByTokenQuery();
   const [getWorkspaceByGST, getWorkspaceByGSTResponse] =
@@ -60,12 +62,20 @@ export const OnboardingScreen: React.FC = () => {
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
-  const onContactsVerified = () => {
-    getWorkspaceByGST({
-      gstNumber: inviteDetails?.inviteDetails?.gstin,
-    });
-    setLoadingMessage('Verified! Please wait while we validate the details...');
-    setScreen('loading');
+  const onContactsVerified = (isLogin: boolean) => {
+    if (isLogin) {
+      setLoadingMessage('Redirecting to dashboard...');
+      setScreen('loading');
+      fetchWorkspaces();
+    } else {
+      getWorkspaceByGST({
+        gstNumber: inviteDetails?.inviteDetails?.gstin,
+      });
+      setLoadingMessage(
+        'Verified! Please wait while we validate the details...'
+      );
+      setScreen('loading');
+    }
   };
 
   const acceptInvite = () => {
@@ -182,15 +192,12 @@ export const OnboardingScreen: React.FC = () => {
       acceptPrincipalInviteResponse?.data
     ) {
       console.log('invite accepted');
-      // Check if existing and new number are same
+      // Check if existing and new mobile are different
       if (
-        inviteDetails?.buyer?.phone ===
+        inviteDetails?.buyer?.phone !==
         getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone
       ) {
-        setLoadingMessage('Redirecting to dashboard...');
-        setScreen('loading');
-        fetchWorkspaces();
-      } else {
+        // Verify existing mobile
         setLoadingMessage('Sending OTP to existing mobile number');
         setScreen('loading');
         setLoginMobileNumber(
@@ -200,6 +207,25 @@ export const OnboardingScreen: React.FC = () => {
           authChannel: 'mobile',
           mobile: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
         });
+      }
+      // Check if existing and new email are different
+      else if (
+        getWorkspaceByGSTResponse?.data?.[0]?.email &&
+        inviteDetails?.buyer?.email !==
+          getWorkspaceByGSTResponse?.data?.[0]?.email
+      ) {
+        // Verify existing email
+        setLoadingMessage('Sending OTP to existing email');
+        setScreen('loading');
+        setLoginEmail(getWorkspaceByGSTResponse?.data?.[0]?.email);
+        sendOtpEmailLogin({
+          authChannel: 'email',
+          email: getWorkspaceByGSTResponse?.data?.[0]?.email,
+        });
+      } else {
+        setLoadingMessage('Redirecting to dashboard...');
+        setScreen('loading');
+        fetchWorkspaces();
       }
     } else if (acceptPrincipalInviteResponse?.isError) {
       onError((acceptPrincipalInviteResponse?.error as any)?.data?.message);
@@ -216,6 +242,17 @@ export const OnboardingScreen: React.FC = () => {
       onError((sendOtpMobileLoginResponse?.error as any)?.data?.message);
     }
   }, [sendOtpMobileLoginResponse]);
+
+  useEffect(() => {
+    if (
+      sendOtpEmailLoginResponse?.isSuccess &&
+      sendOtpEmailLoginResponse?.data
+    ) {
+      setScreen('verifyEmail');
+    } else if (sendOtpEmailLoginResponse?.isError) {
+      onError((sendOtpEmailLoginResponse?.error as any)?.data?.message);
+    }
+  }, [sendOtpEmailLoginResponse]);
 
   useEffect(() => {
     if (workspacesResponse.isSuccess && workspacesResponse.data) {
@@ -257,8 +294,9 @@ export const OnboardingScreen: React.FC = () => {
         <OnboardingAddMobile />
       ) : screen === 'verifyEmail' ? (
         <OnboardingVerifyEmail
-          email={inviteDetails?.buyer?.email}
+          email={loginEmail ? loginEmail : inviteDetails?.buyer?.email}
           onContactsVerified={onContactsVerified}
+          isLogin={loginEmail ? true : false}
           onError={onError}
         />
       ) : screen === 'addEmail' ? (
