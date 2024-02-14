@@ -872,8 +872,7 @@ export type CFAListColumnKey =
 export type PaymentTransactionKey = 
   | 'invoiceDate'
   | 'dueDate'
-  | 'invoiceNumber'  
-  | 'transactionType'
+  | 'invoiceNumber' 
   | 'invoiceAmount'
   | 'amountCleared'
   | 'totalSettled'

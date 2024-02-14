@@ -1,5 +1,7 @@
 import { CartButton } from '@zonofi/seller-design-system';
 import {
+  ConfigModule,
+  CreditLimitStrategy,
   Principal,
   dispatch,
   updateHeaderVisible,
@@ -7,6 +9,8 @@ import {
   updateSelectedPrincipal,
   useCartSummaryMutation,
   useGetCustomerInvoicesMutation,
+  useGetCustomerLedgerMutation,
+  useLazyGetConfigDetailsQuery,
   useOrderSchemeSummaryMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -21,7 +25,14 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
@@ -195,19 +206,43 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
   const [fetchCartSummary, responseCartSummary] = useCartSummaryMutation();
   const [fetchLedgerDetails, ledgerDetailsResponse] =
     useGetCustomerInvoicesMutation();
+  const [fetch, response] = useGetCustomerLedgerMutation();
   const [fetchOrderSchemeSummary, orderSchemeSummaryResponse] =
     useOrderSchemeSummaryMutation();
+  const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+
+  const showCreditLimit =
+    configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
+    CreditLimitStrategy.OVER_ALL_CREDIT_LIMIT;
+
   const ledgerClosingBalance = useMemo(
     () => ledgerDetailsResponse.data?.customers?.[0]?.closingBalance ?? 0,
     [ledgerDetailsResponse]
   );
+
+  const creditLimit = useMemo(() => response.data?.creditLimit, [response]);
+
+  useEffect(() => {
+    const payloadData = {
+      sellerWorkspaceId: principal?.principalWorkspaceId ?? '',
+      inviteId: principal?.inviteId ?? '',
+      startDate: moment(
+        new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+      ).format('YYYY-MM-DD'),
+      endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+        'YYYY-MM-DD'
+      ),
+      searchKey: '',
+    };
+    fetch(payloadData);
+  }, [showCreditLimit]);
+
   const [isPrincipalHover, setIsPrincipalHover] = useState(false);
   useEffect(() => {
     fetchCartSummary({
       sellerWorkspaceId: principal?.principalWorkspaceId ?? '',
       customerId: principal?.inviteId ?? '',
     });
-
     fetchLedgerDetails({
       sellerWorkspaceId: principal?.principalWorkspaceId,
       inviteId: principal?.inviteId,
@@ -224,6 +259,14 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
         sellerWorkspaceId: principal.principalWorkspaceId,
         customerWorkspaceId: principal.clientWorkspaceId,
       },
+    });
+  }, []);
+
+  useEffect(() => {
+    getConfigDetails({
+      workspaceId: principal?.principalWorkspaceId,
+      module: ConfigModule.CREDIT_LIMIT,
+      rollback: false,
     });
   }, []);
 
@@ -368,7 +411,6 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
   ];
   const screenWidth = window.innerWidth;
 
-
   const popupContent = (
     <View
       style={{
@@ -460,7 +502,7 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
     <View
       style={[
         styles.container,
-        { marginRight: selected === 2 ? windowWidth <= 1374 ? 20 : 0  : 20 },
+        { marginRight: selected === 2 ? (windowWidth <= 1374 ? 20 : 0) : 20 },
       ]}
       nativeID="dt-tour-principal-card"
     >
@@ -549,6 +591,31 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
           {getFormattedAmount(Math.abs(ledgerClosingBalance))}
         </Text>
         </View> */}
+        {showCreditLimit && (
+          <View style={styles.flexRow}>
+            <Text
+              style={{
+                ...theme.fontConfig.regular,
+                color: colors.eerieBlack.teritiary,
+                fontSize: 16,
+                marginRight: 2
+              }}
+            >
+              Credit Limit:
+            </Text>
+            <Text
+              style={{
+                ...theme.fontConfig.semiBold,
+                color: theme.text.primary,
+                fontSize: 16,
+                marginRight: 10
+              }}
+            >
+              {getFormattedAmount(creditLimit)}
+            </Text>
+          </View>
+        )}
+
         <TouchableOpacity onPress={() => navigateToPrincipalScreen('Ledgers')}>
           <Text style={styles.linkText}> View Ledger</Text>
         </TouchableOpacity>

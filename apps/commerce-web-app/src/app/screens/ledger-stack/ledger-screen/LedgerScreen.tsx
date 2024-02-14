@@ -178,7 +178,6 @@ export const LedgerScreen: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!isCfaOrPrincipalView) {
       getConfigDetails({
         workspaceId:
           loggedInUserType === 'distributor'
@@ -187,7 +186,7 @@ export const LedgerScreen: React.FC = () => {
         module: ConfigModule.CREDIT_LIMIT,
         rollback: false,
       });
-    }
+
   }, []);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -396,7 +395,16 @@ export const LedgerScreen: React.FC = () => {
     firstCardConfig,
   ];
 
-  if (showCreditLimit && selectedId !== '' && selectedId !== 'all') {
+  if (showCreditLimit && selectedDivisionId !== '' && selectedDivisionId !== 'all') {
+    cards = [
+      {
+        heading: 'Credit Limit',
+        value: response?.data?.creditLimit ?? 0,
+        color: theme.text.primary,
+      },
+      ...cards,
+    ];
+  } else if (showCreditLimit === false) {
     cards = [
       {
         heading: 'Credit Limit',
@@ -431,7 +439,6 @@ export const LedgerScreen: React.FC = () => {
           'YYYY-MM-DD'
         ),
         searchKey: '',
-        sortBy: sortBy,
         sortDirection: sortDirection,
       };
       fetchDivisions(payloadData);

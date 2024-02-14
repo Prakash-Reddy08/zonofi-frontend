@@ -4,48 +4,41 @@ export const paymentTransactionConfig: Record<
   PaymentTransactionKey,
   ColumnConfig
 > = {
+  invoiceNumber: {
+    name: 'Invoice Number',
+    // headerExtra: {
+    //   type: 'info',
+    //   details: '',
+    //   title: 'Invoice Number',
+    // },
+  },
   invoiceDate: {
     name: 'Invoice Date',
     sortField: 'date',
     headerExtra: {
       type: 'info',
-      details: 'Credited amount: Invoice & Debit Note Transaction',
+      details: 'Created Invoice Date',
       title: 'Invoice Date',
     },
   },
   dueDate: {
     name: 'Due Date',
     sortField: 'dueDate',
-    headerExtra: {
-      type: 'info',
-      details: 'Credited amount: Invoice & Debit Note Transaction',
-      title: 'Due Date',
-    },
+    // headerExtra: {
+    //   type: 'info',
+    //   details: '',
+    //   title: 'Due Date',
+    // },
   },
-  invoiceNumber: {
-    name: 'Invoice Number',
-    headerExtra: {
-      type: 'info',
-      details: 'Credited amount: Invoice & Debit Note Transaction',
-      title: 'Invoice Number',
-    },
-  },
-  transactionType: {
-    name: 'Transaction Type',
-    headerExtra: {
-      type: 'info',
-      details: 'Ledger transaction Type',
-      title: 'Transaction Type',
-    },
-  },
+
   invoiceAmount: {
     name: 'Invoice Amount',
     sortField: 'invoiceAmount',
-    headerExtra: {
-      type: 'info',
-      details: 'Ledger transaction Type',
-      title: 'Invoice Amount',
-    },
+    // headerExtra: {
+    //   type: 'info',
+    //   details: '',
+    //   title: 'Invoice Amount',
+    // },
     alignment: 'flex-end',
   },
   amountCleared: {
@@ -53,7 +46,7 @@ export const paymentTransactionConfig: Record<
     sortField: 'amountCleared',
     headerExtra: {
       type: 'info',
-      details: 'Credited amount: Invoice & Debit Note Transaction',
+      details: '',
       title: 'Amount Cleared',
     },
     alignment: 'flex-end',
@@ -63,7 +56,7 @@ export const paymentTransactionConfig: Record<
     sortField: 'totalSettled',
     headerExtra: {
       type: 'info',
-      details: 'Credited amount: Invoice & Debit Note Transaction',
+      details: '',
       title: 'Total Settled',
     },
     alignment: 'flex-end',
@@ -73,7 +66,7 @@ export const paymentTransactionConfig: Record<
     sortField: 'totalPending',
     headerExtra: {
       type: 'info',
-      details: 'Credited amount: Invoice & Debit Note Transaction',
+      details: '',
       title: 'Total Pending',
     },
     alignment: 'flex-end',
