@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 import { View } from 'react-native';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  dispatch,
-  updateHeaderVisible,
-} from '@zonofi/seller-rtk-store';
+import { dispatch, updateHeaderVisible } from '@zonofi/seller-rtk-store';
 import {
   BulkUploadCfa,
   BulkUploadDivision,
@@ -53,7 +50,11 @@ export const BulkUploadScreen: React.FC<any> = () => {
 
   return (
     <>
-      <BulkUploadHeader goBack={goBack} goBackText={`Bulk ${screen} Upload`} />
+      <BulkUploadHeader
+        goBack={goBack}
+        goBackText={`Bulk ${screen} Upload`}
+        redirectToMapping={false}
+      />
       <View style={{ marginHorizontal: 10 }}>
         {convertedData?.length === 0 ? (
           <BulkUploadView
