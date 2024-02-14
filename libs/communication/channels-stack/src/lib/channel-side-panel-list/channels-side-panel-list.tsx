@@ -948,6 +948,13 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         flexDirection: 'column',
         justifyContent: 'flex-start',
         overflowY: 'auto',
+        borderColor: '#BFC0C2',
+        borderStyle: 'solid',
+        borderLeftWidth: 1,
+        borderTopWidth: 0,
+        // borderTopWidth: 1,
+        borderBottomWidth: 1,
+        borderRightWidth: 0,
       }}
     >
       <List
