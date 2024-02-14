@@ -75,7 +75,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   return (
     <div className="pn-header">
       <div className="pn-header__left">
-        <Avatar size="medium" title={title} id={id} emoji={emojiId} />
+        <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
           <div className="pn-header__left__text">{title}</div>
           {isApp && <div className="pn-header__left__about">{subText}</div>}

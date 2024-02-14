@@ -165,7 +165,7 @@ export const ChannelsListLeftContainer = (
       }}
     >
       <ChannelsSidePanelHeader />
-      <ChannelsSidePanelSearch />
+      {/* <ChannelsSidePanelSearch /> */}
       <ChannelsSidePanelList
         setSelectedFolderIdForCreateChannel={
           setSelectedFolderIdForCreateChannel
