@@ -271,7 +271,6 @@ export const LedgerScreen: React.FC = () => {
     setFilteredLedgerData(sortedData);
   }, [sortBy, sortDirection]);
 
-
   useEffect(() => {
     const ledgerListData =
       selectedTab === 1
@@ -397,7 +396,7 @@ export const LedgerScreen: React.FC = () => {
     firstCardConfig,
   ];
 
-  if (showCreditLimit) {
+  if (showCreditLimit && selectedId !== '' && selectedId !== 'all') {
     cards = [
       {
         heading: 'Credit Limit',
@@ -554,6 +553,7 @@ export const LedgerScreen: React.FC = () => {
         key: ListInputItemOptions.ledgerTransactionType,
       })
     );
+    setSortDirection('DESC')
   }, [selectedTab]);
 
   useEffect(() => {
