@@ -34,7 +34,7 @@ jobs:
         run: echo ${{ github.event.inputs.env }}
 
       - name: Check Branch for PROD Deployment
-        if: github.event.inputs.env == 'prod' && github.ref != 'refs/heads/pc-main'
+        if: github.event.inputs.env == 'prod' && github.ref != 'refs/heads/pc-main' && github.event.inputs.pod == 'pharmConnect'
         run: exit 1
 
       - name: Check out code
