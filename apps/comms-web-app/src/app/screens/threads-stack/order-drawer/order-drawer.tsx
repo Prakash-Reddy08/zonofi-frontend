@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   OrderSummary,
-  ProductCard,
   OrderDetails,
   OrderStatusHistory,
+  ProductDetails,
 } from '@zonofi/comms-threads-stack';
 import {
+  CreateOrderResponse,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
   useGetOrderDetailsMutation,
-  useUpdateOrderByCfaMutation,
   useUpdateOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import './order-drawer.scss';
@@ -46,7 +46,8 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   const [selectedTab, setSelectedTab] = useState('details');
   const loggedInUserType = useGetLoggedInUserType();
   const [isLoading, setIsLoading] = useState(true);
-  const orderData = useMemo(() => response?.data, [response?.data]);
+  const [orderData, setOrderData] = React.useState<CreateOrderResponse>();
+  // const orderData = useMemo(() => response?.data, [response?.data]);
 
   const isMountedRef = React.useRef(true);
 
@@ -64,20 +65,6 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
       },
     });
   };
-
-  const ProductDetails = () => (
-    <>
-      {orderData?.lines?.map((orderline, index) => (
-        <ProductCard
-          key={index}
-          orderId={orderId}
-          customerId={customerId}
-          getOrder={getOrder}
-          orderline={orderline}
-        />
-      ))}
-    </>
-  );
 
   const handleNavigate = () => {
     if (loggedInUserType === 'distributor') {
@@ -114,7 +101,14 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
     details: (
       <OrderDetails orderData={orderData} handleNavigate={handleNavigate} />
     ),
-    products: <ProductDetails />,
+    products: (
+      <ProductDetails
+        orderId={orderId}
+        customerId={customerId}
+        getOrder={getOrder}
+        orderData={orderData}
+      />
+    ),
     statusHistory: <OrderStatusHistory orderId={orderId} />,
   };
 
@@ -129,6 +123,10 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   }, [approveOrderResponse]);
 
   React.useEffect(() => {
+    if (!isMountedRef.current) {
+      setIsLoading(false);
+    }
+
     if (isMountedRef.current) {
       if (response.isLoading) {
         setIsLoading(true);
@@ -136,8 +134,9 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
 
       isMountedRef.current = false;
     }
-    if (!isMountedRef.current) {
-      setIsLoading(false);
+
+    if (response.isSuccess) {
+      setOrderData(response.data);
     }
   }, [response]);
 

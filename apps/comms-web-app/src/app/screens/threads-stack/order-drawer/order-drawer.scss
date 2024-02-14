@@ -12,6 +12,7 @@
   --item-green__color: #6bbe4e;
   --shadow__color: #00000014;
   --white__background: #ffffff;
+  --grey-50__color: #bfc0c2;
 }
 
 .order-drawer {
@@ -272,6 +273,26 @@
         color: white;
         border-color: white;
         background-color: #ea0500;
+      }
+    }
+  }
+
+  .search-section {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    input[type='text'] {
+      flex: 1;
+      font: normal normal 16px/20px var(--font-family);
+      border-style: none;
+      color: var(--font-black__color);
+      background: #ffffff;
+      box-shadow: 0px 3px 6px #00000014;
+      border-radius: 8px;
+      padding: 8px;
+      ::placeholder {
+        font: normal normal 14px/20px var(--font-family);
+        color: var(--grey-50__color);
       }
     }
   }
