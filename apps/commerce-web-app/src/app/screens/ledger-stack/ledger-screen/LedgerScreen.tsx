@@ -122,6 +122,7 @@ export const LedgerScreen: React.FC = () => {
   >(new Map());
   const [divisions, setDivisions] = useState<ListItem[]>([]);
   const [selectedDivisionId, setSelectedDivisionId] = useState<string>();
+  const [filteredLedgerData, setFilteredLedgerData] = useState([]);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchLedgerBalance, ledgerBalanceResponse] =
@@ -133,7 +134,7 @@ export const LedgerScreen: React.FC = () => {
   const [openModal, setOpenModal] = useState(false);
   const [pageSize, setPageSize] = useState(location.state?.pageSize ?? 20);
   const [pageNo, setPageNo] = useState(location.state?.pageNo ?? 1);
-  const [sortBy, setSortBy] = useState('transactionDate');
+  const [sortBy, setSortBy] = useState('date');
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [openCalender, setOpenCalender] = useState(false);
@@ -162,11 +163,6 @@ export const LedgerScreen: React.FC = () => {
     list?.filter((x) => x?.balance !== 0 && x.transactionType !== 'PYMNT');
 
   const outstandingData = getOutstandingList(response.data?.partyAccountBook);
-
-  const ledgerListData =
-    selectedTab === 1
-      ? getOutstandingList(response.data?.partyAccountBook)
-      : response.data?.partyAccountBook;
 
   const tabs = ['All', `Outstanding (${outstandingData?.length ?? 0})`];
 
@@ -248,6 +244,49 @@ export const LedgerScreen: React.FC = () => {
     selectedTab,
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
+
+  useEffect(() => {
+    const ledgerListData =
+      selectedTab === 1
+        ? getOutstandingList(response.data?.partyAccountBook)
+        : response.data?.partyAccountBook;
+
+    const sortedData = [
+      ...((ledgerListData || ledgerTransactionResponse?.data?.records) ?? []),
+    ];
+    const sortFunctions = {
+      date: (a, b) =>
+        new Date(b?.transactionDate)?.getTime() -
+        new Date(a?.transactionDate)?.getTime(),
+      credited: (a, b) => b?.creditAmount - a?.creditAmount,
+      debited: (a, b) => b?.debitAmount - a?.debitAmount,
+      balance: (a, b) => b?.balance - a?.balance,
+    };
+    if (sortBy) {
+      sortedData.sort(sortFunctions[sortBy]);
+      if (sortDirection === 'DESC') {
+        sortedData.reverse();
+      }
+    }
+    setFilteredLedgerData(sortedData);
+  }, [sortBy, sortDirection]);
+
+
+  useEffect(() => {
+    const ledgerListData =
+      selectedTab === 1
+        ? getOutstandingList(response.data?.partyAccountBook)
+        : response.data?.partyAccountBook;
+
+    if (
+      (response?.data && response?.isSuccess) ||
+      ledgerTransactionResponse?.data?.records
+    ) {
+      setFilteredLedgerData(
+        ledgerListData || ledgerTransactionResponse?.data?.records
+      );
+    }
+  }, [response || ledgerTransactionResponse]);
 
   const ledgerDownLoadOptions = useMemo(
     () => ({
@@ -406,7 +445,6 @@ export const LedgerScreen: React.FC = () => {
       pageSize,
       pageNo: searchKey ? 1 : pageNo,
       searchKey,
-      sortBy: sortBy,
       sortDirection: sortDirection,
     };
     const summaryPayload = {
@@ -501,8 +539,6 @@ export const LedgerScreen: React.FC = () => {
     selectedFilter,
     pageSize,
     Object.keys(appliedFilters)?.length && appliedFilters,
-    sortBy,
-    sortDirection,
     searchKey,
     selectedDivisionId,
     selectedTab,
@@ -675,11 +711,9 @@ export const LedgerScreen: React.FC = () => {
                   columnCount={5}
                 />
               </View>
-            ) : !isEmpty(ledgerListData) ? (
+            ) : !isEmpty(filteredLedgerData) ? (
               <LedgerList
-                ledgers={
-                  ledgerListData || ledgerTransactionResponse?.data?.records
-                }
+                ledgers={filteredLedgerData}
                 isSales={isCfaOrPrincipalView}
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}

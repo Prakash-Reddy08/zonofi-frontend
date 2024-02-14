@@ -26,6 +26,25 @@ export interface LedgerListProps {
   handleNavigate: (value: string) => void;
 }
 
+export const getDocType = (type: string) => {
+  switch (type) {
+    case 'INV':
+      return 'Purchase Invoice';
+    case 'PYMNT':
+      return 'Payment Transaction';
+    case 'CN':
+      return 'Credit Note';
+    case 'DN':
+      return 'Debit Note';
+    case 'COB':
+      return 'Credit Opening Balance';
+    case 'DOB':
+      return 'Debit Opening Balance';
+    default:
+      return '';
+  }
+};
+
 export const LedgerList: React.FC<LedgerListProps> = ({
   ledgers,
   isSales,
@@ -38,24 +57,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const getDocType = (type: string) => {
-    switch (type) {
-      case 'INV':
-        return 'Purchase Invoice';
-      case 'PYMNT':
-        return 'Payment Transaction';
-      case 'CN':
-        return 'Credit Note';
-      case 'DN':
-        return 'Debit Note';
-      case 'COB':
-        return 'Credit Opening Balance';
-      case 'DOB':
-        return 'Debit Opening Balance';
-      default:
-        return '';
-    }
-  };
+
   const textStyle = {
     fontSize: 16,
     fontFamily: theme.fontConfig.regular.fontFamily,

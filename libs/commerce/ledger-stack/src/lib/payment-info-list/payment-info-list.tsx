@@ -1,217 +1,78 @@
 import { PaymentInvoiceMap } from '@zonofi/seller-rtk-store';
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
-  colors,
+  AllInclusiveTable,
+  ColumnConfig,
+  ColumnKey,
   currencyFormat,
-  fontConfig,
-  ReactTable,
-  Strings,
   ThemeContext,
 } from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { View } from 'react-native';
+import { getDocType } from '../ledger-list/ledger-list';
 
 /* eslint-disable-next-line */
 export interface PaymentInfoListProps {
   data: PaymentInvoiceMap[];
+  setSortBy: (value: string) => void;
+  sortDirection: string;
+  setSortDirection: (value: string) => void;
+  columnConfig: Record<ColumnKey, ColumnConfig>;
 }
 
-export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({ data }) => {
+export const PaymentInfoList: React.FC<PaymentInfoListProps> = ({
+  data,
+  columnConfig,
+  setSortBy,
+  sortDirection,
+  setSortDirection,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const tableHeader = (headerText: string) => {
-    const renderWidth = () => {
-      switch (headerText) {
-        case 'Invoice Date':
-          return '12vw';
-        case 'Due Date':
-          return '12vw';
-        case 'Invoice Number':
-          return '12vw';
-        case 'Invoice Amount':
-          return '12vw';
-        case 'Amount Cleared':
-          return '12vw';
-        case 'Total Settled':
-          return '12vw';
-        case 'Total Pending':
-          return '12vw';
-        default:
-          return '4vw';
-      }
-    };
-    const paddingLeft = headerText === 'Invoice Date' ? 10 : 0;
 
-    return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'flex-start',
-          width: renderWidth(),
-          paddingLeft,
-        }}
-      >
-        <p
-          style={{
-            fontSize: 12,
-            color: colors.manatee.color,
-            fontFamily: theme.fontConfig.regular.fontFamily,
-          }}
-        >
-          {headerText}
-        </p>
-      </div>
-    );
+  const formatDate = (inputDate: string | Date) => {
+    const date = new Date(inputDate);
+    return `${date.getDate().toString().padStart(2, '0')}/${(
+      date.getMonth() + 1
+    )
+      .toString()
+      .padStart(2, '0')}/${date.getFullYear()}`;
   };
 
-  const columns = [
-    {
-      id: 'invDate',
-      Header: () => tableHeader('Invoice Date'),
-      accessor: (data: PaymentInvoiceMap) => {
-        return (
-          <div style={{ width: '12vw', paddingLeft: 10 }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
-            >
-              {moment(data?.invoice?.invoiceDate).format('Do MMM, YYYY')}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'dueDate',
-      Header: () => tableHeader('Due Date'),
-      accessor: (data: PaymentInvoiceMap) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
-            >
-              {moment(data?.invoice?.dueDate).format('Do MMM, YYYY')}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'invNo',
-      Header: () => tableHeader('Invoice Number'),
-      accessor: (data: PaymentInvoiceMap) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <div
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
-            >
-              {data?.invoice?.docNumber}
-            </div>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'invoiceAmount',
-      Header: () => tableHeader('Invoice Amount'),
-      accessor: (data: PaymentInvoiceMap) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
-            >
-              {currencyFormat.format(data?.invoice?.invoiceAmount)}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'amountCleared',
-      Header: () => tableHeader('Amount Cleared'),
-      accessor: (data: PaymentInvoiceMap) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
-            >
-              {currencyFormat.format(data?.amountCleared)}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'settled',
-      Header: () => tableHeader('Total Settled'),
-      accessor: (data: PaymentInvoiceMap) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
-            >
-              {currencyFormat.format(data?.invoice?.paidAmount)}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      id: 'totalPending',
-      Header: () => tableHeader('Total Pending'),
-      accessor: (data: PaymentInvoiceMap) => {
-        return (
-          <div style={{ width: '12vw' }}>
-            <p
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                fontSize: 16,
-                color: theme.text.primary,
-              }}
-            >
-              {currencyFormat.format(
-                data?.invoice?.invoiceAmount - data?.invoice?.paidAmount
-              )}
-            </p>
-          </div>
-        );
-      },
-    },
-  ];
+  const getRowCellDataMap = (payments: PaymentInvoiceMap[]) => {
+    return payments?.map((item) => {
+      return {
+        invoiceDate: formatDate(item?.invoice?.invoiceDate),
+        dueDate: formatDate(item?.invoice?.dueDate),
+        invoiceNumber: item?.invoice?.docNumber,
+        transactionType: getDocType(item?.invoice.docType),
+        invoiceAmount: currencyFormat.format(item?.invoice?.invoiceAmount),
+        amountCleared: currencyFormat.format(item?.amountCleared),
+        totalSettled: currencyFormat.format(item?.invoice?.paidAmount),
+        totalPending: currencyFormat.format(
+          item?.invoice?.invoiceAmount - item?.invoice?.paidAmount
+        ),
+      };
+    });
+  };
+
+  const newColumns = useReactTableCell(
+    columnConfig,
+    setSortBy,
+    sortDirection,
+    setSortDirection,
+    SVGS.SortIcon,
+    () => {}
+  );
 
   return (
-    <View style={{ height: '85%' }}>
-      <ReactTable
-        columns={columns}
-        data={data ?? []}
-        isCustomer={false}
-        rowBorder={false}
-        navigation={() => {}}
-        padding={4}
+    <View style={{ zIndex: -1, flex: 1 }}>
+      <AllInclusiveTable
+        data={getRowCellDataMap(data) ?? []}
+        columns={newColumns}
+        className
       />
     </View>
   );
