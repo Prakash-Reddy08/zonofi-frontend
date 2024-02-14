@@ -337,3 +337,7 @@ export function findThreadIdByUUID(action: MessageAction, uuid: string) {
 
   return null;
 }
+
+export const isOwnMessage = (pubnub: Pubnub, uuid: string) => {
+  return pubnub.getUUID() === uuid;
+};

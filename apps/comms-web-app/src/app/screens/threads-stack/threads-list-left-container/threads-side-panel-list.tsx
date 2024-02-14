@@ -57,7 +57,6 @@ export const ThreadsSidePanelList: React.FC = () => {
       style={{
         width: '100%',
         display: 'flex',
-        alignItems: 'center',
         flexDirection: 'column',
         justifyContent: 'flex-start',
         overflowY: 'auto',

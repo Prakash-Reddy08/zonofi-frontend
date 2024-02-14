@@ -1,16 +1,12 @@
 import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { usePubNub } from 'pubnub-react';
-import {
-  UserEntity,
-  FileAttachment,
-  ProperFetchMessagesResponse,
-  UserData,
-} from '../types';
+import { UserEntity, ProperFetchMessagesResponse } from '../types';
 import { usePrevious, isFilePayload, setMessageDelivered } from '../helpers';
 import { MessageType, ChannelTypeEnum } from '@zonofi/shared';
 import {
   MessageEnvelope,
   MessagePayload,
+  UserData,
   addUserMetaData,
   dispatch,
   getAllUsersMetaData,
@@ -46,7 +42,6 @@ export interface CommonMessageListProps {
   /** Option to provide a custom message bubble renderer if themes and CSS variables aren't enough. */
   bubbleRenderer?: (props: MessageRendererProps) => JSX.Element;
   /** Option to provide a custom file renderer to change how images and other files are shown. */
-  fileRenderer?: (file: FileAttachment) => JSX.Element;
   /** This option only works when you use either `messageRenderer` or `bubbleRenderer`. It allows you to apply one of the custom renderers only to the messages selected by the filter. */
   filter?: (message: MessageEnvelope) => boolean;
   isThread?: boolean;
@@ -119,10 +114,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
 
   const getUser = (uuid: string) => {
     return users?.[uuid];
-  };
-
-  const isOwnMessage = (uuid: string) => {
-    return pubnub.getUUID() === uuid;
   };
 
   /*
@@ -306,7 +297,6 @@ export const useMessageListCore = (props: CommonMessageListProps) => {
     fetchingMessages,
     getTime,
     getUser,
-    isOwnMessage,
     messages,
     paginationEnd,
     prevChannel,
