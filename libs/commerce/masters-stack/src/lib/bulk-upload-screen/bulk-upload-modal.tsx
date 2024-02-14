@@ -26,7 +26,7 @@ export interface WarningModalProps {
   icon?: string;
 }
 
-export const MessageModal: React.FC<WarningModalProps> = ({
+export const BulkUploadModal: React.FC<WarningModalProps> = ({
   open,
   onClose,
   width,
@@ -180,5 +180,3 @@ export const MessageModal: React.FC<WarningModalProps> = ({
     />
   );
 };
-
-export default MessageModal;

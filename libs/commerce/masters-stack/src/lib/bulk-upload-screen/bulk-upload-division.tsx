@@ -1,22 +1,20 @@
+import React, { useContext, useEffect, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
+import Icon from 'react-native-easy-icon';
+import { useNavigate } from 'react-router-dom';
+import CustomerSearchCard from '../customer-search-card/customer-search-card';
+import { DivisionAddDrawer } from '../division-add-drawer/division-add-drawer';
 import {
   dispatch,
   getConfigByTableKey,
   updateHeaderVisible,
   useAppSelector,
-  CustomerData as CData,
   useSendBulkCustomersMutation,
   getWorkspaceId,
-  getPrincipalWorkspaceDetails,
   getWorkspace,
   getSearchKey,
   showToast,
 } from '@zonofi/seller-rtk-store';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import dayjs from 'dayjs';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { Popper } from '@mui/material';
 import {
   useGetLoggedInUserType,
   useReactTableCell,
@@ -25,22 +23,14 @@ import {
   AllInclusiveTable,
   Button,
   CFA_COMMERCE_APP_ROUTES,
-  ColumnConfig,
-  ColumnKey,
   CustomSvg,
   Environment,
   ErrorVariants,
-  ListInputItemOptions,
-  Modal,
-  SelectDropDown,
   ThemeContext,
   colors,
   getConfigValue,
 } from '@zonofi/shared';
-import React, { useContext, useEffect, useState } from 'react';
 import {
-  Image,
-  StyleSheet,
   Text,
   TextStyle,
   TouchableOpacity,
@@ -50,16 +40,6 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { Switch } from 'react-native-paper';
-import Icon from 'react-native-easy-icon';
-import { useNavigate } from 'react-router-dom';
-import { TextInput } from 'react-native';
-import moment from 'moment';
-import { isArray, isObject, isString } from 'lodash';
-import CustomerSearchCard from '../customer-search-card/customer-search-card';
-import { Hoverable } from 'react-native-web-hover';
-import { CfaAddDrawer } from '../cfa-add-drawer/cfa-add-drawer';
-import { DivisionAddDrawer } from '../division-add-drawer/division-add-drawer';
 
 interface SortBy {
   sortBy: string;
@@ -74,7 +54,7 @@ interface BulkDivisionsProps {
   screen: 'Divisions' | 'Head Divisions';
 }
 
-export const BulkDivisions: React.FC<BulkDivisionsProps> = ({
+export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   convertedData,
   fileName,
   screen,
@@ -508,53 +488,3 @@ export const BulkDivisions: React.FC<BulkDivisionsProps> = ({
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  checkBox: {
-    height: 16,
-    width: 16,
-    marginRight: 8,
-  },
-  switch: { height: 24, borderRadius: 14 },
-  inputContainerStyle: {
-    borderColor: '#29346280',
-    borderWidth: 1,
-    height: 30,
-    borderRadius: 8,
-    marginTop: 12,
-    width: '100%',
-    zIndex: 0,
-  },
-  placeholderTextstyle: {
-    marginTop: -5,
-  },
-  textInputStyle: {
-    fontSize: 16,
-  },
-  dropDownContainerStyles: {
-    width: 215,
-    borderColor: '#29346280',
-    zIndex: 420000000,
-  },
-  selectContainerStyle: {
-    height: 50,
-    marginTop: 20,
-    paddingRight: 6,
-  },
-  textInput: {
-    textAlign: 'center',
-    width: 100,
-    height: 30,
-    backgroundColor: '#FFFFFF',
-    borderColor: '#29346240',
-    borderWidth: 1,
-    borderRadius: 4,
-  },
-  subContainer: {
-    flexDirection: 'row',
-    height: 35,
-    width: '100%',
-    alignItems: 'center',
-    paddingLeft: 10,
-  },
-});
