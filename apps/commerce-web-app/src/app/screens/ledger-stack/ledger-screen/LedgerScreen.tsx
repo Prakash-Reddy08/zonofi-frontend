@@ -178,15 +178,14 @@ export const LedgerScreen: React.FC = () => {
   };
 
   useEffect(() => {
-      getConfigDetails({
-        workspaceId:
-          loggedInUserType === 'distributor'
-            ? principalWorkspaceDetails.sellerId
-            : workspaceId,
-        module: ConfigModule.CREDIT_LIMIT,
-        rollback: false,
-      });
-
+    getConfigDetails({
+      workspaceId:
+        loggedInUserType === 'distributor'
+          ? principalWorkspaceDetails.sellerId
+          : workspaceId,
+      module: ConfigModule.CREDIT_LIMIT,
+      rollback: false,
+    });
   }, []);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
@@ -395,7 +394,11 @@ export const LedgerScreen: React.FC = () => {
     firstCardConfig,
   ];
 
-  if (showCreditLimit && selectedDivisionId !== '' && selectedDivisionId !== 'all') {
+  if (
+    showCreditLimit &&
+    selectedDivisionId !== '' &&
+    selectedDivisionId !== 'all'
+  ) {
     cards = [
       {
         heading: 'Credit Limit',
@@ -457,6 +460,7 @@ export const LedgerScreen: React.FC = () => {
       ...commonPayload,
       includeOpeningBalance: true,
     };
+
     let payloadData =
       showCreditLimit && selectedDivisionId !== 'all'
         ? {
@@ -464,6 +468,13 @@ export const LedgerScreen: React.FC = () => {
             divisionId: selectedDivisionId ?? '',
           }
         : payload;
+    let payloadSummaryData =
+      showCreditLimit && selectedDivisionId !== 'all'
+        ? {
+            ...summaryPayload,
+            divisionId: selectedDivisionId ?? '',
+          }
+        : summaryPayload;
 
     if (isZonoIndiaV1) {
       fetchLedgerBalance({
@@ -480,7 +491,7 @@ export const LedgerScreen: React.FC = () => {
         searchKey && eventType !== 'keyEnter' ? fetchSearch : fetch;
 
       fetchFunc(payloadData);
-      fetchSummary(summaryPayload);
+      fetchSummary(payloadSummaryData);
     }
   };
 
@@ -560,7 +571,7 @@ export const LedgerScreen: React.FC = () => {
         key: ListInputItemOptions.ledgerTransactionType,
       })
     );
-    setSortDirection('DESC')
+    setSortDirection('DESC');
   }, [selectedTab]);
 
   useEffect(() => {
