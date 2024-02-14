@@ -27,6 +27,7 @@ export interface DrawerInput {
   label: string;
   placeholder?: string;
   prefixType?: 'mobile' | 'currency';
+  inputValueType?: 'integer' | 'email' | 'mobileNumber' | 'postalCode';
 }
 
 export interface DrawerBlock {
@@ -1418,6 +1419,7 @@ export interface ChannelMetadata {
   description?: string;
   latestMessage?: string;
   latestMessageTimeToken?: string;
+  latestTransactionMessage?: string;
   channelName: string;
   type: string;
   isActive: boolean;

@@ -144,6 +144,7 @@ export interface ChannelDetails {
   teamMembers?: ChannelTeamMember[];
   latestMessage?: string;
   latestMessageTimeToken?: string;
+  latestTransactionMessage?: string;
   type: string;
   isActive: boolean;
 }
@@ -196,11 +197,4 @@ export interface ChannelMedia {
   filename: string;
   type: string;
   file: string;
-}
-
-export enum ChannelTypeEnum {
-  APP = 'app',
-  PRINCIPAL = 'principal',
-  CUSTOMER = 'customer',
-  THREAD = 'TH',
 }

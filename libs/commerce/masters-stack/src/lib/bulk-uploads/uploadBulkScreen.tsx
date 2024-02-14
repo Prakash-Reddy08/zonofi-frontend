@@ -51,10 +51,6 @@ export const BulkUploadScreen = () => {
     ? workspaceDetails?.businessDetails?.legalName
     : workspaceDetails?.spaceName;
 
-  const setParsedData = (data: any) => {
-    setConvertedData(data);
-  };
-
   const screen = location?.pathname?.includes('customer')
     ? 'Customers'
     : location?.pathname?.includes('product')
@@ -105,17 +101,25 @@ export const BulkUploadScreen = () => {
         {convertedData?.length === 0 ? (
           <BulkUploadView
             convertedData={convertedData}
-            setParsedData={setParsedData}
+            setParsedData={setConvertedData}
             screen={screen}
             setFileName={setFileName}
           />
         ) : screen === 'Cfas' ? (
           <BulkCfas convertedData={convertedData} fileName={fileName} />
         ) : screen === 'Divisions' ? (
-          <BulkDivisions convertedData={convertedData} fileName={fileName} />
-        ) : (
-          <View>Soon</View>
-        )}
+          <BulkDivisions
+            convertedData={convertedData}
+            fileName={fileName}
+            screen={screen}
+          />
+        ) : screen === 'Head Divisions' ? (
+          <BulkDivisions
+            convertedData={convertedData}
+            fileName={fileName}
+            screen={screen}
+          />
+        ) : null}
       </View>
       <MessageModal
         singleButton={true}

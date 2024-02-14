@@ -10,6 +10,7 @@ import {
   DrawerTab,
   LoadingSpinner,
   SHARED_SVGS,
+  emailValidate,
 } from '@zonofi/shared';
 import {
   Checkbox,
@@ -25,12 +26,17 @@ import {
   SelectChangeEvent,
   TextField,
 } from '@mui/material';
-import { isArray } from 'lodash';
+import { isArray, isNaN } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
+
+enum ErrorTypes {
+  REQUIRED = 'required',
+  INVALID_VALUE = 'invalid_value',
+}
 
 interface useDrawerProps {
   drawerConfig: Record<any, DrawerConfigValues>;
@@ -83,6 +89,7 @@ export const useDrawer = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [errorInput, setErrorInput] = useState('');
+  const [errorType, setErrorType] = useState<ErrorTypes>();
 
   const tabs = Object.keys(drawerConfig)?.map((key, index) => {
     const tabKey = key as DrawerKey;
@@ -145,7 +152,11 @@ export const useDrawer = ({
               }}
               error={errorInput === drawerInput?.name || false}
               helperText={
-                errorInput === drawerInput?.name ? 'Required field' : null
+                errorInput === drawerInput?.name
+                  ? errorType === ErrorTypes.REQUIRED
+                    ? 'Required field'
+                    : 'Invalid'
+                  : null
               }
             />
           );
@@ -266,6 +277,7 @@ export const useDrawer = ({
                 fontFamily: theme.fontConfig.regular.fontFamily,
               }}
               required={drawerInput?.required}
+              error={errorInput === drawerInput?.name || false}
             >
               <InputLabel id="multiple-checkbox-label" style={{ fontSize: 13 }}>
                 {drawerInput?.label}
@@ -276,6 +288,7 @@ export const useDrawer = ({
                 name={drawerInput?.name}
                 id={drawerInput?.name}
                 key={index}
+                required={drawerInput?.required}
                 value={formDetails[drawerInput?.name]?.value}
                 onOpen={() =>
                   onOpenDropdown &&
@@ -361,6 +374,9 @@ export const useDrawer = ({
                     </MenuItem>
                   ))}
               </Select>
+              {errorInput === drawerInput?.name ? (
+                <FormHelperText>Required field</FormHelperText>
+              ) : null}
             </FormControl>
           );
         case 'datePicker':
@@ -506,10 +522,27 @@ export const useDrawer = ({
     };
   });
 
-  const requiredInputsValidator = () => {
+  const inputValidator = () => {
     let isValid = true;
     let inputName = '';
     let inputLabel = '';
+    let inputErrorMessage = '';
+
+    const invalidate = (
+      type: 'required' | 'invalid_value',
+      inputName: string,
+      inputLabel: string
+    ) => {
+      isValid = false;
+      inputErrorMessage =
+        type === 'required'
+          ? inputLabel + ' is a required field'
+          : inputLabel + ' is invalid';
+      setErrorInput(inputName);
+      setErrorType(
+        type === 'required' ? ErrorTypes.REQUIRED : ErrorTypes.INVALID_VALUE
+      );
+    };
 
     for (const key of Object.keys(drawerConfig)) {
       const tabKey = key as DrawerKey;
@@ -518,23 +551,46 @@ export const useDrawer = ({
       for (const section of tab?.sections || []) {
         for (const block of section?.blocks || []) {
           for (const input of block?.inputs || []) {
-            if (input?.required) {
-              inputName = input?.name;
-              inputLabel = input?.label;
-              const inputType = input?.inputType;
-              const enteredValue =
-                inputType === 'textInput'
-                  ? formDetails[inputName]
-                  : // : inputType === 'dropdownInput'
-                    // ? formDetails[inputName]?.value
-                    'valid';
-
-              if (!enteredValue || enteredValue.length === 0) {
-                isValid = false;
-                setErrorInput(inputName);
-              } else {
-                setErrorInput('');
+            inputName = input?.name;
+            inputLabel = input?.label;
+            const inputValueType = input?.inputValueType;
+            const inputType = input?.inputType;
+            const enteredValue =
+              inputType === 'textInput' || inputType === 'datePicker'
+                ? formDetails[inputName]
+                : inputType === 'dropdownInput' ||
+                  inputType === 'checkboxDropdownInput'
+                ? formDetails[inputName]?.value
+                : 'valid';
+            console.log('enteredValue: ', enteredValue);
+            if (
+              input?.required &&
+              (!enteredValue || enteredValue.length === 0)
+            ) {
+              invalidate('required', inputName, inputLabel);
+            }
+            if (isValid && inputValueType && enteredValue) {
+              if (inputValueType === 'integer' && isNaN(Number(enteredValue))) {
+                invalidate('invalid_value', inputName, inputLabel);
+              } else if (
+                inputValueType === 'mobileNumber' &&
+                (isNaN(Number(enteredValue)) || enteredValue?.length !== 10)
+              ) {
+                invalidate('invalid_value', inputName, inputLabel);
+              } else if (
+                inputValueType === 'email' &&
+                !emailValidate(enteredValue)?.success
+              ) {
+                invalidate('invalid_value', inputName, inputLabel);
+              } else if (
+                inputValueType === 'postalCode' &&
+                (isNaN(Number(enteredValue)) || enteredValue?.length !== 6)
+              ) {
+                invalidate('invalid_value', inputName, inputLabel);
               }
+            } else {
+              setErrorInput('');
+              setErrorType(undefined);
             }
             if (!isValid) {
               break;
@@ -556,10 +612,9 @@ export const useDrawer = ({
       isValid: isValid,
       errorInput: inputName,
       errorInputName: inputLabel,
+      errorMessage: inputErrorMessage,
     };
   };
 
-  console.log('required fieled missing: ', errorInput);
-
-  return { tabs, requiredInputsValidator };
+  return { tabs, inputValidator };
 };

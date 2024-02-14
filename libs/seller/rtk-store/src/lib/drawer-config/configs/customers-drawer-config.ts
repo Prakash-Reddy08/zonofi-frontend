@@ -48,6 +48,7 @@ export const CustomersDrawerConfig: Record<
                 required: true,
                 placeholder: '9999999999',
                 prefixType: 'mobile',
+                inputValueType: 'mobileNumber',
               },
             ],
           },
@@ -59,6 +60,7 @@ export const CustomersDrawerConfig: Record<
                 label: 'Email ID',
                 required: true,
                 placeholder: 'Enter Email Id',
+                inputValueType: 'email',
               },
             ],
           },
@@ -176,6 +178,7 @@ export const CustomersDrawerConfig: Record<
                 name: 'pin',
                 label: 'Pin Code',
                 required: true,
+                inputValueType: 'postalCode',
               },
               {
                 inputType: 'textInput',
@@ -238,6 +241,7 @@ export const CustomersDrawerConfig: Record<
                 name: 'shippingPin',
                 label: 'Pin Code',
                 required: false,
+                inputValueType: 'postalCode',
               },
               {
                 inputType: 'textInput',
@@ -271,6 +275,6 @@ export const CustomersDrawerConfig: Record<
     ],
   },
   link: {
-    tabName: 'CFA',
+    tabName: 'CFA/Division',
   },
 };

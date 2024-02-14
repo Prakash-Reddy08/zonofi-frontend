@@ -22,8 +22,7 @@ export const ThreadsSidePanelList: React.FC = () => {
   )?.principalWorkspaceId;
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    sellerWorkspaceId || workspaceId,
-    'issuethread'
+    sellerWorkspaceId || workspaceId
   );
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   useEffect(() => {

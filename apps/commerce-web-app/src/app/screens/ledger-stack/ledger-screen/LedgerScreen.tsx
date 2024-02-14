@@ -42,6 +42,9 @@ import {
   clearAppliedFilter,
   getSelectedCustomerDetails,
   PartyAccountBook,
+  useLazyGetConfigDetailsQuery,
+  ConfigModule,
+  CreditLimitStrategy,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -54,6 +57,7 @@ import { SummaryDetailCard } from './ledgerSummaryDetailCard';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { LedgerActionHeader } from './LedgerActionHeader';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -87,6 +91,10 @@ const ledgerTransactionFilterList = [
     selected: false,
   },
 ];
+interface ListItem {
+  id: string;
+  name: string;
+}
 
 export const LedgerScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -104,13 +112,16 @@ export const LedgerScreen: React.FC = () => {
   const [selectedCustomer, setSelectedCustomer] =
     useState<CustomerRecordsEntity>();
   const [fetch, response] = useGetCustomerLedgerMutation();
+  const [fetchDivisions, divisionsResponse] = useGetCustomerLedgerMutation();
   const [fetchSearch, searchResponse] = useGetCustomerLedgerMutation();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [summaryData, setSummaryData] = useState<PrincipalLedgerResponse>();
-
+  const [toPaymentDetails, setToPaymentDetails] = useState(false);
   const [selectedFilter, setSelectedFilter] = React.useState<
     Map<string, string>
   >(new Map());
+  const [divisions, setDivisions] = useState<ListItem[]>([]);
+  const [selectedDivisionId, setSelectedDivisionId] = useState<string>();
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchLedgerBalance, ledgerBalanceResponse] =
@@ -126,10 +137,14 @@ export const LedgerScreen: React.FC = () => {
   const [sortDirection, setSortDirection] = useState('DESC');
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [openCalender, setOpenCalender] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
+  const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
 
   const [dateSelectionRange, setDateSelectionRange] = useState(
     location.state?.dateSelectionRange ?? defaultDateRange
   );
+  const loggedInUserType = useGetLoggedInUserType();
+  const [selectedTab, setSelectedTab] = useState(0);
   const startDate = moment(
     new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')).toString()
   ).format('YYYY-MM-DD');
@@ -139,6 +154,22 @@ export const LedgerScreen: React.FC = () => {
 
   const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
   const ledgerColumnConfig = useAppSelector(getConfigByTableKey('ledger'));
+  const showCreditLimit =
+    configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
+    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
+
+  const getOutstandingList = (list: PartyAccountBook[]) =>
+    list?.filter((x) => x?.balance !== 0 && x.transactionType !== 'PYMNT');
+
+  const outstandingData = getOutstandingList(response.data?.partyAccountBook);
+
+  const ledgerListData =
+    selectedTab === 1
+      ? getOutstandingList(response.data?.partyAccountBook)
+      : response.data?.partyAccountBook;
+
+  const tabs = ['All', `Outstanding (${outstandingData?.length ?? 0})`];
+
   const isCfaOrPrincipalView = useGetLoggedInUserType() !== 'distributor';
   const navigateToPaymentDetails = (id: string) => {
     navigate(`${location.pathname}/paymentDetails/${id}`, {
@@ -149,6 +180,19 @@ export const LedgerScreen: React.FC = () => {
       },
     });
   };
+
+  useEffect(() => {
+    if (!isCfaOrPrincipalView) {
+      getConfigDetails({
+        workspaceId:
+          loggedInUserType === 'distributor'
+            ? principalWorkspaceDetails.sellerId
+            : workspaceId,
+        module: ConfigModule.CREDIT_LIMIT,
+        rollback: false,
+      });
+    }
+  }, []);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -176,24 +220,32 @@ export const LedgerScreen: React.FC = () => {
       selectedCustomerDetails.id ||
       principalWorkspaceDetails?.inviteId;
     const sellerWorkspaceId = principalWorkspaceDetails?.sellerId;
+    const getFilters = (additional: any) =>
+      getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
+        ? JSON.stringify({
+            transactionType: getSelectedIds(
+              ListInputItemOptions.ledgerTransactionType
+            ),
+          })
+        : additional;
+
     return {
       sellerWorkspaceId,
       inviteId,
       startDate: formattedStartDate,
       endDate: formattedEndDate,
       filter:
-        getSelectedIds(ListInputItemOptions.ledgerTransactionType).length > 0
-          ? JSON.stringify({
-              transactionType: getSelectedIds(
-                ListInputItemOptions.ledgerTransactionType
-              ),
-            })
-          : '',
+        selectedTab == 0
+          ? getFilters('')
+          : getFilters(
+              JSON.stringify({ transactionType: ['INV', 'CN', 'DN'] })
+            ),
     };
   }, [
     params,
     principalWorkspaceDetails,
     selectedCustomerDetails,
+    selectedTab,
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 
@@ -287,7 +339,7 @@ export const LedgerScreen: React.FC = () => {
     };
   }, [ledgerSummaryData, isCfaOrPrincipalView, theme]);
 
-  const cards = [
+  let cards = [
     {
       heading: 'Opening Balance',
       value: ledgerSummaryData?.openingBalance ?? 0,
@@ -306,6 +358,17 @@ export const LedgerScreen: React.FC = () => {
     firstCardConfig,
   ];
 
+  if (showCreditLimit) {
+    cards = [
+      {
+        heading: 'Credit Limit',
+        value: response?.data?.creditLimit ?? 0,
+        color: theme.text.primary,
+      },
+      ...cards,
+    ];
+  }
+
   const renderSearchCard = (item: PartyAccountBook, searchKey: string) => {
     return (
       <LedgerSearchCard
@@ -319,54 +382,84 @@ export const LedgerScreen: React.FC = () => {
     );
   };
 
-  const getLedgerData = useCallback(
-    (eventType: string) => {
-      const payload = {
+  useEffect(() => {
+    if (showCreditLimit) {
+      const payloadData = {
         ...commonPayload,
-        pageSize,
-        pageNo: searchKey ? 1 : pageNo,
-        searchKey,
+        startDate: moment(
+          new Date(moment().subtract(365, 'days').format('YYYY-MM-DD'))
+        ).format('YYYY-MM-DD'),
+        endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+          'YYYY-MM-DD'
+        ),
+        searchKey: '',
         sortBy: sortBy,
         sortDirection: sortDirection,
       };
+      fetchDivisions(payloadData);
+    }
+  }, [Object.keys(appliedFilters)?.length && appliedFilters, showCreditLimit]);
 
-      const summaryPayload = {
-        ...commonPayload,
-        includeOpeningBalance: true,
-      };
-
-      if (isZonoIndiaV1) {
-        fetchLedgerBalance({
-          workspaceId: workspaceId,
-          params: {
-            partyWorkspaceId: selectedPrincipal?.id,
-            fromDate:
-              getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
-            toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
-          },
-        });
-        fetchV1Ledger();
-      } else {
-        const fetchFunc =
-          searchKey && eventType !== 'keyEnter' ? fetchSearch : fetch;
-        fetchFunc(payload);
-        fetchSummary(summaryPayload);
-      }
-    },
-    [
-      searchKey,
-      pageNo,
+  const getLedgerData = (eventType: string) => {
+    const payload = {
+      ...commonPayload,
       pageSize,
-      Object.keys(appliedFilters)?.length && appliedFilters,
-      sortBy,
-      sortDirection,
-    ]
-  );
+      pageNo: searchKey ? 1 : pageNo,
+      searchKey,
+      sortBy: sortBy,
+      sortDirection: sortDirection,
+    };
+    const summaryPayload = {
+      ...commonPayload,
+      includeOpeningBalance: true,
+    };
+    let payloadData =
+      showCreditLimit && selectedDivisionId !== 'all'
+        ? {
+            ...payload,
+            divisionId: selectedDivisionId ?? '',
+          }
+        : payload;
+
+    if (isZonoIndiaV1) {
+      fetchLedgerBalance({
+        workspaceId: workspaceId,
+        params: {
+          partyWorkspaceId: selectedPrincipal?.id,
+          fromDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalStart,
+          toDate: getCurrentFinancialYearDates('DD/MM/YYYY')?.thisFiscalEnd,
+        },
+      });
+      fetchV1Ledger();
+    } else {
+      const fetchFunc =
+        searchKey && eventType !== 'keyEnter' ? fetchSearch : fetch;
+
+      fetchFunc(payloadData);
+      fetchSummary(summaryPayload);
+    }
+  };
+
+  useEffect(() => {
+    if (divisionsResponse?.data && divisionsResponse?.isSuccess) {
+      const data =
+        divisionsResponse?.data?.divisionData?.map((x) => ({
+          id: x?.divisionId,
+          name: x?.divisionName,
+        })) ?? [];
+
+      if (data?.length > 0) {
+        data?.unshift({ id: 'all', name: 'All' });
+      }
+      setDivisions(data);
+    }
+  }, [divisionsResponse]);
 
   useEffect(() => {
     if (response?.isSuccess && response?.data?.partyAccountBook) {
       dispatch(updateListLength(response?.data?.partyAccountBook?.length));
     }
+
     if (
       ledgerTransactionResponse?.isSuccess &&
       ledgerTransactionResponse?.data?.records
@@ -411,20 +504,21 @@ export const LedgerScreen: React.FC = () => {
     sortBy,
     sortDirection,
     searchKey,
+    selectedDivisionId,
+    selectedTab,
   ]);
 
   useEffect(() => {
     dispatch(
       addListInputItems({
-        inputItems: ledgerTransactionFilterList,
+        inputItems:
+          selectedTab === 0
+            ? ledgerTransactionFilterList
+            : ledgerTransactionFilterList?.filter((x) => x?.id !== 'PYMNT'),
         key: ListInputItemOptions.ledgerTransactionType,
       })
     );
-
-    return () => {
-      dispatch(clearAppliedFilter());
-    };
-  }, []);
+  }, [selectedTab]);
 
   useEffect(() => {
     if (isEmpty(selectedDateFilters)) {
@@ -443,6 +537,7 @@ export const LedgerScreen: React.FC = () => {
         creditAmount: customer?.totalCredit,
         debitAmount: customer?.totalDebit,
         closingBalance: customer?.closingBalance,
+        creditLimit: customer?.creditLimit,
       });
     }
   }, [summaryResponse]);
@@ -499,7 +594,7 @@ export const LedgerScreen: React.FC = () => {
             <View style={{ paddingHorizontal: 12 }}>
               <CustomHeader
                 heading={{ text: '' }}
-                left={['heading']}
+                left={showCreditLimit ? ['allDivisions', 'tabs'] : ['tabs']}
                 right={['search', 'filter', 'calendar', 'other', 'pagination']}
                 pagination={{
                   startRecord: isZonoIndiaV1
@@ -520,6 +615,17 @@ export const LedgerScreen: React.FC = () => {
                   ),
                   pageSize: pageSize,
                   setPageSize: onSelectPage,
+                }}
+                tabs={{
+                  setSelectedTab: setSelectedTab,
+                  selectedTab: selectedTab,
+                  tabContent: tabs,
+                  dropDownTabs: ['All Divisions'],
+                }}
+                listItemsDropDownData={{
+                  selectedId: selectedDivisionId,
+                  setSelectedId: setSelectedDivisionId,
+                  listItems: divisions,
                 }}
                 filter={{
                   listInputItemOptions: [
@@ -569,18 +675,21 @@ export const LedgerScreen: React.FC = () => {
                   columnCount={5}
                 />
               </View>
-            ) : !isEmpty(response.data?.partyAccountBook) ? (
+            ) : !isEmpty(ledgerListData) ? (
               <LedgerList
                 ledgers={
-                  response.data?.partyAccountBook ||
-                  ledgerTransactionResponse?.data?.records
+                  ledgerListData || ledgerTransactionResponse?.data?.records
                 }
                 isSales={isCfaOrPrincipalView}
                 setSortBy={setSortBy}
                 sortDirection={sortDirection}
+                setSelectedId={setSelectedId}
                 setSortDirection={setSortDirection}
                 columnConfig={getModifiedConfig(ledgerColumnConfig)}
-                handleNavigate={navigateToPaymentDetails}
+                handleNavigate={(id) => {
+                  setToPaymentDetails(true);
+                  navigateToPaymentDetails(id);
+                }}
               />
             ) : (
               <EmptyView
@@ -592,7 +701,6 @@ export const LedgerScreen: React.FC = () => {
             )}
           </>
         )}
-        
       </LinearGradientCard>
     </View>
   );

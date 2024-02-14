@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { Avatar } from '@zonofi/communication-chats-stack';
+import './styles.css';
 
 interface ThreadTab extends ChannelMetadata {
   unreadCount: number;
@@ -32,12 +33,24 @@ interface IThreadsTab {
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   text: {
     ...theme.fontConfig.regular,
-    fontSize: 10,
+    fontSize: 12,
     color: theme.text.tertiary,
     textOverflow: 'ellipsis',
     overflow: 'hidden',
     minWidth: 0,
     whiteSpace: 'nowrap',
+  },
+  dateTimeText: {
+    ...theme.fontConfig.regular,
+    fontSize: 10,
+    color: 'black',
+    textOverflow: 'ellipsis',
+    overflow: 'hidden',
+    minWidth: 0,
+    whiteSpace: 'nowrap',
+    borderRadius: 2,
+    padding: '2px 6px 2px 6px',
+    backgroundColor: '#DBE1EA',
   },
   textBlack: {
     ...theme.fontConfig.regular,
@@ -50,15 +63,10 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
   container: {
     display: 'flex',
-    flex: 1,
-    width: '90%',
+    width: '260px',
     ...globalStyles.flexRow,
-    gap: 4,
-    marginLeft: 8,
-    marginRight: 8,
-    marginTop: 4,
-    marginBottom: 4,
-    padding: 6,
+    paddingTop: 11,
+    paddingBottom: 11,
     borderRadius: 4,
     cursor: 'pointer',
   },
@@ -104,7 +112,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
     <div
       style={{
         ...styles.container,
-        backgroundColor: currentThread === tab.id ? '#E0F2FF' : 'transparent',
+        backgroundColor: currentThread === tab.id ? 'white' : 'transparent',
       }}
       onClick={onPress}
     >
@@ -118,6 +126,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
           display: 'flex',
           ...globalStyles.flexColumn,
           ...globalStyles.flex1,
+          marginRight: 11,
         }}
       >
         <div
@@ -139,15 +148,23 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
               <div style={styles.unreadCount}>{tab.unreadCount}</div>
             )}
           </div>
-          <div style={styles.text}>
+          {/* <div style={styles.text}>
             {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
-          </div>
+          </div> */}
         </div>
 
-        <div style={{ ...globalStyles.flexColumn }}>
+        <div
+          style={{
+            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.displayFlex,
+          }}
+        >
           {/* <div style={styles.text}>{tab.description || ''}</div> */}
           <div style={{ ...styles.text, fontSize: 12 }}>
             {titleTruncate(tab.latestMessage || '', 20)}
+          </div>
+          <div style={styles.dateTimeText}>
+            {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
           </div>
         </div>
       </div>

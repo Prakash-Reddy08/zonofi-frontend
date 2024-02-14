@@ -65,46 +65,61 @@ interface SortBy {
   sortBy: string;
   sortDirection: string;
   fileName: string;
+  screen?: string;
 }
 
-export const BulkDivisions = ({ convertedData, fileName }: any) => {
+interface BulkDivisionsProps {
+  convertedData: any;
+  fileName: string;
+  screen: 'Divisions' | 'Head Divisions';
+}
+
+export const BulkDivisions: React.FC<BulkDivisionsProps> = ({
+  convertedData,
+  fileName,
+  screen,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const [postBulk, cfasResponse] = useSendBulkCustomersMutation();
 
   const columnConfig = useAppSelector(
-    getConfigByTableKey('bulkDivisionUpload')
+    getConfigByTableKey(
+      screen === 'Divisions' ? 'bulkDivisionUpload' : 'bulkHeadDivisionUpload'
+    )
   );
   const selectedConfig = columnConfig;
+
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [sortBy, setSortBy] = useState('');
-  const [isDisabled, setIsDisabled] = useState();
-  const [selected, setIsSelected] = useState<boolean>();
-  const [isEdit, setIsEdit] = useState<string>('');
   const searchText = useAppSelector(getSearchKey);
 
   const [pageNo, setPageNo] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(0);
   const [startRecord, setStartRecord] = useState(0);
-  const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
-    useState(false);
-  const [selectedId, setSelectedId] = useState('');
+
   const [endRecord, setEndRecord] = useState(0);
   const [pageSize, setPageSize] = useState(20);
 
   const [editableData, setEditableData] = useState<any>([]);
 
-  const [currentEdit, setCurrentEdit] = useState<any>({
-    name: '',
-    code: '',
-    headDivision: {
-      label: '',
-      value: '',
-    },
-  });
+  const [currentEdit, setCurrentEdit] = useState<any>(
+    screen === 'Divisions'
+      ? {
+          name: '',
+          code: '',
+          headDivision: {
+            label: '',
+            value: '',
+          },
+        }
+      : {
+          name: '',
+          code: '',
+        }
+  );
 
   const [currentEditIndex, setCurrentEditIndex] = useState<any>();
 
@@ -163,6 +178,8 @@ export const BulkDivisions = ({ convertedData, fileName }: any) => {
   useEffect(() => {
     setEditableData(convertedData);
   }, [convertedData]);
+
+  console.log('editableData: ', editableData);
 
   React.useEffect(() => {
     setPageNo(1);
@@ -227,14 +244,19 @@ export const BulkDivisions = ({ convertedData, fileName }: any) => {
           : item?.name
           ? item?.name
           : '',
+        headerDivisionName: item?.headerDivisionName ?? item?.name,
         code: item?.code ? item?.code : '',
-        headerDivision: item?.headerDivision
-          ? item?.headerDivision
-          : item?.headDivision?.label
-          ? item?.headDivision?.label
+        headerDivision: item?.headerDivisionCode
+          ? item?.headerDivisionCode
           : '',
         actions: (
-          <View style={{ display: 'flex', flexDirection: 'row' }}>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+            }}
+          >
             <TouchableOpacity
               style={[
                 {
@@ -250,14 +272,21 @@ export const BulkDivisions = ({ convertedData, fileName }: any) => {
               onPress={() => {
                 setIsOpenDrawer({ open: true, type: 'edit' });
                 setCurrentEditIndex(index);
-                setCurrentEdit({
-                  name: item?.divisionName,
-                  code: item?.code,
-                  headDivision: {
-                    label: item?.headerDivision ?? '',
-                    value: item?.headerDivision ?? '',
-                  },
-                });
+                setCurrentEdit(
+                  screen === 'Divisions'
+                    ? {
+                        name: item?.divisionName,
+                        code: item?.code,
+                        headDivision: {
+                          label: item?.headerDivision ?? '',
+                          value: item?.headerDivision ?? '',
+                        },
+                      }
+                    : {
+                        name: item?.headerDivisionName ?? item?.name,
+                        code: item?.code,
+                      }
+                );
               }}
             >
               <CustomSvg
@@ -329,27 +358,40 @@ export const BulkDivisions = ({ convertedData, fileName }: any) => {
 
   const postDivisions = () => {
     const divisions = editableData?.map((i: any) => {
-      return {
-        companyCode: companyCode,
-        divisionName: i?.divisionName
-          ? i?.divisionName
-          : i?.name
-          ? i?.name
-          : '',
-        code: i?.code ? i?.code : '',
-        isActive: true,
-        stateCode: '',
-        headDivisionCode: i?.headerDivision
-          ? i?.headerDivision
-          : i?.headDivision?.value
-          ? i?.headDivision?.value
-          : '',
-        isDefault: false,
-      };
+      return screen === 'Divisions'
+        ? {
+            companyCode: companyCode,
+            divisionName: i?.divisionName
+              ? i?.divisionName
+              : i?.name
+              ? i?.name
+              : '',
+            code: i?.code ? i?.code : '',
+            isActive: true,
+            stateCode: '',
+            headDivisionCode: i?.headerDivisionCode
+              ? i?.headerDivisionCode
+              : i?.headerDivisionCode?.value
+              ? i?.headerDivisionCode?.value
+              : '',
+            isDefault: false,
+          }
+        : {
+            companyCode: companyCode,
+            name: i?.headerDivisionName
+              ? i?.headerDivisionName
+              : i?.name
+              ? i?.name
+              : '',
+            code: i?.code ? i?.code : '',
+            isActive: true,
+            isDefault: false,
+          };
     });
 
     const payload = {
-      entity: 'DIVISION_MASTER',
+      entity:
+        screen === 'Divisions' ? 'DIVISION_MASTER' : 'HEAD_DIVISION_MASTER',
       records: divisions?.length > 0 ? divisions : [],
       companyCode: companyCode,
       fileName: fileName ?? '',
@@ -363,14 +405,21 @@ export const BulkDivisions = ({ convertedData, fileName }: any) => {
     if (cfasResponse?.isSuccess) {
       dispatch(
         showToast({
-          message: 'Bulk Divisions Uploaded!',
+          message:
+            screen === 'Divisions'
+              ? 'Bulk Divisions Uploaded!'
+              : 'Bulk Head Divisions Uploaded!',
           type: ErrorVariants.SUCCESS,
           canDisplay: true,
           responseStatus: 'Success',
         })
       );
       setTimeout(() => {
-        navigate(CFA_COMMERCE_APP_ROUTES.CFA_LIST);
+        navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST, {
+          state: {
+            selectedTab: screen === 'Divisions' ? 1 : 0,
+          },
+        });
       }, 1500);
     }
   }, [cfasResponse]);
@@ -388,9 +437,7 @@ export const BulkDivisions = ({ convertedData, fileName }: any) => {
           left={['heading', 'other']}
           right={['search', 'filter', 'break', 'pagination']}
           heading={{
-            text: `Imported ${editableData?.length} ${
-              editableData?.length > 1 ? 'Customers' : 'Customer'
-            }`,
+            text: `Imported ${editableData?.length} ${screen}`,
           }}
           headingStyle={{
             fontSize: 16,
@@ -426,10 +473,15 @@ export const BulkDivisions = ({ convertedData, fileName }: any) => {
       <View style={{ marginTop: 15, alignSelf: 'flex-end' }}>
         <Button
           variant={'gradient'}
-          text={`Upload ${editableData?.length} Cfas`}
+          text={`Upload ${editableData?.length} ${screen}`}
           onPress={() => postDivisions()}
+          disabled={editableData?.length === 0}
           outerStyle={{ width: 150 }}
-          gradientColors={Object?.values(theme.gradientButton)}
+          gradientColors={
+            editableData?.length === 0
+              ? [colors.grey.color, colors.grey.color]
+              : Object?.values(theme.gradientButton)
+          }
           plainColor={theme.disabledButton.background}
           textStyle={[
             theme.fontConfig.bold,
@@ -445,7 +497,7 @@ export const BulkDivisions = ({ convertedData, fileName }: any) => {
         setIsOpenDrawer={setIsOpenDrawer}
         getDivisions={() => null}
         getHeadDivisions={() => null}
-        selectedTab={1}
+        selectedTab={screen === 'Divisions' ? 1 : 0}
         selectedDivisionDetails={undefined}
         selectedHeadDivisionDetails={undefined}
         resetSelected={() => null}

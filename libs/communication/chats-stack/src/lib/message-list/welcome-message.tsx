@@ -2,7 +2,6 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import React from 'react';
 import { Avatar } from '../avatar';
 import {
-  ChannelTypeEnum,
   commsSlice,
   dispatch,
   getCurrentChannel,
@@ -11,7 +10,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Emoji } from 'emoji-picker-react';
-import { MultiToastType, actionToastContent } from '@zonofi/shared';
+import {
+  MultiToastType,
+  actionToastContent,
+  ChannelTypeEnum,
+} from '@zonofi/shared';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;

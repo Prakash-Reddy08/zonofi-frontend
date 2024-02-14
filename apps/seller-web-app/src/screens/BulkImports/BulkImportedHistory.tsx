@@ -342,6 +342,32 @@ export const BulkImports: React.FC = () => {
                     </Text>
                   </View>
                 </Pressable>
+                <Pressable
+                  onPress={() =>
+                    navigate(
+                      CFA_COMMERCE_APP_ROUTES.HEAD_DIVISIONS_BULK_FILE_UPLOAD
+                    )
+                  }
+                  style={[]}
+                >
+                  <View style={[styles.listItem]}>
+                    <CustomSvg
+                      svg={SVGS.UploadIcon}
+                      colors={{ fill: theme.text.primary }}
+                    />
+                    <Text
+                      style={[
+                        styles.listText,
+                        {
+                          color: theme.text.primary,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
+                        },
+                      ]}
+                    >
+                      Head Division Masters
+                    </Text>
+                  </View>
+                </Pressable>
               </View>
             }
           />

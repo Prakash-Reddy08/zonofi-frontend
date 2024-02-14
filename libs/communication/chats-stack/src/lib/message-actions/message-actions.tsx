@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import './message-actions.scss';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
-  ChannelTypeEnum,
   MessageEnvelope,
   MessagePayload,
   dispatch,
@@ -23,6 +22,7 @@ import {
   MessageType,
   MultiToastType,
   actionToastContent,
+  ChannelTypeEnum,
 } from '@zonofi/shared';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 import { Tooltip } from '@mui/material';
@@ -165,7 +165,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     ),
     [ChannelTypeEnum.CUSTOMER]: (
       <div className="pn-msg__actions">
-        {isOwn && (
+        {isOwn && msgThreads.length === 0 && (
           <Tooltip title={'Edit Message'}>
             <COMMS_SVGS.EditIcon onClick={onEditMessage} />
           </Tooltip>
@@ -214,6 +214,8 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
     ),
     [ChannelTypeEnum.APP]: null,
     [ChannelTypeEnum.THREAD]: null,
+    [ChannelTypeEnum.CUSTOMERTHREAD]: null,
+    [ChannelTypeEnum.ISSUETHREAD]: null,
   };
 
   return (

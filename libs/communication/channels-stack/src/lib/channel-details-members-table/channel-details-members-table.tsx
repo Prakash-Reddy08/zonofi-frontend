@@ -72,7 +72,7 @@ export const ChannelDetailsMembersTable: React.FC<
     } else {
       setOpenWarningModal(false);
     }
-  }, [channel, removeResponse, selectedMember.id]);
+  }, [removeResponse]);
 
   const removeMember = (type: string, id: string) => {
     const payload: RemoveChannelMemberRequest = {
@@ -91,7 +91,7 @@ export const ChannelDetailsMembersTable: React.FC<
     }
   };
 
-  const data: any[] = useMemo(() => {
+  const data = () => {
     if (type === 'customer') {
       if (customers) {
         return customers?.map((item) => {
@@ -144,11 +144,14 @@ export const ChannelDetailsMembersTable: React.FC<
                   alt=""
                   style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
                   onClick={() => {
-                    setSelectedMember({
-                      id: item?.inviteId,
-                      type: 'teamMember',
-                    });
                     setOpenWarningModal(true);
+
+                    setSelectedMember({
+                      ...{
+                        id: item?.inviteId,
+                        type: 'teamMember',
+                      },
+                    });
                   }}
                 />
               ) : (
@@ -159,11 +162,11 @@ export const ChannelDetailsMembersTable: React.FC<
       }
     }
     return [];
-  }, [type, customers, teamMembers]);
+  };
 
   return (
     <>
-      <AllInclusiveTable columns={columns} data={data} />
+      <AllInclusiveTable columns={columns} data={data()} />
       <WarningModal
         open={openWarningModal}
         heading={'Warning'}

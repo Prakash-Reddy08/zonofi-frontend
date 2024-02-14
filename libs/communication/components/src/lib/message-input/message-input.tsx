@@ -8,13 +8,13 @@ import {
   Media,
   MessagePayload,
   getCurrentChannel,
-  ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import {
   FileUploadOutput,
   MessageType,
   ResizeImages,
   UploadToS3,
+  ChannelTypeEnum,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { getPresignedUrl, publishMessage } from '@zonofi/comms-helpers';
@@ -64,6 +64,11 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const channel = useAppSelector(getCurrentChannel);
   const currentChannel = channel?.id;
   const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
 
   /*
   /* Helper functions
@@ -146,7 +151,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
         currentChannel,
         message,
         userDetails?.id,
-        channel.type === ChannelTypeEnum.THREAD,
+        threadTypes.includes(channel?.type),
         localFiles
       );
       if (typingIndicator) stopTypingIndicator();

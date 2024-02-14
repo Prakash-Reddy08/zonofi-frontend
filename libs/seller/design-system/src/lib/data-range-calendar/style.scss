@@ -1,0 +1,106 @@
+/* Override default styles for the DateRangePicker component */
+.DateRangePicker {
+  /* Set the font color to white */
+  color: #34a7e8;
+}
+
+/* Style the date range selection background color */
+.DateRangePicker
+  .rdrDefinedRangesWrapper
+  .rdrDefinedRangesItem:not(.rdrSelectedRange) {
+  /* Set the background color to the desired color code */
+  background-color: 'white';
+}
+
+/* Style the selected range background color */
+.DateRangePicker .rdrDateRangeWrapper .rdrSelected,
+.DateRangePicker .rdrDateRangeWrapper .rdrInRange {
+  /* Set the background color to the desired color code */
+  background-color: #34a7e8;
+}
+
+/* Style the hover background color */
+.DateRangePicker .rdrDateRangeWrapper .rdrInRange:not(.rdrSelected) {
+  /* Set the background color to a lighter shade of the desired color code */
+  background-color: #a7c2d6;
+}
+
+.rdrDateRangeWrapper {
+  background: transparent;
+}
+
+.rdrDayPassive .rdrDayNumber span {
+  color: transparent !important;
+}
+
+.rdrDayPassive .rdrInRange,
+.rdrDayPassive .rdrStartEdge,
+.rdrDayPassive .rdrEndEdge,
+.rdrDayPassive .rdrSelected,
+.rdrDayPassive .rdrDayStartPreview,
+.rdrDayPassive .rdrDayInPreview,
+.rdrDayPassive .rdrDayEndPreview {
+  display: none !important;
+}
+
+.drcMonthDateYearPickers {
+  display: none;
+}
+
+.darkModeCalenderWrapper {
+  background: #21222b !important;
+  .rdrSelected span {
+    color: #34a7e8 !important;
+    background-color: #34a7e8 !important;
+  }
+
+  .rdrDayNumber span,
+  .rdrMonthAndYearPickers {
+    color: #fff;
+  }
+  .rdrDayPassive {
+    pointer-events: none;
+  }
+}
+
+.zonoDigitalCalenderWrapper {
+  background: #fff !important;
+
+  .rdrSelected span {
+    color: #34a7e8 !important;
+    background-color: #34a7e8 !important;
+  }
+
+  .rdrDayNumber span,
+  .rdrMonthAndYearPickers,
+  .rdrMonthName {
+    color: #000;
+  }
+
+  .rdrInRange,
+  .rdrStartEdge,
+  .rdrEndEdge {
+    background-color: #34a7e8 !important;
+  }
+}
+
+.lightModeCalenderWrapper {
+  background: #fff !important;
+
+  .rdrSelected span {
+    color: #4481b4 !important;
+    background-color: #4481b4 !important;
+  }
+
+  .rdrDayNumber span,
+  .rdrMonthAndYearPickers,
+  .rdrMonthName {
+    color: #000;
+  }
+
+  .rdrInRange,
+  .rdrStartEdge,
+  .rdrEndEdge {
+    background-color: #4481b4 !important;
+  }
+}

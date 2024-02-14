@@ -198,9 +198,11 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     <View style={{ alignItems: alignment }}>
       {productInOrder?.newQty ? (
         <View style={styles.cartContainer}>
-          <Text style={[theme.fontConfig.regular, styles.uomText]}>
-            {product?.baseUom}
-          </Text>
+          {product?.baseUom && (
+            <Text style={[theme.fontConfig.regular, styles.uomText]}>
+              {product?.baseUom}
+            </Text>
+          )}
           <View style={{ flexDirection: 'column' }}>
             <View
               style={[
