@@ -14,7 +14,6 @@ import {
   PrincipalsInviteesList,
   SVGS,
   Strings,
-  TourGuideConfig,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
@@ -33,16 +32,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { CopilotStep, walkthroughable } from 'react-native-copilot';
 import { emitter } from '../../app/App';
 import UltimateConfig from 'react-native-ultimate-config';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  Canvas,
-  Rect,
-  vec,
-  LinearGradient as RNSLinearGradient,
-} from '@shopify/react-native-skia';
 
 const inititalInviteDetails = {
   id: '',
@@ -55,8 +47,6 @@ const inititalInviteDetails = {
   emailId: '',
   numberVerified: true,
 };
-
-const CoPilotView = walkthroughable(View);
 
 export const PrincipalSelectionScreen: React.FC<
   PrincipalStackNavProps<'PrincipalSelectionScreen'>

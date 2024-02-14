@@ -62,13 +62,14 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   return (
     <ShimmerPlaceholder
       visible={!fetchProductsResponse.isLoading}
-      height={ACTUAL_HEIGHT * 0.2}
+      height={ACTUAL_HEIGHT * 0.15}
       width={ACTUAL_WIDTH * 0.95}
       style={[
         {
           borderRadius: 10,
         },
-        UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+        (UltimateConfig.APP === AppName.ZONO_DIGITAL ||
+          UltimateConfig.APP === AppName.SALES_REP) &&
           globalStyles.shadowGrey90Effect,
       ]}
       shimmerStyle={{ marginVertical: 10, marginLeft: 10 }}

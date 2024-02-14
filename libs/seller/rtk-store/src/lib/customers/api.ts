@@ -30,6 +30,8 @@ import {
   InActiveCustomerRequest,
   GetCustomerRoutesResponse,
   GetCustomerRoutesParams,
+  AllCustomersAssignedResponse,
+  AllCustomersAssignedParams,
 } from './model';
 import { Api } from '../api';
 import _ from 'lodash';
@@ -420,6 +422,22 @@ export const customersApi = Api.injectEndpoints({
         };
       },
     }),
+    getAllAssignedCustomers: builder.query<
+      AllCustomersAssignedResponse,
+      AllCustomersAssignedParams
+    >({
+      query: (params) => {
+        const { workspaceId, inviteId } = params;
+        return {
+          url: `team/customers`,
+          params: {
+            workspaceId: workspaceId,
+            teamMemberId: inviteId,
+          },
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -455,4 +473,6 @@ export const {
   useAssignCustomerGroupsMutation,
   useLazyGetCustomerRoutesQuery,
   useGetCustomerRoutesQuery,
+  useLazyGetAllAssignedCustomersQuery,
+  useGetAllAssignedCustomersQuery,
 } = customersApi;

@@ -152,7 +152,11 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
         const isPrincipal =
           _.isEmpty(workspace) || (workspace.isSeller && !workspace.isBuyer);
 
-        if (isCfa || isPrincipal) {
+        const isSalesGuy = verifyUserResponse.data.workspaceRoles.some(
+          (val) => val === 'sales'
+        );
+
+        if ((isCfa || isPrincipal) && !isSalesGuy) {
           navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN, {
             errorState: {
               errorMessage: 'Permission Restricted!',

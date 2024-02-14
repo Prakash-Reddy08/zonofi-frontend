@@ -55,6 +55,7 @@ import {
 import UltimateConfig from 'react-native-ultimate-config';
 import { Animated } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
+import _ from 'lodash';
 
 const pickerProps = {
   width: ACTUAL_WIDTH * 0.5,
@@ -275,10 +276,12 @@ export const AccountScreen: React.FC<AccountStackNavProps<'AccountScreen'>> = ({
   };
 
   React.useEffect(() => {
-    fetchUser({
-      includeCFA: true,
-      sellerWorkspaceId: selectedPrincipal.principalWorkspaceId,
-    });
+    if (!_.isUndefined(selectedPrincipal)) {
+      fetchUser({
+        includeCFA: true,
+        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+      });
+    }
   }, []);
 
   const firstTabSection = [

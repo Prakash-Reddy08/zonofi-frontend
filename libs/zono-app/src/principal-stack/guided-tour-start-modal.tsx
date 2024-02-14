@@ -48,6 +48,12 @@ export const GuidedTourStartModal: React.FC<GuidedTourStartModalProps> =
         handleIndicatorStyle={{ display: 'none' }}
         handleComponent={null}
         enablePanDownToClose={false}
+        onChange={(index) => {
+          if (index === -1) {
+            start();
+            bottomSheetRef?.current?.close();
+          }
+        }}
       >
         <LinearGradient
           style={[

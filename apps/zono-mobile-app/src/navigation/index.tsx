@@ -4,12 +4,7 @@ import { AuthStack } from './auth-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { Text } from 'react-native';
 import { QuickLinksStack } from './quick-links-stack';
-import {
-  AppName,
-  ZONOAPPROUTES,
-  navigationRef,
-  useNotificationServices,
-} from '@zonofi/zono-app';
+import { AppName, ZONOAPPROUTES, navigationRef } from '@zonofi/zono-app';
 import { CartStack } from './cart-stack';
 import { OrderStack } from './order-stack';
 import { ReturnStack } from './returns-stack';

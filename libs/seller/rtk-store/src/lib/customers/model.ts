@@ -723,3 +723,20 @@ export interface GetCustomerRoutesParams {
   inviteId?: string;
   hierarchy: string;
 }
+
+export interface AllCustomersAssignedResponse {
+  data?: CustomersDetails[] | null;
+  status: string;
+  statusCode: number;
+}
+export interface CustomersDetails {
+  id: string;
+  name: string;
+  DueAmount: number;
+  profile: string;
+}
+
+export interface AllCustomersAssignedParams {
+  workspaceId: string;
+  inviteId: string;
+}

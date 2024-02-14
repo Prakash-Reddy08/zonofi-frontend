@@ -44,7 +44,8 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
         {
           backgroundColor: colors['lightTheme'].secondary,
         },
-        UltimateConfig.APP === AppName.ZONO_DIGITAL &&
+        (UltimateConfig.APP === AppName.ZONO_DIGITAL ||
+          UltimateConfig.APP === AppName.SALES_REP) &&
           globalStyles.shadowGrey90Effect,
       ]}
     >

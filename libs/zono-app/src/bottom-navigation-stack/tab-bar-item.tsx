@@ -69,7 +69,9 @@ export const TabBarItem: React.FC<TabBarItemProps> = ({
     : UltimateConfig.APP_NAME === AppName.PHARMCONNECT
     ? Icons[routeName]
     : inactiveIcons[routeName];
-  const isVisible = toShow[routeName];
+
+  const isVisible =
+    UltimateConfig.APP === AppName.SALES_REP ? true : toShow[routeName];
   return (
     isVisible && (
       <Pressable

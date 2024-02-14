@@ -1,6 +1,7 @@
 import React from 'react';
 import { RootStackNavProps } from '../../navigation';
 import {
+  Button,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -30,8 +31,11 @@ import {
 import {
   EntityType,
   getBottomTabBarHeight,
+  getCartSummary,
   getSelectedPrincipalAccount,
+  getUserData,
   useAppSelector,
+  useRecordVisitMutation,
 } from '@zonofi/seller-rtk-store';
 import BottomSheet, {
   BottomSheetModal,
@@ -39,9 +43,21 @@ import BottomSheet, {
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import Icon from 'react-native-easy-icon';
-import { Canvas, Rect, vec, RadialGradient } from '@shopify/react-native-skia';
+import {
+  Canvas,
+  Rect,
+  vec,
+  RadialGradient,
+  BlendMode,
+  Blend,
+} from '@shopify/react-native-skia';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import UltimateConfig from 'react-native-ultimate-config';
+import Animated, {
+  Easing,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 export const SalesRepPrincipalDetailsScreen: React.FC<
   RootStackNavProps<'SalesRepPrincipalDetailsScreen'>
@@ -57,6 +73,7 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
     handleContentLayout,
   } = useBottomSheetDynamicSnapPoints(snapPoints);
 
+  // const userDetails = useAppSelector(getUserData)
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
   const navigateToProducts = () => {
@@ -88,71 +105,90 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
       params: { id: id },
     });
   };
+  const yellowAnimatedRadius = useSharedValue(0); // Initial radius value
+  const purpleAnimatedRadius = useSharedValue(0);
+  const startAnimation = () => {
+    yellowAnimatedRadius.value = withTiming(
+      ACTUAL_WIDTH / 1.3, // Target radius value
+      {
+        duration: 2000, // Animation duration in milliseconds
+        easing: Easing.elastic(3), // Easing function
+      }
+    );
+
+    purpleAnimatedRadius.value = withTiming(
+      ACTUAL_WIDTH / 1.5, // Target radius value
+      {
+        duration: 2000, // Animation duration in milliseconds
+        easing: Easing.elastic(3), // Easing function
+      }
+    );
+  };
+
+  React.useEffect(() => {
+    startAnimation();
+  }, []);
+
+  const cartCount = useAppSelector(getCartSummary)?.totalSKUCount;
+
+  // const [post,respones] = useRecordVisitMutation()
 
   return (
     <SafeAreaView
       style={[
         globalStyles.flex1,
-        globalStyles.pT16,
+        // globalStyles.pT16,
         { backgroundColor: colors['lightTheme'].white },
       ]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].primary} />
+      <Button title="press" onPress={startAnimation} />
       <Canvas
         style={[
           globalStyles.posAbsolute,
-          { top: ACTUAL_HEIGHT * 0.1 },
+          // { top: ACTUAL_HEIGHT * 0.1 },
           globalStyles.width100,
           globalStyles.height100,
         ]}
       >
-        <Rect
-          x={0}
-          y={0}
-          width={ACTUAL_WIDTH}
-          height={ACTUAL_WIDTH}
-          transform={[
-            {
-              translateX: -ACTUAL_WIDTH / 2,
-            },
-          ]}
-        >
-          <RadialGradient
-            c={vec(ACTUAL_WIDTH / 2, ACTUAL_WIDTH / 2)}
-            r={ACTUAL_WIDTH / 2}
-            mode={'clamp'}
-            colors={['rgba(250, 173, 48, 0.2)', 'white']}
-          />
-        </Rect>
-
-        <Rect
-          x={0}
-          y={0}
-          width={ACTUAL_WIDTH}
-          height={ACTUAL_WIDTH}
-          transform={[
-            {
-              translateX: ACTUAL_WIDTH / 2,
-            },
-            {
-              translateY: ACTUAL_HEIGHT / 3,
-            },
-          ]}
-        >
-          <RadialGradient
-            c={vec(ACTUAL_WIDTH / 2, ACTUAL_WIDTH / 2)}
-            r={ACTUAL_WIDTH / 2}
-            colors={['rgba(140, 26, 240, 0.2)', 'white']}
-          />
+        <Rect x={0} y={0} width={ACTUAL_WIDTH} height={ACTUAL_HEIGHT}>
+          <Blend mode={'multiply'}>
+            <RadialGradient
+              c={{ x: -ACTUAL_WIDTH / 6, y: ACTUAL_HEIGHT / 3.5 }}
+              r={yellowAnimatedRadius} // Adjust the radius as needed
+              mode={'clamp'}
+              colors={['rgba(250, 173, 48, 0.1)', 'white']}
+            />
+            <RadialGradient
+              c={{ x: ACTUAL_WIDTH, y: ACTUAL_HEIGHT / 1.5 }}
+              r={purpleAnimatedRadius}
+              colors={['rgba(140, 26, 240, 0.1)', 'white']}
+            />
+          </Blend>
         </Rect>
       </Canvas>
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={[globalStyles.flexRowAlStartJcSpaceBetn]}>
-          <Icon type="antdesign" name="left" size={24} />
+        <View
+          style={[
+            globalStyles.flexRowAlStartJcSpaceBetn,
+            globalStyles.paddingHo25,
+          ]}
+        >
+          <TouchableOpacity
+            onPress={() => {
+              navigation.canGoBack() && navigation.goBack();
+            }}
+          >
+            <Icon
+              type="entypo"
+              name="chevron-thin-left"
+              size={27}
+              color={colors['lightTheme'].brandiesBlue}
+            />
+          </TouchableOpacity>
           <View style={[globalStyles.flexColAlCenterJcCenter]}>
             <Avatar
               profileUrl={selectedPrincipalAccount?.profilePic}
-              title={selectedPrincipalAccount?.spaceName}
+              title={selectedPrincipalAccount?.customerName}
             />
             <Text style={[globalStyles.poppinSemiBold16]}>
               {selectedPrincipalAccount?.spaceName}
@@ -185,13 +221,54 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
               </Text>
             </TouchableOpacity>
           </View>
-          <Icon type="material-community" name="cart-outline" size={24} />
+          <TouchableOpacity
+            onPress={() => {
+              navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+                screen: ZONOAPPROUTES.CART_SCREEN,
+              });
+            }}
+          >
+            <Icon
+              type="material-community"
+              name="cart-outline"
+              size={27}
+              color={colors['lightTheme'].mediumGrey}
+            />
+            {cartCount > 0 && (
+              <View
+                style={[
+                  {
+                    minWidth: 20,
+                    paddingHorizontal: 1,
+                    borderRadius: 10,
+                    position: 'absolute',
+                    left: 12,
+                    bottom: 10,
+                    flexWrap: 'nowrap',
+                  },
+                  { backgroundColor: colors['lightTheme'].darkRed },
+                ]}
+              >
+                <Text
+                  style={[
+                    globalStyles.textAlignCenter,
+                    globalStyles.poppinSemiBold10,
+                    {
+                      color: colors['lightTheme'].white,
+                    },
+                  ]}
+                >
+                  {cartCount}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
         </View>
         <View style={[globalStyles.mT12]}>
           <Text
             style={[
               globalStyles.poppinSemiBold14,
-              { color: colors['lightTheme'].textTertiary },
+              { color: colors['lightTheme'].textPrimary },
               styles.scrollHeader,
             ]}
           >
@@ -228,10 +305,6 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
           </Text>
           <PoweredBy />
         </View>
-        {/* <FeedsModal
-          ref={bottomSheetModalRef}
-          entityTypes={[EntityType.Order, EntityType.Claim]}
-        /> */}
       </ScrollView>
       <BottomSheetModal
         ref={bottomSheetModalRef}
@@ -256,15 +329,22 @@ export const SalesRepPrincipalDetailsScreen: React.FC<
           >
             {Strings.CHECKIN}
           </Text>
-          <Text style={[globalStyles.poppinRegular14]}>
+          <Text style={[globalStyles.poppinRegular14, globalStyles.flexWrap]}>
             {Strings.YOU_SURE_CHECK_IN_X.replace(
               'X',
-              'Apple Pharmaceuticals, Nagole, Hyderabad'
+              selectedPrincipalAccount.spaceName
             )}
           </Text>
 
           <GradientButton
-            onPress={() => {}}
+            onPress={() => {
+              // post({
+              //   customerId: selectedPrincipalAccount.inviteId,
+              //   userId: userDetails.id,
+              //   lat: ,
+              //   lng
+              // })
+            }}
             containerStyle={[
               globalStyles.alignItemsCenter,
               globalStyles.borderRd6,
