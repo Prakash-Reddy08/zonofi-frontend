@@ -123,7 +123,7 @@ export const CfaList: React.FC<CfaListProps> = ({
       },
       mobile: data.phone ?? '-',
       cfaCode: data?.fulfillmentLocationCode ?? '-',
-      city: data?.city ?? '-',
+      city: data?.cityName ?? '-',
       state: titleTruncate(data?.state ?? '-', 15),
       pincode: data?.postalCode ?? '-',
       divisions: data?.numberOfDivisions ?? '-',

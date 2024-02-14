@@ -153,6 +153,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         />
         <div className="pn-msg__bubble__edit__options">
           <COMMS_SVGS.CloseCross
+            className="cross-icon"
             onClick={() => {
               setText(editedText || message?.text);
               setMediaIds(initialMediaIds);
@@ -285,9 +286,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         <div className="pn-msg__wrapper">
           {renderTextMessage()}
           {envelope.message.data && (
-            <OrderCard
-              data={(envelope.message.data as OrderMessage)?.addInfo}
-            />
+            <OrderCard data={envelope.message.data as OrderMessage} />
           )}
         </div>
       );

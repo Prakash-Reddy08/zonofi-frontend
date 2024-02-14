@@ -24,7 +24,8 @@ import {
 
 interface OnboardingVerifyEmailProps {
   email: string;
-  onContactsVerified: () => any;
+  onContactsVerified: (isLogin: boolean) => any;
+  isLogin: boolean;
   onError: (errMsg: string) => any;
 }
 
@@ -34,6 +35,7 @@ const RESEND_COUNTER_SECONDS = 120;
 export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
   email,
   onContactsVerified,
+  isLogin,
   onError,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -88,7 +90,7 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
 
   useEffect(() => {
     if (verifyEmailResponse?.isSuccess && verifyEmailResponse?.data) {
-      onContactsVerified();
+      onContactsVerified(isLogin);
     } else if (verifyEmailResponse?.isError) {
       onError((verifyEmailResponse?.error as any)?.data?.message);
     }

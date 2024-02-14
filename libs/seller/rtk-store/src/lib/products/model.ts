@@ -16,10 +16,10 @@ export interface Products {
   input?: Input;
 }
 
-interface DropdownInputProps{
+interface DropdownInputProps {
   value: string;
   label: string;
-};
+}
 
 export interface ProductFormDetails {
   id?: number;
@@ -30,13 +30,13 @@ export interface ProductFormDetails {
   description: string;
   upc: string;
   hsn: string;
-  headDivision: DropdownInputProps
-  division: DropdownInputProps
+  headDivision: DropdownInputProps;
+  division: DropdownInputProps;
   collection: string;
   pts: string;
   ptr: string;
   mrp: string;
-  tax: DropdownInputProps
+  tax: DropdownInputProps;
   uom: DropdownInputProps;
   packSize: string;
   boxQty: string;
@@ -290,7 +290,7 @@ export interface ProductVariantList {
   expiryDate: string;
   bestBeforeOrAfter: string;
   bestAfter: string;
-  
+
   ean: string;
   erpId: string;
   erpUOM: string;
@@ -506,6 +506,11 @@ export interface Divisions {
   headDivisionId?: any;
   divisionId?: any;
   divisionCode?: string;
+  headDivision?: {
+    id: string;
+    code: string;
+    name: string;
+  };
 }
 
 export interface AddDivisionsToProductResponse {

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ListingPageBaseLayout,
   globalStyles,
   ThemeContext,
   ChannelDetailsTabs,
@@ -9,8 +8,15 @@ import {
 import { Conversation } from '../../conversation/conversation';
 import { ThreadsListLeftContainer } from '../threads-list-left-container';
 import { ChannelDetailsDrawer } from '@zonofi/comms-channels-stack';
-import { getIsCreateNewThread, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getIsCreateNewThread,
+  getViewOrderDrawerState,
+  useAppSelector,
+  updateViewOrderDrawerState,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
+import { OrderDrawer } from '../order-drawer/order-drawer';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   main: {
@@ -70,33 +76,70 @@ export const ThreadsListScreen: React.FC = () => {
 
   const isCreateNewThread = useAppSelector(getIsCreateNewThread);
 
+  const orderDrawerState = useAppSelector(getViewOrderDrawerState);
+  const { state: orderDrawerOpen, orderId, customerId } = orderDrawerState;
+  const closeOpenDrawer = () => {
+    dispatch(
+      updateViewOrderDrawerState({ state: false, orderId: 0, customerId: '' })
+    );
+  };
+
   return (
-    <ListingPageBaseLayout colors={['']}>
-      <main style={styles.main}>
-        <div style={styles.container}>
-          <section style={styles.leftSection}>
-            <ThreadsListLeftContainer />
-          </section>
-          <section style={styles.rightSection}>
-            {isCreateNewThread ? (
-              <CreateThreadPanel />
-            ) : (
-              <Conversation openDetailsDrawer={openChannelDetails} />
-            )}
-          </section>
-        </div>
-      </main>
-      <ChannelDetailsDrawer
-        isThread={true}
-        open={detailsDrawerState}
-        selectedTab={detailsDrawerSelectedTab}
-        setSelectedTab={setDetailsDrawerSelectedTab}
-        onClose={() => setDetailsDrawerState(false)}
-        onOpenAddChannelMembers={(val: string) => {
-          // setTabSelection(val);
-          // setOpenModal(true);
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        overflow: 'hidden',
+        margin: 8,
+        gap: 4,
+      }}
+    >
+      <div
+        style={{
+          borderRadius: 4,
+          overflow: 'hidden',
+          flex: 1,
+          padding: 0,
+          height: '100%',
+          minHeight: '87.5vh',
         }}
-      />
-    </ListingPageBaseLayout>
+      >
+        <main style={styles.main}>
+          <div style={styles.container}>
+            <section style={styles.leftSection}>
+              <ThreadsListLeftContainer />
+            </section>
+            <section style={styles.rightSection}>
+              {isCreateNewThread ? (
+                <CreateThreadPanel />
+              ) : (
+                <Conversation openDetailsDrawer={openChannelDetails} />
+              )}
+            </section>
+          </div>
+        </main>
+        <ChannelDetailsDrawer
+          isThread={true}
+          open={detailsDrawerState}
+          selectedTab={detailsDrawerSelectedTab}
+          setSelectedTab={setDetailsDrawerSelectedTab}
+          onClose={() => setDetailsDrawerState(false)}
+          onOpenAddChannelMembers={(val: string) => {
+            // setTabSelection(val);
+            // setOpenModal(true);
+          }}
+        />
+      </div>
+      {orderDrawerOpen && (
+        <div style={{ width: '30%' }}>
+          <OrderDrawer
+            open={orderDrawerOpen}
+            orderId={orderId}
+            onClose={closeOpenDrawer}
+            customerId={customerId}
+          />
+        </div>
+      )}
+    </div>
   );
 };

@@ -12,6 +12,7 @@ export interface PrincipalLedgerResponse {
   creditAmount?: number;
   debitAmount?: number;
   outStandingBalance?: number;
+  creditLimit?: number;
 }
 
 export interface ClaimRequestParams {

@@ -2,10 +2,13 @@
   --header-blue-background: #deefff;
   --header-green-background: #c6ffc6;
   --header-lavender-background: #e5deff;
+  --header-orange-background: #ffe8de;
   --tag-green__background: #64e6ba1a;
   --tag-green__text: #00c17f;
   --tag-blue__background: #4481b41a;
   --tag-blue__text: #4481b4;
+  --tag-orange__background: #f089431a;
+  --tag-orange__text: #f08943;
 }
 
 .msg-card {
@@ -27,10 +30,16 @@
       color: var(--chat--light__color--1);
     }
 
+    &__addingItems,
     &__submitted {
       background: var(--header-blue-background);
     }
 
+    &__waitingForCNF {
+      background: var(--header-orange-background);
+    }
+
+    &__confirmed,
     &__approved {
       background: var(--header-green-background);
     }
@@ -100,14 +109,17 @@
           text-transform: uppercase;
         }
 
-        &__submitted {
+        &__addingItems,
+        &__submitted,
+        &__approved,
+        &__confirmed {
           background: var(--tag-green__background);
           color: var(--tag-green__text);
         }
 
-        &__approved {
-          background: var(--tag-green__background);
-          color: var(--tag-green__text);
+        &__waitingForCNF {
+          background: var(--tag-orange__background);
+          color: var(--tag-orange__text);
         }
 
         &__billed {

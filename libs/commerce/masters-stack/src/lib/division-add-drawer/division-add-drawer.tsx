@@ -248,6 +248,15 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitDivision = () => {
+    const validation = divisiondrawer?.inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     let body: any = {
       name: activeDivision?.name,
       companyCode: companyCode,
@@ -269,6 +278,15 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitHeadDivision = () => {
+    const validation = headDivisiondrawer?.inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     let body: any = {
       name: activeHeadDivision?.name,
       code: activeHeadDivision?.code,

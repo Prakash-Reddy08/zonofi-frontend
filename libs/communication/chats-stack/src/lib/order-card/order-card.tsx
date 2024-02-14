@@ -4,56 +4,52 @@ import './order-card.scss';
 import Parser from 'html-react-parser';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { displayData } from './display-data';
-import { OrderMessageAddInfo } from '@zonofi/seller-rtk-store';
-import { OrderStatusEnum, currencyFormat } from '@zonofi/shared';
+import { OrderMessage } from '@zonofi/seller-rtk-store';
+import { currencyFormat } from '@zonofi/shared';
+import { getOrderCardVariant } from '@zonofi/comms-helpers';
 
 interface OrderCardProps {
-  data: OrderMessageAddInfo;
+  data: OrderMessage;
 }
 
 export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
-  const variant = useMemo(() => {
-    switch (data?.orderType) {
-      case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
-        return 'submitted';
-      case OrderStatusEnum.APPROVED:
-        return 'approved';
-      case OrderStatusEnum.BILLED:
-        return 'billed';
-      default:
-        return 'submitted';
-    }
-  }, [data?.orderType]);
+  const variant = useMemo(
+    () => getOrderCardVariant(data?.addInfo?.status || ''),
+    [data?.addInfo?.status]
+  );
 
   const getValue = (keys: string[]) => {
-    let value: any = data;
+    let value = data;
 
     for (const key of keys) {
       value = value?.[key];
     }
 
-    return value;
+    return (value as unknown as string) || '-';
   };
 
   const cardData = useMemo(() => {
-    const values = displayData[variant];
-    const { header, information, tag, buttons } = values;
+    const values = displayData(data?.addInfo?.orderId, data?.addInfo?.inviteId)[
+      variant
+    ];
+    const { header, information, tag, buttons } = values || {};
 
     return {
-      header: header.replace
-        ? header.text.replace('X', getValue(header.replace))
-        : header.text,
-      information: information.map(({ key, value, type }) => ({
+      header:
+        (header?.replace
+          ? header?.text?.replace('X', getValue(header?.replace))
+          : header?.text) || '',
+      information: information?.map(({ key, value, type }) => ({
         key,
         value:
           type === 'amount'
-            ? currencyFormat.format(getValue(value) || '0')
+            ? currencyFormat.format(Number(getValue(value) || '0'))
             : getValue(value),
       })),
       tag,
       buttons,
     };
-  }, [variant]);
+  }, [data.addInfo, variant]);
 
   return (
     <div className="msg-card">
@@ -66,11 +62,11 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
             size={16}
           />
         </div>
-        <div className="msg-card__header__text">{Parser(cardData.header)}</div>
+        <div className="msg-card__header__text">{Parser(cardData?.header)}</div>
       </div>
       <div className="msg-card__content">
         <div className="msg-card__content__left">
-          {cardData.information.map(({ key, value }, index) => (
+          {cardData.information?.map(({ key, value }, index) => (
             <div className="msg-card__content__left__item">
               {index === 0 ? <COMMS_SVGS.Order /> : <COMMS_SVGS.OrderDetail />}
               <span className="msg-card__content__left__item__key">{key}</span>
@@ -80,7 +76,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
             </div>
           ))}
           <div className="msg-card__content__left__buttons">
-            {cardData.buttons.map(({ text, onClick }) => (
+            {cardData.buttons?.map(({ text, onClick }) => (
               <div
                 className="msg-card__content__left__buttons__container"
                 onClick={onClick}
@@ -97,7 +93,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ data }) => {
             className={`msg-card__content__right__tag msg-card__content__right__tag__${variant}`}
           >
             <div className="msg-card__content__right__tag__text">
-              {cardData.tag}
+              {cardData.tag || ''}
             </div>
           </div>
         </div>

@@ -20,7 +20,6 @@ import _ from 'lodash';
 import DownloadButton from '../download-button/download-button';
 import { TouchableOpacity } from 'react-native';
 import { downloadOrder } from './download-order';
-import { CONumberPopUp } from '../co-number-pop-up/co-number-pop-up';
 
 /* eslint-disable-next-line */
 export interface OrdersListProps {
@@ -100,7 +99,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         status: (
           <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
         ),
-        coNo: item?.erpOrderNumber ?? '-', // <CONumberPopUp />,
+        coNo: item?.erpOrderNumber ?? '-',
         skuCount: item.skucount,
         orderedValue: getFormattedAmount(Number(item.totalWithTax)),
         orderSaving: getFormattedAmount(Number(item.discount)),

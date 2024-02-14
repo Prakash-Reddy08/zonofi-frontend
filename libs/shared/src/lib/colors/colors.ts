@@ -99,6 +99,7 @@ export const colors = {
     primary: '#808285',
     opacity10: '#8082851A',
     opacity20: '#80828533',
+    opacity50: '#BFC0C2',
     opacity80: '#808285CC',
   },
   slateGray: {
@@ -366,7 +367,7 @@ export const colors = {
     color: '#DEE8CA',
   },
   periwinkle: {
-    color: '#DBD1F5'
+    color: '#DBD1F5',
   },
   lightCyan: {
     color: '#DBF5F5',
@@ -388,5 +389,5 @@ export const colors = {
   },
   gunmetalGray: {
     color: '#5D5E60',
-  }
+  },
 };

@@ -65,10 +65,12 @@ export const ProductDrawerCfaSection: React.FC<{
   const onDeleteCfa = (id: string) => {
     setFormEdited(true);
     console.log(id);
-    let updatedCfas = productDetails?.cfas?.filter((cfa) => {
-      cfa?.id !== id;
+    setProductDetails({
+      ...productDetails,
+      cfas: productDetails?.cfas?.filter((cfa) => {
+        return cfa?.id !== id;
+      }),
     });
-    setProductDetails({ ...productDetails, cfas: updatedCfas });
   };
 
   const renderSelectedCfas = useMemo(() => {
@@ -282,6 +284,7 @@ export const ProductDrawerCfaSection: React.FC<{
                           size={14}
                           style={{ marginHorizontal: 6 }}
                           color={colors.persianRed.color}
+                          onPress={() => onDeleteCfa(cfa?.id)}
                         />
                       </span>
                     ) : (

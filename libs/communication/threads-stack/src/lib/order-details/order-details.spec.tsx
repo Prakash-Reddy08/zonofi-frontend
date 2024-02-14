@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import { CONumberPopUp } from './co-number-pop-up';
+import OrderDetails from './order-details';
 
-describe('CONumberPopUp', () => {
+describe('OrderDetails', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<CONumberPopUp />);
+    const { baseElement } = render(<OrderDetails />);
     expect(baseElement).toBeTruthy();
   });
 });

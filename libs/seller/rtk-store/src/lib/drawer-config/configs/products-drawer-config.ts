@@ -66,7 +66,7 @@ export const ProductsDrawerConfig: Record<
               {
                 inputType: 'dropdownInput',
                 name: 'headDivision',
-                label: 'Header Division',
+                label: 'Head Division',
                 required: false,
                 placeholder: 'Select',
               },
@@ -133,6 +133,7 @@ export const ProductsDrawerConfig: Record<
                 required: true,
                 placeholder: '0.00',
                 prefixType: 'currency',
+                inputValueType: 'integer',
               },
               {
                 inputType: 'textInput',
@@ -141,6 +142,7 @@ export const ProductsDrawerConfig: Record<
                 required: true,
                 placeholder: '0.00',
                 prefixType: 'currency',
+                inputValueType: 'integer',
               },
             ],
           },
@@ -153,6 +155,7 @@ export const ProductsDrawerConfig: Record<
                 required: true,
                 placeholder: '0.00',
                 prefixType: 'currency',
+                inputValueType: 'integer',
               },
               {
                 inputType: 'dropdownInput',
@@ -175,6 +178,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Min Order Quantity',
                 required: true,
                 placeholder: 'Enter Min Order Quantity',
+                inputValueType: 'integer',
               },
               {
                 inputType: 'textInput',
@@ -182,6 +186,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Max Order Quantity',
                 required: true,
                 placeholder: 'Enter Max Order Quantity',
+                inputValueType: 'integer',
               },
             ],
           },
@@ -198,8 +203,9 @@ export const ProductsDrawerConfig: Record<
                 inputType: 'textInput',
                 name: 'boxQty',
                 label: 'Quantity',
-                required: true,
+                required: false,
                 placeholder: 'Ex: 10',
+                inputValueType: 'integer',
               },
             ],
           },
@@ -211,6 +217,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Pack Size',
                 required: true,
                 placeholder: 'Ex: 1',
+                inputValueType: 'integer',
               },
               {
                 inputType: 'dropdownInput',
@@ -239,6 +246,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Current Stock',
                 required: false,
                 placeholder: '0',
+                inputValueType: 'integer',
               },
               {
                 inputType: 'textInput',
@@ -246,6 +254,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'CFA Inventory',
                 required: false,
                 placeholder: '0',
+                inputValueType: 'integer',
               },
             ],
           },
@@ -257,6 +266,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Sales',
                 required: false,
                 placeholder: '0',
+                inputValueType: 'integer',
               },
               {
                 inputType: 'textInput',
@@ -264,6 +274,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Inventory Days',
                 required: false,
                 placeholder: '0',
+                inputValueType: 'integer',
               },
             ],
           },
@@ -280,6 +291,7 @@ export const ProductsDrawerConfig: Record<
                 label: 'Sort Order',
                 required: false,
                 placeholder: 'Ex: 1',
+                inputValueType: 'integer',
               },
               {
                 inputType: 'textInput',

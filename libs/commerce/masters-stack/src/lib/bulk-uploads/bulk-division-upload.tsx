@@ -68,7 +68,17 @@ interface SortBy {
   screen?: string;
 }
 
-export const BulkDivisions = ({ convertedData, fileName, screen }: any) => {
+interface BulkDivisionsProps {
+  convertedData: any;
+  fileName: string;
+  screen: 'Divisions' | 'Head Divisions';
+}
+
+export const BulkDivisions: React.FC<BulkDivisionsProps> = ({
+  convertedData,
+  fileName,
+  screen,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -169,6 +179,8 @@ export const BulkDivisions = ({ convertedData, fileName, screen }: any) => {
     setEditableData(convertedData);
   }, [convertedData]);
 
+  console.log('editableData: ', editableData);
+
   React.useEffect(() => {
     setPageNo(1);
   }, [searchText]);
@@ -234,13 +246,17 @@ export const BulkDivisions = ({ convertedData, fileName, screen }: any) => {
           : '',
         headerDivisionName: item?.headerDivisionName ?? item?.name,
         code: item?.code ? item?.code : '',
-        headerDivision: item?.headerDivision
-          ? item?.headerDivision
-          : item?.headDivision?.label
-          ? item?.headDivision?.label
+        headerDivision: item?.headerDivisionCode
+          ? item?.headerDivisionCode
           : '',
         actions: (
-          <View style={{ display: 'flex', flexDirection: 'row' }}>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+            }}
+          >
             <TouchableOpacity
               style={[
                 {
@@ -353,10 +369,10 @@ export const BulkDivisions = ({ convertedData, fileName, screen }: any) => {
             code: i?.code ? i?.code : '',
             isActive: true,
             stateCode: '',
-            headDivisionCode: i?.headerDivision
-              ? i?.headerDivision
-              : i?.headDivision?.value
-              ? i?.headDivision?.value
+            headDivisionCode: i?.headerDivisionCode
+              ? i?.headerDivisionCode
+              : i?.headerDivisionCode?.value
+              ? i?.headerDivisionCode?.value
               : '',
             isDefault: false,
           }
@@ -399,7 +415,11 @@ export const BulkDivisions = ({ convertedData, fileName, screen }: any) => {
         })
       );
       setTimeout(() => {
-        navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST);
+        navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST, {
+          state: {
+            selectedTab: screen === 'Divisions' ? 1 : 0,
+          },
+        });
       }, 1500);
     }
   }, [cfasResponse]);
@@ -417,9 +437,7 @@ export const BulkDivisions = ({ convertedData, fileName, screen }: any) => {
           left={['heading', 'other']}
           right={['search', 'filter', 'break', 'pagination']}
           heading={{
-            text: `Imported ${editableData?.length} ${
-              editableData?.length > 1 ? 'Customers' : 'Customer'
-            }`,
+            text: `Imported ${editableData?.length} ${screen}`,
           }}
           headingStyle={{
             fontSize: 16,
