@@ -38,6 +38,13 @@
       "support": "E285SYSIMPOKUJ",
       "super-admin": "ELG6DEAVWAYLX",
       "comms": "E1H34I5434K66I"
+    },
+    "prod": {
+      "seller": "E23WDZQOXRBH78",
+      "commerce": "E21TGVWFF0SWO4",
+      "support": "E1O8U6GGZMZVDN",
+      "super-admin": "E1ER0XIOE0VMH4",
+      "comms": "E6BAAPXS6G24S"
     }
   }
 }
