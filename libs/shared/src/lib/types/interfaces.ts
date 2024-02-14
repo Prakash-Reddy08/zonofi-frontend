@@ -177,6 +177,7 @@ export type CustomerTrackPOColumnKey =
   | 'orderedBy';
 export type CFATrackPOColumnKey = CustomerTrackPOColumnKey | 'customerName';
 
+
 export type CustomerTeamInvitesColumnKey =
   | 'user'
   | 'role'
@@ -796,7 +797,8 @@ export type TableKey =
   | 'bulkCfaUpload'
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
-  | 'bulkHeadDivisionUpload';
+  | 'bulkHeadDivisionUpload'
+  | 'paymentTransaction';
 
 export type BankAccountColumnKey =
   | 'bankName'
@@ -867,6 +869,15 @@ export type CFAListColumnKey =
   | 'divisions'
   | 'customers'
   | 'options';
+
+export type PaymentTransactionKey = 
+  | 'invoiceDate'
+  | 'dueDate'
+  | 'invoiceNumber' 
+  | 'invoiceAmount'
+  | 'amountCleared'
+  | 'totalSettled'
+  | 'totalPending'
 
 export interface ColumnConfig {
   name: string;

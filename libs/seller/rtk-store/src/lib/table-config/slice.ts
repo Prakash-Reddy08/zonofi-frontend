@@ -68,6 +68,7 @@ import {
   bulkImportsConfig,
   bulkDivisionUploadConfig,
   bulkHeadDivisionUploadConfig,
+  paymentTransactionConfig,
 } from './configs';
 
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
@@ -144,6 +145,7 @@ export const initialTableConfigState: TableConfig = {
     bulkUploadImportsConfig: bulkImportsConfig,
     bulkDivisionUpload: bulkDivisionUploadConfig,
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
+    paymentTransaction: paymentTransactionConfig,
   },
 };
 

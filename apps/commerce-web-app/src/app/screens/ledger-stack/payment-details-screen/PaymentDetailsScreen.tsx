@@ -5,11 +5,13 @@ import {
   Strings,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { PaymentInfoList } from '@zonofi/commerce-ledger-stack';
 import _ from 'lodash';
 import {
+  getConfigByTableKey,
   getPrincipalWorkspaceDetails,
+  PaymentInvoiceMap,
   useAppSelector,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -30,10 +32,18 @@ export const PaymentDetailsScreen: React.FC = () => {
   const location = useLocation();
   const goBackPath = location.pathname?.split('/').slice(0, -2).join('/');
   const params = useParams();
+  const [sortDirection, setSortDirection] = useState('DESC');
   const paymentId = params.paymentId ?? '';
   const principalWorkspaceDetails = useAppSelector(
     getPrincipalWorkspaceDetails
   );
+  const [filteredTransactionData, setFilteredTransactionData] = useState<
+    PaymentInvoiceMap[]
+  >([]);
+  const columnConfig = useAppSelector(
+    getConfigByTableKey('paymentTransaction')
+  );
+  const [sortBy, setSortBy] = useState('date');
 
   useEffect(() => {
     fetch({
@@ -44,26 +54,61 @@ export const PaymentDetailsScreen: React.FC = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      setFilteredTransactionData(response?.data?.paymentInvoiceMap ?? []);
+    }
+  }, [response]);
+
   const checkSales =
     checkRouteType(principalWorkspaceDetails?.type) === 'sales';
   const userType = useGetLoggedInUserType();
+
+  useEffect(() => {
+    const sortedData = [...(response?.data?.paymentInvoiceMap ?? [])];
+    const sortFunctions = {
+      date: (a, b) =>
+        new Date(b.invoice?.invoiceDate)?.getTime() -
+        new Date(a.invoice?.invoiceDate)?.getTime(),
+      dueDate: (a, b) =>
+        new Date(b.invoice?.dueDate)?.getTime() -
+        new Date(a.invoice?.dueDate)?.getTime(),
+      invoiceAmount: (a, b) =>
+        b.invoice?.invoiceAmount - a.invoice?.invoiceAmount,
+      amountCleared: (a, b) => b.amountCleared - a.amountCleared,
+      totalSettled: (a, b) => b.invoice?.paidAmount - a.invoice?.paidAmount,
+      totalPending: (a, b) => {
+        const pendingA = a.invoice?.invoiceAmount - a.invoice?.paidAmount;
+        const pendingB = b.invoice?.invoiceAmount - b.invoice?.paidAmount;
+        return pendingB - pendingA;
+      },
+    };
+
+    if (sortBy) {
+      sortedData.sort(sortFunctions[sortBy]);
+      if (sortDirection === 'DESC') {
+        sortedData.reverse();
+      }
+    }
+
+    setFilteredTransactionData(sortedData);
+  }, [sortBy]);
 
   return (
     <LinearGradient
       colors={[theme.linearGradient.primary, theme.linearGradient.secondary]}
       style={{ flex: 1, paddingBottom: '0.2%' }}
     >
-      <View style={{marginHorizontal: 10}}>
-      <PaymentDetailsHeader
-        title={Strings.PAYMENT_DETAIL}
-        goBack={() => {
-          navigate(goBackPath, { state: location.state });
-        }}
-        totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
-      />
-      <PaymentDetailsSummary paymentDetails={response?.data} />
+      <View style={{ marginHorizontal: 10 }}>
+        <PaymentDetailsHeader
+          title={Strings.PAYMENT_DETAIL}
+          goBack={() => {
+            navigate(goBackPath, { state: location.state });
+          }}
+          totalRecords={response?.data?.paymentInvoiceMap?.length ?? 0}
+        />
+        <PaymentDetailsSummary paymentDetails={response?.data} />
       </View>
-    
 
       <LinearGradientCard
         cardStyle={{
@@ -74,13 +119,18 @@ export const PaymentDetailsScreen: React.FC = () => {
           borderRadius: 10,
           marginHorizontal: 10,
           marginTop: checkSales ? 20 : 10,
-
         }}
       >
         {response?.isLoading ? (
           <LoadingSpinner size={'large'} />
         ) : (
-          <PaymentInfoList data={response?.data?.paymentInvoiceMap} />
+          <PaymentInfoList
+            data={filteredTransactionData}
+            setSortBy={setSortBy}
+            sortDirection={sortDirection}
+            setSortDirection={setSortDirection}
+            columnConfig={columnConfig}
+          />
         )}
       </LinearGradientCard>
     </LinearGradient>

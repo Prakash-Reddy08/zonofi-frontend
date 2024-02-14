@@ -67,11 +67,9 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
                 ...fontConfig.default.semiBold,
                 fontSize: 10,
                 color: colors.manatee.color,
-                letterSpacing: 1,
-                textTransform: 'uppercase',
               }}
             >
-              {`Total Records • ${totalRecords}`}
+              {`Total Records : ${totalRecords}`}
             </div>
           </div>
         )}
