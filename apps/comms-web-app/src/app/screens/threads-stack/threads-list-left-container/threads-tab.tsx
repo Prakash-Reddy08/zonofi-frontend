@@ -63,12 +63,11 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
   container: {
     display: 'flex',
-    width: '260px',
     ...globalStyles.flexRow,
-    paddingTop: 11,
-    paddingBottom: 11,
     borderRadius: 4,
     cursor: 'pointer',
+    paddingInline: 4,
+    paddingBlock: 12,
   },
   unreadCount: {
     ...theme.fontConfig.semiBold,

@@ -1,4 +1,7 @@
-export const displayDateTime = (timestamp: string, type?: 'short' | 'date') => {
+export const displayDateTime = (
+  timestamp: string,
+  type?: 'short' | 'date' | 'time'
+) => {
   const dateTime = new Date(parseInt(timestamp) / 10000);
   const dt = dateTime.toISOString();
   const date = new Date(dt);
@@ -29,6 +32,8 @@ export const displayDateTime = (timestamp: string, type?: 'short' | 'date') => {
   };
 
   switch (type) {
+    case 'time':
+      return date.toLocaleString('en-US', timeOptions);
     case 'short':
       if (isToday) return date.toLocaleString('en-US', timeOptions);
       if (isYesterday) return 'Yesterday';
