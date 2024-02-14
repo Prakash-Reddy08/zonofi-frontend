@@ -73,9 +73,9 @@ export const ChannelsSidePanelHeader = (
         ...globalStyles.width100,
         borderColor: '#BFC0C2',
         borderStyle: 'solid',
-        borderLeftWidth: 0,
+        borderLeftWidth: 1,
         // borderTopWidth: 1,
-        borderTopWidth: 0,
+        borderTopWidth: 1,
         borderBottomWidth: 1,
         borderRightWidth: 0,
       }}

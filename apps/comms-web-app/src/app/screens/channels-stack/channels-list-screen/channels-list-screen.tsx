@@ -42,12 +42,7 @@ export const ChannelsListScreen: React.FC = () => {
   const inviteChannelData = useAppSelector(getInviteChannelData);
 
   return (
-    <ListingPageBaseLayout
-      colors={Object.values([
-        theme.table.linearGradient.primary,
-        theme.table.linearGradient.secondary,
-      ])}
-    >
+    <ListingPageBaseLayout colors={Object.values([''])}>
       <div
         style={{
           ...globalStyles.displayFlex,
