@@ -1,5 +1,10 @@
 import * as React from 'react';
-import { ThemeContext, colors, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import { styled } from '@mui/material/styles';
 import { FormControlLabel, Switch } from '@mui/material';
 import {
@@ -66,13 +71,20 @@ export const ChannelsSidePanelHeader = (
         ...globalStyles.displayFlex,
         ...globalStyles.flexRowAlCenterJcSpaceBetn,
         ...globalStyles.width100,
+        borderColor: '#BFC0C2',
+        borderStyle: 'solid',
+        borderLeftWidth: 0,
+        // borderTopWidth: 1,
+        borderTopWidth: 0,
+        borderBottomWidth: 1,
+        borderRightWidth: 0,
       }}
     >
       <div
         style={{
-          color: theme.teritiary,
-          fontSize: 20,
-          fontFamily: theme.fontConfig.bold.fontFamily,
+          color: 'black',
+          fontSize: 14,
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
           marginLeft: 16,
         }}
       >
@@ -86,7 +98,8 @@ export const ChannelsSidePanelHeader = (
           marginRight: 8,
         }}
       >
-        <div
+        <img src={SHARED_SVGS.CommsSearchIcon} />
+        {/* <div
           style={{
             color: colors.grey.color,
             fontSize: 14,
@@ -96,8 +109,7 @@ export const ChannelsSidePanelHeader = (
           Unread
         </div>
         <div style={{ marginLeft: 4 }}>
-          {' '}
-          {/* <FormControl control={<Android12Switch />} /> */}
+         
           <UnreadSwitch
             isUnreadSwitchEnabled={isUnreadSwitchEnabled}
             onChange={() => {
@@ -113,7 +125,7 @@ export const ChannelsSidePanelHeader = (
               }
             }}
           />
-        </div>
+        </div> */}
       </div>
     </div>
   );
