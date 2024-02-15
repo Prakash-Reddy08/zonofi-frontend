@@ -139,18 +139,6 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
     setFileUploaded(false);
   };
 
-  const openFileSelector = () => {
-    getDocumentAsync({})
-      .then(async (result) => {
-        const file = result?.output?.[0]?.file;
-        setUploadedFileDetails(file);
-        setFileUploaded(true);
-      })
-      .catch((err) => {
-        console.log('err: ', err);
-      });
-  };
-
   const pickCustomersDocuments = async () => {
     const result = await getCSVDocumentAsync({
       type: 'text/csv',

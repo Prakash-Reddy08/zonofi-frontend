@@ -7,17 +7,12 @@ import {
   CustomerData as CData,
   useSendBulkCustomersMutation,
   getWorkspaceId,
-  getPrincipalWorkspaceDetails,
   getWorkspace,
   getSearchKey,
   showToast,
   useLazyGetAllStatesQuery,
+  CfaFormDetails,
 } from '@zonofi/seller-rtk-store';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import dayjs from 'dayjs';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { Popper } from '@mui/material';
 import {
   useGetLoggedInUserType,
   useReactTableCell,
@@ -26,46 +21,46 @@ import {
   AllInclusiveTable,
   Button,
   CFA_COMMERCE_APP_ROUTES,
-  ColumnConfig,
-  ColumnKey,
   CustomSvg,
   Environment,
   ErrorVariants,
-  ListInputItemOptions,
-  Modal,
-  SelectDropDown,
   TableSkeleton,
   ThemeContext,
   colors,
   getConfigValue,
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
-import {
-  Image,
-  StyleSheet,
-  Text,
-  TextStyle,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Text, TextStyle, TouchableOpacity, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
 } from '@zonofi/seller-design-system';
-import { Switch } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
-import { TextInput } from 'react-native';
-import moment from 'moment';
-import { isArray, isObject, isString } from 'lodash';
 import CustomerSearchCard from '../customer-search-card/customer-search-card';
-import { Hoverable } from 'react-native-web-hover';
 import { CfaAddDrawer } from '../cfa-add-drawer/cfa-add-drawer';
 
 interface SortBy {
   sortBy: string;
   sortDirection: string;
   fileName: string;
+}
+
+interface stateOption {
+  label?: string;
+  value?: string;
+}
+
+interface CfaUpload {
+  cfaName: string;
+  cfaCode: string;
+  mobileNumber: string;
+  email: string;
+  pinCode: string;
+  state: stateOption;
+  country: string;
+  city: string;
+  stateCode?: string;
 }
 
 export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
@@ -90,16 +85,16 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   const [endRecord, setEndRecord] = useState(0);
   const [pageSize, setPageSize] = useState(20);
 
-  const [editableData, setEditableData] = useState<any>([]);
+  const [editableData, setEditableData] = useState<CfaUpload[]>([]);
 
-  const [currentEdit, setCurrentEdit] = useState<any>({
+  const [currentEdit, setCurrentEdit] = useState<CfaFormDetails>({
     name: '',
     code: '',
     phone: '',
     email: '',
-    address: '',
     pin: '',
     city: '',
+    address: '',
     state: {
       label: '',
       value: '',
@@ -111,7 +106,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     gstNumber: '',
   });
 
-  const [currentEditIndex, setCurrentEditIndex] = useState<any>();
+  const [currentEditIndex, setCurrentEditIndex] = useState<number>();
 
   const [proceedModal, setProceedModal] = useState<boolean>(false);
 
@@ -154,23 +149,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     setPageNo(1);
   };
 
-  const goBack = () => {
-    dispatch(updateHeaderVisible(true));
-    navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
-  };
-
-  const getStateOption = (obj: any, options: any) => {
-    if (options?.length > 0) {
-      return options?.filter(
-        (i: any) =>
-          i?.label?.replaceAll(' ', '')?.toLowerCase() ===
-          obj.label?.replaceAll(' ', '')?.toLowerCase()
-      )[0];
-    } else {
-      return {};
-    }
-  };
-
   const [sortDirection, setSortDirection] = useState('ASC');
 
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
@@ -189,25 +167,23 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   );
 
   const parseData = async () => {
-    let temp = convertedData?.map((item: any) => {
-      console.log('item: ', item);
+    const temp = convertedData?.map((item: any) => {
       const selectedState = stateOptions?.find((state) => {
         return (
           state?.label?.toLowerCase()?.trim() ===
-          item?.state?.toString()?.toLowerCase()
+          item?.state?.toString()?.toLowerCase()?.trim()
         );
       });
       if (selectedState) {
         return {
           ...item,
-          stateCode: selectedState?.value,
+          state: selectedState,
           country: 'IN',
         };
       }
       return {
         ...item,
-        state: '-',
-        stateCode: '',
+        state: {},
         country: 'IN',
       };
     });
@@ -217,8 +193,6 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   useEffect(() => {
     parseData();
   }, [convertedData, stateOptions]);
-
-  console.log('editableData: ', editableData);
 
   useEffect(() => {
     setProceedModal(false);
@@ -266,7 +240,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     );
   };
 
-  const handleEdit = (data: any) => {
+  const handleEdit = (data: CfaUpload) => {
     const newData = editableData?.map((i: any, index: any) => {
       if (index === currentEditIndex) {
         return data;
@@ -278,16 +252,18 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   };
 
   const handleDelete = (ind: number) => {
-    const newData = editableData?.filter((i: any, index: any) => index !== ind);
+    const newData = editableData?.filter(
+      (i: CfaUpload, index: number) => index !== ind
+    );
     setEditableData(newData);
   };
 
-  const getRowCellDataMap = (data: any[]) => {
-    return data?.map((item: any, index: any) => {
+  const getRowCellDataMap = (data: CfaUpload[]) => {
+    return data?.map((item: any, index: number) => {
       return {
         cfaName: {
           companyName: item?.cfaName,
-          profilePic: item?.profilePic,
+          profilePic: '',
           status: '',
           textOverflowLimit: 40,
           isHyperLink: false,
@@ -297,7 +273,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
         mobileNumber: item?.mobileNumber ? item?.mobileNumber : '',
         email: item?.email ? item?.email : '',
         pinCode: item?.pinCode ? item?.pinCode : '',
-        state: item?.state ? item?.state : '',
+        state: item?.state?.label ? item?.state?.label : '',
         country: 'IN',
         city: item?.city ? item?.city : '',
         actions: (
@@ -322,13 +298,10 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
                   code: item?.cfaCode,
                   phone: item?.mobileNumber,
                   email: item.email,
-                  address: item?.address,
                   pin: item?.pinCode,
                   city: item?.city,
-                  state: getStateOption(
-                    { value: item?.state, label: item?.state },
-                    stateOptions
-                  ),
+                  address: item?.address,
+                  state: item?.state,
                   country: item?.country ?? 'IN',
                   divisions: item?.noOfDivisions ?? '',
                   customers: item?.noOfCustomers ?? '',
@@ -405,33 +378,21 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   };
 
   const postCfas = () => {
-    const cfas = editableData?.map((item: any) => {
+    const cfas = editableData?.map((item: CfaUpload) => {
       return {
         companyCode: companyCode,
-        fulfillmentLocationCode: item?.cfaCode
-          ? item?.cfaCode
-          : item?.code
-          ? item?.code
-          : '',
+        fulfillmentLocationCode: item?.cfaCode ? item?.cfaCode : '',
         GSTNumber: '',
-        supplierName: item?.cfaName
-          ? item?.cfaName
-          : item?.name
-          ? item?.name
-          : '',
+        supplierName: item?.cfaName ? item?.cfaName : '',
         isActive: true,
-        stateCode: item?.stateCode,
+        stateCode: item?.state?.value,
         cityName: item?.city ?? '',
         email: item?.email ?? '',
         fulfillmentAddress: '',
         businessPan: '',
-        postalCode: item?.pinCode ? item?.pinCode : item?.pin ? item?.pin : '',
+        postalCode: item?.pinCode ? item?.pinCode : '',
         country: item?.country ?? '',
-        phone: item?.phone
-          ? item?.phone
-          : item?.mobileNumber
-          ? item?.mobileNumber
-          : '',
+        phone: item?.mobileNumber ? item?.mobileNumber : '',
       };
     });
 
@@ -468,7 +429,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
 
   useEffect(() => {
     if (getStatesAPIResponse?.isSuccess) {
-      let list: {
+      const list: {
         value: string;
         label: string;
       }[] = [];
@@ -563,7 +524,7 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
         setIsOpenDrawer={setIsOpenDrawer}
         getCfas={() => null}
         bulkCfaEdit={true}
-        cfaResponse={currentEdit}
+        cfaResponse={undefined}
         getCfaResponseIsLoading={false}
         currentBulkEdit={currentEdit}
         handleBulkEdit={handleEdit}
@@ -571,53 +532,3 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  checkBox: {
-    height: 16,
-    width: 16,
-    marginRight: 8,
-  },
-  switch: { height: 24, borderRadius: 14 },
-  inputContainerStyle: {
-    borderColor: '#29346280',
-    borderWidth: 1,
-    height: 30,
-    borderRadius: 8,
-    marginTop: 12,
-    width: '100%',
-    zIndex: 0,
-  },
-  placeholderTextstyle: {
-    marginTop: -5,
-  },
-  textInputStyle: {
-    fontSize: 16,
-  },
-  dropDownContainerStyles: {
-    width: 215,
-    borderColor: '#29346280',
-    zIndex: 420000000,
-  },
-  selectContainerStyle: {
-    height: 50,
-    marginTop: 20,
-    paddingRight: 6,
-  },
-  textInput: {
-    textAlign: 'center',
-    width: 100,
-    height: 30,
-    backgroundColor: '#FFFFFF',
-    borderColor: '#29346240',
-    borderWidth: 1,
-    borderRadius: 4,
-  },
-  subContainer: {
-    flexDirection: 'row',
-    height: 35,
-    width: '100%',
-    alignItems: 'center',
-    paddingLeft: 10,
-  },
-});

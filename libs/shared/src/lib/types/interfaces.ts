@@ -399,19 +399,18 @@ export type BulkCfaCoulmnkey =
   | 'email'
   | 'pinCode'
   | 'state'
-  | 'country'
   | 'city'
   | 'actions';
 
 export type BulkDivisionColumnkey =
-  | 'divisionName'
-  | 'code'
-  | 'headerDivision'
+  | 'subCategoryName'
+  | 'subCategoryCode'
+  | 'categoryName'
   | 'actions';
 
 export type BulkHeadDivisionColumnKey =
-  | 'headerDivisionName'
-  | 'code'
+  | 'categoryName'
+  | 'categoryCode'
   | 'actions';
 
 export type CfaSelectCustomerColumnKey =
