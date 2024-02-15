@@ -322,11 +322,11 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
-      phone: '+91' + customerDetails?.mobile,
+      phone: '091' + customerDetails?.mobile,
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.firmName,
-        telephone: '+91' + customerDetails?.mobile,
+        telephone: '091' + customerDetails?.mobile,
         email: customerDetails?.email,
         CSTNumber: customerDetails?.cst,
         gstin: customerDetails?.gst,

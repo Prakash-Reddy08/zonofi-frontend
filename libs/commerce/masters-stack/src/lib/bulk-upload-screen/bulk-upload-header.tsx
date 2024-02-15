@@ -22,7 +22,7 @@ export interface UploadOrderHeaderProps {
   handleDownload?: () => void;
 }
 
-export const UploadHeader: React.FC<UploadOrderHeaderProps> = ({
+export const BulkUploadHeader: React.FC<UploadOrderHeaderProps> = ({
   goBack,
   goBackText,
   redirectToMapping,
@@ -297,5 +297,3 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
 });
-
-export default UploadHeader;

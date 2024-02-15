@@ -46,7 +46,7 @@ import {
 import { useJsonToCsv } from 'react-json-csv';
 import {
   CustomerSearchCard,
-  UploadHeader,
+  BulkUploadHeader,
 } from '@zonofi/commerce-masters-stack';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Hoverable } from 'react-native-web-hover';
@@ -438,7 +438,7 @@ export const UploadedBulkFileView: React.FC = () => {
 
   return (
     <>
-      <UploadHeader
+      <BulkUploadHeader
         goBack={() => navigate(-1)}
         goBackText={`${fileName}`}
         redirectToMapping={false}

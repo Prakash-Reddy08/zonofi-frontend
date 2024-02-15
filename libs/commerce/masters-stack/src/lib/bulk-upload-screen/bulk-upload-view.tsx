@@ -158,6 +158,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       setUploadedFileDetails({ name, type, size });
       const data = convertToObjects(fileUploadResult?.output[0]?.data);
 
+      console.log('uploaded file data: ', data);
       let reformed = data;
 
       if (screen === 'Customers') {
@@ -359,7 +360,7 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
               fontFamily: theme.fontConfig.semiBold.fontFamily,
             }}
           >
-            3. Upload the file with the customer info below, and we’ll tidy up
+            3. Upload the file with the {screen} info below, and we’ll tidy up
             the details on our end. Easy peasy!
           </Text>
           <View>

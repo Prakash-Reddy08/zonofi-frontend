@@ -68,7 +68,7 @@ interface SortBy {
   fileName: string;
 }
 
-export const BulkCfas = ({ convertedData, fileName }: any) => {
+export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
