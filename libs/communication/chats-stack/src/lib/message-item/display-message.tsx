@@ -141,7 +141,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     case MessageType.FORWARD:
       return (
         <TextMessage
-          text={editedText}
+          text={initialText}
           className={className}
           isEdit={isEdit}
           onConfirm={onEditMessage}
