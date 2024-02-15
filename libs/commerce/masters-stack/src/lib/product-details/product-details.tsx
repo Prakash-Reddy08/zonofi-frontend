@@ -104,7 +104,7 @@ export const ProductDetails: React.FC<ProductDetailsProps> = ({
           >
             Product Details
           </Text>
-          {userType === 'cfa' && isDev && (
+          {userType === 'cfa' && (
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Icon
                 name={'locked'}
