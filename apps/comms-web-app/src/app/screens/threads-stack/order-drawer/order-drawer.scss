@@ -1,5 +1,5 @@
 :root {
-  --font-family: 'Segoe UI', sans-serif;
+  --font-family: 'Segoe-UI', sans-serif;
   --tag-green__background: #64e6ba1a;
   --tag-green__color: #00c17f;
   --tag-blue__background: #4481b41a;
@@ -29,6 +29,7 @@
     flex-direction: column;
     gap: 16px;
     box-shadow: 0px 3px 6px var(--shadow__color);
+    border-bottom: 1px solid #dfe0e0;
 
     &__header {
       display: flex;
@@ -88,14 +89,17 @@
       display: flex;
       flex-direction: row;
       align-items: center;
+      justify-content: center;
 
       .tab {
-        padding: 4px 16px 0;
+        padding: 4px 16px;
+        flex: 1;
         cursor: pointer;
 
         &__text {
           color: var(--font-black__color);
           font: normal normal 600 14px/28px var(--font-family);
+          text-align: center;
 
           &__selected {
             color: var(--font-blue__color);
@@ -145,7 +149,7 @@
     }
 
     .product-search-card {
-      top: 50px;
+      top: 38px;
       left: 2px;
       position: absolute;
       z-index: 9999;
@@ -154,10 +158,10 @@
       gap: 2px;
       overflow-y: scroll;
       max-height: 70%;
-      width: 90%;
+      width: 94%;
       padding: 10px;
-      background: #f4f4f4;
-      box-shadow: 0px 6px 6px #00000014;
+      background: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       border-radius: 8px;
 
       .product-search-card-line {
@@ -283,21 +287,23 @@
 
   .bottom-buttom {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    justify-content: center;
     background: #ffffff 0% 0% no-repeat padding-box;
     box-shadow: 0px 0px 6px #00000029;
+    border: 1px solid #dfe0e0;
     border-radius: 4px;
     padding-inline: 20px;
-    padding-block: 10px;
+    padding-block: 8px;
   }
 
   .button {
     display: flex;
     gap: 4px;
     justify-content: space-between;
-    font: normal normal 600 14px/19px var(--font-family);
+    font: normal normal 600 16px/19px var(--font-family);
     border-radius: 54px;
-    padding-inline: 40px;
+    padding-inline: 50px;
     padding-block: 8px;
     cursor: pointer;
 
@@ -331,15 +337,19 @@
     input[type='text'] {
       flex: 1;
       font: normal normal 16px/20px var(--font-family);
-      border-style: none;
+      border: 1px solid transparent;
       color: var(--font-black__color);
       background: #ffffff;
       box-shadow: 0px 3px 6px #00000014;
       border-radius: 8px;
       padding: 8px;
-      ::placeholder {
+      &::placeholder {
         font: normal normal 14px/20px var(--font-family);
         color: var(--grey-50__color);
+      }
+      &:active,
+      &:focus {
+        border-color: #dfe0e0;
       }
     }
   }
