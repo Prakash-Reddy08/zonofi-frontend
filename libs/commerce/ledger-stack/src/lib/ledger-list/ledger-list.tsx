@@ -70,6 +70,7 @@ export const LedgerList: React.FC<LedgerListProps> = ({
         date: ledger?.transactionDate
           ? moment(ledger?.transactionDate).format('DD/MM/YYYY')
           : '-',
+        division: ledger?.divisionName ?? '-',
         documentType: getDocType(ledger?.transactionType),
         credited: (
           <Text
