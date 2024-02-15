@@ -56,9 +56,9 @@ export const CfaOrderScreen: React.FC = () => {
   const defaultInitialDates = {
     startDate:
       loggedInUserType?.toLowerCase() === 'distributor'
-        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
+        ? new Date(moment().subtract(30, 'days').format())
+        : new Date(moment().subtract(7, 'days').format()),
+    endDate: new Date(moment().format()),
   };
 
   const navigate = useNavigate();
@@ -94,8 +94,8 @@ export const CfaOrderScreen: React.FC = () => {
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
 
-  const startDate = moment(defaultInitialDates.startDate).format('YYYY-MM-DD');
-  const endDate = moment(defaultInitialDates.endDate).format('YYYY-MM-DD');
+  const startDate = moment(defaultInitialDates.startDate).format().toString();
+  const endDate = moment(defaultInitialDates.endDate).format().toString();
 
   const handleNavigate = (
     id: number,
@@ -139,12 +139,10 @@ export const CfaOrderScreen: React.FC = () => {
         includeDivision: true,
         searchKeyword: searchTerm,
         startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            )
+          ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          ? moment(dateSelectionRange?.endDate).format().toString()
           : endDate,
         filterModel: {
           headDivisionIds: getSelectedIds(ListInputItemOptions.headDivision),
@@ -189,18 +187,16 @@ export const CfaOrderScreen: React.FC = () => {
         includeDivision: true,
         searchKeyword: searchTerm,
         startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            )
+          ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          ? moment(dateSelectionRange?.endDate).format().toString()
           : endDate,
         filterModel: {
           cfaIds: getSelectedIds(ListInputItemOptions.cfa),
           status: ['SubmittedByCustomer'],
           customerIds: getSelectedIds(ListInputItemOptions.customers),
-          importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
+          importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
         },
         skip: pageNo,
       },
@@ -310,10 +306,10 @@ export const CfaOrderScreen: React.FC = () => {
       workspaceId: selectedPrincipal.sellerId,
       customerId: selectedPrincipal.inviteId,
       startDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        ? moment(dateSelectionRange?.startDate).format().toString()
         : startDate,
       endDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        ? moment(dateSelectionRange?.endDate).format().toString()
         : endDate,
       filterModel: {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
@@ -321,7 +317,7 @@ export const CfaOrderScreen: React.FC = () => {
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
-        importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
+        importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
       },
     };
     fetchOrderFilters(body);
@@ -421,7 +417,7 @@ export const CfaOrderScreen: React.FC = () => {
                 ListInputItemOptions.headDivision,
                 ListInputItemOptions.orderStatus,
                 ListInputItemOptions.customers,
-                ListInputItemOptions.importSource
+                ListInputItemOptions.importSource,
               ],
               stringInputItemOptions: [],
             }}

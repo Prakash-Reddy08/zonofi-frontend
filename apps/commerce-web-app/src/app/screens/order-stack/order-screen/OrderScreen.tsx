@@ -78,9 +78,9 @@ export const OrderScreen: React.FC = () => {
   const defaultInitialDates = {
     startDate:
       loggedInUserType?.toLowerCase() === 'distributor'
-        ? new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
-        : new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
-    endDate: new Date(moment().format('YYYY-MM-DD')),
+        ? new Date(moment().subtract(30, 'days').format())
+        : new Date(moment().subtract(7, 'days').format()),
+    endDate: new Date(moment().format()),
   };
 
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
@@ -128,8 +128,8 @@ export const OrderScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState('orderDate');
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-  const startDate = moment(defaultInitialDates.startDate).format('YYYY-MM-DD');
-  const endDate = moment(defaultInitialDates.endDate).format('YYYY-MM-DD');
+  const startDate = moment(defaultInitialDates.startDate).format().toString();
+  const endDate = moment(defaultInitialDates.endDate).format().toString();
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -205,10 +205,10 @@ export const OrderScreen: React.FC = () => {
       workspaceId: selectedPrincipal.sellerId,
       customerId: selectedPrincipal.inviteId,
       startDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.startDate?.toString()).format('YYYY-MM-DD')
+        ? moment(dateSelectionRange?.startDate).format().toString()
         : startDate,
       endDate: !_.isEmpty(selectedDateFilters)
-        ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+        ? moment(dateSelectionRange?.endDate).format().toString()
         : endDate,
       filterModel: {
         divisionIds: getSelectedIds(ListInputItemOptions.divisions),
@@ -216,7 +216,7 @@ export const OrderScreen: React.FC = () => {
         cfaIds: getSelectedIds(ListInputItemOptions.cfa),
         status: getSelectedIds(ListInputItemOptions.orderStatus),
         customerIds: getSelectedIds(ListInputItemOptions.customers),
-        importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
+        importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
       },
     };
     fetchOrderFilters(body);
@@ -242,14 +242,10 @@ export const OrderScreen: React.FC = () => {
           includeInvoice: true,
           includeStatus: true,
           startDate: !_.isEmpty(selectedDateFilters)
-            ? moment(dateSelectionRange?.startDate?.toString()).format(
-                'YYYY-MM-DD'
-              )
+            ? moment(dateSelectionRange?.startDate).format().toString()
             : startDate,
           endDate: !_.isEmpty(selectedDateFilters)
-            ? moment(dateSelectionRange?.endDate?.toString()).format(
-                'YYYY-MM-DD'
-              )
+            ? moment(dateSelectionRange?.endDate).format().toString()
             : endDate,
           searchKeyword:
             type === 'enter' || type === 'search' ? searchTerm : '',
@@ -259,7 +255,7 @@ export const OrderScreen: React.FC = () => {
             cfaIds: getSelectedIds(ListInputItemOptions.cfa),
             status: getSelectedIds(ListInputItemOptions.orderStatus),
             customerIds: getSelectedIds(ListInputItemOptions.customers),
-            importSource: getSelectedIds(ListInputItemOptions.importSource)[0]
+            importSource: getSelectedIds(ListInputItemOptions.importSource)[0],
           },
           includeProductInfo: true,
           includeCFA: true,
@@ -348,12 +344,10 @@ export const OrderScreen: React.FC = () => {
         includeSummary: true,
         searchKey: type === 'enter' || type === 'search' ? searchTerm : '',
         startDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.startDate?.toString()).format(
-              'YYYY-MM-DD'
-            )
+          ? moment(dateSelectionRange?.startDate).format().toString()
           : startDate,
         endDate: !_.isEmpty(selectedDateFilters)
-          ? moment(dateSelectionRange?.endDate?.toString()).format('YYYY-MM-DD')
+          ? moment(dateSelectionRange?.endDate).format().toString()
           : endDate,
         orderState: getSelectedIds(ListInputItemOptions.orderStatus),
         filterParams: [
@@ -478,8 +472,8 @@ export const OrderScreen: React.FC = () => {
       if (!_.isEmpty(selectedDateFilters)) {
         const temp = selectedDateFilters.split('-');
         const selectionRange = {
-          startDate: new Date(moment(temp[0], 'DD MMMM YYYY').toISOString()),
-          endDate: new Date(moment(temp[1], 'DD MMMM YYYY').toISOString()),
+          startDate: new Date(moment(temp[0]).format().toString()),
+          endDate: new Date(moment(temp[1]).format().toString()),
         };
         setDateSelectionRange(selectionRange);
         dispatch(
@@ -676,7 +670,7 @@ export const OrderScreen: React.FC = () => {
                       ListInputItemOptions.headDivision,
                       ListInputItemOptions.orderStatus,
                       ListInputItemOptions.customers,
-                      ListInputItemOptions.importSource
+                      ListInputItemOptions.importSource,
                     ],
               stringInputItemOptions: [],
             }}
