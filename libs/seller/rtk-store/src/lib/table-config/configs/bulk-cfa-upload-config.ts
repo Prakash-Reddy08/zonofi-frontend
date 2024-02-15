@@ -25,9 +25,6 @@ export const bulkCfaUploadConfig: Record<BulkCfaCoulmnkey, ColumnConfig> = {
   state: {
     name: 'State',
   },
-  country: {
-    name: 'Country',
-  },
   city: {
     name: 'City',
   },
