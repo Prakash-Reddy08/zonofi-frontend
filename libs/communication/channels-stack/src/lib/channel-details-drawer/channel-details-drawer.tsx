@@ -4,17 +4,15 @@ import {
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
+  titleTruncate,
+  ChannelTypeEnum,
 } from '@zonofi/shared';
 import * as React from 'react';
 import ChannelNameAndDetails from '../channel-name-and-details/channel-name-and-details';
 import ChannelMemberDetails from '../channel-member-details/channel-member-details';
 import {
-  ChannelCustomer,
-  ChannelMemberRole,
-  ChannelTeamMember,
   getAllFolders,
   getCurrentChannel,
-  getCurrentThread,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
@@ -43,67 +41,34 @@ interface WarningModalState {
   state: channelActions;
 }
 
-interface ChannelCommon {
-  id: string;
-  name: string;
-  type: string;
-  customers?: ChannelCustomer[];
-  teamMembers?: ChannelTeamMember[];
-  role?: ChannelMemberRole;
-  icon?: string;
-  path?: string;
-}
-
 export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
-  const {
-    onClose,
-    open,
-    selectedTab,
-    setSelectedTab,
-    isThread = false,
-  } = props;
+  const { onClose, open, selectedTab, setSelectedTab } = props;
   const { theme } = React.useContext(ThemeContext);
   const [warningModal, setWarningModal] = React.useState<WarningModalState>({
     open: false,
     state: 'delete',
   });
-  const [getChannelDetails, channelDetails] = useLazyGetChannelDetailsQuery();
-  const channel = useAppSelector(getCurrentChannel);
-  const thread = useAppSelector(getCurrentThread);
+  const [getChannelDetails] = useLazyGetChannelDetailsQuery();
+  const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
   const folderList = useAppSelector(getAllFolders);
 
-  const currentChannel: ChannelCommon = React.useMemo(() => {
-    if (isThread) {
-      return {
-        id: thread?.id,
-        name: thread?.title || '',
-        type: thread?.type || 'TH',
-        customers: channelDetails?.data?.customers,
-        teamMembers: channelDetails?.data?.teamMembers,
-      };
-    } else {
-      return {
-        id: channel?.id,
-        name: channel?.channelName,
-        role: channel?.role,
-        type: channel?.type,
-        icon: channel?.emojiId,
-        path: getChannelPath(folderList, channel?.folderId || '').join(' / '),
-        customers: channelDetails?.data?.customers,
-        teamMembers: channelDetails?.data?.teamMembers,
-      };
-    }
-  }, [channel, isThread, thread, folderList, channelDetails]);
-
   const requiredActions = React.useMemo(() => {
     const actions = [];
-    actions.push('leave');
-    if (currentChannel?.role === 'ADMIN') {
-      actions.push('delete');
+    const threadTypes = [
+      ChannelTypeEnum.THREAD,
+      ChannelTypeEnum.ISSUETHREAD,
+      ChannelTypeEnum.CUSTOMERTHREAD,
+    ] as string[];
+
+    if (!threadTypes.includes(currentChannel?.type)) {
+      actions.push('leave');
+      if (currentChannel?.role === 'ADMIN') {
+        actions.push('delete');
+      }
     }
     return actions;
   }, [currentChannel]);
@@ -115,7 +80,7 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
 
   const channelActions = getChannelActions(
     requiredActions,
-    { id: currentChannel?.id, name: currentChannel?.name },
+    { id: currentChannel?.id, name: currentChannel?.channelName },
     onActionSuccess
   );
 
@@ -152,10 +117,10 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             paddingRight: 12,
           }}
         >
-          {currentChannel?.icon && (
-            <Emoji unified={currentChannel?.icon} size={18} />
+          {currentChannel?.emojiId && (
+            <Emoji unified={currentChannel?.emojiId} size={18} />
           )}{' '}
-          {currentChannel?.name}
+          {titleTruncate(currentChannel?.channelName, 20)}
         </div>
         <div
           style={{
@@ -169,7 +134,9 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
             paddingRight: 12,
           }}
         >
-          {currentChannel?.path}
+          {getChannelPath(folderList, currentChannel?.folderId || '').join(
+            ' / '
+          )}
         </div>
         <div style={{ marginTop: 16, marginBottom: 16, width: '100%' }}>
           {Object.entries(contentMap).map(([key, { title }]) => (
@@ -236,23 +203,17 @@ export const ChannelDetailsDrawer = (props: IChannelDetailDrawerProps) => {
   > = {
     [ChannelDetailsTabs.ABOUT]: {
       title: 'About',
-      component: (
-        <ChannelNameAndDetails
-          currentChannelName={currentChannel.name}
-          disableInput={true}
-        />
-      ),
+      component: <ChannelNameAndDetails disableInput={true} />,
     },
     [ChannelDetailsTabs.MEDIA]: {
       title: 'Media, Links & Docs',
-      component: <ChannelMediaView channelId={currentChannel?.id} />,
+      component: <ChannelMediaView />,
     },
     [ChannelDetailsTabs.MEMBERS]: {
       title: 'Members',
       component: (
         <ChannelMemberDetails
           onOpenAddChannelMembers={props.onOpenAddChannelMembers}
-          channelData={currentChannel}
         />
       ),
     },

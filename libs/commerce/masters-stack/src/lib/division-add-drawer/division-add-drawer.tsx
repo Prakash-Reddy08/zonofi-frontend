@@ -34,9 +34,12 @@ interface DivisionAddDrawerProps {
   getDivisions: () => any;
   getHeadDivisions: () => any;
   selectedTab: number;
-  selectedDivisionDetails: Division;
-  selectedHeadDivisionDetails: HeadDivision;
+  selectedDivisionDetails: Division | undefined;
+  selectedHeadDivisionDetails: HeadDivision | undefined;
   resetSelected: () => any;
+  bulkDivisionEdit?: boolean;
+  bulkDivisionData?: any;
+  handleBulkEdit?: (data: any) => void;
 }
 
 export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
@@ -48,6 +51,9 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   selectedDivisionDetails,
   selectedHeadDivisionDetails,
   resetSelected,
+  bulkDivisionEdit,
+  bulkDivisionData,
+  handleBulkEdit,
 }: DivisionAddDrawerProps) => {
   const [activeHeadDivision, setActiveHeadDivision] =
     useState<HeadDivisionFormDetails>({
@@ -63,6 +69,8 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
       value: '',
     },
   });
+
+  const [bulkDivisionRow, setBulkDivisionRow] = useState<any>(bulkDivisionData);
 
   const [createOrUpdateDivisionAPI, createOrUpdateDivisionAPIResponse] =
     useCreateOrUpdateDivisionMutation();
@@ -108,6 +116,12 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
         [name]: e.target.value,
       };
     });
+    setBulkDivisionRow((prevState: any) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
   };
 
   const onChangeDivision = (
@@ -123,12 +137,18 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
         [name]: e.target.value,
       };
     });
+    setBulkDivisionRow((prevState: any) => {
+      return {
+        ...prevState,
+        [name]: e.target.value,
+      };
+    });
   };
 
   const headDivisiondrawer = useDrawer({
     drawerConfig: headDivisionDrawerConfig,
     onChange: onChangeHeadDivision,
-    formDetails: activeHeadDivision,
+    formDetails: bulkDivisionEdit ? bulkDivisionRow : activeHeadDivision,
     tabIcons: [
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
@@ -162,6 +182,12 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
         [name]: selectedOption,
       };
     });
+    setBulkDivisionRow((prevState: any) => {
+      return {
+        ...prevState,
+        [name]: selectedOption,
+      };
+    });
   };
 
   const divisiondrawer = useDrawer({
@@ -169,7 +195,7 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
     onChange: onChangeDivision,
     onChangeDropdown: onChangeDropdown,
     onChangeCheckboxDropdown: onChangeDivision,
-    formDetails: activeDivision,
+    formDetails: bulkDivisionEdit ? bulkDivisionRow : activeDivision,
     tabIcons: [
       { icon: SVGS.Details, focused: SVGS.DetailsGreen },
       { icon: SVGS.OtherInfo, focused: SVGS.OtherInfoGreen },
@@ -210,10 +236,27 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
         name: '',
         code: '',
       });
+      setBulkDivisionRow({
+        name: '',
+        code: '',
+        headDivision: {
+          label: '',
+          value: '',
+        },
+      });
     }
   };
 
   const onSubmitDivision = () => {
+    const validation = divisiondrawer?.inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     let body: any = {
       name: activeDivision?.name,
       companyCode: companyCode,
@@ -235,6 +278,15 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
   };
 
   const onSubmitHeadDivision = () => {
+    const validation = headDivisiondrawer?.inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
+      return;
+    }
     let body: any = {
       name: activeHeadDivision?.name,
       code: activeHeadDivision?.code,
@@ -252,6 +304,12 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
       workspaceId: selectedPrincipal?.sellerId,
       body: body,
     });
+  };
+
+  const onSubmitBulkEdit = () => {
+    handleBulkEdit && handleBulkEdit(bulkDivisionRow);
+    onCloseAddDivisionDrawer(true);
+    setFormEdited(false);
   };
 
   useEffect(() => {
@@ -296,6 +354,10 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
       });
     }
   }, [listHeadDivisionAPIResponse]);
+
+  useEffect(() => {
+    setBulkDivisionRow(bulkDivisionData);
+  }, [bulkDivisionData]);
 
   useEffect(() => {
     if (createOrUpdateDivisionAPIResponse?.isSuccess) {
@@ -392,7 +454,13 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
             : 'Save'
         }
         isBtnDisabled={false}
-        onSubmit={selectedTab === 0 ? onSubmitHeadDivision : onSubmitDivision}
+        onSubmit={
+          bulkDivisionEdit
+            ? onSubmitBulkEdit
+            : selectedTab === 0
+            ? onSubmitHeadDivision
+            : onSubmitDivision
+        }
         tabs={selectedTab === 0 ? headDivisiondrawer.tabs : divisiondrawer.tabs}
         formEdited={formEdited}
         setFormEdited={setFormEdited}

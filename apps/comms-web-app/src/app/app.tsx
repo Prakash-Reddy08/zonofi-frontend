@@ -6,7 +6,7 @@ import {
   getWorkspaceId,
   persistor,
   updateUnreadMessageCount,
-  upsertThread,
+  upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { AppNavigator } from './navigation/app-navigator';
@@ -34,12 +34,11 @@ function App(): JSX.Element {
 
   const { channelMetadata } = useGetAllChannelsMetaData(
     pubnub,
-    sellerWorkspaceId || workspaceId || '',
-    'issuethread'
+    sellerWorkspaceId || workspaceId || ''
   );
 
   useEffect(() => {
-    dispatch(upsertThread(channelMetadata));
+    dispatch(upsertChannel(channelMetadata));
   }, [channelMetadata]);
 
   return (

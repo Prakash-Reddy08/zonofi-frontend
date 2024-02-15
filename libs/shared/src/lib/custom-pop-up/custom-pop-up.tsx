@@ -35,6 +35,7 @@ export interface CustomPopUpProps {
     width: number;
   };
   borderRadius?: number;
+  disabled?: boolean;
 }
 
 export const CustomPopUp: React.FC<CustomPopUpProps> = ({
@@ -59,6 +60,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
   shadowRadius,
   shadowOffset,
   borderRadius,
+  disabled
 }) => {
   return (
     <View>
@@ -81,6 +83,7 @@ export const CustomPopUp: React.FC<CustomPopUpProps> = ({
           onClose && onClose();
           popupRef?.current?.close();
         }}
+        disabled={disabled}
       >
         <View
           style={[

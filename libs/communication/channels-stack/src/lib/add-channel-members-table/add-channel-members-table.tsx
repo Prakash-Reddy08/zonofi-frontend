@@ -3,7 +3,6 @@ import {
   CheckboxNavigate,
   ColumnConfig,
   ColumnKey,
-  LoadingSpinner,
   SHARED_SVGS,
 } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
@@ -18,14 +17,12 @@ import {
   getUser,
   getUserData,
   getWorkspaceId,
-  useAddChannelMemberMutation,
   useAppSelector,
   useChangeChannelMemberRoleMutation,
 } from '@zonofi/seller-rtk-store';
 import { AddMemberButton } from '../add-member-button/add-member-button';
 import { TouchableOpacity, Image } from 'react-native';
-import { MenuItem, OutlinedInput, Select } from '@mui/material';
-import { style } from 'd3';
+import { MenuItem, Select } from '@mui/material';
 import { Spinner } from 'react-bootstrap';
 
 /* eslint-disable-next-line */
@@ -38,7 +35,6 @@ export interface AddChannelMembersTableProps {
   setChannelMemberList: (value: React.SetStateAction<string[]>) => void;
   setSelectedIds: React.Dispatch<React.SetStateAction<string[]>>;
   selectedIds: string[];
-  handleNavigate: (id: string) => void;
 }
 
 export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
@@ -50,12 +46,10 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
   setChannelMemberList,
   setSelectedIds,
   selectedIds,
-  handleNavigate,
 }) => {
   const channel = useAppSelector(getCurrentChannel);
   const [idOfMemberToBeUpdated, setIdOfMemberToBeUpdated] = useState('');
-  const [changeChannelMemberRole, changeChannelMemberRoleResponse] =
-    useChangeChannelMemberRoleMutation();
+  const [changeChannelMemberRole] = useChangeChannelMemberRoleMutation();
   const channelMemberRoleLoader = useAppSelector(getChannelMemberRoleLoader);
 
   const addMember = (id: string) => {
@@ -67,19 +61,15 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
   };
 
   useEffect(() => {
-    const customerIds =
-      channel.channelMembers?.customers?.map((x) => x.inviteId) || [];
-    const teamMemberIds =
-      channel.channelMembers?.teamMembers?.map((x) => x.inviteId) || [];
+    const customerIds = channel?.customers?.map((x) => x.inviteId) || [];
+    const teamMemberIds = channel?.teamMembers?.map((x) => x.inviteId) || [];
 
     setChannelMemberList([...customerIds, ...teamMemberIds]);
   }, [channel]);
 
   useEffect(() => {
-    const customerIds =
-      channel.channelMembers?.customers?.map((x) => x.inviteId) || [];
-    const teamMemberIds =
-      channel.channelMembers?.teamMembers?.map((x) => x.inviteId) || [];
+    const customerIds = channel?.customers?.map((x) => x.inviteId) || [];
+    const teamMemberIds = channel?.teamMembers?.map((x) => x.inviteId) || [];
 
     setChannelMemberList([...customerIds, ...teamMemberIds]);
   }, [channel]);
@@ -161,9 +151,7 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
         }
         textOverflowLimit={16}
         isHyperLink={true}
-        navigate={() => {
-          handleNavigate(item?.id);
-        }}
+        navigate={() => {}}
       />
     );
   };
@@ -227,17 +215,14 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
             <Select
               displayEmpty
               disabled={
-                channel.channelMembers?.teamMembers?.find(
-                  (tm) => tm.inviteId === item.id
-                )?.role !== null &&
-                !channel.channelMembers?.teamMembers?.find(
-                  (tm) => tm.inviteId === item.id
-                )?.role
+                channel?.teamMembers?.find((tm) => tm.inviteId === item.id)
+                  ?.role !== null &&
+                !channel?.teamMembers?.find((tm) => tm.inviteId === item.id)
+                  ?.role
               }
               value={
-                channel.channelMembers?.teamMembers?.find(
-                  (tm) => tm.inviteId === item.id
-                )?.role === 'ADMIN'
+                channel?.teamMembers?.find((tm) => tm.inviteId === item.id)
+                  ?.role === 'ADMIN'
                   ? 'admin'
                   : 'member'
               }
@@ -256,16 +241,18 @@ export const AddChannelMembersTable: React.FC<AddChannelMembersTableProps> = ({
             >
               {names.map((roleOption) => (
                 <MenuItem key={roleOption.name} value={roleOption.value}>
-                  {// changeChannelMemberRoleResponse.isLoading ||
-                  channelMemberRoleLoader &&
-                  item.id === idOfMemberToBeUpdated ? (
-                    <>
-                      {' '}
-                      Updating <Spinner style={{ marginLeft: 4 }} />
-                    </>
-                  ) : (
-                    <>{roleOption.name}</>
-                  )}
+                  {
+                    // changeChannelMemberRoleResponse.isLoading ||
+                    channelMemberRoleLoader &&
+                    item.id === idOfMemberToBeUpdated ? (
+                      <>
+                        {' '}
+                        Updating <Spinner style={{ marginLeft: 4 }} />
+                      </>
+                    ) : (
+                      <>{roleOption.name}</>
+                    )
+                  }
                 </MenuItem>
               ))}
             </Select>

@@ -34,6 +34,7 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
                 required: true,
                 placeholder: '9999999999',
                 prefixType: 'mobile',
+                inputValueType: 'mobileNumber',
               },
             ],
           },
@@ -45,6 +46,7 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
                 name: 'email',
                 required: true,
                 placeholder: 'Enter Email Id',
+                inputValueType: 'email',
               },
             ],
           },
@@ -56,6 +58,7 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
                 name: 'pin',
                 required: true,
                 placeholder: 'Enter Pin Code',
+                inputValueType: 'postalCode',
               },
               {
                 inputType: 'textInput',

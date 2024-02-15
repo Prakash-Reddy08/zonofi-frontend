@@ -78,6 +78,8 @@ export const useReactTableCell = (
                 color={info ? colors.steelBlue.color : colors.manatee.color}
                 style={{
                   fontSize: 15,
+                  marginLeft: 2,
+                  marginRight: -5
                 }}
               />
             }

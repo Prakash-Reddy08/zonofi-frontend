@@ -54,25 +54,23 @@ export const ChannelDetailsMembersTable: React.FC<
 
   useEffect(() => {
     if (removeResponse?.isSuccess) {
-      if (channel?.channelMembers) {
-        const existingMembers = channel.channelMembers;
-        const { customers, teamMembers } = existingMembers;
-        const updatedMembers = {
-          customers: customers.filter((x) => x.inviteId !== selectedMember.id),
-          teamMembers: teamMembers.filter(
-            (x) => x.inviteId !== selectedMember.id
-          ),
-        };
-        dispatch(
-          upsertChannel({
+      const { customers, teamMembers } = channel;
+      dispatch(
+        upsertChannel({
+          [channel.id]: {
             ...channel,
-            channelMembers: updatedMembers,
-          })
-        );
-        setOpenWarningModal(false);
-      } else {
-        setOpenWarningModal(false);
-      }
+            customers: customers?.filter(
+              (x) => x.inviteId !== selectedMember.id
+            ),
+            teamMembers: teamMembers?.filter(
+              (x) => x.inviteId !== selectedMember.id
+            ),
+          },
+        })
+      );
+      setOpenWarningModal(false);
+    } else {
+      setOpenWarningModal(false);
     }
   }, [removeResponse]);
 
@@ -93,7 +91,7 @@ export const ChannelDetailsMembersTable: React.FC<
     }
   };
 
-  const data: any[] = useMemo(() => {
+  const data = () => {
     if (type === 'customer') {
       if (customers) {
         return customers?.map((item) => {
@@ -146,11 +144,14 @@ export const ChannelDetailsMembersTable: React.FC<
                   alt=""
                   style={{ marginLeft: 12, height: 16, cursor: 'pointer' }}
                   onClick={() => {
-                    setSelectedMember({
-                      id: item?.inviteId,
-                      type: 'teamMember',
-                    });
                     setOpenWarningModal(true);
+
+                    setSelectedMember({
+                      ...{
+                        id: item?.inviteId,
+                        type: 'teamMember',
+                      },
+                    });
                   }}
                 />
               ) : (
@@ -161,11 +162,11 @@ export const ChannelDetailsMembersTable: React.FC<
       }
     }
     return [];
-  }, [type, customers, teamMembers]);
+  };
 
   return (
     <>
-      <AllInclusiveTable columns={columns} data={data} />
+      <AllInclusiveTable columns={columns} data={data()} />
       <WarningModal
         open={openWarningModal}
         heading={'Warning'}

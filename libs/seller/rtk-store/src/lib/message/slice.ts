@@ -3,6 +3,7 @@ import { RootState } from '../root';
 import { Media, MessageEnvelope, UserData } from './model';
 import { UnreadMessageCount } from '@zonofi/shared';
 import _ from 'lodash';
+import uuid from 'react-native-uuid';
 
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
@@ -70,34 +71,43 @@ export const msgSlice = createSlice({
       if (typeof message.channel !== 'undefined') {
         const msgChnl = message.channel;
         const existingChannel = state.messages[msgChnl];
-        if (existingChannel && typeof message.message?._id !== 'undefined') {
-          const existingMessages = Object.fromEntries(
-            existingChannel?.map((x) => [x.message._id, x])
-          );
-          const oldMessage = existingMessages[message.message._id];
-          if (oldMessage) {
-            const oldMedia = Object.fromEntries(
-              oldMessage?.message?.media?.map((x, index) => [
-                x?._id || index.toString(),
-                x,
-              ]) || []
+        if (existingChannel) {
+          if (typeof message.message?._id !== 'undefined') {
+            const existingMessages = Object.fromEntries(
+              existingChannel?.map((x) => [x.message._id, x])
             );
-            const media: Media[] =
-              message.message?.media?.map((item, index) => ({
-                ...oldMedia?.[item?._id || index.toString()],
-                ...item,
-              })) || [];
-            if (media.length) {
-              message.message.media = media;
+            const oldMessage = existingMessages[message.message._id];
+            if (oldMessage) {
+              const oldMedia = Object.fromEntries(
+                oldMessage?.message?.media?.map((x, index) => [
+                  x?._id || index.toString(),
+                  x,
+                ]) || []
+              );
+              const media: Media[] =
+                message.message?.media?.map((item, index) => ({
+                  ...oldMedia?.[item?._id || index.toString()],
+                  ...item,
+                })) || [];
+              if (media.length) {
+                message.message.media = media;
+              }
+              existingMessages[message.message._id] = {
+                ...oldMessage,
+                ...message,
+              };
+            } else {
+              existingMessages[message.message._id] =
+                message as MessageEnvelope;
             }
-            existingMessages[message.message._id] = {
-              ...oldMessage,
-              ...message,
-            };
-          } else {
-            existingMessages[message.message._id] = message as MessageEnvelope;
+            state.messages[msgChnl] = Object.values(existingMessages);
+          } else if (message.message) {
+            message.message._id = uuid.v4() as string;
+            existingChannel.push(message as MessageEnvelope);
+            state.messages[msgChnl] = existingChannel;
           }
-          state.messages[msgChnl] = Object.values(existingMessages);
+        } else {
+          state.messages[msgChnl] = [message as MessageEnvelope];
         }
       }
     },
@@ -109,17 +119,23 @@ export const msgSlice = createSlice({
       const unreadMessageCount = { ...state.unreadMessageCount };
 
       Object.entries(payload).forEach(([chId, data]) => {
-        const oldData = unreadMessageCount?.[chId];
-        unreadMessageCount[chId] = oldData
-          ? { ...oldData, ...data }
-          : ({ ...data } as UnreadMessageCount);
+        if (!chId.includes('inbound_v1')) {
+          const oldData = unreadMessageCount?.[chId];
+          unreadMessageCount[chId] = oldData
+            ? { ...oldData, ...data }
+            : ({ ...data } as UnreadMessageCount);
+        }
       });
 
+      const threadTypes = ['TH', 'C'];
+
       const channelUnread = Object.values(unreadMessageCount).filter(
-        (x) => (_.isUndefined(x.type) || x.type === '') && x.count > 0
+        (x) =>
+          (_.isUndefined(x.type) || !threadTypes.includes(x.type)) &&
+          x.count > 0
       ).length;
       const threadUnread = Object.values(unreadMessageCount).filter(
-        (x) => x.type !== '' && x.count > 0
+        (x) => threadTypes.includes(x.type) && x.count > 0
       ).length;
 
       state.unreadMessageCount = unreadMessageCount;

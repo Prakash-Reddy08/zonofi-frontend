@@ -94,6 +94,13 @@ export interface PrincipalWorkspaceDetails {
 export interface CreateOrderRequest {
   orderId?: number;
   status: string;
+
+  distributorCode?: string;
+  refOrderNumber?: string;
+  orderLine?: {
+    sku: string;
+    erpOrderNumber: string;
+  }[];
 }
 export interface ActiveOrder {
   orders: Order[];
@@ -151,6 +158,7 @@ export interface OrderLine {
     promotionCode: string;
     promotionId: number;
   }[];
+  erpOrderNumber: string;
 }
 
 export interface ActiveOrderSummary {
@@ -1243,6 +1251,7 @@ export interface POLines {
   productVariantId?: number;
   poFileLineId?: string;
   isOrderSubmitted?: boolean;
+  uploadedProductName?: string;
 }
 
 export interface ManualProductMappingRequest {
@@ -1558,6 +1567,8 @@ export interface EditLineData {
   deleted?: boolean;
   moqError?: boolean;
   status?: string;
+  unitPrice?: number;
+  unitPriceWithTax?: number;
   tax?: string;
   orderSaving?: string;
   promotionIds?: string[];

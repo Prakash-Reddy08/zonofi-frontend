@@ -1,17 +1,18 @@
 import { COMMS_SVGS, extractLinks } from '@zonofi/communication-components';
 import {
   AppId,
-  ChannelType,
   MessageType,
   downloadFile,
   openFileInNewTab,
+  ChannelTypeEnum,
 } from '@zonofi/shared';
 import React, { useMemo, useState } from 'react';
 import './display-message.scss';
 import {
   Media,
   MessageEnvelope,
-  getAllChannels,
+  OrderMessage,
+  getAllChannelsAndThreads,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -21,6 +22,7 @@ import {
 import { TextInput } from '../text-input';
 import { usePubNub } from 'pubnub-react';
 import Parser from 'html-react-parser';
+import { OrderCard } from '../order-card';
 
 interface DisplayMessageProps {
   messageType: MessageType;
@@ -39,9 +41,9 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const { message, actions, channel, timetoken } = envelope;
-  const currentChannel = useAppSelector(getAllChannels)?.[channel];
+  const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
   const appId = currentChannel?.appId as AppId;
-  const channelType = currentChannel?.type as ChannelType;
+  const channelType = currentChannel?.type;
   const initialMediaIds = Object.keys(actions?.['deletedMedia'] || {});
   const messageUpdated = actions?.['updated'] || {};
 
@@ -51,19 +53,17 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
     Object.entries(actions?.['updated'] || {}).pop() || []
   ).shift() as string;
 
-  const initialText = message?.text;
+  const initialText = message?.text || '';
 
-  const [text, setText] = useState(message?.text);
+  const [text, setText] = useState(message?.text || '');
 
   const [mediaIds, setMediaIds] = useState<string[]>(initialMediaIds);
 
   React.useEffect(() => {
-
     if (editedText && editedText !== text) {
       setText(editedText);
     }
   }, [editedText, text]);
-
 
   const media = useMemo(
     () => message?.media?.filter((f) => !mediaIds?.includes(f._id)),
@@ -153,6 +153,7 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
         />
         <div className="pn-msg__bubble__edit__options">
           <COMMS_SVGS.CloseCross
+            className="cross-icon"
             onClick={() => {
               setText(editedText || message?.text);
               setMediaIds(initialMediaIds);
@@ -260,15 +261,14 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
   };
 
   switch (channelType) {
-    case ChannelType.APP: {
+    case ChannelTypeEnum.APP: {
       if (
         currentChannel.appId === AppId.order ||
         currentChannel.appId === AppId.claim
       ) {
         return (
           <OrderMessageCard
-            //@ts-ignore
-            messageData={envelope.message.data?.addInfo}
+            messageData={(envelope.message.data as OrderMessage)?.addInfo}
             appId={appId}
           />
         );
@@ -281,6 +281,15 @@ export const DisplayMessage: React.FC<DisplayMessageProps> = ({
       }
       return <div> App Channel Message</div>;
     }
+    case ChannelTypeEnum.CUSTOMERTHREAD:
+      return (
+        <div className="pn-msg__wrapper">
+          {renderTextMessage()}
+          {envelope.message.data && (
+            <OrderCard data={envelope.message.data as OrderMessage} />
+          )}
+        </div>
+      );
     default:
       switch (messageType) {
         case MessageType.IMAGE:

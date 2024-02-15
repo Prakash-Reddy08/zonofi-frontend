@@ -40,7 +40,7 @@ import {
   updateUserRoles,
   useAppSelector,
   useGetMappedWorkspacesForSupportUserMutation,
-  useGetUserPermissionsMutation,
+  useLazyGetUserPermissionsQuery,
   useLazyGetTeamInviteQuery,
   useLazyGetWorkspaceQuery,
   useResendOTPMutation,
@@ -97,7 +97,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
 
   const [getMappedWorkspacesForSupportUser] =
     useGetMappedWorkspacesForSupportUserMutation();
-  const [getUserPermissions] = useGetUserPermissionsMutation();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const resendOtpValue: string = useAppSelector(getResendOtp);
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -314,10 +314,7 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
               verifySecondContactResponse?.data?.role
             )
           ) {
-            getUserPermissions({
-              roleSlugs:
-                verifySecondContactResponse?.data?.workspaceRoles || [],
-            });
+            getUserPermissions();
           }
           fetchWorkspaces();
         }

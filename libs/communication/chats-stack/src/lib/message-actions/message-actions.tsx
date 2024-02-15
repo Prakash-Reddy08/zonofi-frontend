@@ -11,7 +11,6 @@ import {
   getUserData,
   getWorkspaceId,
   updateActionToastData,
-  updateCurrentChannel,
   updateUnreadMessageCount,
   useAppSelector,
   useCreateIssueThreadMutation,
@@ -20,10 +19,10 @@ import { ForwardMessage } from '../forward-message';
 import { usePubNub } from 'pubnub-react';
 import {
   ALL_ROUTES,
-  ChannelType,
   MessageType,
   MultiToastType,
   actionToastContent,
+  ChannelTypeEnum,
 } from '@zonofi/shared';
 import { WarningModal } from '@zonofi/comms-channels-stack';
 import { Tooltip } from '@mui/material';
@@ -82,11 +81,12 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             dispatch(
               updateUnreadMessageCount({
                 [channel]: {
-                  count: unReadMessagesCount[channel].count - 1,
+                  count: unReadMessagesCount[channel]?.count - 1,
                 },
               })
             );
           }
+          setOpenWarningModal(false);
           dispatch(
             updateActionToastData({ ...actionsContent, visibility: true })
           );
@@ -140,18 +140,15 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
             action: { type: 'thread', value: threadId },
           });
         }
-        if (currentChannel.type === 'principal') {
-          navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-          dispatch(updateCurrentChannel(''));
-        }
+        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
       }
     } catch (e) {
       console.error(e);
     }
   }, [response]);
 
-  const msgActions: { [key in ChannelType]: JSX.Element } = {
-    principal: (
+  const msgActions: { [key in ChannelTypeEnum]: JSX.Element } = {
+    [ChannelTypeEnum.PRINCIPAL]: (
       <div className="pn-msg__actions">
         <Tooltip title={'Copy Message'}>
           <COMMS_SVGS.CopyIcon onClick={() => handleCopy(message.text || '')} />
@@ -166,9 +163,9 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         </Tooltip>
       </div>
     ),
-    customer: (
+    [ChannelTypeEnum.CUSTOMER]: (
       <div className="pn-msg__actions">
-        {isOwn && (
+        {isOwn && msgThreads.length === 0 && (
           <Tooltip title={'Edit Message'}>
             <COMMS_SVGS.EditIcon onClick={onEditMessage} />
           </Tooltip>
@@ -215,7 +212,10 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         />
       </div>
     ),
-    app: null,
+    [ChannelTypeEnum.APP]: null,
+    [ChannelTypeEnum.THREAD]: null,
+    [ChannelTypeEnum.CUSTOMERTHREAD]: null,
+    [ChannelTypeEnum.ISSUETHREAD]: null,
   };
 
   return (

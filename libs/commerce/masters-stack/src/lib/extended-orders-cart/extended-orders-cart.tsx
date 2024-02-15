@@ -119,7 +119,7 @@ export const ExtendedOrdersCart: React.FC<ExtendedOrdersCartProps> = ({
 
   const dterpOrders = useMemo(() => {
     const dterpData = cartData.filter(
-      (x) => x.importSource === OrderImportSourceEnum.DTERP
+      (x) => x.importSource === OrderImportSourceEnum.DTERP || x.importSource === OrderImportSourceEnum.WHATSAPP
     );
     return dterpData.sort((a, b) => {
       return b.uploadedDate.localeCompare(a.uploadedDate);

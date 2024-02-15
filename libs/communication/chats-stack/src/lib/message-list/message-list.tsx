@@ -55,7 +55,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     fetchingMessages,
     getTime,
     getUser,
-    isOwnMessage,
     messages,
     paginationEnd,
     prevChannel,
@@ -161,7 +160,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
         '.pn-msg-welcome'
       ) as HTMLDivElement;
       const firstMessage = listRef.current?.querySelector(
-        '.pn-msg'
+        '.pn-msg__dateSeparator' || '.pn-msg'
       ) as HTMLDivElement;
       await fetchHistory();
       if (listRef.current?.scroll)
@@ -255,12 +254,10 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
     getTime,
     getUser,
     handleOpenReactions,
-    isOwnMessage,
     listProps: {
       bubbleRenderer: props.bubbleRenderer,
       enableReactions: props.enableReactions,
       extraActionsRenderer: props.extraActionsRenderer,
-      fileRenderer: props.fileRenderer,
       filter: props.filter,
       messageRenderer: props.messageRenderer,
       reactionsPicker: props.reactionsPicker,
@@ -277,7 +274,7 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
   const groupedMessages = messages.reduce((acc, message) => {
     const date = new Date(Number(message.timetoken) / 10000).toLocaleDateString(
       'en-US',
-      { timeZone }
+      timeZone ? { timeZone } : {}
     );
     const dateKey = new Date(date).getTime() + '0000';
     if (!acc[dateKey]) {
@@ -328,13 +325,6 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
                         <div className="pn-msg__dateSeparator__line" />
                         <div className="pn-msg__dateSeparator__text">
                           {displayDateTime(date, 'date')}
-                          <Icon
-                            type="entypo"
-                            name="chevron-small-down"
-                            size={12}
-                            color={'#808285'}
-                            style={{ marginLeft: 5 }}
-                          />
                         </div>
                         <div className="pn-msg__dateSeparator__line" />
                       </div>

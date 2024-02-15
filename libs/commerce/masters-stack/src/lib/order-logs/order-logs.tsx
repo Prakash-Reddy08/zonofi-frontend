@@ -279,7 +279,7 @@ export const OrderLogs: React.FC<OrdersLogsProps> = ({
                     >
                       {x ?? ''}
                     </Text>
-                    {auditLogsResponse?.data[x]?.map((y: Audit) =>
+                    {auditLogsResponse?.data?.[x]?.map((y: Audit) =>
                       renderLogItem(y)
                     )}
                   </View>
@@ -338,4 +338,3 @@ const Styles = StyleSheet.create({
     alignItems: 'center',
   },
 });
-

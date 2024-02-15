@@ -9,16 +9,18 @@ import {
 } from '@zonofi/shared';
 import {
   dispatch,
-  getCurrentThreadId,
+  getCurrentChannelId,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  updateCurrentThread,
+  updateIsCreateNewThread,
+  updateCurrentChannel,
   updateUnreadMessageCount,
   useAppSelector,
   useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import { Avatar } from '@zonofi/communication-chats-stack';
+import './styles.css';
 
 interface ThreadTab extends ChannelMetadata {
   unreadCount: number;
@@ -31,12 +33,24 @@ interface IThreadsTab {
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   text: {
     ...theme.fontConfig.regular,
-    fontSize: 10,
+    fontSize: 12,
     color: theme.text.tertiary,
     textOverflow: 'ellipsis',
     overflow: 'hidden',
     minWidth: 0,
     whiteSpace: 'nowrap',
+  },
+  dateTimeText: {
+    ...theme.fontConfig.regular,
+    fontSize: 10,
+    color: 'black',
+    textOverflow: 'ellipsis',
+    overflow: 'hidden',
+    minWidth: 0,
+    whiteSpace: 'nowrap',
+    borderRadius: 2,
+    padding: '2px 6px 2px 6px',
+    backgroundColor: '#DBE1EA',
   },
   textBlack: {
     ...theme.fontConfig.regular,
@@ -49,17 +63,11 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   },
   container: {
     display: 'flex',
-    flex: 1,
-    width: '90%',
     ...globalStyles.flexRow,
-    gap: 4,
-    marginLeft: 8,
-    marginRight: 8,
-    marginTop: 4,
-    marginBottom: 4,
-    padding: 6,
     borderRadius: 4,
     cursor: 'pointer',
+    paddingInline: 4,
+    paddingBlock: 12,
   },
   unreadCount: {
     ...theme.fontConfig.semiBold,
@@ -82,14 +90,15 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
 export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
-  const currentThread = useAppSelector(getCurrentThreadId);
+  const currentThread = useAppSelector(getCurrentChannelId);
   const [getChannelDetails] = useLazyGetChannelDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const onPress = () => {
     const threadId = tab.id;
-    dispatch(updateCurrentThread(threadId));
+    dispatch(updateIsCreateNewThread(false));
+    dispatch(updateCurrentChannel(threadId));
     dispatch(updateUnreadMessageCount({ [threadId]: { count: 0 } }));
     getChannelDetails({
       channelId: threadId,
@@ -102,12 +111,12 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
     <div
       style={{
         ...styles.container,
-        backgroundColor: currentThread === tab.id ? '#E0F2FF' : 'transparent',
+        backgroundColor: currentThread === tab.id ? 'white' : 'transparent',
       }}
       onClick={onPress}
     >
       <Avatar
-        title={tab.title || tab.description || tab.id}
+        title={tab.channelName || tab.description || tab.id}
         id={tab.id}
         size={'mini'}
       />
@@ -116,6 +125,7 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
           display: 'flex',
           ...globalStyles.flexColumn,
           ...globalStyles.flex1,
+          marginRight: 11,
         }}
       >
         <div
@@ -131,21 +141,29 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
             }}
           >
             <div style={styles.textBlack}>
-              {titleTruncate(tab.title || tab.description, 15)}
+              {titleTruncate(tab.channelName || tab.description, 15)}
             </div>
             {tab.unreadCount > 0 && (
               <div style={styles.unreadCount}>{tab.unreadCount}</div>
             )}
           </div>
-          <div style={styles.text}>
+          {/* <div style={styles.text}>
             {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
-          </div>
+          </div> */}
         </div>
 
-        <div style={{ ...globalStyles.flexColumn }}>
+        <div
+          style={{
+            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.displayFlex,
+          }}
+        >
           {/* <div style={styles.text}>{tab.description || ''}</div> */}
           <div style={{ ...styles.text, fontSize: 12 }}>
-            {tab.latestMessage || ''}
+            {titleTruncate(tab.latestMessage || '', 20)}
+          </div>
+          <div style={styles.dateTimeText}>
+            {displayDateTime(tab.latestMessageTimeToken || '0', 'short')}
           </div>
         </div>
       </div>

@@ -26,15 +26,17 @@ import {
   upsertMessage,
   updateUnreadMessageCount,
   getUnreadMesssageCount,
-  upsertThread,
   upsertChannel,
   removeChannel,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   AddInfoChannelInfo,
+  updateChannelListForUnread,
+  getIsUnreadSwitchEnabled,
 } from '@zonofi/seller-rtk-store';
 import { getPresignedUrl } from '@zonofi/comms-helpers';
 import { PnGcmMessageType } from '@zonofi/shared';
+import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 
 export interface ChatProps {
   children?: ReactNode;
@@ -150,16 +152,28 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId || '';
-
+  const loggedInUserType = useGetLoggedInUserType();
   /**
    * Destructure props to easily pass them to dependency arrays
    */
 
   const { currentChannel, children } = props;
+  const isUnreadSwitchEnabled = useAppSelector(getIsUnreadSwitchEnabled);
 
   /**
    * Event handlers
    */
+
+  React.useEffect(() => {
+    if (isUnreadSwitchEnabled) {
+      dispatch(
+        updateChannelListForUnread({
+          unReadMessagesCount,
+          switchValue: isUnreadSwitchEnabled,
+        })
+      );
+    }
+  }, [unReadMessagesCount]);
 
   const handleMessage = useCallback(
     async (
@@ -170,34 +184,32 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
       try {
         const msg = message?.message as MessagePayload;
         const { cId, sId, chnType } = msg;
+
         if (msg?.pn_gcm) {
           const pnData = msg?.pn_gcm?.data;
           const { messageType, addInfo } = pnData;
           const { channelName, emojiId } = addInfo as AddInfoChannelInfo;
+
           if (sId === sellerWorkspaceId) {
             if (messageType === PnGcmMessageType.CHANNEL_MEMBER_CREATED) {
-              if (chnType !== 'TH') {
-                dispatch(
-                  upsertChannel({
+              dispatch(
+                upsertChannel({
+                  [cId]: {
                     id: cId,
                     channelName,
                     emojiId,
-                    type: chnType,
-                  })
-                );
-              } else {
-                dispatch(
-                  upsertThread({
-                    [cId]: {
-                      id: cId,
-                      title: channelName,
-                      type: chnType,
-                      latestMessage: channelName,
-                      latestMessageTimeToken: Date.now() + '0000',
-                    },
-                  })
-                );
-              }
+                    channelType: chnType,
+                    latestMessage: channelName,
+                    latestMessageTimeToken: Date.now() + '0000',
+                    type:
+                      chnType !== 'TH'
+                        ? loggedInUserType === 'distributor'
+                          ? 'principal'
+                          : 'customer'
+                        : 'TH',
+                  },
+                })
+              );
             } else if (
               messageType === PnGcmMessageType.CHANNEL_MEMBER_REMOVED
             ) {
@@ -220,9 +232,12 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
             const allFiles = await Promise.all(filePromises);
             msg.media = allFiles;
           }
+
           message.message = msg;
+
           if (!usersMeta?.[message.publisher] && message.message.user)
             requestMissingUser(message.message.user);
+
           setMessages(message);
 
           if (message.channel !== currentChannel) {
@@ -230,21 +245,20 @@ export const ChatInternal: FC<ChatProps> = (props: ChatProps) => {
               updateUnreadMessageCount({
                 [message.channel]: {
                   count: (unReadMessagesCount[message.channel]?.count || 0) + 1,
-                  type: chnType === 'TH' ? 'TH' : '',
                 },
               })
             );
-            if (chnType === 'TH') {
-              dispatch(
-                upsertThread({
-                  [message.channel]: {
-                    latestMessage: message.message.text || message.message.type,
-                    latestMessageTimeToken: message.timetoken as string,
-                  },
-                })
-              );
-            }
           }
+
+          dispatch(
+            upsertChannel({
+              [message.channel]: {
+                latestMessage: message.message.text || message.message.type,
+                latestMessageTimeToken: message.timetoken as string,
+              },
+            })
+          );
+
           setMessageDelivered(pubnub, message);
         }
       } catch (e) {

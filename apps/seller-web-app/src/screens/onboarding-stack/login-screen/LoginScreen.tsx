@@ -16,7 +16,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ALL_ROUTES } from '@zonofi/shared';
 
 export const LoginScreen: React.FC = () => {
-  const isInvite = useAppSelector(getIsInvite);
+  // const isInvite = useAppSelector(getIsInvite);
   const navigate = useNavigate();
   const location = useLocation();
   const isAuthenticated = useAppSelector(getIsAuthenticated);
@@ -80,7 +80,7 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <PatternedBackdrop showFooter={true}>
-      {isInvite ? (
+      {/* {isInvite ? (
         <OnboardingForm
           navigateToOtpScreen={navigateToOtpScreen}
           mobileLogin={location?.state?.isMobile}
@@ -89,7 +89,10 @@ export const LoginScreen: React.FC = () => {
         <div className={animationClass}>
           <LoginForm navigateToOtpScreen={navigateToOtpScreen} />
         </div>
-      )}
+      )} */}
+      <div className={animationClass}>
+        <LoginForm navigateToOtpScreen={navigateToOtpScreen} />
+      </div>
     </PatternedBackdrop>
   );
 };

@@ -4,6 +4,7 @@ import { COMMS_SVGS } from '@zonofi/communication-components';
 import { displayDateTime } from '@zonofi/comms-helpers';
 import _ from 'lodash';
 import { getAllChannels, useAppSelector } from '@zonofi/seller-rtk-store';
+import { ChannelTypeEnum } from '@zonofi/shared';
 
 interface MessageInfoProps {
   userName: string;
@@ -31,7 +32,7 @@ export const MessageInfo: React.FC<MessageInfoProps> = ({
       <span className="pn-msg__author">{userName}</span>
       <Icon name="dot-single" type="entypo" size={12} color="#808285" />
       <span className="pn-msg__time">{dateTime}</span>
-      {channelType === 'customer' &&
+      {channelType === ChannelTypeEnum.CUSTOMER &&
         !_.isUndefined(delivered) &&
         !_.isUndefined(seen) && (
           <>

@@ -43,7 +43,6 @@ import _ from 'lodash';
 import { usePubNub } from 'pubnub-react';
 import Icon from 'react-native-easy-icon';
 import { publishMessage } from '@zonofi/comms-helpers';
-import { GradiantButton } from '@zonofi/seller-components';
 
 /* eslint-disable-next-line */
 export interface AddThreadMembersTableProps {
@@ -294,17 +293,14 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
             <Select
               displayEmpty
               disabled={
-                channel.channelMembers?.teamMembers?.find(
-                  (tm) => tm.inviteId === item.id
-                )?.role !== null &&
-                !channel.channelMembers?.teamMembers?.find(
-                  (tm) => tm.inviteId === item.id
-                )?.role
+                channel?.teamMembers?.find((tm) => tm.inviteId === item.id)
+                  ?.role !== null &&
+                !channel?.teamMembers?.find((tm) => tm.inviteId === item.id)
+                  ?.role
               }
               value={
-                channel.channelMembers?.teamMembers?.find(
-                  (tm) => tm.inviteId === item.id
-                )?.role === 'ADMIN'
+                channel?.teamMembers?.find((tm) => tm.inviteId === item.id)
+                  ?.role === 'ADMIN'
                   ? 'admin'
                   : 'member'
               }

@@ -1,20 +1,20 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { usePubNub } from 'pubnub-react';
 import uuid from 'react-native-uuid';
 import {
-  getCurrentChannelId,
   getTypingIndicatorTimeout,
   getUserData,
   useAppSelector,
   Media,
   MessagePayload,
-  getCurrentThreadId,
+  getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import {
   FileUploadOutput,
   MessageType,
   ResizeImages,
   UploadToS3,
+  ChannelTypeEnum,
 } from '@zonofi/shared';
 import moment from 'moment';
 import { getPresignedUrl, publishMessage } from '@zonofi/comms-helpers';
@@ -45,7 +45,6 @@ export interface CommonMessageInputProps {
   extraActionsRenderer?: () => JSX.Element;
   /** Callback to render custom file preview JSX Element */
   filePreviewRenderer?: (file: File) => JSX.Element | null;
-  isThread?: boolean;
 }
 
 /**
@@ -55,20 +54,21 @@ export interface CommonMessageInputProps {
 export const useMessageInputCore = (props: CommonMessageInputProps) => {
   const pubnub = usePubNub();
   const userDetails = useAppSelector(getUserData);
-  const { draftMessage, typingIndicator, isThread } = props;
+  const { draftMessage, typingIndicator } = props;
 
   const [text, setText] = useState(draftMessage || '');
   const [file, setFile] = useState<FileUploadOutput[]>([]);
   const [messageType, setMessageType] = useState<MessageType>(MessageType.TEXT);
   const [typingIndicatorSent, setTypingIndicatorSent] = useState(false);
   const [loader, setLoader] = useState(false);
-  const channel = useAppSelector(getCurrentChannelId);
-  const thread = useAppSelector(getCurrentThreadId);
-  const currentChannel = useMemo(
-    () => (isThread ? thread : channel),
-    [channel, isThread, thread]
-  );
+  const channel = useAppSelector(getCurrentChannel);
+  const currentChannel = channel?.id;
   const typingIndicatorTimeout = useAppSelector(getTypingIndicatorTimeout);
+  const threadTypes = [
+    ChannelTypeEnum.THREAD,
+    ChannelTypeEnum.ISSUETHREAD,
+    ChannelTypeEnum.CUSTOMERTHREAD,
+  ] as string[];
 
   /*
   /* Helper functions
@@ -101,7 +101,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
           email: userDetails?.email,
           id: userDetails?.id,
         },
-        chnType: isThread ? 'TH' : 'M',
+        chnType: channel.channelType,
         _v: 2,
       } as MessagePayload;
       setLoader(true);
@@ -151,7 +151,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
         currentChannel,
         message,
         userDetails?.id,
-        isThread,
+        threadTypes.includes(channel?.type),
         localFiles
       );
       if (typingIndicator) stopTypingIndicator();
@@ -167,7 +167,10 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     if (typingIndicatorSent) return;
     try {
       setTypingIndicatorSent(true);
-      const message = { message: { type: 'typing_on' }, channel };
+      const message = {
+        message: { type: 'typing_on' },
+        channel: currentChannel,
+      };
       pubnub.signal(message);
     } catch (e) {
       console.error(e);
@@ -178,7 +181,10 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     if (!typingIndicatorSent) return;
     try {
       setTypingIndicatorSent(false);
-      const message = { message: { type: 'typing_off' }, channel };
+      const message = {
+        message: { type: 'typing_off' },
+        channel: currentChannel,
+      };
       pubnub.signal(message);
     } catch (e) {
       console.error(e);

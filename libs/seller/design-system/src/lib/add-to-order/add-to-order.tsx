@@ -69,6 +69,8 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
             : 0,
       },
       pts: product?.price / 100 - disc,
+      unitPrice: product?.price / 100 - disc,
+      unitPriceWithTax: (product?.PTR ?? 0) / 100,
       uploadedQty: 0,
       orderedAmt: 0,
       id: '',
@@ -198,9 +200,11 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
     <View style={{ alignItems: alignment }}>
       {productInOrder?.newQty ? (
         <View style={styles.cartContainer}>
-          <Text style={[theme.fontConfig.regular, styles.uomText]}>
-            {product?.baseUom}
-          </Text>
+          {product?.baseUom && (
+            <Text style={[theme.fontConfig.regular, styles.uomText]}>
+              {product?.baseUom}
+            </Text>
+          )}
           <View style={{ flexDirection: 'column' }}>
             <View
               style={[

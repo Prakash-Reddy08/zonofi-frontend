@@ -10,20 +10,26 @@ import {
 } from '@zonofi/shared';
 import { SelectChangeEvent } from '@mui/material';
 import {
+  CreateCustomerCfa,
   CreateCustomerRequest,
   CustomerFormDetails,
   CustomerSearchResponse,
   dispatch,
   getConfigByDrawerKey,
+  getPrincipalWorkspaceDetails,
   getWorkspaceId,
   showToast,
   useAppSelector,
   useCreateCustomerMutation,
   useLazyGetAllStatesQuery,
+  useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { CustomerDrawerCfaSection } from './customer-drawer-cfa-section';
+import { CustomerDrawerDivisionSection } from './customer-drawer-division-section';
+// import { CustomerDrawerTeamSection } from './customer-drawer-team-section';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -35,7 +41,8 @@ interface CustomerAddDrawerProps {
   setIsOpenDrawer: (val: any) => any;
   getCustomers: () => any;
   customerDetailsResponse: CustomerSearchResponse;
-  getCustomerDetailsResponseIsLoading: boolean;
+  getCustomerDetailsIsLoading: boolean;
+  getCustomerDetailsIsError: boolean;
 }
 
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
@@ -43,7 +50,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   setIsOpenDrawer,
   getCustomers,
   customerDetailsResponse,
-  getCustomerDetailsResponseIsLoading,
+  getCustomerDetailsIsLoading,
+  getCustomerDetailsIsError,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -52,7 +60,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     return {
       id: '',
       name: '',
-      companyName: '',
       code: '',
       mobile: '',
       email: '',
@@ -68,26 +75,9 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       dlNumber: '',
       dlExpiry: '',
       upDownCountry: '',
-      teamMember: '',
-      country: '',
       firmName: '',
-      cfa: {
-        label: '',
-        value: '',
-      },
-      headDivisions: {
-        label: '',
-        value: '',
-      },
-      divisions: {
-        label: '',
-        value: '',
-      },
       creditLimit: '',
-      creditLimitPeriod: {
-        label: '',
-        value: '',
-      },
+      creditLimitPeriod: '',
       address1: '',
       address2: '',
       shippingAddress1: '',
@@ -98,7 +88,13 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         label: '',
         value: '',
       },
-      shippingCountry: '',
+      shippingCountry: 'IN',
+      country: 'IN',
+      cfa: [],
+      division: {
+        label: [],
+        value: [],
+      },
     };
   }, []);
 
@@ -115,16 +111,62 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       label: string;
     }[]
   >([]);
+  const [shippingStateOptions, setShippingStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
+  const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
+    { value: string; label: string }[]
+  >([]);
 
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
   const workspaceId = useAppSelector(getWorkspaceId);
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  const linkCustomComponent = () => {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          flex: 1,
+          margin: 20,
+        }}
+      >
+        <CustomerDrawerDivisionSection
+          setFormEdited={setFormEdited}
+          customerDetails={customerDetails}
+          setCustomerDetails={setCustomerDetails}
+          divisionDropdownOptions={divisionDropdownOptions}
+          onOpenDivisionDropdown={onOpenDivisionDropdown}
+          isFetching={divisionsAPIResponse?.isFetching}
+        />
+        <CustomerDrawerCfaSection
+          setFormEdited={setFormEdited}
+          customerDetails={customerDetails}
+          setCustomerDetails={setCustomerDetails}
+        />
+        {/* <CustomerDrawerTeamSection /> */}
+      </div>
+    );
+  };
 
   const onOpenStatesDropdown = () => {
     getStatesAPI();
+  };
+
+  const onOpenDivisionDropdown = () => {
+    divisionsAPI({
+      workspaceId: selectedPrincipal?.sellerId,
+    });
   };
 
   const onCloseAddCustomerDrawer = (refreshList: boolean) => {
@@ -167,6 +209,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const dropdownOptions = {
     state: stateOptions,
+    shippingState: shippingStateOptions,
   };
 
   const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
@@ -205,7 +248,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
 
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
-  const { tabs, requiredInputsValidator } = useDrawer({
+  const { tabs, inputValidator } = useDrawer({
     drawerConfig,
     onChange,
     formDetails: customerDetails,
@@ -221,28 +264,69 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     ],
     dropdownOptions: {
       state: dropdownOptions?.state,
+      shippingState: dropdownOptions?.shippingState,
     },
     onOpenDropdown: {
       state: onOpenStatesDropdown,
+      shippingState: onOpenStatesDropdown,
     },
     onChangeDropdown: onChangeDropdown,
     onChangeDate: onChangeDate,
     dropdownLoading: {
       state: getStatesAPIResponse?.isLoading,
+      shippingState: getStatesAPIResponse?.isLoading,
+    },
+    customSectionComponent: {
+      link: linkCustomComponent(),
+    },
+    disabledInputs: {
+      country: true,
+      shippingCountry: true,
     },
   });
 
   const onSave = () => {
-    if (!requiredInputsValidator()) {
+    const validation = inputValidator();
+    if (!validation?.isValid) {
+      console.log('validation failed: ', validation);
+      setErrorModal({
+        show: true,
+        message: validation?.errorMessage,
+      });
       return;
     }
+
+    const divisions = customerDetails?.division?.value?.map((selectedVal) => {
+      let res = {};
+      divisionsAPIResponse?.data?.divisions?.forEach((div) => {
+        if (div?.code === selectedVal) {
+          res = {
+            code: selectedVal,
+          };
+        }
+      });
+      return res;
+    });
+
+    let cfa: CreateCustomerCfa[] = [];
+
+    if (divisions?.length !== 0) {
+      cfa = customerDetails?.cfa?.map((cfa) => {
+        return {
+          divisionCodes: divisions,
+          cfaCode: cfa?.cfaCode,
+          salesOrg: cfa?.salesOrg,
+        };
+      });
+    }
+
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
-      phone: '+91' + customerDetails?.mobile,
+      phone: '091' + customerDetails?.mobile,
       customerDetails: {
         name: customerDetails?.name,
-        companyName: customerDetails?.companyName,
-        telephone: '+91' + customerDetails?.mobile,
+        companyName: customerDetails?.firmName,
+        telephone: '091' + customerDetails?.mobile,
         email: customerDetails?.email,
         CSTNumber: customerDetails?.cst,
         gstin: customerDetails?.gst,
@@ -252,14 +336,25 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           : '',
         distributorCode: customerDetails?.code,
         physicalAddress: {
-          address1: customerDetails?.address,
-          address2: '',
+          address1: customerDetails?.address1,
+          address2: customerDetails?.address2,
+        },
+        shippingAddress: {
+          shippingAddress1: customerDetails?.shippingAddress1,
+          shippingAddress2: customerDetails?.shippingAddress2,
+          city: customerDetails?.shippingCity,
+          state: customerDetails?.shippingState?.label,
+          countryCode: customerDetails?.shippingCountry,
+          pincode: customerDetails?.shippingPin,
         },
         postalCode: customerDetails?.pin,
         stateCode: customerDetails?.state?.value,
         countryCode: 'IN',
         cityName: customerDetails?.city,
+        grossCreditLimit: Number(customerDetails?.creditLimit),
+        creditLimitPeriod: Number(customerDetails?.creditLimitPeriod),
       },
+      cfa: cfa,
     };
     if (customerDetails?.id !== '') {
       newCustomer = {
@@ -285,14 +380,18 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
           label: details?.stateDetails?.name ?? '',
         },
       ]);
+      setShippingStateOptions([
+        {
+          value: details?.shippingAddress?.state ?? '',
+          label: details?.shippingAddress?.state ?? '',
+        },
+      ]);
       setCustomerDetails({
         id: details?.id,
         name: details?.name,
-        companyName: details?.name,
         code: details?.distributorCode,
         mobile: details?.telephone?.substring(3),
         email: details?.email,
-        address: details?.physicalAddress?.address1,
         pin: details?.postalCode,
         state: {
           value: details?.stateDetails?.stateCode ?? '',
@@ -304,41 +403,30 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         dlNumber: details?.dlNumber,
         dlExpiry: details?.dlExpiry,
         upDownCountry: '',
-        teamMember: '',
 
-        firmName: '',
-        address1: '',
-        address2: '',
-        country: '',
-        shippingAddress1: '',
-        shippingAddress2: '',
-        shippingPin: '',
-        shippingCity: '',
+        firmName: details?.companyName,
+        address1: details?.physicalAddress?.address1,
+        address2: details?.physicalAddress?.address2,
+        country: 'IN',
+        shippingAddress1: details?.shippingAddress?.shippingAddress1,
+        shippingAddress2: details?.shippingAddress?.shippingAddress2,
+        shippingPin: details?.shippingAddress?.pincode,
+        shippingCity: details?.shippingAddress?.city,
         shippingState: {
-          label: '',
-          value: '',
+          label: details?.shippingAddress?.state,
+          value: details?.shippingAddress?.state,
         },
-        shippingCountry: '',
-        cfa: {
-          label: '',
-          value: '',
-        },
-        headDivisions: {
-          label: '',
-          value: '',
-        },
-        divisions: {
-          label: '',
-          value: '',
-        },
-        creditLimit: '',
-        creditLimitPeriod: {
-          label: '',
-          value: '',
+        shippingCountry: 'IN',
+        creditLimit: details?.grossCreditLimit?.toString(),
+        creditLimitPeriod: details?.creditLimitPeriod?.toString(),
+        cfa: details?.cfa,
+        division: {
+          label: [],
+          value: [],
         },
       });
     }
-  }, [customerDetailsResponse]);
+  }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
 
   useEffect(() => {
     if (getStatesAPIResponse?.isSuccess) {
@@ -355,6 +443,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         }
       });
       setStateOptions(list);
+      setShippingStateOptions(list);
     }
   }, [getStatesAPIResponse]);
 
@@ -391,6 +480,17 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     }
   }, [createCustomerAPIResponse]);
 
+  useEffect(() => {
+    if (divisionsAPIResponse?.isSuccess) {
+      const divisionList = divisionsAPIResponse?.data?.divisions?.map(
+        (division) => {
+          return { value: division?.code, label: division?.name };
+        }
+      );
+      setDivisionDropdownOptions(divisionList);
+    }
+  }, [divisionsAPIResponse]);
+
   console.log('customerDetails: ', customerDetails);
 
   return (
@@ -399,13 +499,13 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddCustomerDrawer}
         type={isOpenDrawer?.type}
-        isLoading={getCustomerDetailsResponseIsLoading}
-        isError={false}
+        isLoading={getCustomerDetailsIsLoading}
+        isError={getCustomerDetailsIsError}
         btnIsLoading={createCustomerAPIResponse?.isLoading}
         btnText={
           createCustomerAPIResponse?.isLoading ? 'Please Wait...' : 'Save'
         }
-        isBtnDisabled={false}
+        isBtnDisabled={!formEdited}
         onSubmit={onSave}
         tabs={tabs}
         formEdited={formEdited}

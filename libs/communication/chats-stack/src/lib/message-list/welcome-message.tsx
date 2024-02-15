@@ -9,9 +9,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { MultiToastType, actionToastContent } from '@zonofi/shared';
-import { ChannelType } from '@zonofi/shared';
 import { Emoji } from 'emoji-picker-react';
+import {
+  MultiToastType,
+  actionToastContent,
+  ChannelTypeEnum,
+} from '@zonofi/shared';
 
 interface WelcomeMessageProps {
   addCustomerModal?: () => void;
@@ -23,7 +26,7 @@ export const WelcomeMessage: React.FC<WelcomeMessageProps> = ({
   const channel = useAppSelector(getCurrentChannel);
   const channelId = channel?.id;
   const workspaceId = useAppSelector(getWorkspaceId);
-  const hasActions = channel?.type === ChannelType.CUSTOMER;
+  const hasActions = channel?.type === ChannelTypeEnum.CUSTOMER;
 
   const actions = [
     {
