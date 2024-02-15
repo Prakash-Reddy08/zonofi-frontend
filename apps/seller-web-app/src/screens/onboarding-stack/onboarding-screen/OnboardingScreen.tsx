@@ -66,7 +66,12 @@ export const OnboardingScreen: React.FC = () => {
     if (isLogin) {
       setLoadingMessage('Redirecting to dashboard...');
       setScreen('loading');
-      fetchWorkspaces();
+      
+      acceptPrincipalInvite({
+        inviteId: inviteDetails?.inviteId,
+        workspaceId:
+        getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+      });
     } else {
       getWorkspaceByGST({
         gstNumber: inviteDetails?.inviteDetails?.gstin,
@@ -99,7 +104,13 @@ export const OnboardingScreen: React.FC = () => {
     if (isLogin) {
       setLoadingMessage('Redirecting to dashboard...');
       setScreen('loading');
-      fetchWorkspaces();
+      
+      acceptPrincipalInvite({
+        inviteId: inviteDetails?.inviteId,
+        workspaceId:
+        getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
+      });
+
     } else if (inviteDetails?.buyer?.email?.length > 0) {
       // Email exists
       sendOtpEmail({
@@ -119,11 +130,46 @@ export const OnboardingScreen: React.FC = () => {
   const onMergeSuccess = () => {
     setLoadingMessage('Please Wait. Merging workspaces...');
     setScreen('loading');
-    acceptPrincipalInvite({
-      inviteId: inviteDetails?.inviteId,
-      workspaceId:
+
+    // Check if existing and new mobile are different
+    if (
+      inviteDetails?.buyer?.phone !==
+      getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone
+    ) {
+      // Verify existing mobile
+      setLoadingMessage('Sending OTP to existing mobile number');
+      setScreen('loading');
+      setLoginMobileNumber(
+        getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone
+      );
+      sendOtpMobileLogin({
+        authChannel: 'mobile',
+        mobile: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
+      });
+    }
+    // Check if existing and new email are different
+    else if (
+      getWorkspaceByGSTResponse?.data?.[0]?.email &&
+      inviteDetails?.buyer?.email !==
+        getWorkspaceByGSTResponse?.data?.[0]?.email
+    ) {
+      // Verify existing email
+      setLoadingMessage('Sending OTP to existing email');
+      setScreen('loading');
+      setLoginEmail(getWorkspaceByGSTResponse?.data?.[0]?.email);
+      sendOtpEmailLogin({
+        authChannel: 'email',
+        email: getWorkspaceByGSTResponse?.data?.[0]?.email,
+      });
+    } else {
+      setLoadingMessage('Redirecting to dashboard...');
+      setScreen('loading');
+      acceptPrincipalInvite({
+        inviteId: inviteDetails?.inviteId,
+        workspaceId:
         getWorkspaceByGSTResponse?.data?.[0]?.invite?.invitedWorkspaceId,
-    });
+      });
+    }
   };
 
   const onError = (errMsg) => {
@@ -192,41 +238,7 @@ export const OnboardingScreen: React.FC = () => {
       acceptPrincipalInviteResponse?.data
     ) {
       console.log('invite accepted');
-      // Check if existing and new mobile are different
-      if (
-        inviteDetails?.buyer?.phone !==
-        getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone
-      ) {
-        // Verify existing mobile
-        setLoadingMessage('Sending OTP to existing mobile number');
-        setScreen('loading');
-        setLoginMobileNumber(
-          getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone
-        );
-        sendOtpMobileLogin({
-          authChannel: 'mobile',
-          mobile: getWorkspaceByGSTResponse?.data?.[0]?.invite?.phone,
-        });
-      }
-      // Check if existing and new email are different
-      else if (
-        getWorkspaceByGSTResponse?.data?.[0]?.email &&
-        inviteDetails?.buyer?.email !==
-          getWorkspaceByGSTResponse?.data?.[0]?.email
-      ) {
-        // Verify existing email
-        setLoadingMessage('Sending OTP to existing email');
-        setScreen('loading');
-        setLoginEmail(getWorkspaceByGSTResponse?.data?.[0]?.email);
-        sendOtpEmailLogin({
-          authChannel: 'email',
-          email: getWorkspaceByGSTResponse?.data?.[0]?.email,
-        });
-      } else {
-        setLoadingMessage('Redirecting to dashboard...');
-        setScreen('loading');
-        fetchWorkspaces();
-      }
+      fetchWorkspaces();
     } else if (acceptPrincipalInviteResponse?.isError) {
       onError((acceptPrincipalInviteResponse?.error as any)?.data?.message);
     }
