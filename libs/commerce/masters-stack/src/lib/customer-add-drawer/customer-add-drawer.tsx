@@ -93,6 +93,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       country: 'IN',
       cfa: [],
       division: [],
+      shippingSameAsPhysical: false,
     };
   }, []);
 
@@ -244,6 +245,29 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     });
   };
 
+  const onClickShippingSameAsPhysical = () => {
+    if (!customerDetails?.shippingSameAsPhysical) {
+      setCustomerDetails((prevState) => {
+        return {
+          ...prevState,
+          shippingAddress1: prevState?.address1,
+          shippingAddress2: prevState?.address2,
+          shippingCity: prevState?.city,
+          shippingState: prevState?.state,
+          shippingPin: prevState?.pin,
+          shippingSameAsPhysical: true,
+        };
+      });
+    } else {
+      setCustomerDetails((prevState) => {
+        return {
+          ...prevState,
+          shippingSameAsPhysical: false,
+        };
+      });
+    }
+  };
+
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
   const { tabs, inputValidator } = useDrawer({
@@ -276,6 +300,42 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     },
     customSectionComponent: {
       link: linkCustomComponent(),
+    },
+    customBlockComponent: {
+      addressCheckBox: (
+        <div
+          style={{
+            marginLeft: 5,
+            marginRight: 5,
+            display: 'flex',
+            flex: 1,
+            alignItems: 'center',
+          }}
+        >
+          <img
+            src={
+              customerDetails?.shippingSameAsPhysical
+                ? SVGS.Checked
+                : SVGS.DefaultCheck
+            }
+            style={{
+              height: 15,
+              width: 15,
+              cursor: 'pointer',
+            }}
+            onClick={onClickShippingSameAsPhysical}
+          />
+          <span
+            style={{
+              fontSize: 14,
+              marginLeft: 8,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            Shipping address is same as physical address.
+          </span>
+        </div>
+      ),
     },
     disabledInputs: {
       country: true,
@@ -429,6 +489,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         creditLimitPeriod: details?.creditLimitPeriod?.toString(),
         cfa: details?.cfa,
         division: divisions,
+        shippingSameAsPhysical: false,
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);

@@ -85,11 +85,11 @@ export const CustomerDrawerCfaSection: React.FC<{
     return (
       <div
         style={{
-          flex: 1,
           display: 'flex',
           flexDirection: 'column',
           overflowY: 'auto',
           padding: 10,
+          height: 250,
         }}
       >
         {customerDetails?.cfa?.map((cfa) => {
