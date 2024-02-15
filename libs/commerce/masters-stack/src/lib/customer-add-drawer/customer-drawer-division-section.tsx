@@ -1,17 +1,14 @@
 import React, { useContext, useMemo, useState } from 'react';
-import {
-  Checkbox,
-  FormControl,
-  FormHelperText,
-  InputLabel,
-  ListItemText,
-  MenuItem,
-  OutlinedInput,
-  Select,
-  SelectChangeEvent,
-} from '@mui/material';
+import { Autocomplete, SelectChangeEvent, TextField } from '@mui/material';
 import { CustomerFormDetails } from '@zonofi/seller-rtk-store';
-import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
+import {
+  AvatarNameStatus,
+  LoadingSpinner,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
+import Icon from 'react-native-easy-icon';
 
 export const CustomerDrawerDivisionSection: React.FC<{
   setFormEdited: (val: boolean) => any;
@@ -33,36 +30,66 @@ export const CustomerDrawerDivisionSection: React.FC<{
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [errorInput, setErrorInput] = useState('');
 
-  const onChangeCheckboxDropdown = (e: SelectChangeEvent<string[]>) => {
+  // const onChangeCheckboxDropdown = (e: SelectChangeEvent<string[]>) => {
+  //   setFormEdited(true);
+
+  //   let selectedOption: {
+  //     label: string[];
+  //     value: string[];
+  //   } = {
+  //     label: [],
+  //     value: [],
+  //   };
+
+  //   [...e?.target?.value]?.forEach((selectedVal: string) => {
+  //     divisionDropdownOptions?.forEach((div) => {
+  //       if (selectedVal === div?.value) {
+  //         selectedOption?.value?.push(div?.value);
+  //         selectedOption?.label?.push(div?.label);
+  //       }
+  //     });
+  //   });
+
+  //   setCustomerDetails({
+  //     ...customerDetails,
+  //     division: selectedOption,
+  //   });
+  // };
+
+  const onSelectDivision = (selectedDivision: {
+    label: string;
+    value: string;
+  }) => {
     setFormEdited(true);
-
-    let selectedOption: {
-      label: string[];
-      value: string[];
-    } = {
-      label: [],
-      value: [],
-    };
-
-    [...e?.target?.value]?.forEach((selectedVal: string) => {
-      divisionDropdownOptions?.forEach((div) => {
-        if (selectedVal === div?.value) {
-          selectedOption?.value?.push(div?.value);
-          selectedOption?.label?.push(div?.label);
-        }
-      });
-    });
 
     setCustomerDetails({
       ...customerDetails,
-      division: selectedOption,
+      division: [
+        ...customerDetails?.division,
+        {
+          label: selectedDivision?.label,
+          value: selectedDivision?.value,
+        },
+      ],
+    });
+  };
+
+  const onDeleteDivision = (selectedDivisionValue: string) => {
+    setFormEdited(true);
+
+    setCustomerDetails({
+      ...customerDetails,
+      division: [
+        ...customerDetails?.division?.filter(
+          (div) => div?.value !== selectedDivisionValue
+        ),
+      ],
     });
   };
 
   const renderSelectedDivision = useMemo(() => {
-    if (customerDetails?.division?.value?.length === 0) {
+    if (customerDetails?.division?.length === 0) {
       return (
         <span
           style={{
@@ -73,7 +100,7 @@ export const CustomerDrawerDivisionSection: React.FC<{
             ...theme.fontConfig.regular,
           }}
         >
-          No Divisions
+          No Divisions Selected
         </span>
       );
     }
@@ -86,23 +113,49 @@ export const CustomerDrawerDivisionSection: React.FC<{
           overflowY: 'auto',
         }}
       >
-        {customerDetails?.division?.label?.map((label) => {
+        {customerDetails?.division?.map((div) => {
           return (
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'space-between',
+                margin: 8,
+                marginLeft: 12,
+                marginRight: 12,
               }}
             >
               <span
                 style={{
-                  fontSize: 16,
-                  marginTop: 8,
-                  marginBottom: 8,
+                  fontSize: 14,
                   ...theme.fontConfig.regular,
                 }}
               >
-                {label}
+                {div?.label}
+              </span>
+              <span
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: theme.status.success,
+                  fontSize: 14,
+                  display: 'flex',
+                }}
+              >
+                <img
+                  src={SVGS.Approval}
+                  style={{
+                    marginRight: 6,
+                  }}
+                />
+                Added
+                <Icon
+                  name="delete"
+                  type="antdesign"
+                  size={14}
+                  style={{ marginLeft: 6 }}
+                  color={colors.persianRed.color}
+                  onPress={() => onDeleteDivision(div?.value)}
+                />
               </span>
             </div>
           );
@@ -120,7 +173,7 @@ export const CustomerDrawerDivisionSection: React.FC<{
         alignItems: 'stretch',
       }}
     >
-      <FormControl
+      {/* <FormControl
         style={{
           marginBottom: 10,
           fontFamily: theme.fontConfig.regular.fontFamily,
@@ -187,7 +240,108 @@ export const CustomerDrawerDivisionSection: React.FC<{
           ))}
         </Select>
         {errorInput ? <FormHelperText>Required field</FormHelperText> : null}
-      </FormControl>
+      </FormControl> */}
+
+      <Autocomplete
+        disablePortal
+        id={'division'}
+        options={
+          isFetching ? [{ label: '', value: '' }] : divisionDropdownOptions
+        }
+        onOpen={() => onOpenDivisionDropdown()}
+        style={{
+          marginLeft: 5,
+          marginRight: 5,
+          marginBottom: 5,
+          fontFamily: theme.fontConfig.regular.fontFamily,
+        }}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            label={'Select Divisions'}
+            inputProps={{
+              ...params.inputProps,
+              style: { fontSize: 13 },
+            }}
+            InputLabelProps={{
+              ...params.InputLabelProps,
+              style: {
+                fontSize: 13,
+              },
+            }}
+            InputProps={{
+              ...params.InputProps,
+              sx: { borderRadius: '10px' },
+            }}
+          />
+        )}
+        renderOption={(props, option) => {
+          if (isFetching) {
+            return <LoadingSpinner size={'small'} />;
+          }
+          return (
+            <div
+              key={props?.id}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: 5,
+                paddingLeft: 10,
+                paddingRight: 10,
+              }}
+            >
+              <span style={{ fontSize: 15, ...theme.fontConfig.regular }}>
+                {option?.label}
+              </span>
+              <div style={{ marginRight: 10 }}>
+                {customerDetails?.division?.filter(
+                  (selectedDivision) =>
+                    selectedDivision?.value === option?.value
+                )?.length !== 0 ? (
+                  <span
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      color: theme.status.success,
+                      fontSize: 14,
+                      display: 'flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <img
+                      src={SVGS.Approval}
+                      style={{
+                        marginRight: 6,
+                      }}
+                    />
+                    Added
+                    <Icon
+                      name="delete"
+                      type="antdesign"
+                      size={14}
+                      style={{ marginHorizontal: 6 }}
+                      color={colors.persianRed.color}
+                      onPress={() => onDeleteDivision(option?.value)}
+                    />
+                  </span>
+                ) : (
+                  <span
+                    onClick={() => onSelectDivision(option)}
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      color: '#33A7E8',
+                      cursor: 'pointer',
+                      fontSize: 14,
+                    }}
+                  >
+                    + Add
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        }}
+      />
       {renderSelectedDivision}
     </div>
   );
