@@ -59,6 +59,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.alignSelfStretch,
     ...globalStyles.flex1,
     ...globalStyles.flexColumn,
+    boxShadow: '0px 3px 10px 4px #00000014',
   },
 });
 
@@ -92,6 +93,7 @@ export const ThreadsListScreen: React.FC = () => {
         overflow: 'hidden',
         margin: 8,
         gap: 4,
+        borderBottom: '1px solid #BFC0C2',
       }}
     >
       <div
@@ -101,7 +103,7 @@ export const ThreadsListScreen: React.FC = () => {
           flex: 1,
           padding: 0,
           height: '100%',
-          minHeight: '87.5vh',
+          minHeight: '91.2vh',
         }}
       >
         <main style={styles.main}>

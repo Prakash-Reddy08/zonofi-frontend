@@ -20,6 +20,7 @@ export default function PopupItem(props: IPopupItemProps) {
     onListItemMoveHover,
     onListItemMoveLeave,
     setCurrentHoveredItemAnchor,
+    menuItemsData,
   } = props;
 
   return (

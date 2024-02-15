@@ -18,9 +18,6 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { TextInput } from '../text-input';
-import { Avatar } from '../avatar';
-import { DisplayMessage } from '../display-message';
-import { MessageInfo } from '../message-info';
 import { COMMS_SVGS } from '@zonofi/communication-components';
 import { Emoji } from 'emoji-picker-react';
 import { usePubNub } from 'pubnub-react';
@@ -34,6 +31,7 @@ import {
 } from '@zonofi/comms-helpers';
 import Icon from 'react-native-easy-icon';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import { MessageItem } from '../message-item';
 
 interface ForwardMessageProps {
   envelope: MessageEnvelope;
@@ -49,10 +47,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
   const pubnub = usePubNub();
   const { theme } = useContext(ThemeContext);
   const [text, setText] = useState('');
-  const msgUuid = envelope.uuid || envelope.publisher || '';
   const message = envelope.message as MessagePayload;
-  const user = message?.user;
-  const userName = envelope.message?.['userName'] || user?.fName;
   const channelsList = useGetNestedChannelList();
   const threadList: ChannelListItem[] = Object.values(
     useAppSelector(getAllThreads)
@@ -213,24 +208,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
           <div className="pn-forward__message__divider" />
           <div className="pn-forward__original">
             <div className="pn-forward__original__marker" />
-            <Avatar
-              size="small"
-              id={msgUuid}
-              title={userName}
-              imgUrl={user?.avatar?.contentUrl}
-            />
-            <div className="pn-forward__original__message">
-              <MessageInfo
-                userName={userName}
-                timetoken={envelope.timetoken as string}
-                channel={envelope.channel}
-              />
-              <DisplayMessage
-                messageType={message?.type as MessageType}
-                envelope={envelope}
-                isEdit={false}
-              />
-            </div>
+            <MessageItem envelope={envelope} />
           </div>
         </div>
         <div className="pn-forward__container">

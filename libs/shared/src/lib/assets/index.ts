@@ -64,6 +64,10 @@ import Default from './svgs/Default.svg';
 import DetailsGreen from './svgs/DetailsGreen.svg';
 import Details from './svgs/Details.svg';
 import CommsSearchIcon from './svgs/commsSearchIcon.svg';
+import IssuesTabIcon from './svgs/issuesTabIcon.svg';
+import GroupsTabIcon from './svgs/groupsTabIcon.svg';
+import CustomersTabIcon from './svgs/customersTabIcon.svg';
+
 
 
 export const SHARED_SVGS = {
@@ -128,4 +132,7 @@ export const SHARED_SVGS = {
   DetailsGreen: DetailsGreen,
   Details: Details,
   CommsSearchIcon,
+  IssuesTabIcon,
+  GroupsTabIcon,
+  CustomersTabIcon,
 };
