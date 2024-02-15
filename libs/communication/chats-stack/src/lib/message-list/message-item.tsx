@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { isEqual } from 'lodash';
 import {
   findThreadIdByUUID,
+  isOwnMessage,
   setMessageSeen,
   useMessageListCore,
 } from '@zonofi/communication-components';
@@ -18,7 +19,7 @@ import { MessageThread } from '../message-thread';
 
 export type ItemProps = Pick<
   ReturnType<typeof useMessageListCore>,
-  'isOwnMessage' | 'pubnub' | 'users'
+  'pubnub' | 'users'
 > & {
   envelope: MessageEnvelope;
   scrollToBottom: () => void;
@@ -32,7 +33,7 @@ export const MessageListItem = React.memo(Item, (prev, next) => {
   return true;
 });
 
-function Item({ envelope, isOwnMessage, pubnub, scrollToBottom }: ItemProps) {
+function Item({ envelope, pubnub, scrollToBottom }: ItemProps) {
   const [isEdit, setIsEdit] = useState(false);
   const [addThreadMembersDrawerOpen, setAddThreadMembersDrawerOpen] =
     useState(false);
@@ -41,9 +42,9 @@ function Item({ envelope, isOwnMessage, pubnub, scrollToBottom }: ItemProps) {
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
   const uuid = envelope.uuid || envelope.publisher || '';
-  const currentUserClass = isOwnMessage(uuid) ? 'pn-msg--own' : '';
+  const currentUserClass = isOwnMessage(pubnub, uuid) ? 'pn-msg--own' : '';
   const message = envelope.message;
-  const isOwn = isOwnMessage(uuid);
+  const isOwn = isOwnMessage(pubnub, uuid);
   const isIssueThread = message?.type === MessageType.ISSUE;
   const currentChannel = getCurrentChannelId(store.getState());
 
