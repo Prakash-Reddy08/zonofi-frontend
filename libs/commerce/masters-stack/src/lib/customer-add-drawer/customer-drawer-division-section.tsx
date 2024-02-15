@@ -107,10 +107,10 @@ export const CustomerDrawerDivisionSection: React.FC<{
     return (
       <div
         style={{
-          flex: 1,
           display: 'flex',
           flexDirection: 'column',
           overflowY: 'auto',
+          height: 250,
         }}
       >
         {customerDetails?.division?.map((div) => {

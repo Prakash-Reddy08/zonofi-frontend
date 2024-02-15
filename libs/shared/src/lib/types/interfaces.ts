@@ -28,10 +28,12 @@ export interface DrawerInput {
   placeholder?: string;
   prefixType?: 'mobile' | 'currency';
   inputValueType?: 'integer' | 'email' | 'mobileNumber' | 'postalCode';
+  customBlock?: boolean;
 }
 
 export interface DrawerBlock {
-  inputs: DrawerInput[];
+  inputs?: DrawerInput[];
+  customBlock?: string;
 }
 
 export interface DrawerSection {

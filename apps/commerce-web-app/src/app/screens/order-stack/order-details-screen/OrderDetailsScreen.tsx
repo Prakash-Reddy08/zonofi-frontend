@@ -1202,6 +1202,14 @@ export const OrderDetailsScreen: React.FC = () => {
       dispatch(updateSearchActive(false));
       dispatch(updateSearchKey(''));
       coPopUpRef?.current?.close();
+      dispatch(
+        showToast({
+          message: `Order ${response?.data?.refOrderNumber?.toString()} Confirmed Successfully`,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
     }
   }, [updateCoNumberResponse]);
 

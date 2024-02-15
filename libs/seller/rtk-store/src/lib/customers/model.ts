@@ -38,6 +38,7 @@ export interface CustomerFormDetails {
   shippingCountry: string;
   cfa: CustomerSearchCFA[];
   division: DropdownInputProps[];
+  shippingSameAsPhysical: boolean;
 }
 
 export interface InviteIds {
