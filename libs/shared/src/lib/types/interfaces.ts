@@ -694,6 +694,7 @@ export type CustomerDraftReturnColumnKey =
 export type LedgerColumnKey =
   | 'documentNumber'
   | 'date'
+  | 'division'
   | 'documentType'
   | 'credited'
   | 'debited'
