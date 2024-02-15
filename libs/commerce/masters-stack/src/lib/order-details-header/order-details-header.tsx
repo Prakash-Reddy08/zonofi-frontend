@@ -63,7 +63,7 @@ export interface OrderDetailsHeaderProps {
   onConfirmOrder?: (coNo: string) => any;
   unconfirmedLines?: boolean;
   isConfirming?: boolean;
-  coPopUpRef: Ref<any>
+  coPopUpRef: Ref<any>;
 }
 
 interface HoverableButtonProps {
@@ -100,7 +100,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   onConfirmOrder = () => {},
   unconfirmedLines,
   isConfirming,
-  coPopUpRef
+  coPopUpRef,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;

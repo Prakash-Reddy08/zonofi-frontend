@@ -1,12 +1,14 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useDrawer } from '@zonofi/seller-utilities';
+import { SVGS } from '@zonofi/commerce-design-system';
+import { SelectChangeEvent } from '@mui/material';
+import dayjs from 'dayjs';
+import { ProductDrawerCfaSection } from './product-drawer-cfa-section';
 import {
   AllInclusiveDrawer,
-  AvatarNameStatus,
   ErrorVariants,
-  LoadingSpinner,
   ThemeContext,
   WarningModal,
-  colors,
 } from '@zonofi/shared';
 import {
   Cfa,
@@ -21,19 +23,10 @@ import {
   getPrincipalWorkspaceDetails,
   showToast,
   useAppSelector,
-  useLazyGetAllLocationsQuery,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import { useDrawer } from '@zonofi/seller-utilities';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { SelectChangeEvent } from '@mui/material';
-import dayjs from 'dayjs';
-import {
-  ProductDrawerCfaSection,
-  arraysAreEqual,
-} from './product-drawer-cfa-section';
 
 interface isOpenDrawerProps {
   open: boolean;

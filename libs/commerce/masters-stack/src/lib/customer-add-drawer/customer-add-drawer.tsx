@@ -11,6 +11,7 @@ import {
 import { SelectChangeEvent } from '@mui/material';
 import {
   CreateCustomerCfa,
+  CreateCustomerDivisionCode,
   CreateCustomerRequest,
   CustomerFormDetails,
   CustomerSearchResponse,
@@ -91,10 +92,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingCountry: 'IN',
       country: 'IN',
       cfa: [],
-      division: {
-        label: [],
-        value: [],
-      },
+      division: [],
+      shippingSameAsPhysical: false,
     };
   }, []);
 
@@ -246,6 +245,29 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     });
   };
 
+  const onClickShippingSameAsPhysical = () => {
+    if (!customerDetails?.shippingSameAsPhysical) {
+      setCustomerDetails((prevState) => {
+        return {
+          ...prevState,
+          shippingAddress1: prevState?.address1,
+          shippingAddress2: prevState?.address2,
+          shippingCity: prevState?.city,
+          shippingState: prevState?.state,
+          shippingPin: prevState?.pin,
+          shippingSameAsPhysical: true,
+        };
+      });
+    } else {
+      setCustomerDetails((prevState) => {
+        return {
+          ...prevState,
+          shippingSameAsPhysical: false,
+        };
+      });
+    }
+  };
+
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CustomerDrawer'));
 
   const { tabs, inputValidator } = useDrawer({
@@ -279,6 +301,42 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     customSectionComponent: {
       link: linkCustomComponent(),
     },
+    customBlockComponent: {
+      addressCheckBox: (
+        <div
+          style={{
+            marginLeft: 5,
+            marginRight: 5,
+            display: 'flex',
+            flex: 1,
+            alignItems: 'center',
+          }}
+        >
+          <img
+            src={
+              customerDetails?.shippingSameAsPhysical
+                ? SVGS.Checked
+                : SVGS.DefaultCheck
+            }
+            style={{
+              height: 15,
+              width: 15,
+              cursor: 'pointer',
+            }}
+            onClick={onClickShippingSameAsPhysical}
+          />
+          <span
+            style={{
+              fontSize: 14,
+              marginLeft: 8,
+              ...theme.fontConfig.regular,
+            }}
+          >
+            Shipping address is same as physical address.
+          </span>
+        </div>
+      ),
+    },
     disabledInputs: {
       country: true,
       shippingCountry: true,
@@ -296,17 +354,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       return;
     }
 
-    const divisions = customerDetails?.division?.value?.map((selectedVal) => {
-      let res = {};
-      divisionsAPIResponse?.data?.divisions?.forEach((div) => {
-        if (div?.code === selectedVal) {
-          res = {
-            code: selectedVal,
-          };
-        }
+    const divisions: CreateCustomerDivisionCode[] =
+      customerDetails?.division?.map((selectedVal) => {
+        return {
+          code: selectedVal?.value,
+        };
       });
-      return res;
-    });
 
     let cfa: CreateCustomerCfa[] = [];
 
@@ -374,6 +427,21 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   useEffect(() => {
     if (customerDetailsResponse) {
       const details: CustomerSearchResponse = customerDetailsResponse;
+
+      let divisions: { label: string; value: string }[] = [];
+      customerDetailsResponse?.cfa?.forEach((cfa) => {
+        cfa?.divisions?.forEach((div) => {
+          if (
+            !divisions?.find((existingDiv) => existingDiv?.value === div?.code)
+          ) {
+            divisions?.push({
+              label: div?.name,
+              value: div?.code,
+            });
+          }
+        });
+      });
+
       setStateOptions([
         {
           value: details?.stateDetails?.stateCode ?? '',
@@ -420,10 +488,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         creditLimit: details?.grossCreditLimit?.toString(),
         creditLimitPeriod: details?.creditLimitPeriod?.toString(),
         cfa: details?.cfa,
-        division: {
-          label: [],
-          value: [],
-        },
+        division: divisions,
+        shippingSameAsPhysical: false,
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);

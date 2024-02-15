@@ -28,10 +28,12 @@ export interface DrawerInput {
   placeholder?: string;
   prefixType?: 'mobile' | 'currency';
   inputValueType?: 'integer' | 'email' | 'mobileNumber' | 'postalCode';
+  customBlock?: boolean;
 }
 
 export interface DrawerBlock {
-  inputs: DrawerInput[];
+  inputs?: DrawerInput[];
+  customBlock?: string;
 }
 
 export interface DrawerSection {
@@ -693,6 +695,7 @@ export type CustomerDraftReturnColumnKey =
 export type LedgerColumnKey =
   | 'documentNumber'
   | 'date'
+  | 'division'
   | 'documentType'
   | 'credited'
   | 'debited'
@@ -1017,8 +1020,10 @@ export interface FileUploadOutput {
   file: File;
   lastModified: number;
   size: number;
+  data: any;
   type?: string;
 }
+
 
 interface CartButton {
   background: string;
@@ -1038,6 +1043,16 @@ export enum CurrentTheme {
   light = 'light',
   dark = 'dark',
   zonoDigital = 'zonoDigital',
+}
+
+export enum DocumentMimeTypes {
+  PDF = 'application/pdf',
+  JPEG = 'image/jpeg',
+  PNG = 'image/png',
+  XLS = 'application/vnd.ms-excel',
+  XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  CSV = 'text/csv',
+  TXT = 'text/plain',
 }
 
 export interface TagStyle {

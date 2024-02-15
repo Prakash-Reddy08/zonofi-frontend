@@ -64,6 +64,7 @@ interface useDrawerProps {
   >;
   customOptionsComponent?: Record<any, (option: any) => JSX.Element>;
   customSectionComponent?: Record<any, JSX.Element>;
+  customBlockComponent?: Record<any, JSX.Element>;
   refreshIcon?: Record<any, { enable: boolean; onClick: any }>;
   onOpenDropdown?: Record<any, any>;
   dropdownLoading?: Record<any, boolean>;
@@ -81,6 +82,7 @@ export const useDrawer = ({
   dropdownOptions,
   customOptionsComponent,
   customSectionComponent,
+  customBlockComponent,
   refreshIcon,
   onOpenDropdown,
   dropdownLoading,
@@ -433,6 +435,9 @@ export const useDrawer = ({
             marginBottom: 15,
           }}
         >
+          {block?.customBlock &&
+            customBlockComponent &&
+            customBlockComponent[block?.customBlock]}
           {block?.inputs?.map((input, index) => {
             return renderInput(input, index);
           })}
