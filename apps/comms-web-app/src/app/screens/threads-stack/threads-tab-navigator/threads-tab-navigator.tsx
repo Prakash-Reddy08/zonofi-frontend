@@ -47,7 +47,7 @@ const ThreadsTabNavigator: React.FC = () => {
       onChange={(e, newVal) => {
         setTabValue(newVal);
       }}
-      style={{ width: '100%' }}
+      style={{ width: '100%', minHeight: '62px' }}
     >
       {tabContent.map((item) => renderTab(item))}
     </Tabs>
