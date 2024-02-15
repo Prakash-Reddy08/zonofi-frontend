@@ -1,8 +1,6 @@
-import React, { useContext, useMemo, useState } from 'react';
+import React, { useContext, useMemo } from 'react';
 import Icon from 'react-native-easy-icon';
-import { isEmpty } from 'lodash';
 import {
-  Location,
   ProductFormDetails,
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -15,6 +13,7 @@ import {
   colors,
 } from '@zonofi/shared';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { Autocomplete, TextField } from '@mui/material';
 
 export const ProductDrawerCfaSection: React.FC<{
   productDetails: ProductFormDetails;
@@ -24,56 +23,47 @@ export const ProductDrawerCfaSection: React.FC<{
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [cfaSearchKey, setCfaSearchKey] = useState('');
-
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
-  const onCfaSearch = (searchedKey: string) => {
-    cfaSearchAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      searchKey: searchedKey,
-    });
-  };
-
-  const onSelectCfa = (selectedCfa: Location) => {
-    const func = (prevState: ProductFormDetails) => {
-      if (prevState?.cfas?.length) {
-        const exists = prevState?.cfas?.filter(
-          (cfa) => cfa?.id === selectedCfa?.id
-        );
-        if (exists?.length === 0) {
-          return {
-            ...prevState,
-            cfas: [...prevState?.cfas, selectedCfa],
-          };
-        } else {
-          return prevState;
-        }
-      } else {
-        return {
-          ...prevState,
-          cfas: [selectedCfa],
-        };
-      }
-    };
+  const onSelectCfa = (selectedCfaId: string) => {
     setFormEdited(true);
-    setProductDetails(func(productDetails));
+    console.log(selectedCfaId);
+    const selectedCfa = cfaSearchAPIResponse?.data?.cfas?.find((cfa) => {
+      return cfa?.id === selectedCfaId;
+    });
+    if (selectedCfa && productDetails?.cfas) {
+      setProductDetails({
+        ...productDetails,
+        cfas: [...productDetails?.cfas, selectedCfa],
+      });
+    }
   };
 
   const onDeleteCfa = (id: string) => {
     setFormEdited(true);
     console.log(id);
-    setProductDetails({
-      ...productDetails,
-      cfas: productDetails?.cfas?.filter((cfa) => {
-        return cfa?.id !== id;
-      }),
+    if (productDetails?.cfas) {
+      setProductDetails({
+        ...productDetails,
+        cfas: [
+          ...productDetails?.cfas?.filter((cfa) => {
+            return cfa?.id !== id;
+          }),
+        ],
+      });
+    }
+  };
+
+  const onOpenCFADropdown = () => {
+    cfaSearchAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: '',
     });
   };
 
-  const renderSelectedCfas = useMemo(() => {
+  const renderSelectedCfas = () => {
     if (productDetails?.division?.value === '') {
       return (
         <div
@@ -104,8 +94,6 @@ export const ProductDrawerCfaSection: React.FC<{
           flexDirection: 'column',
           overflowY: 'auto',
           padding: 10,
-          paddingLeft: 20,
-          paddingRight: 20,
         }}
       >
         {productDetails?.cfas?.map((cfa) => {
@@ -159,205 +147,133 @@ export const ProductDrawerCfaSection: React.FC<{
         })}
       </div>
     );
-  }, [productDetails?.cfas, productDetails?.division, productDetails]);
-
-  const renderCfaSearch = () => {
-    if (productDetails?.division?.value === '') {
-      return null;
-    }
-    return (
-      <div
-        style={{
-          height: 35,
-          borderBottomColor: '#00000029',
-          borderBottomWidth: 1,
-          borderBottomStyle: 'solid',
-          display: 'flex',
-          flexDirection: 'row',
-          alignItems: 'center',
-          position: 'relative',
-          paddingTop: 10,
-          paddingLeft: 20,
-          paddingRight: 20,
-          paddingBottom: 5,
-        }}
-      >
-        <input
-          type="text"
-          placeholder="Add atleast one CFA to this product"
-          onChange={(e) => {
-            onCfaSearch(e.target.value);
-            setCfaSearchKey(e.target.value);
-          }}
-          value={cfaSearchKey}
-          style={{
-            width: '100%',
-            border: 'none',
-            fontSize: 15,
-            ...theme.fontConfig.regular,
-          }}
-        />
-        {cfaSearchKey ? (
-          <Icon
-            type={'antdesign'}
-            name={'close'}
-            color={theme.text.primary}
-            size={20}
-            style={{ marginRight: 5 }}
-            onPress={() => {
-              setCfaSearchKey('');
-            }}
-          />
-        ) : null}
-        <Icon
-          type={'feather'}
-          name={'search'}
-          size={20}
-          style={{ marginRight: 10 }}
-          color={colors.gray.primary}
-        />
-        <div
-          style={{
-            display: isEmpty(cfaSearchKey) ? 'none' : 'block',
-            flex: 1,
-            position: 'absolute',
-            top: '100%',
-            border: '1px solid #C9CCD680',
-            borderRadius: 4,
-            boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-            height: '35vh',
-            width: '90%',
-            backgroundColor: colors.white.color,
-            overflowY: 'auto',
-            zIndex: 1,
-          }}
-        >
-          {cfaSearchAPIResponse?.isLoading ? (
-            <LoadingSpinner
-              size={'small'}
-              containerStyle={{ flex: 1, height: '100%' }}
-            />
-          ) : (
-            cfaSearchAPIResponse?.data?.cfas?.map((cfa) => {
-              return (
-                <div
-                  key={cfa?.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: 10,
-                    paddingLeft: 15,
-                    paddingRight: 15,
-                  }}
-                >
-                  <AvatarNameStatus
-                    companyName={cfa?.supplierName}
-                    onClick={() => {}}
-                    profilePic={''}
-                    textOverflowLimit={40}
-                    status={cfa?.fulfillmentLocationCode}
-                    isHyperLink={false}
-                  />
-                  <div>
-                    {productDetails?.cfas?.filter(
-                      (selectedCfa) => selectedCfa?.id === cfa?.id
-                    )?.length !== 0 ? (
-                      <span
-                        style={{
-                          ...theme.fontConfig.semiBold,
-                          color: theme.status.success,
-                          fontSize: 14,
-                          display: 'flex',
-                        }}
-                      >
-                        <img
-                          src={SVGS.Approval}
-                          style={{
-                            marginRight: 6,
-                          }}
-                        />
-                        Added
-                        <Icon
-                          name="delete"
-                          type="antdesign"
-                          size={14}
-                          style={{ marginHorizontal: 6 }}
-                          color={colors.persianRed.color}
-                          onPress={() => onDeleteCfa(cfa?.id)}
-                        />
-                      </span>
-                    ) : (
-                      <span
-                        onClick={() => onSelectCfa(cfa)}
-                        style={{
-                          ...theme.fontConfig.semiBold,
-                          color: '#33A7E8',
-                          cursor: 'pointer',
-                          fontSize: 14,
-                        }}
-                      >
-                        + Add
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-    );
   };
 
   return (
-    <>
-      {renderCfaSearch()}
-      {renderSelectedCfas}
-    </>
+    <div
+      style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'stretch',
+        padding: '10px 20px',
+      }}
+    >
+      {productDetails?.division?.value !== '' && (
+        <Autocomplete
+          disablePortal
+          id={'cfa'}
+          options={
+            cfaSearchAPIResponse?.isFetching
+              ? [{ label: '', value: '' }]
+              : cfaSearchAPIResponse?.data?.cfas?.map((searchedCfa) => {
+                  return {
+                    label: searchedCfa?.supplierName,
+                    value: searchedCfa?.id,
+                  };
+                }) || [{ label: '', value: '' }]
+          }
+          onOpen={() => onOpenCFADropdown()}
+          style={{
+            marginBottom: 5,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label={'Select CFA'}
+              inputProps={{
+                ...params.inputProps,
+                style: { fontSize: 13 },
+              }}
+              InputLabelProps={{
+                ...params.InputLabelProps,
+                style: {
+                  fontSize: 13,
+                },
+              }}
+              InputProps={{
+                ...params.InputProps,
+                sx: { borderRadius: '10px' },
+              }}
+            />
+          )}
+          renderOption={(props, option) => {
+            if (cfaSearchAPIResponse?.isFetching) {
+              return <LoadingSpinner size={'small'} />;
+            }
+            return (
+              <div
+                key={props?.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: 5,
+                  paddingLeft: 10,
+                  paddingRight: 10,
+                }}
+              >
+                <AvatarNameStatus
+                  companyName={option?.label}
+                  onClick={() => {}}
+                  profilePic={''}
+                  textOverflowLimit={40}
+                  status={''}
+                  isHyperLink={false}
+                  textStyle={{
+                    fontSize: 13,
+                  }}
+                />
+                <div style={{ marginRight: 10 }}>
+                  {productDetails?.cfas?.filter(
+                    (selectedCfa) => selectedCfa?.id === option?.value
+                  )?.length !== 0 ? (
+                    <span
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: theme.status.success,
+                        fontSize: 14,
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <img
+                        src={SVGS.Approval}
+                        style={{
+                          marginRight: 6,
+                        }}
+                      />
+                      Added
+                      <Icon
+                        name="delete"
+                        type="antdesign"
+                        size={14}
+                        style={{ marginHorizontal: 6 }}
+                        color={colors.persianRed.color}
+                        onPress={() => onDeleteCfa(option?.value)}
+                      />
+                    </span>
+                  ) : (
+                    <span
+                      onClick={() => onSelectCfa(option?.value)}
+                      style={{
+                        ...theme.fontConfig.semiBold,
+                        color: '#33A7E8',
+                        cursor: 'pointer',
+                        fontSize: 14,
+                      }}
+                    >
+                      + Add
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          }}
+        />
+      )}
+      {renderSelectedCfas()}
+    </div>
   );
 };
-
-function deepEqual(obj1: any, obj2: any) {
-  if (obj1 === obj2) {
-    return true;
-  }
-
-  if (
-    typeof obj1 !== 'object' ||
-    obj1 === null ||
-    typeof obj2 !== 'object' ||
-    obj2 === null
-  ) {
-    return false;
-  }
-
-  const keys1 = Object.keys(obj1);
-  const keys2 = Object.keys(obj2);
-
-  if (keys1.length !== keys2.length) {
-    return false;
-  }
-
-  for (let key of keys1) {
-    if (!keys2.includes(key) || !deepEqual(obj1[key], obj2[key])) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
-export function arraysAreEqual(arr1: any[], arr2: any[]) {
-  if (arr1.length !== arr2.length) {
-    return false;
-  }
-
-  for (let i = 0; i < arr1.length; i++) {
-    if (!deepEqual(arr1[i], arr2[i])) {
-      return false;
-    }
-  }
-
-  return true;
-}

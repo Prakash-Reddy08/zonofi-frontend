@@ -49,10 +49,14 @@ export const CustomerDrawerCfaSection: React.FC<{
   const onDeleteCfa = (id: string) => {
     setFormEdited(true);
     console.log(id);
-    let updatedCfas = customerDetails?.cfa?.filter((cfa) => {
-      cfa?.id !== id;
+    setCustomerDetails({
+      ...customerDetails,
+      cfa: [
+        ...customerDetails?.cfa?.filter((cfa) => {
+          return cfa?.id !== id;
+        }),
+      ],
     });
-    setCustomerDetails({ ...customerDetails, cfa: updatedCfas });
   };
 
   const onOpenCFADropdown = () => {
