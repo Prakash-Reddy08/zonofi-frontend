@@ -16,19 +16,19 @@ export const bulkCfaUploadConfig: Record<BulkCfaCoulmnkey, ColumnConfig> = {
   mobileNumber: {
     name: 'Mobile Number',
   },
-  emailId: {
+  email: {
     name: 'Email ID',
   },
-  postalCode: {
+  pinCode: {
     name: 'Pin Code',
   },
-  stateCode: {
+  state: {
     name: 'State',
   },
-  countryCode: {
+  country: {
     name: 'Country',
   },
-  cityName: {
+  city: {
     name: 'City',
   },
   actions: {

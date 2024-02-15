@@ -405,11 +405,11 @@ export const UploadedBulkFileView: React.FC = () => {
           : item?.phone
           ? item?.phone
           : '',
-        emailId: item?.email ? item?.email : '',
-        postalCode: item?.postalCode ? item?.postalCode : '',
-        stateCode: item?.stateCode ? item?.stateCode : '',
-        countryCode: item?.country ? item?.country : '',
-        cityName: item?.cityName ? item?.cityName : '',
+        email: item?.email ? item?.email : '',
+        pinCode: item?.postalCode ? item?.postalCode : '',
+        state: item?.stateCode ? item?.stateCode : '',
+        country: item?.country ? item?.country : '',
+        city: item?.cityName ? item?.cityName : '',
         taskStatus: item?.status ? getTaskTag(item?.status) : '',
         code: item?.code,
         divisionName: item?.divisionName,

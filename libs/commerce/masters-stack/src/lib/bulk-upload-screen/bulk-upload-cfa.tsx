@@ -295,11 +295,11 @@ export const BulkUploadCfa = ({ convertedData, fileName }: any) => {
         },
         cfaCode: item?.cfaCode ? item?.cfaCode : '',
         mobileNumber: item?.mobileNumber ? item?.mobileNumber : '',
-        emailId: item?.email ? item?.email : '',
-        postalCode: item?.pinCode ? item?.pinCode : '',
-        stateCode: item?.state ? item?.state : '',
-        countryCode: 'IN',
-        cityName: item?.city ? item?.city : '',
+        email: item?.email ? item?.email : '',
+        pinCode: item?.pinCode ? item?.pinCode : '',
+        state: item?.state ? item?.state : '',
+        country: 'IN',
+        city: item?.city ? item?.city : '',
         actions: (
           <View style={{ display: 'flex', flexDirection: 'row' }}>
             <TouchableOpacity
