@@ -11,6 +11,7 @@
   --issue-marker: 2px solid var(--chat--light__border--1);
   --msg-own__background: var(--chat--light__hover--1);
   --msg__background: var(--chat--light__background--3);
+  --msg-hover__background: var(--chat--light__hover--3);
 
   --actions-color: var(--chat--light__color--2);
   --actions--hover-color: var(--chat--light__hover--1);
@@ -28,8 +29,12 @@
   display: flex;
   flex-direction: row;
 
+  &:hover {
+    background: var(--msg-hover__background);
+  }
+
   &__own {
-    justify-content: flex-end;
+    flex-direction: row-reverse;
   }
 
   .issue-thread-marker {
@@ -40,12 +45,6 @@
     margin-top: 10px;
     margin-left: 40px;
     border-top-left-radius: 20px;
-  }
-
-  .forwarded-marker {
-    background: var(--chat--light__border--1);
-    border-radius: 4px;
-    width: 3px;
   }
 
   .message-container {
@@ -64,13 +63,16 @@
         align-items: flex-end;
       }
 
+      &.forwarded-marker {
+        border-left: 3px solid var(--chat--light__border--1);
+      }
+
       .forwarded-msg {
         font: var(--font-regular-8-italic);
         color: var(--text-grey);
         display: flex;
         flex-direction: row;
         align-items: center;
-        margin: 0 8px;
       }
 
       .user-sign {
@@ -339,8 +341,7 @@
     cursor: pointer;
     display: none;
     font-size: 22px;
-    position: relative;
-    right: 60px;
+    position: absolute;
     top: 15px;
     flex-direction: row;
     background: var(--actions-background);
@@ -349,8 +350,12 @@
     border: var(--border);
     box-shadow: var(--boxShadow);
 
-    &__own {
-      left: 60px;
+    &__left {
+      left: 20px;
+    }
+
+    &__right {
+      right: 20px;
     }
 
     & > * {
