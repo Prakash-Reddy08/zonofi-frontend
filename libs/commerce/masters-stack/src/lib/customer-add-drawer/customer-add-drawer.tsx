@@ -11,6 +11,7 @@ import {
 import { SelectChangeEvent } from '@mui/material';
 import {
   CreateCustomerCfa,
+  CreateCustomerDivisionCode,
   CreateCustomerRequest,
   CustomerFormDetails,
   CustomerSearchResponse,
@@ -91,10 +92,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingCountry: 'IN',
       country: 'IN',
       cfa: [],
-      division: {
-        label: [],
-        value: [],
-      },
+      division: [],
     };
   }, []);
 
@@ -296,17 +294,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       return;
     }
 
-    const divisions = customerDetails?.division?.value?.map((selectedVal) => {
-      let res = {};
-      divisionsAPIResponse?.data?.divisions?.forEach((div) => {
-        if (div?.code === selectedVal) {
-          res = {
-            code: selectedVal,
-          };
-        }
+    const divisions: CreateCustomerDivisionCode[] =
+      customerDetails?.division?.map((selectedVal) => {
+        return {
+          code: selectedVal?.value,
+        };
       });
-      return res;
-    });
 
     let cfa: CreateCustomerCfa[] = [];
 
@@ -374,6 +367,21 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   useEffect(() => {
     if (customerDetailsResponse) {
       const details: CustomerSearchResponse = customerDetailsResponse;
+
+      let divisions: { label: string; value: string }[] = [];
+      customerDetailsResponse?.cfa?.forEach((cfa) => {
+        cfa?.divisions?.forEach((div) => {
+          if (
+            !divisions?.find((existingDiv) => existingDiv?.value === div?.code)
+          ) {
+            divisions?.push({
+              label: div?.name,
+              value: div?.code,
+            });
+          }
+        });
+      });
+
       setStateOptions([
         {
           value: details?.stateDetails?.stateCode ?? '',
@@ -420,10 +428,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         creditLimit: details?.grossCreditLimit?.toString(),
         creditLimitPeriod: details?.creditLimitPeriod?.toString(),
         cfa: details?.cfa,
-        division: {
-          label: [],
-          value: [],
-        },
+        division: divisions,
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
