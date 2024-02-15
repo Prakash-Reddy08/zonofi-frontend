@@ -517,6 +517,7 @@ export enum MessageType {
   IMAGE = 'image',
   FORWARD = 'forward',
   ISSUE = 'issue',
+  ORDER = 'order',
 }
 
 export enum AppId {

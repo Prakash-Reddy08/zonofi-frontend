@@ -26,8 +26,13 @@
     gap: 12px;
 
     &__text {
-      font: normal normal normal 14px/19px var(--chat__fontFamily);
+      font: normal normal normal 14px/19px var(--chat__font-regular);
       color: var(--chat--light__color--1);
+
+      .bold {
+        font: normal normal 600 14px/19px var(--chat__font-semibold);
+        color: var(--chat--light__color--1);
+      }
     }
 
     &__addingItems,
@@ -68,12 +73,12 @@
         gap: 4px;
 
         &__key {
-          font: normal normal normal 14px/19px var(--chat__fontFamily);
+          font: normal normal normal 14px/19px var(--chat__font-regular);
           color: var(--chat--light__color--2);
         }
 
         &__value {
-          font: normal normal normal 14px/19px var(--chat__fontFamily);
+          font: normal normal normal 14px/19px var(--chat__font-regular);
           color: var(--chat--light__color--1);
         }
       }
@@ -92,7 +97,7 @@
         }
 
         &__text {
-          font: normal normal 600 14px/19px var(--chat__fontFamily);
+          font: normal normal 600 14px/19px var(--chat__font-semibold);
           color: var(--chat--light__hover--1);
         }
       }
@@ -104,7 +109,7 @@
         padding: 2px 8px;
 
         &__text {
-          font: normal normal bold 12px/16px var(--chat__fontFamily);
+          font: normal normal bold 12px/16px var(--chat__font-regular);
           letter-spacing: 1.2px;
           text-transform: uppercase;
         }
