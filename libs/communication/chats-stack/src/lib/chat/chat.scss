@@ -8,10 +8,11 @@
 * inside of the actual CSS. To goal of this is to introduce alpha channels on some of the colors
 */
 :root {
-  --chat__fontFamily: 'Segoe UI', sans-serif;
+  --chat__font-regular: 'Segoe-UI', sans-serif;
+  --chat__font-semibold: 'Segoe-UI-SemiBold', sans-serif;
   --chat--light__background--1: #ffffff;
   --chat--light__background--2: #eaeef3;
-  --chat--light__background--3: #deefff;
+  --chat--light__background--3: #ebf0f7;
   --chat--light__background--4: #01bd4c;
   --chat--light__background--5-rgb: #{hexToRGB(#ef3a43)};
   --chat--light__background--6: #{rgba(#1c1c1c, 0.8)};

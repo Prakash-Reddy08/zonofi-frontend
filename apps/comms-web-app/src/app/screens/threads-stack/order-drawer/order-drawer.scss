@@ -1,5 +1,6 @@
 :root {
-  --font-family: 'Segoe UI', sans-serif;
+  --font-regular: 'Segoe-UI', sans-serif;
+  --font-semibold: 'Segoe-UI-SemiBold', sans-serif;
   --tag-green__background: #64e6ba1a;
   --tag-green__color: #00c17f;
   --tag-blue__background: #4481b41a;
@@ -37,7 +38,7 @@
       justify-content: space-between;
 
       .text {
-        font: normal normal 600 16px/28px var(--font-family);
+        font: normal normal 600 16px/28px var(--font-semibold);
         color: var(--font-black__color);
       }
 
@@ -47,7 +48,7 @@
         margin: 0 8px;
 
         &__text {
-          font: normal normal bold 12px/16px var(--font-family);
+          font: normal normal bold 12px/16px var(--font-regular);
           letter-spacing: 1.2px;
           text-transform: uppercase;
         }
@@ -95,7 +96,7 @@
 
         &__text {
           color: var(--font-black__color);
-          font: normal normal 600 14px/28px var(--font-family);
+          font: normal normal 600 14px/28px var(--font-semibold);
 
           &__selected {
             color: var(--font-blue__color);
@@ -213,11 +214,11 @@
 
     &__header {
       color: var(--item--header__color);
-      font: normal normal normal 14px/20px var(--font-family);
+      font: normal normal normal 14px/20px var(--font-regular);
     }
 
     &__value {
-      font: normal normal normal 14px/20px var(--font-family);
+      font: normal normal normal 14px/20px var(--font-regular);
       color: var(--font-black__color);
 
       &__green {
@@ -228,7 +229,7 @@
     &__link {
       display: flex;
       flex-direction: row;
-      font: normal normal 600 14px/19px var(--font-family);
+      font: normal normal 600 14px/19px var(--font-semibold);
       color: var(--font-blue__color);
       text-decoration: underline;
       align-items: center;
@@ -253,7 +254,7 @@
       overflow: scroll;
 
       .date {
-        font: normal normal 600 12px/20px var(--font-family);
+        font: normal normal 600 12px/20px var(--font-semibold);
         color: var(--font-black__color);
       }
 
@@ -264,17 +265,17 @@
         gap: 2px;
 
         &__text {
-          font: normal normal normal 14px/20px var(--font-family);
+          font: normal normal normal 14px/20px var(--font-regular);
           color: var(--item--header__color);
         }
 
         &__highlight {
-          font: normal normal normal 14px/20px var(--font-family);
+          font: normal normal normal 14px/20px var(--font-regular);
           color: var(--font-black__color);
         }
 
         &__footer {
-          font: normal normal normal 10px/20px var(--font-family);
+          font: normal normal normal 10px/20px var(--font-regular);
           color: var(--item--header__color);
         }
       }
@@ -295,7 +296,7 @@
     display: flex;
     gap: 4px;
     justify-content: space-between;
-    font: normal normal 600 14px/19px var(--font-family);
+    font: normal normal 600 14px/19px var(--font-semibold);
     border-radius: 54px;
     padding-inline: 40px;
     padding-block: 8px;
@@ -330,7 +331,7 @@
     justify-content: space-between;
     input[type='text'] {
       flex: 1;
-      font: normal normal 16px/20px var(--font-family);
+      font: normal normal 16px/20px var(--font-regular);
       border-style: none;
       color: var(--font-black__color);
       background: #ffffff;
@@ -338,7 +339,7 @@
       border-radius: 8px;
       padding: 8px;
       ::placeholder {
-        font: normal normal 14px/20px var(--font-family);
+        font: normal normal 14px/20px var(--font-regular);
         color: var(--grey-50__color);
       }
     }
