@@ -59,6 +59,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.alignSelfStretch,
     ...globalStyles.flex1,
     ...globalStyles.flexColumn,
+    boxShadow: '0px 3px 10px 4px #00000014',
   },
 });
 
