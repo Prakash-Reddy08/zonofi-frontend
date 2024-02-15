@@ -53,7 +53,7 @@ export const displayData = (
       },
     ],
     buttons: getButtons(id, customerId, ['viewOrder']),
-    tag: 'approved',
+    tag: 'acknowledged by cfa',
   },
   waitingForCNF: {
     header: {

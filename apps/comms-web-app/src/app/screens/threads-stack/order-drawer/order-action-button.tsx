@@ -39,12 +39,11 @@ export const OrderActionButton: React.FC<OrderActionButton> = ({
           color={buttonColor.approve}
           type="antdesign"
           name="check"
-          size={18}
-          nativeID="drawer-button-approve"
+          size={20}
         />
         <span>Approve</span>
       </div>
-      <div
+      {/* <div
         className="button reject"
         onMouseEnter={onRejectMouseEnter}
         onMouseLeave={onRejectMouseLeave}
@@ -57,7 +56,7 @@ export const OrderActionButton: React.FC<OrderActionButton> = ({
           size={18}
         />
         <span>Reject</span>
-      </div>
+      </div> */}
     </div>
   );
 };

@@ -1566,8 +1566,8 @@ export interface EditLineData {
   deleted?: boolean;
   moqError?: boolean;
   status?: string;
-  unitPrice?: string;
-  linePriceWithTax?: string;
+  unitPrice?: number;
+  unitPriceWithTax?: number;
   tax?: string;
   orderSaving?: string;
   promotionIds?: string[];
