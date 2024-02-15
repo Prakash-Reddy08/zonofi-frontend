@@ -88,10 +88,6 @@ export const ProductDetails: React.FC<ProductDetails> = ({
   const [productSearch, productSearchResponse] =
     useGetCfaProductsListMutation();
   const [isEdit, setIsEdit] = React.useState(false);
-  const inputValue = React.useMemo(
-    () => (isEdit ? editSearchValue : viewSearchValue),
-    [isEdit, editSearchValue, viewSearchValue]
-  );
 
   const filteredOrderLines = React.useMemo(
     () =>
@@ -226,13 +222,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
           alignItems: 'center',
         }}
       >
-        <div
-          style={{
-            color: colors.steelBlue.color,
-            cursor: 'pointer',
-          }}
-          onClick={onSaveChanges}
-        >
+        <div className="action-button" onClick={onSaveChanges}>
           <Icon
             color={colors.steelBlue.color}
             type="antdesign"
@@ -241,10 +231,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
           />
         </div>
         <div
-          style={{
-            color: colors.gray.primary,
-            cursor: 'pointer',
-          }}
+          className="action-button"
           onClick={() => {
             setIsEdit(false);
           }}
@@ -262,10 +249,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
 
   const viewModeActions = () => (
     <div
-      style={{
-        color: colors.gray.primary,
-        cursor: 'pointer',
-      }}
+      className="action-button"
       onClick={() => {
         setIsEdit(true);
       }}
@@ -313,7 +297,7 @@ export const ProductDetails: React.FC<ProductDetails> = ({
           orderData?.status === OrderStatusEnum.SUBMITTED_BY_CUSTOMER &&
           (isEdit ? editModeActions() : viewModeActions())}
       </section>
-      <section className="product-card">
+      <section className="product-card-container">
         {editOrderResponse.isLoading ? (
           <LoadingSpinner />
         ) : isEdit ? (

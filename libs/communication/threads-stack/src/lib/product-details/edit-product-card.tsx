@@ -87,7 +87,7 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
   };
 
   return (
-    <main style={styles.container}>
+    <main className="product-card">
       <section
         style={{
           display: 'flex',
