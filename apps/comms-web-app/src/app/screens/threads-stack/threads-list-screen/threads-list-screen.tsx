@@ -17,6 +17,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CreateThreadPanel } from '../create-thread-panel/create-thread-panel';
 import { OrderDrawer } from '../order-drawer/order-drawer';
+import './style.scss';
 
 const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   main: {
@@ -95,6 +96,7 @@ export const ThreadsListScreen: React.FC = () => {
         gap: 4,
         borderBottom: '1px solid #BFC0C2',
       }}
+      className={orderDrawerOpen ? '' : 'animate-thread-drawer-left-to-right'}
     >
       <div
         style={{

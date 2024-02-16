@@ -321,15 +321,19 @@ export const MessageList: FC<MessageListProps> = (props: MessageListProps) => {
                 {groupedMessages[date].map((message) => (
                   <React.Fragment key={message.timetoken}>
                     {message.isFirstOfDate && (
-                      <div className="pn-msg__dateSeparator">
-                        <div className="pn-msg__dateSeparator__line" />
-                        <div className="pn-msg__dateSeparator__text">
+                      <div className="dateSeparator">
+                        <div className="dateSeparator__line" />
+                        <div className="dateSeparator__text">
                           {displayDateTime(date, 'date')}
                         </div>
-                        <div className="pn-msg__dateSeparator__line" />
+                        <div className="dateSeparator__line" />
                       </div>
                     )}
-                    <MessageListItem envelope={message} {...messageItemProps} />
+                    <MessageListItem
+                      envelope={message}
+                      scrollToBottom={scrollToBottom}
+                      allowActions={true}
+                    />
                   </React.Fragment>
                 ))}
               </React.Fragment>

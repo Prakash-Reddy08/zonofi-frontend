@@ -8,9 +8,9 @@ import {
 import { Emoji } from 'emoji-picker-react';
 import React from 'react';
 
-interface NewProductMessageProps {}
+interface ProductAppMsg {}
 
-export const NewProductMessage: React.FC<NewProductMessageProps> = () => {
+export const ProductAppMsg: React.FC<ProductAppMsg> = () => {
   const { theme } = React.useContext(ThemeContext);
   const [isExpand, setIsExpand] = React.useState(false);
   const productInfo = [

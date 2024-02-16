@@ -26,7 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import moment from 'moment';
 
-interface OrderMessageCardProps {
+interface OrderAppMsg {
   appId: AppId;
   messageData: OrderMessageAddInfo;
 }
@@ -45,10 +45,7 @@ interface OrderMessageHeaderTextType {
   };
 }
 
-export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
-  appId,
-  messageData,
-}) => {
+export const OrderAppMsg: React.FC<OrderAppMsg> = ({ appId, messageData }) => {
   const category = appId === AppId.order ? 'Order' : 'Returns';
 
   const navigate = useNavigate();
@@ -103,35 +100,6 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedPrincipalName = selectedPrincipal.spaceName;
 
-  const manualOrderSubmittedSection = [
-    {
-      name: 'Order Number',
-      icon: '',
-      value: 'sunpc-2369',
-      onClick: () => {},
-      isLink: true,
-    },
-    {
-      name: 'SKU Count',
-      icon: '',
-      value: '40',
-    },
-    {
-      name: 'Ordered by',
-      icon: '',
-      value: 'Aditya Tahasildar',
-    },
-    {
-      name: 'Net Order value',
-      icon: '',
-      value: getFormattedAmount(3240),
-    },
-    {
-      name: 'Order Savings',
-      icon: '',
-      value: getFormattedAmount(1234),
-    },
-  ];
   console.log(messageData);
 
   // email & dterp order same
@@ -170,186 +138,11 @@ export const OrderMessageCard: React.FC<OrderMessageCardProps> = ({
     },
   ];
 
-  const manualWaitingForCNF = [
-    {
-      name: 'Order Number',
-      icon: '',
-      value: 'sunpc-2369',
-      onClick: () => {},
-      isLink: true,
-    },
-
-    {
-      name: 'SKU Count',
-      icon: '',
-      value: '40',
-    },
-    {
-      name: 'Ordered by',
-      icon: '',
-      value: 'Aditya Tahasildar',
-    },
-    {
-      name: 'Net Order value',
-      icon: '',
-      value: getFormattedAmount(3240),
-    },
-    {
-      name: 'Order Savings',
-      icon: '',
-      value: getFormattedAmount(1234),
-    },
-  ];
-
-  const uploadConfirmed = [
-    {
-      name: 'Order Number',
-      icon: '',
-      value: 'sunpc-2369',
-      onClick: () => {},
-      isLink: true,
-    },
-    {
-      name: 'PO Number',
-      icon: '',
-      value: '4321',
-    },
-    {
-      name: 'CO Number',
-      icon: '',
-      value: '3495',
-    },
-    {
-      name: 'SKU Count',
-      icon: '',
-      value: '40',
-    },
-    {
-      name: 'Net Order value',
-      icon: '',
-      value: getFormattedAmount(3240),
-    },
-    {
-      name: 'Order Savings',
-      icon: '',
-      value: getFormattedAmount(1234),
-    },
-  ];
-  const manualConfirmed = [
-    {
-      name: 'Order Number',
-      icon: '',
-      //@ts-ignore
-      value: messageData?.addInfo?.refOrderNumber,
-      onClick: () => {},
-      isLink: true,
-    },
-    {
-      name: 'CO Number',
-      icon: '',
-      value: '3495',
-    },
-    {
-      name: 'SKU Count',
-      icon: '',
-      value: '40',
-    },
-    {
-      name: 'Ordered by',
-      icon: '',
-      value: 'Aditya Tahasildar',
-    },
-    {
-      name: 'Net Order value',
-      icon: '',
-      value: getFormattedAmount(3240),
-    },
-    {
-      name: 'Order Savings',
-      icon: '',
-      value: getFormattedAmount(1234),
-    },
-  ];
-  const manualBilled = [
-    {
-      name: 'Order Number',
-      icon: '',
-      value: 'sunpc-2369',
-      onClick: () => {},
-      isLink: true,
-    },
-    {
-      name: 'CO Number',
-      icon: '',
-      value: '3495',
-    },
-    {
-      name: 'Invoice Number',
-      icon: '',
-      value: '1234556689',
-    },
-    {
-      name: 'Invoiced Quantity',
-      icon: '',
-      value: '23456',
-    },
-    {
-      name: 'Invoiced Amount',
-      icon: '',
-      value: getFormattedAmount(23456),
-    },
-    {
-      name: 'Order Savings',
-      icon: '',
-      value: getFormattedAmount(1234),
-    },
-  ];
-  const uploadBilled = [
-    {
-      name: 'Order Number',
-      icon: '',
-      value: 'sunpc-2369',
-      onClick: () => {},
-      isLink: true,
-    },
-    {
-      name: 'PO Number',
-      icon: '',
-      value: '4321',
-    },
-    {
-      name: 'CO Number',
-      icon: '',
-      value: '3495',
-    },
-    {
-      name: 'Invoice Number',
-      icon: '',
-      value: '1234556689',
-    },
-    {
-      name: 'Invoiced Quantity',
-      icon: '',
-      value: '23456',
-    },
-    {
-      name: 'Invoiced Amount',
-      icon: '',
-      value: getFormattedAmount(23456),
-    },
-    {
-      name: 'Order Savings',
-      icon: '',
-      value: getFormattedAmount(1234),
-    },
-    {
-      name: 'Ordered by',
-      icon: '',
-      value: 'Aditya Tahasildar',
-    },
-  ];
-
-  const Button = ({ isInvoice = false, text = 'View Details', onClick }) => {
+  const Button = ({
+    isInvoice = false,
+    text = 'View Details',
+    onClick = () => {},
+  }) => {
     const [isHover, setIsHover] = React.useState(false);
 
     return (
