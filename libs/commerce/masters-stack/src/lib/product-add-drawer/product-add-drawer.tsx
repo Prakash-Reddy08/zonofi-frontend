@@ -271,6 +271,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       erpEAN: '',
       erpPriceUOM: '',
       enableErp: false,
+      quantity: '',
     };
   }, []);
   const [productDetails, setProductDetails] =
@@ -415,6 +416,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       erpId: productDetails?.erpId || '',
       erpUOM: productDetails?.erpUOM || '',
       erpPriceUOM: productDetails?.erpPriceUOM || '',
+      quantity: Number(productDetails?.quantity) || 0,
     };
     if (productDetails?.id !== 0) {
       productVariant = {
@@ -632,9 +634,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         />
       ),
     },
-    customSectionHeaderComponent: {
-      erp: ERPHeaderToggle,
-    },
+    // customSectionHeaderComponent: {
+    //   erp: ERPHeaderToggle,
+    // },
     dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
@@ -753,6 +755,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
           details?.ean
             ? true
             : false,
+        quantity: details?.quantity,
       });
     }
   }, [productDetailsResponse]);

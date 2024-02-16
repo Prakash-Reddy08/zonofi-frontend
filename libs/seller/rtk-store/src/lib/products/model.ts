@@ -66,6 +66,7 @@ export interface ProductFormDetails {
   erpEAN?: string;
   erpPriceUOM?: string;
   enableErp: boolean;
+  quantity: string;
 }
 
 export interface CfaSummary {
@@ -178,6 +179,8 @@ export interface ProductVariants {
   expiryDate: string;
   bestBeforeOrAfter: string;
   bestAfter: string;
+  listPrice: any;
+  quantity: string;
 }
 
 export interface Promotion {
@@ -298,6 +301,8 @@ export interface ProductVariantList {
   erpId: string;
   erpUOM: string;
   erpPriceUOM: string;
+
+  quantity: number;
 }
 
 export interface FacetListObj {
