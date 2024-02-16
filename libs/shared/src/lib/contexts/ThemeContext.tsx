@@ -935,7 +935,7 @@ const appTheme: AppTheme = {
         foreground: colors.blueGray.color,
         background2: colors.zonoWhite.color,
         right: {
-          iconColor: '#9BA4B3',
+          iconColor: 'rgb(128, 130, 133)',
           hoverIconColor: colors.zonoDigitalBlue.color,
         },
       },
