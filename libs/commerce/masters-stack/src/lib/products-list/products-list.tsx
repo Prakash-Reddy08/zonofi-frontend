@@ -98,7 +98,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const isSearchActive = useAppSelector(getSearchActive);
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
-  const isDev = getConfigValue('APP_ENV') === 'DEV';
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -251,7 +250,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       </p>
       {!isActiveForOrder &&
         loggedInUserType === 'cfa' &&
-        isDev &&
         renderLock(id)}
     </View>
   );
@@ -432,7 +430,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 />
                 {!isActiveForOrder &&
                   loggedInUserType === 'cfa' &&
-                  isDev &&
                   renderLock(product?.id)}
               </View>
             )

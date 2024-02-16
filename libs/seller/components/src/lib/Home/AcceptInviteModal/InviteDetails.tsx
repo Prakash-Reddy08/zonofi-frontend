@@ -1,5 +1,4 @@
 import React, { useContext } from 'react';
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   PrincipalInvite,
   getUserData,
@@ -10,6 +9,7 @@ import { Button, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { Image, Text, TouchableOpacity } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 export interface InviteDetailsProps {
   selectedInvite: PrincipalInvite;
@@ -69,7 +69,9 @@ export const InviteDetails: React.FC<InviteDetailsProps> = ({
         <Image
           source={{
             uri:
-              connectedPOD.pod === 'pharmConnect' ? SVGS.PharmConnectIcon : '',
+              connectedPOD.pod === 'pharmConnect'
+                ? Z_SVGS.PharmarackVertical
+                : Z_SVGS.ZonoLogo,
           }}
           style={[
             // styles.logo1,

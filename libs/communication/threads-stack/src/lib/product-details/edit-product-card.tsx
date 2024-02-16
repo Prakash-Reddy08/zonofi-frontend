@@ -33,7 +33,8 @@ const getStyles = (theme: Theme): Record<stylekey, React.CSSProperties> => ({
     background: '#FFFFFF',
     boxShadow: '0px 3px 6px #00000014',
     borderRadius: 8,
-    padding: 16,
+    paddingInline: 16,
+    paddingBlock: 12,
     display: 'flex',
     flexDirection: 'column',
   },
@@ -56,7 +57,7 @@ const getStyles = (theme: Theme): Record<stylekey, React.CSSProperties> => ({
     height: 1,
     backgroundColor: colors.gray.opacity20,
     width: '100%',
-    marginBlock: 8,
+    marginBlock: 4,
   },
 });
 
@@ -85,80 +86,44 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
     );
   };
 
-  const viewActions = () => {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          gap: 4,
-          alignItems: 'center',
-        }}
-      >
-        <div
-          style={{
-            color: 'red',
-            cursor: 'pointer',
-          }}
-          onClick={() => handleDeleteLine(editline)}
-        >
-          <COMMS_SVGS.DeleteIcon />
-        </div>
-      </div>
-    );
-  };
-
   return (
     <main style={styles.container}>
       <section
         style={{
           display: 'flex',
           flexDirection: 'column',
+          gap: 2,
         }}
       >
-        <section
+        <div
           style={{
             display: 'flex',
-            justifyContent: 'space-between',
+            gap: 2,
             ...styles.greyText,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              gap: 2,
-            }}
-          >
-            <div>{`SKU: ${editline.skuCode}`}</div>
-            {!isEmpty(editline.promotionIds) && (
-              <Tag
-                label="OFFER APPLIED"
-                style={tagStyle}
-                fontSize={8}
-                iconLeft={
-                  <img
-                    src={Z_SVGS.DoubleTick}
-                    style={{ height: 12, width: 12 }}
-                    alt="double tick check"
-                  />
-                }
-              />
-            )}
-          </div>
-        </section>
-        <section
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            ...styles.blackText,
-          }}
-        >
-          <div>{editline.productTitle.text ?? ''}</div>
-        </section>
+          <div>{`SKU: ${editline.skuCode}`}</div>
+          {!isEmpty(editline.promotionIds) && (
+            <Tag
+              label="OFFER APPLIED"
+              style={tagStyle}
+              fontSize={8}
+              iconLeft={
+                <img
+                  src={Z_SVGS.DoubleTick}
+                  style={{ height: 12, width: 12 }}
+                  alt="double tick check"
+                />
+              }
+            />
+          )}
+        </div>
+        <div style={styles.blackText}>{editline.productTitle.text ?? ''}</div>
       </section>
       <section
         style={{
           display: 'flex',
-          marginTop: 8,
+          marginTop: 4,
           gap: 12,
         }}
       >
@@ -199,14 +164,27 @@ export const EditProductCard: React.FC<EditProductCardProps> = ({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 2,
+            gap: 4,
           }}
         >
-          <div style={styles.totalItemText}>{`Total: ${getFormattedAmount(
-            Number(editline.linePriceWithTax ?? 0)
-          )}`}</div>
+          <span style={styles.totalItemText}>Total:</span>
+          <span style={styles.blackText}>
+            {getFormattedAmount(
+              Number(
+                (editline?.unitPriceWithTax ?? 0) * (editline?.newQty ?? 0)
+              )
+            )}
+          </span>
         </div>
-        {viewActions()}
+        <div
+          style={{
+            color: 'red',
+            cursor: 'pointer',
+          }}
+          onClick={() => handleDeleteLine(editline)}
+        >
+          <COMMS_SVGS.DeleteIcon />
+        </div>
       </footer>
     </main>
   );
