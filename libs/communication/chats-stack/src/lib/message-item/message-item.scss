@@ -38,6 +38,11 @@
     flex-direction: row-reverse;
   }
 
+￼
+￼  &__own {		￼  &__own {
+@@ -50,6 +51,7 @@
+￼  .message-container {		￼  .message-container {
+￼    display: flex;
   .issue-thread-marker {
     height: 30px;
     width: 15px;
@@ -51,7 +56,6 @@
   .message-container {
     display: flex;
     flex-direction: row;
-    background: 'red';
 
     &__own {
       flex-direction: row-reverse;
@@ -60,7 +64,6 @@
     .current-msg {
       display: flex;
       flex-direction: column;
-      background: 'red';
 
       &__own {
         align-items: flex-end;
