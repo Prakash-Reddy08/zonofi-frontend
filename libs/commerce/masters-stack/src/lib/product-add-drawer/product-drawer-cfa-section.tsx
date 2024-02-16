@@ -156,7 +156,6 @@ export const ProductDrawerCfaSection: React.FC<{
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',
-        padding: '10px 20px',
       }}
     >
       {productDetails?.division?.value !== '' && (

@@ -17,9 +17,16 @@ import {
 } from '@zonofi/shared';
 import { Tooltip } from '@mui/material';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
+import Icon from 'react-native-easy-icon';
 
 interface ChatHeaderProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
+}
+
+function toTitleCase(str) {
+  return str.replace(/\w\S*/g, function (txt) {
+    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+  });
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -57,6 +64,23 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           }`,
     [customers?.length, loggedInUserType, teamMembers?.length]
   );
+
+  const namesString = customers
+    ?.map((obj, index, array) =>
+      index === array.length - 1
+        ? toTitleCase(obj?.companyName?.toLowerCase())
+        : toTitleCase(obj?.companyName?.toLowerCase()) + ', '
+    )
+    .join('');
+
+  const namesString2 = teamMembers
+    ?.map((obj, index, array) =>
+      index === array.length - 1
+        ? toTitleCase(obj?.employeeName?.toLowerCase())
+        : toTitleCase(obj?.employeeName?.toLowerCase()) + ', '
+    )
+    .join('');
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const sellerWorkspaceId =
@@ -78,7 +102,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <Avatar size="small" title={title} id={id} emoji={emojiId} />
         <div>
           <div className="pn-header__left__text">{title}</div>
-          {isApp && <div className="pn-header__left__about">{subText}</div>}
+          {/* {isApp && <div className="pn-header__left__about">{subText}</div>} */}
+          {isApp && (
+            <div className="pn-header__left__about__2">
+              {namesString + namesString2}
+            </div>
+          )}
         </div>
       </div>
       {isApp && (
@@ -95,11 +124,17 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             }}
             className="pn-header__right__button"
           >
-            <Tooltip title="Members">
-              <COMMS_SVGS.MemberIcon />
-            </Tooltip>
+            {/* <Tooltip title="Members"> */}
+            <Icon
+              name="options-vertical"
+              type="simple-line-icon"
+              color="#676769"
+              size={16}
+            />
+            {/* <COMMS_SVGS.MemberIcon /> */}
+            {/* </Tooltip> */}
           </span>
-          <span
+          {/* <span
             style={{ cursor: 'pointer' }}
             onClick={() => {
               openDetailsDrawer(ChannelDetailsTabs.ABOUT);
@@ -109,7 +144,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             <Tooltip title="Info">
               <COMMS_SVGS.InfoIcon />
             </Tooltip>
-          </span>
+          </span> */}
         </div>
       )}
     </div>

@@ -27,6 +27,7 @@ import {
   useLazyGetHeadDivisionsQuery,
   usePostProductDetailsMutation,
 } from '@zonofi/seller-rtk-store';
+import { Switch } from 'react-native-paper';
 
 interface isOpenDrawerProps {
   open: boolean;
@@ -269,6 +270,8 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       erpUOM: '',
       erpEAN: '',
       erpPriceUOM: '',
+      enableErp: false,
+      quantity: '',
     };
   }, []);
   const [productDetails, setProductDetails] =
@@ -413,6 +416,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
       erpId: productDetails?.erpId || '',
       erpUOM: productDetails?.erpUOM || '',
       erpPriceUOM: productDetails?.erpPriceUOM || '',
+      quantity: Number(productDetails?.quantity) || 0,
     };
     if (productDetails?.id !== 0) {
       productVariant = {
@@ -567,6 +571,33 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     uom: uomOptions,
   };
 
+  const ERPHeaderToggle = useMemo(() => {
+    return (
+      <Switch
+        value={productDetails?.enableErp}
+        onValueChange={() =>
+          setProductDetails((prevState) => {
+            return {
+              ...prevState,
+              enableErp: !prevState?.enableErp,
+            };
+          })
+        }
+        style={[
+          {
+            backgroundColor: productDetails?.enableErp ? '#4481B4' : '#808285',
+            height: 20,
+            borderRadius: 14,
+            marginLeft: 8,
+          },
+        ]}
+        color="#fff"
+        trackColor={{ false: '#808285', true: '#4481B4' }}
+        thumbColor={theme.enableEdit ? '#ededed' : '#fff'}
+      />
+    );
+  }, [productDetails]);
+
   const drawerConfig = useAppSelector(getConfigByDrawerKey('ProductDrawer'));
 
   const { tabs, inputValidator } = useDrawer({
@@ -595,7 +626,7 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     onChangeDropdown: onChangeDropdown,
     onChangeDate: onChangeDate,
     customSectionComponent: {
-      cfa: (
+      cfaLink: (
         <ProductDrawerCfaSection
           productDetails={productDetails}
           setFormEdited={setFormEdited}
@@ -603,6 +634,9 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         />
       ),
     },
+    // customSectionHeaderComponent: {
+    //   erp: ERPHeaderToggle,
+    // },
     dropdownLoading: {
       headDivision: listHeadDivisionAPIResponse?.isLoading,
       division: listDivisionAPIResponse?.isLoading,
@@ -610,6 +644,10 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
     disabledInputs: {
       title: productDetails?.id ? true : false,
       sku: productDetails?.id ? true : false,
+      erpId: !productDetails?.enableErp,
+      erpEAN: !productDetails?.enableErp,
+      erpPriceUOM: !productDetails?.enableErp,
+      erpUOM: !productDetails?.enableErp,
     },
   });
 
@@ -707,9 +745,17 @@ export const ProductAddDrawer: React.FC<ProductAddDrawerProps> = ({
         },
         warrentyInformation: details?.warrentyInformation,
         erpEAN: details?.ean,
-        erpId: '',
-        erpPriceUOM: '',
-        erpUOM: '',
+        erpId: details?.erpId,
+        erpPriceUOM: details?.erpPriceUOM,
+        erpUOM: details?.erpUOM,
+        enableErp:
+          details?.erpId ||
+          details?.erpPriceUOM ||
+          details?.erpUOM ||
+          details?.ean
+            ? true
+            : false,
+        quantity: details?.quantity,
       });
     }
   }, [productDetailsResponse]);

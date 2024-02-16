@@ -14,8 +14,6 @@ import {
   KeyboardItemMetaData,
   scrollToItem,
   KeyboardAction,
-  CustomerProductColumnKey,
-  getConfigValue,
 } from '@zonofi/shared';
 import {
   useAppSelector,
@@ -23,8 +21,6 @@ import {
   getActivePOOrderLines,
   POLineData,
   getSearchActive,
-  dispatch,
-  updateSearchActive,
   EditLineData,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
@@ -61,6 +57,7 @@ export interface ProductsListProps {
   ) => void;
   editOrder?: boolean;
   onClickEdit?: (id: number) => any;
+  onClickDisableEnable?: (selectedProductId: number) => any;
 }
 
 export const ProductsList: React.FC<ProductsListProps> = ({
@@ -78,6 +75,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   setOrderData,
   editOrder = false,
   onClickEdit,
+  onClickDisableEnable,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -248,9 +246,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       >
         {name}
       </p>
-      {!isActiveForOrder &&
-        loggedInUserType === 'cfa' &&
-        renderLock(id)}
+      {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
     </View>
   );
 
@@ -664,7 +660,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         },
                         styles.paddingRow,
                       ]}
-                      onPress={() => {}}
+                      onPress={() =>
+                        onClickDisableEnable && onClickDisableEnable(product?.id)
+                      }
                     >
                       <Text
                         style={[

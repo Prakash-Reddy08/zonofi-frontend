@@ -466,7 +466,7 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
             ? 'Please Wait...'
             : 'Save'
         }
-        isBtnDisabled={false}
+        isBtnDisabled={!formEdited}
         onSubmit={
           bulkDivisionEdit
             ? onSubmitBulkEdit
