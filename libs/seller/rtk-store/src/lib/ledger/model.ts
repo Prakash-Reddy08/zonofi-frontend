@@ -66,6 +66,7 @@ export interface PartyAccountBook {
   balance: number;
   transactionType: string;
   paymentId?: string;
+  divisionName?: string;
 }
 
 export interface Ledger {

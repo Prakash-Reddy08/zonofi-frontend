@@ -23,6 +23,7 @@ import {
   View,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { getConfigByTableKey, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export interface FileUploadOutput {
   uri: string | null | ArrayBuffer;
@@ -63,6 +64,17 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [cancelUploadWarningModal, setCancelUploadWarningModal] =
     useState(false);
+
+  const columnConfig = useAppSelector(
+    getConfigByTableKey(
+      screen === 'Cfas'
+        ? 'bulkCfaUpload'
+        : screen === 'Divisions'
+        ? 'bulkDivisionUpload'
+        : 'bulkHeadDivisionUpload'
+    )
+  );
+  const selectedConfig = columnConfig;
 
   const [fileUploaded, setFileUploaded] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<any>();
@@ -127,18 +139,6 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
     setFileUploaded(false);
   };
 
-  const openFileSelector = () => {
-    getDocumentAsync({})
-      .then(async (result) => {
-        const file = result?.output?.[0]?.file;
-        setUploadedFileDetails(file);
-        setFileUploaded(true);
-      })
-      .catch((err) => {
-        console.log('err: ', err);
-      });
-  };
-
   const pickCustomersDocuments = async () => {
     const result = await getCSVDocumentAsync({
       type: 'text/csv',
@@ -151,14 +151,28 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
 
   const handleFileUpload = async () => {
     const fileUploadResult: any = await pickCustomersDocuments();
-    console.log(' fileUploadResult ', fileUploadResult);
+
+    let validCsvHeaders: any = false;
+
     if (fileUploadResult.type !== 'fail') {
+      const { data } = fileUploadResult.output[0];
+      const fileKeys = data?.length > 0 ? Object?.keys(data?.[0]) : [];
+      const configKeys =
+        selectedConfig && Object.keys(selectedConfig).slice(0, -1);
+      validCsvHeaders = configKeys?.every((i) => fileKeys?.includes(i));
+      if (!validCsvHeaders) {
+        setFileUploaded(true);
+        setError('Invalid headers in csv');
+        return;
+      }
+    }
+
+    if (validCsvHeaders && fileUploadResult.type !== 'fail') {
       const { name, type, size } = fileUploadResult.output[0];
       setFileUploaded(true);
       setUploadedFileDetails({ name, type, size });
       const data = convertToObjects(fileUploadResult?.output[0]?.data);
 
-      console.log('uploaded file data: ', data);
       let reformed = data;
 
       if (screen === 'Customers') {
@@ -234,7 +248,8 @@ export const BulkUploadView: React.FC<UploadCustomerScreenProps> = ({
       }
       setFileData(reformed);
     } else {
-      AlertMessage('Customer Upload Issue', 'Please upload csv file only');
+      setFileUploaded(true);
+      setError('Please upload csv file only');
     }
   };
 

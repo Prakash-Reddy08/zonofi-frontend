@@ -17,6 +17,8 @@ interface Props {
     poFileLineId?: string
   ) => void;
   editlines: EditLineData[];
+  linesCount: number;
+  currentIndex: number;
 }
 
 type stylekey = 'greyText' | 'blackText' | 'divider';
@@ -44,6 +46,8 @@ export const ProductSearchLine: React.FC<Props> = ({
   product,
   updateEditableData,
   editlines,
+  linesCount,
+  currentIndex,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -85,7 +89,7 @@ export const ProductSearchLine: React.FC<Props> = ({
           setOrderData={updateEditableData}
         />
       </section>
-      <div style={styles.divider} />
+      {currentIndex !== linesCount - 1 && <div style={styles.divider} />}
     </main>
   );
 };

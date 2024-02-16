@@ -74,7 +74,7 @@ export const OrderStatusHistory: React.FC<OrderStatusHistoryProps> = ({
       {auditLogsResponse?.isLoading ? (
         <LoadingSpinner />
       ) : _.isEmpty(auditLogs) ? (
-        <div className="log-item">No status history available</div>
+        <div className="no-log-item">No status history available</div>
       ) : (
         auditLogs.map(([key, value]) => (
           <div className="card">

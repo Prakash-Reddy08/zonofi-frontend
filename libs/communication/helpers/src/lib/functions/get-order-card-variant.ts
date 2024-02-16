@@ -2,6 +2,7 @@ import { OrderStatusEnum } from '@zonofi/shared';
 
 export const getOrderCardVariant = (status: string) => {
   switch (status) {
+    case OrderStatusEnum.ADDING_ITEMS:
     case OrderStatusEnum.CREATED:
       return 'addingItems';
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
@@ -15,6 +16,6 @@ export const getOrderCardVariant = (status: string) => {
     case OrderStatusEnum.BILLED:
       return 'billed';
     default:
-      return '';
+      return status;
   }
 };

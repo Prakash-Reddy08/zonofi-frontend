@@ -213,6 +213,9 @@ export const CustomersDrawerConfig: Record<
         sectionName: 'Shipping Address',
         blocks: [
           {
+            customBlock: 'addressCheckBox',
+          },
+          {
             inputs: [
               {
                 inputType: 'textInput',

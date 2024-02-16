@@ -453,7 +453,7 @@ export const BulkImports: React.FC = () => {
             ),
         },
         timeOfUpload: item?.createdAt
-          ? moment(item?.createdAt).format('DD/MM/YYYY HH:MM a')
+          ? moment(item?.createdAt).format('DD/MM/YYYY hh:mm a')
           : '',
         taskType: item?.entity ? item?.entity : '',
         noOfRecords: item?.totalRecords?.toString() ? item?.totalRecords : '',

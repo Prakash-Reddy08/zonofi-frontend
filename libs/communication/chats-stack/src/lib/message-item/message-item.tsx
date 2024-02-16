@@ -61,16 +61,15 @@ export const MessageItem: React.FC<MessageItemProps> = ({
             isEdit={isEdit}
             onCloseEdit={() => setIsEdit(false)}
           />
-          {allowActions && (
-            <MessageActions
-              className={getElementClass('actions', isOwn)}
-              envelope={envelope}
-              onForwardMessage={() => setOpenForwardModal(true)}
-              onEditMessage={() => setIsEdit(true)}
-              onCreateThread={() => setAddThreadMembersDrawerOpen(true)}
-            />
-          )}
         </div>
+        {allowActions && (
+          <MessageActions
+            envelope={envelope}
+            onForwardMessage={() => setOpenForwardModal(true)}
+            onEditMessage={() => setIsEdit(true)}
+            onCreateThread={() => setAddThreadMembersDrawerOpen(true)}
+          />
+        )}
       </div>
       <ForwardMessage
         openModal={openForwardModal}
@@ -125,14 +124,17 @@ const MessageContent: React.FC<MessageContentProps> = ({
 
   return (
     <>
-      {isSubMessage && <div className="forwarded-marker" />}
-      <div className={getElementClass('current-msg', isOwn)}>
-        {isForwarded && (
-          <div className="forwarded-msg">
-            <COMMS_SVGS.ForwardArrow height={16} width={16} /> Forwarded Message
-          </div>
-        )}
-        {user && (
+      {isSubMessage && (
+        <div className="forwarded-msg">
+          <COMMS_SVGS.ForwardArrow height={16} width={16} /> Forwarded Message
+        </div>
+      )}
+      <div
+        className={`${getElementClass('current-msg', isOwn)} ${
+          isSubMessage ? 'forwarded-marker' : ''
+        }`}
+      >
+        {!isSubMessage && user && (
           <div className={getElementClass('user-sign', isOwn)}>
             <Avatar
               id={id}

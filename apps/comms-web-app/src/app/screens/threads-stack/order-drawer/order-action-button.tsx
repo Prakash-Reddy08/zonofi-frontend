@@ -39,8 +39,7 @@ export const OrderActionButton: React.FC<OrderActionButton> = ({
           color={buttonColor.approve}
           type="antdesign"
           name="check"
-          size={18}
-          nativeID="drawer-button-approve"
+          size={20}
         />
         <span>Approve</span>
       </div>

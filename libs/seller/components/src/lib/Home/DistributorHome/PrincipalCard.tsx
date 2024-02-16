@@ -591,14 +591,17 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
           {getFormattedAmount(Math.abs(ledgerClosingBalance))}
         </Text>
         </View> */}
+        <TouchableOpacity onPress={() => navigateToPrincipalScreen('Ledgers')}>
+          <Text style={styles.linkText}> View Ledger</Text>
+        </TouchableOpacity>
         {showCreditLimit && (
-          <View style={styles.flexRow}>
+          <View style={[styles.flexRow, { marginLeft: 10 }]}>
             <Text
               style={{
                 ...theme.fontConfig.regular,
                 color: colors.eerieBlack.teritiary,
                 fontSize: 16,
-                marginRight: 2
+                marginRight: 2,
               }}
             >
               Credit Limit:
@@ -608,17 +611,12 @@ export const PrincipalCard: React.FC<Props> = ({ principal, selected }) => {
                 ...theme.fontConfig.semiBold,
                 color: theme.text.primary,
                 fontSize: 16,
-                marginRight: 10
               }}
             >
               {getFormattedAmount(creditLimit)}
             </Text>
           </View>
         )}
-
-        <TouchableOpacity onPress={() => navigateToPrincipalScreen('Ledgers')}>
-          <Text style={styles.linkText}> View Ledger</Text>
-        </TouchableOpacity>
       </View>
       <View
         style={[

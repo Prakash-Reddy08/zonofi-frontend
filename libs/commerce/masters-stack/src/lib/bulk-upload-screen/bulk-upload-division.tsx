@@ -14,6 +14,10 @@ import {
   getWorkspace,
   getSearchKey,
   showToast,
+  DivisionFormDetails,
+  HeadDivisionFormDetails,
+  useLazyGetHeadDivisionsQuery,
+  getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import {
   useGetLoggedInUserType,
@@ -30,12 +34,7 @@ import {
   colors,
   getConfigValue,
 } from '@zonofi/shared';
-import {
-  Text,
-  TextStyle,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Text, TextStyle, TouchableOpacity, View } from 'react-native';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -52,6 +51,13 @@ interface BulkDivisionsProps {
   convertedData: any;
   fileName: string;
   screen: 'Divisions' | 'Head Divisions';
+}
+
+interface DivisionUpload {
+  subCategoryName?: string;
+  subCategoryCode?: string;
+  categoryName?: string;
+  categoryCode?: string;
 }
 
 export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
@@ -83,9 +89,14 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   const [endRecord, setEndRecord] = useState(0);
   const [pageSize, setPageSize] = useState(20);
 
-  const [editableData, setEditableData] = useState<any>([]);
+  const [editableData, setEditableData] = useState<DivisionUpload[]>([]);
 
-  const [currentEdit, setCurrentEdit] = useState<any>(
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
+
+  const [currentEdit, setCurrentEdit] = useState<
+    DivisionFormDetails | HeadDivisionFormDetails
+  >(
     screen === 'Divisions'
       ? {
           name: '',
@@ -101,7 +112,7 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
         }
   );
 
-  const [currentEditIndex, setCurrentEditIndex] = useState<any>();
+  const [currentEditIndex, setCurrentEditIndex] = useState<number>();
 
   const [showSearchCard, setShowSearchCard] = useState(true);
   const [searchData, setSearchData] = useState([]);
@@ -114,14 +125,15 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
     type: 'new',
   });
 
+  const [headDivisionOptions, setHeadDivisionOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
   const [isSearchShow, setIsSearchShow] = useState(false);
-  const textStyle: TextStyle = {
-    fontSize: 16,
-    color: theme.text.primary,
-    fontFamily: theme.fontConfig.regular.fontFamily,
-    // @ts-ignore
-    textWrap: 'nowrap',
-  };
+
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
   const companyCode = workspaceDetails?.code;
@@ -140,6 +152,8 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
 
   const [sortDirection, setSortDirection] = useState('ASC');
 
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
   const handleNavigate = () => {
@@ -156,10 +170,53 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   );
 
   useEffect(() => {
+    listHeadDivisionAPI(selectedPrincipal?.sellerId);
+  }, []);
+
+  useEffect(() => {
+    if (listHeadDivisionAPIResponse?.isSuccess) {
+      const headDivisionList = listHeadDivisionAPIResponse?.data?.map(
+        (headDivision) => {
+          return { value: headDivision?.code, label: headDivision?.name };
+        }
+      );
+      setHeadDivisionOptions((prevState: any) => {
+        return headDivisionList;
+      });
+    }
+  }, [listHeadDivisionAPIResponse]);
+
+  const parseData = async () => {
+    const temp = convertedData?.map((item: any) => {
+      const selectedDivision = headDivisionOptions?.find((division) => {
+        return (
+          division?.label?.toLowerCase()?.trim() ===
+          item?.categoryName?.toString()?.toLowerCase()?.trim()
+        );
+      });
+      if (selectedDivision) {
+        return {
+          ...item,
+          categoryName: selectedDivision,
+          country: 'IN',
+        };
+      }
+      return {
+        ...item,
+        categoryName: {},
+        country: 'IN',
+      };
+    });
+    setEditableData(temp);
+  };
+
+  useEffect(() => {
+    parseData();
+  }, [convertedData, headDivisionOptions]);
+
+  useEffect(() => {
     setEditableData(convertedData);
   }, [convertedData]);
-
-  console.log('editableData: ', editableData);
 
   React.useEffect(() => {
     setPageNo(1);
@@ -200,8 +257,8 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
     );
   };
 
-  const handleEdit = (data: any) => {
-    const newData = editableData?.map((i: any, index: any) => {
+  const handleEdit = (data: DivisionUpload) => {
+    const newData = editableData?.map((i: any, index: number) => {
       if (index === currentEditIndex) {
         return data;
       } else {
@@ -212,23 +269,19 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
   };
 
   const handleDelete = (ind: number) => {
-    const newData = editableData?.filter((i: any, index: any) => index !== ind);
+    const newData = editableData?.filter(
+      (i: DivisionUpload, index: number) => index !== ind
+    );
     setEditableData(newData);
   };
 
-  const getRowCellDataMap = (data: any[]) => {
-    return data?.map((item: any, index: any) => {
+  const getRowCellDataMap = (data: DivisionUpload[]) => {
+    return data?.map((item: any, index: number) => {
       return {
-        divisionName: item?.divisionName
-          ? item?.divisionName
-          : item?.name
-          ? item?.name
-          : '',
-        headerDivisionName: item?.headerDivisionName ?? item?.name,
-        code: item?.code ? item?.code : '',
-        headerDivision: item?.headerDivisionCode
-          ? item?.headerDivisionCode
-          : '',
+        subCategoryName: item?.subCategoryName ? item?.subCategoryName : '',
+        categoryName: item?.categoryName?.label ?? '',
+        subCategoryCode: item?.subCategoryCode ? item?.subCategoryCode : '',
+        categoryCode: item?.categoryCode ? item?.categoryCode : '',
         actions: (
           <View
             style={{
@@ -255,16 +308,13 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
                 setCurrentEdit(
                   screen === 'Divisions'
                     ? {
-                        name: item?.divisionName,
-                        code: item?.code,
-                        headDivision: {
-                          label: item?.headerDivision ?? '',
-                          value: item?.headerDivision ?? '',
-                        },
+                        name: item?.subCategoryName,
+                        code: item?.subCategoryCode,
+                        headDivision: item?.categoryName,
                       }
                     : {
-                        name: item?.headerDivisionName ?? item?.name,
-                        code: item?.code,
+                        name: item?.categoryName ?? '',
+                        code: item?.categoryCode ?? '',
                       }
                 );
               }}
@@ -341,29 +391,19 @@ export const BulkUploadDivision: React.FC<BulkDivisionsProps> = ({
       return screen === 'Divisions'
         ? {
             companyCode: companyCode,
-            divisionName: i?.divisionName
-              ? i?.divisionName
-              : i?.name
-              ? i?.name
-              : '',
-            code: i?.code ? i?.code : '',
+            divisionName: i?.subCategoryName ? i?.subCategoryName : '',
+            code: i?.subCategoryCode ? i?.subCategoryCode : '',
             isActive: true,
             stateCode: '',
-            headDivisionCode: i?.headerDivisionCode
-              ? i?.headerDivisionCode
-              : i?.headerDivisionCode?.value
-              ? i?.headerDivisionCode?.value
+            headDivisionCode: i?.categoryName?.value
+              ? i?.categoryName?.value
               : '',
             isDefault: false,
           }
         : {
             companyCode: companyCode,
-            name: i?.headerDivisionName
-              ? i?.headerDivisionName
-              : i?.name
-              ? i?.name
-              : '',
-            code: i?.code ? i?.code : '',
+            name: i?.categoryName ? i?.categoryName : '',
+            code: i?.categoryCode ? i?.categoryCode : '',
             isActive: true,
             isDefault: false,
           };

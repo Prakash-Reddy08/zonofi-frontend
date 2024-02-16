@@ -10,6 +10,8 @@ import Icon from 'react-native-easy-icon';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { LineData } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
+import Popup from 'reactjs-popup';
+import { PopupActions } from 'reactjs-popup/dist/types';
 
 interface ViewProductCard {
   orderline: LineData;
@@ -18,13 +20,15 @@ type stylekey =
   | 'container'
   | 'greyText'
   | 'blackText'
-  | 'totalItemText'
-  | 'divider';
+  | 'blackText12'
+  | 'divider'
+  | 'popupContent';
 
 const getStyles = (theme: Theme): Record<stylekey, React.CSSProperties> => ({
   container: {
     background: '#FFFFFF',
     boxShadow: '0px 3px 6px #00000014',
+
     borderRadius: 8,
     padding: 16,
     display: 'flex',
@@ -40,7 +44,7 @@ const getStyles = (theme: Theme): Record<stylekey, React.CSSProperties> => ({
     fontSize: 14,
     color: colors.raisinBlack.primary,
   },
-  totalItemText: {
+  blackText12: {
     ...theme.fontConfig.regular,
     fontSize: 12,
     color: colors.raisinBlack.secondary,
@@ -51,11 +55,22 @@ const getStyles = (theme: Theme): Record<stylekey, React.CSSProperties> => ({
     width: '100%',
     marginBlock: 8,
   },
+  popupContent: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 4,
+    padding: 6,
+    background: '#ffffff',
+    boxShadow: '0px 3px 6px #00000014',
+    border: '1px solid #dfe0e0',
+    borderRadius: 6,
+  },
 });
 
 export const ViewProductCard: React.FC<ViewProductCard> = ({ orderline }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
+  const taxInfoPopupRef = React.useRef<PopupActions>(null);
   const tagStyle = {
     text: theme.status.success,
     borderColor: colors.transparent.color,
@@ -63,8 +78,37 @@ export const ViewProductCard: React.FC<ViewProductCard> = ({ orderline }) => {
     borderRadius: 4,
   };
 
+  const getTaxInfoPopup = (taxCategory: string, taxAmount: string) => (
+    <Popup
+      ref={taxInfoPopupRef}
+      trigger={
+        <div>
+          <Icon
+            type="antdesign"
+            name="infocirlce"
+            size={10}
+            color={colors.gray.opacity80}
+          />
+        </div>
+      }
+      on={['hover']}
+      closeOnDocumentClick
+      contentStyle={styles.popupContent}
+    >
+      <div style={{ display: 'flex', gap: 4 }}>
+        <div style={styles.greyText}>Tax Category:</div>
+        <div style={styles.blackText12}>{taxCategory}</div>
+      </div>
+      <div style={{ display: 'flex', gap: 4 }}>
+        <div style={styles.greyText}>Tax Amount:</div>
+        <div style={styles.blackText12}>
+          {getFormattedAmount(Number(taxAmount))}
+        </div>
+      </div>
+    </Popup>
+  );
   return (
-    <main style={styles.container}>
+    <main className="product-card">
       <section
         style={{
           display: 'flex',
@@ -130,16 +174,13 @@ export const ViewProductCard: React.FC<ViewProductCard> = ({ orderline }) => {
             gap: 2,
           }}
         >
-          <div style={styles.totalItemText}>{`Total: ${getFormattedAmount(
+          <div style={styles.blackText12}>{`Total: ${getFormattedAmount(
             Number(orderline.linePriceWithTax ?? 0)
           )}`}</div>
-
-          <Icon
-            type="antdesign"
-            name="infocirlce"
-            size={10}
-            color={colors.gray.opacity80}
-          />
+          {getTaxInfoPopup(
+            orderline?.taxLines?.[0]?.taxCategory ?? '',
+            orderline?.taxLines?.[0]?.taxAmount ?? '0'
+          )}
         </div>
       </footer>
     </main>

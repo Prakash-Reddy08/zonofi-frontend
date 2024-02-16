@@ -33,7 +33,6 @@ interface MessageActionsProps {
   onForwardMessage: () => void;
   onEditMessage: () => void;
   onCreateThread: () => void;
-  className: string;
 }
 
 export const MessageActions: React.FC<MessageActionsProps> = ({
@@ -41,7 +40,6 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
   onForwardMessage,
   onEditMessage,
   onCreateThread,
-  className,
 }) => {
   const pubnub = usePubNub();
   const navigate = useNavigate();
@@ -222,7 +220,7 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
 
   return (
     <>
-      <div className={className}>
+      <div className={`actions actions__${isOwn ? 'left' : 'right'}`}>
         {requiredActions.map(({ condition, icon, tooltip }, index) =>
           condition ? (
             <Tooltip key={index} title={tooltip}>

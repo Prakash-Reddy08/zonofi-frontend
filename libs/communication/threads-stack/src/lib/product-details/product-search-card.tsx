@@ -26,6 +26,8 @@ export const ProductSearchCard: React.FC<Props> = ({
           product={product}
           updateEditableData={updateEditableData}
           editlines={editlines}
+          currentIndex={index}
+          linesCount={productData.length}
         />
       ))}
     </div>
