@@ -19,7 +19,7 @@
   justify-content: var(--header__justifyContent);
   padding: var(--header__padding);
   border-bottom: var(--header__border);
-  height: 80px;
+  height: 58px;
   box-shadow: 0px 3px 10px 0px #00000014;
   z-index: 4;
   background: white;
@@ -33,7 +33,7 @@
 
     &__text {
       color: var(--chat--light__color--1);
-      font-size: 24px;
+      font-size: 18px;
       font-weight: 900;
     }
 
