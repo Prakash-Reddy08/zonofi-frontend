@@ -1223,6 +1223,7 @@ export interface Theme {
       secondary: string;
     };
     tab: string;
+    selectedTab: string;
   };
   tag: string;
   calendar: {

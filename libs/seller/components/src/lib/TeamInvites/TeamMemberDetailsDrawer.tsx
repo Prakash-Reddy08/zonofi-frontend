@@ -62,7 +62,11 @@ export const TeamMemberDetailsDrawer: React.FC<
           focused={focus}
           text="Details"
           width={45}
-          icon={focus ? <img src={Z_SVGS.FileGreen} /> : <Z_SVGS.FileIcon />}
+          icon={
+            <Z_SVGS.FileIcon
+              color={focus ? theme.drawer.selectedTab : theme.text.primary}
+            />
+          }
         />
       ),
       tabView: (
@@ -84,11 +88,9 @@ export const TeamMemberDetailsDrawer: React.FC<
           text="Divisions"
           width={62}
           icon={
-            focus ? (
-              <img src={Z_SVGS.DivisionActive} />
-            ) : (
-              <Z_SVGS.DivisionsIcon />
-            )
+            <Z_SVGS.DivisionsIcon
+              color={focus ? theme.drawer.selectedTab : theme.text.primary}
+            />
           }
         />
       ),
@@ -110,11 +112,9 @@ export const TeamMemberDetailsDrawer: React.FC<
           text="Roles and Access"
           marginLeft={-24}
           icon={
-            focus ? (
-              <img src={Z_SVGS.UserAccessActive} />
-            ) : (
-              <Z_SVGS.UserAccessIcon />
-            )
+            <Z_SVGS.UserAccessIcon
+              color={focus ? theme.drawer.selectedTab : theme.text.primary}
+            />
           }
           width={123}
         />
@@ -136,11 +136,9 @@ export const TeamMemberDetailsDrawer: React.FC<
           text="CFA"
           width={62}
           icon={
-            focus ? (
-              <img src={Z_SVGS.DivisionActive} />
-            ) : (
-              <Z_SVGS.DivisionsIcon />
-            )
+            <Z_SVGS.DivisionsIcon
+              color={focus ? theme.drawer.selectedTab : theme.text.primary}
+            />
           }
         />
       ),
@@ -195,4 +193,3 @@ export const TeamMemberDetailsDrawer: React.FC<
 };
 
 export default TeamMemberDetailsDrawer;
-
