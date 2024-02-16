@@ -66,7 +66,6 @@ const sortProductsData = (
 };
 
 export const RecommendedProducts = ({
-  onOpenDrawer,
   pageNo,
   pageSize,
   setStartRecord,
@@ -248,7 +247,6 @@ export const RecommendedProducts = ({
         isError={productsResponse.isError}
         isUninitialized={productsResponse.isUninitialized}
         isProductsReset={isProductsReset}
-        onOpenDrawer={onOpenDrawer}
         error={productsResponse.error}
         selectedCfa={selectedCfa}
       />
