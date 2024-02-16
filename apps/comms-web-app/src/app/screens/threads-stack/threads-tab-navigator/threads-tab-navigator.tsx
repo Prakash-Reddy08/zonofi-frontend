@@ -23,6 +23,7 @@ const ThreadsTabNavigator: React.FC = () => {
           fontSize: 12,
           color: label !== 'Customers' ? '#808285' : '#285376',
           textTransform: 'none',
+          width: 120,
         }}
         label={
           <span
@@ -47,7 +48,7 @@ const ThreadsTabNavigator: React.FC = () => {
       onChange={(e, newVal) => {
         setTabValue(newVal);
       }}
-      style={{ width: '100%', minHeight: '62px' }}
+      style={{ width: 360, minHeight: '62px' }}
     >
       {tabContent.map((item) => renderTab(item))}
     </Tabs>

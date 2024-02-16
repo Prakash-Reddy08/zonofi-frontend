@@ -85,11 +85,13 @@ export const ThreadsListLeftContainer: React.FC = () => {
         ...globalStyles.flexColAlCenterJcFlexStart,
         ...globalStyles.flex1,
         ...globalStyles.height100,
+        background: 'white',
       }}
     >
-      <ThreadsSidePanelHeader />
+      {/* <ThreadsSidePanelHeader /> */}
+      <ThreadsSidePanelSearch />
+
       <ThreadsTabNavigator />
-      {/* <ThreadsSidePanelSearch /> */}
       <ThreadsSidePanelList />
       {/* <CreateThreadButton /> */}
     </div>
