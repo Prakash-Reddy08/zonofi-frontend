@@ -49,7 +49,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     ...globalStyles.displayFlex,
     ...globalStyles.flexColumn,
     ...globalStyles.flexColJcSpaceBetn,
-    width: 260,
+    width: 360,
     minHeight: '86.5vh',
     borderRight: `1px solid ${theme.communication.userChatBubbleBg}`,
   },

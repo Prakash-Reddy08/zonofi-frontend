@@ -21,7 +21,7 @@ export const Avatar: React.FC<AvatarProps> = ({
   size,
   emoji,
 }) => {
-  const fontSize = { small: 16, medium: 24, large: 32, mini: 10, x_mini: 8 };
+  const fontSize = { small: 14, medium: 24, large: 32, mini: 10, x_mini: 8 };
   return (
     <div
       className={`pn-avatar pn-avatar__${size}`}

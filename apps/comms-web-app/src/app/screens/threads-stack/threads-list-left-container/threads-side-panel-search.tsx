@@ -51,7 +51,7 @@ export const ThreadsSidePanelSearch: React.FunctionComponent<
           style={{
             display: 'flex',
             justifyContent: 'center',
-            height: 42,
+            height: 52,
             marginLeft: 16,
             width: 'auto',
           }}

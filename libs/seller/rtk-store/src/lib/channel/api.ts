@@ -18,6 +18,7 @@ import {
   ChannelMedia,
 } from './model';
 import { commsSlice, updateChannelMemberRoleLoader } from './slice';
+import { MessagePayload } from '../message';
 
 export const communicationApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -335,6 +336,18 @@ export const communicationApi = Api.injectEndpoints({
         return { url: `channels/media`, method: 'GET', params: { id: arg } };
       },
     }),
+    publishMessage: builder.mutation<
+      void,
+      { sellerWorkspaceId: string; channelId: string; message: MessagePayload }
+    >({
+      query(arg) {
+        return {
+          url: 'hub/communication-v2/api/communicate/send',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -355,4 +368,5 @@ export const {
   useAcceptChannelInviteMutation,
   useGetChannelNameMutation,
   useLazyGetAllMediaQuery,
+  usePublishMessageMutation,
 } = communicationApi;

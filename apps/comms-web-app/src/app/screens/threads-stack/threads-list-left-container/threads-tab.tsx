@@ -55,7 +55,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
   textBlack: {
     ...theme.fontConfig.regular,
     fontSize: 14,
-    color: colors.raisinBlack.secondary,
+    color: 'black',
     textOverflow: 'ellipsis',
     overflow: 'hidden',
     minWidth: 0,
@@ -68,7 +68,7 @@ const getStyles = (theme: Theme): Record<string, React.CSSProperties> => ({
     cursor: 'pointer',
     paddingInline: 4,
     paddingBlock: 12,
-    borderBottom: '1px #BFC0C2 solid',
+    // borderBottom: '1px #BFC0C2 solid',
   },
   unreadCount: {
     ...theme.fontConfig.semiBold,
@@ -112,14 +112,14 @@ export const ThreadsTab: React.FC<IThreadsTab> = ({ tab }) => {
     <div
       style={{
         ...styles.container,
-        backgroundColor: currentThread === tab.id ? 'white' : 'transparent',
+        backgroundColor: currentThread === tab.id ? '#ECF0F5' : 'transparent',
       }}
       onClick={onPress}
     >
       <Avatar
         title={tab.channelName || tab.description || tab.id}
         id={tab.id}
-        size={'mini'}
+        size={'small'}
       />
       <div
         style={{

@@ -26,8 +26,8 @@ import moment from 'moment';
 import _ from 'lodash';
 import {
   ChannelListItem,
-  publishMessage,
   useGetNestedChannelList,
+  usePublishMessage,
 } from '@zonofi/comms-helpers';
 import Icon from 'react-native-easy-icon';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
@@ -46,6 +46,8 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
 }) => {
   const pubnub = usePubNub();
   const { theme } = useContext(ThemeContext);
+  const publishFunction = usePublishMessage(pubnub);
+
   const [text, setText] = useState('');
   const message = envelope.message as MessagePayload;
   const channelsList = useGetNestedChannelList();
@@ -165,13 +167,7 @@ export const ForwardMessage: React.FC<ForwardMessageProps> = ({
       data: env,
     } as MessagePayload;
 
-    await publishMessage(
-      pubnub,
-      channel,
-      msg,
-      userDetails?.id,
-      type === 'thread'
-    );
+    publishFunction.publishMessage(channel, msg, userDetails?.id);
   };
 
   return (
