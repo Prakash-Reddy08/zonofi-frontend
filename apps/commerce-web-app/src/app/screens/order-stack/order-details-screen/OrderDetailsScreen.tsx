@@ -48,6 +48,11 @@ import {
   UpdatedLine,
   ModifiedQtyInput,
   getSearchActiveScreen,
+  useGetCustomerLedgerMutation,
+  useLazyGetConfigDetailsQuery,
+  CreditLimitStrategy,
+  ConfigModule,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -107,6 +112,7 @@ export const OrderDetailsScreen: React.FC = () => {
     getPrincipalWorkspaceDetails
   );
   const workspaceId = principalWorkspaceDetails?.sellerId;
+  const workspaceId_ = useAppSelector(getWorkspaceId)
   const cfaView = principalWorkspaceDetails.isCfa;
   const selectedPrincipalName = principalWorkspaceDetails.spaceName;
   const [fetch, response] = useGetOrderDetailsMutation();
@@ -130,8 +136,49 @@ export const OrderDetailsScreen: React.FC = () => {
   const [successfulReorderCount, setSuccessfulReorderCount] = useState(0);
   const [importSource, setImportSource] = useState('');
   const [openAuditLogs, setOpenAuditLogs] = useState(false);
+  const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
+
+  const showCreditLimit =
+    configDetailsRes?.data?.config?.displayCreditLimitStrategy ===
+    CreditLimitStrategy.DIVISON_CREDIT_LIMIT;
+
+  const [fetchCustomerLedger, responseCustomerLedger] =
+    useGetCustomerLedgerMutation();
 
   const [reorderFailProducts, setReorderFailProducts] = useState([]);
+
+  const creditLimit = useMemo(
+    () => responseCustomerLedger.data?.creditLimit,
+    [responseCustomerLedger]
+  );
+
+  useEffect(() => {
+    if (response?.data && response?.isSuccess) {
+      const payloadData = {
+        sellerWorkspaceId: workspaceId_,
+        inviteId: response?.data?.customerId,
+        startDate: moment(
+          new Date(moment().subtract(30, 'days').format('YYYY-MM-DD'))
+        ).format('YYYY-MM-DD'),
+        endDate: moment(new Date(moment().format('YYYY-MM-DD'))).format(
+          'YYYY-MM-DD'
+        ),
+        divisionId: !_.isEmpty(response?.data?.divisions)
+          ? response?.data?.divisions[0]?.divisionId
+          : '',
+        searchKey: '',
+      };
+      fetchCustomerLedger(payloadData);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    getConfigDetails({
+      workspaceId: workspaceId,
+      module: ConfigModule.CREDIT_LIMIT,
+      rollback: false,
+    });
+  }, []);
 
   const [sortDirection, setSortDirection] = useState('DESC');
 
@@ -1260,6 +1307,19 @@ export const OrderDetailsScreen: React.FC = () => {
         unconfirmedLines={unconfirmedLines}
         isConfirming={updateCoNumberResponse?.isLoading}
         coPopUpRef={coPopUpRef}
+        poFileDetails={{
+          importSource: OrderDetailsSummaryRes?.data?.poFile?.importSource,
+          documentDate: OrderDetailsSummaryRes?.data?.documentDate,
+        }}
+        onPoFileDownload={
+          response?.data?.poFile?.importSource === 'upload'
+            ? () =>
+                downloadPoFileDetails({
+                  workspaceId,
+                  poFileId: response?.data?.poFile.id,
+                })
+            : undefined
+        }
       />
       <MultiToast
         toastsInfoList={[
@@ -1287,15 +1347,17 @@ export const OrderDetailsScreen: React.FC = () => {
       <OrderDetailsSummary
         summary={OrderDetailsSummaryRes?.data}
         isCfaView={cfaView}
-        onDownload={
-          response?.data?.poFile?.importSource === 'upload'
-            ? () =>
-                downloadPoFileDetails({
-                  workspaceId,
-                  poFileId: response?.data?.poFile.id,
-                })
-            : undefined
-        }
+        showCreditLimit={showCreditLimit}
+        creditLimit={creditLimit}
+        // onDownload={
+        //   response?.data?.poFile?.importSource === 'upload'
+        //     ? () =>
+        //         downloadPoFileDetails({
+        //           workspaceId,
+        //           poFileId: response?.data?.poFile.id,
+        //         })
+        //     : undefined
+        // }
       />
       <LinearGradientCard
         cardStyle={{

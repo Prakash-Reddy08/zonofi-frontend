@@ -34,8 +34,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Hoverable } from 'react-native-web-hover';
 import { ConfirmOrderButton } from '../confirm-order-button/confirm-order-button';
+import OrderTypeTag from '../order-type-tag/order-type-tag';
 
 /* eslint-disable-next-line */
+
+interface poFileDetails {
+  importSource: string;
+  documentDate: string;
+}
 export interface OrderDetailsHeaderProps {
   value?: string;
   tagRequired?: boolean;
@@ -44,6 +50,7 @@ export interface OrderDetailsHeaderProps {
   isCfaView: boolean;
   onSubmit?: () => void;
   onDownload?: () => void;
+  onPoFileDownload?: () => void;
   isDownloading?: boolean;
   invoices?: { id: string; invoiceNumber: string }[];
   selectedIds?: number[];
@@ -64,6 +71,7 @@ export interface OrderDetailsHeaderProps {
   unconfirmedLines?: boolean;
   isConfirming?: boolean;
   coPopUpRef: Ref<any>;
+  poFileDetails?: poFileDetails;
 }
 
 interface HoverableButtonProps {
@@ -72,6 +80,8 @@ interface HoverableButtonProps {
   disabled: boolean;
   onClick: any;
 }
+
+
 
 export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   value,
@@ -82,6 +92,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   onSubmit,
   isDownloading = false,
   onDownload,
+  onPoFileDownload,
   invoices,
   selectedIds,
   onReorder,
@@ -101,6 +112,7 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
   unconfirmedLines,
   isConfirming,
   coPopUpRef,
+  poFileDetails
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -418,8 +430,18 @@ export const OrderDetailsHeader: React.FC<OrderDetailsHeaderProps> = ({
         >
           {value}
         </Text>
+        <View style={{marginLeft: 6}}> 
+        <OrderTypeTag
+          type={poFileDetails ? poFileDetails?.importSource : ''}
+          category="Order"
+          fileDateTime={poFileDetails && poFileDetails?.documentDate}
+          downloadFile={onPoFileDownload}
+          showInfo={poFileDetails?.importSource  === 'upload'}
+        />
+        </View>
+
         {tagRequired && status && (
-          <View style={{ marginLeft: 20 }}>
+          <View style={{ marginLeft: 6}}>
             <OrderStatusTags orderStatus={status} inList={false} />
           </View>
         )}
@@ -702,7 +724,8 @@ const styles = StyleSheet.create({
   },
   left: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
+
   },
   right: {
     flexDirection: 'row',
