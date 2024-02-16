@@ -98,21 +98,7 @@ export const SchemesScreen: React.FC = () => {
   const hasPromotions = response?.data?.promotions.length > 0;
   const [showSearchCard, setShowSearchCard] = useState(true);
 
-  const schemesConfig = UseTableConfigSelector('Schemes');
-
-  const columnConfig = React.useMemo(
-    () =>
-      isZonoDigital
-        ? {
-            ...schemesConfig,
-            pts: {
-              ...schemesConfig?.pts,
-              name: 'Buyer Price',
-            },
-          }
-        : schemesConfig,
-    [isZonoDigital]
-  );
+  const columnConfig = UseTableConfigSelector('Schemes');
 
   React.useEffect(() => {
     if (searchTerm.length === 0) {
