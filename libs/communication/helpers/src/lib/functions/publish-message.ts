@@ -41,7 +41,6 @@ const updateLatestMessageInChannelMetaData = async (
       dispatch(
         upsertChannel({
           [channelId]: {
-            channelType: 'TH',
             latestMessage: message,
             latestMessageTimeToken: Date.now() + '0000',
           },

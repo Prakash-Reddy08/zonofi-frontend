@@ -19,6 +19,11 @@
   flex: 1;
   overflow: hidden;
 
+  ::placeholder {
+    letter-spacing: -0.12px;
+    color: var(--chat--light__color--3);
+  }
+
   &__emoji-picker {
     bottom: var(--input__emoji-picker__bottom);
     left: var(--input__emoji-picker__left);

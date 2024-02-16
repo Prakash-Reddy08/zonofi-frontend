@@ -43,6 +43,10 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
   if (deleted) return null;
 
+  const isValidMessageType = Object.values(MessageType).includes(type);
+
+  if (!isValidMessageType) return null;
+
   const msgUuid = uuid || publisher || '';
   const isIssueThread = type === MessageType.ISSUE;
   const isOwn = !isIssueThread && isOwnMessage(pubnub, msgUuid);
