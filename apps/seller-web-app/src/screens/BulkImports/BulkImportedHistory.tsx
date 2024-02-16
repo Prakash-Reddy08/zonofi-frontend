@@ -18,6 +18,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
+  TableSkeleton,
 } from '@zonofi/shared';
 
 import {
@@ -81,38 +82,7 @@ export const BulkImports: React.FC = () => {
 
   const { saveAsCsv } = useJsonToCsv();
 
-  const [editableData, setEditableData] = useState<any>([
-    {
-      fileName: 'cfaMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Cfa Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Processing',
-    },
-    {
-      fileName: 'productMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Product Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Failed',
-    },
-    {
-      fileName: 'customersMasters.csv',
-      timeOfUpload: '27/04/2024 11:23 am',
-      taskType: 'Customer Master',
-      noOfRecords: '20',
-      processed: '15',
-      uploaded: '10',
-      failed: '3',
-      taskStatus: 'Success',
-    },
-  ]);
+  const [editableData, setEditableData] = useState<any>([]);
 
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
@@ -644,11 +614,15 @@ export const BulkImports: React.FC = () => {
           />
           <AppliedSmartFilterView />
         </View>
-        <AllInclusiveTable
-          columns={columns}
-          data={getRowCellDataMap(editableData ?? []) ?? []}
-          wrapperClassName="fixActionColumn"
-        />
+        {importsResponse?.isFetching ? (
+          <TableSkeleton columnCount={5} />
+        ) : (
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(editableData ?? []) ?? []}
+            wrapperClassName="fixActionColumn"
+          />
+        )}
       </>
     </LinearGradientCard>
   );
