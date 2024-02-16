@@ -17,6 +17,24 @@
   --border__color: #dfe0e0;
 }
 
+@keyframes animate-width {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-order-drawer-left-to-right {
+  animation-name: animate-width;
+  -webkit-animation-name: animate-width;
+  animation-duration: 500ms; 
+  animation-delay: 0s; 
+  animation-iteration-count: 1;
+  animation-direction: normal;
+}
+
 .order-drawer {
   border-radius: 4px;
   display: flex;
@@ -301,8 +319,8 @@
       justify-content: center;
       align-items: center;
       flex: 1;
-      font: normal normal 600 14px/20px var(--font-semibold);
-      color: var(--font-black__color);
+      font: normal normal 600 18px/20px var(--font-semibold);
+      color: var(--item--header__color);
     }
   }
 
