@@ -408,26 +408,31 @@ export type BulkProductColumnKey =
   | 'action';
 
 export type BulkCustomersColumnKey =
+  | 'firmName'
   | 'customerName'
   | 'customerCode'
-  | 'actions'
-  | 'actionLocking'
-  | 'customerPhone'
-  | 'emailId'
+  | 'mobileNumber'
+  | 'email'
+  | 'cfa'
+  | 'division'
   | 'gstNumber'
   | 'cstNumber'
-  | 'dlNumber'
-  | 'dlExpiry'
-  | 'shippingAddress1'
-  | 'shippingAddress2'
-  | 'companyName'
-  | 'physicalAddress1'
-  | 'physicalAddress2'
-  | 'postalCode'
-  | 'stateCode'
-  | 'countryCode'
-  | 'cityName'
-  | 'cfa';
+  | 'licenseNumber'
+  | 'licenseExpiryDate'
+  | 'grossCreditLimit'
+  | 'creditLimitPeriod'
+  | 'addressLine1'
+  | 'addressLine2'
+  | 'city'
+  | 'pinCode'
+  | 'state'
+  | 'shippingAddressIsSameAsPhysicalAddress'
+  | 'shippingAddressLine1'
+  | 'shippingAddressLine2'
+  | 'shippingPinCode'
+  | 'shippingCity'
+  | 'shippingState'
+  | 'actions';
 
 export type BulkCfaCoulmnkey =
   | 'cfaName'
@@ -440,14 +445,14 @@ export type BulkCfaCoulmnkey =
   | 'actions';
 
 export type BulkDivisionColumnkey =
-  | 'subCategoryName'
-  | 'subCategoryCode'
-  | 'categoryName'
+  | 'divisionName'
+  | 'divisionCode'
+  | 'headDivisionName'
   | 'actions';
 
 export type BulkHeadDivisionColumnKey =
-  | 'categoryName'
-  | 'categoryCode'
+  | 'headDivisionName'
+  | 'headDivisionCode'
   | 'actions';
 
 export type CfaSelectCustomerColumnKey =
@@ -1223,6 +1228,7 @@ export interface Theme {
       secondary: string;
     };
     tab: string;
+    selectedTab: string;
   };
   tag: string;
   calendar: {

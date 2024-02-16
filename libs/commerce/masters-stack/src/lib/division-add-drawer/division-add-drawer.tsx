@@ -309,13 +309,15 @@ export const DivisionAddDrawer: React.FC<DivisionAddDrawerProps> = ({
     const obj =
       selectedTab === 1
         ? {
-            subCategoryName: bulkDivisionRow?.name,
-            subCategoryCode: bulkDivisionRow?.code,
-            categoryName: bulkDivisionRow?.headDivision,
+            divisionName: bulkDivisionRow?.name,
+            divisionCode: bulkDivisionRow?.code,
+            headDivisionName: bulkDivisionRow?.headDivision,
           }
         : {
-            categoryName: bulkDivisionRow?.name ? bulkDivisionRow?.name : '',
-            categoryCode: bulkDivisionRow?.code,
+            headDivisionName: bulkDivisionRow?.name
+              ? bulkDivisionRow?.name
+              : '',
+            headDivisionCode: bulkDivisionRow?.code,
           };
     handleBulkEdit && handleBulkEdit(obj);
     onCloseAddDivisionDrawer(true);

@@ -4,7 +4,7 @@ export const bulkHeadDivisionUploadConfig: Record<
   BulkHeadDivisionColumnKey,
   ColumnConfig
 > = {
-  categoryName: { name: 'Header Division Name' },
-  categoryCode: { name: 'Code' },
+  headDivisionName: { name: 'Head Division Name' },
+  headDivisionCode: { name: 'Head Division Code' },
   actions: { name: '', field: 'component' },
 };

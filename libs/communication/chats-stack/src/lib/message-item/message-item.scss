@@ -10,7 +10,7 @@
   --text-white: var(--chat--light__background--1);
   --issue-marker: 2px solid var(--chat--light__border--1);
   --msg-own__background: var(--chat--light__hover--1);
-  --msg__background: var(--chat--light__background--3);
+  --msg__background: var(--chat--light__background--4);
   --msg-hover__background: var(--chat--light__hover--3);
 
   --actions-color: var(--chat--light__color--2);
@@ -30,7 +30,8 @@
   flex-direction: row;
 
   &:hover {
-    background: var(--msg-hover__background);
+    background: 'transparent';
+    // var(--msg-hover__background);
   }
 
   &__own {
@@ -152,6 +153,7 @@
 
           .file-wrapper {
             border-radius: 4px;
+            background: var(--text-white);
             border: 1px solid var(--chat--light__color--3);
             padding: 12px 16px;
             display: flex;
@@ -181,7 +183,7 @@
 
             &.image {
               border: var(--msg__reaction__border);
-              background: var(--msg-list__background);
+              background: var(--text-white);
               position: absolute;
               top: 4px;
               right: 4px;
@@ -230,6 +232,7 @@
           flex-direction: row;
           justify-content: space-between;
           align-items: center;
+          background: var(--text-white);
 
           &__textarea {
             background: transparent;
@@ -279,6 +282,7 @@
         cursor: pointer;
         align-items: center;
         width: 220px;
+        margin-left: 40px;
 
         .contents {
           display: flex;
@@ -311,10 +315,10 @@
         }
 
         &:hover {
-          background: var(--msg-list__background);
+          background: var(--text-white);
           padding: 4px;
           border-radius: 8px;
-          border: var(--msg__reaction--hover__border);
+          border: var(--border);
           align-items: center;
           box-shadow: 0px 3px 4px var(--chat--light-shadow);
           justify-content: space-between;
@@ -341,7 +345,7 @@
     cursor: pointer;
     display: none;
     font-size: 22px;
-    position: absolute;
+    position: relative;
     top: 15px;
     flex-direction: row;
     background: var(--actions-background);
@@ -351,11 +355,11 @@
     box-shadow: var(--boxShadow);
 
     &__left {
-      left: 20px;
+      left: 50px;
     }
 
     &__right {
-      right: 20px;
+      right: 50px;
     }
 
     & > * {

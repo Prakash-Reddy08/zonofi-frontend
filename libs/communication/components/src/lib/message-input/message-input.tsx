@@ -154,6 +154,7 @@ export const useMessageInputCore = (props: CommonMessageInputProps) => {
     } finally {
       setLoader(false);
     }
+    setText('');
   };
 
   const startTypingIndicator = async () => {

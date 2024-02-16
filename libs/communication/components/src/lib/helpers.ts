@@ -17,6 +17,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import Pubnub from 'pubnub';
 import _ from 'lodash';
+import { MessageType } from '@zonofi/shared';
 
 export const getNameInitials = (name: string): string => {
   if (!name || !name.length) return '';
@@ -340,4 +341,28 @@ export function findThreadIdByUUID(action: MessageAction, uuid: string) {
 
 export const isOwnMessage = (pubnub: Pubnub, uuid: string) => {
   return pubnub.getUUID() === uuid;
+};
+
+export const updateMessageForThread = (
+  envelope: MessageEnvelope
+): MessagePayload => {
+  const { message, actions } = envelope;
+  const { text, type, media } = message;
+  const editedText = (
+    Object.entries(actions?.['updated'] || {}).pop() || []
+  ).shift() as string;
+  const deletedMedia = Object.keys(actions?.['deletedMedia'] || {}) || [];
+
+  const msgMedia = media?.filter((media) => !deletedMedia.includes(media._id));
+
+  const updatedMessage: MessagePayload = {
+    ...message,
+    text: editedText || text || '',
+    media: msgMedia,
+    sType: type,
+    type: MessageType.ISSUE,
+    chnType: 'TH',
+  };
+
+  return updatedMessage;
 };

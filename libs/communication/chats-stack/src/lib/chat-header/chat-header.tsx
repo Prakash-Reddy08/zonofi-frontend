@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import './chat-header.scss';
 import { Avatar } from '../avatar';
-import { COMMS_SVGS } from '@zonofi/communication-components';
 import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
@@ -15,7 +14,6 @@ import {
   titleTruncate,
   ChannelTypeEnum,
 } from '@zonofi/shared';
-import { Tooltip } from '@mui/material';
 import { useGetLoggedInUserType } from '@zonofi/seller-utilities';
 import Icon from 'react-native-easy-icon';
 
@@ -23,7 +21,7 @@ interface ChatHeaderProps {
   openDetailsDrawer: (val: ChannelDetailsTabs) => void;
 }
 
-function toTitleCase(str) {
+function toTitleCase(str = '') {
   return str.replace(/\w\S*/g, function (txt) {
     return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
   });
@@ -67,7 +65,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
 
   const namesString = customers
     ?.map((obj, index, array) =>
-      index === array.length - 1
+      index === array.length - 1 && teamMembers?.length === 0
         ? toTitleCase(obj?.companyName?.toLowerCase())
         : toTitleCase(obj?.companyName?.toLowerCase()) + ', '
     )

@@ -18,7 +18,7 @@ export const CartCard: React.FC<CartCardProps> = ({ index, data }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  const PtsText = isPharmConnect ? 'PTS' : 'Buyer Price';
+  const PtsText = isPharmConnect ? 'PTS' : 'Buying Price';
   return (
     <View
       style={{

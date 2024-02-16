@@ -8,7 +8,6 @@ import {
   CustomFooter,
   GradientButton,
   LoadingSpinner,
-  MessageType,
   PlainButton,
   SHARED_SVGS,
   ThemeContext,
@@ -32,7 +31,7 @@ import {
   useChangeChannelMemberRoleMutation,
   useCreateIssueThreadMutation,
 } from '@zonofi/seller-rtk-store';
-
+import { updateMessageForThread } from '@zonofi/communication-components';
 import { TouchableOpacity, Image, Text } from 'react-native';
 import { MenuItem, Select } from '@mui/material';
 import { Spinner } from 'react-bootstrap';
@@ -103,15 +102,12 @@ export const AddThreadMembersTable: React.FC<AddThreadMembersTableProps> = ({
   const isStartThreadDisabled = threadMemberList.length === 0;
 
   useEffect(() => {
-    const { message, actions, channel, timetoken } = messageEnvelope;
+    const { channel, timetoken } = messageEnvelope;
+
     if (response.isSuccess) {
       if (!_.isArray(response.data)) {
         const threadId = response.data.id;
-        const updatedMessage = {
-          ...message,
-          sType: message.type,
-          type: MessageType.ISSUE,
-        };
+        const updatedMessage = updateMessageForThread(messageEnvelope);
         publishFunction.publishMessage(threadId, updatedMessage, uuid);
         pubnub.addMessageAction({
           channel: channel || '',

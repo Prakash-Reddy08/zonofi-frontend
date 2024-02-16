@@ -23,7 +23,8 @@ import {
   textInputValidate,
   Button,
   AddAction,
-  TexWithTruncate
+  TexWithTruncate,
+  getConfigBasedHeaderText,
 } from '@zonofi/shared';
 import {
   AddToCart,
@@ -57,7 +58,6 @@ export const useReactTableCell = (
 ) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   const defaultColor = theme.text.primary;
   const linkColor = theme.table.underline;
 
@@ -79,7 +79,7 @@ export const useReactTableCell = (
                 style={{
                   fontSize: 15,
                   marginLeft: 2,
-                  marginRight: -5
+                  marginRight: -5,
                 }}
               />
             }
@@ -247,7 +247,7 @@ export const useReactTableCell = (
             </TouchableOpacity>
           )}
 
-          {headerText}
+          {getConfigBasedHeaderText(headerText)}
           {extraElement &&
             extraElement.type !== 'linkButton' &&
             headerExtras(extraElement)}

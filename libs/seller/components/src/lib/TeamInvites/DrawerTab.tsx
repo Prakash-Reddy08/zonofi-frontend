@@ -31,7 +31,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         // borderBottomColor: focused
         //   ? theme.status.success
         //   : colors.transparent.color,
-        borderBottomColor: focused ? '#6BBE4D' : colors.transparent.color,
+        borderBottomColor: focused ? theme.drawer.selectedTab : colors.transparent.color,
         paddingVertical: 15,
         paddingHorizontal: 4,
         flexDirection: 'row',
@@ -47,7 +47,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         style={{
           fontFamily: theme.fontConfig.bold.fontFamily,
           fontSize: 14,
-          color: focused ? theme.status.success : theme.text.primary,
+          color: focused ? theme.drawer.selectedTab : theme.text.primary,
           marginLeft: 5,
           minWidth : width ?? 'none',
         }}

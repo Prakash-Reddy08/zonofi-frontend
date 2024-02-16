@@ -26,7 +26,6 @@ import { cloneDeep } from 'lodash';
 import { salesDaysList } from './constant';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface Props {
-  onOpenDrawer: (id: number) => void;
   pageNo: number;
   pageSize: number;
   setStartRecord: Dispatch<SetStateAction<number>>;
@@ -66,7 +65,6 @@ const sortProductsData = (
 };
 
 export const RecommendedProducts = ({
-  onOpenDrawer,
   pageNo,
   pageSize,
   setStartRecord,
@@ -248,7 +246,6 @@ export const RecommendedProducts = ({
         isError={productsResponse.isError}
         isUninitialized={productsResponse.isUninitialized}
         isProductsReset={isProductsReset}
-        onOpenDrawer={onOpenDrawer}
         error={productsResponse.error}
         selectedCfa={selectedCfa}
       />

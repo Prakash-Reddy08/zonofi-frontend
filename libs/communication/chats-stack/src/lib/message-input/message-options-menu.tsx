@@ -4,9 +4,8 @@ import {
   MessageType,
   getDocumentAsync,
 } from '@zonofi/shared';
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import Popup from 'reactjs-popup';
-import './message-options-menu.scss';
 
 /* eslint-disable-next-line */
 export interface MessageOptionsMenuProps {
@@ -17,7 +16,6 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   handleFileChange,
 }) => {
   const ref = useRef(null);
-  const [open, setOpen] = useState(false);
 
   const handleUpload = async (type: MessageType) => {
     const result = await getDocumentAsync({
@@ -50,21 +48,16 @@ export const MessageOptionsMenu: React.FC<MessageOptionsMenuProps> = ({
   return (
     <Popup
       ref={ref}
-      trigger={
-        <div style={{ color: open ? '#4481B4' : '#808285' }}>
-          <COMMS_SVGS.AddButton />
-        </div>
-      }
+      trigger={<COMMS_SVGS.AddButton className="options-icon" />}
       on={'click'}
-      position={'top right'}
-      onOpen={() => setOpen(true)}
-      onClose={() => setOpen(false)}
+      position={'top left'}
+      arrow={false}
     >
-      <div className="pn-options">
+      <div className="options-menu">
         {OPTIONS.map(({ image, onPress, text }) => (
-          <div className="pn-options-item" onClick={onPress}>
-            <span className="pn-options-item__image">{image}</span>
-            <span className="pn-options-item__text">{text}</span>
+          <div className="item" onClick={onPress}>
+            <span className="image">{image}</span>
+            <span className="text">{text}</span>
           </div>
         ))}
       </div>

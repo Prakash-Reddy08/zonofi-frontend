@@ -174,19 +174,33 @@ export const BulkImports: React.FC = () => {
 
   useEffect(() => {
     if (fileDataResponse?.isSuccess) {
-      const csvArray = fileDataResponse?.data?.records?.map(function (el) {
+      let data = fileDataResponse?.data?.records ?? [];
+      if (fileDataResponse?.data?.records[0]?.customerDetails) {
+        data = fileDataResponse?.data?.records?.map((i) => {
+          const newObj = {
+            ...i,
+            ...i?.customerDetails,
+            ...i?.customerDetails?.physicalAddress,
+            ...i?.customerDetails?.shippingAddress,
+            cfa: `"${i?.cfa?.map((i) => i?.cfaCode)?.join(',')}"`,
+          };
+
+          delete newObj.creditLimitDetails;
+          delete newObj.customerDetails;
+          delete newObj.phone2;
+          delete newObj.physicalAddress;
+          delete newObj.shippingAddress;
+          return newObj;
+        });
+      }
+
+      const csvArray = data?.map(function (el) {
         const val = Object.assign({}, el);
-        const emptyKeys =
-          Object.keys(val)?.filter(
-            (key) => val[key] === '' || val[key] === null
-          ) ?? [];
+
         Object.keys(val).map(function (key) {
-          if (
-            // !Array.isArray(val[key]) &&
-            // !emptyKeys.includes(key) &&
-            key?.toLowerCase() !== 'workspaceid'
-          ) {
-            // val[key] = val[key];
+          if (key?.toLowerCase() !== 'workspaceid') {
+            // eslint-disable-next-line no-self-assign
+            val[key] = val[key];
             headers[key] = _.startCase(key);
           }
         });
