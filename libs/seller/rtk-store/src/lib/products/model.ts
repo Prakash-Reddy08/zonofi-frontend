@@ -69,6 +69,30 @@ export interface ProductFormDetails {
   quantity: string;
 }
 
+export interface ProductUpload {
+  productName: string;
+  description: string;
+  skuCode: string;
+  upcCode: string;
+  hsnCode: string;
+  headDivisionCode: string;
+  divisionCode: string;
+  manufacturingDate: string;
+  expiryDate: string;
+  expiryBeforeAfter: string;
+  expiryPeriod: string;
+  buyerPrice: string;
+  sellerPrice: string;
+  mrp: string;
+  taxCategory: string;
+  minOrderQuantity: string;
+  maxOrderQuantity: string;
+  baseUnitOfMeasurement: string;
+  quantity: string;
+  packSize: string;
+  quantityMultiplier: string;
+}
+
 export interface CfaSummary {
   cfaCode: string;
   cfaId: string;
