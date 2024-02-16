@@ -141,7 +141,7 @@ export const OrderDrawer: React.FC<OrderDrawerProps> = ({
   }, [response]);
 
   return (
-    <div className="order-drawer animate-order-drawer-left-to-right">
+    <div className="order-drawer">
       {isLoading ? (
         <LoadingSpinner />
       ) : (

@@ -26,19 +26,16 @@
 
     &__text {
       font: normal normal normal 14px/19px var(--chat__font-regular);
-      color: var(--chat--light__background--1);
 
       .bold {
         font: normal normal 600 14px/19px var(--chat__font-semibold);
-        color: var(--chat--light__background--1);
       }
     }
 
     &__addingItems,
     &__submitted {
       background: #4481b4;
-            color: var(--chat--light__background--1);
-
+      color: var(--chat--light__background--1);
     }
 
     &__waitingForCNF {
@@ -48,7 +45,7 @@
     &__confirmed,
     &__approved {
       background: var(--header-green-background);
-      color: var(--tag-black__text);
+      color: var(--chat--light__color--1);
     }
 
     &__billed {
